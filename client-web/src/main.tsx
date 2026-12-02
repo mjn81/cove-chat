@@ -12,6 +12,7 @@ import { createRoot } from 'react-dom/client';
 import i18n from '@/i18n'; // must be imported before App
 import './index.css';
 import './styles/cyrillic-font.css';
+import './styles/turkish-font.css';
 import './styles/emoji-font.css';
 import App from './App.tsx';
 import { ErrorBoundary } from './components/ErrorBoundary';
