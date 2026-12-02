@@ -2,10 +2,11 @@ import { en, type Dict } from './en';
 import { fa } from './fa';
 import { ar } from './ar';
 import { ru } from './ru';
+import { tr } from './tr';
 import { url } from '@/lib/site';
 
 export type { Dict };
-export const LANGS = ['en', 'fa', 'ar', 'ru'] as const;
+export const LANGS = ['en', 'fa', 'ar', 'ru', 'tr'] as const;
 export type Lang = (typeof LANGS)[number];
 
 export const LANG_META: Record<Lang, { label: string; short: string; dir: 'ltr' | 'rtl'; numberLocale: string }> = {
@@ -14,9 +15,10 @@ export const LANG_META: Record<Lang, { label: string; short: string; dir: 'ltr' 
   fa: { label: 'فارسی', short: 'FA', dir: 'rtl', numberLocale: 'en-US' },
   ar: { label: 'العربية', short: 'AR', dir: 'rtl', numberLocale: 'en-US' },
   ru: { label: 'Русский', short: 'RU', dir: 'ltr', numberLocale: 'ru-RU' },
+  tr: { label: 'Türkçe', short: 'TR', dir: 'ltr', numberLocale: 'tr-TR' },
 };
 
-const DICTS: Record<Lang, Dict> = { en, fa, ar, ru };
+const DICTS: Record<Lang, Dict> = { en, fa, ar, ru, tr };
 
 /** @returns the string dictionary for `lang`. */
 export function dict(lang: Lang): Dict {

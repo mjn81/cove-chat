@@ -123,33 +123,43 @@ import java.util.Locale
 private val TimeFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("hh:mm a", Locale.ENGLISH)
 private val DateFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("EEE, MMM d, yyyy", Locale.ENGLISH)
 private val DateFormatThisYear: DateTimeFormatter = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.ENGLISH)
-// Russian uses its own day/month names, day-before-month order and a 24-hour clock.
+// Russian and Turkish use their own day/month names, day-before-month order and a 24-hour clock.
 private val Russian: Locale = Locale.forLanguageTag("ru")
 private val RuTimeFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm", Russian)
 private val RuDateFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("EEE, d MMMM yyyy 'г.'", Russian)
 private val RuDateFormatThisYear: DateTimeFormatter = DateTimeFormatter.ofPattern("EEE, d MMMM", Russian)
+private val Turkish: Locale = Locale.forLanguageTag("tr")
+private val TrTimeFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm", Turkish)
+private val TrDateFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMMM yyyy, EEE", Turkish)
+private val TrDateFormatThisYear: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMMM, EEE", Turkish)
 
 private fun parseInstant(s: String): Instant? = runCatching { Instant.parse(s) }.getOrNull()
 
 private fun Message.localDate(): LocalDate? = parseInstant(sentAt)?.atZone(ZoneId.systemDefault())?.toLocalDate()
 
 private fun Message.timeLabel(): String =
-    parseInstant(sentAt)?.atZone(ZoneId.systemDefault())?.format(if (AppLanguage.code == "ru") RuTimeFormat else TimeFormat) ?: ""
+    parseInstant(sentAt)?.atZone(ZoneId.systemDefault())?.format(
+        when (AppLanguage.code) {
+            "ru" -> RuTimeFormat
+            "tr" -> TrTimeFormat
+            else -> TimeFormat
+        }
+    ) ?: ""
 
 /**
  * Day separator text for [d]: "Today" / "Yesterday" (source strings, translated on display) or a date formatted for the
  * UI language [lang].
  */
-internal fun dayLabel(d: LocalDate, lang: String = AppLanguage.code, today: LocalDate = LocalDate.now()): String {
-    val ru = lang == "ru"
-    return when (d) {
-        today -> "Today"
-        today.minusDays(1) -> "Yesterday"
-        else -> d.format(
-            if (d.year == today.year) (if (ru) RuDateFormatThisYear else DateFormatThisYear)
-            else (if (ru) RuDateFormat else DateFormat)
-        )
-    }
+internal fun dayLabel(d: LocalDate, lang: String = AppLanguage.code, today: LocalDate = LocalDate.now()): String = when (d) {
+    today -> "Today"
+    today.minusDays(1) -> "Yesterday"
+    else -> d.format(
+        when (lang) {
+            "ru" -> if (d.year == today.year) RuDateFormatThisYear else RuDateFormat
+            "tr" -> if (d.year == today.year) TrDateFormatThisYear else TrDateFormat
+            else -> if (d.year == today.year) DateFormatThisYear else DateFormat
+        }
+    )
 }
 
 /** Plain text of a message, decrypted client-side; non-text kinds show a placeholder. */

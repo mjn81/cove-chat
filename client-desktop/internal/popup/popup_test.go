@@ -337,3 +337,11 @@ func TestSanitizeKeepsRussian(t *testing.T) {
 		t.Fatalf("lang %q dir %q, want ru ltr", it.Lang, it.Dir)
 	}
 }
+
+// Turkish is a left-to-right UI language: it must reach the popup and not be treated as RTL.
+func TestSanitizeKeepsTurkish(t *testing.T) {
+	it := Sanitize(Request{Title: "Merhaba", Lang: "tr"})
+	if it.Lang != "tr" || it.Dir != "ltr" {
+		t.Fatalf("lang %q dir %q, want tr ltr", it.Lang, it.Dir)
+	}
+}

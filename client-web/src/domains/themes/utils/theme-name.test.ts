@@ -15,6 +15,11 @@ describe('localizedThemeName', () => {
 		expect(localizedThemeName(name, 'ru')).toBe('Nord');
 	});
 
+	it('picks Turkish', () => {
+		expect(localizedThemeName({ ...name, tr: 'Kızıl' }, 'tr-TR')).toBe('Kızıl');
+		expect(localizedThemeName(name, 'tr')).toBe('Nord');
+	});
+
 	it('falls back to English', () => {
 		expect(localizedThemeName({ en: 'Only' }, 'fa')).toBe('Only');
 		expect(localizedThemeName(name, 'de')).toBe('Nord');

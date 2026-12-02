@@ -1,0 +1,64 @@
+# Turkish translations for roadmap.yaml, keyed by id. Missing ids fall back to English.
+phases:
+  shipped: { title: "Yayınlandı", subtitle: "Şu anda kullanılabilir" }
+  now: { title: "Şimdi", subtitle: "Şu anda üzerinde çalışılıyor" }
+  next: { title: "Sırada", subtitle: "İyileştirmeler, gizlilik ve medya" }
+  later: { title: "Sonra", subtitle: "Platformlar ve ekosistem" }
+  future: { title: "Gelecek", subtitle: "Aktarıcılar, federasyon ve yeniden tasarım" }
+items:
+  encrypted-chat: { title: "Şifreli mesajlaşma", note: "İstemcide AES-256-GCM, anahtarlar ana anahtarınızla sarılı." }
+  realtime: { title: "Gerçek zamanlı iletim ve durum", note: "Yazıyor göstergeleri ve çevrimiçi durumu ile WebSocket merkezi." }
+  channels-dms: { title: "Kanallar, DM'ler ve arkadaşlar", note: "Kanal başına üye, yönetici ve sahip rolleri." }
+  voice-notes: { title: "Sesli notlar ve emoji seçici", note: "Ses kaydedip gönderin, tepki verin ve emoji seçin." }
+  files: { title: "Dosyalar, görseller ve video mesajlar", note: "Boyut sınırlarıyla yükleme ve ffmpeg kodlama." }
+  webrtc-calls: { title: "Grup aramaları ve ekran paylaşımı", note: "DTLS-SRTP ve yerleşik TURN içeren dahili WebRTC SFU." }
+  raw-udp: { title: "İzole ağlar için ham UDP ses", note: "İzole yerel ağlar için ilk yalnızca sesli mod. Şu anda Şimdiki bölümündeki şifreli UDP medya yönlendiricisiyle değiştirildi." }
+  whisper: { title: "Whisper sohbetleri", note: "Sıfır kalıcılıklı uçtan uca şifreli odalar." }
+  admin-panel: { title: "Sunucu yönetim paneli", note: "Roller, kayıt modları, yapılandırma düzenleyici, denetim günlüğü." }
+  invites: { title: "Yalnızca davetiye ile kayıt", note: "Panelden veya config.toml dosyasından davet kodları." }
+  backup: { title: "Şifreli yedekleme ve geri yükleme", note: "Yalnızca sahibin indirebileceği yedekler ve geri yükleme komutu." }
+  android: { title: "Yerel Android uygulaması", note: "Aramalar, Whisper ve kaydırma eylemleriyle Compose istemcisi." }
+  desktop: { title: "Masaüstü uygulaması", note: "Windows, macOS ve Linux için Wails kabuğu." }
+  web-client: { title: "Koyu ve açık temalı web istemcisi", note: "Docker üzerinden dağıtılan React uygulaması." }
+  languages: { title: "İngilizce, Farsça, Arapça, Rusça ve Türkçe", note: "Tam sağdan sola yazım desteği." }
+  docker: { title: "Docker görüntüleri ve Compose", note: "Sunucu ve web istemcisi görüntüleri, tek yapılandırma dosyası." }
+  openapi: { title: "OpenAPI belgeli REST API", note: "Her uç nokta erişim düzeyini belgeler." }
+  auth-hardening: { title: "Güçlendirilmiş oturum güvenliği", note: "httpOnly çerezleri, CSRF belirteçleri, Argon2id, hız sınırlama." }
+  selection-mode: { title: "Çoklu mesaj eylemleri", note: "Telegram'daki gibi birden fazla mesajı seçin ve topluca işlem yapın." }
+  chat-backgrounds: { title: "Daha fazla sohbet arka planı", note: "SVG desenli genişletilmiş duvar kağıdı seti." }
+  audio-playback: { title: "Satır içi ses oynatıcı", note: "Yüklenen sesler, görsellerin gösterildiği gibi doğrudan sohbette oynatılır." }
+  notif-icon: { title: "Özel bildirim simgesi", note: "Sistem bildirimlerinde Cove logosu." }
+  invite-cards: { title: "Davet kartları", note: "Bir kanalı düz bağlantı yerine Katıl düğmeli bir kart olarak paylaşın." }
+  profile-photos: { title: "Profil fotoğrafı galerisi", note: "En fazla beş fotoğraf, Telegram tarzı kırpma ve tam ekran görüntüleyici." }
+  audio-playlist: { title: "Ses çalma listesi", note: "Sohbetteki sesli notlar ve ses dosyaları arasında geçin; sıradaki otomatik başlar." }
+  forward-all: { title: "Herhangi bir mesajı iletme", note: "Ses, dosya, video mesaj ve davetler, aynı anda birden fazla." }
+  alerts: { title: "Whisper ve arama uyarıları", note: "Whisper istekleri ve gelen aramalar için farklı seslere sahip sistem bildirimleri." }
+  android-trust: { title: "Güvenilir Android derlemeleri", note: "Kurulumların temiz doğrulanması için imza düzeltmeleri." }
+  api-contract: { title: "Sürümlendirilmiş API sözleşmesi ve uyumluluk kontrolü", note: "Belgelenmiş API standardı, kararlı hata kodları, sayfalanmış listeler ve eski istemcilerin düzgün çalışmaya devam etmesi için yetenek denetimi." }
+  auto-update: { title: "Otomatik güncellemeler", note: "Masaüstü ve Android uygulamaları güncellemeleri denetler ve önce sorar; yöneticiler sunucuyu panelden günceller veya internetsiz sunucuya sürüm yükler." }
+  themes: { title: "Temalar ve özel renkler", note: "On bir yerleşik tema, sohbette paylaşılabilen .covetheme dosyaları olarak özel temalar, kaydetmeden önce önizleme ve sohbet arka planları. Temalar yalnızca veridir ve kod çalıştıramaz." }
+  emoji: { title: "Emoji stilleri ve özel emojiler", note: "Tüm platformlarda varsayılan Noto, ayrıca sunucuya gömülü Twemoji, Blobmoji, Fluent ve FxEmojis (internet gerekmez); yöneticiler stilleri seçer ve özel emoji yükler. Web, masaüstü ve Android'de Telegram tarzı seçici." }
+  stickers: { title: "Çıkartmalar ve hareketli emojiler", note: "İki varsayılan çıkartma paketi, yönetici sınırlarıyla kullanıcı paketleri ve mesaj tek bir emoji olduğunda büyük hareketli emojiler; web, masaüstü ve Android'de." }
+  markdown: { title: "Markdown ve bağlantı oluşturma", note: "Kalın, italik, üstü çizili, satır içi ve blok kod (kopyala düğmeli), alıntılar ve web, masaüstü ile Android'de güvenli bağlantılar. Ham HTML asla işlenmez ve sürüm notları aynı ayrıştırıcıyı kullanır." }
+  copy-select: { title: "Metin seçimi ve kopyalama", note: "Web ve masaüstünde mesaj metnini seçip kopyalayın, kod bloklarını ve bağlantıları tek dokunuş veya uzun basmayla kopyalayın. Android'de uzun basma tüm mesajı kopyalar." }
+  net-indicator: { title: "Ağ göstergesi", note: "Sunucunun erişilebilir olup olmadığını gösteren küçük durum noktası ve aramalar sırasında sinyal çubuğu." }
+  persian: { title: "Tam Farsça ve Arapça çeviriler", note: "Web ve Android istemcisindeki tüm dizeler çevrildi; sohbet, üye listesi, ayarlar ve girişteki kalan sabit kodlu İngilizce kaldırıldı." }
+  bots: { title: "Bot API", note: "Belirteçli bot hesapları, eğik çizgi komutları, düğmeler, eylem menüleri, ağ geçidi ve imzalı webhook'lar; botlar web, masaüstü ve Android'de çalışır." }
+  ui-perf: { title: "Arayüz performansı", note: "Web ve Android'de önbellekten hızlı soğuk başlangıç, önbelleğe alınmış satırlar ve sanallaştırılmış mesaj listeleri; 2000 mesajlık bir kanalda kaydırma ile doğrulandı." }
+  udp-media: { title: "UDP üzerinden video ve ekran paylaşımı", note: "Masaüstü ve Android uygulamaları arasında UDP üzerinden ses, kamera ve ekran paylaşımı. Tarayıcılar ham UDP konuşamadığı için bu modda webde arama düğmeleri devre dışıdır." }
+  secure-udp: { title: "Kapalı ağlar için şifreli UDP", note: "İnternet erişimi olmayan ağlardaki aramalar için tekrar saldırısı korumalı ve anahtar yenilemeli AES-256-GCM oturumları." }
+  security-tab: { title: "Gizlilik ayarları", note: "Size kimlerin mesaj gönderebileceğini, kanallara ekleyebileceğini ve arkadaşlık isteği gönderebileceğini seçin: web, masaüstü ve Android'de." }
+  link-previews: { title: "Güvenli bağlantı önizlemeleri", note: "Web sitelerinin kullanıcı IP'lerini görmemesi için önbellekli proxy." }
+  voice-dsp: { title: "Gürültü bastırma ve AGC kontrolleri", note: "Uygulama içi ses işleme seçenekleri." }
+  opus-vad: { title: "Opus ve ses etkinliği algılama", note: "İzole ağlarda ses ve UDP aramaları için daha düşük bant genişliği." }
+  video-player: { title: "Satır içi video oynatıcı", note: "Videolar doğrudan sohbette oynatılır: web, masaüstü ve Android'de." }
+  pwa: { title: "Progressive Web App", note: "Web istemcisini uygulama olarak yükleyin." }
+  ios: { title: "iOS istemcisi", note: "Aynı şifreleme çekirdeğine sahip yerel uygulama." }
+  plugins: { title: "Eklenti mimarisi", note: "Çıkartmalarla başlayan topluluk uzantıları." }
+  s3: { title: "S3 uyumlu depolama", note: "Büyük dosyalar için AWS, MinIO veya DigitalOcean." }
+  rich-markdown: { title: "Zengin Markdown", note: "Kalın, italik, kod ve alıntıların yanı sıra spoilerlar, altı çizili metin ve biçimlendirme araç çubuğu." }
+  in-app-calls: { title: "Uygulama içi ve sunucu geneli aramalar", note: "Grup bağlantısı paylaşmak yerine doğrudan Cove içinden arama başlatın." }
+  email-notif: { title: "E-posta bildirimleri", note: "Sunucu yöneticisi tarafından yapılandırılan isteğe bağlı uyarı e-postaları." }
+  federation: { title: "Sunucu federasyonu", note: "Birbirine güvenen ve mesaj aktaran bağımsız Cove sunucuları." }
+  relay-mode: { title: "Aktarıcı sunucu modu", note: "Ağları birbirine bağlayan hafif aktarım sunucuları." }
+  ui-redesign: { title: "Arayüz yeniden tasarımı", note: "Tüm istemcilerde yenilenmiş arayüz." }

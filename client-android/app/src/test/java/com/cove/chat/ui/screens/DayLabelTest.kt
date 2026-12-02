@@ -17,6 +17,11 @@ class DayLabelTest {
         assertEquals("пт, 3 января 2025 г.", dayLabel(LocalDate.of(2025, 1, 3), "ru", today))
     }
 
+    @Test fun turkishDatesUseTurkishNamesAndOrder() {
+        assertEquals("5 Ocak, Pzt", dayLabel(LocalDate.of(2026, 1, 5), "tr", today))
+        assertEquals("3 Ocak 2025, Cum", dayLabel(LocalDate.of(2025, 1, 3), "tr", today))
+    }
+
     @Test fun otherLanguagesKeepTheEnglishFormat() {
         assertEquals("Mon, Jan 5", dayLabel(LocalDate.of(2026, 1, 5), "en", today))
         assertEquals("Fri, Jan 3, 2025", dayLabel(LocalDate.of(2025, 1, 3), "fa", today))

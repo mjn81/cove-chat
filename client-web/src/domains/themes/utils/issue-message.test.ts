@@ -6,6 +6,7 @@ import en from '@/i18n/locales/en.json';
 import fa from '@/i18n/locales/fa.json';
 import ar from '@/i18n/locales/ar.json';
 import ru from '@/i18n/locales/ru.json';
+import tr from '@/i18n/locales/tr.json';
 
 /** Files that produce `ThemeIssue` codes. */
 const SOURCES = ['utils/covetheme.ts', 'utils/tokens.ts', 'utils/zip-reader.ts', 'api/theme-library.ts'];
@@ -35,6 +36,7 @@ describe('every issue code the validator can emit has a message in en, fa, ar an
 		['fa', fa],
 		['ar', ar],
 		['ru', ru],
+		['tr', tr],
 	])('%s', (_lang, locale) => {
 		const issues = (locale as { themes: { issues: Record<string, string> } }).themes.issues;
 		expect(codes.filter((c) => !(c in issues))).toEqual([]);

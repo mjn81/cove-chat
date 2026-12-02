@@ -1,0 +1,82 @@
+package com.cove.chat.ui.components
+
+import com.cove.chat.data.remote.ApiErrors
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class TurkishTranslationsTest {
+    private val placeholder = Regex("\\{\\{?[a-z]+\\}?\\}")
+
+    @After fun resetLanguage() {
+        AppLanguage.code = "en"
+    }
+
+    private fun tr(text: String): String {
+        AppLanguage.code = "tr"
+        return AppLanguage.translate(text)
+    }
+
+    @Test fun hasEveryKeyThatPersianArabicAndRussianHave() {
+        val missing = (Translations.fa.keys + Translations.ar.keys + Translations.ru.keys) - Translations.tr.keys
+        assertTrue("tr is missing ${missing.size}: $missing", missing.isEmpty())
+    }
+
+    @Test fun coversEveryAdminAndApiErrorString() {
+        val missing = (AdminEn.values + ApiErrors.en.values).filter { it !in Translations.tr }
+        assertTrue("tr is missing: $missing", missing.isEmpty())
+    }
+
+    @Test fun valuesAreTranslated() {
+        val unchanged = setOf("Cove Client", "config.toml", "English", "Bluetooth", "Whisper", "Emoji", "Video")
+        val copies = Translations.tr.filter { (k, v) -> k !in unchanged && k == v }
+        assertTrue("not translated: $copies", copies.isEmpty())
+    }
+
+    @Test fun placeholdersAndOuterSpacesSurvive() {
+        for ((english, turkish) in Translations.tr) {
+            assertEquals(english, placeholder.findAll(english).map { it.value }.toSet(), placeholder.findAll(turkish).map { it.value }.toSet())
+            assertEquals("leading space of '$english'", english.startsWith(" "), turkish.startsWith(" "))
+            assertEquals("trailing space of '$english'", english.endsWith(" "), turkish.endsWith(" "))
+        }
+    }
+
+    @Test fun tableLookupUsesTurkish() {
+        assertEquals("İptal", tr("Cancel"))
+        assertEquals("Türkçe", tr("Turkish"))
+    }
+
+    @Test fun turkishIsLeftToRight() {
+        AppLanguage.code = "tr"
+        assertTrue(!AppLanguage.isRtl)
+    }
+
+    @Test fun everyPatternRendersTurkish() {
+        val samples = listOf(
+            "Created Jan 5", "Message #general", "Download 4,7 MB", "Add 5 members", "Couldn't add bob: nope", "5 min ago", "5 h ago", "5 d ago",
+            "Too many attempts. Try again in 5 s", "Sign bob out of your account?", "5 members", "5 in call",
+            "Public · 5 members", "ADMIN — 5", "Pending (5)", "Replying to bob", "Welcome to #general!",
+            "This is the start of the #general channel.", "This is the beginning of your direct message history with bob.",
+            "Connecting to: host", "Start a Whisper with bob",
+            "bob wants to start an end-to-end encrypted Whisper. Nothing is stored on the server.", "Waiting for bob to accept…",
+            "If this matches the number on bob's device, nobody is intercepting your Whisper.", "Friend request sent to bob.",
+            "Voice message · 0:05", "Recording  0:05", "Sent a file: a.txt", "You: hi",
+            "Sent a voice message (play it on the web or desktop client)", "Sent a photo",
+            "Clear your messages with bob? This only affects your side; bob keeps its own copy. The chat stays in your list.",
+            "Remove the chat with bob from your list? You can start it again from Explore > Bots; the old messages stay hidden.",
+            "Block bob? It can no longer message you or be started until you unblock it.", "bob blocked", "5 commands",
+            "bob is offline right now. It will answer when it is back.", "Manage bob", "Remove bob from this channel?", "Remove bob",
+            "Delete bob? It is removed from every channel and its token stops working. Its past messages stay.",
+            "bob is offline and cannot answer right now.", "In 5 channels", "You have reached the limit of 5 bots.",
+            "Missing value for \"x\".", "\"x\" has an invalid value.", "Unexpected value \"x\".", "\"x\" must be one of its listed choices.",
+        )
+        val used = mutableSetOf<Pattern>()
+        for (sample in samples) {
+            used += Translations.patterns.first { it.regex.matches(sample) }
+            val out = tr(sample)
+            assertTrue("$sample -> $out", out != sample)
+        }
+        assertEquals("every pattern needs a sample", Translations.patterns.size, used.size)
+    }
+}

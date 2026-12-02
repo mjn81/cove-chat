@@ -1462,6 +1462,7 @@
 			"name_fa": "Name in Persian",
 			"name_ar": "Name in Arabic",
 			"name_ru": "Name in Russian",
+			"name_tr": "Name in Turkish",
 			"author": "Author",
 			"license": "License",
 			"license_hint": "For example CC0-1.0 or MIT.",

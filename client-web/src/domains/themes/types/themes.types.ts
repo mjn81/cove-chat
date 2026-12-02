@@ -44,6 +44,7 @@ export interface LocalizedName {
 	fa?: string;
 	ar?: string;
 	ru?: string;
+	tr?: string;
 }
 
 /** The built-in chat doodle patterns (see `utils/chat-backgrounds.ts`). */

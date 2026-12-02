@@ -177,7 +177,7 @@ func Sanitize(r Request) Item {
 	}
 	it.Tokens = sanitizeTokens(r.Tokens)
 	switch r.Lang {
-	case "fa", "ar", "ru":
+	case "fa", "ar", "ru", "tr":
 		it.Lang = r.Lang
 	}
 	if it.Lang == "ar" {

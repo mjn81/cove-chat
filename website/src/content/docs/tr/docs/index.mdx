@@ -1,0 +1,25 @@
+---
+title: Cove Belgeleri
+description: Kendi Cove sunucunuzu çalıştırmak, yapılandırmak, güvenliğini sağlamak ve genişletmek için ihtiyacınız olan her şey.
+template: splash
+hero:
+  tagline: Kendi şifreli sohbet sunucunuzu çalıştırın. Hızlı başlangıçla başlayın, ardından yapılandırma ve güvenliğe geçin.
+  actions:
+    - text: Hızlı başlangıç
+      link: getting-started/quick-start/
+      icon: right-arrow
+    - text: Yapılandırma başvurusu
+      link: configuration/reference/
+      variant: minimal
+---
+
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+<CardGrid>
+  <LinkCard title="Hızlı başlangıç" description="Beş dakikada Docker." href="getting-started/quick-start/" />
+  <LinkCard title="Kendi sunucunuzda barındırma" description="Docker, ikili dosya, ters proxy, TLS, yedeklemeler." href="self-hosting/docker/" />
+  <LinkCard title="Yapılandırma" description="Her config.toml anahtarının açıklaması." href="configuration/reference/" />
+  <LinkCard title="Güvenlik modeli" description="Sunucunun neyi gördüğü ve neyi görmediği." href="security/encryption-model/" />
+  <LinkCard title="Yönetim" description="Roller, davetler ve yönetici paneli." href="administration/admin-panel/" />
+  <LinkCard title="API başvurusu" description="REST uç noktaları ve erişim düzeyleri." href="api/rest/" />
+</CardGrid>

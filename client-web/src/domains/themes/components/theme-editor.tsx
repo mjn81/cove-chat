@@ -200,7 +200,7 @@ export function ThemeEditor({ source, onClose }: ThemeEditorProps) {
 									/>
 								)}
 							</FormField>
-							<div className="grid gap-3 sm:grid-cols-3">
+							<div className="grid gap-3 sm:grid-cols-2">
 								<FormField label={t('themes.editor.name_fa')}>
 									{(c) => (
 										<Input
@@ -233,6 +233,17 @@ export function ThemeEditor({ source, onClose }: ThemeEditorProps) {
 											maxLength={40}
 											autoComplete="off"
 											onChange={(e) => setDraft((d) => ({ ...d, name: { ...d.name, ru: e.target.value } }))}
+										/>
+									)}
+								</FormField>
+								<FormField label={t('themes.editor.name_tr')}>
+									{(c) => (
+										<Input
+											{...c}
+											value={draft.name.tr ?? ''}
+											maxLength={40}
+											autoComplete="off"
+											onChange={(e) => setDraft((d) => ({ ...d, name: { ...d.name, tr: e.target.value } }))}
 										/>
 									)}
 								</FormField>

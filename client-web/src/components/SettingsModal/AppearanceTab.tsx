@@ -39,6 +39,7 @@ export const AppearanceTab = () => {
 							{ id: 'fa', name: 'Persian', local: 'فارسی' },
 							{ id: 'ar', name: 'Arabic', local: 'العربية' },
 							{ id: 'ru', name: 'Russian', local: 'Русский' },
+							{ id: 'tr', name: 'Turkish', local: 'Türkçe' },
 						].map((lang) => (
 							<button
 								key={lang.id}

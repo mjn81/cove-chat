@@ -3,6 +3,7 @@ import en from './locales/en.json';
 import fa from './locales/fa.json';
 import ar from './locales/ar.json';
 import ru from './locales/ru.json';
+import tr from './locales/tr.json';
 import i18n, { RTL_LANGUAGES } from './index';
 
 // Regression guard for the translation-completeness finding: fa/ar previously
@@ -23,6 +24,7 @@ const enKeys = new Set(flattenKeys(en));
 const faKeys = new Set(flattenKeys(fa));
 const arKeys = new Set(flattenKeys(ar));
 const ruKeys = new Set(flattenKeys(ru));
+const trKeys = new Set(flattenKeys(tr));
 
 /** CLDR plural suffixes Russian needs; i18next appends them to the English key. */
 const RU_PLURAL_SUFFIX = /_(one|few|many|other)$/;
@@ -44,6 +46,11 @@ describe('translation completeness', () => {
 	it('fa.json and ar.json have no stray keys beyond en.json', () => {
 		expect([...faKeys].filter((k) => !enKeys.has(k))).toEqual([]);
 		expect([...arKeys].filter((k) => !enKeys.has(k))).toEqual([]);
+	});
+
+	it('tr.json has every key that en.json has and no stray keys', () => {
+		expect([...enKeys].filter((k) => !trKeys.has(k))).toEqual([]);
+		expect([...trKeys].filter((k) => !enKeys.has(k))).toEqual([]);
 	});
 });
 
@@ -84,5 +91,9 @@ describe('RTL language set', () => {
 
 	it('still includes Arabic', () => {
 		expect(RTL_LANGUAGES.has('ar')).toBe(true);
+	});
+
+	it('does NOT include Turkish', () => {
+		expect(RTL_LANGUAGES.has('tr')).toBe(false);
 	});
 });

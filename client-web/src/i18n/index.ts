@@ -5,6 +5,7 @@ import en from './locales/en.json';
 import fa from './locales/fa.json';
 import ar from './locales/ar.json';
 import ru from './locales/ru.json';
+import tr from './locales/tr.json';
 
 // RTL languages — used to set document direction dynamically.
 // Farsi is deliberately NOT included: per product decision, switching to
@@ -16,6 +17,7 @@ const resources = {
   fa: { translation: fa },
   ar: { translation: ar },
   ru: { translation: ru },
+  tr: { translation: tr },
 };
 
 // Detect saved language preference, fall back to browser language, then 'en'

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Cove</string>
+    <string name="server_url">Sunucu Adresi</string>
+    <string name="connect">Bağlan</string>
+    <string name="username">Kullanıcı Adı</string>
+    <string name="password">Şifre</string>
+    <string name="login">Giriş Yap</string>
+    <string name="register">Kayıt Ol</string>
+    <string name="channels">Kanallar</string>
+    <string name="send">Gönder</string>
+    <string name="type_message">Şifreli bir mesaj yazın…</string>
+    <string name="call">Aramaya katıl</string>
+    <string name="leave_call">Aramadan ayrıl</string>
+    <string name="mute">Sessize al</string>
+    <string name="unmute">Sesi aç</string>
+    <string name="video_on">Kamerayı aç</string>
+    <string name="video_off">Kamerayı kapat</string>
+</resources>

@@ -14,6 +14,11 @@ describe('languages', () => {
     expect(LANG_META.ru).toMatchObject({ label: 'Русский', short: 'RU', dir: 'ltr', numberLocale: 'ru-RU' });
   });
 
+  it('offers Turkish as a left-to-right language', () => {
+    expect(isLang('tr')).toBe(true);
+    expect(LANG_META.tr).toMatchObject({ label: 'Türkçe', short: 'TR', dir: 'ltr', numberLocale: 'tr-TR' });
+  });
+
   it.each(LANGS)('%s provides exactly the English keys', (lang) => {
     expect(leafPaths(dict(lang)).sort()).toEqual(leafPaths(dict('en')).sort());
   });
@@ -27,11 +32,23 @@ describe('languages', () => {
     expect(switchLangPath('/download/', 'ru')).toBe('/ru/download/');
     expect(switchLangPath('/ru/roadmap/', 'en')).toBe('/roadmap/');
     expect(switchLangPath('/fa/', 'ru')).toBe('/ru/');
+    expect(localUrl('tr', '/download/')).toBe('/tr/download/');
+    expect(switchLangPath('/download/', 'tr')).toBe('/tr/download/');
+    expect(switchLangPath('/tr/roadmap/', 'en')).toBe('/roadmap/');
+    expect(switchLangPath('/fa/', 'tr')).toBe('/tr/');
   });
 
   it('translates every roadmap phase and item into Russian', () => {
     const english = getRoadmap('en');
     getRoadmap('ru').forEach((phase, p) => {
+      expect(phase.title, phase.id).not.toBe(english[p].title);
+      phase.items.forEach((item, i) => expect(item.note, item.id).not.toBe(english[p].items[i].note));
+    });
+  });
+
+  it('translates every roadmap phase and item into Turkish', () => {
+    const english = getRoadmap('en');
+    getRoadmap('tr').forEach((phase, p) => {
       expect(phase.title, phase.id).not.toBe(english[p].title);
       phase.items.forEach((item, i) => expect(item.note, item.id).not.toBe(english[p].items[i].note));
     });

@@ -6,6 +6,7 @@ const LANGUAGES = [
 	{ code: 'fa', label: 'فارسی', flag: '🇮🇷' },
 	{ code: 'ar', label: 'العربية', flag: '🇸🇦' },
 	{ code: 'ru', label: 'Русский', flag: '🇷🇺' },
+	{ code: 'tr', label: 'Türkçe', flag: '🇹🇷' },
 ];
 
 export default function LanguageSwitcher() {

@@ -11,5 +11,6 @@ export function localizedThemeName(name: LocalizedName, language: string): strin
 	if (primary === 'fa' && name.fa) return name.fa;
 	if (primary === 'ar' && name.ar) return name.ar;
 	if (primary === 'ru' && name.ru) return name.ru;
+	if (primary === 'tr' && name.tr) return name.tr;
 	return name.en;
 }
