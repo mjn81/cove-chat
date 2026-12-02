@@ -40,7 +40,7 @@ jobs:
           # Set repository variables SITE_URL / SITE_BASE when using a custom domain.
           SITE_URL: ${{ vars.SITE_URL }}
           SITE_BASE: ${{ vars.SITE_BASE }}
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: website/dist
 
