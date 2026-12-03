@@ -8,7 +8,9 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math/rand"
 	"sync"
+	"time"
 
 	"cove/backend/internal/db/engine"
 
@@ -114,7 +116,7 @@ func (e *Engine) Delete(key []byte) error {
 }
 
 // maxAttempts bounds how often a conflicting transaction is retried.
-const maxAttempts = 50
+const maxAttempts = 200
 
 // Update implements engine.Engine, retrying on write conflicts.
 func (e *Engine) Update(fn func(engine.Txn) error) error {
@@ -124,6 +126,8 @@ func (e *Engine) Update(fn func(engine.Txn) error) error {
 		if !errors.Is(err, bgr.ErrConflict) {
 			return err
 		}
+		// Jittered backoff so racing writers stop colliding in lockstep.
+		time.Sleep(time.Duration(rand.Intn(1+attempt)) * 100 * time.Microsecond)
 	}
 	return err
 }
