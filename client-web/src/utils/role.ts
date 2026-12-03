@@ -21,10 +21,10 @@ export function isOwner(role: number): boolean {
 }
 
 /**
- * Gets a human-readable label for a role.
+ * Translation key naming a role level.
  */
-export function getRoleLabel(role: number): string {
-	if (role >= ChannelRole.OWNER) return 'Owner';
-	if (role >= ChannelRole.ADMIN) return 'Admin';
-	return 'Member';
+export function getRoleKey(role: number) {
+	if (isOwner(role)) return 'channel.info.role_owner';
+	if (isAdmin(role)) return 'channel.info.role_admin';
+	return 'channel.info.role_member';
 }

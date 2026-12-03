@@ -1,7 +1,6 @@
 package com.cove.chat.ui.components
 
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -25,8 +24,8 @@ fun ClientOutdatedDialog() {
         text = {
             Text(
                 buildString {
-                    append("This server needs a newer version of Cove. Your version is too old to talk to it safely.")
-                    if (required.isNotBlank()) append("\n\nMinimum supported version: $required")
+                    append(t("This server needs a newer version of Cove. Your version is too old to talk to it safely."))
+                    if (required.isNotBlank()) append("\n\n" + t("Minimum supported version: $required"))
                 }
             )
         },

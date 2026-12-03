@@ -39,6 +39,7 @@ import { useVoiceStore } from '@/store/voiceStore';
 import { UserProfileModal } from '../UserProfileModal';
 import { getFileUrl } from '@/api/client';
 import { BotChatMenu } from '@/domains/bots/components/bot-chat-menu';
+import { normalizeStatus } from '@/domains/users/utils/status';
 
 interface ChatTopbarProps {
 	channel: Channel;
@@ -73,7 +74,6 @@ export const ChatTopbar: React.FC<ChatTopbarProps> = ({
 		liveChannel.id;
 
 	const otherStatus = liveChannel.member_statuses?.[otherMemberId] || 'offline';
-	const dmSubtitle = otherStatus.charAt(0).toUpperCase() + otherStatus.slice(1);
 
 	// Only show settings icon for admins/owners of group channels
 	const canManage = !isDM && isAdmin(liveChannel.user_role);
@@ -98,6 +98,7 @@ export const ChatTopbar: React.FC<ChatTopbarProps> = ({
 	const setActiveChannel = useChannelStore((state) => state.setActiveChannel);
 
 	const { t } = useTranslation();
+	const dmSubtitle = t(`status.${normalizeStatus(otherStatus)}`);
 	const { startVoice, stopVoice, callsBlocked } = useVoiceChat();
 	const isActive = useVoiceStore(
 		(state) => state.isActive && state.activeChannelId === liveChannel.id,

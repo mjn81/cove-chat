@@ -12,6 +12,7 @@ import { fitBackgroundImage } from '../utils/background-image';
 import { CHAT_PATTERN_IDS } from '../utils/chat-backgrounds';
 import { issueMessage } from '../utils/issue-message';
 import { HslColorPicker } from './hsl-color-picker';
+import { formatPercent } from '@/utils/locale';
 
 type BackgroundKind = ChatBackgroundConfig['type'];
 
@@ -150,7 +151,7 @@ export function ThemeBackgroundEditor({ background, image, onBackground, onImage
 					<div className="flex items-center gap-3 px-2">
 						<span className="w-16 shrink-0 text-xs text-muted-foreground">{t('themes.editor.background.opacity')}</span>
 						<Slider min={0} max={100} step={5} value={[Math.round(background.opacity * 100)]} onValueChange={([n]) => onBackground({ ...background, opacity: n / 100 })} aria-label={t('themes.editor.background.opacity')} />
-						<span className="w-9 shrink-0 text-end text-xs tabular-nums text-muted-foreground">{Math.round(background.opacity * 100)}%</span>
+						<span className="w-9 shrink-0 text-end text-xs tabular-nums text-muted-foreground">{formatPercent(Math.round(background.opacity * 100))}</span>
 					</div>
 					<div className="flex items-center gap-3 px-2">
 						<span className="w-16 shrink-0 text-xs text-muted-foreground">{t('themes.editor.background.blur')}</span>

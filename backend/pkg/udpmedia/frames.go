@@ -58,6 +58,7 @@ type Reassembler struct {
 	newerSeenAt time.Time // when a frame newer than `next` first arrived while `next` was missing entirely
 	lastKeyReq  time.Time
 	lastNack    map[nackKey]time.Time
+	recovered   uint64 // packets that arrived after a NACK asked for them
 }
 
 type nackKey struct {
@@ -115,6 +116,11 @@ func (r *Reassembler) Push(h MediaHeader, payload []byte, now time.Time) []Frame
 		return nil
 	}
 	p.frags[h.FragIdx] = append([]byte(nil), payload...)
+	if _, ok := r.lastNack[nackKey{h.FrameID, h.FragIdx}]; ok {
+		r.recovered++
+	} else if _, ok := r.lastNack[nackKey{h.FrameID, AllFragments}]; ok {
+		r.recovered++
+	}
 	p.got++
 	if h.Keyframe() {
 		p.hdr.Flags |= FlagKeyframe
@@ -253,6 +259,9 @@ func (r *Reassembler) collectNacks(now time.Time) []NackItem {
 	}
 	return out
 }
+
+// Recovered returns how many packets arrived after a NACK had asked for them (a merely late packet may be counted).
+func (r *Reassembler) Recovered() uint64 { return r.recovered }
 
 // PendingFrames returns how many frames are currently buffered incomplete or out of order.
 func (r *Reassembler) PendingFrames() int { return len(r.pending) }

@@ -74,7 +74,7 @@ class UdpCallManager(
     private var channelId: String? = null
     private val directory = MediaDirectory()
     private var pendingJoin: ClientJoin? = null
-    private var session: Session? = null
+    @Volatile private var session: Session? = null
     private var rejoining = false
     private var wsWasDown = false
     private var errorRejoins = 0
@@ -291,6 +291,8 @@ class UdpCallManager(
             s.client.requestKeyframe(media, Kind.SCREEN)
         }
     }
+
+    override fun mediaStats(): com.cove.chat.data.udpmedia.UdpMediaStats? = session?.client?.stats()
 
     override fun leaveCall() {
         channelId?.let { id -> scope.launch { wsManager.sendSignaling("call_leave", buildJsonObject { put("channel_id", id) }) } }

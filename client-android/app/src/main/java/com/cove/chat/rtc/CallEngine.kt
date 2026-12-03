@@ -77,6 +77,8 @@ interface CallEngine {
     /** Asks for a fresh keyframe from [userId] (every publisher when null). */
     fun requestKeyframe(userId: String?)
     fun leaveCall()
+    /** Telemetry of the running encrypted UDP call; null on engines without it (WebRTC) or when not connected. */
+    fun mediaStats(): com.cove.chat.data.udpmedia.UdpMediaStats? = null
 }
 
 /** Plain delegation of the existing WebRTC manager to [CallEngine], so that class stays untouched. */

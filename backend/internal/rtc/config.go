@@ -41,6 +41,11 @@ const (
 type Config struct {
 	Mode Mode
 
+	// LoopbackOnly keeps every socket on 127.0.0.1: ICE gathers loopback candidates only, mDNS is off and the embedded
+	// TURN server binds loopback. Meant for tests: Windows Firewall asks for permission every time a new test binary
+	// opens a socket on any other interface.
+	LoopbackOnly bool
+
 	// MaxParticipantsPerCall bounds both server resource usage (goroutines,
 	// PeerConnections, forwarded tracks) and the O(N) forwarding fan-out
 	// cost per published track. Enforced at call_join time.

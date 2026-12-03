@@ -76,7 +76,7 @@ private fun stringHash(s: String): Int {
 fun InitialsAvatar(id: String, name: String, size: Dp = 40.dp, modifier: Modifier = Modifier) {
     val key = id.ifEmpty { name }
     val color = if (key.isEmpty()) ChannelPalette[0] else ChannelPalette[stringHash(key) % ChannelPalette.size]
-    val text = name.trim().split(Regex("\\s+")).take(2).mapNotNull { it.firstOrNull()?.uppercase() }.joinToString("").ifEmpty { "#" }
+    val text = name.trim().split(Regex("\\s+")).take(2).mapNotNull { it.firstOrNull()?.let { c -> AppLanguage.uppercase(c.toString()) } }.joinToString("").ifEmpty { "#" }
     val context = androidx.compose.ui.platform.LocalContext.current
     val typeface = remember {
         runCatching { androidx.core.content.res.ResourcesCompat.getFont(context, com.cove.chat.R.font.vazirmatn) }.getOrNull()

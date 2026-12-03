@@ -170,7 +170,7 @@ fun SettingsScreen(onClose: () -> Unit, onLogout: () -> Unit, onOpenChat: (Strin
                     )
                 }
                 if (isServerAdmin(serverRole)) {
-                    Text(adm("admin.section").uppercase(), color = c.textMuted, fontSize = CoveType.caption.fontSize, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 12.dp, top = 24.dp, bottom = 8.dp))
+                    Text(AppLanguage.uppercase(adm("admin.section")), color = c.textMuted, fontSize = CoveType.caption.fontSize, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 12.dp, top = 24.dp, bottom = 8.dp))
                     CoveListRow(
                         title = SettingsPage.Admin.title,
                         onClick = { page = SettingsPage.Admin },
@@ -196,7 +196,7 @@ fun SettingsScreen(onClose: () -> Unit, onLogout: () -> Unit, onOpenChat: (Strin
                 Box(Modifier.size(48.dp).clickable { page = null }, contentAlignment = Alignment.Center) {
                     Icon(Icons.Outlined.ChevronLeft, "Back", tint = c.textPrimary, modifier = Modifier.size(26.dp).mirrorInRtl())
                 }
-                Text(AppLanguage.translate(current.title).uppercase(), color = c.textMuted, fontSize = CoveType.body.fontSize, fontWeight = FontWeight.Bold)
+                Text(AppLanguage.uppercase(AppLanguage.translate(current.title)), color = c.textMuted, fontSize = CoveType.body.fontSize, fontWeight = FontWeight.Bold)
             }
             SectionDivider()
             }

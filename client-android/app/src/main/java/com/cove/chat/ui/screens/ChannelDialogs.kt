@@ -193,6 +193,8 @@ fun ChannelSettingsDialog(
     var name by remember { mutableStateOf(channel.name) }
     var description by remember { mutableStateOf(channel.description) }
     var isPrivate by remember { mutableStateOf(channel.isPrivate) }
+    var retention by remember { mutableStateOf(channel.retentionDays) }
+    var showFiles by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
     var results by remember { mutableStateOf<List<UserSummary>>(emptyList()) }
     val selected = remember { mutableStateMapOf<String, UserSummary>() }
@@ -266,6 +268,9 @@ fun ChannelSettingsDialog(
                         listOfNotNull(created?.let { "Created $it" }, "You are $roleLabel").joinToString(" · "),
                         color = c.textMuted.copy(alpha = 0.8f), fontSize = CoveType.caption.fontSize
                     )
+                    if (channel.effectiveRetentionDays > 0) {
+                        Text("Messages are deleted after ${channel.effectiveRetentionDays} days", color = c.textMuted.copy(alpha = 0.8f), fontSize = CoveType.caption.fontSize)
+                    }
                 }
             }
             if (isAdmin) {
@@ -281,10 +286,17 @@ fun ChannelSettingsDialog(
                 FormField("Channel name") { CoveTextField(name, { name = it }) }
                 FormField("Description") { CoveTextField(description, { description = it }, placeholder = "What is this channel about?") }
                 CoveSwitchRow("Private channel", isPrivate, caption = "Hidden from Explore.") { isPrivate = it }
+                FieldLabel("Message retention")
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                    listOf(0 to "Server default", -1 to "Keep forever").chunked(2).forEach { opts -> RetentionChips(opts, retention) { retention = it } }
+                    RetentionChips(listOf(30 to "30 days", 90 to "90 days"), retention) { retention = it }
+                    RetentionChips(listOf(180 to "180 days", 365 to "365 days"), retention) { retention = it }
+                    Text("Messages and their files are deleted after this time. If the server also sets a limit, the shorter of the two applies, so a channel can never keep messages longer than the server allows.", color = c.textMuted, fontSize = CoveType.caption.fontSize)
+                }
                 CoveButton("Save changes", modifier = Modifier.fillMaxWidth(), size = ButtonSize.Lg, loading = saving, enabled = name.isNotBlank(), onClick = {
                     saving = true
                     scope.launch {
-                        api.updateChannel(channel.id, UpdateChannelRequest(name.trim(), description.trim(), isPrivate)).fold(
+                        api.updateChannel(channel.id, UpdateChannelRequest(name.trim(), description.trim(), isPrivate, retentionDays = retention)).fold(
                             onSuccess = { error = null; onChanged() },
                             onFailure = { error = it.message }
                         )
@@ -294,6 +306,9 @@ fun ChannelSettingsDialog(
             } else if (channel.description.isNotBlank()) {
                 Text(channel.description, color = c.textMuted, fontSize = CoveType.label.fontSize)
             }
+
+            CoveButton("Files", { showFiles = true }, variant = ButtonVariant.Secondary, modifier = Modifier.fillMaxWidth())
+            if (showFiles) ChannelFilesDialog(channel) { showFiles = false }
 
             if (inviteUrl != null) {
                 // The link itself is never shown: friends get an invite card, and the link is only for sharing outside Cove.
@@ -403,3 +418,13 @@ fun ChannelSettingsDialog(
 
 /** Largest group photo accepted before cropping (same cap as the web settings). */
 private const val MAX_GROUP_PHOTO_BYTES = 2 * 1024 * 1024
+
+/** One row of retention options; the selected value is filled. */
+@Composable
+private fun RetentionChips(options: List<Pair<Int, String>>, selected: Int, onPick: (Int) -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+        options.forEach { (days, label) ->
+            CoveButton(label, { onPick(days) }, variant = if (selected == days) ButtonVariant.Default else ButtonVariant.Secondary, size = ButtonSize.Sm)
+        }
+    }
+}

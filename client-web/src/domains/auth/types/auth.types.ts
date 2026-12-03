@@ -6,4 +6,6 @@ export interface PublicServerInfo {
 	demo?: boolean;
 	/** True when sign-up needs a solved proof-of-work challenge (an admin enabled it); false for the first account. */
 	captcha_required?: boolean;
+	/** Present when the server asks people to accept a privacy notice at sign-up. `text` is Markdown. */
+	privacy_notice?: { version: string; text: string };
 }

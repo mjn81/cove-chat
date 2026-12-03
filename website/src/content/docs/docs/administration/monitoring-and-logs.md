@@ -34,13 +34,55 @@ docker compose up -d
 
 Whatever lived only in the damaged file, usually the most recent changes, is lost. If you have an admin-panel backup and need those records back, restore it afterwards with `COVE_BACKUP_PASSPHRASE=... ./cove-server restore <file> --force`. A healthy database is reported as such and not touched.
 
-## Health checks
+## Health checks and metrics
 
-`GET /api/version` is public and needs no authentication, which makes it a suitable liveness probe:
+Three operational endpoints need no session and are meant for load balancers, Kubernetes probes and monitoring:
+
+| Endpoint | Answers |
+| --- | --- |
+| `GET /healthz` | `200` while the process runs (liveness). |
+| `GET /readyz` | `200` when a trivial database read and a storage check succeed. `503` while the server is shutting down or a check fails (readiness). |
+| `GET /metrics` | Prometheus text format. Off by default: `404` until you enable it. |
 
 ```bash
-curl -fsS https://chat.example.com/api/version
+curl -fsS https://chat.example.com/healthz
+curl -fsS https://chat.example.com/readyz
 ```
+
+`GET /api/version` is also public and still works as a simple probe.
+
+### Prometheus metrics
+
+Enable the endpoint in `config.toml`. When `token` is set, scrapers must send `Authorization: Bearer <token>`:
+
+```toml
+[metrics]
+enabled = true
+token = "a-long-random-string"
+```
+
+A matching scrape job:
+
+```yaml
+scrape_configs:
+  - job_name: cove
+    authorization:
+      credentials: a-long-random-string
+    static_configs:
+      - targets: ["chat.example.com:443"]
+    scheme: https
+```
+
+The endpoint exposes counts only, never message content or personal data:
+
+- `cove_ws_connections`: open WebSocket connections.
+- `cove_messages_sent_total`: messages stored since the process started.
+- `cove_call_rooms` and `cove_call_participants`: active calls and the people in them.
+- `cove_sfu_*`: joins, rejected joins, published tracks and packets and bytes relayed by the WebRTC call server.
+- `cove_udpmedia_packets_total{outcome}`: packets seen by the encrypted UDP media router (air-gapped mode), by outcome.
+- `go_*` and `process_*`: Go runtime and process metrics.
+
+Keep `/metrics` on a private network or restrict it in your [reverse proxy](/docs/self-hosting/reverse-proxy-tls/), and set a token when it is reachable from elsewhere.
 
 ## Things worth watching
 

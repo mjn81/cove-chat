@@ -1,5 +1,6 @@
 package com.cove.chat.ui.screens
 
+import com.cove.chat.ui.components.foldForSearch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -48,9 +49,9 @@ fun applyMention(value: String, username: String): String = value.substring(0, v
 
 /** Members matching [query] (null = everyone), excluding yourself, prefix matches first. */
 fun filterMentionMembers(members: List<MentionMember>, selfId: String, query: String?): List<MentionMember> {
-    val needle = query.orEmpty().lowercase()
-    return members.filter { it.id != selfId && it.username.lowercase().contains(needle) }
-        .sortedBy { if (it.username.lowercase().startsWith(needle)) 0 else 1 }
+    val needle = foldForSearch(query.orEmpty())
+    return members.filter { it.id != selfId && foldForSearch(it.username).contains(needle) }
+        .sortedBy { if (foldForSearch(it.username).startsWith(needle)) 0 else 1 }
 }
 
 /** Member list shown above the composer while typing an @mention, like the web `MentionPopup`. */

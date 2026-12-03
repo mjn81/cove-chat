@@ -117,3 +117,13 @@ func (m *MediaCall) Close() {
 		_ = c.Close()
 	}
 }
+
+// Stats returns a snapshot of the call's counters (cipher, epoch, packets, loss, NACKs, byte rates, RTT) for the call
+// telemetry panel. Byte rates are measured between two calls, so poll it about once a second.
+func (m *MediaCall) Stats() (udpmedia.Stats, error) {
+	c, err := m.active()
+	if err != nil {
+		return udpmedia.Stats{}, err
+	}
+	return c.Stats(), nil
+}

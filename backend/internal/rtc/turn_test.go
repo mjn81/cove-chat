@@ -20,12 +20,12 @@ func findFreePort(t *testing.T) int {
 	// TCP picks the number: some systems reserve whole ranges for one
 	// protocol, and UDP's sequential picks can stay inside such a range.
 	for range 100 {
-		l, err := net.Listen("tcp4", "0.0.0.0:0")
+		l, err := net.Listen("tcp4", "127.0.0.1:0")
 		if err != nil {
 			t.Fatalf("find free port: %v", err)
 		}
 		port := l.Addr().(*net.TCPAddr).Port
-		conn, udpErr := net.ListenPacket("udp4", "0.0.0.0:"+strconv.Itoa(port))
+		conn, udpErr := net.ListenPacket("udp4", "127.0.0.1:"+strconv.Itoa(port))
 		_ = l.Close()
 		if udpErr == nil {
 			_ = conn.Close()
@@ -46,6 +46,7 @@ func findFreePort(t *testing.T) int {
 func TestTURNServer_UDPAndTCPBothRespondToSTUNBinding(t *testing.T) {
 	port := findFreePort(t)
 	cfg := Config{
+		LoopbackOnly:     true,
 		PublicIP:         "127.0.0.1", // stand-in "public" IP for a same-host test
 		TURNPort:         port,
 		TURNRealm:        "test",

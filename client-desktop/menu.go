@@ -16,7 +16,7 @@ func (a *App) appMenu() *menu.Menu {
 		return nil
 	}
 	app := menu.NewMenu()
-	app.AddText("Quit Cove", keys.CmdOrCtrl("q"), func(*menu.CallbackData) { a.QuitApp() })
+	app.AddText(a.trayLabels().Quit, keys.CmdOrCtrl("q"), func(*menu.CallbackData) { a.QuitApp() })
 	return menu.NewMenuFromItems(
 		menu.SubMenu("Cove", app),
 		menu.EditMenu(), // keeps copy, paste and select-all working in the web view

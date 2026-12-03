@@ -1,5 +1,6 @@
 package com.cove.chat.ui.screens
 
+import com.cove.chat.ui.components.foldForSearch
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -391,7 +392,7 @@ private fun InstallBotDialog(channelId: String, onDismiss: () -> Unit, onInstall
         api.discoverBots(query.trim()).onSuccess { found = it.items }
     }
     val mineIds = mine.map { it.id }.toSet()
-    val list = (mine + found.filter { it.id !in mineIds }).filter { query.isBlank() || it.username.contains(query.trim().lowercase()) }
+    val list = (mine + found.filter { it.id !in mineIds }).filter { query.isBlank() || foldForSearch(it.username).contains(foldForSearch(query.trim())) }
 
     CoveDialog(
         onDismiss, title = "Add a bot to this channel",

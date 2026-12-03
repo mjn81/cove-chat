@@ -4,6 +4,7 @@ import type {
 	AdminAccount,
 	AdminOverview,
 	AuditEntry,
+	AuditVerifyResult,
 	ConfigSetting,
 	ConfigValue,
 	CreateInviteInput,
@@ -49,6 +50,33 @@ export const adminRevokeInvite = (code: string) =>
 /** One page of the audit trail, newest first; follow `next_cursor` for older entries. */
 export const adminAudit = (cursor?: string) =>
 	apiGetPage<AuditEntry>('/api/admin/audit', cursor, {}, MAX_PAGE_LIMIT);
+
+/** Recomputes the audit-log hash chain on the server. */
+export const adminAuditVerify = () =>
+	request<AuditVerifyResult>(apiClient.get('/api/admin/audit/verify'));
+
+/** The audit log as JSON Lines plus the checksum the server computed for the body. */
+export interface AuditExport {
+	blob: Blob;
+	/** SHA-256 of the body as sent by the server (hex), or '' when the header was not readable. */
+	serverSha256: string;
+	/** Chain head at the time of the export (hex). */
+	head: string;
+	filename: string;
+}
+
+/** Downloads the whole audit log, oldest entry first. */
+export async function adminAuditExport(): Promise<AuditExport> {
+	const res = await apiClient.get<Blob>('/api/admin/audit/export', { responseType: 'blob' });
+	const disposition = String(res.headers['content-disposition'] ?? '');
+	const filename = /filename="?([^";]+)"?/.exec(disposition)?.[1] ?? 'cove-audit.jsonl';
+	return {
+		blob: res.data,
+		serverSha256: String(res.headers['x-cove-export-sha256'] ?? ''),
+		head: String(res.headers['x-cove-audit-head'] ?? ''),
+		filename,
+	};
+}
 
 export const adminListAdmins = () =>
 	request<{ admins: AdminAccount[] }>(apiClient.get('/api/admin/admins'));

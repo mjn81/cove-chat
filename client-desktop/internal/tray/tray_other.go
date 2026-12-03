@@ -21,6 +21,17 @@ type Options struct {
 	OnQuit    func()
 }
 
+// Labels are the texts of the tray menu, in the app's language.
+type Labels struct {
+	Tooltip string
+	Show    string
+	Toggles []string
+	Quit    string
+}
+
+// SetLabels is a no-op where there is no tray.
+func SetLabels(Labels) {}
+
 // Start is a no-op where there is no tray.
 func Start(Options) bool { return false }
 

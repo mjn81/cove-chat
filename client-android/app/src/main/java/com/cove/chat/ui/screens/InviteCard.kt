@@ -1,5 +1,6 @@
 package com.cove.chat.ui.screens
 
+import com.cove.chat.ui.components.t
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -65,7 +66,7 @@ object InviteLinks {
     fun code(text: String): String? = pattern.find(text)?.groupValues?.get(1)
 
     /** The text sent to a friend (or shared) for an invite [url]. */
-    fun shareText(channelName: String, url: String) = "Join $channelName on Cove: $url"
+    fun shareText(channelName: String, url: String) = t("Join $channelName on Cove: $url")
 }
 
 /**

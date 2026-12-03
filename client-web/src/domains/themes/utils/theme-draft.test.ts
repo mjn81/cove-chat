@@ -115,6 +115,12 @@ describe('draftIssues', () => {
 });
 
 describe('export round trip', () => {
+	it('keeps the name in every language', () => {
+		const name = { en: 'Night', fa: 'شب', ar: 'ليل', ru: 'Ночь', tr: 'Gece' };
+		const d = { ...draftFromTheme(nord, {}, { asCopy: true }), name };
+		expect(draftToTheme(d).name).toEqual(name);
+	});
+
 	it('parses back to an equal theme', () => {
 		let d = draftFromTheme(dracula, {}, { asCopy: true, random: () => 0.7 });
 		d = { ...d, name: { en: 'Round Trip' }, author: 'Sam', license: 'CC0-1.0' };

@@ -1,5 +1,6 @@
 package com.cove.chat.service
 
+import com.cove.chat.ui.components.t
 import android.app.Notification
 import android.app.PendingIntent
 import android.app.Service
@@ -30,7 +31,7 @@ class ConnectionService : Service() {
         val notification: Notification = NotificationCompat.Builder(this, NotificationHelper.CHANNEL_SERVICE)
             .setSmallIcon(com.cove.chat.R.drawable.ic_notification)
             .setContentTitle("Cove")
-            .setContentText("Connected — you'll get messages and calls")
+            .setContentText(t("Connected — you'll get messages and calls"))
             .setPriority(NotificationCompat.PRIORITY_MIN)
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
             .setOngoing(true).setSilent(true).setShowWhen(false)

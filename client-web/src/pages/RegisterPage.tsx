@@ -17,6 +17,9 @@ import {
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { MarkdownText } from '@/components/markdown-text';
 import { isWails } from '@/utils/wails';
 import { APP_NAME } from '@/lib/brand';
 
@@ -44,6 +47,10 @@ export default function RegisterPage() {
 	// An admin can require a proof-of-work check (solved automatically by this client); the server never asks
 	// for it on the first account, which becomes the owner.
 	const needsCaptcha = Boolean(info?.captcha_required);
+	// A privacy notice must be accepted before an account can be created; the server refuses without its version.
+	const notice = info?.privacy_notice;
+	const [noticeAccepted, setNoticeAccepted] = useState(false);
+	const [noticeOpen, setNoticeOpen] = useState(false);
 
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
@@ -66,6 +73,10 @@ export default function RegisterPage() {
 			setError(t('auth.errors.captcha_required'));
 			return;
 		}
+		if (notice && !noticeAccepted) {
+			setError(t('auth.errors.privacy_notice_required'));
+			return;
+		}
 
 		setLoading(true);
 		try {
@@ -74,6 +85,7 @@ export default function RegisterPage() {
 				password,
 				needsInvite ? inviteCode.trim() : undefined,
 				needsCaptcha ? (captchaToken ?? undefined) : undefined,
+				notice && noticeAccepted ? notice.version : undefined,
 			);
 			navigate('/', { replace: true });
 		} catch (err: unknown) {
@@ -192,10 +204,30 @@ export default function RegisterPage() {
 							</div>
 						)}
 						{needsCaptcha && <CaptchaField key={captchaReset} onPayload={setCaptchaToken} />}
+						{notice && (
+							<div className="flex items-start gap-2 text-sm text-foreground">
+								<Checkbox
+									id="reg-privacy"
+									className="mt-0.5"
+									checked={noticeAccepted}
+									onCheckedChange={(v) => setNoticeAccepted(v === true)}
+								/>
+								<label htmlFor="reg-privacy" className="leading-snug">
+									{t('auth.privacy.accept')}{' '}
+									<button
+										type="button"
+										onClick={() => setNoticeOpen(true)}
+										className="text-primary hover:underline font-medium"
+									>
+										{t('auth.privacy.read')}
+									</button>
+								</label>
+							</div>
+						)}
 						<Button
 							type="submit"
 							className="w-full h-11 bg-primary hover:opacity-90 text-primary-foreground font-medium text-base mt-2 transition-colors"
-							disabled={loading || (needsCaptcha && !captchaToken)}
+							disabled={loading || (needsCaptcha && !captchaToken) || (Boolean(notice) && !noticeAccepted)}
 						>
 							{loading ? <span className="spinner" /> : t('auth.continue')}
 						</Button>
@@ -226,6 +258,20 @@ export default function RegisterPage() {
 					</CardFooter>
 				)}
 			</Card>
+
+			{notice && (
+				<Dialog open={noticeOpen} onOpenChange={setNoticeOpen}>
+					<DialogContent className="max-w-2xl">
+						<DialogHeader>
+							<DialogTitle>{t('auth.privacy.title')}</DialogTitle>
+							<DialogDescription>{t('auth.privacy.version', { version: notice.version })}</DialogDescription>
+						</DialogHeader>
+						<div className="max-h-[60vh] overflow-y-auto text-sm">
+							<MarkdownText text={notice.text} mode="document" />
+						</div>
+					</DialogContent>
+				</Dialog>
+			)}
 
 			<div className="absolute bottom-8 flex flex-col items-center gap-1 opacity-40 hover:opacity-100 transition-opacity duration-300">
 				<p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground select-none">

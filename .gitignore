@@ -1,6 +1,7 @@
 .DS_Store
 *.log
 /backend/data/
+/backend/bin/
 config.toml
 # Instance configs under ops/ hold no secrets (those live in .env on the server) and are deployed from the repo.
 !ops/instances/*/config.toml
@@ -52,3 +53,6 @@ desktop.ini
 /docs/design/
 /docs/security-review-*.md
 /*-plan.md
+
+# Private planning notes (business strategy, not for the public repo)
+/private/

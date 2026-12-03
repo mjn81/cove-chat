@@ -13,6 +13,7 @@ import { getChannelDisplayName, useAuthStore, useChannelStore } from '@/store/st
 import { isDirectMessage } from '@/utils/channel';
 import { wsSendMessage } from '@/ws';
 import { encodePackShare } from '../utils/pack-share';
+import { foldForSearch } from '@/utils/search';
 
 interface PackShareDialogProps {
 	/** Pack to share; null keeps the dialog closed. */
@@ -37,7 +38,7 @@ export function PackShareDialog({ packId, onOpenChange }: PackShareDialogProps) 
 	const filtered = useMemo(
 		() =>
 			channels
-				.filter((c) => getChannelDisplayName(c, userId).toLowerCase().includes(search.toLowerCase()))
+				.filter((c) => foldForSearch(getChannelDisplayName(c, userId)).includes(foldForSearch(search)))
 				.sort((a, b) => getChannelDisplayName(a, userId).localeCompare(getChannelDisplayName(b, userId))),
 		[channels, search, userId],
 	);

@@ -7,6 +7,7 @@ import { getFileUrl } from '@/api/client';
 
 import { SYSTEM_AVATAR_ID } from '@/domains/desktop/utils/sender-avatar';
 import i18n from '@/i18n';
+import { upperForUi } from '@/utils/locale';
 
 /** Sentinel avatar id the server gives its built-in Cove account; rendered from the bundled icon. */
 export { SYSTEM_AVATAR_ID };
@@ -103,7 +104,7 @@ export function ChannelInitialsAvatar({
 		.trim()
 		.split(/\s+/)
 		.slice(0, 2)
-		.map((w) => w[0]?.toUpperCase() ?? '')
+		.map((w) => upperForUi(w[0] ?? ''))
 		.join('');
 
 	const text = initials || '#';

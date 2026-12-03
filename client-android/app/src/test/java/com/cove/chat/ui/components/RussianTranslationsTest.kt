@@ -98,7 +98,7 @@ class RussianTranslationsTest {
             "bob is offline right now. It will answer when it is back.", "Manage bob", "Remove bob from this channel?", "Remove bob",
             "Delete bob? It is removed from every channel and its token stops working. Its past messages stay.",
             "bob is offline and cannot answer right now.", "In 5 channels", "You have reached the limit of 5 bots.",
-            "Missing value for \"x\".", "\"x\" has an invalid value.", "Unexpected value \"x\".", "\"x\" must be one of its listed choices.",
+            "Missing value for \"x\".", "\"x\" has an invalid value.", "Unexpected value \"x\".", "\"x\" must be one of its listed choices.", "Messages are deleted after 30 days", "12.5 KB/s", "30 ms",
         )
         val used = mutableSetOf<Pattern>()
         for (sample in samples) {

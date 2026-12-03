@@ -39,7 +39,7 @@ import {
 	screenLimit,
 	type PlayoutState,
 } from './udp-policy';
-import { createWailsMediaBridge, type MediaBridge } from './udp-bridge';
+import { createWailsMediaBridge, type MediaBridge, type UdpCallStats } from './udp-bridge';
 import type { WebRTCOptions } from './WebRTCManager';
 
 const CONNECT_TIMEOUT_MS = 12_000;
@@ -159,6 +159,19 @@ export class UdpMediaManager {
 				void this.leave();
 			}
 		}, CONNECT_TIMEOUT_MS);
+	}
+
+	/**
+	 * A telemetry snapshot of the running call (cipher, key epoch, packets, loss, NACKs, byte rates, round trip), or null
+	 * when no call is connected or the bridge cannot answer. Byte rates are measured between two calls.
+	 */
+	public async stats(): Promise<UdpCallStats | null> {
+		if (!this.bridge || !this.channelId) return null;
+		try {
+			return await this.bridge.stats();
+		} catch {
+			return null;
+		}
 	}
 
 	/** Leaves the call and releases devices, decoders and the UDP session. */

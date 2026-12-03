@@ -22,7 +22,7 @@ func TestInterceptors_NACKAndTWCCAreNegotiated(t *testing.T) {
 	sender := newFakeSender()
 	membership := &fakeMembership{allowed: map[string]bool{}}
 
-	mgr, err := NewManager(Config{}, membership, sender)
+	mgr, err := NewManager(Config{LoopbackOnly: true}, membership, sender)
 	if err != nil {
 		t.Fatalf("NewManager: %v", err)
 	}

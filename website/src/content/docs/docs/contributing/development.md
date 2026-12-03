@@ -23,6 +23,8 @@ make dev          # backend and web client together
 
 Or separately: `make dev-back` and `make dev-front`. The web client runs on `http://localhost:5173`, which matches the default `server.frontend_origin`.
 
+`make dev-back` builds the server to a fixed path (`backend/bin/cove-server-dev`, with `.exe` on Windows) and runs that file. `go run` would use a new temporary path on every start, and Windows Defender Firewall would ask for network access each time. With a fixed path it asks once and remembers your answer.
+
 ## Conventions
 
 - Use `make` targets rather than raw `go` or `pnpm` commands whenever one exists.

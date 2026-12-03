@@ -42,7 +42,11 @@ func newTURNServer(cfg Config) (*turnServer, error) {
 		return nil, fmt.Errorf("rtc: embedded TURN requires a valid public_ip, got %q", cfg.PublicIP)
 	}
 
-	udpConn, err := net.ListenPacket("udp4", fmt.Sprintf("0.0.0.0:%d", cfg.TURNPort))
+	bindHost := "0.0.0.0"
+	if cfg.LoopbackOnly {
+		bindHost = "127.0.0.1"
+	}
+	udpConn, err := net.ListenPacket("udp4", fmt.Sprintf("%s:%d", bindHost, cfg.TURNPort))
 	if err != nil {
 		return nil, fmt.Errorf("rtc: TURN UDP listener on :%d failed: %w", cfg.TURNPort, err)
 	}
@@ -57,7 +61,7 @@ func newTURNServer(cfg Config) (*turnServer, error) {
 				PermissionHandler: turnPermissionHandler,
 				RelayAddressGenerator: &pionturn.RelayAddressGeneratorStatic{
 					RelayAddress: relayIP,
-					Address:      "0.0.0.0",
+					Address:      bindHost,
 				},
 			},
 		},
@@ -68,7 +72,7 @@ func newTURNServer(cfg Config) (*turnServer, error) {
 	// server, so this must not fail the whole thing — just log and move on
 	// without the fallback.
 	var tcpListener net.Listener
-	if l, tcpErr := net.Listen("tcp4", fmt.Sprintf("0.0.0.0:%d", cfg.TURNPort)); tcpErr != nil {
+	if l, tcpErr := net.Listen("tcp4", fmt.Sprintf("%s:%d", bindHost, cfg.TURNPort)); tcpErr != nil {
 		logger.Warnf("rtc: TURN TCP fallback listener on :%d failed (continuing UDP-only): %v", cfg.TURNPort, tcpErr)
 	} else {
 		tcpListener = l
@@ -78,7 +82,7 @@ func newTURNServer(cfg Config) (*turnServer, error) {
 				PermissionHandler: turnPermissionHandler,
 				RelayAddressGenerator: &pionturn.RelayAddressGeneratorStatic{
 					RelayAddress: relayIP,
-					Address:      "0.0.0.0",
+					Address:      bindHost,
 				},
 			},
 		}

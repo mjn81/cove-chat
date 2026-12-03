@@ -19,6 +19,7 @@ import { base64ToBytes } from '@/ws';
 import { decryptAndDecompressFile } from '@/utils/file';
 import { encryptAndUploadFile } from '@/domains/files/utils/upload-encrypted-file';
 import { hasTextBody } from '@/domains/messages/utils/message-types';
+import { foldForSearch } from '@/utils/search';
 
 interface ForwardModalProps {
 	/** Messages to forward, oldest first. Omit when sharing a file instead. */
@@ -42,7 +43,7 @@ export const ForwardModal: React.FC<ForwardModalProps> = ({ messages = [], outgo
 		return channels
 			.filter((c) => {
 				const displayName = getChannelDisplayName(c, user?.id || '');
-				return displayName.toLowerCase().includes(search.toLowerCase());
+				return foldForSearch(displayName).includes(foldForSearch(search));
 			})
 			.sort((a, b) => {
 				const nameA = getChannelDisplayName(a, user?.id || '');

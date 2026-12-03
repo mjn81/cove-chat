@@ -35,6 +35,8 @@ type AdminOverviewResponse struct {
 	RegistrationMode string `json:"registration_mode" example:"invite_only"`
 	UptimeSeconds    int64  `json:"uptime_seconds" example:"86400"`
 	DataSizeBytes    int64  `json:"data_size_bytes" example:"10485760"`
+	// RetentionMessagesDays is the server default message retention (0 = forever); change it in config.toml.
+	RetentionMessagesDays int `json:"retention_messages_days" example:"0"`
 }
 
 // ConfigSettingResponse is one editable setting with its current value.
@@ -240,6 +242,7 @@ func (h *Handler) AdminOverview(w http.ResponseWriter, r *http.Request) {
 	}
 	writeJSON(w, http.StatusOK, AdminOverviewResponse{
 		Version:          appVersion,
+		RetentionMessagesDays: h.RetentionMessagesDays,
 		Domain:           h.ServerDomain,
 		Users:            active,
 		Channels:         len(channels),

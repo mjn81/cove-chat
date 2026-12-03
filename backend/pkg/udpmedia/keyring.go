@@ -60,6 +60,7 @@ type Keyring struct {
 	next      *epochKeys // derived lazily and cached so forged next-epoch packets cost no repeated HKDF work
 	prevUntil time.Time
 	now       func() time.Time
+	ratchets  uint64
 }
 
 // SetClock replaces the time source; tests use it to cross the rotation interval without sleeping.
@@ -67,6 +68,13 @@ func (k *Keyring) SetClock(now func() time.Time) {
 	k.mu.Lock()
 	defer k.mu.Unlock()
 	k.now = now
+}
+
+// Ratchets returns how many times the keys have been ratcheted to a new epoch, by sending or by a peer that moved first.
+func (k *Keyring) Ratchets() uint64 {
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	return k.ratchets
 }
 
 // SessionID returns the session identifier carried in every packet header.
@@ -158,6 +166,7 @@ func (k *Keyring) ratchet(e *epochKeys) (*epochKeys, error) {
 }
 
 func (k *Keyring) commit(next *epochKeys) {
+	k.ratchets++
 	// Dropping the reference to the old pseudo-random key gives forward secrecy for epochs older than prev.
 	if k.prev != nil {
 		k.prev.prk = nil

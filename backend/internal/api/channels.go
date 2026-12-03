@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
 	"sort"
 	"strings"
@@ -14,6 +15,8 @@ import (
 	"cove/backend/internal/db"
 	"cove/backend/internal/logger"
 	"cove/backend/internal/models"
+	"cove/backend/internal/retention"
+	"cove/backend/internal/store"
 )
 
 // Input bounds for channel endpoints. They are generous for real use and exist so a client cannot store or
@@ -237,7 +240,7 @@ func (h *Handler) ExploreChannels(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	searchQuery := strings.ToLower(r.URL.Query().Get("q"))
+	searchQuery := store.FoldSearch(r.URL.Query().Get("q"))
 	allChannels, err := h.Store.ListAllChannels()
 	if err != nil {
 		writeInternal(w, "explore channels", err, "apiErrors.channels_list_failed")
@@ -250,7 +253,7 @@ func (h *Handler) ExploreChannels(w http.ResponseWriter, r *http.Request) {
 		if ch.IsPrivate {
 			continue // Hide private
 		}
-		if searchQuery == "" || strings.Contains(strings.ToLower(ch.Name), searchQuery) {
+		if searchQuery == "" || strings.Contains(store.FoldSearch(ch.Name), searchQuery) {
 			matched = append(matched, ch)
 		}
 	}
@@ -365,10 +368,24 @@ func (h *Handler) UpdateChannel(w http.ResponseWriter, r *http.Request) {
 	if body.IsPrivate != nil {
 		ch.IsPrivate = *body.IsPrivate
 	}
+	oldRetention := ch.RetentionDays
+	if body.RetentionDays != nil {
+		if !retention.ValidChannelDays(*body.RetentionDays) {
+			writeError(w, http.StatusBadRequest, "apiErrors.invalid_retention")
+			return
+		}
+		ch.RetentionDays = *body.RetentionDays
+	}
 
 	if err := h.Store.UpdateChannel(ch); err != nil {
 		writeInternal(w, "update channel "+ch.ID, err, "apiErrors.channel_update_failed")
 		return
+	}
+
+	if ch.RetentionDays != oldRetention {
+		if actor, err := h.Store.GetUser(session.UserID); err == nil {
+			h.audit(actor, "channel.retention", fmt.Sprintf("%s %d->%d", ch.ID, oldRetention, ch.RetentionDays))
+		}
 	}
 
 	if h.Hub != nil {
@@ -977,6 +994,8 @@ func (h *Handler) toChannelResponse(ch *models.Channel, userID string) ChannelRe
 		InviteLink:            inviteLink,
 		CreatorID:             ch.CreatorID,
 		UserRole:              userRole,
+		RetentionDays:          ch.RetentionDays,
+		EffectiveRetentionDays: retention.Effective(h.RetentionMessagesDays, ch.RetentionDays),
 		Members:               memberIDs,
 		MemberNames:           memberNames,
 		MemberAvatars:         memberAvatars,

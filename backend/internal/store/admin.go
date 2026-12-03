@@ -294,6 +294,17 @@ func (s *Store) Audit(actor *models.User, action, target string) error {
 // ListAudit returns the newest entries first.
 func (s *Store) ListAudit(limit int) ([]*models.AuditEntry, error) { return s.db.ListAudit(limit) }
 
+// ChainAudit links audit entries that predate the hash chain (once, at start-up) and returns how many it linked.
+func (s *Store) ChainAudit() (int, error) { return s.db.ChainAudit() }
+
+// VerifyAudit walks the audit chain and reports the first entry that does not match.
+func (s *Store) VerifyAudit() (db.AuditVerifyResult, error) { return s.db.VerifyAudit() }
+
+// AuditSnapshot gives fn the chain head and a walker over all entries, oldest first, from one consistent snapshot.
+func (s *Store) AuditSnapshot(fn func(head string, each func(func(*models.AuditEntry) error) error) error) error {
+	return s.db.AuditSnapshot(fn)
+}
+
 // Backup writes a snapshot of the whole database to w.
 func (s *Store) Backup(w io.Writer) error { return s.db.Backup(w) }
 

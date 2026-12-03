@@ -25,7 +25,7 @@ func (nopSender) BroadcastVoiceState(string, []string)      {}
 
 func joinStats(t *testing.T, status string) rtc.Stats {
 	t.Helper()
-	mgr, err := rtc.NewManager(rtc.Config{MaxParticipantsPerCall: 4}, statusMembership{status: status}, nopSender{})
+	mgr, err := rtc.NewManager(rtc.Config{LoopbackOnly: true, MaxParticipantsPerCall: 4}, statusMembership{status: status}, nopSender{})
 	if err != nil {
 		t.Fatalf("NewManager: %v", err)
 	}

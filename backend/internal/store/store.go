@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"cove/backend/internal/crypto"
@@ -37,6 +38,8 @@ func rule(msg string) error { return ruleError(msg) }
 // messages, presence, and files.
 type Store struct {
 	db *db.DB
+	// messagesSaved counts messages persisted by SaveMessage since the process started (for /metrics).
+	messagesSaved atomic.Uint64
 }
 
 // New creates a Store backed by the given DB.
@@ -145,9 +148,9 @@ func (s *Store) SearchUsers(query string) ([]*models.User, error) {
 		return nil, err
 	}
 	var matched []*models.User
-	q := strings.ToLower(query)
+	q := FoldSearch(query)
 	for _, u := range users {
-		if u.Status != "deleted" && !u.IsSystem && strings.Contains(strings.ToLower(u.Username), q) {
+		if u.Status != "deleted" && !u.IsSystem && strings.Contains(FoldSearch(u.Username), q) {
 			safeUser := &models.User{
 				ID:        u.ID,
 				Username:  u.Username,
@@ -528,8 +531,18 @@ func (s *Store) DecryptChannelKey(ch *models.Channel, kek []byte) ([]byte, error
 
 // SaveMessage persists an encrypted message to BadgerDB.
 func (s *Store) SaveMessage(msg *models.Message) error {
-	return s.db.SetMessage(msg)
+	if err := s.db.SetMessage(msg); err != nil {
+		return err
+	}
+	s.messagesSaved.Add(1)
+	return nil
 }
+
+// MessagesSaved returns how many messages SaveMessage has stored since the process started.
+func (s *Store) MessagesSaved() uint64 { return s.messagesSaved.Load() }
+
+// Ping runs a trivial database read, for the readiness probe. A missing key counts as success.
+func (s *Store) Ping() error { return s.db.Ping() }
 
 // GetMessage retrieves a specific message.
 func (s *Store) GetMessage(channelID string, messageID string) (*models.Message, error) {

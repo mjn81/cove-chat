@@ -307,6 +307,47 @@ Default: `true` (commented out in the example; optional)
 
 tell the owner and admins (once per version) when a new release is out
 
+## `[metrics]`
+
+Prometheus metrics at GET /metrics (active WebSocket connections, messages sent, calls, SFU and media router
+counters, Go runtime). /healthz and /readyz are always available and need no session. When token is set, scrapers
+must send "Authorization: Bearer <token>". Keep the endpoint on a private network or behind your proxy.
+
+### `metrics.enabled`
+
+Default: `false` (commented out in the example; optional)
+
+### `metrics.token`
+
+Default: `""` (commented out in the example; optional)
+
+## `[retention]`
+
+Message retention. Messages older than messages_days are deleted together with their files (checked hourly and at
+start-up; a summary line per run goes to the audit log). 0 keeps everything. Channel owners and admins can choose a
+shorter period for their channel (30, 90, 180 or 365 days); the stricter value always wins, so a channel can never
+keep messages longer than this server default. Whisper chats are never stored and are not affected.
+
+### `retention.messages_days`
+
+Default: `0` (commented out in the example; optional)
+
+## `[privacy]`
+
+When notice_version is set, people must tick a box saying they have read the notice before they can create an
+account. The notice text is the Markdown file notice_file (relative to this config file) and is shown in a dialog on
+the sign-up screen of the web and Android apps. The accepted version and the time are stored on the account and
+written to the audit log. Change notice_version when the text changes; existing accounts are not blocked. Off while
+notice_version is empty.
+
+### `privacy.notice_version`
+
+Default: `"2026-01"` (commented out in the example; optional)
+
+### `privacy.notice_file`
+
+Default: `"privacy-notice.md"` (commented out in the example; optional)
+
 ## `[emoji]`
 
 The emoji styles are built into the server binary (no internet needed). Users pick one of the enabled styles;

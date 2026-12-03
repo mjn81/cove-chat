@@ -66,7 +66,9 @@ data class RegisterRequest(
     val password: String,
     @SerialName("invite_code") val inviteCode: String? = null,
     /** Solved sign-up proof-of-work payload (see `solveCaptcha`); null when the server does not ask for one. */
-    val captcha: String? = null
+    val captcha: String? = null,
+    /** Version of the privacy notice the person accepted; null when the server has no notice. */
+    @SerialName("privacy_notice_version") val privacyNoticeVersion: String? = null
 )
 
 @Serializable
@@ -101,6 +103,10 @@ data class Channel(
     /** Group photo (a file id), empty when the group has none. */
     @SerialName("avatar_id") val avatarId: String? = null,
     @SerialName("created_at") val createdAt: String = "",
+    /** The channel's own message retention: 0 = server default, -1 = forever, or 30/90/180/365 days. */
+    @SerialName("retention_days") val retentionDays: Int = 0,
+    /** What applies once the server default is counted; 0 = messages are kept forever. */
+    @SerialName("effective_retention_days") val effectiveRetentionDays: Int = 0,
     @SerialName("unread_count") val unreadCount: Int = 0,
     @SerialName("last_message_at") val lastMessageAt: String = "",
     @SerialName("last_message_ciphertext") val lastMessageCiphertext: String? = null,
@@ -260,7 +266,9 @@ data class UpdateChannelRequest(
     val description: String? = null,
     @SerialName("is_private") val isPrivate: Boolean? = null,
     /** A file id to set the group photo, or "" to remove it. */
-    @SerialName("avatar_id") val avatarId: String? = null
+    @SerialName("avatar_id") val avatarId: String? = null,
+    /** 0 = server default, -1 = forever, or 30/90/180/365 days (owners and admins only). */
+    @SerialName("retention_days") val retentionDays: Int? = null
 )
 
 /** Result of adding members: who joined and who was refused, with the server's reason. */

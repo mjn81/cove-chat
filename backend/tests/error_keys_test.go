@@ -10,7 +10,7 @@ import (
 )
 
 // keyedHandlers are the user-facing handler files whose error messages are i18n keys the clients translate.
-var keyedHandlers = []string{"channels.go", "files.go", "users.go", "relationships.go", "messages.go"}
+var keyedHandlers = []string{"channels.go", "files.go", "users.go", "relationships.go", "messages.go", "channel_files.go"}
 
 var (
 	// the message argument of writeError / writeInternal / decodeJSON*, when it is a string literal or a Sprintf format

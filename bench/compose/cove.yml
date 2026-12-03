@@ -1,0 +1,12 @@
+# Cove with its embedded BadgerDB: one container, no external database.
+name: covebench-cove
+services:
+  cove:
+    build:
+      context: ../../backend
+      dockerfile: Dockerfile
+    image: cove-server:bench
+    ports:
+      - "4000:4000"
+    volumes:
+      - ../cove/config.bench.toml:/app/config.toml:ro

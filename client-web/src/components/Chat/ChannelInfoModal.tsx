@@ -10,6 +10,7 @@ import {
 	SlidersHorizontal,
 	Share2,
 	Shield,
+	Timer,
 } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
@@ -22,10 +23,12 @@ import { isDirectMessage } from '@/utils/channel';
 import { getFileUrl } from '@/api/client';
 import { useAuthStore } from '@/store/auth.slice';
 import { useChannelStore } from '@/store/channels.slice';
-import { isAdmin } from '@/utils/role';
+import { getRoleKey, isAdmin } from '@/utils/role';
 import { cn } from '@/lib/utils';
 import { currentInviteUrl } from '@/domains/channels/utils/invite-link';
 import { FriendPickerModal } from '../FriendPickerModal';
+import { ChannelFilesTab } from './files/ChannelFilesTab';
+import { formatLocale } from '@/utils/locale';
 
 interface ChannelInfoModalProps {
 	channel: Channel;
@@ -76,6 +79,7 @@ export const ChannelInfoModal: React.FC<ChannelInfoModalProps> = ({
 
 	const [copied, setCopied] = useState(false);
 	const [showFriendPicker, setShowFriendPicker] = useState(false);
+	const [tab, setTab] = useState<'info' | 'files'>('info');
 
 	const canManage = isAdmin(liveChannel.user_role);
 
@@ -87,7 +91,7 @@ export const ChannelInfoModal: React.FC<ChannelInfoModalProps> = ({
 	};
 
 	const formattedDate = liveChannel.created_at
-		? new Date(liveChannel.created_at).toLocaleDateString(undefined, {
+		? new Date(liveChannel.created_at).toLocaleDateString(formatLocale(), {
 				year: 'numeric',
 				month: 'short',
 				day: 'numeric',
@@ -167,8 +171,26 @@ export const ChannelInfoModal: React.FC<ChannelInfoModalProps> = ({
 					)}
 				</div>
 
+				<div className="flex gap-2" role="tablist">
+					{(['info', 'files'] as const).map((id) => (
+						<Button
+							key={id}
+							type="button"
+							size="sm"
+							role="tab"
+							aria-selected={tab === id}
+							variant={tab === id ? 'default' : 'secondary'}
+							onClick={() => setTab(id)}
+						>
+							{t(`channel.info.tab_${id}`)}
+						</Button>
+					))}
+				</div>
+
+				{tab === 'files' && <ChannelFilesTab channelId={liveChannel.id} />}
+
 				{/* Meta card */}
-				<div className="flex w-full min-w-0 flex-col gap-3 rounded-lg border border-border bg-muted p-4 sm:p-5">
+				<div className={cn(tab !== 'info' && 'hidden', 'flex w-full min-w-0 flex-col gap-3 rounded-lg border border-border bg-muted p-4 sm:p-5')}>
 					<InfoRow icon={<Users size={16} />} label={t('channel.info.members')}>
 						{memberCount}
 					</InfoRow>
@@ -179,12 +201,21 @@ export const ChannelInfoModal: React.FC<ChannelInfoModalProps> = ({
 						{formattedDate}
 					</InfoRow>
 
+					{(liveChannel.effective_retention_days ?? 0) > 0 && (
+						<>
+							<Separator />
+							<InfoRow icon={<Timer size={16} />} label={t('channel.info.retention_label')}>
+								{t('channel.info.retention', { days: liveChannel.effective_retention_days })}
+							</InfoRow>
+						</>
+					)}
+
 					{liveChannel.user_role && (
 						<>
 							<Separator />
 							<InfoRow icon={<Shield size={16} />} label={t('channel.info.your_role')}>
 								<Badge variant="secondary" className="uppercase tracking-wider">
-									{liveChannel.user_role}
+									{t(getRoleKey(liveChannel.user_role))}
 								</Badge>
 							</InfoRow>
 						</>
@@ -237,7 +268,7 @@ export const ChannelInfoModal: React.FC<ChannelInfoModalProps> = ({
 				</div>
 
 				{/* Admin actions */}
-				{canManage && onOpenSettings && (
+				{tab === 'info' && canManage && onOpenSettings && (
 					<Button
 						type="button"
 						variant="secondary"

@@ -1,0 +1,23 @@
+# Rocket.Chat with MongoDB (single-node replica set, which Rocket.Chat requires).
+name: covebench-rocketchat
+services:
+  mongodb:
+    image: mongo:6.0.16
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "try { rs.status().ok } catch (e) { rs.initiate({_id: 'rs0', members: [{_id: 0, host: 'mongodb:27017'}]}).ok }"]
+      interval: 5s
+      timeout: 10s
+      retries: 30
+  rocketchat:
+    image: rocket.chat:6.10.1
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    environment:
+      MONGO_URL: mongodb://mongodb:27017/rocketchat?replicaSet=rs0
+      MONGO_OPLOG_URL: mongodb://mongodb:27017/local?replicaSet=rs0
+      ROOT_URL: http://localhost:3000
+      PORT: "3000"

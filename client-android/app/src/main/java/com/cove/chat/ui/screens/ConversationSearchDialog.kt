@@ -1,5 +1,6 @@
 package com.cove.chat.ui.screens
 
+import com.cove.chat.ui.components.foldForSearch
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.shape.CircleShape
@@ -145,12 +146,12 @@ fun ConversationSearchDialog(
         api.searchUsers(debounced).onSuccess { found = it }
     }
 
-    val q = query.trim().lowercase()
+    val q = foldForSearch(query.trim())
     val filtered = channels.filter { ch ->
         if (filter == SearchFilter.Dms && !ch.isDirectMessage) return@filter false
         if (filter == SearchFilter.Channels && ch.isDirectMessage) return@filter false
         if (filter == SearchFilter.Explore || filter == SearchFilter.Bots) return@filter false
-        q.isEmpty() || ch.displayName(me).lowercase().contains(q) || ch.description.lowercase().contains(q)
+        q.isEmpty() || foldForSearch(ch.displayName(me)).contains(q) || foldForSearch(ch.description).contains(q)
     }
     val dms = filtered.filter { it.isDirectMessage }
     val groups = filtered.filter { !it.isDirectMessage }

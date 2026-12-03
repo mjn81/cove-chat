@@ -46,6 +46,10 @@ class Reassembler(
     private var lastKeyReq = NONE
     private var lastWaitDropAt = NONE // last time a delta frame was dropped for lack of a keyframe
     private val lastNack = HashMap<Pair<Long, Int>, Long>()
+    private var recoveredCount = 0L
+
+    /** Packets that arrived after a NACK had asked for them (a merely late packet may be counted). */
+    val recovered: Long get() = recoveredCount
 
     /** Frames currently buffered incomplete or out of order. */
     val pendingFrames: Int get() = pending.size
@@ -64,6 +68,7 @@ class Reassembler(
         if (p == null) { p = Partial(h, arrayOfNulls(h.fragCnt), now); pending[h.frameId] = p }
         if (h.fragCnt != p.frags.size || p.frags[h.fragIdx] != null) return emptyList()
         p.frags[h.fragIdx] = payload.copyOf()
+        if (lastNack.containsKey(h.frameId to h.fragIdx) || lastNack.containsKey(h.frameId to Wire.ALL_FRAGMENTS)) recoveredCount++
         p.got++
         if (h.keyframe) p.keyframe = true
         val out = drain(now)

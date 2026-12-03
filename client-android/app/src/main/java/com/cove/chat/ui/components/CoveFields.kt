@@ -41,7 +41,7 @@ import com.cove.chat.ui.theme.ThemeSettings
 fun FieldLabel(text: String, required: Boolean = false) {
     Text(
         text = buildAnnotatedString {
-            append(AppLanguage.translate(text).uppercase())
+            append(AppLanguage.uppercase(AppLanguage.translate(text)))
             if (required) withStyle(SpanStyle(color = MaterialTheme.colorScheme.error)) { append(" *") }
         },
         color = CoveTheme.extendedColors.textMuted,

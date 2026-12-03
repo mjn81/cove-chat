@@ -4,7 +4,7 @@ package com.cove.chat.ui.components
 internal val AdminTr: Map<String, String> = mapOf(
     "Server admin" to "Sunucu yöneticisi",
     "Administration" to "Yönetim",
-    "Overview" to "Genel Bakış",
+    "Overview" to "Genel bakış",
     "Registration" to "Kayıt",
     "Settings" to "Ayarlar",
     "Admins" to "Yöneticiler",

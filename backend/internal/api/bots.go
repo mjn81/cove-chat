@@ -250,7 +250,7 @@ func (h *Handler) DiscoverBots(w http.ResponseWriter, r *http.Request) {
 		writeInternal(w, "discover bots", err, "apiErrors.bots_load_failed")
 		return
 	}
-	q := strings.ToLower(strings.TrimSpace(r.URL.Query().Get("q")))
+	q := store.FoldSearch(strings.TrimSpace(r.URL.Query().Get("q")))
 	cfg := h.botSettings()
 	items := make([]BotResponse, 0)
 	for _, b := range all {
@@ -261,7 +261,7 @@ func (h *Handler) DiscoverBots(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			continue
 		}
-		if q != "" && !strings.Contains(strings.ToLower(u.Username), q) && !strings.Contains(strings.ToLower(b.Description), q) {
+		if q != "" && !strings.Contains(store.FoldSearch(u.Username), q) && !strings.Contains(store.FoldSearch(b.Description), q) {
 			continue
 		}
 		items = append(items, h.botView(b, u, b.OwnerID == caller.ID))

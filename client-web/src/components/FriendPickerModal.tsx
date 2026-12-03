@@ -16,6 +16,7 @@ import { wsSendMessage } from '@/ws';
 import { encodeInvite } from '@/domains/channels/utils/invite-message';
 import { logger } from '@/utils/logger';
 import { useServerCapabilities } from '@/domains/system/api/use-server-capabilities';
+import { foldForSearch } from '@/utils/search';
 
 interface FriendPickerModalProps {
 	open: boolean;
@@ -55,7 +56,7 @@ export const FriendPickerModal: React.FC<FriendPickerModalProps> = ({
 
 	const friends = relationships.filter((r) => r.type === 'friend');
 	const filteredFriends = friends.filter((f) =>
-		f.user?.username.toLowerCase().includes(search.toLowerCase()),
+		foldForSearch(f.user?.username ?? '').includes(foldForSearch(search)),
 	);
 
 	const toggleSelect = (uid: string) => {

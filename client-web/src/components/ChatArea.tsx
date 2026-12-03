@@ -42,6 +42,7 @@ import { VoiceCallStage } from './Voice/VoiceCallStage';
 import { useVoiceStore } from '@/store/voiceStore';
 import { hasTextBody } from '@/domains/messages/utils/message-types';
 import { EmojiDock } from '@/domains/messages/components/emoji-dock';
+import { foldForSearch } from '@/utils/search';
 
 interface ChatAreaProps {
 	channel: Channel;
@@ -95,7 +96,7 @@ const ChatArea = memo(({ channel }: ChatAreaProps) => {
 		() =>
 			searchQuery
 				? messages.filter((m) =>
-						m.text?.toLowerCase().includes(searchQuery.toLowerCase()),
+						foldForSearch(m.text ?? '').includes(foldForSearch(searchQuery)),
 					)
 				: messages,
 		[messages, searchQuery],

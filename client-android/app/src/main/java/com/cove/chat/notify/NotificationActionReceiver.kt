@@ -1,5 +1,6 @@
 package com.cove.chat.notify
 
+import com.cove.chat.ui.components.t
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -39,7 +40,7 @@ class NotificationActionReceiver : BroadcastReceiver() {
                                 app.notificationHelper.onReplySent(channelId, text)
                             } else {
                                 app.notificationHelper.showMessage(
-                                    channelId, "Cove", false, "Cove", "Couldn't send your reply. Open the app and try again."
+                                    channelId, "Cove", false, "Cove", t("Couldn't send your reply. Open the app and try again.")
                                 )
                             }
                         }

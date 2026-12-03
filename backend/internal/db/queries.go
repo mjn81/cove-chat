@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"sort"
+	"strings"
 	"time"
 
 	"cove/backend/internal/models"
@@ -447,8 +448,125 @@ func (d *DB) DeletePresence(userID string) error {
 // ============================================================
 
 // SetFile writes a File metadata record to BadgerDB.
+// Files that belong to a channel are also listed in the channel index, so the Files tab and the retention purge can
+// walk one channel's files in upload order.
 func (d *DB) SetFile(f *models.File) error {
-	return d.set(fileKey(f.ID), f)
+	return d.Tx(func(tx *Tx) error {
+		// A writer holding an older copy (the video transcoder) must not erase the message link made meanwhile.
+		var cur models.File
+		if err := tx.Get(fileKey(f.ID), &cur); err == nil {
+			if f.MessageID == "" {
+				f.MessageID = cur.MessageID
+			}
+			// A changed channel or upload time moves the index entry.
+			if cur.ChannelID != "" && FileChannelKey(&cur) != FileChannelKey(f) {
+				if err := tx.Delete(FileChannelKey(&cur)); err != nil {
+					return err
+				}
+			}
+		}
+		if err := tx.Set(fileKey(f.ID), f); err != nil {
+			return err
+		}
+		if f.ChannelID == "" {
+			return nil
+		}
+		return tx.Set(FileChannelKey(f), true)
+	})
+}
+
+// FileChannelKey is the channel-index key of f: files of one channel sort by upload time.
+func FileChannelKey(f *models.File) string {
+	return fmt.Sprintf("%s%s:%019d:%s", prefixFileByChannel, f.ChannelID, f.UploadedAt.UnixNano(), f.ID)
+}
+
+// FileChannelIndexPrefix is the prefix shared by the index keys of one channel's files.
+func FileChannelIndexPrefix(channelID string) string {
+	return prefixFileByChannel + channelID + ":"
+}
+
+// ScanChannelFiles calls fn for each file of a channel, in upload order (newest first when newest is true). It starts
+// after the index key `after` (exclusive; empty means from the start) and stops when fn returns stop or an error.
+func (d *DB) ScanChannelFiles(channelID string, newest bool, after string, fn func(key string, f *models.File) (stop bool, err error)) error {
+	prefix := []byte(FileChannelIndexPrefix(channelID))
+	return d.bdb.View(func(txn *badger.Txn) error {
+		opts := badger.DefaultIteratorOptions
+		opts.PrefetchValues = false
+		opts.Prefix = prefix
+		opts.Reverse = newest
+		it := txn.NewIterator(opts)
+		defer it.Close()
+		seek := append([]byte{}, prefix...)
+		switch {
+		case after != "":
+			seek = []byte(after)
+		case newest:
+			seek = append(seek, 0xFF)
+		}
+		for it.Seek(seek); it.ValidForPrefix(prefix); it.Next() {
+			key := string(it.Item().Key())
+			if key == after {
+				continue
+			}
+			id := key[strings.LastIndex(key, ":")+1:]
+			item, err := txn.Get([]byte(fileKey(id)))
+			if err != nil {
+				if errors.Is(err, badger.ErrKeyNotFound) {
+					continue // a stale index entry
+				}
+				return err
+			}
+			var f models.File
+			if err := item.Value(func(v []byte) error { return json.Unmarshal(v, &f) }); err != nil {
+				return err
+			}
+			stop, err := fn(key, &f)
+			if err != nil || stop {
+				return err
+			}
+		}
+		return nil
+	})
+}
+
+// FilesWithoutMessage returns every file that belongs to a channel and has no MessageID yet (for the backfill).
+func (d *DB) FilesWithoutMessage() ([]*models.File, error) {
+	items, err := d.listByPrefix(prefixFile, func() any { return &models.File{} })
+	if err != nil {
+		return nil, err
+	}
+	var out []*models.File
+	for _, it := range items {
+		if f := it.(*models.File); f.ChannelID != "" && f.MessageID == "" {
+			out = append(out, f)
+		}
+	}
+	return out, nil
+}
+
+// ExpiredMessages returns up to limit messages of a channel sent before cutoff, oldest first. Message IDs sort by
+// send time, so the scan stops at the first message that is not expired.
+func (d *DB) ExpiredMessages(channelID string, cutoff time.Time, limit int) ([]*models.Message, error) {
+	prefix := []byte(fmt.Sprintf("%s%s:", prefixMessage, channelID))
+	var out []*models.Message
+	err := d.bdb.View(func(txn *badger.Txn) error {
+		opts := badger.DefaultIteratorOptions
+		opts.Prefix = prefix
+		it := txn.NewIterator(opts)
+		defer it.Close()
+		for it.Rewind(); it.Valid() && len(out) < limit; it.Next() {
+			var m models.Message
+			if err := it.Item().Value(func(v []byte) error { return json.Unmarshal(v, &m) }); err != nil {
+				return err
+			}
+			if !m.SentAt.Before(cutoff) {
+				return nil
+			}
+			out = append(out, &m)
+		}
+		return nil
+	})
+	return out, err
 }
 
 // GetFile retrieves a File metadata record by ID.
@@ -645,11 +763,6 @@ func (d *DB) ListInvites() ([]*models.Invite, error) {
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].CreatedAt.After(out[j].CreatedAt) })
 	return out, nil
-}
-
-// AppendAudit stores one audit entry. Keys sort by time, so listing is chronological.
-func (d *DB) AppendAudit(e *models.AuditEntry) error {
-	return d.set(fmt.Sprintf("%s%019d:%s", prefixAudit, e.At.UnixNano(), e.ID), e)
 }
 
 // ListAudit returns the newest `limit` audit entries, newest first.

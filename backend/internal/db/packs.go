@@ -5,6 +5,8 @@ import (
 	"errors"
 	"fmt"
 
+	"cove/backend/internal/models"
+
 	badger "github.com/dgraph-io/badger/v4"
 )
 
@@ -136,4 +138,14 @@ func (d *DB) GetKey(key string, dst any) error { return d.get(key, dst) }
 func (d *DB) DeleteKey(key string) error { return d.delete(key) }
 
 // DeleteFile removes a file metadata record (the blob itself is the storage layer's job).
-func (d *DB) DeleteFile(id string) error { return d.delete(fileKey(id)) }
+func (d *DB) DeleteFile(id string) error {
+	return d.Tx(func(tx *Tx) error {
+		var f models.File
+		if err := tx.Get(fileKey(id), &f); err == nil && f.ChannelID != "" {
+			if err := tx.Delete(FileChannelKey(&f)); err != nil {
+				return err
+			}
+		}
+		return tx.Delete(fileKey(id))
+	})
+}

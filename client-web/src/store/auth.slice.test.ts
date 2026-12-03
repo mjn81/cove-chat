@@ -182,7 +182,7 @@ describe('auth.slice register', () => {
 
 		await useAuthStore.getState().register('carol', 'password123');
 
-		expect(mockApiRegister).toHaveBeenCalledWith('carol', 'password123', undefined, undefined);
+		expect(mockApiRegister).toHaveBeenCalledWith('carol', 'password123', undefined, undefined, undefined);
 		expect(mockApiLogin).toHaveBeenCalledWith('carol', 'password123');
 		expect(useAuthStore.getState().user?.username).toBe('carol');
 		expect(mockConnectWS).toHaveBeenCalledWith('carol-token');
@@ -201,7 +201,19 @@ describe('auth.slice register', () => {
 
 		await useAuthStore.getState().register('dave', 'password123', undefined, 'solved-payload');
 
-		expect(mockApiRegister).toHaveBeenCalledWith('dave', 'password123', undefined, 'solved-payload');
+		expect(mockApiRegister).toHaveBeenCalledWith('dave', 'password123', undefined, 'solved-payload', undefined);
+	});
+
+	it('passes the accepted privacy notice version to the register call', async () => {
+		mockApiRegister.mockResolvedValue(undefined);
+		mockApiLogin.mockResolvedValue({
+			user: { id: 'u4', username: 'erin', role: 'member' },
+			token: 'erin-token',
+		});
+
+		await useAuthStore.getState().register('erin', 'password123', undefined, undefined, '2026-01');
+
+		expect(mockApiRegister).toHaveBeenCalledWith('erin', 'password123', undefined, undefined, '2026-01');
 	});
 });
 

@@ -70,7 +70,7 @@ func newSignalFixture(t *testing.T) (*rtc.Manager, *liveMembership, *recordingSe
 	t.Helper()
 	mem := &liveMembership{status: map[string]string{"alice": models.StatusActive, "bob": models.StatusActive}}
 	snd := &recordingSender{sent: map[string][]string{}}
-	mgr, err := rtc.NewManager(rtc.Config{MaxParticipantsPerCall: 4}, mem, snd)
+	mgr, err := rtc.NewManager(rtc.Config{LoopbackOnly: true, MaxParticipantsPerCall: 4}, mem, snd)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -38,6 +38,12 @@ type ChannelBroadcaster interface {
 
 // Handler bundles all HTTP handler dependencies.
 type Handler struct {
+	// RetentionMessagesDays is the server-wide message retention default in days (0 = keep for ever), from config.
+	RetentionMessagesDays int
+	// PrivacyNoticeVersion and PrivacyNoticeText are the privacy notice people must accept when they sign up, from
+	// config ([privacy]). An empty version means the feature is off.
+	PrivacyNoticeVersion string
+	PrivacyNoticeText    string
 	Store    *store.Store
 	Sessions *auth.SessionStore
 	Hub      ChannelBroadcaster
@@ -144,6 +150,8 @@ func NewRouter(h *Handler, globalRPS, authRPS float64) http.Handler {
 	mux.Handle("POST /api/admin/invites", protectAdmin(h.AdminCreateInvite))
 	mux.Handle("DELETE /api/admin/invites/{code}", protectAdmin(h.AdminRevokeInvite))
 	mux.Handle("GET /api/admin/audit", protectAdmin(h.AdminAudit))
+	mux.Handle("GET /api/admin/audit/verify", protectAdmin(h.AdminAuditVerify))
+	mux.Handle("GET /api/admin/audit/export", protectAdmin(h.AdminAuditExport))
 	mux.Handle("POST /api/admin/notices", protectOwner(h.AdminSendNotice))
 	mux.Handle("GET /api/admin/admins", protectAdmin(h.AdminListAdmins))
 	mux.Handle("PUT /api/admin/admins/{username}", protectOwner(h.AdminGrantAdmin))
@@ -215,6 +223,7 @@ func NewRouter(h *Handler, globalRPS, authRPS float64) http.Handler {
 	mux.Handle("PATCH /api/channels/{id}/members/{uid}", protectMember(h.UpdateMember))
 	mux.Handle("DELETE /api/channels/{id}/members/{uid}", protectMember(h.RemoveMember))
 	mux.Handle("GET /api/channels/{id}/messages", protectMember(h.ListMessages))
+	mux.Handle("GET /api/channels/{id}/files", protectMember(h.ListChannelFiles))
 
 	// Emoji styles, custom emoji, animated emoji and stickers. Asset URLs carry a content version and are immutable.
 	mux.Handle("GET /api/emoji/styles", protect(h.ListEmojiStyles))

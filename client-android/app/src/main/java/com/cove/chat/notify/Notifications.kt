@@ -61,7 +61,7 @@ class NotificationHelper(private val app: Application) {
             val nm = app.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             nm.createNotificationChannel(
                 NotificationChannel(CHANNEL_MESSAGES, t("Messages"), NotificationManager.IMPORTANCE_HIGH).apply {
-                    description = "New messages in your conversations"
+                    description = t("New messages in your conversations")
                     enableLights(true); lightColor = Color.rgb(0x58, 0x65, 0xF2)
                 }
             )
@@ -70,7 +70,7 @@ class NotificationHelper(private val app: Application) {
             nm.deleteNotificationChannel(LEGACY_CHANNEL_CALLS)
             nm.createNotificationChannel(
                 NotificationChannel(CHANNEL_CALLS, t("Incoming calls"), NotificationManager.IMPORTANCE_HIGH).apply {
-                    description = "Rings when a friend calls you"
+                    description = t("Rings when a friend calls you")
                     setSound(
                         rawSound(R.raw.call_ring),
                         AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
@@ -81,7 +81,7 @@ class NotificationHelper(private val app: Application) {
             )
             nm.createNotificationChannel(
                 NotificationChannel(CHANNEL_WHISPERS, t("Whisper requests"), NotificationManager.IMPORTANCE_HIGH).apply {
-                    description = "Tells you when someone wants to start a Whisper, and when one has a new message"
+                    description = t("Tells you when someone wants to start a Whisper, and when one has a new message")
                     setSound(
                         rawSound(R.raw.whisper_request),
                         AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
@@ -92,7 +92,7 @@ class NotificationHelper(private val app: Application) {
             )
             nm.createNotificationChannel(
                 NotificationChannel(CHANNEL_SERVICE, t("Background connection"), NotificationManager.IMPORTANCE_MIN).apply {
-                    description = "Keeps Cove connected so messages and calls arrive while the app is closed"
+                    description = t("Keeps Cove connected so messages and calls arrive while the app is closed")
                     setShowBadge(false)
                 }
             )
@@ -234,7 +234,7 @@ class NotificationHelper(private val app: Application) {
             .setColor(0xFFC4624A.toInt())
             .setStyle(inbox)
             .setContentTitle("Cove")
-            .setContentText("${conversations.size} conversations")
+            .setContentText(t("${conversations.size} conversations"))
             .setGroup(GROUP_MESSAGES).setGroupSummary(true)
             .setNumber(conversations.values.sumOf { it.unread })
             .setAutoCancel(true)

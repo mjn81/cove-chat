@@ -105,6 +105,18 @@ func (d *DB) Close() error {
 	return d.closeErr
 }
 
+// Ping runs a trivial read transaction against the database, for the readiness probe. A missing key is success: it
+// proves the database is open and answering, not that any particular data exists.
+func (d *DB) Ping() error {
+	return d.bdb.View(func(txn *badger.Txn) error {
+		_, err := txn.Get([]byte("health:ping"))
+		if errors.Is(err, badger.ErrKeyNotFound) {
+			return nil
+		}
+		return err
+	})
+}
+
 // RunGC triggers a manual value-log garbage collection cycle.
 // Recommended to run periodically (e.g., every 5 minutes) in a background goroutine.
 func (d *DB) RunGC() error {
@@ -229,6 +241,7 @@ const (
 	prefixMessage           = "m:"
 	prefixPresence          = "p:"
 	prefixFile              = "f:"
+	prefixFileByChannel     = "fc:"
 	prefixSession           = "s:"
 	prefixRelationship      = "rel:"
 	prefixRelationshipInbox = "reli:"

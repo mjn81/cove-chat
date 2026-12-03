@@ -1,0 +1,18 @@
+# Mattermost Team Edition with PostgreSQL.
+name: covebench-mattermost
+services:
+  db:
+    image: postgres:16.4-alpine
+    environment:
+      POSTGRES_USER: mmuser
+      POSTGRES_PASSWORD: mmpass
+      POSTGRES_DB: mattermost
+  mattermost:
+    image: mattermost/mattermost-team-edition:9.11.2
+    depends_on: [db]
+    ports:
+      - "8065:8065"
+    environment:
+      MM_SQLSETTINGS_DRIVERNAME: postgres
+      MM_SQLSETTINGS_DATASOURCE: postgres://mmuser:mmpass@db:5432/mattermost?sslmode=disable&connect_timeout=10
+      MM_SERVICESETTINGS_SITEURL: http://localhost:8065

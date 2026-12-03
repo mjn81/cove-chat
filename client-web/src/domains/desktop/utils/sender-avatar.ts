@@ -1,3 +1,4 @@
+import { upperForUi } from '@/utils/locale';
 /** Number of letter-avatar colours the notification popup page defines (popup.Tones in Go). */
 export const AVATAR_TONES = 5;
 
@@ -10,7 +11,7 @@ export const MAX_AVATAR_DATA_URL_LENGTH = 48 * 1024;
  */
 export function avatarInitial(name: string): string {
 	const match = Array.from(name.trim()).find((ch) => /[\p{L}\p{N}]/u.test(ch));
-	return match ? match.toLocaleUpperCase() : '?';
+	return match ? upperForUi(match) : '?';
 }
 
 /**

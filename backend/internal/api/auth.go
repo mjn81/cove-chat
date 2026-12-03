@@ -21,13 +21,14 @@ import (
 //	@Description **open** lets anyone sign up, **invite_only** needs a valid invite_code, **closed** refuses everyone.
 //	@Description The very first account on a fresh server is always accepted and becomes the server owner.
 //	@Description When the sign-up check is on (captcha_required in /api/server-info) every sign-up except the first must carry a solved proof-of-work challenge in `captcha`.
+//	@Description When the server has a privacy notice (`privacy_notice` in /api/server-info), `privacy_notice_version` must equal its version, otherwise the answer is 400 `auth.errors.privacy_notice_required`. The accepted version and time are stored on the account.
 //	@Description **Access:** Public.
 //	@Tags        auth
 //	@Accept      json
 //	@Produce     json
 //	@Param       body body RegisterRequest true "Registration payload"
 //	@Success     201 {object} RegisterResponse
-//	@Failure     400 {object} ErrorResponse
+//	@Failure     400 {object} ErrorResponse "invalid input, or the privacy notice was not accepted (auth.errors.privacy_notice_required)"
 //	@Failure     403 {object} ErrorResponse "registration closed, invite required, invite not valid or demo server full"
 //	@Failure     409 {object} ErrorResponse
 //	@Failure     429 {object} ErrorResponse "too many requests, or too many sign-ups from this IP (demo mode)"
@@ -49,6 +50,13 @@ func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 	}
 	if store.IsReservedUsername(body.Username) {
 		writeError(w, http.StatusBadRequest, "auth.errors.username_reserved")
+		return
+	}
+
+	// The notice must be acknowledged by every new account, the first one included. Checked before anything is
+	// consumed (invite use, captcha, per-IP slot).
+	if h.PrivacyNoticeVersion != "" && body.PrivacyNoticeVersion != h.PrivacyNoticeVersion {
+		writeError(w, http.StatusBadRequest, "auth.errors.privacy_notice_required")
 		return
 	}
 
@@ -114,6 +122,20 @@ func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 		}
 		writeInternal(w, "register: create user", err, "auth.errors.session_failed")
 		return
+	}
+
+	if h.PrivacyNoticeVersion != "" {
+		accepted := time.Now().UTC()
+		u.PrivacyNoticeVersion, u.PrivacyNoticeAcceptedAt = h.PrivacyNoticeVersion, &accepted
+		if err := h.Store.UpdateUser(u); err != nil {
+			_ = h.Store.PurgeUser(u.ID)
+			if reservedCode != "" {
+				h.Store.ReleaseInviteUse(reservedCode)
+			}
+			writeInternal(w, "register: store privacy notice acceptance", err, "auth.errors.session_failed")
+			return
+		}
+		h.audit(u, "user.privacy_notice_accepted", "version "+h.PrivacyNoticeVersion)
 	}
 
 	// Claim ownership if still unclaimed. Exactly one concurrent first
