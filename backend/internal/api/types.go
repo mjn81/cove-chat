@@ -16,6 +16,10 @@ type RegisterRequest struct {
 	// Captcha is the solved ALTCHA payload (base64 JSON) for a challenge from GET /api/captcha/challenge. It is
 	// required when /api/server-info reports captcha_required.
 	Captcha string `json:"captcha,omitempty" example:"eyJhbGdvcml0aG0iOiJTSEEtMjU2IiwuLi59"`
+	// PrivacyNoticeVersion is the version of the privacy notice the person accepted. It must equal
+	// privacy_notice.version from /api/server-info whenever that is present, otherwise sign-up fails with
+	// auth.errors.privacy_notice_required.
+	PrivacyNoticeVersion string `json:"privacy_notice_version,omitempty" example:"2026-01"`
 }
 
 type RegisterResponse struct {
@@ -55,6 +59,10 @@ type ChannelResponse struct {
 	InviteLink            string            `json:"invite_link"`
 	CreatorID             string            `json:"creator_id"`
 	UserRole              int               `json:"user_role"` // 0=Member, 10=Admin, 20=Owner
+	// RetentionDays is the channel's own setting (0 inherit, -1 forever, 30/90/180/365); EffectiveRetentionDays is
+	// what applies after the server default is taken into account (0 = messages are kept for ever).
+	RetentionDays          int `json:"retention_days"`
+	EffectiveRetentionDays int `json:"effective_retention_days"`
 	Members               []string          `json:"members,omitempty"`
 	MemberNames           map[string]string `json:"member_names,omitempty"`
 	MemberAvatars         map[string]string `json:"member_avatars,omitempty"`
@@ -92,6 +100,8 @@ type UpdateChannelRequest struct {
 	Description *string `json:"description,omitempty"`
 	AvatarID    *string `json:"avatar_id,omitempty"`
 	IsPrivate   *bool   `json:"is_private,omitempty"`
+	// RetentionDays sets message retention: 0 inherit the server default, -1 forever, or 30, 90, 180, 365.
+	RetentionDays *int `json:"retention_days,omitempty"`
 }
 
 type ExploreChannelResponse struct {
@@ -211,6 +221,25 @@ type UploadFileResponse struct {
 	ProcessingStatus string    `json:"processing_status,omitempty" enums:"ready,processing,failed"`
 	DurationSec      float64   `json:"duration_sec,omitempty"`
 	UploadedAt       time.Time `json:"uploaded_at"`
+	// MessageID is the message that carries the file; set once it is sent and always present in the Files listing.
+	MessageID string `json:"message_id,omitempty"`
+}
+
+// ChannelFilePageResponse is one page of a channel's files, newest first.
+type ChannelFilePageResponse struct {
+	Items      []ChannelFileResponse `json:"items"`
+	NextCursor string                `json:"next_cursor,omitempty"`
+}
+
+// ChannelFileResponse is a file plus the still-encrypted message that carries it. Clients decrypt the message body
+// with the channel key to get the file name, caption and thumbnail, exactly as they do in the chat.
+type ChannelFileResponse struct {
+	UploadFileResponse
+	MessageType        string    `json:"message_type"`
+	MessageSentAt      time.Time `json:"message_sent_at"`
+	MessageCiphertext  []byte    `json:"message_ciphertext"`
+	MessageNonce       []byte    `json:"message_nonce"`
+	MessageCompression string    `json:"message_compression"`
 }
 
 // newUploadFileResponse copies the client-visible fields of a stored file.
@@ -218,7 +247,7 @@ func newUploadFileResponse(f *models.File) UploadFileResponse {
 	return UploadFileResponse{
 		ID: f.ID, OwnerID: f.OwnerID, ChannelID: f.ChannelID, Size: f.SizeBytes, Mime: f.MIMEType,
 		ThumbCipher: f.ThumbCipher, ThumbNonce: f.ThumbNonce, ProcessingStatus: f.ProcessingStatus,
-		DurationSec: f.DurationSec, UploadedAt: f.UploadedAt,
+		DurationSec: f.DurationSec, UploadedAt: f.UploadedAt, MessageID: f.MessageID,
 	}
 }
 

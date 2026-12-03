@@ -58,7 +58,14 @@
 			"username_invalid": "Kullanıcı adları 3-64 karakter uzunluğunda olmalı, başında veya sonunda boşluk bulunmamalı ve görünmez veya kontrol karakteri içermemelidir.",
 			"too_many_attempts": "Bu hesap için çok fazla başarısız deneme. Birkaç dakika sonra tekrar deneyin.",
 			"captcha_required": "Lütfen önce insan doğrulamasını tamamlayın.",
-			"captcha_failed": "İnsan doğrulaması başarısız oldu. Lütfen tekrar deneyin."
+			"captcha_failed": "İnsan doğrulaması başarısız oldu. Lütfen tekrar deneyin.",
+	"privacy_notice_required": "Hesap oluşturmak için lütfen gizlilik bildirimini kabul edin."
+		},
+		"privacy": {
+			"accept": "Okudum ve kabul ediyorum:",
+			"read": "gizlilik bildirimi",
+			"title": "Gizlilik bildirimi",
+			"version": "Sürüm {{version}}"
 		},
 		"invite_code": "Davet kodu",
 		"need_account": "Hesabınız yok mu?",
@@ -294,7 +301,11 @@
 			"copy_invite": "Daveti kopyala",
 			"copy": "Kopyala",
 			"copied": "Kopyalandı",
-			"settings": "Kanal ayarları"
+			"settings": "Kanal ayarları",
+			"tab_info": "Bilgi",
+			"tab_files": "Dosyalar",
+			"retention_label": "Saklama",
+			"retention": "İletiler {{days}} gün sonra silinir"
 		},
 		"new": {
 			"search_placeholder": "Kullanıcı adı ara...",
@@ -350,6 +361,24 @@
 			"add_failed": "Üyeler eklenemedi",
 			"save_failed": "Kanal güncellenemedi",
 			"delete_failed": "Kanal silinemedi"
+		},
+		"retention": {
+			"label": "İleti saklama süresi",
+			"inherit": "Sunucu varsayılanı",
+			"forever": "Süresiz sakla",
+			"days": "{{days}} gün",
+			"hint": "İletiler ve dosyaları bu süre sonunda silinir. Sunucu da bir sınır belirlediyse ikisinden kısa olanı geçerli olur; yani bir kanal iletileri sunucunun izin verdiğinden uzun süre saklayamaz."
+		},
+		"files": {
+			"title": "Dosyalar",
+			"filter_all": "Tümü",
+			"filter_media": "Medya",
+			"filter_audio": "Ses",
+			"filter_documents": "Belgeler",
+			"search": "Ada göre ara",
+			"empty": "Henüz dosya yok.",
+			"load_failed": "Dosyalar yüklenemedi.",
+			"unnamed": "Adsız dosya"
 		}
 	},
 	"empty_state": {
@@ -511,6 +540,23 @@
 		"balanced": "Dengeli",
 		"sharp": "Keskin",
 		"shareAudio": "Sesi paylaş",
+		"stats": {
+			"title": "Çağrı istatistikleri",
+			"cipher": "Şifreleme",
+			"epoch": "Anahtar dönemi",
+			"ratchets": "Anahtar değişimi",
+			"sent": "Gönderilen paket",
+			"received": "Alınan paket",
+			"lost": "Kayıp paket",
+			"nacks": "Yeniden gönderim isteği",
+			"recovered": "Yeniden gönderimle kurtarılan",
+			"up": "Yükleme",
+			"down": "İndirme",
+			"rtt": "Gidiş-dönüş süresi",
+			"waiting": "Veri bekleniyor…",
+			"rate": "{{value}} KB/sn",
+			"ms": "{{value}} ms"
+		},
 		"fit": "Sığdır",
 		"fill": "Doldur",
 		"volume": "Ses düzeyi",
@@ -773,7 +819,11 @@
 			"active_invites": "Etkin davetler",
 			"uptime": "Çalışma süresi",
 			"data_size": "Veri boyutu",
-			"version": "Sürüm"
+			"version": "Sürüm",
+			"retention": "İleti saklama (sunucu varsayılanı)",
+			"retention_days": "İletiler {{days}} gün sonra silinir",
+			"retention_forever": "İletiler süresiz saklanır",
+			"retention_hint": "config.toml içindeki [retention] altında messages_days ile değiştirin ve sunucuyu yeniden başlatın. Kanallar daha kısa bir süre seçebilir; daha sıkı olan değer geçerli olur."
 		},
 		"audit": {
 			"title": "Son yönetici etkinlikleri",
@@ -820,8 +870,26 @@
 					"install": "kanala bir bot ekledi:",
 					"uninstall": "kanaldan bir botu kaldırdı:",
 					"webhook_set": "botun webhook'unu değiştirdi"
+				},
+				"audit": {
+					"export": "denetim günlüğünü dışa aktardı"
+				},
+				"channel": {
+					"retention": "kanalın ileti saklama süresini değiştirdi:"
+				},
+				"retention": {
+					"purge": "süresi dolan iletileri sildi:"
 				}
-			}
+			},
+			"verify": "Zinciri doğrula",
+			"export": "Dışa aktar",
+			"verify_ok": "Zincir sağlam: {{count}} kayıt doğrulandı.",
+			"verify_broken": "Zincir {{id}} kaydında bozulmuş: kayıt değiştirilmiş veya öncesindeki kayıt silinmiş.",
+			"verify_broken_head": "Zincir bozulmuş: günlüğün sonundaki kayıtlar silinmiş.",
+			"verify_failed": "Denetim günlüğü doğrulanamadı.",
+			"export_done": "Denetim günlüğü .sha256 dosyasıyla birlikte dışa aktarıldı.",
+			"export_mismatch": "İndirilen dosya sunucudan gelen sağlama toplamıyla eşleşmiyor. Hiçbir şey kaydedilmedi.",
+			"export_failed": "Denetim günlüğü dışa aktarılamadı."
 		},
 		"registration": {
 			"mode": "Kimler kayıt olabilir",
@@ -1405,7 +1473,10 @@
 		"rate_limited": "Çok fazla istek. Lütfen yavaşlayın.",
 		"reply_not_found": "Yanıtladığınız mesaj bulunamadı.",
 		"webhook_url_invalid": "Webhook adresi geçerli bir https:// URL'si olmalıdır.",
-		"clear_dm_only": "Yalnızca doğrudan mesajlar temizlenebilir."
+		"clear_dm_only": "Yalnızca doğrudan mesajlar temizlenebilir.",
+		"invalid_retention": "30, 90, 180 veya 365 gün seçin ya da iletileri süresiz saklayın.",
+		"invalid_file_kind": "Bilinmeyen dosya türü filtresi.",
+		"files_load_failed": "Dosyalar yüklenemedi."
 	},
 	"themes": {
 		"title": "Temalar",

@@ -1,19 +1,30 @@
 import { createHash } from 'node:crypto';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import '@/i18n/index';
 
-const mocks = vi.hoisted(() => ({ apiServerInfo: vi.fn(), apiCaptchaChallenge: vi.fn() }));
+const mocks = vi.hoisted(() => ({ apiServerInfo: vi.fn(), apiCaptchaChallenge: vi.fn(), apiRegister: vi.fn() }));
 
 vi.mock('@/api/client', async (importOriginal) => ({
 	...(await importOriginal<typeof import('@/api/client')>()),
 	apiServerInfo: mocks.apiServerInfo,
 	apiCaptchaChallenge: mocks.apiCaptchaChallenge,
+	apiRegister: mocks.apiRegister,
 }));
 
 import RegisterPage from './RegisterPage';
+
+// jsdom has no ResizeObserver; the Radix checkbox measures itself inside a form.
+vi.stubGlobal(
+	'ResizeObserver',
+	class {
+		observe() {}
+		unobserve() {}
+		disconnect() {}
+	},
+);
 
 /** A challenge the way the server issues it, for a known secret. */
 function challenge(secret = 321, maxnumber = 2000) {
@@ -82,5 +93,49 @@ describe('RegisterPage sign-up check', () => {
 		expect(continueButton()).toBeDisabled();
 		screen.getByRole('button', { name: 'Try again' }).click();
 		expect(await screen.findByText('You are verified')).toBeInTheDocument();
+	});
+});
+
+describe('RegisterPage privacy notice', () => {
+	beforeEach(() => {
+		mocks.apiServerInfo.mockReset();
+		mocks.apiCaptchaChallenge.mockReset();
+		mocks.apiRegister.mockReset();
+		mocks.apiRegister.mockResolvedValue(undefined);
+	});
+
+	it('keeps Continue disabled until the notice is accepted and sends its version', async () => {
+		mocks.apiServerInfo.mockResolvedValue({
+			registration_mode: 'open',
+			needs_owner: false,
+			privacy_notice: { version: '2026-01', text: 'We keep little.' },
+		});
+
+		renderPage();
+
+		const box = await screen.findByRole('checkbox');
+		expect(continueButton()).toBeDisabled();
+		fireEvent.click(box);
+		await waitFor(() => expect(continueButton()).toBeEnabled());
+		fireEvent.click(box);
+		await waitFor(() => expect(continueButton()).toBeDisabled());
+		fireEvent.click(box);
+		await waitFor(() => expect(continueButton()).toBeEnabled());
+
+		fireEvent.change(document.getElementById('reg-username')!, { target: { value: 'alice' } });
+		fireEvent.change(document.getElementById('reg-password')!, { target: { value: 'correct horse battery' } });
+		fireEvent.click(continueButton());
+		await waitFor(() => expect(mocks.apiRegister).toHaveBeenCalled());
+		expect(mocks.apiRegister.mock.calls[0][4]).toBe('2026-01');
+	});
+
+	it('shows no checkbox when the server has no notice', async () => {
+		mocks.apiServerInfo.mockResolvedValue({ registration_mode: 'open', needs_owner: false });
+
+		renderPage();
+
+		await screen.findByRole('button', { name: 'Continue' });
+		expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+		expect(continueButton()).toBeEnabled();
 	});
 });

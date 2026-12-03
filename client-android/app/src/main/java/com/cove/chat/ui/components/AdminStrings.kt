@@ -167,6 +167,7 @@ internal val AdminEn: Map<String, String> = mapOf(
     "auth.errors.registration_closed" to "Registration is closed on this server.",
     "auth.errors.invite_required" to "This server is invite-only. Enter an invitation code.",
     "auth.errors.invite_invalid" to "That invitation code is not valid.",
+    "auth.errors.privacy_notice_required" to "Please accept the privacy notice to create an account.",
     "auth.invite_code" to "Invitation code",
     "common.save" to "Save",
     "common.confirm" to "Confirm",

@@ -59,3 +59,19 @@ POST /api/register            { username, password, captcha: "<base64 JSON>" }
 ```
 
 The `captcha` value is the base64 of `{"algorithm":"SHA-256","challenge":…,"number":…,"salt":…,"signature":…}`. Errors are `auth.errors.captcha_required` (400, missing) and `auth.errors.captcha_failed` (403, invalid, expired or reused). See the [REST reference](/docs/api/rest/).
+
+## Privacy notice
+
+A server can ask people to accept a privacy notice (for example for KVKK or GDPR) before they can create an account. Put the text in a Markdown file next to `config.toml` and turn it on:
+
+```toml
+[privacy]
+notice_version = "2026-01"
+notice_file = "privacy-notice.md"
+```
+
+- The register screens of the web, desktop and Android clients show a checkbox with a link that opens the text. The button stays disabled until the box is ticked.
+- `GET /api/server-info` carries `privacy_notice: { version, text }`. `POST /api/register` must send `privacy_notice_version` with the same version, otherwise the answer is `400 auth.errors.privacy_notice_required` and no account is created.
+- The accepted version and the time are stored on the account, and the audit log gets a `user.privacy_notice_accepted` entry with the version only.
+- Change `notice_version` when the text changes. Existing accounts are not blocked; only new sign-ups see the new text.
+- The server refuses to start when `notice_version` is set but the file is missing, empty or larger than 64 KB. Leave `notice_version` empty to turn the feature off.

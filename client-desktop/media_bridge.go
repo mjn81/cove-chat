@@ -186,3 +186,6 @@ func (b *MediaBridge) Close() {
 	b.mu.Unlock()
 	b.call.Close()
 }
+
+// Stats returns the telemetry snapshot of the running UDP call (docs/udp-media.md); it fails when no call is active.
+func (b *MediaBridge) Stats() (udpmedia.Stats, error) { return b.call.Stats() }

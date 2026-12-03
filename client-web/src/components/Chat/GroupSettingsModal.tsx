@@ -70,6 +70,7 @@ export const GroupSettingsModal: React.FC<GroupSettingsModalProps> = ({
 	const [description, setDescription] = useState(channel.description || '');
 	const [avatarId, setAvatarId] = useState(channel.avatar_id || '');
 	const [isPrivate, setIsPrivate] = useState(channel.is_private);
+	const [retentionDays, setRetentionDays] = useState(channel.retention_days ?? 0);
 	const [loading, setLoading] = useState(false);
 	const [copied, setCopied] = useState(false);
 	const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
@@ -182,6 +183,7 @@ export const GroupSettingsModal: React.FC<GroupSettingsModalProps> = ({
 				description: description.trim(),
 				avatar_id: avatarId,
 				is_private: isPrivate,
+				retention_days: retentionDays,
 			});
 			await refreshChannels();
 			onClose();
@@ -368,6 +370,26 @@ export const GroupSettingsModal: React.FC<GroupSettingsModalProps> = ({
 							/>
 						)}
 					</FormField>
+
+					<div className="space-y-1.5">
+						<Label htmlFor="channel-retention">{t('channel.retention.label')}</Label>
+						<select
+							id="channel-retention"
+							value={retentionDays}
+							onChange={(e) => setRetentionDays(Number(e.target.value))}
+							disabled={!isAdmin}
+							className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground disabled:opacity-60"
+						>
+							<option value={0}>{t('channel.retention.inherit')}</option>
+							<option value={-1}>{t('channel.retention.forever')}</option>
+							{[30, 90, 180, 365].map((d) => (
+								<option key={d} value={d}>
+									{t('channel.retention.days', { days: d })}
+								</option>
+							))}
+						</select>
+						<p className="text-xs text-muted-foreground">{t('channel.retention.hint')}</p>
+					</div>
 
 					{/* Add members: admins only */}
 					{isAdmin && (

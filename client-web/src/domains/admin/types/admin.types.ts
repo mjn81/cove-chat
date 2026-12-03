@@ -16,6 +16,8 @@ export interface AdminOverview {
 	registration_mode: RegistrationMode;
 	uptime_seconds: number;
 	data_size_bytes: number;
+	/** Server default message retention in days (0 = forever); set in config.toml. */
+	retention_messages_days?: number;
 }
 
 export type ConfigSettingType = 'enum' | 'int' | 'bool' | 'string' | 'list';
@@ -68,6 +70,17 @@ export interface AuditEntry {
 	actor_name: string;
 	action: string;
 	target?: string;
+	prev_hash?: string;
+	hash?: string;
+}
+
+/** Result of checking the audit-log hash chain. */
+export interface AuditVerifyResult {
+	ok: boolean;
+	entries: number;
+	first_broken_id?: string;
+	/** "entry" when an entry was changed or removed in the middle, "head" when entries at the end are missing. */
+	reason?: 'entry' | 'head';
 }
 
 export interface AdminAccount {

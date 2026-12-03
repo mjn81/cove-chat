@@ -15,7 +15,12 @@ data class ServerInfo(
     @SerialName("emoji_styles") val emojiStyles: List<String> = emptyList(),
     @SerialName("default_emoji_style") val defaultEmojiStyle: String = "",
     @SerialName("user_stickers_enabled") val userStickersEnabled: Boolean = true,
+    /** Set when the server asks people to accept a privacy notice (Markdown text) before they can sign up. */
+    @SerialName("privacy_notice") val privacyNotice: PrivacyNotice? = null,
 )
+
+@Serializable
+data class PrivacyNotice(val version: String = "", val text: String = "")
 
 @Serializable
 data class AdminOverview(

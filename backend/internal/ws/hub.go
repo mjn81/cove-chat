@@ -226,6 +226,17 @@ func (h *Hub) goBackground(fn func()) {
 	}()
 }
 
+// ConnectionCount returns the number of open WebSocket connections (a user with two devices counts twice).
+func (h *Hub) ConnectionCount() int {
+	h.mu.RLock()
+	defer h.mu.RUnlock()
+	n := 0
+	for _, list := range h.clients {
+		n += len(list)
+	}
+	return n
+}
+
 // Close gracefully disconnects all active WebSocket clients and waits for their teardown, so the caller can
 // close the database right after it returns.
 func (h *Hub) Close() {

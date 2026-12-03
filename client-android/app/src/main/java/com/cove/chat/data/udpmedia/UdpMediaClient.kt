@@ -56,6 +56,13 @@ class UdpMediaClient(
     private val dropped = AtomicLong(0)
     private val keyframeRequestCount = AtomicInteger(0)
     private val nackSentCount = AtomicInteger(0)
+    private val packetsSentCount = AtomicLong(0)
+    private val packetsReceivedCount = AtomicLong(0)
+    private val bytesSentCount = AtomicLong(0)
+    private val bytesReceivedCount = AtomicLong(0)
+    private val rttMicros = AtomicLong(0)
+    private val seqs = SeqTracker()
+    private val rates = RateTracker()
     @Volatile private var closed = false
 
     /** Reassembled frames of other participants. The oldest is dropped when the consumer is slower than the network. */
@@ -75,6 +82,33 @@ class UdpMediaClient(
 
     /** NACKs we sent, i.e. loss we observe on the downlink. */
     val nacksSent: Int get() = nackSentCount.get()
+
+    /**
+     * A snapshot of the counters for the call statistics panel (cipher, key epoch, packets, loss, NACKs, recovered
+     * packets, byte rates, round trip). Byte rates are measured since the previous call, so poll about once a second.
+     */
+    fun stats(): UdpMediaStats {
+        val sent = bytesSentCount.get()
+        val recv = bytesReceivedCount.get()
+        val (up, down) = rates.update(clock(), sent, recv)
+        val recovered = synchronized(streams) { streams.values.sumOf { it.recovered } }
+        return UdpMediaStats(
+            cipher = UdpMediaStats.CIPHER,
+            epoch = ring.epoch(),
+            ratchets = ring.ratchets(),
+            packetsSent = packetsSentCount.get(),
+            packetsReceived = packetsReceivedCount.get(),
+            packetsLost = seqs.lost(),
+            nacksSent = nackSentCount.get().toLong(),
+            packetsRecovered = recovered,
+            bytesSent = sent,
+            bytesReceived = recv,
+            bytesPerSecUp = up,
+            bytesPerSecDown = down,
+            rttMillis = rttMicros.get() / 1000.0,
+            droppedFrames = dropped.get(),
+        )
+    }
 
     /** Starts the receive and poll loops. Call [handshake] next. */
     fun start() {
@@ -121,6 +155,8 @@ class UdpMediaClient(
         try {
             val pkt = ring.seal(type, pt)
             socket.send(DatagramPacket(pkt, pkt.size, server))
+            packetsSentCount.incrementAndGet()
+            bytesSentCount.addAndGet(pkt.size.toLong())
         } catch (_: java.io.IOException) {
             // Transient (network switch, ENETUNREACH): the next keepalive/HELLO retries; media is loss-tolerant.
         } catch (_: UdpMediaException) {
@@ -175,8 +211,11 @@ class UdpMediaClient(
             } catch (_: UdpMediaException) {
                 continue // forged, replayed or stale: drop silently, like the server does
             }
+            packetsReceivedCount.incrementAndGet()
+            bytesReceivedCount.addAndGet(dp.length.toLong())
+            seqs.record(h.epoch, h.seq)
             when (h.type) {
-                PacketType.HELLO_ACK -> acked.complete(Unit)
+                PacketType.HELLO_ACK -> { noteHelloAck(pt); acked.complete(Unit) }
                 PacketType.MEDIA -> {
                     val mp = try { MediaCodec.decode(pt) } catch (_: UdpMediaException) { continue }
                     val ready = synchronized(streams) {
@@ -193,6 +232,16 @@ class UdpMediaClient(
                 }
             }
         }
+    }
+
+    /** The HELLO_ACK plaintext starts with the echoed HELLO timestamp in milliseconds. */
+    private fun noteHelloAck(pt: ByteArray) {
+        if (pt.size < 8) return
+        var sentAt = 0L
+        for (i in 0 until 8) sentAt = (sentAt shl 8) or (pt[i].toLong() and 0xFF)
+        val rtt = clock() - sentAt
+        if (rtt < 0 || rtt > 60_000) return // not an echo of a recent HELLO of ours
+        rttMicros.set(rtt * 1000)
     }
 
     private fun deliver(src: Int, ready: List<Frame>) {

@@ -2,6 +2,7 @@ package com.cove.chat.data.remote
 
 import com.cove.chat.data.local.PreferencesManager
 import com.cove.chat.data.model.AuthUser
+import com.cove.chat.data.model.ChannelFile
 import com.cove.chat.ui.components.t
 import com.cove.chat.data.model.AdminAccount
 import com.cove.chat.data.model.AnimatedEmojiResponse
@@ -286,6 +287,11 @@ class ApiClient(private val prefs: PreferencesManager) {
      */
     suspend fun getMessages(channelId: String, limit: Int = 50, cursor: String? = null): Result<PageResponse<Message>> = runCatching {
         page<Message>("/api/channels/$channelId/messages", cursor, limit)
+    }
+
+    /** One page of a channel's files (newest first). [kind] is "media", "audio", "document" or null for all. */
+    suspend fun getChannelFiles(channelId: String, kind: String?, cursor: String? = null): Result<PageResponse<ChannelFile>> = runCatching {
+        page<ChannelFile>("/api/channels/$channelId/files", cursor, 50) { kind?.let { parameter("kind", it) } }
     }
 
     // ── Friends ─────────────────────────────────────────────────────────────

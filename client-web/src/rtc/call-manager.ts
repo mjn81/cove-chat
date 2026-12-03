@@ -1,6 +1,7 @@
 import type { ScreenShareSettings } from '@/store/voiceStore';
 import { webRTCManager, type WebRTCOptions } from './WebRTCManager';
 import { udpMediaManager } from './UdpMediaManager';
+import type { UdpCallStats } from './udp-bridge';
 
 /** The call API the UI uses; implemented by both WebRTCManager and UdpMediaManager. */
 export interface CallManager {
@@ -51,3 +52,13 @@ export const callManager: CallManager = {
 	setParticipantVolume: (u, v) => pick(false).setParticipantVolume(u, v),
 	toggleParticipantMute: (u) => pick(false).toggleParticipantMute(u),
 };
+
+/** Whether the running call goes over the encrypted UDP media path, which is the only one with telemetry. */
+export function isUdpCall(): boolean {
+	return current === udpMediaManager;
+}
+
+/** Telemetry of the running UDP call, or null when the call does not use UDP media or is not connected. */
+export function udpCallStats(): Promise<UdpCallStats | null> {
+	return current === udpMediaManager ? udpMediaManager.stats() : Promise.resolve(null);
+}

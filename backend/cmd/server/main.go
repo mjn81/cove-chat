@@ -50,6 +50,8 @@ import (
 	"cove/backend/internal/geoip"
 	"cove/backend/internal/logger"
 	"cove/backend/internal/mediarouter"
+	"cove/backend/internal/observe"
+	"cove/backend/internal/retention"
 	"cove/backend/internal/middleware"
 	"cove/backend/internal/models"
 	"cove/backend/internal/rtc"
@@ -127,6 +129,18 @@ func main() {
 	if len(os.Args) >= 3 && os.Args[1] == "restore" {
 		os.Exit(runRestore(dataStore, os.Args[2], len(os.Args) > 3 && os.Args[3] == "--force"))
 	}
+	// Files and messages written before File.MessageID existed are linked once.
+	if n, err := dataStore.BackfillFileMessages(kek); err != nil {
+		logger.Warnf("files: could not link existing files to their messages: %v", err)
+	} else if n > 0 {
+		logger.Infof("files: linked %d existing files to their messages", n)
+	}
+	// Audit entries written before the hash chain existed are linked once, oldest first.
+	if n, err := dataStore.ChainAudit(); err != nil {
+		logger.Warnf("audit: could not chain existing entries: %v", err)
+	} else if n > 0 {
+		logger.Infof("audit: linked %d existing entries into the hash chain", n)
+	}
 	tokenTTL := time.Duration(cfg.Security.TokenExpireHours) * time.Hour
 	sessions := auth.NewSessionStore(tokenTTL, database)
 
@@ -174,12 +188,20 @@ func main() {
 	updater.Client.ManifestURL = cfg.Update.ManifestURL
 	updater.Client.NoGitHubFallback = !cfg.Update.GitHubFallback
 
+	privacyText, err := cfg.LoadPrivacyNotice(config.Path())
+	if err != nil {
+		logger.Fatalf("%v", err)
+	}
+
 	apiHandler := &api.Handler{
 		Store:               dataStore,
 		Sessions:            sessions,
 		KEK:                 kek,
 		Storage:             blobStorage,
 		TokenTTL:            tokenTTL,
+		RetentionMessagesDays: cfg.Retention.MessagesDays,
+		PrivacyNoticeVersion:  cfg.Privacy.NoticeVersion,
+		PrivacyNoticeText:     privacyText,
 		MaxFileSizeMB:       cfg.Server.MaxFileSizeMB,
 		MaxVideoSizeMB:      cfg.Server.MaxVideoSizeMB,
 		MaxVideoDurationSec: cfg.Server.MaxVideoDurationSec,
@@ -255,6 +277,26 @@ func main() {
 	apiHandler.Captcha = captcha.New(nil, 5*time.Minute)
 
 	rootMux := http.NewServeMux()
+	// Liveness, readiness and (optionally) Prometheus metrics. No session needed; see internal/observe.
+	probes := observe.New(observe.Options{
+		MetricsEnabled: cfg.Metrics.Enabled,
+		MetricsToken:   cfg.Metrics.Token,
+		DBCheck:        dataStore.Ping,
+		StorageCheck: func() error {
+			// The directory is created lazily by the first upload, so create it here rather than report not ready.
+			if err := os.MkdirAll(cfg.Storage.UploadDir, 0o755); err != nil {
+				return err
+			}
+			info, err := os.Stat(cfg.Storage.UploadDir)
+			if err == nil && !info.IsDir() {
+				err = fmt.Errorf("%s is not a directory", cfg.Storage.UploadDir)
+			}
+			return err
+		},
+		Connections:  hub.ConnectionCount,
+		MessagesSent: dataStore.MessagesSaved,
+	})
+	probes.Register(rootMux)
 	// Swagger UI — available at /api/docs/ only in dev mode
 	if cfg.Server.Dev {
 		rootMux.Handle("/api/docs/", httpSwagger.WrapHandler)
@@ -290,6 +332,7 @@ func main() {
 	}
 	if mediaRouter != nil {
 		hub.SetRTCManager(mediaRouter)
+		probes.SetMediaRouter(mediaRouter)
 	}
 
 	// ── 8b. WebRTC group calling (SFU) ─────────────────────────────────────
@@ -325,9 +368,28 @@ func main() {
 			logger.Warnf("WebRTC calling failed to start, disabling group calls: %v", err)
 		} else {
 			hub.SetRTCManager(rtcManager)
+			probes.SetRTC(rtcManager)
 			logger.Infof("WebRTC group calling enabled (max %d participants/call)", cfg.Voice.MaxParticipantsPerCall)
 		}
 	}
+
+	// Message retention: purge expired messages and their files at start-up and then every hour.
+	retentionCtx, stopRetention := context.WithCancel(context.Background())
+	retentionDone := make(chan struct{})
+	purger := &retention.Purger{
+		Store:      dataStore,
+		Storage:    blobStorage,
+		ServerDays: func() int { return cfg.Retention.MessagesDays },
+		Audit: func(action, target string) {
+			if err := dataStore.Audit(&models.User{ID: "system", Username: "system"}, action, target); err != nil {
+				logger.Warnf("retention: could not write the audit entry: %v", err)
+			}
+		},
+	}
+	go func() {
+		defer close(retentionDone)
+		purger.Run(retentionCtx, time.Hour)
+	}()
 
 	// Tell the owner and admins (once per version) when a new release is out. Stopped during shutdown below.
 	notifierCtx, stopNotifier := context.WithCancel(context.Background())
@@ -366,6 +428,7 @@ func main() {
 
 	sig := <-quit
 	logger.Infof("Received %v, shutting down gracefully…", sig)
+	probes.SetShuttingDown() // /readyz answers 503 from here on, so a load balancer stops sending traffic
 
 	// In case user presses Ctrl+C again, force immediate exit while ensuring DB lock is released
 	go func() {
@@ -379,6 +442,8 @@ func main() {
 	close(stopGC)
 	stopNotifier()
 	<-notifierDone
+	stopRetention()
+	<-retentionDone
 
 	// 2. Close UDP voice listener immediately (releases UDP port)
 	if udpConn != nil {

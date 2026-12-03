@@ -39,6 +39,10 @@ export interface Channel {
 	invite_link?: string;
 	creator_id: string;
 	user_role: number; // 0=Member, 10=Admin, 20=Owner
+	/** The channel's own message retention: 0 = inherit the server default, -1 = forever, or 30/90/180/365 days. */
+	retention_days?: number;
+	/** What actually applies once the server default is counted (0 = messages are kept forever). */
+	effective_retention_days?: number;
 	members: string[];
 	member_names?: Record<string, string>;
 	member_avatars?: Record<string, string>;

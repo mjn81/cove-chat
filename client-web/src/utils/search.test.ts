@@ -17,6 +17,21 @@ describe('Turkish text handling', () => {
 		expect(foldForSearch(stored)).toContain(foldForSearch(typed));
 	});
 
+	it.each([
+		['Çağrı', 'cagri'],
+		['İŞLEM', 'islem'],
+		['Öğrenci', 'ogrenci'],
+		['ёлка', 'елка'],
+		['كَتَبَ', 'كتب'],
+		['كتب', 'كَتَبَ'],
+	])('search ignores accents: %s with %s', (stored, typed) => {
+		expect(foldForSearch(stored)).toContain(foldForSearch(typed));
+	});
+
+	it('leaves Persian text unchanged', () => {
+		expect(foldForSearch('فارسی')).toBe('فارسی');
+	});
+
 	it('upper-cases, formats percentages and names days in Turkish', async () => {
 		await i18n.changeLanguage('tr');
 		expect(upperForUi('i')).toBe('İ');

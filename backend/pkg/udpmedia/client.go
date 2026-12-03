@@ -38,6 +38,16 @@ type Client struct {
 	lastAckAt  atomic.Int64
 	sentBytes  atomic.Uint64
 	dropFrames atomic.Uint64
+
+	// Statistics (see Stats).
+	now         func() time.Time
+	packetsSent atomic.Uint64
+	packetsRecv atomic.Uint64
+	recvBytes   atomic.Uint64
+	nacksSent   atomic.Uint64
+	rttMicros   atomic.Int64
+	seqs        seqTracker
+	rates       rateState
 }
 
 type streamKey struct {
@@ -66,6 +76,7 @@ func Dial(serverAddr string, ring *Keyring) (*Client, error) {
 		acked:   make(chan struct{}),
 		done:    make(chan struct{}),
 		streams: make(map[streamKey]*Reassembler),
+		now:     time.Now,
 	}
 	c.wg.Add(2)
 	go c.readLoop()
@@ -122,6 +133,9 @@ func (c *Client) send(t PacketType, pt []byte) error {
 	}
 	n, err := c.conn.Write(pkt)
 	c.sentBytes.Add(uint64(n))
+	if err == nil {
+		c.packetsSent.Add(1)
+	}
 	return err
 }
 
@@ -196,10 +210,14 @@ func (c *Client) readLoop() {
 		if err != nil {
 			continue // forged, replayed or stale: drop silently
 		}
+		c.packetsRecv.Add(1)
+		c.recvBytes.Add(uint64(n))
+		c.seqs.record(h.Epoch, h.Seq)
 		switch h.Type {
 		case TypeHelloAck:
 			c.ackOnce.Do(func() { close(c.acked) })
 			c.lastAckAt.Store(time.Now().UnixNano())
+			c.noteHelloAck(pt)
 		case TypeMedia:
 			mh, payload, err := ParseMedia(pt)
 			if err != nil {
@@ -286,6 +304,7 @@ func (c *Client) pollLoop() {
 		}
 		for _, w := range work {
 			if len(w.nacks) > 0 {
+				c.nacksSent.Add(uint64(len(w.nacks)))
 				_ = c.send(TypeNack, AppendNack(nil, w.key.src, w.key.kind, w.nacks))
 			}
 			if w.kf {

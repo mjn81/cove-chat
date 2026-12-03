@@ -6,6 +6,7 @@ import { useAdminAudit, useAdminOverview } from '../api/use-admin';
 import { formatBytes, formatUptime } from '../utils/admin-format';
 import { ServerUpdatePanel } from './server-update-panel';
 import { ServerRestartControl } from './server-restart-control';
+import { AuditIntegrity } from './audit-integrity';
 import { formatLocale } from '@/utils/locale';
 
 function Stat({ label, value }: { label: string; value: string | number }) {
@@ -38,6 +39,16 @@ export function OverviewPanel() {
 				<Stat label={t('admin.overview.version')} value={o.version} />
 			</div>
 
+			<div className="rounded-lg border border-border bg-card p-4 text-sm">
+				<p className="text-xs text-muted-foreground">{t('admin.overview.retention')}</p>
+				<p className="mt-1 text-foreground">
+					{o.retention_messages_days
+						? t('admin.overview.retention_days', { days: o.retention_messages_days })
+						: t('admin.overview.retention_forever')}
+				</p>
+				<p className="mt-1 text-xs text-muted-foreground">{t('admin.overview.retention_hint')}</p>
+			</div>
+
 			<ServerUpdatePanel />
 			<ServerRestartControl />
 
@@ -45,6 +56,7 @@ export function OverviewPanel() {
 				<h3 className="mb-2 text-sm font-semibold text-foreground">
 					{t('admin.audit.title')}
 				</h3>
+				<AuditIntegrity />
 				{audit.data?.length ? (
 					<>
 					<ul className="divide-y divide-border rounded-lg border border-border bg-card text-sm">

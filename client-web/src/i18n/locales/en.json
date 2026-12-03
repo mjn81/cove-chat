@@ -58,7 +58,14 @@
 			"username_invalid": "Usernames are 3-64 characters, with no leading or trailing spaces and no invisible or control characters.",
 			"too_many_attempts": "Too many failed attempts for this account. Try again in a few minutes.",
 			"captcha_required": "Please complete the human check first.",
-			"captcha_failed": "The human check failed. Please try again."
+			"captcha_failed": "The human check failed. Please try again.",
+	"privacy_notice_required": "Please accept the privacy notice to create an account."
+		},
+		"privacy": {
+			"accept": "I have read and accept the",
+			"read": "privacy notice",
+			"title": "Privacy notice",
+			"version": "Version {{version}}"
 		},
 		"invite_code": "Invitation code",
 		"need_account": "Need an account?",
@@ -294,7 +301,11 @@
 			"copy_invite": "Copy invite",
 			"copy": "Copy",
 			"copied": "Copied",
-			"settings": "Channel settings"
+			"settings": "Channel settings",
+			"tab_info": "Info",
+			"tab_files": "Files",
+			"retention_label": "Retention",
+			"retention": "Messages are deleted after {{days}} days"
 		},
 		"new": {
 			"search_placeholder": "Search for a username...",
@@ -350,6 +361,24 @@
 			"add_failed": "Failed to add members",
 			"save_failed": "Failed to update the channel",
 			"delete_failed": "Failed to delete the channel"
+		},
+		"retention": {
+			"label": "Message retention",
+			"inherit": "Server default",
+			"forever": "Keep forever",
+			"days": "{{days}} days",
+			"hint": "Messages and their files are deleted after this time. If the server also sets a limit, the shorter of the two applies, so a channel can never keep messages longer than the server allows."
+		},
+		"files": {
+			"title": "Files",
+			"filter_all": "All",
+			"filter_media": "Media",
+			"filter_audio": "Audio",
+			"filter_documents": "Documents",
+			"search": "Search by name",
+			"empty": "No files here yet.",
+			"load_failed": "Couldn't load the files.",
+			"unnamed": "Unnamed file"
 		}
 	},
 	"empty_state": {
@@ -511,6 +540,23 @@
 		"balanced": "Balanced",
 		"sharp": "Sharp",
 		"shareAudio": "Share audio",
+		"stats": {
+			"title": "Call statistics",
+			"cipher": "Encryption",
+			"epoch": "Key epoch",
+			"ratchets": "Key changes",
+			"sent": "Packets sent",
+			"received": "Packets received",
+			"lost": "Packets lost",
+			"nacks": "Resend requests",
+			"recovered": "Recovered by resend",
+			"up": "Upload",
+			"down": "Download",
+			"rtt": "Round trip",
+			"waiting": "Waiting for data…",
+			"rate": "{{value}} KB/s",
+			"ms": "{{value}} ms"
+		},
 		"fit": "Fit",
 		"fill": "Fill",
 		"volume": "Volume",
@@ -773,7 +819,11 @@
 			"active_invites": "Active invites",
 			"uptime": "Uptime",
 			"data_size": "Data size",
-			"version": "Version"
+			"version": "Version",
+			"retention": "Message retention (server default)",
+			"retention_days": "Messages are deleted after {{days}} days",
+			"retention_forever": "Messages are kept forever",
+			"retention_hint": "Change it with messages_days under [retention] in config.toml and restart the server. Channels can choose a shorter period; the stricter value wins."
 		},
 		"audit": {
 			"title": "Recent admin activity",
@@ -820,8 +870,26 @@
 					"install": "added a bot to a channel:",
 					"uninstall": "removed a bot from a channel:",
 					"webhook_set": "changed the webhook of bot"
+				},
+				"audit": {
+					"export": "exported the audit log"
+				},
+				"channel": {
+					"retention": "changed message retention of channel"
+				},
+				"retention": {
+					"purge": "purged expired messages:"
 				}
-			}
+			},
+			"verify": "Verify chain",
+			"export": "Export",
+			"verify_ok": "Chain intact: {{count}} entries verified.",
+			"verify_broken": "Chain broken at entry {{id}}: it was changed, or the entry before it was removed.",
+			"verify_broken_head": "Chain broken: entries at the end of the log were removed.",
+			"verify_failed": "Could not verify the audit log.",
+			"export_done": "Audit log exported with a .sha256 file.",
+			"export_mismatch": "The downloaded file does not match the checksum from the server. Nothing was saved.",
+			"export_failed": "Could not export the audit log."
 		},
 		"registration": {
 			"mode": "Who can sign up",
@@ -1405,7 +1473,10 @@
 		"rate_limited": "Too many requests. Please slow down.",
 		"reply_not_found": "The message you replied to was not found.",
 		"webhook_url_invalid": "The webhook address must be a valid https:// URL.",
-		"clear_dm_only": "Only direct messages can be cleared."
+		"clear_dm_only": "Only direct messages can be cleared.",
+		"invalid_retention": "Choose 30, 90, 180 or 365 days, or keep messages forever.",
+		"invalid_file_kind": "Unknown file type filter.",
+		"files_load_failed": "Couldn't load the files."
 	},
 	"themes": {
 		"title": "Themes",

@@ -5,6 +5,7 @@ import (
 	"encoding/base64"
 	"fmt"
 	"os"
+	"path/filepath"
 	"strings"
 	"time"
 
@@ -28,6 +29,9 @@ type Config struct {
 	Emoji        EmojiConfig        `toml:"emoji"`
 	Packs        PacksConfig        `toml:"packs"`
 	Bots         BotsConfig         `toml:"bots"`
+	Metrics      MetricsConfig      `toml:"metrics"`
+	Retention    RetentionConfig    `toml:"retention"`
+	Privacy      PrivacyConfig      `toml:"privacy"`
 }
 
 // Registration modes.
@@ -335,6 +339,9 @@ func printPasswordWarning(pwd string) {
 
 // Validate checks values that would otherwise fail later and more confusingly.
 func (c *Config) Validate() error {
+	if c.Retention.MessagesDays < 0 || c.Retention.MessagesDays > 36500 {
+		return fmt.Errorf("config: retention.messages_days must be 0 (keep forever) or a number of days up to 36500, got %d", c.Retention.MessagesDays)
+	}
 	switch c.Registration.Mode {
 	case RegistrationOpen, RegistrationInviteOnly, RegistrationClosed:
 	default:
@@ -368,6 +375,62 @@ func (c *Config) Validate() error {
 		}
 	}
 	return nil
+}
+
+// MetricsConfig controls the Prometheus scrape endpoint (GET /metrics). /healthz and /readyz are always on.
+type MetricsConfig struct {
+	// Enabled serves GET /metrics in the Prometheus text format. Off by default.
+	Enabled bool `toml:"enabled"`
+	// Token, when set, must be sent as "Authorization: Bearer <token>" to read /metrics. Empty means no token is
+	// required, which is only sensible when the endpoint is reachable from a private network only.
+	Token string `toml:"token"`
+}
+
+// PrivacyConfig asks people to acknowledge a privacy notice when they sign up. It is off while NoticeVersion is empty.
+type PrivacyConfig struct {
+	// NoticeVersion identifies the notice (for example "2026-01"). Sign-up then requires a client to send this exact
+	// version as privacy_notice_version, and the server stores it with the time of acceptance on the new account.
+	// Change it when the text changes; existing accounts are not blocked, they simply keep the version they accepted.
+	NoticeVersion string `toml:"notice_version"`
+	// NoticeFile is the notice text as Markdown, relative to config.toml. Required when NoticeVersion is set.
+	NoticeFile string `toml:"notice_file"`
+}
+
+// maxPrivacyNoticeBytes bounds the notice file so a wrong path cannot load something huge into every server-info answer.
+const maxPrivacyNoticeBytes = 64 << 10
+
+// LoadPrivacyNotice reads the notice text when the feature is on. It returns an empty string when it is off. The file
+// is resolved relative to the directory of the config file at configPath.
+func (c *Config) LoadPrivacyNotice(configPath string) (string, error) {
+	p := c.Privacy
+	if strings.TrimSpace(p.NoticeVersion) == "" {
+		return "", nil
+	}
+	if strings.TrimSpace(p.NoticeFile) == "" {
+		return "", fmt.Errorf("config: privacy.notice_file is required when privacy.notice_version is set")
+	}
+	file := p.NoticeFile
+	if !filepath.IsAbs(file) {
+		file = filepath.Join(filepath.Dir(configPath), file)
+	}
+	raw, err := os.ReadFile(file)
+	if err != nil {
+		return "", fmt.Errorf("config: privacy.notice_file: %w", err)
+	}
+	if len(raw) > maxPrivacyNoticeBytes {
+		return "", fmt.Errorf("config: privacy.notice_file %s is larger than %d bytes", file, maxPrivacyNoticeBytes)
+	}
+	if strings.TrimSpace(string(raw)) == "" {
+		return "", fmt.Errorf("config: privacy.notice_file %s is empty", file)
+	}
+	return string(raw), nil
+}
+
+// RetentionConfig controls how long messages are kept. Channels may set a shorter period of their own; the stricter
+// value wins. Files that belong to a deleted message are removed with it.
+type RetentionConfig struct {
+	// MessagesDays deletes messages (and their files) older than this many days, checked hourly. 0 keeps them for ever.
+	MessagesDays int `toml:"messages_days"`
 }
 
 // UpdateConfig controls where the server looks for new releases and whether admins are told about them.

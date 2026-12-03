@@ -98,3 +98,51 @@ func TestMediaCallRejectsTamperedServerResponse(t *testing.T) {
 		t.Fatal("accepted a malformed server key")
 	}
 }
+
+func TestMediaCallStats(t *testing.T) {
+	call := NewMediaCall()
+	defer call.Close()
+	if _, err := call.Stats(); err == nil {
+		t.Fatal("Stats before connecting should fail")
+	}
+	req, _ := call.Begin()
+	addr, resp := fakeServer(t, req, "room", "me")
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	if err := call.Complete(ctx, addr, resp, "room", "me"); err != nil {
+		t.Fatal(err)
+	}
+	first, err := call.Stats()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if first.Cipher != "AES-256-GCM" || first.Epoch != 0 || first.PacketsSent == 0 || first.PacketsReceived == 0 {
+		t.Fatalf("unexpected first snapshot: %+v", first)
+	}
+	frame := bytes.Repeat([]byte{1}, 3000)
+	for i := 0; i < 10; i++ {
+		if err := call.SendFrame(uint8(udpmedia.KindVideo), udpmedia.CodecH264, udpmedia.FlagKeyframe, uint32(i), frame); err != nil {
+			t.Fatal(err)
+		}
+		select {
+		case <-call.Frames():
+		case <-time.After(3 * time.Second):
+			t.Fatal("no echo")
+		}
+	}
+	time.Sleep(300 * time.Millisecond)
+	st, _ := call.Stats()
+	if st.PacketsSent < first.PacketsSent+30 || st.PacketsReceived < first.PacketsReceived+30 {
+		t.Errorf("packet counters did not grow: %+v then %+v", first, st)
+	}
+	if st.BytesPerSecUp <= 0 || st.BytesPerSecDown <= 0 {
+		t.Errorf("rates not measured: %+v", st)
+	}
+	if st.PacketsLost != 0 {
+		t.Errorf("lost %d on loopback", st.PacketsLost)
+	}
+	call.Close()
+	if _, err := call.Stats(); err == nil {
+		t.Error("Stats after Close should fail")
+	}
+}

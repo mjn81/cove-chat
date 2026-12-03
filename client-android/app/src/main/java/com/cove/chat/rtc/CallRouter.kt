@@ -108,6 +108,7 @@ class CallRouter(
     override fun setAdaptiveQuality(on: Boolean) = active.value.setAdaptiveQuality(on)
     override fun setReceiveQuality(q: ReceiveQuality) = active.value.setReceiveQuality(q)
     override fun requestKeyframe(userId: String?) = active.value.requestKeyframe(userId)
+    override fun mediaStats() = active.value.mediaStats()
 
     private companion object {
         const val VERSION_TIMEOUT_MS = 3_000L

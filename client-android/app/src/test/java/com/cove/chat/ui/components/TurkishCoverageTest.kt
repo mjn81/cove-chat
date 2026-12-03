@@ -50,4 +50,13 @@ class TurkishCoverageTest {
         assertEquals(foldForSearch("istanbul"), foldForSearch("İstanbul"))
         assertEquals(foldForSearch("ışık"), foldForSearch("IŞIK"))
     }
+
+    @Test fun searchIgnoresAccentsAndMarks() {
+        assertEquals(foldForSearch("cagri"), foldForSearch("Çağrı"))
+        assertEquals(foldForSearch("islem"), foldForSearch("İŞLEM"))
+        assertEquals(foldForSearch("ogrenci"), foldForSearch("Öğrenci"))
+        assertEquals(foldForSearch("елка"), foldForSearch("ёлка"))
+        assertEquals(foldForSearch("كتب"), foldForSearch("كَتَبَ"))
+        assertEquals("فارسی", foldForSearch("فارسی"))
+    }
 }

@@ -177,6 +177,66 @@ class UdpMediaClientTest {
         assertEquals(null, got)
     }
 
+    @Test fun statsReportCipherEpochAndCountersAfterTheHandshake() = runBlocking {
+        client.handshake(5000)
+        val first = client.stats()
+        assertEquals("AES-256-GCM", first.cipher)
+        assertEquals(0, first.epoch)
+        assertEquals(0L, first.ratchets)
+        assertTrue(first.packetsSent >= 1 && first.bytesSent > 0)
+        assertTrue(first.packetsReceived >= 1 && first.bytesReceived > 0) // the HELLO_ACK
+        assertEquals(0.0, first.bytesPerSecUp, 0.0) // no interval yet
+        assertTrue("rtt is measured from the echoed HELLO timestamp", first.rttMillis >= 0.0 && first.rttMillis < 5000.0)
+    }
+
+    @Test fun statsCountLostPacketsFromSequenceGaps() = runBlocking {
+        client.handshake(5000)
+        val before = client.stats().packetsLost
+        server.ring.seal(PacketType.MEDIA, ByteArray(10)) // sealed but never sent: two sequence numbers vanish
+        server.ring.seal(PacketType.MEDIA, ByteArray(10))
+        val hdr = MediaHeader(src = 3, kind = Kind.AUDIO, codec = Codec.OPUS, frameId = 0)
+        server.send(PacketType.MEDIA, MediaCodec.encode(hdr, ByteArray(20)))
+        withTimeout(3000) { client.frames.receive() }
+        assertEquals(before + 2, client.stats().packetsLost)
+    }
+
+    @Test fun statsCountNacksAndRecoveredPackets() = runBlocking {
+        client.handshake(5000)
+        val data = ByteArray(2400) { (it * 3).toByte() }
+        val parts = Fragmenter.split(MediaHeader(src = 4, kind = Kind.SCREEN, codec = Codec.H264, flags = Flags.KEYFRAME, frameId = 0), data)!!
+        server.send(PacketType.MEDIA, parts[0])
+        server.send(PacketType.MEDIA, parts[2])
+        nextOfType(PacketType.NACK)
+        server.send(PacketType.MEDIA, parts[1])
+        withTimeout(3000) { client.frames.receive() }
+        val s = client.stats()
+        assertTrue(s.nacksSent >= 1)
+        assertEquals(1L, s.packetsRecovered)
+        assertEquals(0L, s.packetsLost) // the retransmission carries a new sequence number; nothing went missing
+    }
+
+    @Test fun statsFollowTheEpochWhenThePeerRatchets() = runBlocking {
+        client.handshake(5000)
+        server.ring.rotate()
+        server.send(PacketType.MEDIA, MediaCodec.encode(MediaHeader(src = 3, kind = Kind.AUDIO, codec = Codec.OPUS, frameId = 0), ByteArray(20)))
+        withTimeout(3000) { client.frames.receive() }
+        val s = client.stats()
+        assertEquals(1, s.epoch)
+        assertEquals(1L, s.ratchets)
+    }
+
+    @Test fun statsMeasureByteRatesBetweenSnapshots() = runBlocking {
+        client.handshake(5000)
+        client.stats() // starts the interval
+        repeat(20) { server.send(PacketType.MEDIA, MediaCodec.encode(MediaHeader(src = 3, kind = Kind.AUDIO, codec = Codec.OPUS, frameId = it.toLong()), ByteArray(400))) }
+        repeat(20) { withTimeout(3000) { client.frames.receive() } }
+        client.sendFrame(Kind.AUDIO, Codec.OPUS, 0, 1, ByteArray(400))
+        kotlinx.coroutines.delay(300)
+        val s = client.stats()
+        assertTrue("download rate ${s.bytesPerSecDown}", s.bytesPerSecDown > 0.0)
+        assertTrue("upload rate ${s.bytesPerSecUp}", s.bytesPerSecUp > 0.0)
+    }
+
     @Test fun closeSendsByeAndClosesChannels() = runBlocking {
         client.handshake(5000)
         client.close()

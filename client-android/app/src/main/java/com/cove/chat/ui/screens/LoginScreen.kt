@@ -62,6 +62,9 @@ import androidx.compose.runtime.LaunchedEffect
 import com.cove.chat.ui.components.ErrorBanner
 import com.cove.chat.ui.components.FieldLabel
 import com.cove.chat.ui.components.CoveButton
+import com.cove.chat.ui.components.CoveDialog
+import com.cove.chat.ui.components.MarkdownDocument
+import androidx.compose.material3.Checkbox
 import com.cove.chat.ui.components.CoveTextField
 import com.cove.chat.ui.components.OpenSourceFooter
 import com.cove.chat.ui.theme.CoveTheme
@@ -102,6 +105,10 @@ fun LoginScreen(onLoginSuccess: () -> Unit, onChangeServer: () -> Unit) {
     val needsInvite = isRegister && mode == "invite_only"
     val registrationClosed = isRegister && mode == "closed"
     val needsCaptcha = isRegister && serverInfo?.let { it.captchaRequired && !it.needsOwner } == true
+    // A privacy notice has to be accepted before the account is created; the server refuses without its version.
+    val notice = serverInfo?.privacyNotice?.takeIf { isRegister && it.version.isNotBlank() }
+    var noticeAccepted by remember { mutableStateOf(false) }
+    var noticeOpen by remember { mutableStateOf(false) }
     LaunchedEffect(needsCaptcha, captchaAttempt) {
         captchaPayload = null
         captchaFailed = false
@@ -112,7 +119,7 @@ fun LoginScreen(onLoginSuccess: () -> Unit, onChangeServer: () -> Unit) {
     }
 
     fun submit() {
-        if (loading || registrationClosed || (needsCaptcha && captchaPayload == null)) return
+        if (loading || registrationClosed || (needsCaptcha && captchaPayload == null) || (notice != null && !noticeAccepted)) return
         if (username.isBlank() || password.isBlank()) {
             error = "Please enter both username and password."
             return
@@ -122,7 +129,7 @@ fun LoginScreen(onLoginSuccess: () -> Unit, onChangeServer: () -> Unit) {
         scope.launch {
             val name = username.trim()
             val result = if (isRegister) {
-                api.register(RegisterRequest(name, password, inviteCode.trim().ifEmpty { null }.takeIf { needsInvite }, captchaPayload.takeIf { needsCaptcha })).fold(
+                api.register(RegisterRequest(name, password, inviteCode.trim().ifEmpty { null }.takeIf { needsInvite }, captchaPayload.takeIf { needsCaptcha }, notice?.version.takeIf { noticeAccepted })).fold(
                     onSuccess = { api.login(LoginRequest(name, password)) },
                     onFailure = { Result.failure(it) }
                 )
@@ -141,6 +148,24 @@ fun LoginScreen(onLoginSuccess: () -> Unit, onChangeServer: () -> Unit) {
                     if (isRegister && needsCaptcha) captchaAttempt++
                 }
             )
+        }
+    }
+
+    if (noticeOpen && notice != null) {
+        CoveDialog(
+            onDismiss = { noticeOpen = false },
+            title = "Privacy notice",
+            footer = { CoveButton("Close", onClick = { noticeOpen = false }) }
+        ) {
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp)) {
+                Row {
+                    Text("Version", color = c.textMuted, fontSize = CoveType.caption.fontSize)
+                    Spacer(Modifier.size(4.dp))
+                    Text(notice.version, color = c.textMuted, fontSize = CoveType.caption.fontSize)
+                }
+                Spacer(Modifier.height(8.dp))
+                MarkdownDocument(notice.text.take(70_000), color = c.textPrimary, linkColor = MaterialTheme.colorScheme.primary, fontSize = CoveType.label.fontSize)
+            }
         }
     }
 
@@ -235,6 +260,21 @@ fun LoginScreen(onLoginSuccess: () -> Unit, onChangeServer: () -> Unit) {
                 CaptchaStatus(solved = captchaPayload != null, failed = captchaFailed, onRetry = { captchaAttempt++ })
             }
 
+            if (notice != null) {
+                Spacer(Modifier.height(16.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(checked = noticeAccepted, onCheckedChange = { noticeAccepted = it }, enabled = !loading)
+                    Text("I have read and accept the privacy notice", color = c.textPrimary, fontSize = CoveType.label.fontSize, modifier = Modifier.weight(1f))
+                }
+                Text(
+                    "Read the privacy notice",
+                    color = MaterialTheme.colorScheme.primary,
+                    fontSize = CoveType.label.fontSize,
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier.padding(start = 12.dp).clickable { noticeOpen = true }
+                )
+            }
+
             Spacer(Modifier.height(16.dp))
             CoveButton(
                 text = if (isRegister) "Continue" else "Log In",
@@ -242,7 +282,7 @@ fun LoginScreen(onLoginSuccess: () -> Unit, onChangeServer: () -> Unit) {
                 modifier = Modifier.fillMaxWidth(),
                 size = ButtonSize.Lg,
                 loading = loading,
-                enabled = !registrationClosed && (!needsInvite || inviteCode.isNotBlank()) && (!needsCaptcha || captchaPayload != null)
+                enabled = !registrationClosed && (!needsInvite || inviteCode.isNotBlank()) && (!needsCaptcha || captchaPayload != null) && (notice == null || noticeAccepted)
             )
 
             Spacer(Modifier.height(16.dp))

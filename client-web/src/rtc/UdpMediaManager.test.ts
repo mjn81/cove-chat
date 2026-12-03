@@ -25,6 +25,7 @@ function fakeBridge() {
 		sendFrames: vi.fn(async () => {}),
 		requestKeyframe: vi.fn(async () => {}),
 		close: vi.fn(async () => {}),
+		stats: vi.fn(async () => ({ cipher: 'AES-256-GCM', epoch: 0, ratchets: 0, packetsSent: 1, packetsReceived: 2, packetsLost: 0, nacksSent: 0, packetsRecovered: 0, bytesSent: 10, bytesReceived: 20, bytesPerSecUp: 0, bytesPerSecDown: 0, rttMillis: 0, droppedFrames: 0 })),
 		onFrames: vi.fn(() => () => {}),
 		onKeyframeRequest: vi.fn(() => () => {}),
 	};
@@ -48,6 +49,18 @@ describe('UdpMediaManager', () => {
 		await m.leave();
 		expect(bridge.close).toHaveBeenCalled();
 		expect(sent.some((s) => s.type === 'leave')).toBe(true);
+	});
+
+	it('reports bridge stats only while a call is open', async () => {
+		const bridge = fakeBridge();
+		const m = new UdpMediaManager(() => bridge);
+		expect(await m.stats()).toBeNull();
+		await m.join('chan1');
+		expect((await m.stats())?.cipher).toBe('AES-256-GCM');
+		bridge.stats.mockRejectedValueOnce(new Error('no call'));
+		expect(await m.stats()).toBeNull();
+		await m.leave();
+		expect(await m.stats()).toBeNull();
 	});
 
 	it('dials the server host with the advertised UDP port', async () => {

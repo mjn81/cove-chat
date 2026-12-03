@@ -17,6 +17,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 import { Switch } from '../ui/switch';
 import { callManager } from '@/rtc/call-manager';
 import { useVoiceStore } from '@/store/voiceStore';
+import { CallStatsButton } from './CallStatsButton';
 import { STREAM_PRESETS, matchStreamPreset, type StreamPresetId } from './call-layout';
 
 const BUTTON = 'h-11 w-11 rounded-full flex items-center justify-center transition-colors cursor-pointer shrink-0';
@@ -167,6 +168,8 @@ export const CallControls: React.FC<CallControlsProps> = ({
 			>
 				{isDeafened ? <HeadphoneOff size={19} /> : <Headphones size={19} />}
 			</button>
+
+			<CallStatsButton className={`${BUTTON} ${NEUTRAL}`} />
 
 			<div className="mx-1 h-6 w-px bg-border" />
 

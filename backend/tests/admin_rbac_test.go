@@ -32,6 +32,8 @@ func adminRoutes() []adminRoute {
 		{"POST", "/api/admin/invites", map[string]any{"max_uses": 1}, levelAdmin},
 		{"DELETE", "/api/admin/invites/NOSUCHCODE", nil, levelAdmin},
 		{"GET", "/api/admin/audit", nil, levelAdmin},
+		{"GET", "/api/admin/audit/verify", nil, levelAdmin},
+		{"GET", "/api/admin/audit/export", nil, levelAdmin},
 		{"GET", "/api/admin/update", nil, levelAdmin},
 		{"POST", "/api/admin/update", nil, levelOwner},
 		{"POST", "/api/admin/update/upload", nil, levelOwner},

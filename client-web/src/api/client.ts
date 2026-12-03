@@ -189,6 +189,7 @@ import type {
 	ExploreChannel,
 	InvitePreview,
 	Message,
+	MessageType,
 	Presence,
 	UploadedFile,
 	User,
@@ -214,13 +215,20 @@ export function request<T>(axiosCall: Promise<unknown>): Promise<T> {
 // ─────────────────────────────────────────────
 // Auth API
 // ─────────────────────────────────────────────
-export async function apiRegister(username: string, password: string, inviteCode?: string, captcha?: string) {
+export async function apiRegister(
+	username: string,
+	password: string,
+	inviteCode?: string,
+	captcha?: string,
+	privacyNoticeVersion?: string,
+) {
 	return request<{ id: string; username: string }>(
 		apiClient.post('/api/register', {
 			username,
 			password,
 			...(inviteCode ? { invite_code: inviteCode } : {}),
 			...(captcha ? { captcha } : {}),
+			...(privacyNoticeVersion ? { privacy_notice_version: privacyNoticeVersion } : {}),
 		}),
 	);
 }
@@ -397,9 +405,40 @@ export async function apiAddMember(channelId: string, userIds: string[]) {
 
 export async function apiUpdateChannel(
 	id: string,
-	data: { name?: string; description?: string; avatar_id?: string; is_private?: boolean },
+	data: {
+		name?: string;
+		description?: string;
+		avatar_id?: string;
+		is_private?: boolean;
+		retention_days?: number;
+	},
 ) {
 	return request<Channel>(apiClient.patch(`/api/channels/${id}`, data));
+}
+
+/** What the Files tab filters by: media is images and videos. */
+export type ChannelFileKind = 'media' | 'image' | 'video' | 'audio' | 'document';
+
+/** One file of a channel plus the still-encrypted message that carries it (name and caption are inside it). */
+export interface ChannelFileEntry {
+	id: string;
+	owner_id: string;
+	channel_id: string;
+	size: number;
+	mime: string;
+	duration_sec?: number;
+	uploaded_at: string;
+	message_id: string;
+	message_type: MessageType;
+	message_sent_at: string;
+	message_ciphertext: string;
+	message_nonce: string;
+	message_compression: string;
+}
+
+/** One page of a channel's files, newest first. */
+export function apiChannelFiles(channelId: string, kind: ChannelFileKind | undefined, cursor?: string) {
+	return apiGetPage<ChannelFileEntry>(`/api/channels/${channelId}/files`, cursor, { kind }, 50);
 }
 
 export async function apiDeleteChannel(id: string, forBoth: boolean = false) {

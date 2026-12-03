@@ -37,6 +37,7 @@ import androidx.compose.material.icons.outlined.ScreenShare
 import androidx.compose.material.icons.outlined.StopScreenShare
 import androidx.compose.material.icons.outlined.Videocam
 import androidx.compose.material.icons.outlined.VideocamOff
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -125,6 +126,18 @@ fun CallScreen(
 
     var started by remember { mutableStateOf(false) }
     var showMore by remember { mutableStateOf(false) }
+    var showStats by remember { mutableStateOf(false) }
+    var mediaStats by remember { mutableStateOf<com.cove.chat.data.udpmedia.UdpMediaStats?>(null) }
+    var udpCall by remember { mutableStateOf(false) }
+    // Only the encrypted UDP engine has telemetry; poll it once a second while in a call.
+    LaunchedEffect(inCall) {
+        while (inCall) {
+            val s = rtc.mediaStats()
+            mediaStats = s
+            if (s != null) udpCall = true
+            delay(1_000)
+        }
+    }
     var spotlight by remember { mutableStateOf<String?>(null) }
     var viewer by remember { mutableStateOf<CallTile?>(null) }
     var elapsed by remember { mutableLongStateOf(0L) }
@@ -184,6 +197,9 @@ fun CallScreen(
                 val line = if (status.isNotBlank() && status != "Connected") status else "%d:%02d  ·  %d in call".format(elapsed / 60, elapsed % 60, participants.size)
                 Text(line, color = if (status == "Connected" || status.isBlank()) c.textMuted else c.warning, fontSize = CoveType.label.fontSize, maxLines = 1)
             }
+            if (udpCall) {
+                CoveIconButton(Icons.Outlined.Info, "Call statistics", { showStats = !showStats }, variant = IconButtonVariant.Ghost, size = 40.dp, iconSize = 22.dp)
+            }
             if (networkPoor) {
                 Icon(Icons.Outlined.Warning, "Poor network, video quality reduced", tint = c.warning, modifier = Modifier.size(22.dp))
             }
@@ -224,6 +240,10 @@ fun CallScreen(
                         }
                     }
                 }
+            }
+            // Drawn last so it sits over the tiles.
+            if (showStats && udpCall) {
+                CallStatsOverlay(mediaStats, Modifier.align(Alignment.TopEnd).padding(Spacing.sm))
             }
         }
 

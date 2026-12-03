@@ -49,7 +49,14 @@ definitions:
         type: string
       at:
         type: string
+      hash:
+        type: string
       id:
+        type: string
+      prev_hash:
+        description: |-
+          PrevHash is the Hash of the entry before this one (empty for the first). Hash is the hex SHA-256 over PrevHash
+          plus the canonical JSON of this entry without Hash, so changing or removing any entry breaks every link after it.
         type: string
       target:
         description: e.g. a username or invite code (never a secret)
@@ -147,22 +154,22 @@ definitions:
     type: object
   cove_backend_internal_models.MessageType:
     enum:
+    - bot
     - text
     - file
     - voice
     - video
     - invite
     - sticker
-    - bot
     type: string
     x-enum-varnames:
+    - MessageTypeBot
     - MessageTypeText
     - MessageTypeFile
     - MessageTypeVoice
     - MessageTypeVideo
     - MessageTypeInvite
     - MessageTypeSticker
-    - MessageTypeBot
   internal_api.AddMembersRequest:
     properties:
       user_ids:
@@ -224,6 +231,11 @@ definitions:
       registration_mode:
         example: invite_only
         type: string
+      retention_messages_days:
+        description: RetentionMessagesDays is the server default message retention
+          (0 = forever); change it in config.toml.
+        example: 0
+        type: integer
       uptime_seconds:
         example: 86400
         type: integer
@@ -299,6 +311,23 @@ definitions:
           $ref: '#/definitions/cove_backend_internal_models.AuditEntry'
         type: array
       next_cursor:
+        type: string
+    type: object
+  internal_api.AuditVerifyResponse:
+    properties:
+      entries:
+        description: Entries is how many entries were checked.
+        type: integer
+      first_broken_id:
+        description: FirstBrokenID is the ID of the first entry that does not match;
+          absent when OK or when only the head is wrong.
+        type: string
+      ok:
+        description: OK is true when every entry links to the one before it and the
+          chain head matches.
+        type: boolean
+      reason:
+        description: Reason is "entry" or "head" when OK is false.
         type: string
     type: object
   internal_api.BackupRequest:
@@ -494,6 +523,65 @@ definitions:
           $ref: '#/definitions/internal_api.ChannelBotResponse'
         type: array
     type: object
+  internal_api.ChannelFilePageResponse:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/internal_api.ChannelFileResponse'
+        type: array
+      next_cursor:
+        type: string
+    type: object
+  internal_api.ChannelFileResponse:
+    properties:
+      channel_id:
+        type: string
+      duration_sec:
+        type: number
+      id:
+        type: string
+      message_ciphertext:
+        items:
+          type: integer
+        type: array
+      message_compression:
+        type: string
+      message_id:
+        description: MessageID is the message that carries the file; set once it is
+          sent and always present in the Files listing.
+        type: string
+      message_nonce:
+        items:
+          type: integer
+        type: array
+      message_sent_at:
+        type: string
+      message_type:
+        type: string
+      mime:
+        example: application/octet-stream
+        type: string
+      owner_id:
+        type: string
+      processing_status:
+        enum:
+        - ready
+        - processing
+        - failed
+        type: string
+      size:
+        type: integer
+      thumb_ciphertext:
+        items:
+          type: integer
+        type: array
+      thumb_nonce:
+        items:
+          type: integer
+        type: array
+      uploaded_at:
+        type: string
+    type: object
   internal_api.ChannelPageResponse:
     properties:
       items:
@@ -513,6 +601,8 @@ definitions:
         type: string
       description:
         type: string
+      effective_retention_days:
+        type: integer
       id:
         type: string
       invite_link:
@@ -573,6 +663,11 @@ definitions:
         type: array
       name:
         type: string
+      retention_days:
+        description: |-
+          RetentionDays is the channel's own setting (0 inherit, -1 forever, 30/90/180/365); EffectiveRetentionDays is
+          what applies after the server default is taken into account (0 = messages are kept for ever).
+        type: integer
       unread_count:
         type: integer
       user_role:
@@ -1321,6 +1416,17 @@ definitions:
       last_seen:
         type: string
     type: object
+  internal_api.PrivacyNoticeInfo:
+    properties:
+      text:
+        description: Text is the notice as Markdown.
+        type: string
+      version:
+        description: Version identifies the text; send it back as privacy_notice_version
+          when registering.
+        example: 2026-01
+        type: string
+    type: object
   internal_api.RegisterRequest:
     properties:
       captcha:
@@ -1335,6 +1441,13 @@ definitions:
         type: string
       password:
         example: s3cur3P@ss!
+        type: string
+      privacy_notice_version:
+        description: |-
+          PrivacyNoticeVersion is the version of the privacy notice the person accepted. It must equal
+          privacy_notice.version from /api/server-info whenever that is present, otherwise sign-up fails with
+          auth.errors.privacy_notice_required.
+        example: 2026-01
         type: string
       username:
         example: alice
@@ -1431,6 +1544,11 @@ definitions:
           becomes the owner.'
         example: false
         type: boolean
+      privacy_notice:
+        allOf:
+        - $ref: '#/definitions/internal_api.PrivacyNoticeInfo'
+        description: PrivacyNotice is present when the server asks people to accept
+          a privacy notice at sign-up.
       registration_mode:
         description: RegistrationMode is "open", "invite_only" or "closed".
         example: invite_only
@@ -1547,6 +1665,10 @@ definitions:
         type: boolean
       name:
         type: string
+      retention_days:
+        description: 'RetentionDays sets message retention: 0 inherit the server default,
+          -1 forever, or 30, 90, 180, 365.'
+        type: integer
     type: object
   internal_api.UpdateConfigRequest:
     properties:
@@ -1768,6 +1890,10 @@ definitions:
       duration_sec:
         type: number
       id:
+        type: string
+      message_id:
+        description: MessageID is the message that carries the file; set once it is
+          sent and always present in the Files listing.
         type: string
       mime:
         example: application/octet-stream
@@ -2034,6 +2160,56 @@ paths:
       security:
       - BearerAuth: []
       summary: Admin audit trail
+      tags:
+      - admin
+  /api/admin/audit/export:
+    get:
+      description: Streams every entry as JSON Lines, oldest first, with its hashes.
+        `X-Cove-Audit-Head` is the chain head and `X-Cove-Export-SHA256` the SHA-256
+        of the body, so the file can be checked later. The export is itself audited.
+        **Access:** Server Admin.
+      produces:
+      - application/x-ndjson
+      responses:
+        "200":
+          description: JSON Lines
+          schema:
+            type: string
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Export the audit log
+      tags:
+      - admin
+  /api/admin/audit/verify:
+    get:
+      description: Recomputes every entry's hash from the oldest entry and compares
+        it with the stored hashes and the chain head. **Access:** Server Admin.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_api.AuditVerifyResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Verify the audit-log hash chain
       tags:
       - admin
   /api/admin/backup:
@@ -4725,6 +4901,73 @@ paths:
       summary: List the slash commands usable in a channel
       tags:
       - bots
+  /api/channels/{id}/files:
+    get:
+      description: |-
+        Files, voice and video messages of the channel, newest first, as paged envelope. Only files whose message
+        still exists are listed (a deleted or purged message takes its file out of the list). File names and
+        captions are inside the encrypted messages, so clients read them from the message `message_id` points to.
+        **Access:** Channel Member.
+      parameters:
+      - description: Channel ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: image, video, media (image or video), audio or document
+        enum:
+        - image
+        - video
+        - media
+        - audio
+        - document
+        in: query
+        name: kind
+        type: string
+      - description: Only files uploaded by this user ID
+        in: query
+        name: uploader
+        type: string
+      - description: Page size (1-100, default 50)
+        in: query
+        name: limit
+        type: integer
+      - description: Opaque cursor from the previous page's next_cursor
+        in: query
+        name: cursor
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_api.ChannelFilePageResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: List a channel's files
+      tags:
+      - channels
   /api/channels/{id}/interactions:
     post:
       consumes:
@@ -6300,6 +6543,7 @@ paths:
         **open** lets anyone sign up, **invite_only** needs a valid invite_code, **closed** refuses everyone.
         The very first account on a fresh server is always accepted and becomes the server owner.
         When the sign-up check is on (captcha_required in /api/server-info) every sign-up except the first must carry a solved proof-of-work challenge in `captcha`.
+        When the server has a privacy notice (`privacy_notice` in /api/server-info), `privacy_notice_version` must equal its version, otherwise the answer is 400 `auth.errors.privacy_notice_required`. The accepted version and time are stored on the account.
         **Access:** Public.
       parameters:
       - description: Registration payload
@@ -6316,7 +6560,7 @@ paths:
           schema:
             $ref: '#/definitions/internal_api.RegisterResponse'
         "400":
-          description: Bad Request
+          description: invalid input, or the privacy notice was not accepted (auth.errors.privacy_notice_required)
           schema:
             $ref: '#/definitions/internal_api.ErrorResponse'
         "403":
@@ -6926,6 +7170,50 @@ paths:
           schema:
             $ref: '#/definitions/internal_api.VersionResponse'
       summary: Get the current server build version
+      tags:
+      - system
+  /healthz:
+    get:
+      responses:
+        "200":
+          description: ok
+          schema:
+            type: string
+      summary: Liveness probe
+      tags:
+      - system
+  /metrics:
+    get:
+      produces:
+      - text/plain
+      responses:
+        "200":
+          description: Prometheus text format
+          schema:
+            type: string
+        "401":
+          description: missing or wrong bearer token
+          schema:
+            type: string
+        "404":
+          description: metrics disabled
+          schema:
+            type: string
+      summary: Prometheus metrics
+      tags:
+      - system
+  /readyz:
+    get:
+      responses:
+        "200":
+          description: ready
+          schema:
+            type: string
+        "503":
+          description: not ready
+          schema:
+            type: string
+      summary: Readiness probe
       tags:
       - system
 securityDefinitions:

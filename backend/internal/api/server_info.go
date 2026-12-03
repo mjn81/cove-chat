@@ -20,6 +20,16 @@ type ServerInfoResponse struct {
 	DefaultEmojiStyle string `json:"default_emoji_style" example:"noto"`
 	// UserStickersEnabled is false when the admin switched user-made sticker packs off.
 	UserStickersEnabled bool `json:"user_stickers_enabled" example:"true"`
+	// PrivacyNotice is present when the server asks people to accept a privacy notice at sign-up.
+	PrivacyNotice *PrivacyNoticeInfo `json:"privacy_notice,omitempty"`
+}
+
+// PrivacyNoticeInfo is the privacy notice shown on the sign-up screen.
+type PrivacyNoticeInfo struct {
+	// Version identifies the text; send it back as privacy_notice_version when registering.
+	Version string `json:"version" example:"2026-01"`
+	// Text is the notice as Markdown.
+	Text string `json:"text"`
 }
 
 // GetServerInfo godoc
@@ -41,5 +51,8 @@ func (h *Handler) GetServerInfo(w http.ResponseWriter, r *http.Request) {
 	emoji := h.emojiSettings()
 	info.EmojiStyles, info.DefaultEmojiStyle = emoji.EnabledStyles, emoji.DefaultStyle
 	info.UserStickersEnabled = h.packSettings().UserUploadsEnabled
+	if h.PrivacyNoticeVersion != "" {
+		info.PrivacyNotice = &PrivacyNoticeInfo{Version: h.PrivacyNoticeVersion, Text: h.PrivacyNoticeText}
+	}
 	writeJSON(w, http.StatusOK, info)
 }

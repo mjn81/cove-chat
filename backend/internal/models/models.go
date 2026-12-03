@@ -32,6 +32,10 @@ type User struct {
 	// password and cannot be messaged, befriended or invited.
 	IsSystem  bool      `json:"is_system,omitempty"`
 	CreatedAt time.Time `json:"created_at"`
+	// PrivacyNoticeVersion and PrivacyNoticeAcceptedAt record which privacy notice the person accepted at sign-up and
+	// when. They are empty for accounts created while the feature was off.
+	PrivacyNoticeVersion    string     `json:"privacy_notice_version,omitempty"`
+	PrivacyNoticeAcceptedAt *time.Time `json:"privacy_notice_accepted_at,omitempty"`
 	// Kind is "" for a person and UserKindBot for a bot account. A bot has no password and no session; it signs in
 	// only with its bot token (see Bot). Only the server sets it.
 	Kind string `json:"kind,omitempty"`
@@ -63,6 +67,10 @@ type Channel struct {
 	CreatorID       string    `json:"creator_id"`
 	AESKeyEncrypted []byte    `json:"aes_key_enc"` // Channel AES-256 key encrypted with server KEK
 	CreatedAt       time.Time `json:"created_at"`
+	// RetentionDays is the channel's own message retention: 0 inherits the server default, -1 keeps messages
+	// forever (only effective when the server default is also 0), otherwise 30, 90, 180 or 365. The stricter of
+	// this and the server default applies; see the retention package.
+	RetentionDays int `json:"retention_days,omitempty"`
 	UnreadCount     int       `json:"unread_count"`    // Ephemeral: Populated per-user in handlers
 	LastMessageAt   time.Time `json:"last_message_at"` // Ephemeral: Populated in ListUserChannels
 
@@ -178,6 +186,8 @@ type File struct {
 	ProcessingStatus string    `json:"processing_status,omitempty"` // "ready" | "processing" | "failed"
 	DurationSec      float64   `json:"duration_sec,omitempty"`      // Duration in seconds (for audio/video)
 	UploadedAt       time.Time `json:"uploaded_at"`
+	// MessageID is the file, voice or video message that carries this file; empty until the message is sent.
+	MessageID string `json:"message_id,omitempty"`
 }
 
 // ---- Relationship (Unified Friend / Block / Request) ----------------------- //
@@ -282,4 +292,8 @@ type AuditEntry struct {
 	ActorName string    `json:"actor_name"`
 	Action    string    `json:"action"`           // e.g. "invite.create"
 	Target    string    `json:"target,omitempty"` // e.g. a username or invite code (never a secret)
+	// PrevHash is the Hash of the entry before this one (empty for the first). Hash is the hex SHA-256 over PrevHash
+	// plus the canonical JSON of this entry without Hash, so changing or removing any entry breaks every link after it.
+	PrevHash string `json:"prev_hash,omitempty"`
+	Hash     string `json:"hash,omitempty"`
 }

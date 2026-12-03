@@ -25,6 +25,8 @@ When the server runs with `server.dev = true`, an interactive Swagger UI is serv
 | `PUT` | `/api/admin/admins/{username}` | Give an account admin access | Server Owner, with their password. |
 | `DELETE` | `/api/admin/admins/{username}` | Remove an account's admin access | Server Owner, with their password. |
 | `GET` | `/api/admin/audit` | Admin audit trail | Server Admin. |
+| `GET` | `/api/admin/audit/export` | Export the audit log | Server Admin. |
+| `GET` | `/api/admin/audit/verify` | Verify the audit-log hash chain | Server Admin. |
 | `POST` | `/api/admin/backup` | Download an encrypted backup | Server Owner, with their password. |
 | `GET` | `/api/admin/config` | Editable server settings | Server Admin. |
 | `PATCH` | `/api/admin/config` | Change server settings | Server Admin. Owner-only settings need the owner and their password. |
@@ -110,6 +112,7 @@ When the server runs with `server.dev = true`, an interactive Swagger UI is serv
 | `PATCH` | `/api/channels/{id}` | Update channel settings | Channel Admin. |
 | `DELETE` | `/api/channels/{id}` | Delete or clear a channel/direct message | Channel Member (group channels: Channel Owner). |
 | `POST` | `/api/channels/{id}/clear` | Clear a direct message's history for yourself | Channel Member (own side only). |
+| `GET` | `/api/channels/{id}/files` | List a channel's files | Channel Member. |
 | `POST` | `/api/channels/{id}/invite/regenerate` | Replace a channel's invite link | Channel Admin. |
 | `GET` | `/api/channels/{id}/members` | List members of a channel | Channel Member. |
 | `POST` | `/api/channels/{id}/members` | Add multiple members to a channel by user id | Channel Admin. |
@@ -182,6 +185,9 @@ When the server runs with `server.dev = true`, an interactive Swagger UI is serv
 | --- | --- | --- | --- |
 | `GET` | `/api/server-info` | Public server information | Public. |
 | `GET` | `/api/version` | Get the current server build version | Public. |
+| `GET` | `/healthz` | Liveness probe | Public |
+| `GET` | `/metrics` | Prometheus metrics | Public |
+| `GET` | `/readyz` | Readiness probe | Public |
 
 ## users
 

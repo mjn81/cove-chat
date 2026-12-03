@@ -255,6 +255,80 @@ const docTemplate = `{
                 }
             }
         },
+        "/api/admin/audit/export": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Streams every entry as JSON Lines, oldest first, with its hashes. ` + "`" + `X-Cove-Audit-Head` + "`" + ` is the chain head and ` + "`" + `X-Cove-Export-SHA256` + "`" + ` the SHA-256 of the body, so the file can be checked later. The export is itself audited. **Access:** Server Admin.",
+                "produces": [
+                    "application/x-ndjson"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Export the audit log",
+                "responses": {
+                    "200": {
+                        "description": "JSON Lines",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/admin/audit/verify": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Recomputes every entry's hash from the oldest entry and compares it with the stored hashes and the chain head. **Access:** Server Admin.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Verify the audit-log hash chain",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.AuditVerifyResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/api/admin/backup": {
             "post": {
                 "security": [
@@ -4281,6 +4355,101 @@ const docTemplate = `{
                 }
             }
         },
+        "/api/channels/{id}/files": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Files, voice and video messages of the channel, newest first, as paged envelope. Only files whose message\nstill exists are listed (a deleted or purged message takes its file out of the list). File names and\ncaptions are inside the encrypted messages, so clients read them from the message ` + "`" + `message_id` + "`" + ` points to.\n**Access:** Channel Member.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "channels"
+                ],
+                "summary": "List a channel's files",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Channel ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "enum": [
+                            "image",
+                            "video",
+                            "media",
+                            "audio",
+                            "document"
+                        ],
+                        "type": "string",
+                        "description": "image, video, media (image or video), audio or document",
+                        "name": "kind",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Only files uploaded by this user ID",
+                        "name": "uploader",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Page size (1-100, default 50)",
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Opaque cursor from the previous page's next_cursor",
+                        "name": "cursor",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ChannelFilePageResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/api/channels/{id}/interactions": {
             "post": {
                 "security": [
@@ -6474,7 +6643,7 @@ const docTemplate = `{
         },
         "/api/register": {
             "post": {
-                "description": "Creates a new Cove user account. Depends on the server's registration mode:\n**open** lets anyone sign up, **invite_only** needs a valid invite_code, **closed** refuses everyone.\nThe very first account on a fresh server is always accepted and becomes the server owner.\nWhen the sign-up check is on (captcha_required in /api/server-info) every sign-up except the first must carry a solved proof-of-work challenge in ` + "`" + `captcha` + "`" + `.\n**Access:** Public.",
+                "description": "Creates a new Cove user account. Depends on the server's registration mode:\n**open** lets anyone sign up, **invite_only** needs a valid invite_code, **closed** refuses everyone.\nThe very first account on a fresh server is always accepted and becomes the server owner.\nWhen the sign-up check is on (captcha_required in /api/server-info) every sign-up except the first must carry a solved proof-of-work challenge in ` + "`" + `captcha` + "`" + `.\nWhen the server has a privacy notice (` + "`" + `privacy_notice` + "`" + ` in /api/server-info), ` + "`" + `privacy_notice_version` + "`" + ` must equal its version, otherwise the answer is 400 ` + "`" + `auth.errors.privacy_notice_required` + "`" + `. The accepted version and time are stored on the account.\n**Access:** Public.",
                 "consumes": [
                     "application/json"
                 ],
@@ -6504,7 +6673,7 @@ const docTemplate = `{
                         }
                     },
                     "400": {
-                        "description": "Bad Request",
+                        "description": "invalid input, or the privacy notice was not accepted (auth.errors.privacy_notice_required)",
                         "schema": {
                             "$ref": "#/definitions/internal_api.ErrorResponse"
                         }
@@ -7388,6 +7557,75 @@ const docTemplate = `{
                     }
                 }
             }
+        },
+        "/healthz": {
+            "get": {
+                "tags": [
+                    "system"
+                ],
+                "summary": "Liveness probe",
+                "responses": {
+                    "200": {
+                        "description": "ok",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/metrics": {
+            "get": {
+                "produces": [
+                    "text/plain"
+                ],
+                "tags": [
+                    "system"
+                ],
+                "summary": "Prometheus metrics",
+                "responses": {
+                    "200": {
+                        "description": "Prometheus text format",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "401": {
+                        "description": "missing or wrong bearer token",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "404": {
+                        "description": "metrics disabled",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/readyz": {
+            "get": {
+                "tags": [
+                    "system"
+                ],
+                "summary": "Readiness probe",
+                "responses": {
+                    "200": {
+                        "description": "ready",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "503": {
+                        "description": "not ready",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
         }
     },
     "definitions": {
@@ -7463,7 +7701,14 @@ const docTemplate = `{
                 "at": {
                     "type": "string"
                 },
+                "hash": {
+                    "type": "string"
+                },
                 "id": {
+                    "type": "string"
+                },
+                "prev_hash": {
+                    "description": "PrevHash is the Hash of the entry before this one (empty for the first). Hash is the hex SHA-256 over PrevHash\nplus the canonical JSON of this entry without Hash, so changing or removing any entry breaks every link after it.",
                     "type": "string"
                 },
                 "target": {
@@ -7612,22 +7857,22 @@ const docTemplate = `{
         "cove_backend_internal_models.MessageType": {
             "type": "string",
             "enum": [
+                "bot",
                 "text",
                 "file",
                 "voice",
                 "video",
                 "invite",
-                "sticker",
-                "bot"
+                "sticker"
             ],
             "x-enum-varnames": [
+                "MessageTypeBot",
                 "MessageTypeText",
                 "MessageTypeFile",
                 "MessageTypeVoice",
                 "MessageTypeVideo",
                 "MessageTypeInvite",
-                "MessageTypeSticker",
-                "MessageTypeBot"
+                "MessageTypeSticker"
             ]
         },
         "internal_api.AddMembersRequest": {
@@ -7720,6 +7965,11 @@ const docTemplate = `{
                 "registration_mode": {
                     "type": "string",
                     "example": "invite_only"
+                },
+                "retention_messages_days": {
+                    "description": "RetentionMessagesDays is the server default message retention (0 = forever); change it in config.toml.",
+                    "type": "integer",
+                    "example": 0
                 },
                 "uptime_seconds": {
                     "type": "integer",
@@ -7829,6 +8079,27 @@ const docTemplate = `{
                     }
                 },
                 "next_cursor": {
+                    "type": "string"
+                }
+            }
+        },
+        "internal_api.AuditVerifyResponse": {
+            "type": "object",
+            "properties": {
+                "entries": {
+                    "description": "Entries is how many entries were checked.",
+                    "type": "integer"
+                },
+                "first_broken_id": {
+                    "description": "FirstBrokenID is the ID of the first entry that does not match; absent when OK or when only the head is wrong.",
+                    "type": "string"
+                },
+                "ok": {
+                    "description": "OK is true when every entry links to the one before it and the chain head matches.",
+                    "type": "boolean"
+                },
+                "reason": {
+                    "description": "Reason is \"entry\" or \"head\" when OK is false.",
                     "type": "string"
                 }
             }
@@ -8118,6 +8389,92 @@ const docTemplate = `{
                 }
             }
         },
+        "internal_api.ChannelFilePageResponse": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_api.ChannelFileResponse"
+                    }
+                },
+                "next_cursor": {
+                    "type": "string"
+                }
+            }
+        },
+        "internal_api.ChannelFileResponse": {
+            "type": "object",
+            "properties": {
+                "channel_id": {
+                    "type": "string"
+                },
+                "duration_sec": {
+                    "type": "number"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "message_ciphertext": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
+                },
+                "message_compression": {
+                    "type": "string"
+                },
+                "message_id": {
+                    "description": "MessageID is the message that carries the file; set once it is sent and always present in the Files listing.",
+                    "type": "string"
+                },
+                "message_nonce": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
+                },
+                "message_sent_at": {
+                    "type": "string"
+                },
+                "message_type": {
+                    "type": "string"
+                },
+                "mime": {
+                    "type": "string",
+                    "example": "application/octet-stream"
+                },
+                "owner_id": {
+                    "type": "string"
+                },
+                "processing_status": {
+                    "type": "string",
+                    "enum": [
+                        "ready",
+                        "processing",
+                        "failed"
+                    ]
+                },
+                "size": {
+                    "type": "integer"
+                },
+                "thumb_ciphertext": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
+                },
+                "thumb_nonce": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
+                },
+                "uploaded_at": {
+                    "type": "string"
+                }
+            }
+        },
         "internal_api.ChannelPageResponse": {
             "type": "object",
             "properties": {
@@ -8146,6 +8503,9 @@ const docTemplate = `{
                 },
                 "description": {
                     "type": "string"
+                },
+                "effective_retention_days": {
+                    "type": "integer"
                 },
                 "id": {
                     "type": "string"
@@ -8232,6 +8592,10 @@ const docTemplate = `{
                 },
                 "name": {
                     "type": "string"
+                },
+                "retention_days": {
+                    "description": "RetentionDays is the channel's own setting (0 inherit, -1 forever, 30/90/180/365); EffectiveRetentionDays is\nwhat applies after the server default is taken into account (0 = messages are kept for ever).",
+                    "type": "integer"
                 },
                 "unread_count": {
                     "type": "integer"
@@ -9292,6 +9656,20 @@ const docTemplate = `{
                 }
             }
         },
+        "internal_api.PrivacyNoticeInfo": {
+            "type": "object",
+            "properties": {
+                "text": {
+                    "description": "Text is the notice as Markdown.",
+                    "type": "string"
+                },
+                "version": {
+                    "description": "Version identifies the text; send it back as privacy_notice_version when registering.",
+                    "type": "string",
+                    "example": "2026-01"
+                }
+            }
+        },
         "internal_api.RegisterRequest": {
             "type": "object",
             "properties": {
@@ -9308,6 +9686,11 @@ const docTemplate = `{
                 "password": {
                     "type": "string",
                     "example": "s3cur3P@ss!"
+                },
+                "privacy_notice_version": {
+                    "description": "PrivacyNoticeVersion is the version of the privacy notice the person accepted. It must equal\nprivacy_notice.version from /api/server-info whenever that is present, otherwise sign-up fails with\nauth.errors.privacy_notice_required.",
+                    "type": "string",
+                    "example": "2026-01"
                 },
                 "username": {
                     "type": "string",
@@ -9436,6 +9819,14 @@ const docTemplate = `{
                     "description": "NeedsOwner is true on a fresh server: the next account created becomes the owner.",
                     "type": "boolean",
                     "example": false
+                },
+                "privacy_notice": {
+                    "description": "PrivacyNotice is present when the server asks people to accept a privacy notice at sign-up.",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/internal_api.PrivacyNoticeInfo"
+                        }
+                    ]
                 },
                 "registration_mode": {
                     "description": "RegistrationMode is \"open\", \"invite_only\" or \"closed\".",
@@ -9603,6 +9994,10 @@ const docTemplate = `{
                 },
                 "name": {
                     "type": "string"
+                },
+                "retention_days": {
+                    "description": "RetentionDays sets message retention: 0 inherit the server default, -1 forever, or 30, 90, 180, 365.",
+                    "type": "integer"
                 }
             }
         },
@@ -9900,6 +10295,10 @@ const docTemplate = `{
                     "type": "number"
                 },
                 "id": {
+                    "type": "string"
+                },
+                "message_id": {
+                    "description": "MessageID is the message that carries the file; set once it is sent and always present in the Files listing.",
                     "type": "string"
                 },
                 "mime": {

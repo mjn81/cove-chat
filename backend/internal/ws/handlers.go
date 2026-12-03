@@ -99,6 +99,12 @@ func (c *Client) handleChatMessage(raw *models.WSMessage) error {
 	if err := c.hub.store.SaveMessage(msg); err != nil {
 		return fmt.Errorf("persist message: %w", err)
 	}
+	// A file, voice or video message tells its file which message carries it (the Files tab and retention use this).
+	if store.IsFileMessage(msg.Type) && chErr == nil {
+		if key, kerr := c.hub.store.DecryptChannelKey(ch, c.hub.kek); kerr == nil {
+			c.hub.store.LinkMessageFile(key, msg)
+		}
+	}
 
 	outPayload, _ := json.Marshal(msg)
 	outMsg := &models.WSMessage{Type: "message", Payload: outPayload}

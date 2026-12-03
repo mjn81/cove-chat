@@ -77,6 +77,7 @@ class Keyring(
     private var prev: Epoch? = null
     private var next: Epoch? = null // derived lazily and cached so forged next-epoch packets cost no repeated HKDF work
     private var prevUntil = 0L
+    private var ratchetCount = 0L
 
     init {
         require(sessionId.size == Wire.SESSION_ID_LEN)
@@ -86,6 +87,9 @@ class Keyring(
 
     /** The epoch used for sending. */
     @Synchronized fun epoch(): Int = cur.epoch
+
+    /** How many times the keys were ratcheted to a new epoch, by sending or because the peer moved first. */
+    @Synchronized fun ratchets(): Long = ratchetCount
 
     private fun label(name: String): ByteArray = name.toByteArray(Charsets.UTF_8) + ctx
 
@@ -109,6 +113,7 @@ class Keyring(
     }
 
     private fun commit(n: Epoch) {
+        ratchetCount++
         // Dropping the old pseudo-random keys gives forward secrecy for epochs older than the grace epoch.
         prev?.prk = null
         cur.prk = null
