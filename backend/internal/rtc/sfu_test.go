@@ -93,11 +93,11 @@ type testClient struct {
 
 func newTestClient(t *testing.T, mgr *Manager, sender *fakeSender, userID, channelID string) *testClient {
 	t.Helper()
-	pubPC, err := webrtc.NewPeerConnection(webrtc.Configuration{})
+	pubPC, err := newLoopbackPeerConnection()
 	if err != nil {
 		t.Fatalf("new publish pc: %v", err)
 	}
-	subPC, err := webrtc.NewPeerConnection(webrtc.Configuration{})
+	subPC, err := newLoopbackPeerConnection()
 	if err != nil {
 		t.Fatalf("new subscribe pc: %v", err)
 	}
@@ -371,7 +371,7 @@ func TestSFU_ForwardsPublishedTrackToExistingAndLateSubscribers(t *testing.T) {
 		"bob:" + channelID:   true,
 	}}
 
-	mgr, err := NewManager(Config{MaxParticipantsPerCall: 10}, membership, sender)
+	mgr, err := NewManager(Config{LoopbackOnly: true, MaxParticipantsPerCall: 10}, membership, sender)
 	if err != nil {
 		t.Fatalf("NewManager: %v", err)
 	}
@@ -455,7 +455,7 @@ func TestSFU_JoinRejectedForNonMember(t *testing.T) {
 		// "outsider" deliberately absent.
 	}}
 
-	mgr, err := NewManager(Config{MaxParticipantsPerCall: 10}, membership, sender)
+	mgr, err := NewManager(Config{LoopbackOnly: true, MaxParticipantsPerCall: 10}, membership, sender)
 	if err != nil {
 		t.Fatalf("NewManager: %v", err)
 	}
@@ -492,7 +492,7 @@ func TestSFU_MaxParticipantsEnforced(t *testing.T) {
 	}
 	membership := &fakeMembership{allowed: allowed}
 
-	mgr, err := NewManager(Config{MaxParticipantsPerCall: 1}, membership, sender)
+	mgr, err := NewManager(Config{LoopbackOnly: true, MaxParticipantsPerCall: 1}, membership, sender)
 	if err != nil {
 		t.Fatalf("NewManager: %v", err)
 	}
@@ -530,6 +530,7 @@ func TestNewManager_TURNDisabledGracefullyWithoutPublicIP(t *testing.T) {
 	membership := &fakeMembership{allowed: map[string]bool{}}
 
 	mgr, err := NewManager(Config{
+		LoopbackOnly:        true,
 		EmbeddedTURNEnabled: true,
 		PublicIP:            "", // deliberately unset, matching the shipped default
 	}, membership, sender)
@@ -559,7 +560,7 @@ func TestSFU_UnpublishedTrackIsUnwiredFromSubscribers(t *testing.T) {
 		"bob:" + channelID:   true,
 	}}
 
-	mgr, err := NewManager(Config{MaxParticipantsPerCall: 10}, membership, sender)
+	mgr, err := NewManager(Config{LoopbackOnly: true, MaxParticipantsPerCall: 10}, membership, sender)
 	if err != nil {
 		t.Fatalf("NewManager: %v", err)
 	}
@@ -703,7 +704,7 @@ func TestSFU_ForwardsVideoTrack(t *testing.T) {
 		"bob:" + channelID:   true,
 	}}
 
-	mgr, err := NewManager(Config{MaxParticipantsPerCall: 10}, membership, sender)
+	mgr, err := NewManager(Config{LoopbackOnly: true, MaxParticipantsPerCall: 10}, membership, sender)
 	if err != nil {
 		t.Fatalf("NewManager: %v", err)
 	}
@@ -797,7 +798,7 @@ func TestSFU_ScreenShareClassifiedAndForwarded(t *testing.T) {
 		"bob:" + channelID:   true,
 	}}
 
-	mgr, err := NewManager(Config{MaxParticipantsPerCall: 10}, membership, sender)
+	mgr, err := NewManager(Config{LoopbackOnly: true, MaxParticipantsPerCall: 10}, membership, sender)
 	if err != nil {
 		t.Fatalf("NewManager: %v", err)
 	}
@@ -882,7 +883,7 @@ func TestSFU_ScreenShareAlongsideCameraAndMic(t *testing.T) {
 		"bob:" + channelID:   true,
 	}}
 
-	mgr, err := NewManager(Config{MaxParticipantsPerCall: 10}, membership, sender)
+	mgr, err := NewManager(Config{LoopbackOnly: true, MaxParticipantsPerCall: 10}, membership, sender)
 	if err != nil {
 		t.Fatalf("NewManager: %v", err)
 	}
@@ -961,7 +962,7 @@ func TestSFU_TenParticipantsFullMeshAudio(t *testing.T) {
 	}
 	membership := &fakeMembership{allowed: allowed}
 
-	mgr, err := NewManager(Config{MaxParticipantsPerCall: n}, membership, sender)
+	mgr, err := NewManager(Config{LoopbackOnly: true, MaxParticipantsPerCall: n}, membership, sender)
 	if err != nil {
 		t.Fatalf("NewManager: %v", err)
 	}
@@ -1048,7 +1049,7 @@ func TestSFU_RequestKeyframeSignaling(t *testing.T) {
 		"bob:" + channelID:   true,
 	}}
 
-	mgr, err := NewManager(Config{MaxParticipantsPerCall: 10}, membership, sender)
+	mgr, err := NewManager(Config{LoopbackOnly: true, MaxParticipantsPerCall: 10}, membership, sender)
 	if err != nil {
 		t.Fatalf("NewManager: %v", err)
 	}
@@ -1095,7 +1096,7 @@ func TestSFU_BothUsersScreenShareSimultaneously(t *testing.T) {
 		"bob:" + channelID:   true,
 	}}
 
-	mgr, err := NewManager(Config{MaxParticipantsPerCall: 10}, membership, sender)
+	mgr, err := NewManager(Config{LoopbackOnly: true, MaxParticipantsPerCall: 10}, membership, sender)
 	if err != nil {
 		t.Fatalf("NewManager: %v", err)
 	}
@@ -1142,7 +1143,7 @@ func TestSFU_InspectSubscriberSDPOffer(t *testing.T) {
 		"bob:" + channelID:   true,
 	}}
 
-	mgr, err := NewManager(Config{MaxParticipantsPerCall: 10}, membership, sender)
+	mgr, err := NewManager(Config{LoopbackOnly: true, MaxParticipantsPerCall: 10}, membership, sender)
 	if err != nil {
 		t.Fatalf("NewManager: %v", err)
 	}
@@ -1182,7 +1183,7 @@ func TestSFU_RejoinReplacesStaleSession(t *testing.T) {
 	sender := newFakeSender()
 	membership := &fakeMembership{allowed: map[string]bool{"u1:" + channelID: true}}
 
-	mgr, err := NewManager(Config{MaxParticipantsPerCall: 10}, membership, sender)
+	mgr, err := NewManager(Config{LoopbackOnly: true, MaxParticipantsPerCall: 10}, membership, sender)
 	if err != nil {
 		t.Fatalf("NewManager: %v", err)
 	}
@@ -1221,7 +1222,7 @@ func TestSFU_JoinedPayloadNeverHasNullLists(t *testing.T) {
 	channelID := "chan-null"
 	sender := newFakeSender()
 	membership := &fakeMembership{allowed: map[string]bool{"u1:" + channelID: true}}
-	mgr, err := NewManager(Config{MaxParticipantsPerCall: 10}, membership, sender)
+	mgr, err := NewManager(Config{LoopbackOnly: true, MaxParticipantsPerCall: 10}, membership, sender)
 	if err != nil {
 		t.Fatalf("NewManager: %v", err)
 	}

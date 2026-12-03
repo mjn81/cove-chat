@@ -94,6 +94,9 @@ func NewManager(cfg Config, membership MembershipChecker, sender Sender) (*Manag
 		return nil, fmt.Errorf("rtc: set UDP port range: %w", err)
 	}
 	settingEngine.SetNetworkTypes([]webrtc.NetworkType{webrtc.NetworkTypeUDP4})
+	if cfg.LoopbackOnly {
+		restrictToLoopback(&settingEngine)
+	}
 	if cfg.PublicIP != "" {
 		// Tells our own ICE agent to announce PublicIP instead of (or in
 		// addition to) the interface-local address it actually bound —

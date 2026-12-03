@@ -23,7 +23,7 @@ func Start(mode string, port int, cfg Config, member MembershipChecker, sender S
 		logger.Warn("voice.mode = raw_udp but server.udp_port is 0: media is unavailable")
 		return r, nil, nil
 	}
-	conn, err := net.ListenUDP("udp", &net.UDPAddr{Port: port})
+	conn, err := net.ListenUDP("udp", &net.UDPAddr{IP: net.ParseIP(cfg.BindAddr), Port: port})
 	if err != nil {
 		return r, nil, fmt.Errorf("listen UDP :%d: %w", port, err)
 	}

@@ -17,7 +17,7 @@ func TestManagerStats_TracksJoinsAndForwarding(t *testing.T) {
 		"bob:" + channelID:   true,
 	}}
 
-	mgr, err := NewManager(Config{MaxParticipantsPerCall: 1}, membership, sender)
+	mgr, err := NewManager(Config{LoopbackOnly: true, MaxParticipantsPerCall: 1}, membership, sender)
 	if err != nil {
 		t.Fatalf("NewManager: %v", err)
 	}

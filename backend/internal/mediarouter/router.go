@@ -31,6 +31,9 @@ type Sender interface {
 
 // Config tunes limits and timers. The zero value of a field selects its default.
 type Config struct {
+	// BindAddr is the IP the UDP socket listens on; empty means every interface. Tests use 127.0.0.1 so Windows
+	// Firewall does not ask for permission on each run.
+	BindAddr string
 	// MaxParticipantsPerCall caps a room (voice.max_participants_per_call).
 	MaxParticipantsPerCall int
 	// MaxSessions caps concurrent media sessions on the server.

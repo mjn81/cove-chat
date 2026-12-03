@@ -2,19 +2,19 @@ package rtc
 
 import (
 	"net"
+	"os"
 	"testing"
 	"time"
 )
 
 // TestDiscoverPublicIP_AllServersUnreachable is fully deterministic and
-// network-independent: 192.0.2.0/24 is reserved by RFC 5737 specifically
-// for documentation/testing and is guaranteed non-routable, so this proves
-// the bounded-timeout failure path (every server fails/times out ->
-// DiscoverPublicIP returns an error rather than hanging or panicking)
-// without depending on any real network access.
+// network-independent: nothing answers STUN on a closed loopback port, so this
+// proves the bounded-timeout failure path (every server fails/times out ->
+// DiscoverPublicIP returns an error rather than hanging or panicking). It stays
+// on loopback so the test opens no socket Windows Firewall would ask about.
 func TestDiscoverPublicIP_AllServersUnreachable(t *testing.T) {
 	start := time.Now()
-	ip, err := DiscoverPublicIP([]string{"stun:192.0.2.1:9"}, 500*time.Millisecond)
+	ip, err := DiscoverPublicIP([]string{"stun:127.0.0.1:9"}, 500*time.Millisecond)
 	elapsed := time.Since(start)
 
 	if err == nil {
@@ -43,10 +43,12 @@ func TestDiscoverPublicIP_InvalidURI(t *testing.T) {
 // it exercises the real default STUN servers and confirms a plausible
 // public IP comes back. Skipped (not failed) if there's no outbound network
 // access in this environment, since that's an environment property, not a
-// regression in the code being tested.
+// regression in the code being tested. Opt-in with COVE_LIVE_NETWORK_TESTS=1:
+// it reaches public servers and opens a non-loopback socket (a Windows
+// Firewall prompt on every run).
 func TestDiscoverPublicIP_LiveSTUNServer(t *testing.T) {
-	if testing.Short() {
-		t.Skip("skipping live network test in -short mode")
+	if testing.Short() || os.Getenv("COVE_LIVE_NETWORK_TESTS") != "1" {
+		t.Skip("live network test; set COVE_LIVE_NETWORK_TESTS=1 to run it")
 	}
 
 	ip, err := DiscoverPublicIP(nil, 5*time.Second)

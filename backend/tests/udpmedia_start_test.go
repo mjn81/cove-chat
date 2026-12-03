@@ -8,10 +8,10 @@ import (
 	"cove/backend/internal/mediarouter"
 )
 
-// freeUDPPort returns a UDP port that is currently unused on all interfaces.
+// freeUDPPort returns a UDP port that is currently unused on loopback.
 func freeUDPPort(t *testing.T) int {
 	t.Helper()
-	c, err := net.ListenUDP("udp", &net.UDPAddr{})
+	c, err := net.ListenUDP("udp", loopbackUDP(0))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -23,12 +23,12 @@ func freeUDPPort(t *testing.T) int {
 func TestMediaRouterStart_WebRTCModeOpensNoUDPSocket(t *testing.T) {
 	port := freeUDPPort(t)
 	e := newCallEnv(t, mediarouter.Config{})
-	r, conn, err := mediarouter.Start("webrtc", port, mediarouter.Config{}, e.members, e.sender)
+	r, conn, err := mediarouter.Start("webrtc", port, mediarouter.Config{BindAddr: "127.0.0.1"}, e.members, e.sender)
 	if err != nil || r != nil || conn != nil {
 		t.Fatalf("webrtc mode must not start a UDP router: r=%v conn=%v err=%v", r, conn, err)
 	}
 	// The port must still be bindable, proving nothing holds it.
-	probe, err := net.ListenUDP("udp", &net.UDPAddr{Port: port})
+	probe, err := net.ListenUDP("udp", loopbackUDP(port))
 	if err != nil {
 		t.Fatalf("port %d should be free in webrtc mode: %v", port, err)
 	}
@@ -38,7 +38,7 @@ func TestMediaRouterStart_WebRTCModeOpensNoUDPSocket(t *testing.T) {
 func TestMediaRouterStart_RawUDPModeServesOnPort(t *testing.T) {
 	port := freeUDPPort(t)
 	e := newCallEnv(t, mediarouter.Config{})
-	r, conn, err := mediarouter.Start("raw_udp", port, mediarouter.Config{}, e.members, e.sender)
+	r, conn, err := mediarouter.Start("raw_udp", port, mediarouter.Config{BindAddr: "127.0.0.1"}, e.members, e.sender)
 	if err != nil || r == nil || conn == nil {
 		t.Fatalf("raw_udp mode must start the router: err=%v", err)
 	}
@@ -63,7 +63,7 @@ func TestMediaRouterStart_RawUDPModeServesOnPort(t *testing.T) {
 
 func TestMediaRouterStart_RawUDPWithoutPortOpensNoSocket(t *testing.T) {
 	e := newCallEnv(t, mediarouter.Config{})
-	r, conn, err := mediarouter.Start("raw_udp", 0, mediarouter.Config{}, e.members, e.sender)
+	r, conn, err := mediarouter.Start("raw_udp", 0, mediarouter.Config{BindAddr: "127.0.0.1"}, e.members, e.sender)
 	if err != nil || conn != nil {
 		t.Fatalf("port 0 must not open a socket: conn=%v err=%v", conn, err)
 	}
@@ -72,3 +72,6 @@ func TestMediaRouterStart_RawUDPWithoutPortOpensNoSocket(t *testing.T) {
 	}
 	r.Stop()
 }
+
+// loopbackUDP is a 127.0.0.1 address, so tests open no socket Windows Firewall would ask about.
+func loopbackUDP(port int) *net.UDPAddr { return &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1), Port: port} }
