@@ -22,7 +22,7 @@ import { isDirectMessage } from '@/utils/channel';
 import { getFileUrl } from '@/api/client';
 import { useAuthStore } from '@/store/auth.slice';
 import { useChannelStore } from '@/store/channels.slice';
-import { isAdmin } from '@/utils/role';
+import { getRoleKey, isAdmin } from '@/utils/role';
 import { cn } from '@/lib/utils';
 import { currentInviteUrl } from '@/domains/channels/utils/invite-link';
 import { FriendPickerModal } from '../FriendPickerModal';
@@ -184,7 +184,7 @@ export const ChannelInfoModal: React.FC<ChannelInfoModalProps> = ({
 							<Separator />
 							<InfoRow icon={<Shield size={16} />} label={t('channel.info.your_role')}>
 								<Badge variant="secondary" className="uppercase tracking-wider">
-									{liveChannel.user_role}
+									{t(getRoleKey(liveChannel.user_role))}
 								</Badge>
 							</InfoRow>
 						</>
