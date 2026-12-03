@@ -6,6 +6,7 @@ package tray
 
 import (
 	"runtime"
+	"sync"
 
 	"fyne.io/systray"
 )
@@ -28,6 +29,64 @@ type Options struct {
 	QuitLabel string
 	OnShow    func()
 	OnQuit    func()
+}
+
+// Labels are the texts of the tray menu, in the app's language.
+type Labels struct {
+	Tooltip string
+	Show    string
+	// Toggles follow the order of Options.Toggles.
+	Toggles []string
+	Quit    string
+}
+
+// The classic menu's items, kept so SetLabels can rename them. Guarded by itemsMu: they are created on the tray
+// goroutine while SetLabels is called from Wails.
+var (
+	itemsMu     sync.Mutex
+	showItem    *systray.MenuItem
+	toggleItems []*systray.MenuItem
+	quitItem    *systray.MenuItem
+)
+
+// SetLabels renames the menu entries (and the tooltip) after the app language changes. Empty texts keep the current
+// one, so a partial update never leaves a blank row.
+func SetLabels(l Labels) {
+	itemsMu.Lock()
+	if showItem != nil && l.Show != "" {
+		showItem.SetTitle(l.Show)
+	}
+	for i, item := range toggleItems {
+		if i < len(l.Toggles) && l.Toggles[i] != "" {
+			item.SetTitle(l.Toggles[i])
+		}
+	}
+	if quitItem != nil && l.Quit != "" {
+		quitItem.SetTitle(l.Quit)
+	}
+	itemsMu.Unlock()
+	if l.Tooltip != "" {
+		systray.SetTooltip(l.Tooltip)
+	}
+	relabelMenu(l)
+}
+
+// relabel applies [l] to the rows of the themed menu: the open row, the toggles in order, then quit.
+func relabel(rows []menuEntry, l Labels) {
+	texts := append(append([]string{l.Show}, l.Toggles...), l.Quit)
+	if len(l.Toggles) == 0 {
+		texts = []string{l.Show, l.Quit}
+	}
+	n := 0
+	for i := range rows {
+		if rows[i].sep {
+			continue
+		}
+		if n < len(texts) && texts[n] != "" {
+			rows[i].label = texts[n]
+		}
+		n++
+	}
 }
 
 // menuEntry is one row of the themed tray menu (used on Windows, where the classic menu cannot be styled).
@@ -69,11 +128,17 @@ func Start(o Options) bool {
 			systray.SetOnTapped(o.OnShow)
 			installMenu(o)
 			show := systray.AddMenuItem(o.ShowLabel, "")
+			itemsMu.Lock()
+			showItem = show
 			if len(o.Toggles) > 0 {
 				systray.AddSeparator()
 			}
+			itemsMu.Unlock()
 			for _, t := range o.Toggles {
 				item := systray.AddMenuItemCheckbox(t.Label, "", t.Checked)
+				itemsMu.Lock()
+				toggleItems = append(toggleItems, item)
+				itemsMu.Unlock()
 				go func(item *systray.MenuItem, t Toggle) {
 					for range item.ClickedCh {
 						next := !item.Checked()
@@ -88,6 +153,9 @@ func Start(o Options) bool {
 			}
 			systray.AddSeparator()
 			quit := systray.AddMenuItem(o.QuitLabel, "")
+			itemsMu.Lock()
+			quitItem = quit
+			itemsMu.Unlock()
 			go func() {
 				for {
 					select {

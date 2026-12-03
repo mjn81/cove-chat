@@ -1,5 +1,6 @@
 import type { Channel, ExploreChannel, User } from '@/types/api';
 import { isDirectMessage } from '@/utils/channel';
+import { foldForSearch } from '@/utils/search';
 
 /** Tabs of the global conversation search (Ctrl/Cmd+K). */
 export type SearchFilter = 'all' | 'dms' | 'channels' | 'explore' | 'bots';
@@ -54,7 +55,7 @@ export function buildSearchItems({
 	query,
 	displayName,
 }: BuildArgs): SearchSections {
-	const q = query.toLowerCase().trim();
+	const q = foldForSearch(query).trim();
 
 	const matching = channels.filter((ch) => {
 		const isDM = isDirectMessage(ch);
@@ -62,7 +63,7 @@ export function buildSearchItems({
 		if (filter === 'channels' && isDM) return false;
 		if (!q) return true;
 		return (
-			displayName(ch).toLowerCase().includes(q) || Boolean(ch.description?.toLowerCase().includes(q))
+			foldForSearch(displayName(ch)).includes(q) || foldForSearch(ch.description ?? '').includes(q)
 		);
 	});
 	const dms = matching.filter(isDirectMessage);

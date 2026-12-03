@@ -14,6 +14,7 @@ import (
 	"cove/backend/internal/db"
 	"cove/backend/internal/logger"
 	"cove/backend/internal/models"
+	"cove/backend/internal/store"
 )
 
 // Input bounds for channel endpoints. They are generous for real use and exist so a client cannot store or
@@ -237,7 +238,7 @@ func (h *Handler) ExploreChannels(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	searchQuery := strings.ToLower(r.URL.Query().Get("q"))
+	searchQuery := store.FoldSearch(r.URL.Query().Get("q"))
 	allChannels, err := h.Store.ListAllChannels()
 	if err != nil {
 		writeInternal(w, "explore channels", err, "apiErrors.channels_list_failed")
@@ -250,7 +251,7 @@ func (h *Handler) ExploreChannels(w http.ResponseWriter, r *http.Request) {
 		if ch.IsPrivate {
 			continue // Hide private
 		}
-		if searchQuery == "" || strings.Contains(strings.ToLower(ch.Name), searchQuery) {
+		if searchQuery == "" || strings.Contains(store.FoldSearch(ch.Name), searchQuery) {
 			matched = append(matched, ch)
 		}
 	}

@@ -122,6 +122,10 @@ export function SetPasscode(arg1, arg2) {
   return window['go']['main']['App']['SetPasscode'](arg1, arg2);
 }
 
+export function SetTrayLabels(arg1, arg2, arg3, arg4) {
+  return window['go']['main']['App']['SetTrayLabels'](arg1, arg2, arg3, arg4);
+}
+
 export function SetUpdateSettings(arg1, arg2, arg3, arg4) {
   return window['go']['main']['App']['SetUpdateSettings'](arg1, arg2, arg3, arg4);
 }

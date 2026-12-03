@@ -145,9 +145,9 @@ func (s *Store) SearchUsers(query string) ([]*models.User, error) {
 		return nil, err
 	}
 	var matched []*models.User
-	q := strings.ToLower(query)
+	q := FoldSearch(query)
 	for _, u := range users {
-		if u.Status != "deleted" && !u.IsSystem && strings.Contains(strings.ToLower(u.Username), q) {
+		if u.Status != "deleted" && !u.IsSystem && strings.Contains(FoldSearch(u.Username), q) {
 			safeUser := &models.User{
 				ID:        u.ID,
 				Username:  u.Username,

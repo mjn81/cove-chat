@@ -1,6 +1,7 @@
 import React from 'react';
 import { FileIcon, Loader2, Download } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { upperForUi } from '@/utils/locale';
 
 interface GenericFileBubbleProps {
 	meta: any;
@@ -34,7 +35,7 @@ export const GenericFileBubble: React.FC<GenericFileBubbleProps> = ({
 				</span>
 				<span className="text-xs text-muted-foreground">
 					{(meta.size / 1024).toFixed(1)} KB •{' '}
-					{meta.mime.split('/')[1]?.toUpperCase() || t('chat.media.file').toUpperCase()}
+					{meta.mime.split('/')[1]?.toUpperCase() || upperForUi(t('chat.media.file'))}
 				</span>
 			</div>
 			<button className="text-muted-foreground hover:text-foreground transition p-1 opacity-0 group-hover:opacity-100 translate-x-2 group-hover:translate-x-0 transition-all duration-200">

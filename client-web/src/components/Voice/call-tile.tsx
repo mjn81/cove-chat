@@ -16,6 +16,7 @@ import { callManager } from '@/rtc/call-manager';
 import { useVoiceStore } from '@/store/voiceStore';
 import { useAuthStore } from '@/store/store';
 import type { Channel } from '@/types/api';
+import { formatPercent } from '@/utils/locale';
 
 interface CallTileProps {
 	userId: string;
@@ -109,7 +110,7 @@ export const CallTile: React.FC<CallTileProps> = ({
 					<div className="mb-2 flex items-center justify-between">
 						<span className="text-xs font-medium text-foreground">{t('call.volume')}</span>
 						<span className="text-[11px] font-semibold tabular-nums text-muted-foreground">
-							{Math.round(volume * 100)}%
+							{formatPercent(Math.round(volume * 100))}
 						</span>
 					</div>
 					<Slider

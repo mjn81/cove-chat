@@ -102,6 +102,7 @@ const HELLOS = [
   { t: 'سلام', l: 'FA', dir: 'rtl' },
   { t: 'مرحبا', l: 'AR', dir: 'rtl' },
   { t: 'Привет', l: 'RU', dir: 'ltr' },
+  { t: 'Merhaba', l: 'TR', dir: 'ltr' },
 ] as const;
 
 /** Greeting that cycles through the shipped languages. */

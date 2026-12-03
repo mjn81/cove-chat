@@ -77,7 +77,7 @@ phases:
         note: "React app, installable via Docker."
       - id: languages
         area: i18n
-        title: "English, Persian, Arabic and Russian"
+        title: "English, Persian, Arabic, Russian and Turkish"
         note: "Full right-to-left layout support."
       - id: docker
         area: ops

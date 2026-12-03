@@ -26,12 +26,12 @@ Commit the change. The deploy workflow rebuilds the site.
 
 ## Translating the site
 
-The landing, download and roadmap pages are available in English, Persian, Arabic and Russian.
+The landing, download and roadmap pages are available in English, Persian, Arabic, Russian and Turkish.
 
 | File | Holds |
 |---|---|
 | `website/src/i18n/en.ts` | Every landing string. The source of truth |
-| `website/src/i18n/fa.ts`, `ar.ts`, `ru.ts` | Translations. TypeScript fails the build if a key is missing |
-| `website/src/data/roadmap.fa.yaml`, `roadmap.ar.yaml`, `roadmap.ru.yaml` | Roadmap translations keyed by item `id`. Missing ids fall back to English |
+| `website/src/i18n/fa.ts`, `ar.ts`, `ru.ts`, `tr.ts` | Translations. TypeScript fails the build if a key is missing |
+| `website/src/data/roadmap.fa.yaml`, `roadmap.ar.yaml`, `roadmap.ru.yaml`, `roadmap.tr.yaml` | Roadmap translations keyed by item `id`. Missing ids fall back to English |
 
-Documentation pages are English first. Russian has the docs landing, introduction and quick start translated. Persian, Arabic and Russian URLs (`/fa/docs/...`, `/ar/docs/...`, `/ru/docs/...`) show the English page with a notice until a translation exists. To translate a page, copy it to `website/src/content/docs/fa/docs/<same path>` (or `ar/`, `ru/`) and translate the text.
+Documentation pages are English first. Russian and Turkish have the docs landing, introduction and quick start translated. Untranslated Persian, Arabic, Russian and Turkish URLs (`/fa/docs/...`, `/ar/docs/...`, `/ru/docs/...`, `/tr/docs/...`) show the English page with a notice until a translation exists. To translate a page, copy it to `website/src/content/docs/fa/docs/<same path>` (or `ar/`, `ru/`, `tr/`) and translate the text.

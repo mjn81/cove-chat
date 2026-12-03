@@ -135,7 +135,7 @@ class CallService : Service() {
         val person = Person.Builder().setName(channelName).setImportant(true).build()
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(com.cove.chat.R.drawable.ic_notification)
-            .setContentTitle(channelName)
+            .setContentTitle(t(channelName).takeIf { channelName == "Group Call" } ?: channelName)
             .setContentText(detail)
             .setCategory(NotificationCompat.CATEGORY_CALL)
             .setOngoing(true)

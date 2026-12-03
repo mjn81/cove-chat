@@ -26,6 +26,7 @@ import { getRoleKey, isAdmin } from '@/utils/role';
 import { cn } from '@/lib/utils';
 import { currentInviteUrl } from '@/domains/channels/utils/invite-link';
 import { FriendPickerModal } from '../FriendPickerModal';
+import { formatLocale } from '@/utils/locale';
 
 interface ChannelInfoModalProps {
 	channel: Channel;
@@ -87,7 +88,7 @@ export const ChannelInfoModal: React.FC<ChannelInfoModalProps> = ({
 	};
 
 	const formattedDate = liveChannel.created_at
-		? new Date(liveChannel.created_at).toLocaleDateString(undefined, {
+		? new Date(liveChannel.created_at).toLocaleDateString(formatLocale(), {
 				year: 'numeric',
 				month: 'short',
 				day: 'numeric',

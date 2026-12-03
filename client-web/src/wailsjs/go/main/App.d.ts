@@ -62,6 +62,8 @@ export function SetCustomNotifications(arg1:boolean):Promise<void>;
 
 export function SetPasscode(arg1:string,arg2:string):Promise<void>;
 
+export function SetTrayLabels(arg1:string,arg2:string,arg3:string,arg4:string):Promise<void>;
+
 export function SetUpdateSettings(arg1:boolean,arg2:boolean,arg3:boolean,arg4:string):Promise<void>;
 
 export function ShowDesktopNotification(arg1:popup.Request):Promise<void>;

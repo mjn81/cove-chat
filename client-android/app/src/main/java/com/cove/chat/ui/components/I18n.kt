@@ -30,11 +30,15 @@ object AppLanguage {
 
     val isRtl: Boolean get() = code == "ar"
 
+    /** [text] upper-cased by the rules of the app language: Turkish keeps the dot, so "Gizlilik" becomes "GİZLİLİK". */
+    fun uppercase(text: String): String = text.uppercase(java.util.Locale.forLanguageTag(code))
+
     fun translate(text: String): String {
         if (text.isBlank()) return text
         val table = Translations.table(code) ?: return text
         table[text]?.let { return it }
-        for (p in Translations.patterns) {
+        val patterns = if (code == "tr") Translations.patterns + turkishPatterns else Translations.patterns
+        for (p in patterns) {
             val m = p.regex.matchEntire(text) ?: continue
             return p.render(m, code)
         }
@@ -405,5 +409,5 @@ object Translations {
 
     val ru: Map<String, String> = CoreRu + ExtraRu + ParityRu + ThemesEmojiRu + BotsRu + AdminRu + com.cove.chat.data.remote.ApiErrors.ru
 
-    val tr: Map<String, String> = CoreTr + ExtraTr + ParityTr + ThemesEmojiTr + BotsTr + AdminTr + com.cove.chat.data.remote.ApiErrors.tr
+    val tr: Map<String, String> = CoreTr + ExtraTr + ParityTr + ThemesEmojiTr + BotsTr + AdminTr + ScreensTr + com.cove.chat.data.remote.ApiErrors.tr
 }

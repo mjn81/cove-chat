@@ -12,6 +12,7 @@ import { useDesktopUpdateStore } from '../store/update.store';
 import type { DesktopUpdateSettings, DesktopUpdateState } from '../types/update.types';
 import { DEFAULT_MANIFEST_URL, isUpdateBusy, parseUpdateSettings } from '../utils/update-state';
 import { RestartConfirmDialog } from './restart-confirm-dialog';
+import { formatLocale } from '@/utils/locale';
 
 /** One line describing where the updater is, already translated. */
 function useStatusText(state: DesktopUpdateState | null): string {
@@ -37,7 +38,7 @@ function useStatusText(state: DesktopUpdateState | null): string {
 			return t(`desktopUpdate.errors.${state.error || 'check_failed'}`);
 		default:
 			return state.checked_at
-				? t('desktopUpdate.status.upToDate', { time: new Date(state.checked_at).toLocaleString() })
+				? t('desktopUpdate.status.upToDate', { time: new Date(state.checked_at).toLocaleString(formatLocale()) })
 				: t('desktopUpdate.status.notChecked');
 	}
 }

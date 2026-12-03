@@ -16,6 +16,7 @@ import { useTranslation } from 'react-i18next';
 import { useVoicePlayer, useVoicePlayerActions } from '@/hooks/useVoicePlayer';
 import { Slider } from '@/components/ui/slider';
 import { cn } from '@/lib/utils';
+import { formatPercent } from '@/utils/locale';
 
 export const VoicePlayer: React.FC = () => {
 	const { t } = useTranslation();
@@ -225,7 +226,7 @@ export const VoicePlayer: React.FC = () => {
 								/>
 							</div>
 							<span className="text-[9px] font-semibold tabular-nums text-muted-foreground">
-								{Math.round(volume * 100)}%
+								{formatPercent(Math.round(volume * 100))}
 							</span>
 						</div>
 					</div>

@@ -20,6 +20,9 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from './components/ui/sonner';
 import { DemoBanner } from './domains/demo/components/demo-banner';
 import { VersionGate } from './domains/system/components/version-gate';
+import { syncTrayLabels } from './domains/desktop/utils/tray-labels';
+
+syncTrayLabels(i18n);
 
 const queryClient = new QueryClient({
 	defaultOptions: {

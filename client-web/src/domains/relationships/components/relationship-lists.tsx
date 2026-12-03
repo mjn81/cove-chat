@@ -8,6 +8,7 @@ import { EmptyState } from '@/components/empty-state';
 import { IconButton } from '@/components/icon-button';
 import type { RelationshipAction, RelationshipResponse } from '@/types/api';
 import { RelationshipCard } from './relationship-card';
+import { foldForSearch } from '@/utils/search';
 
 interface ListProps {
 	items: RelationshipResponse[];
@@ -26,7 +27,7 @@ export const FriendsList = ({
 	const { t } = useTranslation();
 	const [query, setQuery] = useState('');
 	const filtered = items.filter((f) =>
-		f.user?.username?.toLowerCase().includes(query.toLowerCase()),
+		foldForSearch(f.user?.username ?? '').includes(foldForSearch(query)),
 	);
 
 	return (

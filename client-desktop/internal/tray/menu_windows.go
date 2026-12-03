@@ -4,6 +4,7 @@ package tray
 
 import (
 	"runtime"
+	"sync"
 	"syscall"
 	"unsafe"
 
@@ -77,6 +78,7 @@ const (
 	wmLButtonUp  = 0x0202
 	wmMouseLeave = 0x02A3
 	wmApp        = 0x8000 // posted by the tray thread: open the menu at the cursor
+	wmRelabel    = 0x8001 // posted by relabelMenu: take the pending labels
 
 	waInactive = 0
 
@@ -177,6 +179,22 @@ type popup struct {
 
 var menu popup // one tray menu per process
 
+// The labels waiting to be applied on the menu thread, which alone touches menu.entries.
+var (
+	pendingMu     sync.Mutex
+	pendingLabels *Labels
+)
+
+// relabelMenu hands new labels to the themed menu's thread.
+func relabelMenu(l Labels) {
+	pendingMu.Lock()
+	pendingLabels = &l
+	pendingMu.Unlock()
+	if menu.hwnd != 0 {
+		pPostMessage.Call(uintptr(menu.hwnd), wmRelabel, 0, 0)
+	}
+}
+
 func (p *popup) px(v int32) int32 { return v * p.dpi / 96 }
 
 // layout computes the row positions and the popup size for the current DPI.
@@ -210,6 +228,15 @@ func wndProc(hwnd windows.Handle, m uint32, wParam, lParam uintptr) uintptr {
 	switch m {
 	case wmApp:
 		p.open()
+		return 0
+	case wmRelabel:
+		pendingMu.Lock()
+		if pendingLabels != nil {
+			relabel(p.entries, *pendingLabels)
+			pendingLabels = nil
+		}
+		pendingMu.Unlock()
+		pInvalidateRect.Call(uintptr(hwnd), 0, 0)
 		return 0
 	case wmEraseBkgnd:
 		return 1
@@ -401,6 +428,12 @@ func startMenu(o Options) func() {
 			return
 		}
 		menu.hwnd = windows.Handle(h)
+		pendingMu.Lock()
+		if pendingLabels != nil {
+			relabel(menu.entries, *pendingLabels)
+			pendingLabels = nil
+		}
+		pendingMu.Unlock()
 		pref := int32(dwmRound)
 		pDwmSetWindowAttribute.Call(h, dwmCornerPref, uintptr(unsafe.Pointer(&pref)), 4)
 		ready <- true

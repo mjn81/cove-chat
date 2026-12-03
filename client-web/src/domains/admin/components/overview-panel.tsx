@@ -6,6 +6,7 @@ import { useAdminAudit, useAdminOverview } from '../api/use-admin';
 import { formatBytes, formatUptime } from '../utils/admin-format';
 import { ServerUpdatePanel } from './server-update-panel';
 import { ServerRestartControl } from './server-restart-control';
+import { formatLocale } from '@/utils/locale';
 
 function Stat({ label, value }: { label: string; value: string | number }) {
 	return (
@@ -58,7 +59,7 @@ export function OverviewPanel() {
 									dateTime={e.at}
 									className="ms-auto text-xs text-muted-foreground"
 								>
-									{new Date(e.at).toLocaleString()}
+									{new Date(e.at).toLocaleString(formatLocale())}
 								</time>
 							</li>
 						))}

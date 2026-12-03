@@ -17,6 +17,7 @@ import { adminErrorMessage } from '../utils/admin-errors';
 import { formatInviteUses, liveInviteStatus, maskInviteCode } from '../utils/admin-format';
 import type { RegistrationMode } from '../types/admin.types';
 import { InviteForm } from './invite-form';
+import { formatLocale } from '@/utils/locale';
 
 const MODES: RegistrationMode[] = ['open', 'invite_only', 'closed'];
 
@@ -102,7 +103,7 @@ export function RegistrationPanel() {
 									{inv.expires_at && (
 										<span className="text-xs text-muted-foreground">
 											{t('admin.invites.expires_on', {
-												date: new Date(inv.expires_at).toLocaleString(),
+												date: new Date(inv.expires_at).toLocaleString(formatLocale()),
 											})}
 										</span>
 									)}

@@ -4,7 +4,7 @@ export const tr: Dict = {
   meta: {
     homeTitle: 'Cove - kendi sunucunuzda şifreli sohbet',
     homeDesc: 'Cove, şifreli mesajlaşma, grup aramaları ve ekran paylaşımı sunan, kaynak kodu erişilebilir, kendi sunucunuzda barındırılan bir sohbet platformudur. Tek Go ikili dosyası, tek yapılandırma dosyası.',
-    downloadTitle: 'Cove İndir',
+    downloadTitle: 'Cove’u indir',
     downloadDesc: 'Cove sunucusunu, masaüstü ve Android uygulamalarını indirin veya Docker görüntüsünü çekin.',
     roadmapTitle: 'Cove yol haritası',
     roadmapDesc: 'Cove’un yayınladıkları, üzerinde çalıştıkları ve sırada olanlar.',

@@ -1,5 +1,6 @@
 import type { Channel } from '@/types/api';
 import { isDirectMessage } from '@/utils/channel';
+import { foldForSearch } from '@/utils/search';
 
 /** Sidebar tab filter: everything, direct messages only, or channels only. */
 export type ChannelListTab = 'all' | 'dms' | 'channels';
@@ -34,9 +35,9 @@ export function selectVisibleChannels({
 	query,
 	displayName,
 }: SelectVisibleChannelsArgs): Channel[] {
-	const needle = query.toLowerCase();
+	const needle = foldForSearch(query);
 	return channels
-		.filter((ch) => displayName(ch).toLowerCase().includes(needle))
+		.filter((ch) => foldForSearch(displayName(ch)).includes(needle))
 		.filter((ch) => (tab === 'all' ? true : tab === 'dms' ? isDirectMessage(ch) : !isDirectMessage(ch)))
 		.sort(compareByRecency);
 }

@@ -1,3 +1,4 @@
+import { formatLocale } from '@/utils/locale';
 import * as React from "react"
 import {
   ChevronDownIcon,
@@ -35,7 +36,7 @@ function Calendar({
       captionLayout={captionLayout}
       formatters={{
         formatMonthDropdown: (date) =>
-          date.toLocaleString("default", { month: "short" }),
+          date.toLocaleString(formatLocale() ?? "default", { month: "short" }),
         ...formatters,
       }}
       classNames={{

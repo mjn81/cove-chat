@@ -15,6 +15,7 @@ import { db } from '@/lib/db';
 import { CustomVideoPlayer } from './File/CustomVideoPlayer';
 import { useTranslation } from 'react-i18next';
 import { ModalShell } from '@/components/modal-shell';
+import { formatPercent } from '@/utils/locale';
 
 interface VideoMessageBubbleProps {
 	msg: Message;
@@ -214,7 +215,7 @@ export const VideoMessageBubble: React.FC<VideoMessageBubbleProps> = ({ msg }) =
 						{isLoading ? (
 							<div className="flex flex-col items-center gap-2 text-primary">
 								<Loader2 size={32} className="animate-spin" />
-								<span className="text-[11px] font-mono">{downloadProgress}%</span>
+								<span className="text-[11px] font-mono">{formatPercent(downloadProgress)}</span>
 							</div>
 						) : isProcessing ? (
 							<div className="flex flex-col items-center gap-2 text-muted-foreground p-4 text-center">

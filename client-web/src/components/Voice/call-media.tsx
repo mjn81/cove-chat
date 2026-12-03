@@ -12,6 +12,7 @@ import {
 import { Slider } from '../ui/slider';
 import { useVoiceStore } from '@/store/voiceStore';
 import { callManager } from '@/rtc/call-manager';
+import { formatPercent } from '@/utils/locale';
 
 /** A shared screen (local preview or a remote presenter) that can be spotlighted in the call stage. */
 export interface ScreenShareItem {
@@ -123,7 +124,7 @@ export const ScreenContextMenu: React.FC<{
 							<div className="flex items-center justify-between mb-2">
 								<span className="text-[11px] font-medium text-foreground">{t('call.volume')}</span>
 								<span className="text-[11px] font-bold text-success tabular-nums">
-									{Math.round(volume * 100)}%
+									{formatPercent(Math.round(volume * 100))}
 								</span>
 							</div>
 							<Slider

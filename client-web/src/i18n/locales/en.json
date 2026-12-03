@@ -1205,6 +1205,8 @@
 	},
 	"desktopSettings": {
 		"title": "Desktop app",
+		"trayOpen": "Open Cove",
+		"trayQuit": "Quit Cove",
 		"closeToTray": "Keep running in the tray",
 		"closeToTrayHint": "Closing the window keeps Cove running in the background. Quit it from the tray icon.",
 		"autostart": "Start with your computer",

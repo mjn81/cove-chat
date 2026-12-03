@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 
-import '@/i18n';
+import i18n from '@/i18n';
 import { DateTimePicker } from './date-time-picker';
 
 describe('DateTimePicker', () => {
@@ -19,6 +19,17 @@ describe('DateTimePicker', () => {
 		const picked = onChange.mock.calls[0][0] as Date;
 		expect([picked.getDate(), picked.getHours(), picked.getMinutes()]).toEqual([28, 23, 59]);
 	});
+
+	it('shows Turkish month names when the app is in Turkish', async () => {
+		await i18n.changeLanguage('tr');
+		try {
+			render(<DateTimePicker value={new Date(2026, 9, 27, 12, 0)} onChange={() => {}} />);
+			fireEvent.click(screen.getAllByRole('button')[0]);
+			expect(screen.getByRole('grid', { name: /Ekim/ })).toBeInTheDocument();
+		} finally {
+			await i18n.changeLanguage('en');
+		}
+	}, 30_000);
 
 	it('shows the current minute in the minute selector even when off the 5-minute grid', () => {
 		render(<DateTimePicker value={new Date(2026, 9, 27, 23, 59)} onChange={() => {}} />);

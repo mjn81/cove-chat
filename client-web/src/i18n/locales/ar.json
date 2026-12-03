@@ -1205,6 +1205,8 @@
   },
   "desktopSettings": {
     "title": "تطبيق سطح المكتب",
+    "trayOpen": "فتح Cove",
+    "trayQuit": "إنهاء Cove",
     "closeToTray": "الاستمرار في علبة النظام",
     "closeToTrayHint": "عند إغلاق النافذة يستمر Cove في العمل بالخلفية. اخرج منه عبر أيقونة علبة النظام.",
     "autostart": "التشغيل مع بدء الحاسوب",

@@ -1,3 +1,4 @@
+import { formatLocale } from './locale';
 /** Words for the two relative day names, already translated by the caller. */
 export interface DayLabels {
 	today: string;
@@ -23,7 +24,7 @@ export function formatDayLabel(
 	yesterday.setDate(now.getDate() - 1);
 	if (d.toDateString() === now.toDateString()) return labels.today;
 	if (d.toDateString() === yesterday.toDateString()) return labels.yesterday;
-	return d.toLocaleDateString([], {
+	return d.toLocaleDateString(formatLocale() ?? [], {
 		weekday: 'short',
 		month: 'short',
 		day: 'numeric',
@@ -33,7 +34,7 @@ export function formatDayLabel(
 
 /** Localized clock time such as "09:41" (respecting the user's 12/24h setting). */
 export function formatClockTime(value: string | number | Date): string {
-	return new Date(value).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+	return new Date(value).toLocaleTimeString(formatLocale() ?? [], { hour: '2-digit', minute: '2-digit' });
 }
 
 /**

@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { IconButton } from '@/components/icon-button';
 import { MediaViewer } from '@/components/media-viewer';
 import { CustomVideoPlayer } from './CustomVideoPlayer';
+import { formatPercent } from '@/utils/locale';
 
 interface ImageVideoBubbleProps {
 	meta: any;
@@ -118,7 +119,7 @@ export const ImageVideoBubble: React.FC<ImageVideoBubbleProps> = ({
 											/>
 										</div>
 										<span className="text-[10px] font-semibold text-overlay-foreground tabular-nums">
-											{progress}%
+											{formatPercent(progress)}
 										</span>
 									</div>
 								)}

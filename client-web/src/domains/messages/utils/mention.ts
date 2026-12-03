@@ -1,3 +1,4 @@
+import { foldForSearch } from '@/utils/search';
 /** A channel member that can be @-mentioned. */
 export interface MentionMember {
 	id: string;
@@ -58,6 +59,6 @@ export function filterMentionMembers(
 	selfId: string | undefined,
 	query: string | null,
 ): MentionMember[] {
-	const needle = query?.toLowerCase() || '';
-	return members.filter((m) => m.id !== selfId && m.username.toLowerCase().includes(needle));
+	const needle = foldForSearch(query ?? '');
+	return members.filter((m) => m.id !== selfId && foldForSearch(m.username).includes(needle));
 }

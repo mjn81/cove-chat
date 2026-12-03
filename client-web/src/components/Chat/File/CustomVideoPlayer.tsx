@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { Slider } from '@/components/ui/slider';
 import { useTranslation } from 'react-i18next';
+import { formatPercent } from '@/utils/locale';
 
 interface CustomVideoPlayerProps {
 	src: string;
@@ -454,7 +455,7 @@ export const CustomVideoPlayer: React.FC<CustomVideoPlayerProps> = ({
 									/>
 								</div>
 								<span className="text-[10px] font-semibold tabular-nums text-white/70 w-8 shrink-0 text-left">
-									{Math.round((isMuted ? 0 : volume) * 100)}%
+									{formatPercent(Math.round((isMuted ? 0 : volume) * 100))}
 								</span>
 							</div>
 

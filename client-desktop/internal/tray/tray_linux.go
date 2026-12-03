@@ -24,3 +24,6 @@ func prepareMenuTheme() {}
 
 // installMenu: Linux keeps the panel-drawn menu, which already follows the desktop theme.
 func installMenu(Options) {}
+
+// relabelMenu: the panel-drawn menu is renamed through its items in SetLabels.
+func relabelMenu(Labels) {}

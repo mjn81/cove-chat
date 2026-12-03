@@ -29,6 +29,9 @@ type Config struct {
 	CustomNotifications *bool `json:"custom_notifications,omitempty"`
 	// NotificationCorner is the screen corner popups stack from; empty means bottom-right.
 	NotificationCorner string `json:"notification_corner,omitempty"`
+	// TrayLabels are the tray menu texts in the UI language, sent by the web UI. Kept so the tray starts in that
+	// language next time, before the UI has loaded. Nil means English.
+	TrayLabels *TrayLabels `json:"tray_labels,omitempty"`
 }
 
 // App is the Wails application struct.

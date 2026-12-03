@@ -86,15 +86,16 @@ func (a *App) startTray() {
 	if runtime.GOOS == "windows" {
 		icon = iconForTheme(systemUsesLightTheme())
 	}
+	labels := a.trayLabels()
 	ok := tray.Start(tray.Options{
 		Icon:      icon,
 		Tooltip:   "Cove",
-		ShowLabel: "Open Cove",
+		ShowLabel: labels.Open,
 		Toggles: []tray.Toggle{
-			{Label: "Keep running when closed", Checked: closeToTray(a.config), OnToggle: a.SetCloseToTray},
-			{Label: "Start with " + osName(), Checked: autostart.Enabled(), OnToggle: func(on bool) { _ = a.SetAutostart(on) }},
+			{Label: labels.CloseToTray, Checked: closeToTray(a.config), OnToggle: a.SetCloseToTray},
+			{Label: labels.Autostart, Checked: autostart.Enabled(), OnToggle: func(on bool) { _ = a.SetAutostart(on) }},
 		},
-		QuitLabel: "Quit Cove",
+		QuitLabel: labels.Quit,
 		OnShow:    a.showWindow,
 		OnQuit:    a.QuitApp,
 	})
