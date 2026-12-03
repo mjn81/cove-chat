@@ -232,9 +232,11 @@ func (u *Updater) setJob(j updateJob) {
 	u.mu.Unlock()
 }
 
+// fail records the failure in the audit log first, then publishes the failed state: anyone who sees "failed" (the
+// admin panel, tests) can rely on the audit entry already being there.
 func (u *Updater) fail(target, key string, audit func(string, string)) {
-	u.setJob(updateJob{state: UpdateStateFailed, errKey: key, targetTo: target})
 	audit("server.update.failed", target)
+	u.setJob(updateJob{state: UpdateStateFailed, errKey: key, targetTo: target})
 }
 
 // run downloads, verifies and swaps the binary, then asks the process to restart. Any failure before the swap
