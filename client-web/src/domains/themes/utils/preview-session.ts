@@ -67,7 +67,7 @@ export function createPreviewSession(engine: ThemeEngine, getMode: () => ThemeMo
 		async apply() {
 			const request = active;
 			if (!request) return false;
-			let ok = false;
+			let ok: boolean;
 			try {
 				ok = await request.apply();
 			} catch {

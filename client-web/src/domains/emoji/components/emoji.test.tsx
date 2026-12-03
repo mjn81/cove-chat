@@ -26,7 +26,8 @@ describe('EmojiText (sidebar previews, headers, quotes)', () => {
 		styles.noto = style('noto', ['1f600']);
 		const { container } = render(<EmojiText text="You: 😀 hi" em={1.25} />);
 		const img = screen.getByRole('img', { name: '😀' });
-		expect(img).toHaveStyle({ width: '1.25em', height: '1.25em' });
+		expect(img.style.width).toBe('1.25em');
+  expect(img.style.height).toBe('1.25em');
 		expect(img.style.backgroundImage).toContain('blob:noto');
 		expect(img.textContent).toBe('😀');
 		expect(container.textContent).toBe('You: 😀 hi');
