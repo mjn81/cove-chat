@@ -2,12 +2,11 @@ package tests
 
 import (
 	"errors"
-	"path/filepath"
 	"sync"
 	"testing"
 
 	"cove/backend/internal/crypto"
-	"cove/backend/internal/db"
+	"cove/backend/internal/db/dbtest"
 	"cove/backend/internal/models"
 	"cove/backend/internal/store"
 )
@@ -17,14 +16,7 @@ func newPackStore(t *testing.T) *store.Store {
 	t.Helper()
 	dir := t.TempDir()
 	kek := crypto.DeriveKEK("pack-store-test")
-	dek, err := db.BootstrapDEK(filepath.Join(dir, "meta"), kek)
-	if err != nil {
-		t.Fatal(err)
-	}
-	database, err := db.Open(filepath.Join(dir, "main"), dek)
-	if err != nil {
-		t.Fatal(err)
-	}
+	database := dbtest.Open(t, dir, kek)
 	t.Cleanup(func() { _ = database.Close() })
 	return store.New(database)
 }

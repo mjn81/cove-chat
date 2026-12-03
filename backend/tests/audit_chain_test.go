@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"path/filepath"
 	"strings"
 	"sync"
 	"testing"
@@ -16,20 +15,14 @@ import (
 
 	"cove/backend/internal/crypto"
 	"cove/backend/internal/db"
+	"cove/backend/internal/db/dbtest"
 	"cove/backend/internal/models"
 )
 
 func openAuditDB(t *testing.T) *db.DB {
 	t.Helper()
 	dir := t.TempDir()
-	dek, err := db.BootstrapDEK(filepath.Join(dir, "meta"), crypto.DeriveKEK("test-master-password"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	d, err := db.Open(filepath.Join(dir, "main"), dek)
-	if err != nil {
-		t.Fatal(err)
-	}
+	d := dbtest.Open(t, dir, crypto.DeriveKEK("test-master-password"))
 	t.Cleanup(func() { _ = d.Close() })
 	return d
 }

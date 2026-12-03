@@ -13,7 +13,7 @@ import (
 	"cove/backend/internal/api"
 	"cove/backend/internal/auth"
 	"cove/backend/internal/crypto"
-	"cove/backend/internal/db"
+	"cove/backend/internal/db/dbtest"
 	"cove/backend/internal/models"
 	"cove/backend/internal/storage"
 	"cove/backend/internal/store"
@@ -41,18 +41,9 @@ func testServerWithLimits(t *testing.T, globalRPS, authRPS float64, tweak func(h
 	t.Helper()
 
 	dir := t.TempDir()
-	tmpMeta := dir + "/meta"
-	tmpMain := dir + "/main"
 
 	kek := crypto.DeriveKEK("test-master-password")
-	dek, err := db.BootstrapDEK(tmpMeta, kek)
-	if err != nil {
-		t.Fatalf("BootstrapDEK: %v", err)
-	}
-	database, err := db.Open(tmpMain, dek)
-	if err != nil {
-		t.Fatalf("db.Open: %v", err)
-	}
+	database := dbtest.Open(t, dir, kek)
 	t.Cleanup(func() {
 		_ = database.Close()
 		os.RemoveAll(dir)
@@ -499,8 +490,7 @@ func TestMessageEncryptionAndStorage(t *testing.T) {
 	// 1. Setup server and storage
 	dir := t.TempDir()
 	kek := crypto.DeriveKEK("super-secret-master-key")
-	dek, _ := db.BootstrapDEK(dir+"/meta", kek)
-	database, _ := db.Open(dir+"/main", dek)
+	database := dbtest.Open(t, dir, kek)
 	t.Cleanup(func() { database.Close() })
 	s := store.New(database)
 

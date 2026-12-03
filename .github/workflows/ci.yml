@@ -74,6 +74,37 @@ jobs:
             CGO_ENABLED=0 GOOS=${t%/*} GOARCH=${t#*/} go build -o /dev/null ./cmd/server
           done
 
+  backend-postgres:
+    # The whole backend suite again, on PostgreSQL: every test opens its database through internal/db/dbtest, which
+    # switches to a fresh schema per test when COVE_TEST_POSTGRES_DSN is set.
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: cove
+          POSTGRES_PASSWORD: cove
+          POSTGRES_DB: cove_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U cove -d cove_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      COVE_TEST_POSTGRES_DSN: postgres://cove:cove@127.0.0.1:5432/cove_test?sslmode=disable
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - run: go test ./...
+        working-directory: backend
+
   web:
     needs: changes
     if: needs.changes.outputs.web == 'true'
@@ -137,7 +168,7 @@ jobs:
 
   ci-gate:
     if: always()
-    needs: [changes, backend, web, android, version, ops]
+    needs: [changes, backend, backend-postgres, web, android, version, ops]
     runs-on: ubuntu-latest
     steps:
       - name: Fail if any job failed or was cancelled

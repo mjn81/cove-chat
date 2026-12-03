@@ -18,6 +18,9 @@ export interface AdminOverview {
 	data_size_bytes: number;
 	/** Server default message retention in days (0 = forever); set in config.toml. */
 	retention_messages_days?: number;
+	/** Active database engine and file storage backend; read-only, set in config.toml. */
+	database_driver?: string;
+	storage_backend?: string;
 }
 
 export type ConfigSettingType = 'enum' | 'int' | 'bool' | 'string' | 'list';

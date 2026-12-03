@@ -12,7 +12,7 @@ import (
 	"cove/backend/internal/api"
 	"cove/backend/internal/auth"
 	"cove/backend/internal/crypto"
-	"cove/backend/internal/db"
+	"cove/backend/internal/db/dbtest"
 	"cove/backend/internal/models"
 	"cove/backend/internal/storage"
 	"cove/backend/internal/store"
@@ -31,14 +31,7 @@ func setupWhisperTestServer(t *testing.T) (*httptest.Server, *store.Store, func(
 func setupWhisperTestServerHub(t *testing.T) (*httptest.Server, *store.Store, *ws.Hub, func()) {
 	dir := t.TempDir()
 	kek := crypto.DeriveKEK("whisper-test-kek")
-	dek, err := db.BootstrapDEK(dir+"/meta", kek)
-	if err != nil {
-		t.Fatalf("bootstrap dek: %v", err)
-	}
-	database, err := db.Open(dir+"/main", dek)
-	if err != nil {
-		t.Fatalf("db open: %v", err)
-	}
+	database := dbtest.Open(t, dir, kek)
 
 	dataStore := store.New(database)
 	sessions := auth.NewSessionStore(24 * time.Hour)

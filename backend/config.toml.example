@@ -43,12 +43,47 @@ master_password = ""
 token_expire_hours = 24
 
 [database]
-# Path where BadgerDB stores its data files.
+# Which database stores accounts, messages and settings.
+#   "badger"   - embedded BadgerDB in `path` (default; nothing to install).
+#   "postgres" - PostgreSQL, for managed databases, backups with pg_dump and growth beyond one disk.
+# Switching an existing server: stop it, run "cove-server migrate-db --to postgres" (or "--to badger"), then change driver.
+driver = "badger"
+# Directory of the BadgerDB data files (driver "badger").
 path = "./data/db"
+# PostgreSQL connection string (driver "postgres"). It holds a password, so prefer the COVE_DATABASE_DSN environment
+# variable, which overrides this key.
+# dsn = "postgres://cove:password@127.0.0.1:5432/cove?sslmode=disable"
+# Largest number of PostgreSQL connections Cove opens.
+# max_conns = 20
+# PostgreSQL schema that holds Cove's two tables (created on first start).
+# schema = "public"
 # On start-up, drop database table files that a power loss or killed process left filled with zeros, keep a copy of
 # the original, and message the admins, instead of refusing to start. Only what was stored in those files is lost.
-# Set to false to fail loudly and run "cove-server repair" yourself.
+# Set to false to fail loudly and run "cove-server repair" yourself. BadgerDB only.
 # auto_repair = true
+
+[storage]
+# Where uploaded (client-encrypted) files live: "local" (default, `upload_dir`) or "s3" (any S3-compatible service:
+# AWS S3, MinIO, Ceph, Cloudflare R2, Garage). Move existing files with "cove-server migrate-files --to s3".
+backend = "local"
+upload_dir = "./data/uploads"
+
+[storage.s3]
+# Only used when backend = "s3". Cove does not create the bucket.
+# endpoint = "s3.amazonaws.com"  # host[:port], or a URL; empty means AWS
+# bucket = "cove"
+# region = "us-east-1"
+# The keys can come from COVE_S3_ACCESS_KEY and COVE_S3_SECRET_KEY instead, which override these.
+# access_key = ""
+# secret_key = ""
+# use_ssl = true
+# Objects are stored as "<prefix><id>".
+# prefix = "cove/"
+# Redirect downloads to a presigned link valid for 5 minutes (after the usual membership check) instead of streaming
+# them through the server. The clients must be able to reach the endpoint.
+# presign_downloads = false
+# Ask the service to encrypt objects at rest: "" or "AES256".
+# sse = ""
 
 [rate_limit]
 # Global rate limit: max requests per second per IP address.

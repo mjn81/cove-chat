@@ -544,6 +544,9 @@ func (s *Store) MessagesSaved() uint64 { return s.messagesSaved.Load() }
 // Ping runs a trivial database read, for the readiness probe. A missing key counts as success.
 func (s *Store) Ping() error { return s.db.Ping() }
 
+// Driver names the database engine in use: "badger" or "postgres".
+func (s *Store) Driver() string { return s.db.Driver() }
+
 // GetMessage retrieves a specific message.
 func (s *Store) GetMessage(channelID string, messageID string) (*models.Message, error) {
 	return s.db.GetMessage(channelID, messageID)

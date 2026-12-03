@@ -58,6 +58,8 @@ type Handler struct {
 	MaxVideoSizeMB      int
 	MaxVideoDurationSec int
 	FFmpegPath          string
+	// PresignDownloads redirects file downloads to short-lived presigned URLs when the storage backend supports it.
+	PresignDownloads bool
 	UDPPort             int
 	IsDev               bool
 	FrontendOrigin      string

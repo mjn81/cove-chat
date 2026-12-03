@@ -7,7 +7,7 @@ import (
 
 	"cove/backend/internal/models"
 
-	badger "github.com/dgraph-io/badger/v4"
+	"cove/backend/internal/db/engine"
 )
 
 // Key layout of the emoji and sticker packs (docs/packs-api.md):
@@ -56,25 +56,30 @@ func AllUserPacksPrefix() string { return prefixUserPack }
 func EmojiNameKey(name string) string { return prefixEmojiName + name }
 
 // Tx is one read-write database transaction, so a change that spans several keys (a pack, its items, its name index)
-// lands all together or not at all. Values are JSON like everywhere else in the store.
-type Tx struct{ txn *badger.Txn }
+// lands all together or not at all. Values are JSON like everywhere else in the store. A Tx from View is read-only.
+type Tx struct {
+	r engine.Reader
+	w engine.Txn // nil in a read-only transaction
+}
+
+var errReadOnlyTx = errors.New("db: write in a read-only transaction")
 
 // Get loads key into dst; it returns ErrNotFound when the key does not exist.
 func (t *Tx) Get(key string, dst any) error {
-	item, err := t.txn.Get([]byte(key))
-	if errors.Is(err, badger.ErrKeyNotFound) {
+	val, err := t.r.Get([]byte(key))
+	if errors.Is(err, engine.ErrNotFound) {
 		return ErrNotFound
 	}
 	if err != nil {
 		return fmt.Errorf("db: get error for key %q: %w", key, err)
 	}
-	return item.Value(func(val []byte) error { return json.Unmarshal(val, dst) })
+	return json.Unmarshal(val, dst)
 }
 
 // Exists reports whether key is present.
 func (t *Tx) Exists(key string) (bool, error) {
-	_, err := t.txn.Get([]byte(key))
-	if errors.Is(err, badger.ErrKeyNotFound) {
+	_, err := t.r.Get([]byte(key))
+	if errors.Is(err, engine.ErrNotFound) {
 		return false, nil
 	}
 	return err == nil, err
@@ -82,47 +87,39 @@ func (t *Tx) Exists(key string) (bool, error) {
 
 // Set stores v as JSON under key.
 func (t *Tx) Set(key string, v any) error {
+	if t.w == nil {
+		return errReadOnlyTx
+	}
 	data, err := json.Marshal(v)
 	if err != nil {
 		return fmt.Errorf("db: marshal error for key %q: %w", key, err)
 	}
-	return t.txn.Set([]byte(key), data)
+	return t.w.Set([]byte(key), data)
 }
 
 // Delete removes key (a missing key is not an error).
-func (t *Tx) Delete(key string) error { return t.txn.Delete([]byte(key)) }
+func (t *Tx) Delete(key string) error {
+	if t.w == nil {
+		return errReadOnlyTx
+	}
+	return t.w.Delete([]byte(key))
+}
 
 // Scan calls fn for every key with the prefix, in key order, with the raw JSON value. Returning an error stops it.
 func (t *Tx) Scan(prefix string, fn func(key string, raw []byte) error) error {
-	opts := badger.DefaultIteratorOptions
-	opts.Prefix = []byte(prefix)
-	it := t.txn.NewIterator(opts)
-	defer it.Close()
-	for it.Rewind(); it.ValidForPrefix([]byte(prefix)); it.Next() {
-		item := it.Item()
-		if err := item.Value(func(val []byte) error { return fn(string(item.Key()), val) }); err != nil {
-			return err
-		}
-	}
-	return nil
+	return t.r.Scan([]byte(prefix), engine.ScanOpts{}, func(k, v []byte) error { return fn(string(k), v) })
 }
 
-// Tx runs fn in one read-write transaction and retries it when Badger reports a write conflict, so concurrent
-// callers serialise instead of overwriting each other. fn must be safe to run more than once.
+// Tx runs fn in one read-write transaction and retries it when the engine reports a conflict with a concurrent
+// transaction, so concurrent callers serialise instead of overwriting each other. fn must be safe to run more than
+// once.
 func (d *DB) Tx(fn func(*Tx) error) error {
-	var err error
-	for attempt := 0; attempt < 50; attempt++ {
-		err = d.bdb.Update(func(txn *badger.Txn) error { return fn(&Tx{txn: txn}) })
-		if !errors.Is(err, badger.ErrConflict) {
-			return err
-		}
-	}
-	return err
+	return d.eng.Update(func(txn engine.Txn) error { return fn(&Tx{r: txn, w: txn}) })
 }
 
 // View runs fn in one read-only transaction (a consistent snapshot across keys).
 func (d *DB) View(fn func(*Tx) error) error {
-	return d.bdb.View(func(txn *badger.Txn) error { return fn(&Tx{txn: txn}) })
+	return d.eng.View(func(r engine.Reader) error { return fn(&Tx{r: r}) })
 }
 
 // ScanJSON decodes every value under prefix into a new element made by newFn (a read-only convenience).

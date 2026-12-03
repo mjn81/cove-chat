@@ -18,7 +18,7 @@ import (
 	"cove/backend/internal/api"
 	"cove/backend/internal/auth"
 	"cove/backend/internal/crypto"
-	"cove/backend/internal/db"
+	"cove/backend/internal/db/dbtest"
 	"cove/backend/internal/models"
 	"cove/backend/internal/storage"
 	"cove/backend/internal/store"
@@ -180,8 +180,7 @@ func runFullUserFlow(srv *httptest.Server, username, password string) error {
 func setupComplexTestServer(t *testing.T) (*httptest.Server, func()) {
 	dir := t.TempDir()
 	kek := crypto.DeriveKEK("stress-test-master-password")
-	dek, _ := db.BootstrapDEK(dir+"/meta", kek)
-	database, _ := db.Open(dir+"/main", dek)
+	database := dbtest.Open(t, dir, kek)
 
 	dataStore := store.New(database)
 	sessions := auth.NewSessionStore(24 * time.Hour)

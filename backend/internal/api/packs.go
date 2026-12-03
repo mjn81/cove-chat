@@ -1,7 +1,6 @@
 package api
 
 import (
-	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -699,29 +698,19 @@ func (h *Handler) GetPackItemFile(w http.ResponseWriter, r *http.Request) {
 		packNotFound(w)
 		return
 	}
-	rc, err := h.Storage.Open(f.StoragePath)
+	rs, _, err := h.Storage.OpenSeeker(f.StoragePath)
 	if err != nil {
 		writeInternal(w, "pack item file: open "+f.ID, err, "Could not load the image")
 		return
 	}
-	defer func() { _ = rc.Close() }()
+	defer func() { _ = rs.Close() }()
 	ctype := f.MIMEType
 	switch ctype {
 	case "image/webp", "image/png", "image/gif", "image/jpeg":
 	default:
 		ctype = "application/octet-stream"
 	}
-	if rs, ok := rc.(io.ReadSeeker); ok {
-		serveImmutable(w, r, rs, ctype, "file-"+f.ID)
-		return
-	}
-	// Storage back-ends that cannot seek (S3) are buffered: sticker images are at most a few hundred kilobytes.
-	data, err := io.ReadAll(io.LimitReader(rc, 8<<20))
-	if err != nil {
-		writeInternal(w, "pack item file: read "+f.ID, err, "Could not load the image")
-		return
-	}
-	serveImmutable(w, r, bytes.NewReader(data), ctype, "file-"+f.ID)
+	serveImmutable(w, r, rs, ctype, "file-"+f.ID)
 }
 
 // ---- Install --------------------------------------------------------------------------------------------------- //

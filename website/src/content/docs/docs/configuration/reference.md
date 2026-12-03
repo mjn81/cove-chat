@@ -104,11 +104,39 @@ Number of hours before the authentication token and session expire.
 
 ## `[database]`
 
+### `database.driver`
+
+Default: `"badger"`
+
+Which database stores accounts, messages and settings.
+    "badger"   - embedded BadgerDB in `path` (default; nothing to install).
+    "postgres" - PostgreSQL, for managed databases, backups with pg_dump and growth beyond one disk.
+Switching an existing server: stop it, run "cove-server migrate-db --to postgres" (or "--to badger"), then change driver.
+
 ### `database.path`
 
 Default: `"./data/db"`
 
-Path where BadgerDB stores its data files.
+Directory of the BadgerDB data files (driver "badger").
+
+### `database.dsn`
+
+Default: `"postgres://cove:password@127.0.0.1:5432/cove?sslmode=disable"` (commented out in the example; optional)
+
+PostgreSQL connection string (driver "postgres"). It holds a password, so prefer the COVE_DATABASE_DSN environment
+variable, which overrides this key.
+
+### `database.max_conns`
+
+Default: `20` (commented out in the example; optional)
+
+Largest number of PostgreSQL connections Cove opens.
+
+### `database.schema`
+
+Default: `"public"` (commented out in the example; optional)
+
+PostgreSQL schema that holds Cove's two tables (created on first start).
 
 ### `database.auto_repair`
 
@@ -116,7 +144,70 @@ Default: `true` (commented out in the example; optional)
 
 On start-up, drop database table files that a power loss or killed process left filled with zeros, keep a copy of
 the original, and message the admins, instead of refusing to start. Only what was stored in those files is lost.
-Set to false to fail loudly and run "cove-server repair" yourself.
+Set to false to fail loudly and run "cove-server repair" yourself. BadgerDB only.
+
+## `[storage]`
+
+### `storage.backend`
+
+Default: `"local"`
+
+Where uploaded (client-encrypted) files live: "local" (default, `upload_dir`) or "s3" (any S3-compatible service:
+AWS S3, MinIO, Ceph, Cloudflare R2, Garage). Move existing files with "cove-server migrate-files --to s3".
+
+### `storage.upload_dir`
+
+Default: `"./data/uploads"`
+
+## `[storage.s3]`
+
+### `storage.s3.endpoint`
+
+Default: `"s3.amazonaws.com"` (commented out in the example; optional)
+
+Only used when backend = "s3". Cove does not create the bucket.
+host[:port], or a URL; empty means AWS
+
+### `storage.s3.bucket`
+
+Default: `"cove"` (commented out in the example; optional)
+
+### `storage.s3.region`
+
+Default: `"us-east-1"` (commented out in the example; optional)
+
+### `storage.s3.access_key`
+
+Default: `""` (commented out in the example; optional)
+
+The keys can come from COVE_S3_ACCESS_KEY and COVE_S3_SECRET_KEY instead, which override these.
+
+### `storage.s3.secret_key`
+
+Default: `""` (commented out in the example; optional)
+
+### `storage.s3.use_ssl`
+
+Default: `true` (commented out in the example; optional)
+
+### `storage.s3.prefix`
+
+Default: `"cove/"` (commented out in the example; optional)
+
+Objects are stored as "<prefix><id>".
+
+### `storage.s3.presign_downloads`
+
+Default: `false` (commented out in the example; optional)
+
+Redirect downloads to a presigned link valid for 5 minutes (after the usual membership check) instead of streaming
+them through the server. The clients must be able to reach the endpoint.
+
+### `storage.s3.sse`
+
+Default: `""` (commented out in the example; optional)
+
+Ask the service to encrypt objects at rest: "" or "AES256".
 
 ## `[rate_limit]`
 

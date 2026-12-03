@@ -5,7 +5,7 @@ import (
 	"time"
 
 	"cove/backend/internal/crypto"
-	"cove/backend/internal/db"
+	"cove/backend/internal/db/dbtest"
 	"cove/backend/internal/models"
 
 	"github.com/segmentio/ksuid"
@@ -23,14 +23,7 @@ import (
 func TestCountUnreadMessages_SameSecondAsLastRead(t *testing.T) {
 	dir := t.TempDir()
 	kek := crypto.DeriveKEK("unread-test-master-password")
-	dek, err := db.BootstrapDEK(dir+"/meta", kek)
-	if err != nil {
-		t.Fatalf("bootstrap dek: %v", err)
-	}
-	database, err := db.Open(dir+"/main", dek)
-	if err != nil {
-		t.Fatalf("db open: %v", err)
-	}
+	database := dbtest.Open(t, dir, kek)
 	defer database.Close()
 
 	userID := "reader-36-chars-uuid-mock-id-value!!"

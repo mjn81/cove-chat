@@ -12,7 +12,7 @@ import (
 
 	"cove/backend/internal/auth"
 	"cove/backend/internal/crypto"
-	"cove/backend/internal/db"
+	"cove/backend/internal/db/dbtest"
 	"cove/backend/internal/store"
 	"cove/backend/internal/ws"
 )
@@ -31,14 +31,7 @@ func prodHubManual(t *testing.T) (srv *httptest.Server, token string, shutdown f
 	t.Helper()
 	dir := t.TempDir()
 	kek := crypto.DeriveKEK("ws-origin-test")
-	dek, err := db.BootstrapDEK(dir+"/meta", kek)
-	if err != nil {
-		t.Fatalf("bootstrap dek: %v", err)
-	}
-	database, err := db.Open(dir+"/main", dek)
-	if err != nil {
-		t.Fatalf("db open: %v", err)
-	}
+	database := dbtest.Open(t, dir, kek)
 	dataStore := store.New(database)
 	sessions := auth.NewSessionStore(time.Hour)
 	hub := ws.NewHub(dataStore, sessions, kek, false, "https://chat.example.test")

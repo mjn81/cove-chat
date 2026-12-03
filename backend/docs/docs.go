@@ -7857,22 +7857,22 @@ const docTemplate = `{
         "cove_backend_internal_models.MessageType": {
             "type": "string",
             "enum": [
-                "bot",
                 "text",
                 "file",
                 "voice",
                 "video",
                 "invite",
-                "sticker"
+                "sticker",
+                "bot"
             ],
             "x-enum-varnames": [
-                "MessageTypeBot",
                 "MessageTypeText",
                 "MessageTypeFile",
                 "MessageTypeVoice",
                 "MessageTypeVideo",
                 "MessageTypeInvite",
-                "MessageTypeSticker"
+                "MessageTypeSticker",
+                "MessageTypeBot"
             ]
         },
         "internal_api.AddMembersRequest": {
@@ -7958,6 +7958,11 @@ const docTemplate = `{
                     "type": "integer",
                     "example": 10485760
                 },
+                "database_driver": {
+                    "description": "DatabaseDriver and StorageBackend say which database (\"badger\" or \"postgres\") and file storage (\"local\" or \"s3\") the\nserver runs on. Read-only: they are set in config.toml.",
+                    "type": "string",
+                    "example": "badger"
+                },
                 "domain": {
                     "type": "string",
                     "example": "chat.example.com"
@@ -7970,6 +7975,10 @@ const docTemplate = `{
                     "description": "RetentionMessagesDays is the server default message retention (0 = forever); change it in config.toml.",
                     "type": "integer",
                     "example": 0
+                },
+                "storage_backend": {
+                    "type": "string",
+                    "example": "local"
                 },
                 "uptime_seconds": {
                     "type": "integer",

@@ -37,6 +37,12 @@ export function OverviewPanel() {
 				<Stat label={t('admin.overview.uptime')} value={formatUptime(o.uptime_seconds)} />
 				<Stat label={t('admin.overview.data_size')} value={formatBytes(o.data_size_bytes)} />
 				<Stat label={t('admin.overview.version')} value={o.version} />
+				{o.database_driver && (
+					<Stat label={t('admin.overview.database')} value={o.database_driver === 'postgres' ? 'PostgreSQL' : 'BadgerDB'} />
+				)}
+				{o.storage_backend && (
+					<Stat label={t('admin.overview.storage')} value={t(o.storage_backend === 's3' ? 'admin.overview.storage_s3' : 'admin.overview.storage_local')} />
+				)}
 			</div>
 
 			<div className="rounded-lg border border-border bg-card p-4 text-sm">

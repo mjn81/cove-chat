@@ -8,6 +8,7 @@ import (
 
 	"cove/backend/internal/crypto"
 	"cove/backend/internal/db"
+	"cove/backend/internal/db/dbtest"
 	"cove/backend/internal/models"
 )
 
@@ -34,6 +35,7 @@ func zeroFillNewestTable(t *testing.T, dir string) string {
 // A zero-filled table file used to make BadgerDB panic inside its own goroutine, killing the server with a raw stack
 // trace. Open must instead return an error that names the damaged file and says how to recover.
 func TestDBOpenReportsCorruptTableInsteadOfPanicking(t *testing.T) {
+	dbtest.SkipOnPostgres(t, "BadgerDB table repair and corrupt-table detection")
 	dir := t.TempDir()
 	dek, err := db.BootstrapDEK(filepath.Join(dir, "meta"), crypto.DeriveKEK("test-master-password"))
 	if err != nil {

@@ -13,7 +13,7 @@ import (
 	"cove/backend/internal/api"
 	"cove/backend/internal/auth"
 	"cove/backend/internal/crypto"
-	"cove/backend/internal/db"
+	"cove/backend/internal/db/dbtest"
 	"cove/backend/internal/storage"
 	"cove/backend/internal/store"
 )
@@ -39,14 +39,7 @@ func newAdminEnv(t *testing.T, mode string) *adminEnv {
 	dir := t.TempDir()
 
 	kek := crypto.DeriveKEK("test-master-password")
-	dek, err := db.BootstrapDEK(filepath.Join(dir, "meta"), kek)
-	if err != nil {
-		t.Fatalf("BootstrapDEK: %v", err)
-	}
-	database, err := db.Open(filepath.Join(dir, "main"), dek)
-	if err != nil {
-		t.Fatalf("db.Open: %v", err)
-	}
+	database := dbtest.Open(t, dir, kek)
 	t.Cleanup(func() { _ = database.Close() })
 
 	cfgPath := filepath.Join(dir, "config.toml")

@@ -37,6 +37,10 @@ type AdminOverviewResponse struct {
 	DataSizeBytes    int64  `json:"data_size_bytes" example:"10485760"`
 	// RetentionMessagesDays is the server default message retention (0 = forever); change it in config.toml.
 	RetentionMessagesDays int `json:"retention_messages_days" example:"0"`
+	// DatabaseDriver and StorageBackend say which database ("badger" or "postgres") and file storage ("local" or "s3") the
+	// server runs on. Read-only: they are set in config.toml.
+	DatabaseDriver string `json:"database_driver" example:"badger"`
+	StorageBackend string `json:"storage_backend" example:"local"`
 }
 
 // ConfigSettingResponse is one editable setting with its current value.
@@ -250,6 +254,8 @@ func (h *Handler) AdminOverview(w http.ResponseWriter, r *http.Request) {
 		RegistrationMode: h.registrationMode(),
 		UptimeSeconds:    uptime,
 		DataSizeBytes:    dirSize(h.DataDir),
+		DatabaseDriver:   h.Store.Driver(),
+		StorageBackend:   h.storageKind(),
 	})
 }
 

@@ -9,6 +9,8 @@ description: What to back up, how the owner downloads an encrypted backup, and h
 |---|---|
 | `data/` (database in `data/db`, uploads in `data/uploads`) | All server state |
 | `config.toml` | Includes the master password and TURN secret generated on first start |
+| PostgreSQL database (when `database.driver = "postgres"`) | Take a `pg_dump`; see [Database and file storage](/docs/configuration/database-and-storage/) |
+| S3 bucket (when `storage.backend = "s3"`) | Uploaded files live there, not in `data/uploads` |
 
 :::danger
 Without the master password the database cannot be decrypted. Store it in a password manager, separately from the data backups.
@@ -17,6 +19,8 @@ Without the master password the database cannot be decrypted. Store it in a pass
 ## Admin panel backup
 
 The server owner can download an **encrypted backup** from the *Server admin* tab. It asks for the owner's password and a backup passphrase you choose. The file ends in `.cove-backup`.
+
+On BadgerDB the file holds Badger's stream format; on PostgreSQL it holds a portable, checksummed format. A PostgreSQL backup restores on either engine. A Badger backup cannot be restored into a PostgreSQL install directly: restore it on a BadgerDB install and run `cove-server migrate-db --to postgres`. The backup contains records only; uploaded files are backed up separately (disk or bucket).
 
 ## Restore
 

@@ -157,24 +157,65 @@ type SecurityConfig struct {
 }
 
 type DatabaseConfig struct {
+	// Driver selects the database: "badger" (default, embedded, nothing to install) or "postgres".
+	Driver string `toml:"driver"`
+	// Path is the BadgerDB directory (driver "badger").
 	Path string `toml:"path"`
+	// DSN is the PostgreSQL connection string (driver "postgres"). It usually carries a password: prefer the
+	// COVE_DATABASE_DSN environment variable, which overrides this key. Never logged.
+	DSN string `toml:"dsn"`
+	// MaxConns caps the PostgreSQL connection pool.
+	MaxConns int `toml:"max_conns"`
+	// Schema is the PostgreSQL schema Cove's tables live in.
+	Schema string `toml:"schema"`
 	// AutoRepair makes the server drop zero-filled database table files (left by a power loss or a killed process)
-	// at start-up instead of refusing to start, and tell the admins. On by default; see db.Repair.
+	// at start-up instead of refusing to start, and tell the admins. On by default; see db.Repair. BadgerDB only.
 	AutoRepair bool `toml:"auto_repair"`
 }
 
+// Database drivers and storage backends.
+const (
+	DriverBadger   = "badger"
+	DriverPostgres = "postgres"
+	StorageLocal   = "local"
+	StorageS3      = "s3"
+)
+
 type StorageConfig struct {
+	// Backend selects where uploaded files live: "local" (default, UploadDir) or "s3" (any S3-compatible service).
+	Backend   string    `toml:"backend"`
 	UploadDir string    `toml:"upload_dir"`
 	S3        *S3Config `toml:"s3"`
 }
 
 type S3Config struct {
+	// Enabled is the older way to switch to S3; storage.backend = "s3" is the same thing.
 	Enabled   bool   `toml:"enabled"`
 	Endpoint  string `toml:"endpoint"`
 	Region    string `toml:"region"`
 	Bucket    string `toml:"bucket"`
+	// AccessKey and SecretKey may come from COVE_S3_ACCESS_KEY and COVE_S3_SECRET_KEY, which override the file.
 	AccessKey string `toml:"access_key"`
 	SecretKey string `toml:"secret_key"`
+	// UseSSL talks HTTPS to the endpoint (an endpoint written as a URL decides for itself).
+	UseSSL bool `toml:"use_ssl"`
+	// Prefix goes in front of every object key ("cove/<id>").
+	Prefix string `toml:"prefix"`
+	// PresignDownloads redirects downloads to a short-lived presigned URL instead of streaming them through the server.
+	PresignDownloads bool `toml:"presign_downloads"`
+	// SSE asks the service to encrypt objects at rest: "" or "AES256".
+	SSE string `toml:"sse"`
+}
+
+// ActiveStorageBackend is the configured file storage, with the legacy s3.enabled switch honoured.
+func (c *Config) ActiveStorageBackend() string {
+	if c.Storage.Backend == "" && c.Storage.S3 != nil && c.Storage.S3.Enabled {
+		return StorageS3
+	}
+	if c.Storage.Backend == "" {
+		return StorageLocal
+	}
+	return c.Storage.Backend
 }
 
 type RateLimitConfig struct {
@@ -210,13 +251,19 @@ func defaults() *Config {
 			TokenExpireHours: 24,
 		},
 		Database: DatabaseConfig{
+			Driver:     DriverBadger,
 			Path:       "./data/db",
+			MaxConns:   20,
+			Schema:     "public",
 			AutoRepair: true,
 		},
 		Storage: StorageConfig{
+			Backend:   StorageLocal,
 			UploadDir: "./data/uploads",
 			S3: &S3Config{
 				Enabled: false,
+				UseSSL:  true,
+				Prefix:  "cove/",
 			},
 		},
 		RateLimit: RateLimitConfig{
@@ -262,6 +309,20 @@ func Load() (*Config, error) {
 
 	if _, err := toml.DecodeFile(path, cfg); err != nil && !os.IsNotExist(err) {
 		return nil, fmt.Errorf("config: failed to decode %s: %w", path, err)
+	}
+
+	// Secrets can come from the environment, which wins over the file (12-Factor App pattern).
+	if v := os.Getenv("COVE_DATABASE_DSN"); v != "" {
+		cfg.Database.DSN = v
+	}
+	if cfg.Storage.S3 == nil {
+		cfg.Storage.S3 = &S3Config{UseSSL: true, Prefix: "cove/"}
+	}
+	if v := os.Getenv("COVE_S3_ACCESS_KEY"); v != "" {
+		cfg.Storage.S3.AccessKey = v
+	}
+	if v := os.Getenv("COVE_S3_SECRET_KEY"); v != "" {
+		cfg.Storage.S3.SecretKey = v
 	}
 
 	if err := cfg.Validate(); err != nil {
@@ -339,6 +400,22 @@ func printPasswordWarning(pwd string) {
 
 // Validate checks values that would otherwise fail later and more confusingly.
 func (c *Config) Validate() error {
+	switch c.Database.Driver {
+	case DriverBadger, DriverPostgres:
+	default:
+		return fmt.Errorf("config: database.driver must be %q or %q, got %q", DriverBadger, DriverPostgres, c.Database.Driver)
+	}
+	if c.Database.MaxConns < 0 {
+		return fmt.Errorf("config: database.max_conns cannot be negative")
+	}
+	switch c.ActiveStorageBackend() {
+	case StorageLocal, StorageS3:
+	default:
+		return fmt.Errorf("config: storage.backend must be %q or %q, got %q", StorageLocal, StorageS3, c.Storage.Backend)
+	}
+	if c.Storage.S3 != nil && c.Storage.S3.SSE != "" && c.Storage.S3.SSE != "AES256" {
+		return fmt.Errorf("config: storage.s3.sse must be empty or \"AES256\", got %q", c.Storage.S3.SSE)
+	}
 	if c.Retention.MessagesDays < 0 || c.Retention.MessagesDays > 36500 {
 		return fmt.Errorf("config: retention.messages_days must be 0 (keep forever) or a number of days up to 36500, got %d", c.Retention.MessagesDays)
 	}

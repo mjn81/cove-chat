@@ -14,7 +14,6 @@ import (
 
 	"cove/backend/internal/logger"
 	"cove/backend/internal/models"
-	"cove/backend/internal/storage"
 	"cove/backend/internal/store"
 )
 
@@ -60,7 +59,7 @@ func Effective(serverDays, channelDays int) int {
 // Purger deletes expired messages and their files. The zero values of the optional fields give sensible defaults.
 type Purger struct {
 	Store   *store.Store
-	Storage storage.BlobStorage
+	Storage interface{ Delete(path string) error }
 	// ServerDays returns the server-wide default in days (0 = keep forever); read on every run.
 	ServerDays func() int
 	// Now is the clock (injectable for tests); defaults to time.Now.

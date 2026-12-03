@@ -1,6 +1,7 @@
 package api
 
 import (
+	"net/url"
 	"bytes"
 	"context"
 	"errors"
@@ -208,10 +209,10 @@ func (h *Handler) UploadFile(w http.ResponseWriter, r *http.Request) {
 
 	if isVideo {
 		// Inspect duration with ffprobe if file system storage
-		if d, err := getVideoDuration(storagePath); err == nil && d > 0 {
+		if d, err := h.probeDuration(storagePath); err == nil && d > 0 {
 			durationSec = d
 			if d > float64(maxDuration) {
-				_ = os.Remove(storagePath)
+				_ = h.Storage.Delete(storagePath)
 				writeError(w, http.StatusBadRequest, fmt.Sprintf("apiErrors.video_too_long: %d", maxDuration))
 				return
 			}
@@ -258,26 +259,7 @@ func (h *Handler) transcodeVideo(targetFile *models.File) {
 	ctx, cancel := context.WithTimeout(context.Background(), ffmpegTimeout)
 	defer cancel()
 
-	outputPath := targetFile.StoragePath + ".transcoded.mp4"
-	cmd := exec.CommandContext(ctx, ffmpegBin, "-y", "-protocol_whitelist", ffmpegInputProtocols, "-i", targetFile.StoragePath, "-c:v", "libx264", "-preset", "fast", "-crf", "28", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", outputPath)
-	if err := cmd.Run(); err == nil {
-		if fi, err := os.Stat(outputPath); err == nil {
-			_ = os.Rename(outputPath, targetFile.StoragePath)
-			targetFile.SizeBytes = fi.Size()
-			targetFile.MIMEType = "video/mp4"
-		} else {
-			// ffmpeg reported success but the output it should have
-			// produced isn't there — don't silently mark this "ready"
-			// as if the transcode happened (it didn't touch
-			// StoragePath), and don't leak whatever partial file may
-			// still be at outputPath.
-			logger.Warnf("ffmpeg transcode for %s: output missing after supposed success: %v (serving original)", targetFile.ID, err)
-			_ = os.Remove(outputPath)
-		}
-	} else {
-		logger.Warnf("ffmpeg transcode for %s: %v (serving original)", targetFile.ID, err)
-		_ = os.Remove(outputPath)
-	}
+	h.runTranscode(ctx, ffmpegBin, targetFile)
 	targetFile.ProcessingStatus = "ready"
 	if err := h.Store.UpdateFile(targetFile); err != nil {
 		logger.Warnf("api: transcode %s: could not store final status: %v", targetFile.ID, err)
@@ -327,13 +309,6 @@ func (h *Handler) DownloadFile(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	rc, err := h.Storage.Open(f.StoragePath)
-	if err != nil {
-		writeInternal(w, "open file "+f.ID, err, "apiErrors.file_open_failed")
-		return
-	}
-	defer rc.Close()
-
 	// Force the browser to trust our declared Content-Type instead of
 	// sniffing the bytes, and never render a fetched file inline as a
 	// top-level document — both are required to prevent a malicious upload
@@ -344,12 +319,39 @@ func (h *Handler) DownloadFile(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	w.Header().Set("Content-Disposition", "attachment")
 
-	if _, ok := h.Storage.(*storage.FileSystemStorage); ok {
-		http.ServeFile(w, r, f.StoragePath)
-		return
+	if lf, ok := h.Storage.(storage.LocalFiler); ok {
+		if p, ok := lf.LocalPath(f.StoragePath); ok {
+			// Files on the local disk: net/http serves them with Range, If-Modified-Since and the rest.
+			if _, err := os.Stat(p); err != nil {
+				writeInternal(w, "open file "+f.ID, err, "apiErrors.file_open_failed")
+				return
+			}
+			http.ServeFile(w, r, p)
+			return
+		}
 	}
 
-	w.Header().Set("Content-Length", fmt.Sprintf("%d", f.SizeBytes))
-	// A client that disconnects mid-download is expected; there is nobody left to report the error to.
-	_, _ = io.Copy(w, rc)
+	// Object storage. With presigned downloads on, the member (already checked above) is sent to a short-lived link
+	// and the bytes bypass this server. The redirect itself is never cached: the link expires after five minutes.
+	if ps, ok := h.Storage.(storage.Presigner); ok && h.PresignDownloads {
+		link, err := ps.PresignGet(f.StoragePath, presignTTL, url.Values{"Content-Type": {f.MIMEType}, "Content-Disposition": {"attachment"}})
+		if err == nil {
+			w.Header().Set("Cache-Control", "no-store")
+			http.Redirect(w, r, link, http.StatusFound)
+			return
+		}
+		logger.Warnf("api: presign %s failed, serving through the server: %v", f.ID, err)
+	}
+
+	rs, info, err := h.Storage.OpenSeeker(f.StoragePath)
+	if err != nil {
+		writeInternal(w, "open file "+f.ID, err, "apiErrors.file_open_failed")
+		return
+	}
+	defer rs.Close()
+	if info.ETag != "" {
+		w.Header().Set("ETag", info.ETag)
+	}
+	// ServeContent answers Range and conditional requests; the empty name keeps it from guessing a content type.
+	http.ServeContent(w, r, "", info.ModTime, rs)
 }

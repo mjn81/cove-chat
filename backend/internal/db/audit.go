@@ -11,7 +11,7 @@ import (
 
 	"cove/backend/internal/models"
 
-	badger "github.com/dgraph-io/badger/v4"
+	"cove/backend/internal/db/engine"
 )
 
 // keyAuditHead holds the hash of the newest audit entry (the chain head). It deliberately does not start with the
@@ -68,22 +68,24 @@ func (d *DB) AppendAudit(e *models.AuditEntry) error {
 	})
 }
 
-// scanAudit calls fn for every audit entry, oldest first, inside txn.
-func scanAudit(txn *badger.Txn, fn func(*models.AuditEntry) error) error {
-	opts := badger.DefaultIteratorOptions
-	opts.Prefix = []byte(prefixAudit)
-	it := txn.NewIterator(opts)
-	defer it.Close()
-	for it.Rewind(); it.Valid(); it.Next() {
-		var e models.AuditEntry
-		if err := it.Item().Value(func(val []byte) error { return json.Unmarshal(val, &e) }); err != nil {
-			return err
-		}
-		if err := fn(&e); err != nil {
-			return err
-		}
+// scanAudit calls fn for every audit entry, oldest first, inside r.
+func scanAudit(r engine.Reader, fn func(*models.AuditEntry) error) error {
+	return scanAs(r, prefixAudit, engine.ScanOpts{}, func(_ string, e *models.AuditEntry) (bool, error) {
+		return true, fn(e)
+	})
+}
+
+// readAuditHead loads the chain head; a missing head is the zero value.
+func readAuditHead(r engine.Reader) (auditHead, error) {
+	var head auditHead
+	val, err := r.Get([]byte(keyAuditHead))
+	if errors.Is(err, engine.ErrNotFound) {
+		return head, nil
 	}
-	return nil
+	if err != nil {
+		return head, err
+	}
+	return head, json.Unmarshal(val, &head)
 }
 
 // ChainAudit links audit entries written before the chain existed, oldest first, the first time the server starts
@@ -99,7 +101,7 @@ func (d *DB) ChainAudit() (int, error) {
 			return err
 		}
 		var entries []*models.AuditEntry
-		if err := scanAudit(tx.txn, func(e *models.AuditEntry) error { entries = append(entries, e); return nil }); err != nil {
+		if err := scanAudit(tx.r, func(e *models.AuditEntry) error { entries = append(entries, e); return nil }); err != nil {
 			return err
 		}
 		prev, lastAt := "", int64(0)
@@ -136,7 +138,7 @@ type AuditVerifyResult struct {
 // VerifyAudit recomputes the chain from the oldest entry and compares it with the stored hashes and the head.
 func (d *DB) VerifyAudit() (AuditVerifyResult, error) {
 	res := AuditVerifyResult{OK: true}
-	err := d.bdb.View(func(txn *badger.Txn) error {
+	err := d.eng.View(func(txn engine.Reader) error {
 		prev := ""
 		err := scanAudit(txn, func(e *models.AuditEntry) error {
 			res.Entries++
@@ -149,15 +151,9 @@ func (d *DB) VerifyAudit() (AuditVerifyResult, error) {
 		if err != nil {
 			return err
 		}
-		var head auditHead
-		item, gerr := txn.Get([]byte(keyAuditHead))
-		if gerr != nil && !errors.Is(gerr, badger.ErrKeyNotFound) {
-			return gerr
-		}
-		if gerr == nil {
-			if err := item.Value(func(v []byte) error { return json.Unmarshal(v, &head) }); err != nil {
-				return err
-			}
+		head, err := readAuditHead(txn)
+		if err != nil {
+			return err
 		}
 		if res.OK && head.Hash != prev {
 			res.OK, res.Reason = false, "head"
@@ -170,14 +166,9 @@ func (d *DB) VerifyAudit() (AuditVerifyResult, error) {
 // AuditSnapshot runs fn against one consistent snapshot of the audit log: head is the chain head and each walks the
 // entries oldest first. Calling each twice (once to hash, once to write) sees the same entries.
 func (d *DB) AuditSnapshot(fn func(head string, each func(func(*models.AuditEntry) error) error) error) error {
-	return d.bdb.View(func(txn *badger.Txn) error {
-		var head auditHead
-		item, err := txn.Get([]byte(keyAuditHead))
-		if err == nil {
-			if err := item.Value(func(v []byte) error { return json.Unmarshal(v, &head) }); err != nil {
-				return err
-			}
-		} else if !errors.Is(err, badger.ErrKeyNotFound) {
+	return d.eng.View(func(txn engine.Reader) error {
+		head, err := readAuditHead(txn)
+		if err != nil {
 			return err
 		}
 		return fn(head.Hash, func(f func(*models.AuditEntry) error) error { return scanAudit(txn, f) })

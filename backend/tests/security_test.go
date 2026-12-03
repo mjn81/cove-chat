@@ -14,7 +14,7 @@ import (
 	"cove/backend/internal/api"
 	"cove/backend/internal/auth"
 	"cove/backend/internal/crypto"
-	"cove/backend/internal/db"
+	"cove/backend/internal/db/dbtest"
 	"cove/backend/internal/storage"
 	"cove/backend/internal/store"
 )
@@ -35,14 +35,7 @@ func testServerDev(t *testing.T) *httptest.Server {
 
 	dir := t.TempDir()
 	kek := crypto.DeriveKEK("test-master-password")
-	dek, err := db.BootstrapDEK(dir+"/meta", kek)
-	if err != nil {
-		t.Fatalf("BootstrapDEK: %v", err)
-	}
-	database, err := db.Open(dir+"/main", dek)
-	if err != nil {
-		t.Fatalf("db.Open: %v", err)
-	}
+	database := dbtest.Open(t, dir, kek)
 	t.Cleanup(func() {
 		_ = database.Close()
 		os.RemoveAll(dir)
@@ -529,14 +522,7 @@ func TestUploadFile_ChannelScoped_NonMemberForbidden(t *testing.T) {
 func TestDeleteUser_ReturnsErrorWhenAnonymizationFails(t *testing.T) {
 	dir := t.TempDir()
 	kek := crypto.DeriveKEK("test-master-password")
-	dek, err := db.BootstrapDEK(dir+"/meta", kek)
-	if err != nil {
-		t.Fatalf("BootstrapDEK: %v", err)
-	}
-	database, err := db.Open(dir+"/main", dek)
-	if err != nil {
-		t.Fatalf("db.Open: %v", err)
-	}
+	database := dbtest.Open(t, dir, kek)
 	t.Cleanup(func() { database.Close() })
 	s := store.New(database)
 

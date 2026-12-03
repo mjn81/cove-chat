@@ -29,6 +29,7 @@ package main
 import (
 	"bytes"
 	"context"
+	"flag"
 	"fmt"
 	"net/http"
 	"os"
@@ -41,6 +42,7 @@ import (
 	_ "cove/backend/docs" // Swagger generated docs — run 'swag init' to regenerate
 
 	"cove/backend/internal/api"
+	"cove/backend/internal/backends"
 	"cove/backend/internal/bots"
 	"cove/backend/internal/auth"
 	"cove/backend/internal/captcha"
@@ -55,7 +57,6 @@ import (
 	"cove/backend/internal/middleware"
 	"cove/backend/internal/models"
 	"cove/backend/internal/rtc"
-	"cove/backend/internal/storage"
 	"cove/backend/internal/store"
 	"cove/backend/internal/version"
 	"cove/backend/internal/ws"
@@ -70,38 +71,40 @@ func main() {
 	}
 	middleware.TrustProxyHeaders = cfg.Server.TrustProxyHeaders
 
+	if err := backends.ValidateConfig(cfg); err != nil {
+		logger.Fatalf("%v", err)
+	}
+
 	// "cove-server repair" must run before the database is opened, because a damaged table makes opening it fail.
 	if len(os.Args) >= 2 && os.Args[1] == "repair" {
+		if cfg.Database.Driver != config.DriverBadger {
+			logger.Info("repair: database.driver is \"" + cfg.Database.Driver + "\"; table repair only applies to the embedded BadgerDB, nothing was changed")
+			os.Exit(0)
+		}
 		os.Exit(runRepair(cfg.Database.Path + "/main"))
+	}
+	// Copying data between backends needs the master password's key, not a running server.
+	if len(os.Args) >= 2 && (os.Args[1] == "migrate-db" || os.Args[1] == "migrate-files") {
+		os.Exit(runMigrate(cfg, os.Args[1], os.Args[2:]))
 	}
 
 	// ── 2. Derive KEK ─────────────────────────────────────────────────────
 	kek := crypto.DeriveKEK(cfg.Security.MasterPassword)
 
-	// ── 3. Bootstrap DEK ──────────────────────────────────────────────────
-	metaPath := cfg.Database.Path + "/meta"
-	dek, err := db.BootstrapDEK(metaPath, kek)
-	if err != nil {
-		logger.Fatalf("DEK bootstrap failed: %v", err)
-	}
-
-	// ── 4. Open BadgerDB ──────────────────────────────────────────────────
-	mainPath := cfg.Database.Path + "/main"
-	// A damaged table file would stop the server from starting at all, so repair it first and tell the admins once
-	// the chat is up. Anything that fails here is left for Open to report.
-	var repaired db.RepairReport
-	if cfg.Database.AutoRepair {
-		if repaired, err = db.Repair(mainPath); err != nil {
-			logger.Errorf("automatic database repair failed: %v", err)
-		} else if len(repaired.Removed) > 0 {
-			logger.Warnf("database repaired automatically: removed %s; original kept in %s",
-				strings.Join(repaired.Removed, ", "), repaired.BackupDir)
-		}
-	}
-	database, err := db.Open(mainPath, dek)
+	// ── 3. Open the database (BadgerDB or PostgreSQL) ─────────────────────
+	// A damaged embedded table file would stop the server from starting at all, so it is repaired first and the
+	// admins are told once the chat is up. OpenDatabase also refuses to start on an empty database when the other
+	// backend still holds the data.
+	database, repaired, err := backends.OpenDatabase(context.Background(), cfg, kek)
 	if err != nil {
 		logger.Fatalf("Database open failed: %v", err)
 	}
+	if len(repaired.Removed) > 0 {
+		logger.Warnf("database repaired automatically: removed %s; original kept in %s",
+			strings.Join(repaired.Removed, ", "), repaired.BackupDir)
+	}
+	dbName, filesName := backends.Describe(cfg)
+	logger.Infof("storage: database=%s files=%s", dbName, filesName)
 	defer func() {
 		_ = database.Close()
 	}()
@@ -166,13 +169,9 @@ func main() {
 	}
 
 	// ── 6. HTTP router + WebSocket Hub ────────────────────────────────────
-	var blobStorage storage.BlobStorage
-	if cfg.Storage.S3 != nil && cfg.Storage.S3.Enabled {
-		// TODO: Implement S3Storage
-		logger.Warn("ws: S3 storage requested but not yet implemented, falling back to FileSystem")
-		blobStorage = &storage.FileSystemStorage{BaseDir: cfg.Storage.UploadDir}
-	} else {
-		blobStorage = &storage.FileSystemStorage{BaseDir: cfg.Storage.UploadDir}
+	blobStorage, err := backends.OpenStorage(cfg)
+	if err != nil {
+		logger.Fatalf("File storage failed: %v", err)
 	}
 
 	// Buffered: the admin "delete server" action sends SIGTERM here too.
@@ -206,6 +205,7 @@ func main() {
 		MaxVideoSizeMB:      cfg.Server.MaxVideoSizeMB,
 		MaxVideoDurationSec: cfg.Server.MaxVideoDurationSec,
 		FFmpegPath:          cfg.Server.FFmpegPath,
+		PresignDownloads:    cfg.Storage.S3 != nil && cfg.Storage.S3.PresignDownloads,
 		UDPPort:             cfg.Server.UDPPort,
 		IsDev:               cfg.Server.Dev,
 		FrontendOrigin:      cfg.Server.FrontendOrigin,
@@ -282,17 +282,7 @@ func main() {
 		MetricsEnabled: cfg.Metrics.Enabled,
 		MetricsToken:   cfg.Metrics.Token,
 		DBCheck:        dataStore.Ping,
-		StorageCheck: func() error {
-			// The directory is created lazily by the first upload, so create it here rather than report not ready.
-			if err := os.MkdirAll(cfg.Storage.UploadDir, 0o755); err != nil {
-				return err
-			}
-			info, err := os.Stat(cfg.Storage.UploadDir)
-			if err == nil && !info.IsDir() {
-				err = fmt.Errorf("%s is not a directory", cfg.Storage.UploadDir)
-			}
-			return err
-		},
+		StorageCheck: blobStorage.Check,
 		Connections:  hub.ConnectionCount,
 		MessagesSent: dataStore.MessagesSaved,
 	})
@@ -532,4 +522,57 @@ func runRepair(mainPath string) int {
 	logger.Infof("repair: the original database was copied to %s", report.BackupDir)
 	logger.Info("repair complete - start the server normally")
 	return 0
+}
+
+// runMigrate implements "cove-server migrate-db" and "cove-server migrate-files" and returns the exit code.
+func runMigrate(cfg *config.Config, which string, args []string) int {
+	fs := flag.NewFlagSet(which, flag.ContinueOnError)
+	to := fs.String("to", "", "target: postgres or badger (migrate-db); s3 or local (migrate-files)")
+	dsn := fs.String("dsn", "", "PostgreSQL connection string for --to postgres (default: database.dsn or COVE_DATABASE_DSN)")
+	path := fs.String("path", "", "BadgerDB directory for --to badger (default: database.path)")
+	resume := fs.Bool("resume", false, "continue into a target that already holds part of the data")
+	if err := fs.Parse(args); err != nil {
+		return 2
+	}
+	logf := func(format string, a ...any) { logger.Infof(format, a...) }
+	switch which {
+	case "migrate-db":
+		if *to == "" {
+			logger.Error("migrate-db: --to postgres|badger is required")
+			return 2
+		}
+		kek := crypto.DeriveKEK(cfg.Security.MasterPassword)
+		err := backends.MigrateDB(context.Background(), cfg, kek, backends.MigrateDBOptions{To: *to, DSN: *dsn, Path: *path, Resume: *resume, Log: logf})
+		if err != nil {
+			logger.Errorf("migrate-db: %v", err)
+			return 1
+		}
+		logger.Info("migrate-db complete. The source was not changed. Stop the old server, then in config.toml set:")
+		if *to == config.DriverPostgres {
+			logger.Info("    [database]\n    driver = \"postgres\"\n    dsn = \"<your DSN>\"   # or set COVE_DATABASE_DSN")
+		} else {
+			logger.Info("    [database]\n    driver = \"badger\"\n    path = \"" + firstNonEmpty(*path, cfg.Database.Path) + "\"")
+		}
+		return 0
+	default:
+		if *to == "" {
+			logger.Error("migrate-files: --to s3|local is required")
+			return 2
+		}
+		res, err := backends.MigrateFiles(cfg, *to, logf)
+		if err != nil {
+			logger.Errorf("migrate-files: %v", err)
+			return 1
+		}
+		logger.Infof("migrate-files complete: %d copied (%d bytes), %d already present and identical. Nothing was deleted from the source.", res.Copied, res.Bytes, res.AlreadyThere)
+		logger.Info("Now set in config.toml:\n    [storage]\n    backend = \"" + *to + "\"")
+		return 0
+	}
+}
+
+func firstNonEmpty(a, b string) string {
+	if a != "" {
+		return a
+	}
+	return b
 }

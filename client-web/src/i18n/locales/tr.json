@@ -822,6 +822,10 @@
 			"version": "Sürüm",
 			"retention": "İleti saklama (sunucu varsayılanı)",
 			"retention_days": "İletiler {{days}} gün sonra silinir",
+			"database": "Veritabanı",
+			"storage": "Dosya depolama",
+			"storage_local": "Yerel disk",
+			"storage_s3": "S3 uyumlu nesne depolama",
 			"retention_forever": "İletiler süresiz saklanır",
 			"retention_hint": "config.toml içindeki [retention] altında messages_days ile değiştirin ve sunucuyu yeniden başlatın. Kanallar daha kısa bir süre seçebilir; daha sıkı olan değer geçerli olur."
 		},

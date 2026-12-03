@@ -822,6 +822,10 @@
 			"version": "Version",
 			"retention": "Message retention (server default)",
 			"retention_days": "Messages are deleted after {{days}} days",
+			"database": "Database",
+			"storage": "File storage",
+			"storage_local": "Local disk",
+			"storage_s3": "S3-compatible object storage",
 			"retention_forever": "Messages are kept forever",
 			"retention_hint": "Change it with messages_days under [retention] in config.toml and restart the server. Channels can choose a shorter period; the stricter value wins."
 		},
