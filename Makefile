@@ -32,8 +32,15 @@ build: ## Build standalone web server binary
 dev dev-back run: export GO_ENV := development
 dev dev-back run: export NODE_ENV := development
 
-dev-back: ## Run standalone backend in dev mode (go run)
-	cd backend && $(GO) run ./cmd/server
+# Fixed output path: `go run` builds to a new temp .exe every time, and Windows Defender Firewall keys its allow/deny decision to the program path.
+ifeq ($(OS),Windows_NT)
+DEV_BACK_BIN := bin/cove-server-dev.exe
+else
+DEV_BACK_BIN := bin/cove-server-dev
+endif
+
+dev-back: ## Run standalone backend in dev mode (builds to backend/bin so the Windows firewall prompt appears only once)
+	cd backend && $(GO) build -o $(DEV_BACK_BIN) ./cmd/server && ./$(DEV_BACK_BIN)
 
 run: dev-back ## Run standalone backend (alias for dev-back)
 
