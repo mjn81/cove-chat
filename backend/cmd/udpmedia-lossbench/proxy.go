@@ -40,12 +40,12 @@ func newLossProxy(server string, imp Impairment, seed int64) (*lossProxy, error)
 	}
 	saddr, err := net.ResolveUDPAddr("udp", server)
 	if err != nil {
-		front.Close()
+		_ = front.Close()
 		return nil, err
 	}
 	back, err := net.DialUDP("udp", nil, saddr)
 	if err != nil {
-		front.Close()
+		_ = front.Close()
 		return nil, err
 	}
 	if imp.ReorderBy == 0 {
@@ -67,8 +67,8 @@ func (p *lossProxy) Forwarded() uint64 { return p.forwarded.Load() }
 // Close stops the relay.
 func (p *lossProxy) Close() {
 	p.closed.Store(true)
-	p.front.Close()
-	p.back.Close()
+	_ = p.front.Close()
+	_ = p.back.Close()
 }
 
 func (p *lossProxy) up() {

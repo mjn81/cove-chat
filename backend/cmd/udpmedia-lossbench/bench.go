@@ -137,12 +137,12 @@ func Run(ctx context.Context, sc Scenario) (Result, error) {
 	if err != nil {
 		return res, err
 	}
-	defer pub.Close()
+	defer func() { _ = pub.Close() }()
 	sub, err := udpmedia.Dial(proxy.Addr(), subRing)
 	if err != nil {
 		return res, err
 	}
-	defer sub.Close()
+	defer func() { _ = sub.Close() }()
 	hctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
 	if err := pub.Handshake(hctx); err != nil {

@@ -274,7 +274,7 @@ func testUpdateConcurrency(t *testing.T, e engine.Engine) {
 						return err
 					}
 					var n int
-					fmt.Sscan(string(v), &n)
+					_, _ = fmt.Sscan(string(v), &n)
 					return tx.Set([]byte("counter"), []byte(fmt.Sprint(n+1)))
 				})
 				if err != nil {
