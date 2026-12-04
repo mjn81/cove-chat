@@ -1,0 +1,29 @@
+---
+title: Mimari
+description: Cove sunucusunun, istemcilerin, veritabanının ve arama motorunun birbirine nasıl bağlandığı.
+---
+
+import ArchitectureDiagram from '../../../../../components/docs/ArchitectureDiagram.astro';
+
+<ArchitectureDiagram />
+
+## Sunucu bileşenleri
+
+- **REST API**, `http_port` üzerinden çalışır (varsayılan 4000) ve standart kütüphane `ServeMux` yapısını kullanır. Her rota bir erişim katmanına sarılır: genel, kimliği doğrulanmış, kanal üyesi, yönetici veya sahip.
+- **WebSocket hub'ı** mesajları ve çevrimiçi durumları gerçek zamanlı iletir ve arama sinyalleşmesini taşır. REST API ile aynı üyelik kontrollerini uygular.
+- **WebRTC SFU** (`voice.mode = "webrtc"`, varsayılan) sesi, videoyu ve ekran paylaşımlarını katılımcılar arasında aktarır. Medya DTLS-SRTP ile şifrelenir. NAT geçişi için gömülü bir STUN/TURN aktarıcısı devrededir.
+- **Şifreli UDP medya yönlendiricisi** (`voice.mode = "raw_udp"`), izole LAN'lar için şifreli bir UDP medya yönlendiricisidir (ses, video ve ekran paylaşımı, AES-256-GCM). Yalnızca yerel istemciler kullanabilir, çünkü tarayıcılar ham UDP soketleri açamaz.
+- **BadgerDB** her şeyi saklar. Veritabanı, ana parolanızdan türetilen bir anahtarla sarmalanan bir veri anahtarıyla şifrelenir.
+
+## İstemciler
+
+Tüm istemciler aynı API ile konuşur. Web oturumları, çift gönderimli CSRF belirteciyle birlikte httpOnly bir `cove_session` çerezi kullanır; masaüstü uygulaması ise Bearer token kullanır. Web istemcisi statik bir tek sayfa uygulamasıdır, bu yüzden nginx, Caddy veya herhangi bir dosya barındırma hizmeti tarafından sunulabilir.
+
+## Neyin nerede saklandığı
+
+| Veri | Konum | Koruma |
+|---|---|---|
+| Mesajlar ve üst veri | BadgerDB | Diskte şifreli; mesaj gövdeleri istemciden gelen şifreli metindir |
+| Kanal anahtarları | BadgerDB | Anahtar-şifreleme anahtarıyla sarmalanır |
+| Yüklenen dosyalar | `data/` | Yerel diskte saklanır |
+| Whisper içeriği | Yalnızca bellek | Asla kalıcı hale getirilmez |
