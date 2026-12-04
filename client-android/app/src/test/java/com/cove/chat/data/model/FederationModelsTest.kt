@@ -56,4 +56,11 @@ class FederationModelsTest {
         assertEquals("delivered", update.delivery)
         assertEquals("", update.error)
     }
+
+    @Test fun aSharedChannelNamesTheServersItCrossesTo() {
+        val home = Channel(id = "c", name = "team", federatedDomains = listOf("b.fed.test", "c.fed.test"))
+        assertEquals(listOf("b.fed.test", "c.fed.test"), home.otherServers)
+        assertEquals(listOf("a.fed.test"), Channel(id = "m", name = "team", federatedDomain = "a.fed.test").otherServers)
+        assertEquals(emptyList<String>(), Channel(id = "l", name = "team").otherServers)
+    }
 }

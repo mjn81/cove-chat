@@ -98,6 +98,29 @@ fun RemoteBadge(domain: String, modifier: Modifier = Modifier) {
     }
 }
 
+/** Marks a channel of this server that people of other servers are in (web `SharedBadge`). */
+@Composable
+fun SharedBadge(domains: List<String>, modifier: Modifier = Modifier) {
+    val c = CoveTheme.extendedColors
+    val title = t("Shared with other servers: ${domains.joinToString(", ")}")
+    Row(
+        modifier
+            .semantics { contentDescription = title }
+            .clip(CoveShapes.sm)
+            .border(1.dp, c.border, CoveShapes.sm)
+            .background(c.card)
+            .padding(horizontal = 5.dp, vertical = 1.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(Icons.Outlined.Public, null, tint = c.textMuted, modifier = Modifier.size(10.dp))
+        Spacer(Modifier.width(2.dp))
+        Text(
+            if (domains.size == 1) "Shared with 1 server" else "Shared with ${domains.size} servers",
+            color = c.textMuted, fontSize = 10.sp, fontWeight = FontWeight.Medium, maxLines = 1
+        )
+    }
+}
+
 /**
  * How far one of your own messages got towards the other server, in a federated DM. The delivered state is the
  * small double-check tick that sits at the end of the message's last text line (WhatsApp style, like the web);

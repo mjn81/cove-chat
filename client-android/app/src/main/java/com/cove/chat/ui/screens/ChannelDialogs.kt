@@ -48,6 +48,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -77,6 +78,14 @@ import com.cove.chat.CoveApp
 import com.cove.chat.data.model.Channel
 import com.cove.chat.data.model.UpdateChannelRequest
 import com.cove.chat.data.model.UserSummary
+import com.cove.chat.data.remote.ApiErrors
+import com.cove.chat.data.remote.ApiException
+import com.cove.chat.data.remote.ApiStandard
+import com.cove.chat.ui.components.FederatedAddress
+import com.cove.chat.ui.components.RemoteBadge
+import com.cove.chat.ui.components.SharedBadge
+import com.cove.chat.ui.components.formatFederatedAddress
+import com.cove.chat.ui.components.parseFederatedAddress
 import com.cove.chat.ui.components.ErrorBanner
 import com.cove.chat.ui.components.FieldLabel
 import com.cove.chat.ui.components.InitialsAvatar
@@ -213,6 +222,13 @@ fun ChannelSettingsDialog(
     var avatarBusy by remember { mutableStateOf(false) }
     var showFriendPicker by remember { mutableStateOf(false) }
     var confirmRegenerate by remember { mutableStateOf(false) }
+    var federation by remember { mutableStateOf(false) }
+    var lookingUp by remember { mutableStateOf(false) }
+    val sharedWith = channel.otherServers
+    // A typed `name@server` is offered as someone on another server to add; nothing is looked up until picked.
+    val address = if (federation) parseFederatedAddress(query) else null
+
+    LaunchedEffect(Unit) { federation = ApiStandard.supportsFederation(api.getVersion().getOrNull()?.capabilities) }
 
     fun toast(msg: String) = I18nToast.make(context, msg, Toast.LENGTH_SHORT).show()
 
@@ -254,6 +270,23 @@ fun ChannelSettingsDialog(
     }
     val roleLabel = when { myRole >= ROLE_OWNER -> "Owner"; myRole >= ROLE_ADMIN -> "Admin"; else -> "Member" }
 
+    /** Looks the typed address up on its server and picks that person; they are invited with the others. */
+    fun pickAddress(target: FederatedAddress) {
+        if (lookingUp) return
+        lookingUp = true
+        scope.launch {
+            api.federationLookup(formatFederatedAddress(target.name, target.domain)).fold(
+                onSuccess = { user ->
+                    error = null
+                    query = ""
+                    if (user.id !in channel.members) selected[user.id] = user
+                },
+                onFailure = { e -> error = (e as? ApiException)?.message ?: "The other server could not be reached." }
+            )
+            lookingUp = false
+        }
+    }
+
     CoveDialog(onDismiss, title = if (isAdmin) "Channel Settings" else "Channel info") {
         Column(
             Modifier.heightIn(max = 600.dp).verticalScroll(rememberScrollState()).padding(16.dp),
@@ -271,6 +304,8 @@ fun ChannelSettingsDialog(
                         (if (channel.isPrivate) "Private" else "Public") + " · ${channel.members.size} members",
                         color = c.textMuted, fontSize = CoveType.label.fontSize
                     )
+                    if (channel.federatedDomain.isNotBlank()) RemoteBadge(channel.federatedDomain)
+                    else if (sharedWith.isNotEmpty()) SharedBadge(sharedWith)
                     Text(
                         listOfNotNull(created?.let { "Created $it" }, "You are $roleLabel").joinToString(" · "),
                         color = c.textMuted.copy(alpha = 0.8f), fontSize = CoveType.caption.fontSize
@@ -337,15 +372,29 @@ fun ChannelSettingsDialog(
                 }
             }
 
-            // Installed bots with their permissions; admins add and remove them.
-            ChannelBotsSection(channel, isAdmin)
+            // Installed bots with their permissions; admins add and remove them. Shared channels have none.
+            if (sharedWith.isEmpty()) ChannelBotsSection(channel, isAdmin)
+            else if (isAdmin) Text("This channel is shared with other servers. Bots cannot be added to it.", color = c.textMuted, fontSize = CoveType.label.fontSize)
 
             if (isAdmin) {
                 FieldLabel("Add members")
                 CoveTextField(query, { query = it }, placeholder = "Search by username")
+                address?.let { target ->
+                    CoveListRow(
+                        title = formatFederatedAddress(target.name, target.domain),
+                        subtitle = "Look this person up on ${target.domain}",
+                        contentPadding = PaddingValues(vertical = Spacing.xs),
+                        onClick = { pickAddress(target) },
+                        leading = {
+                            if (lookingUp) CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(20.dp))
+                            else Icon(Icons.Outlined.Public, null, tint = c.textMuted, modifier = Modifier.size(20.dp))
+                        }
+                    )
+                }
                 selected.values.forEach { u ->
                     CoveListRow(
                         title = u.username,
+                        titleBadge = if (u.isRemote) ({ RemoteBadge(u.domain) }) else null,
                         contentPadding = PaddingValues(vertical = Spacing.xs),
                         leading = { UserAvatar(u.id, size = 28.dp, avatarId = u.avatarId) },
                         trailing = { CoveIconButton(Icons.Outlined.Close, "Remove", { selected.remove(u.id) }, size = 32.dp, iconSize = 16.dp) }
@@ -370,7 +419,7 @@ fun ChannelSettingsDialog(
                                     error = null
                                     selected.clear(); query = ""
                                     notice = r.skipped.takeIf { it.isNotEmpty() }?.joinToString("\n") { s ->
-                                        "Couldn't add ${chosen.firstOrNull { it.id == s.userId }?.username ?: "a user"}: ${s.reason}"
+                                        "Couldn't add ${chosen.firstOrNull { it.id == s.userId }?.username ?: "a user"}: ${ApiErrors.localize(s.reason) { com.cove.chat.ui.components.t(it) }}"
                                     }
                                     onChanged()
                                 },

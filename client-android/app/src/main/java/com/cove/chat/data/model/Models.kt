@@ -108,6 +108,8 @@ data class Channel(
     @SerialName("member_remote") val memberRemote: Map<String, Boolean> = emptyMap(),
     /** The other server in a direct message with one of its users; blank for local conversations. */
     @SerialName("federated_domain") val federatedDomain: String = "",
+    /** The other servers a channel kept on this server is shared with; empty otherwise. */
+    @SerialName("federated_domains") val federatedDomains: List<String> = emptyList(),
     /** Group photo (a file id), empty when the group has none. */
     @SerialName("avatar_id") val avatarId: String? = null,
     @SerialName("created_at") val createdAt: String = "",
@@ -128,8 +130,12 @@ data class Channel(
     /** A chat with the Cove system account: read-only, no calls, nobody to reply to. */
     val isSystemChat: Boolean get() = memberSystem.values.any { it }
 
-    /** A direct message with a user of another server (federation): no calls, Whisper or friendship. */
+    /** A direct message or mirrored channel that another server takes part in: no calls, Whisper or friendship. */
     val isFederated: Boolean get() = federatedDomain.isNotBlank()
+
+    /** Same rule as `otherServers` in client-web: every other server this conversation crosses to. */
+    val otherServers: List<String>
+        get() = federatedDomains.ifEmpty { if (isFederated) listOf(federatedDomain) else emptyList() }
 
     /** The member's home server when they are on another one (federation), else null. */
     fun remoteDomainOf(userId: String): String? =

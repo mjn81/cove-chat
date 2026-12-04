@@ -341,9 +341,11 @@ fun ChatScreen(
     val names = channel?.memberNames ?: emptyMap()
     fun nameOf(id: String) = if (id == me) app.preferencesManager.username ?: "You" else names[id] ?: "Unknown"
     val isDm = channel?.isDirectMessage == true
-    // The other server in a federated DM: no calls, Whisper, sticker sharing or friendship, and your own
-    // messages report how far they got towards that server.
+    // The server that keeps the other side of a federated DM or mirrored channel (named in the header).
     val remoteDomain = channel?.federatedDomain?.takeIf { it.isNotBlank() }
+    // Every other server this conversation crosses to: no calls or sticker sharing, and your own messages report
+    // how far they got.
+    val sharedWith = channel?.otherServers.orEmpty()
     val title = channel?.displayName(me) ?: channelName
     // Voice notes and audio files in this chat become the player's playlist (oldest first), so the bar can list them and
     // the next one starts when one ends.
@@ -552,6 +554,9 @@ fun ChatScreen(
                         if (remoteDomain != null) {
                             Spacer(Modifier.width(6.dp))
                             com.cove.chat.ui.components.RemoteBadge(remoteDomain)
+                        } else if (sharedWith.isNotEmpty()) {
+                            Spacer(Modifier.width(6.dp))
+                            com.cove.chat.ui.components.SharedBadge(sharedWith)
                         }
                     }
                     if (!isDm) Text("${channel?.members?.size ?: 0} members", color = c.textMuted, fontSize = CoveType.caption.fontSize, lineHeight = 1.2.em, maxLines = 1)
@@ -602,7 +607,7 @@ fun ChatScreen(
                         author = nameOf(m.senderId),
                         isBot = channel?.memberBots?.get(m.senderId) == true,
                         remoteDomain = if (m.senderId != me) channel?.remoteDomainOf(m.senderId) else null,
-                        deliveryDomain = if (m.senderId == me) remoteDomain else null,
+                        deliveryDomain = if (m.senderId == me) sharedWith.takeIf { it.isNotEmpty() }?.joinToString(", ") else null,
                         botPendingId = botPending,
                         botDoneId = botDone,
                         onBotPress = { customId ->
@@ -697,7 +702,7 @@ fun ChatScreen(
             )
         } else ChatInputBar(
             // Sticker packs cannot be shared with someone on another server; null hides the Stickers tab.
-            onSendSticker = if (remoteDomain == null) ({ p, i -> sendSticker(p, i) }) else null,
+            onSendSticker = if (sharedWith.isEmpty()) ({ p, i -> sendSticker(p, i) }) else null,
             input = input,
             onInputChange = { input = it },
             targetLabel = if (isDm) "@$title" else "#$title",
@@ -777,7 +782,7 @@ fun ChatScreen(
                 ch, me, onDismiss = { showProfile = false },
                 onMembers = { showProfile = false; showMembers = true },
                 onSettings = { showProfile = false; showSettings = true },
-                onCall = if (ch.isSystemChat) null else ({ showProfile = false; onStartCall(false) })
+                onCall = if (ch.isSystemChat || ch.otherServers.isNotEmpty()) null else ({ showProfile = false; onStartCall(false) })
             )
         }
     }

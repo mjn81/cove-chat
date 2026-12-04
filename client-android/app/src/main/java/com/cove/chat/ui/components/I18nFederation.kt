@@ -9,6 +9,7 @@ package com.cove.chat.ui.components
 
 /** Turkish counterpart of [FedFa] / [FedAr] / [FedRu]. */
 internal val FedTr: Map<String, String> = mapOf(
+    "This channel is shared with other servers. Bots cannot be added to it." to "Bu kanal başka sunucularla paylaşılıyor. Kanala bot eklenemez.",
     "On another server" to "Başka bir sunucuda",
     "The other server could not be reached." to "Diğer sunucuya ulaşılamadı.",
     "Too many messages are waiting for that server." to "O sunucu için çok fazla mesaj bekliyor.",
@@ -24,6 +25,7 @@ internal val FedTr: Map<String, String> = mapOf(
 )
 
 internal val FedRu: Map<String, String> = mapOf(
+    "This channel is shared with other servers. Bots cannot be added to it." to "Этот канал общий с другими серверами. Добавить в него ботов нельзя.",
     "On another server" to "На другом сервере",
     "The other server could not be reached." to "Не удалось связаться с тем сервером.",
     "Too many messages are waiting for that server." to "Для того сервера накопилось слишком много сообщений.",
@@ -39,6 +41,7 @@ internal val FedRu: Map<String, String> = mapOf(
 )
 
 internal val FedFa: Map<String, String> = mapOf(
+    "This channel is shared with other servers. Bots cannot be added to it." to "این کانال با سرورهای دیگر مشترک است. نمی‌توان ربات به آن افزود.",
     "On another server" to "روی سرور دیگر",
     "The other server could not be reached." to "سرور دیگر در دسترس نبود.",
     "Too many messages are waiting for that server." to "پیام‌های زیادی در صف آن سرور است.",
@@ -54,6 +57,7 @@ internal val FedFa: Map<String, String> = mapOf(
 )
 
 internal val FedAr: Map<String, String> = mapOf(
+    "This channel is shared with other servers. Bots cannot be added to it." to "هذه القناة مشتركة مع خوادم أخرى. لا يمكن إضافة بوتات إليها.",
     "On another server" to "على خادم آخر",
     "The other server could not be reached." to "تعذر الوصول إلى الخادم الآخر.",
     "Too many messages are waiting for that server." to "هناك رسائل كثيرة في انتظار ذلك الخادم.",
@@ -70,6 +74,17 @@ internal val FedAr: Map<String, String> = mapOf(
 
 /** Lines that name the other server; the domain is captured from the English source text. */
 internal val FederationPatterns: List<Pattern> = listOf(
+    // The badge of a channel shared with other servers, and its spoken title.
+    localizedPattern(
+        Regex("Shared with (\\d+) servers?"),
+        { m -> "مشترک با ${m.groupValues[1]} سرور" }, { m -> "الخوادم المشاركة: ${m.groupValues[1]}" },
+        { m -> "Общих серверов: ${m.groupValues[1]}" }, { m -> "${m.groupValues[1]} sunucuyla paylaşılıyor" }
+    ),
+    localizedPattern(
+        Regex("Shared with other servers: (.+)"),
+        { m -> "مشترک با سرورهای دیگر: ${m.groupValues[1]}" }, { m -> "مشتركة مع خوادم أخرى: ${m.groupValues[1]}" },
+        { m -> "Общий с другими серверами: ${m.groupValues[1]}" }, { m -> "Diğer sunucularla paylaşılıyor: ${m.groupValues[1]}" }
+    ),
     // The `@domain` chip next to a remote person's name.
     localizedPattern(
         Regex("On another server: (.+)"),
