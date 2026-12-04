@@ -40,10 +40,14 @@ func (p *Participant) classifyTrack(remote *webrtc.TrackRemote) trackKind {
 	isScreenState := p.trackStates[string(kindScreen)]
 	isVideoState := p.trackStates[string(kindVideo)]
 	hasExistingVideo := false
+	hasExistingScreen := false
 	hasExistingAudio := false
 	for _, pt := range p.publishedTracks {
 		if pt.kind == kindVideo {
 			hasExistingVideo = true
+		}
+		if pt.kind == kindScreen {
+			hasExistingScreen = true
 		}
 		if pt.kind == kindAudio {
 			hasExistingAudio = true
@@ -65,7 +69,9 @@ func (p *Participant) classifyTrack(remote *webrtc.TrackRemote) trackKind {
 		return kindAudio
 	}
 
-	if isScreenState && !isVideoState {
+	// "Sharing, camera off" means this video is the share, unless the share is already here: then it is the camera,
+	// whose track can arrive after the screen's.
+	if isScreenState && !isVideoState && !hasExistingScreen {
 		return kindScreen
 	}
 	if hasExistingVideo {
