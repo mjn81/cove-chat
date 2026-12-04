@@ -11,6 +11,7 @@ import (
 	"cove/backend/internal/auth"
 	"cove/backend/internal/captcha"
 	"cove/backend/internal/cluster"
+	"cove/backend/internal/federation"
 	"cove/backend/internal/config"
 	"cove/backend/internal/geoip"
 	"cove/backend/internal/middleware"
@@ -111,6 +112,9 @@ type Handler struct {
 	// botLimiters holds the per-bot (and per-bot-per-channel) token buckets. Ephemeral by design, like every limiter.
 	botLimiters sync.Map
 
+	// Federation talks to other servers. Nil (older tests) means federation is off.
+	Federation *federation.Service
+
 	// cluster is nil on a single server; set by JoinCluster.
 	cluster *cluster.Node
 
@@ -183,6 +187,9 @@ func NewRouter(h *Handler, globalRPS, authRPS float64) http.Handler {
 	mux.Handle("PUT /api/admin/packs/{id}/order", protectAdmin(h.AdminReorderPackItems))
 	mux.Handle("POST /api/admin/emoji", protectAdmin(h.AdminAddCustomEmoji))
 	mux.Handle("DELETE /api/admin/emoji/{name}", protectAdmin(h.AdminDeleteCustomEmoji))
+	mux.Handle("GET /api/admin/federation", protectAdmin(h.AdminFederation))
+	mux.Handle("POST /api/admin/federation/peers", protectAdmin(h.AdminAddFederationPeer))
+	mux.Handle("POST /api/admin/federation/peers/{domain}/{action}", protectAdmin(h.AdminFederationPeerAction))
 	mux.Handle("/api/admin/", protectAdmin(func(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotFound, "admin.errors.not_found")
 	}))
@@ -209,6 +216,7 @@ func NewRouter(h *Handler, globalRPS, authRPS float64) http.Handler {
 	mux.Handle("GET /api/users", protect(h.SearchUsers))
 	mux.Handle("GET /api/users/{id}", protect(h.GetUser))
 	mux.Handle("GET /api/users/{id}/presence", protect(h.GetPresence))
+	mux.Handle("GET /api/federation/lookup", protect(h.FederationLookup))
 
 	// Relationships (Friends / Blocking / Requests)
 	mux.Handle("GET /api/relationships", protect(h.ListRelationships))

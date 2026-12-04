@@ -92,6 +92,16 @@ func (h *Handler) CreateChannel(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if isDM {
+		// A user of another server: the conversation is shared with that server.
+		for _, id := range memberSet {
+			if id == session.UserID {
+				continue
+			}
+			if other, err := h.Store.GetUser(id); err == nil && other.IsRemote() {
+				h.createFederatedDM(w, r, session.UserID, other)
+				return
+			}
+		}
 		existingByMe, err := h.Store.ListUserChannels(session.UserID)
 		if err != nil {
 			// Not fatal: worst case a second DM is created, which the sidebar merges. Still worth knowing about.
@@ -442,6 +452,12 @@ func (h *Handler) DeleteChannel(w http.ResponseWriter, r *http.Request) {
 		forBoth = true
 	}
 
+	if forBoth && ch.FedDomain != "" {
+		// The other server keeps its own copy; this one cannot delete it.
+		writeError(w, http.StatusForbidden, "apiErrors.federation_delete_for_both")
+		return
+	}
+
 	if forBoth {
 		var memberIDs []string
 		for _, m := range members {
@@ -675,6 +691,7 @@ func (h *Handler) GetChannelMembers(w http.ResponseWriter, r *http.Request) {
 			Status:   u.Status,
 			AvatarID: u.AvatarID,
 			IsBot:    u.IsBot(),
+			IsRemote: u.IsRemote(),
 		})
 	}
 	writeJSON(w, http.StatusOK, UserPageResponse{Items: members, NextCursor: next})
@@ -780,6 +797,11 @@ func (h *Handler) RemoveMember(w http.ResponseWriter, r *http.Request) {
 
 	if h.isBotUser(targetUID) {
 		writeErrorCode(w, http.StatusBadRequest, apistd.CodeBotInstallRequired, "apiErrors.bot_uninstall_required")
+		return
+	}
+	if ch.FedDomain != "" {
+		// A conversation with another server always has exactly its two people.
+		writeError(w, http.StatusForbidden, "apiErrors.federation_unsupported")
 		return
 	}
 	if session.UserID == targetUID {
@@ -949,6 +971,7 @@ func (h *Handler) toChannelResponse(ch *models.Channel, userID string) ChannelRe
 	memberRoles := make(map[string]int)
 	memberSystem := make(map[string]bool)
 	memberBots := make(map[string]bool)
+	memberRemote := make(map[string]bool)
 	members, err := h.Store.GetChannelMembers(ch.ID)
 
 	userRole := models.RoleMember
@@ -971,6 +994,9 @@ func (h *Handler) toChannelResponse(ch *models.Channel, userID string) ChannelRe
 				}
 				if u.IsBot() {
 					memberBots[m.UserID] = true
+				}
+				if u.IsRemote() {
+					memberRemote[m.UserID] = true
 				}
 				memberAvatars[m.UserID] = u.AvatarID
 				memberDomains[m.UserID] = u.Domain
@@ -1004,6 +1030,8 @@ func (h *Handler) toChannelResponse(ch *models.Channel, userID string) ChannelRe
 		MemberRoles:           memberRoles,
 		MemberSystem:          memberSystem,
 		MemberBots:            memberBots,
+		MemberRemote:          memberRemote,
+		FederatedDomain:       ch.FedDomain,
 		CreatedAt:             ch.CreatedAt,
 		UnreadCount:           ch.UnreadCount,
 		LastMessageAt:         lastMessageAt,

@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/context-menu';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { StatusDot } from '@/domains/users/components/status-dot';
+import { RemoteBadge } from '@/domains/federation/components/remote-badge';
 import { normalizeStatus } from '@/domains/users/utils/status';
 import { getFileUrl } from '@/api/client';
 import { useVoiceStore } from '@/store/voiceStore';
@@ -157,6 +158,7 @@ export const ChannelRow = memo(
 				<div className="pointer-events-none flex min-w-0 flex-1 select-none flex-col justify-center">
 					<div className="flex items-center gap-2">
 						<span className="truncate text-[14px] font-medium leading-tight"><EmojiText text={display} em={1.25} /></span>
+						{ch.federated_domain && <RemoteBadge domain={ch.federated_domain} />}
 						{isBlocked && (
 							<span className="shrink-0 rounded bg-destructive/10 px-1 text-[10px] font-semibold text-destructive">
 								{t('sidebar.blocked')}

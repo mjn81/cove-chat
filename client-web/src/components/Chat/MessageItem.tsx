@@ -24,6 +24,8 @@ import { BigEmoji } from '@/domains/emoji/components/big-emoji';
 import { StickerMessage } from '@/domains/stickers/components/sticker-message';
 import { PackShareCard } from '@/domains/stickers/components/pack-share-card';
 import { BotBadge } from '@/domains/bots/components/bot-badge';
+import { DeliveryStatus } from '@/domains/federation/components/delivery-status';
+import { RemoteBadge } from '@/domains/federation/components/remote-badge';
 import { BotMessage } from '@/domains/bots/components/bot-message';
 import { parsePackShare } from '@/domains/stickers/utils/pack-share';
 import { useEmojiMessageClass } from '@/domains/emoji/hooks/use-emoji-message-class';
@@ -435,6 +437,9 @@ export const MessageItem = memo(
 								{channel.member_names?.[msg.sender_id] || msg.sender_id}
 							</span>
 							{channel.member_bots?.[msg.sender_id] && <BotBadge className="self-center" />}
+							{channel.federated_domain && channel.member_remote?.[msg.sender_id] && (
+								<RemoteBadge domain={channel.federated_domain} className="self-center" />
+							)}
 							<span
 								className={`text-muted-foreground shrink-0 ${isMobile ? 'text-[9px] whitespace-nowrap' : 'text-xs'}`}
 							>
@@ -557,6 +562,7 @@ export const MessageItem = memo(
 					{msg.type === 'video' && (
 						<VideoMessageBubble msg={msg} />
 					)}
+					{isOwn && channel.federated_domain && !msg.pending && <DeliveryStatus msg={msg} domain={channel.federated_domain} />}
 				</div>
 			</div>
 			{profileUserId && (

@@ -425,7 +425,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 				<ComposerEmojiPanel
 					open={showEmoji}
 					anchor={emojiButtonRef}
-					stickersEnabled={supports('stickers')}
+					stickersEnabled={supports('stickers') && !channel.federated_domain}
 					onEmoji={handleEmojiSelect}
 					onSticker={handleStickerSelect}
 					onClose={() => openEmoji(false)}

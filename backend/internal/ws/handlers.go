@@ -51,6 +51,14 @@ func (c *Client) handleChatMessage(raw *models.WSMessage) error {
 		return fmt.Errorf("not an active member of channel: %s", body.ChannelID)
 	}
 
+	ch, chErr := c.hub.store.GetChannel(body.ChannelID)
+	federated := chErr == nil && ch.FedDomain != ""
+	if federated {
+		if rej := c.checkFederatedSend(ch, body.Type); rej != nil {
+			return c.rejectMessage(body.ChannelID, rej)
+		}
+	}
+
 	if body.Type == models.MessageTypeInvite {
 		if rej := c.validateInviteMessage(body.ChannelID, body.Compression, body.Nonce, body.Ciphertext); rej != nil {
 			return c.rejectMessage(body.ChannelID, rej)
@@ -64,7 +72,6 @@ func (c *Client) handleChatMessage(raw *models.WSMessage) error {
 	}
 
 	// For DMs, check blocking and DM privacy permission
-	ch, chErr := c.hub.store.GetChannel(body.ChannelID)
 	if chErr == nil {
 		members, merr := c.hub.store.GetChannelMembers(body.ChannelID)
 		if merr == nil && ch.IsDM(len(members)) {
@@ -96,6 +103,9 @@ func (c *Client) handleChatMessage(raw *models.WSMessage) error {
 		ReplyToID:   body.ReplyToID,
 		SentAt:      now,
 	}
+	if federated {
+		msg.Delivery = models.DeliveryPending
+	}
 	if err := c.hub.store.SaveMessage(msg); err != nil {
 		return fmt.Errorf("persist message: %w", err)
 	}
@@ -118,6 +128,11 @@ func (c *Client) handleChatMessage(raw *models.WSMessage) error {
 		senderID:  c.UserID,
 		msg:       outMsg,
 	})
+	// After the broadcast, so a delivery update never arrives before the message it is about. Queueing only writes to
+	// the database: another server being down never holds up sending.
+	if federated {
+		c.hub.federation.Queue(store.FedMessageCreate, ch, msg)
+	}
 	if c.hub.bots != nil {
 		c.hub.bots.EmitMessage("message_create", msg)
 	}
@@ -169,6 +184,17 @@ func (c *Client) handleEditMessage(raw *models.WSMessage) error {
 		return fmt.Errorf("sticker messages cannot be edited")
 	}
 
+	ch, err := c.hub.store.GetChannel(body.ChannelID)
+	if err != nil {
+		return fmt.Errorf("channel not found")
+	}
+	if ch.FedDomain != "" {
+		if rej := c.checkFederatedSend(ch, msg.Type); rej != nil {
+			return c.rejectMessage(body.ChannelID, rej)
+		}
+		msg.Delivery, msg.DeliveryError = models.DeliveryPending, ""
+	}
+
 	now := time.Now().UTC()
 	msg.Ciphertext = body.Ciphertext
 	msg.Nonce = body.Nonce
@@ -186,6 +212,9 @@ func (c *Client) handleEditMessage(raw *models.WSMessage) error {
 		senderID:  c.UserID,
 		msg:       outMsg,
 	})
+	if ch.FedDomain != "" {
+		c.hub.federation.Queue(store.FedMessageEdit, ch, msg)
+	}
 	if c.hub.bots != nil {
 		c.hub.bots.EmitMessage("message_update", msg)
 	}
@@ -233,6 +262,11 @@ func (c *Client) handleDeleteMessage(raw *models.WSMessage) error {
 		senderID:  c.UserID,
 		msg:       outMsg,
 	})
+	if c.hub.federation != nil {
+		if ch, err := c.hub.store.GetChannel(body.ChannelID); err == nil && ch.FedDomain != "" {
+			c.hub.federation.Queue(store.FedMessageDelete, ch, msg)
+		}
+	}
 	if c.hub.bots != nil {
 		c.hub.bots.EmitMessageDelete(body.ChannelID, body.MessageID, c.UserID)
 	}

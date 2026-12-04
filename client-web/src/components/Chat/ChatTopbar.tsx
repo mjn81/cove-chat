@@ -39,6 +39,7 @@ import { useVoiceStore } from '@/store/voiceStore';
 import { UserProfileModal } from '../UserProfileModal';
 import { getFileUrl } from '@/api/client';
 import { BotChatMenu } from '@/domains/bots/components/bot-chat-menu';
+import { RemoteBadge } from '@/domains/federation/components/remote-badge';
 import { normalizeStatus } from '@/domains/users/utils/status';
 
 interface ChatTopbarProps {
@@ -90,7 +91,9 @@ export const ChatTopbar: React.FC<ChatTopbarProps> = ({
 	const isFriend = outgoingRel?.type === 'friend';
 	const isRequested = outgoingRel?.type === 'requested';
 	const isBlocked = outgoingRel?.type === 'blocked';
-	const canAddFriend = isDM && otherMemberId !== currentUserId && !isFriend && !isBlocked;
+	// A conversation with another server has no calls, whisper or friendships.
+	const remoteDomain = liveChannel.federated_domain;
+	const canAddFriend = isDM && !remoteDomain && otherMemberId !== currentUserId && !isFriend && !isBlocked;
 
 	const isMobile = useMediaQuery('(max-width: 768px)');
 	const isRightSidebarOpen = useAppStore((state) => state.isRightSidebarOpen);
@@ -153,7 +156,7 @@ export const ChatTopbar: React.FC<ChatTopbarProps> = ({
 										<EmojiText text={getChannelDisplayName(liveChannel, currentUserId)} em={1.25} />
 									</div>
 									<div className="text-[12px] text-muted-foreground leading-tight mt-0.5 truncate">
-										{dmSubtitle}
+										{remoteDomain ? <RemoteBadge domain={remoteDomain} /> : dmSubtitle}
 									</div>
 								</div>
 							</button>
@@ -310,7 +313,7 @@ export const ChatTopbar: React.FC<ChatTopbarProps> = ({
 						</button>
 					)}
 
-					{isDM && otherMemberId !== currentUserId && (
+					{isDM && !remoteDomain && otherMemberId !== currentUserId && (
 						<button
 							type="button"
 							onClick={async () => {
@@ -396,7 +399,7 @@ export const ChatTopbar: React.FC<ChatTopbarProps> = ({
 					)}
 
 					{/* Call Status / Action Button (Clean unboxed icon with color) */}
-					{isSystemChannel(liveChannel) ? null : isActive ? (
+					{isSystemChannel(liveChannel) || remoteDomain ? null : isActive ? (
 						<button
 							type="button"
 							onClick={() => stopVoice()}

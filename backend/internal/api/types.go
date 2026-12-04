@@ -73,6 +73,9 @@ type ChannelResponse struct {
 	// MemberBots flags bot accounts among the members (clients show a BOT badge).
 	MemberBots map[string]bool `json:"member_bots,omitempty"`
 	MemberRoles           map[string]int    `json:"member_roles,omitempty"`
+	// FederatedDomain is set on a direct message with a user of another server; MemberRemote flags that member.
+	FederatedDomain string          `json:"federated_domain,omitempty"`
+	MemberRemote    map[string]bool `json:"member_remote,omitempty"`
 	CreatedAt             time.Time         `json:"created_at"`
 	UnreadCount           int               `json:"unread_count,omitempty"`
 	LastMessageAt         time.Time         `json:"last_message_at"`
@@ -130,6 +133,8 @@ type UserResponse struct {
 	ServerRole string `json:"server_role,omitempty"`
 	// IsBot marks bot accounts; clients show a BOT badge next to the name.
 	IsBot bool `json:"is_bot,omitempty"`
+	// IsRemote marks a user of another server: their address is name@domain.
+	IsRemote bool `json:"is_remote,omitempty"`
 }
 
 type UpdateUserRequest struct {

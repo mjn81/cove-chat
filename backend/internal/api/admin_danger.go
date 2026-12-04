@@ -183,6 +183,9 @@ func (h *Handler) AdminReset(w http.ResponseWriter, r *http.Request) {
 			logger.Warnf("admin: reset could not wipe uploads: %v", err)
 		}
 	}
+	if h.Federation != nil {
+		h.Federation.Reload() // the signing key and the peers went with the rest
+	}
 	h.audit(actor, "server.reset", "")
 	writeJSON(w, http.StatusOK, StatusResponse{Status: "success"})
 }
@@ -377,6 +380,9 @@ func (h *Handler) AdminRestore(w http.ResponseWriter, r *http.Request) {
 	h.Sessions.DeleteExcept("")
 	if d, ok := h.Hub.(interface{ DisconnectAllExcept(string) }); ok {
 		d.DisconnectAllExcept("")
+	}
+	if h.Federation != nil {
+		h.Federation.Reload() // the signing key and the peers are now the restored ones
 	}
 	h.audit(actor, "server.restore", "")
 	writeJSON(w, http.StatusOK, StatusResponse{Status: "success"})

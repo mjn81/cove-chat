@@ -7,6 +7,9 @@ import { senderFrom } from '@/domains/desktop/utils/sender-avatar';
 import { CALL_RING_PATH, playNotificationSound, showBrowserNotification } from '@/utils/notifications';
 import { callRinger } from '@/lib/ringtone';
 import i18n from '@/i18n';
+import { toast } from 'sonner';
+import { applyDelivery, noteDelivery, type DeliveryUpdate } from '@/domains/federation/utils/delivery';
+import { federationSendErrorKey } from '@/domains/federation/utils/federation';
 import type { Message } from '@/types/api';
 import { useAppStore } from './app.slice';
 import { useVoiceStore } from './voiceStore';
@@ -262,6 +265,22 @@ export function initWebSocket() {
 			currentUserId || '',
 		);
 		bumpLastMessage(msg.channel_id, msg.sent_at, preview, msg.id);
+	});
+
+	// A message to another server was delivered, or given up on. Every loaded chat is updated, not just the open one;
+	// one that is still decrypting its message gets the state when the message arrives (withLaterDelivery).
+	onWS('message_delivery', (payload: unknown) => {
+		const update = payload as DeliveryUpdate;
+		const queryClient = (window as any).queryClient;
+		if (!queryClient || !update?.channel_id) return;
+		noteDelivery(update);
+		queryClient.setQueryData(['messages', update.channel_id], (old: any) => applyDelivery(old, update));
+	});
+
+	// The server refused a message to another server; say why (the optimistic copy is marked failed separately).
+	onWS('message_error', (payload: unknown) => {
+		const key = federationSendErrorKey((payload as { code?: string } | null)?.code);
+		if (key) toast.error(i18n.t(key));
 	});
 
 	onWS('message_delete', (payload: any) => {

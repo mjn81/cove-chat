@@ -56,6 +56,17 @@ type BotSink interface {
 	EmitMember(eventType, channelID, userID string)
 }
 
+// Federation carries what happens in direct messages with users of other servers; *federation.Service implements it
+// and is wired in with SetFederation.
+type Federation interface {
+	// Enabled reports whether federation is switched on right now.
+	Enabled() bool
+	// CheckSend says whether a message of this type can be sent in ch.
+	CheckSend(ch *models.Channel, t models.MessageType) error
+	// Queue puts a new, edited or deleted message (kind is a store.FedMessage* value) on its way to the other server.
+	Queue(kind string, ch *models.Channel, msg *models.Message)
+}
+
 // Hub manages all active WebSocket connections and broadcasts messages.
 type Hub struct {
 	mu      sync.RWMutex
@@ -71,6 +82,8 @@ type Hub struct {
 	rtc RTCSignalHandler
 	// bots, when set, is told about messages and membership changes so bots receive them (set once before serving).
 	bots BotSink
+	// federation, when set, is told about direct messages with users of other servers (set once before serving).
+	federation Federation
 	// voiceMode is the configured calling engine; "raw_udp" makes the hello event advertise the encrypted UDP media
 	// capability instead of inferring the engine from whether rtc is set (the UDP media router is also an RTCSignalHandler).
 	voiceMode string
@@ -154,8 +167,17 @@ func (h *Hub) helloMessage() *models.WSMessage {
 	return &models.WSMessage{Type: "hello", Payload: payload}
 }
 
-// capabilities lists what the hello event advertises for the configured calling engine.
+// capabilities lists what the hello event advertises.
 func (h *Hub) capabilities() []string {
+	caps := h.callCapabilities()
+	if h.federation != nil && h.federation.Enabled() {
+		caps = append(caps, apistd.CapFederation)
+	}
+	return caps
+}
+
+// callCapabilities lists what the hello event advertises for the configured calling engine.
+func (h *Hub) callCapabilities() []string {
 	if h.voiceMode == "raw_udp" {
 		return apistd.CapabilitiesForMode(h.voiceMode)
 	}
@@ -166,6 +188,9 @@ func (h *Hub) capabilities() []string {
 func (h *Hub) SetVoiceMode(mode string) {
 	h.voiceMode = mode
 }
+
+// SetFederation wires the federation service in after construction. Call before serving.
+func (h *Hub) SetFederation(f Federation) { h.federation = f }
 
 // SetBotSink wires the bot event dispatcher in after construction. Call before serving.
 func (h *Hub) SetBotSink(b BotSink) { h.bots = b }

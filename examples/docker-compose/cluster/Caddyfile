@@ -5,7 +5,7 @@
 
 	# The API, the WebSocket and the bot gateway go to the nodes; every other path is the web client. /readyz and
 	# /metrics are deliberately not published.
-	@backend path /api/* /ws /ws/* /gateway/* /healthz
+	@backend path /api/* /ws /ws/* /gateway/* /healthz /fed/* /.well-known/cove/*
 	handle @backend {
 		reverse_proxy node1:4000 node2:4000 {
 			lb_policy least_conn

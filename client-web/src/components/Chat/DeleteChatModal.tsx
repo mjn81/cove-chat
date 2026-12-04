@@ -177,15 +177,18 @@ export const DeleteChatModal: React.FC<DeleteChatModalProps> = ({
 						disabled={isDeleting}
 						onSelect={() => setDeleteForBoth(false)}
 					/>
-					<DeleteOption
-						icon={<Users size={18} />}
-						title={t('chat.delete.both_title', { name: displayName })}
-						description={t('chat.delete.both_desc')}
-						selected={deleteForBoth}
-						destructive
-						disabled={isDeleting}
-						onSelect={() => setDeleteForBoth(true)}
-					/>
+					{/* The other server keeps its own copy, so there is nothing to delete "for both". */}
+					{!channel.federated_domain && (
+						<DeleteOption
+							icon={<Users size={18} />}
+							title={t('chat.delete.both_title', { name: displayName })}
+							description={t('chat.delete.both_desc')}
+							selected={deleteForBoth}
+							destructive
+							disabled={isDeleting}
+							onSelect={() => setDeleteForBoth(true)}
+						/>
+					)}
 				</div>
 			</div>
 		</ModalShell>

@@ -22,16 +22,17 @@ var ErrInviteInvalid = errors.New("store: invite code is not valid")
 //  Owner and roles
 // ============================================================
 
-// ListAllUsers returns every account (including anonymized deleted ones).
+// ListAllUsers returns every account of this server (including anonymized deleted ones).
 func (s *Store) ListAllUsers() ([]*models.User, error) {
 	users, err := s.db.ListUsers()
 	if err != nil {
 		return nil, err
 	}
-	// The Cove system account is infrastructure, not a member: it never counts toward totals or caps.
+	// The Cove system account is infrastructure and a remote account belongs to another server: neither counts toward
+	// totals or caps, or receives server notices.
 	out := users[:0]
 	for _, u := range users {
-		if !u.IsSystem {
+		if !u.IsSystem && !u.IsRemote() {
 			out = append(out, u)
 		}
 	}
@@ -68,6 +69,9 @@ func (s *Store) SetServerRole(userID, role string) error {
 	if err != nil {
 		return err
 	}
+	if u.IsRemote() {
+		return rule("a user of another server cannot hold a server role")
+	}
 	if u.ServerRole == models.ServerRoleOwner {
 		return errors.New("store: the owner role can only be moved with a transfer")
 	}
@@ -89,6 +93,9 @@ func (s *Store) TransferOwnership(fromID, toID string) error {
 	from, err := s.db.GetUser(fromID)
 	if err != nil {
 		return err
+	}
+	if to.IsRemote() {
+		return rule("a user of another server cannot hold a server role")
 	}
 	to.ServerRole = models.ServerRoleOwner
 	from.ServerRole = models.ServerRoleAdmin

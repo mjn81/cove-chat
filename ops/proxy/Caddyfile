@@ -9,7 +9,7 @@
 		-Server
 	}
 	# The API and the WebSocket go to the server; every other path is the web client.
-	@backend path /api/* /ws /ws/*
+	@backend path /api/* /ws /ws/* /fed/* /.well-known/cove/*
 	handle @backend {
 		reverse_proxy {args[0]} {
 			header_up -CF-Connecting-IP

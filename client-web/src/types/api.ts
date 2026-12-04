@@ -53,6 +53,10 @@ export interface Channel {
 	/** Flags bot accounts among the members (they get a BOT badge). */
 	member_bots?: Record<string, boolean>;
 	member_roles?: Record<string, number>;
+	/** Set on a direct message with someone on another server: that server's domain. */
+	federated_domain?: string;
+	/** Flags members who are on another server. */
+	member_remote?: Record<string, boolean>;
 	created_at: string;
 	unread_count?: number;
 	last_message_at?: string;
@@ -92,6 +96,10 @@ export interface Message {
 	sent_at: string;
 	edited_at?: string;
 	reply_to_id?: string;
+	/** Only on messages sent to another server: how far they got. */
+	delivery?: 'pending' | 'delivered' | 'failed';
+	/** Why delivery failed (a short code). */
+	delivery_error?: string;
 	// Client-only: never sent by the server. Set on a locally-inserted
 	// optimistic message while it's in flight or once it's known to have
 	// failed to send (e.g. WS disconnected, or no server echo within the
@@ -131,6 +139,8 @@ export interface User {
   friend_request_permission?: 'everyone' | 'nobody';
   /** True for bot accounts. */
   is_bot?: boolean;
+  /** True for people on another server; `domain` names it. */
+  is_remote?: boolean;
 }
 
 export type RelationshipType = 'none' | 'requested' | 'friend' | 'blocked';

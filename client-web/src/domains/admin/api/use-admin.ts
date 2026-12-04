@@ -1,7 +1,10 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+	adminAddPeer,
 	adminAudit,
 	adminCreateInvite,
+	adminFederation,
+	adminPeerAction,
 	adminGetConfig,
 	adminGrantAdmin,
 	adminKeys,
@@ -18,7 +21,29 @@ import {
 	adminUpdateInfo,
 	adminUploadUpdate,
 } from './admin.api';
-import type { ConfigValue, CreateInviteInput } from '../types/admin.types';
+import type { ConfigValue, CreateInviteInput, FederationPeerAction } from '../types/admin.types';
+
+/** Federation state and peers, refreshed while the section is open. */
+export const useAdminFederation = () =>
+	useQuery({ queryKey: adminKeys.federation(), queryFn: adminFederation, refetchInterval: 15_000 });
+
+export function useAddFederationPeer() {
+	const qc = useQueryClient();
+	return useMutation({
+		mutationFn: (domain: string) => adminAddPeer(domain),
+		// A failed first contact is recorded too, so refresh either way.
+		onSettled: () => qc.invalidateQueries({ queryKey: adminKeys.all }),
+	});
+}
+
+export function useFederationPeerAction() {
+	const qc = useQueryClient();
+	return useMutation({
+		mutationFn: (v: { domain: string; action: FederationPeerAction; password?: string; keyId?: string }) =>
+			adminPeerAction(v.domain, v.action, { password: v.password, key_id: v.keyId }),
+		onSettled: () => qc.invalidateQueries({ queryKey: adminKeys.all }),
+	});
+}
 
 /** Dashboard numbers for the Overview section. */
 export const useAdminOverview = () =>

@@ -252,7 +252,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 						<div className="flex items-center gap-2 text-xl font-bold text-foreground">
 							{targetUser?.username || t('profile.user_fallback')}
 							<span className="text-xs font-medium text-muted-foreground">
-								~{targetUser?.domain || 'localhost'}
+								{targetUser?.is_remote ? `@${targetUser.domain}` : `~${targetUser?.domain || 'localhost'}`}
 							</span>
 						</div>
 						{targetUser?.custom_msg && (
@@ -271,7 +271,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 									<span>{t('profile.message')}</span>
 								</Button>
 
-								{relStatus === 'friend' && (
+								{!targetUser?.is_remote && relStatus === 'friend' && (
 									<Button
 										type="button"
 										variant="secondary"
@@ -285,7 +285,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 									</Button>
 								)}
 
-								{relStatus === 'requested' && (
+								{!targetUser?.is_remote && relStatus === 'requested' && (
 									<Button
 										type="button"
 										variant="secondary"
@@ -298,7 +298,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 									</Button>
 								)}
 
-								{relStatus === 'incoming' && (
+								{!targetUser?.is_remote && relStatus === 'incoming' && (
 									<Button
 										type="button"
 										disabled={actionLoading}
@@ -310,7 +310,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 									</Button>
 								)}
 
-								{relStatus === 'none' && (
+								{!targetUser?.is_remote && relStatus === 'none' && (
 									<Button
 										type="button"
 										variant="secondary"

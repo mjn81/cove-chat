@@ -34,6 +34,7 @@ type Config struct {
 	Retention    RetentionConfig    `toml:"retention"`
 	Privacy      PrivacyConfig      `toml:"privacy"`
 	Cluster      ClusterConfig      `toml:"cluster"`
+	Federation   FederationConfig   `toml:"federation"`
 }
 
 // ClusterConfig makes several servers behind one address work as one (see the clustering docs). With an empty
@@ -143,7 +144,11 @@ type VoiceConfig struct {
 }
 
 type ServerConfig struct {
-	Domain              string `toml:"domain"`
+	Domain string `toml:"domain"`
+	// BindHost is the interface the HTTP server listens on, as in "127.0.0.1". Empty (the default) listens on every
+	// interface, which Docker and real deployments need. A local dev server on Windows triggers the firewall prompt
+	// once per network for an all-interfaces bind, so dev setups set "127.0.0.1".
+	BindHost            string `toml:"bind_host"`
 	HTTPPort            int    `toml:"http_port"`
 	// UDPPort is the encrypted UDP media router port; it is used only when voice.mode = "raw_udp" (otherwise nothing
 	// listens on it). Old config files that still carry the key keep loading.
@@ -246,6 +251,7 @@ func defaults() *Config {
 	return &Config{
 		Captcha: CaptchaConfig{Difficulty: "medium"},
 		Cluster: ClusterConfig{Media: true},
+		Federation: DefaultFederation(),
 		Emoji:   EmojiConfig{EnabledStyles: append([]string(nil), EmojiStyleIDs...), DefaultStyle: DefaultEmojiStyle},
 		Bots:    DefaultBots(),
 		Packs:   PacksConfig{UserUploadsEnabled: true, MaxPacksPerUser: 10, MaxStickersPerPack: 60, MaxUserStorageMB: 20},
@@ -461,6 +467,9 @@ func (c *Config) Validate() error {
 		return fmt.Errorf("config: packs limits cannot be negative")
 	}
 	if err := ValidateBots(c.Bots); err != nil {
+		return err
+	}
+	if err := c.validateFederation(); err != nil {
 		return err
 	}
 	for i, inv := range c.Registration.Invites {

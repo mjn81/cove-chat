@@ -100,11 +100,8 @@ export const SidebarUserFooter = ({
 							side="right"
 							className="ms-2 w-48 border-border bg-popover text-foreground"
 						>
+							{/* The same two items as the expanded menu: Settings has its own button below. */}
 							{profileItem}
-							<DropdownMenuItem onClick={onOpenSettings} className="cursor-pointer gap-2">
-								<Settings className="pointer-events-none h-4 w-4" />
-								<span>{t('sidebar.settings')}</span>
-							</DropdownMenuItem>
 							{logoutItem}
 						</DropdownMenuContent>
 					</DropdownMenu>

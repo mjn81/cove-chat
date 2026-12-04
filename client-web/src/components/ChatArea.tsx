@@ -43,6 +43,7 @@ import { useVoiceStore } from '@/store/voiceStore';
 import { hasTextBody } from '@/domains/messages/utils/message-types';
 import { EmojiDock } from '@/domains/messages/components/emoji-dock';
 import { foldForSearch } from '@/utils/search';
+import { deliveryNow, withLaterDelivery } from '@/domains/federation/utils/delivery';
 
 interface ChatAreaProps {
 	channel: Channel;
@@ -123,13 +124,11 @@ const ChatArea = memo(({ channel }: ChatAreaProps) => {
 
 	// Decrypt and set a message via cache
 	const addMessage = useCallback(
-		async (msg: Message) => {
+		async (msg: Message, notedBefore: number) => {
 			// Avoid duplicates if we just fetched from REST
 			const text = hasTextBody(msg.type) ? await decryptMessage(msg) : undefined;
-			const fullMsg = { ...msg, text };
-
-			// Save to IndexedDB
-			await db.cacheMessages([fullMsg]);
+			// Cached before anything else is awaited, so that a delivery update that arrived meanwhile is applied.
+			const fullMsg = withLaterDelivery({ ...msg, text }, notedBefore);
 
 			queryClient.setQueryData(
 				['messages', channel.id],
@@ -143,6 +142,9 @@ const ChatArea = memo(({ channel }: ChatAreaProps) => {
 					return { ...old, pages: newPages };
 				},
 			);
+
+			// Save to IndexedDB
+			await db.cacheMessages([fullMsg]);
 		},
 		[queryClient, channel.id],
 	);
@@ -152,21 +154,22 @@ const ChatArea = memo(({ channel }: ChatAreaProps) => {
 		const unsubMsg = onWS('message', (payload) => {
 			const msg = payload as Message;
 			if (msg.channel_id === channel.id) {
+				// Read now, before anything asynchronous: an update that arrives later is newer than this event.
+				const notedBefore = deliveryNow();
 				if (msg.sender_id === user?.id) {
 					resolveOldestPending(queryClient, channel.id);
 				}
-				addMessage(msg);
+				addMessage(msg, notedBefore);
 			}
 		});
 
 		const unsubUpdate = onWS('message_update', async (payload) => {
 			const msg = payload as Message;
 			if (msg.channel_id === channel.id) {
+				const notedBefore = deliveryNow();
 				const text =
 					hasTextBody(msg.type) ? await decryptMessage(msg) : undefined;
-				const fullMsg = { ...msg, text };
-
-				await db.cacheMessages([fullMsg]);
+				const fullMsg = withLaterDelivery({ ...msg, text }, notedBefore);
 
 				queryClient.setQueryData(
 					['messages', channel.id],
@@ -178,6 +181,8 @@ const ChatArea = memo(({ channel }: ChatAreaProps) => {
 						};
 					},
 				);
+
+				await db.cacheMessages([fullMsg]);
 			}
 		});
 

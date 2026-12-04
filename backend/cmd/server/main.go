@@ -54,6 +54,7 @@ import (
 	"cove/backend/internal/config"
 	"cove/backend/internal/crypto"
 	"cove/backend/internal/db"
+	"cove/backend/internal/federation"
 	"cove/backend/internal/geoip"
 	"cove/backend/internal/logger"
 	"cove/backend/internal/mediarouter"
@@ -278,6 +279,18 @@ func main() {
 		logger.Warnf("could not tell the admins about the database repair: %v", err)
 	}
 
+	// Federation with other servers. It does nothing at all until it is applied with federation.enabled = true.
+	fed := federation.New(federation.Deps{
+		Store: dataStore, KEK: kek, Storage: blobStorage, Hub: hub, Version: version.Version,
+		MaxFileBytes: func() int64 {
+			files, video, _ := apiHandler.Settings.Limits()
+			return int64(max(files, video)) << 20
+		},
+	})
+	defer fed.Close()
+	apiHandler.Federation = fed
+	hub.SetFederation(fed)
+
 	// Sign-up proof-of-work. The service always exists; the admin panel switches enforcement on and off live.
 	// Nodes of a cluster sign with the same key, so a challenge from one is accepted by another.
 	var captchaKey []byte
@@ -301,10 +314,13 @@ func main() {
 	})
 	probes.Register(rootMux)
 	// ── 7. HTTP server ─────────────────────────────────────────────────────
-	addr := fmt.Sprintf(":%d", cfg.Server.HTTPPort)
+	// server.bind_host picks the interface (dev setups set "127.0.0.1" so Windows shows no firewall prompt);
+	// empty keeps listening on every interface, which Docker and real deployments need.
+	addr := fmt.Sprintf("%s:%d", cfg.Server.BindHost, cfg.Server.HTTPPort)
 	srv := &http.Server{
 		Addr:    addr,
-		Handler: middleware.Recover(middleware.Logger(rootMux)),
+		// The federation routes exist only while federation is on.
+		Handler: middleware.Recover(middleware.Logger(fed.Wrap(rootMux))),
 		// Without a header deadline a client can hold a connection open forever by dribbling header bytes
 		// (slowloris); the long body timeouts below exist only for large uploads and downloads.
 		ReadHeaderTimeout: 10 * time.Second,
@@ -324,7 +340,7 @@ func main() {
 	var udpConn *net.UDPConn
 	if hostMedia {
 		mediaRouter, udpConn, err = mediarouter.Start(cfg.Voice.Mode, cfg.Server.UDPPort,
-			mediarouter.Config{MaxParticipantsPerCall: cfg.Voice.MaxParticipantsPerCall}, dataStore, hub)
+			mediarouter.Config{BindAddr: cfg.Server.BindHost, MaxParticipantsPerCall: cfg.Voice.MaxParticipantsPerCall}, dataStore, hub)
 		if err != nil {
 			logger.Warnf("UDP media router failed to start: %v", err)
 		}
@@ -383,7 +399,7 @@ func main() {
 			engine = mediaRouter
 		}
 		member = clusternode.Join(node, clusternode.Parts{
-			API: apiHandler, Hub: hub, Bots: botDispatcher, Calls: engine,
+			API: apiHandler, Hub: hub, Bots: botDispatcher, Calls: engine, Federation: fed,
 			VoiceEnabled: engine != nil || !cfg.Cluster.Media,
 		})
 		logger.Infof("cluster: node %q joined", node.NodeID())
@@ -398,6 +414,13 @@ func main() {
 	rootMux.Handle("/ws", apiHandler.WrapWS(hub))
 	// The bot gateway authenticates with a bot token during the handshake; same rate limit and version headers.
 	rootMux.Handle("/gateway/bot", apiHandler.WrapWS(botDispatcher.GatewayHandler()))
+
+	// A cluster applies the settings (and those saved from the admin panel) when it joins.
+	if node == nil {
+		if err := fed.Apply(federation.SettingsFrom(cfg)); err != nil {
+			logger.Errorf("federation could not start: %v", err)
+		}
+	}
 
 	// ── 8d. Background jobs ───────────────────────────────────────────────
 	// Message retention: purge expired messages and their files at start-up and then every hour.
@@ -490,6 +513,9 @@ func main() {
 	if member != nil {
 		member.Close()
 	}
+
+	// Deliveries to other servers stop before the hub they report to; what is queued is sent after the restart.
+	fed.Close()
 
 	// 2. Close UDP voice listener immediately (releases UDP port)
 	if udpConn != nil {

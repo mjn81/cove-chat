@@ -33,6 +33,9 @@ When the server runs with `server.dev = true`, an interactive Swagger UI is serv
 | `POST` | `/api/admin/delete` | Delete the server | Server Owner, with their password and the server domain typed as confirmation. |
 | `POST` | `/api/admin/emoji` | Add a custom emoji | Server Admin. |
 | `DELETE` | `/api/admin/emoji/{name}` | Remove a custom emoji | Server Admin. |
+| `GET` | `/api/admin/federation` | Federation status and peers | Server Admin. |
+| `POST` | `/api/admin/federation/peers` | Contact a server and pin its key | Server Admin. |
+| `POST` | `/api/admin/federation/peers/{domain}/{action}` | Pause, resume or remove a peer, or accept its new key | Server Admin (resume and accept-key: Owner). |
 | `GET` | `/api/admin/invites` | List invitation codes | Server Admin. |
 | `POST` | `/api/admin/invites` | Create an invitation code | Server Admin. |
 | `DELETE` | `/api/admin/invites/{code}` | Revoke an invitation code | Server Admin. |
@@ -131,6 +134,12 @@ When the server runs with `server.dev = true`, an interactive Swagger UI is serv
 | `GET` | `/api/emoji/styles` | Emoji styles this server offers | Authenticated. |
 | `GET` | `/api/emoji/styles/{style}/{version}/{file}` | Download an emoji style's sprite sheet or index | Authenticated. |
 | `GET` | `/api/packs/attribution` | Credits for the built-in emoji and stickers | Authenticated. |
+
+## federation
+
+| Method | Path | Summary | Access |
+| --- | --- | --- | --- |
+| `GET` | `/api/federation/lookup` | Look up a user of another server | Authenticated. 404 while federation is off. |
 
 ## files
 

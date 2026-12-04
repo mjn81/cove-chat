@@ -58,7 +58,8 @@ export type Capability =
 	| 'custom_emoji'
 	| 'stickers'
 	| 'animated_emoji'
-	| 'bots';
+	| 'bots'
+	| 'federation';
 
 /** Payload of {@link CLIENT_OUTDATED_EVENT}. */
 export interface ClientOutdatedDetail {

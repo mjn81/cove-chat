@@ -204,7 +204,7 @@ func (h *Handler) UpdateProfile(w http.ResponseWriter, r *http.Request) {
 			writeError(w, http.StatusBadRequest, "apiErrors.username_too_short")
 			return
 		}
-		if !store.ValidUsername(body.Username) {
+		if !store.ValidUsername(body.Username) || (body.Username != u.Username && h.usernameBlockedByFederation(body.Username)) {
 			writeError(w, http.StatusBadRequest, "apiErrors.username_invalid")
 			return
 		}

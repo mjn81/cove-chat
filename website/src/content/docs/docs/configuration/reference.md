@@ -15,13 +15,21 @@ The `[server]` keys `min_client_version` and `enforce_min_client` control the mi
 
 Default: `"localhost"`
 
-The public domain name of this node. Used for inter-node federation.
+The public domain name of this server. With [federation] on, it is the name other servers know it by.
 
 ### `server.http_port`
 
 Default: `4000`
 
 HTTP API and WebSocket port.
+
+### `server.bind_host`
+
+Default: `""`
+
+Interface the HTTP server and the UDP media router listen on, as in "127.0.0.1". Empty listens on
+every interface, which Docker and deployments behind a proxy need. On a dev machine set "127.0.0.1"
+so Windows shows no firewall prompt for the server.
 
 ### `server.udp_port`
 
@@ -443,6 +451,51 @@ Default: `""` (commented out in the example; optional)
 ### `cluster.media`
 
 Default: `true` (commented out in the example; optional)
+
+## `[federation]`
+
+Off by default: no signing key is made or published, no federation route exists and no other server is contacted.
+When on, users can write to "name@domain" addresses on servers that this policy allows (see the federation page of
+the documentation, including what the other server's operator can read). enabled, mode, allow and deny can be changed
+live from the admin panel by the owner.
+
+### `federation.enabled`
+
+Default: `false` (commented out in the example; optional)
+
+### `federation.mode`
+
+Default: `"allowlist"` (commented out in the example; optional)
+
+    "allowlist": only the domains in allow; "open": any domain not in deny
+
+### `federation.allow`
+
+Default: `[]` (commented out in the example; optional)
+
+one domain per entry, e.g. "chat.example.org"
+
+### `federation.deny`
+
+Default: `[]` (commented out in the example; optional)
+
+### `federation.domain`
+
+Default: `""` (commented out in the example; optional)
+
+name other servers use for this one; default server.domain. Do not change it later.
+
+### `federation.api_url`
+
+Default: `""` (commented out in the example; optional)
+
+https URL other servers send requests to; default https://<domain>
+
+### `federation.allow_private_networks`
+
+Default: `false` (commented out in the example; optional)
+
+true lets peers resolve to private addresses (institutional networks only)
 
 ## `[privacy]`
 

@@ -644,7 +644,7 @@ func (h *Handler) OpenBotDM(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	target, err := h.Store.GetUser(body.UserID)
-	if err != nil || target.IsBot() || target.IsSystem {
+	if err != nil || target.IsBot() || target.IsSystem || target.IsRemote() {
 		writeError(w, http.StatusNotFound, "apiErrors.user_not_found")
 		return
 	}

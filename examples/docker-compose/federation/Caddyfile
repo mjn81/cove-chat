@@ -1,0 +1,37 @@
+{
+	# The demo's names exist only inside Docker, so certificates come from Caddy's own local authority.
+	local_certs
+	skip_install_trust
+}
+
+# What the servers say to each other (and a TLS way in for clients). Real deployments need exactly these two path
+# prefixes, /fed/* and /.well-known/cove/*, routed to the server in addition to the API and the WebSocket.
+(cove) {
+	@backend path /api/* /ws /ws/* /gateway/* /healthz /fed/* /.well-known/cove/*
+	handle @backend {
+		reverse_proxy {args[0]}:4000 {
+			header_up -CF-Connecting-IP
+			header_up X-Real-IP {remote_host}
+		}
+	}
+	handle {
+		reverse_proxy {args[1]}:80
+	}
+}
+
+a.fed.test {
+	import cove server-a web-a
+}
+
+b.fed.test {
+	import cove server-b web-b
+}
+
+# The same two servers for a browser on this machine (plain HTTP, loopback only).
+http://a.localhost {
+	import cove server-a web-a
+}
+
+http://b.localhost {
+	import cove server-b web-b
+}

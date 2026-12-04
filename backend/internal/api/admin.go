@@ -15,6 +15,8 @@ import (
 	"cove/backend/internal/apistd"
 	"cove/backend/internal/config"
 	"cove/backend/internal/db"
+	"cove/backend/internal/federation"
+	"cove/backend/internal/logger"
 	"cove/backend/internal/models"
 	"cove/backend/internal/store"
 	"cove/backend/internal/version"
@@ -102,6 +104,11 @@ type ConfigChanges struct {
 	BotsMaxPerUser          *int    `json:"bots.max_per_user,omitempty"`
 	BotsWebhookAllowPrivate *bool   `json:"bots.webhook_allow_private,omitempty"`
 	BotsRateLimitRPS        *int    `json:"bots.rate_limit_rps,omitempty"`
+
+	FederationEnabled *bool     `json:"federation.enabled,omitempty"`
+	FederationMode    *string   `json:"federation.mode,omitempty" enums:"allowlist,open"`
+	FederationAllow   *[]string `json:"federation.allow,omitempty"`
+	FederationDeny    *[]string `json:"federation.deny,omitempty"`
 }
 
 // UnmarshalJSON decodes strictly: a key that is not an editable setting, or a value of the wrong type, is an error.
@@ -339,6 +346,13 @@ func (h *Handler) AdminUpdateConfig(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	if cur, rerr := h.readConfig(); rerr == nil {
+		if cerr := config.CheckFederationChange(cur, changes); cerr != nil {
+			writeError(w, http.StatusBadRequest, "admin.errors.invalid_setting: "+cerr.Error())
+			return
+		}
+	}
+
 	needsOwner := false
 	for _, c := range changes {
 		if c.Setting.OwnerOnly {
@@ -417,6 +431,11 @@ func (h *Handler) applyLiveSettings() {
 	h.Settings.SetPacks(cfg.Packs)
 	h.Settings.SetBots(cfg.Bots)
 	h.Settings.SetRetentionDays(cfg.Retention.MessagesDays)
+	if h.Federation != nil {
+		if err := h.Federation.Apply(federation.SettingsFrom(cfg)); err != nil {
+			logger.Errorf("admin: federation could not be applied: %v", err)
+		}
+	}
 }
 
 // ---- Invites ---------------------------------------------------------------- //

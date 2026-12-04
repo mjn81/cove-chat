@@ -10,6 +10,7 @@ import (
 	"cove/backend/internal/bots"
 	"cove/backend/internal/calls"
 	"cove/backend/internal/cluster"
+	"cove/backend/internal/federation"
 	"cove/backend/internal/mediarouter"
 	"cove/backend/internal/store"
 	"cove/backend/internal/ws"
@@ -25,21 +26,28 @@ type Parts struct {
 	Calls calls.Engine
 	// VoiceEnabled says whether calling is switched on: without it no signalling is relayed.
 	VoiceEnabled bool
+	// Federation talks to other servers; nil when the parts are assembled without it.
+	Federation *federation.Service
 }
 
 // Member is a server that joined a cluster.
 type Member struct {
-	node    *cluster.Node
-	hub     *ws.Hub
-	calls   *calls.Router
-	stopAPI func()
-	once    sync.Once
+	federation *federation.Service
+	node       *cluster.Node
+	hub        *ws.Hub
+	calls      *calls.Router
+	stopAPI    func()
+	once       sync.Once
 }
 
 // Join connects the parts to the cluster. Call before serving.
 func Join(n *cluster.Node, p Parts) *Member {
 	store.OrderMessageIDsAcrossNodes()
-	m := &Member{node: n, hub: p.Hub}
+	m := &Member{node: n, hub: p.Hub, federation: p.Federation}
+	// Before the API joins, which applies the settings: only the leader may deliver to other servers.
+	if p.Federation != nil {
+		p.Federation.JoinCluster(n)
+	}
 	m.stopAPI = p.API.JoinCluster(n)
 	// Before the hub joins: cleaning up after a previous process ends calls on whichever node hosts them.
 	if p.VoiceEnabled {
@@ -69,6 +77,9 @@ func (m *Member) Lead(ctx context.Context, jobs func(ctx context.Context)) {
 			}()
 		}
 		run(jobs)
+		if m.federation != nil {
+			run(m.federation.Lead)
+		}
 		run(m.hub.SweepDeadNodes)
 		if m.calls != nil {
 			run(m.calls.SweepOrphans)

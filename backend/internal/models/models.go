@@ -41,7 +41,23 @@ type User struct {
 	Kind string `json:"kind,omitempty"`
 	// OwnerID is the account that created the bot (bots only).
 	OwnerID string `json:"owner_id,omitempty"`
+
+	// The fields below are only set on a remote account (Kind UserKindRemote): a local record standing for a user of
+	// another server, whose server is Domain. It has no password, cannot sign in and holds no server role.
+
+	// RemoteID is the user's identifier on their own server.
+	RemoteID string `json:"remote_id,omitempty"`
+	// RemoteAvatarID is the avatar the other server last named; AvatarID refers to the local copy.
+	RemoteAvatarID string `json:"remote_avatar_id,omitempty"`
+	// FetchedAt is when the profile was last read from the other server.
+	FetchedAt time.Time `json:"fetched_at,omitempty,omitzero"`
 }
+
+// UserKindRemote marks an account that stands for a user of another server.
+const UserKindRemote = "remote"
+
+// IsRemote reports whether the account belongs to another server.
+func (u *User) IsRemote() bool { return u != nil && u.Kind == UserKindRemote }
 
 // IsBot reports whether the account is a bot.
 func (u *User) IsBot() bool { return u != nil && u.Kind == UserKindBot }
@@ -71,6 +87,10 @@ type Channel struct {
 	// forever (only effective when the server default is also 0), otherwise 30, 90, 180 or 365. The stricter of
 	// this and the server default applies; see the retention package.
 	RetentionDays int `json:"retention_days,omitempty"`
+	// FedDomain is set on a direct message with a user of another server: that server's domain. FedConvID is the
+	// identifier both servers use for the conversation (the channel ID on the server that opened it).
+	FedDomain string `json:"fed_domain,omitempty"`
+	FedConvID string `json:"fed_conv_id,omitempty"`
 	UnreadCount     int       `json:"unread_count"`    // Ephemeral: Populated per-user in handlers
 	LastMessageAt   time.Time `json:"last_message_at"` // Ephemeral: Populated in ListUserChannels
 
@@ -158,7 +178,18 @@ type Message struct {
 	SentAt      time.Time   `json:"sent_at"`
 	EditedAt    *time.Time  `json:"edited_at,omitempty"`
 	ReplyToID   string      `json:"reply_to_id,omitempty"`
+	// Delivery is set on a message sent to another server: "pending" until that server accepted it, then
+	// "delivered", or "failed" with DeliveryError saying why. Empty for everything else.
+	Delivery      string `json:"delivery,omitempty"`
+	DeliveryError string `json:"delivery_error,omitempty"`
 }
+
+// Delivery states of a message sent to another server.
+const (
+	DeliveryPending   = "pending"
+	DeliveryDelivered = "delivered"
+	DeliveryFailed    = "failed"
+)
 
 // ---- Presence -------------------------------------------------------------- //
 

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
 
 	"cove/backend/internal/apistd"
 	"cove/backend/internal/crypto"
@@ -92,6 +93,22 @@ func (c *Client) validateInviteMessage(transportID, compression string, nonce, c
 		return denied
 	}
 	return nil
+}
+
+// checkFederatedSend refuses a message that cannot go to the other server of a direct message, saying why.
+func (c *Client) checkFederatedSend(ch *models.Channel, t models.MessageType) *messageRejection {
+	if c.hub.federation == nil {
+		return &messageRejection{Code: "federation_disabled", Err: "federation is not available"}
+	}
+	err := c.hub.federation.CheckSend(ch, t)
+	if err == nil {
+		return nil
+	}
+	code := "federation_" + err.Error()
+	if strings.HasPrefix(err.Error(), "federation_") {
+		code = err.Error()
+	}
+	return &messageRejection{Code: code, Err: "this message cannot be sent to the other server"}
 }
 
 // rejectMessage tells the sender why a message was refused (an additive `message_error` event; older clients ignore

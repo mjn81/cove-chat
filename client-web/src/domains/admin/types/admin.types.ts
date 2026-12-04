@@ -23,7 +23,8 @@ export interface AdminOverview {
 	storage_backend?: string;
 }
 
-export type ConfigSettingType = 'enum' | 'int' | 'bool' | 'string' | 'list';
+/** `domains` is a list of server domain names. */
+export type ConfigSettingType = 'enum' | 'int' | 'bool' | 'string' | 'list' | 'domains';
 export type ConfigValue = string | number | boolean | string[];
 
 export interface ConfigSetting {
@@ -37,6 +38,37 @@ export interface ConfigSetting {
 	restart_required: boolean;
 	value: ConfigValue;
 }
+
+export type FederationPeerStatus = 'active' | 'paused' | 'removed' | 'key_changed' | 'not_allowed';
+
+/** One server this one has dealt with. */
+export interface FederationPeer {
+	domain: string;
+	status: FederationPeerStatus;
+	key_id?: string;
+	/** A different key the server published, waiting for the owner. */
+	pending_key_id?: string;
+	version?: string;
+	first_seen?: string;
+	last_contact?: string;
+	last_error?: string;
+	last_error_at?: string;
+	/** Events waiting to be delivered. */
+	queued: number;
+}
+
+export interface FederationOverview {
+	enabled: boolean;
+	domain: string;
+	api_url: string;
+	mode: 'allowlist' | 'open';
+	key_id?: string;
+	peers: FederationPeer[];
+	allow: string[];
+	deny: string[];
+}
+
+export type FederationPeerAction = 'pause' | 'resume' | 'remove' | 'accept-key';
 
 export interface UpdateConfigResult {
 	applied: string[];

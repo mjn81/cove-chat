@@ -23,8 +23,9 @@ spec:
     - host: {{ .Values.ingress.host | quote }}
       http:
         paths:
-          # /readyz and /metrics are deliberately not published.
-          {{- range $path := list "/api" "/ws" "/gateway" "/healthz" }}
+          # /readyz and /metrics are deliberately not published. /fed and /.well-known/cove only answer when federation
+          # is switched on.
+          {{- range $path := list "/api" "/ws" "/gateway" "/healthz" "/fed" "/.well-known/cove" }}
           - path: {{ $path }}
             pathType: Prefix
             backend:
