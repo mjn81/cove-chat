@@ -27,6 +27,6 @@ services:
     volumes:
       - data:/data
     ports:
-      - "8008:8008"
+      - "127.0.0.1:8008:8008"
 volumes:
   data:

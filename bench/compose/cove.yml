@@ -7,6 +7,6 @@ services:
       dockerfile: Dockerfile
     image: cove-server:bench
     ports:
-      - "4000:4000"
+      - "127.0.0.1:4000:4000"
     volumes:
       - ../cove/config.bench.toml:/app/config.toml:ro
