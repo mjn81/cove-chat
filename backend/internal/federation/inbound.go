@@ -1,11 +1,13 @@
 package federation
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
 	"net/http"
 	"regexp"
+	"slices"
 	"sync"
 	"time"
 
@@ -15,6 +17,7 @@ import (
 	"cove/backend/internal/db"
 	"cove/backend/internal/logger"
 	"cove/backend/internal/models"
+	"cove/backend/internal/retention"
 	"cove/backend/internal/store"
 )
 
@@ -74,9 +77,11 @@ func (s *Service) handleEvents(w http.ResponseWriter, r *http.Request, a *active
 	writeJSON(w, out)
 }
 
-// conversation finds the local channel for a conversation shared with domain: one this server opened (the
-// conversation ID is its channel ID) or one the peer opened (the channel ID is derived). A channel that is not shared
-// with that very domain is never returned, whatever identifier the peer sends.
+// conversation finds the local channel for a conversation shared with domain: one this server opened (a DM or the
+// home of a shared channel, where the conversation ID is the channel ID), or one the peer opened (a DM or a mirror,
+// where the channel ID is derived). A channel that is not shared with that very domain is never returned, whatever
+// identifier the peer sends — except that the home of a channel is itself a party: its mirrors name the channel by
+// the home's own ID.
 func (s *Service) conversation(domain, conv string) (*models.Channel, error) {
 	for _, id := range []string{conv, store.FederatedID("conv", domain, conv)} {
 		ch, err := s.deps.Store.GetChannel(id)
@@ -86,7 +91,7 @@ func (s *Service) conversation(domain, conv string) (*models.Channel, error) {
 		if err != nil {
 			return nil, err
 		}
-		if ch.FedDomain == domain && ch.FedConvID == conv {
+		if (ch.FedDomain == domain && ch.FedConvID == conv) || (ch.ID == conv && (ch.IsFedHome() || ch.SharesWithDomain(domain))) {
 			return ch, nil
 		}
 	}
@@ -166,19 +171,41 @@ func (s *Service) applyEvent(ctx context.Context, a *active, p *store.Federation
 	if len(ev.ID) == 0 || len(ev.ID) > 64 || !conversationIDRe.MatchString(ev.Conversation) || len(ev.To) > 64 {
 		return rejected(ev, "invalid_event")
 	}
-	if ev.From.Domain != "" && ev.From.Domain != p.Domain {
+	// Only the home of a shared channel speaks of people of other servers, and only in a message of that channel
+	// (which names no recipient). Everything else is about the peer's own users.
+	third := ev.From.Domain != "" && ev.From.Domain != p.Domain
+	isMessage := ev.Type == store.FedMessageCreate || ev.Type == store.FedMessageEdit || ev.Type == store.FedMessageDelete
+	if third && (ev.To != "" || !isMessage) {
 		return rejected(ev, "spoofed_sender")
 	}
-	if err := validProfile(p.Domain, &ev.From); err != nil {
+	if third && validMember(&ev.From) != nil || !third && validProfile(p.Domain, &ev.From) != nil {
 		return rejected(ev, "invalid_sender")
+	}
+	switch ev.Type {
+	case store.FedChannelInvite, store.FedChannelClose:
+		return s.applyChannelControl(ctx, a, p, ev)
+	case store.FedChannelLeave:
+		return s.applyLeave(p, ev)
+	case store.FedMessageCreate, store.FedMessageEdit, store.FedMessageDelete:
+	default:
+		return rejected(ev, "unknown_type")
 	}
 	if _, valid := validMessageID(ev.Message.ID); !valid {
 		return rejected(ev, "invalid_message_id")
 	}
-	switch ev.Type {
-	case store.FedMessageCreate, store.FedMessageEdit, store.FedMessageDelete:
-	default:
-		return rejected(ev, "unknown_type")
+	if ev.To == "" {
+		// A message of a shared channel: to its home from a mirror, or from the home to every member here.
+		ch, err := s.conversation(p.Domain, ev.Conversation)
+		if err != nil {
+			return retry(ev, "unavailable")
+		}
+		if ch != nil && ch.IsFedMirror() && ch.FedDomain == p.Domain {
+			return s.applyMirrorMessage(ctx, a, p, ev, ch)
+		}
+		if third {
+			return rejected(ev, "spoofed_sender")
+		}
+		return s.applyChannelMessage(ctx, a, p, ev)
 	}
 	recipient, err := s.deps.Store.GetUser(ev.To)
 	if errors.Is(err, db.ErrNotFound) {
@@ -195,6 +222,10 @@ func (s *Service) applyEvent(ctx context.Context, a *active, p *store.Federation
 	if err != nil {
 		return retry(ev, "unavailable")
 	}
+	// A message addressed to one member is a direct message; a shared channel takes none, on either side.
+	if ch != nil && (ch.IsFedHome() || ch.IsFedMirror()) {
+		return rejected(ev, "refused")
+	}
 	if ch != nil && !s.activeMembers(ch.ID, sender, recipient.ID) {
 		return rejected(ev, "refused")
 	}
@@ -210,7 +241,130 @@ func (s *Service) applyEvent(ctx context.Context, a *active, p *store.Federation
 		if s.refuses(sender, recipient.ID) {
 			return rejected(ev, "refused")
 		}
-		return s.applyCreate(ctx, a, p, ev, ch, recipient)
+		return s.applyCreate(ctx, a, p, ev, ch, recipient, sender)
+	}
+}
+
+// applyMirrorMessage applies a message of a mirrored channel as its home passes it on. The home keeps the channel,
+// so its word is taken on who wrote what; blocking and direct-message settings do not apply inside a channel.
+func (s *Service) applyMirrorMessage(ctx context.Context, a *active, p *store.FederationPeer, ev *wireEvent, ch *models.Channel) eventResult {
+	if ev.Type == store.FedMessageDelete {
+		// The home may remove any message of its channel (moderation, retention).
+		msg, err := s.deps.Store.GetMessage(ch.ID, ev.Message.ID)
+		if errors.Is(err, db.ErrNotFound) {
+			return ok(ev)
+		}
+		if err != nil {
+			return retry(ev, "unavailable")
+		}
+		return s.applyDelete(ev, ch, msg.SenderID)
+	}
+	if ev.From.Domain == a.settings.Domain {
+		return rejected(ev, "spoofed_sender") // what a user of this server wrote starts here
+	}
+	members, err := s.deps.Store.GetChannelMembers(ch.ID)
+	if err != nil {
+		return retry(ev, "unavailable")
+	}
+	here := slices.ContainsFunc(members, func(m *models.UserChannel) bool {
+		u, err := s.deps.Store.GetUser(m.UserID)
+		return err == nil && !u.IsRemote() && m.Status == models.StatusActive
+	})
+	if !here {
+		return rejected(ev, "refused") // the mirror is closed
+	}
+	sender := s.channelMemberID(a, p, &ev.From)
+	if ev.Type == store.FedMessageEdit {
+		return s.applyEdit(ev, p.Domain, ch, sender)
+	}
+	res := s.applyCreate(ctx, a, p, ev, ch, nil, sender)
+	if res.Status == resultOK && !s.activeMembers(ch.ID, sender) {
+		// Somebody the roster did not reach yet.
+		if err := s.deps.Store.AddMemberToChannel(ch.ID, sender, models.RoleMember); err != nil {
+			return retry(ev, "unavailable")
+		}
+	}
+	return res
+}
+
+// applyLeave takes a member of the peer out of a channel this server is the home of, at their own request.
+func (s *Service) applyLeave(p *store.FederationPeer, ev *wireEvent) eventResult {
+	ch, err := s.conversation(p.Domain, ev.Conversation)
+	if err != nil {
+		return retry(ev, "unavailable")
+	}
+	sender := store.RemoteUserID(p.Domain, ev.From.ID)
+	if ch == nil || !ch.IsFedHome() || !s.activeMembers(ch.ID, sender) {
+		return ok(ev) // already out
+	}
+	u, err := s.deps.Store.GetUser(sender)
+	if err != nil {
+		return retry(ev, "unavailable")
+	}
+	if err := s.leave(ch, u); err != nil {
+		return retry(ev, "unavailable")
+	}
+	// Their mirror is told to close too, in case an update sent before they left brought it back.
+	s.RemoveRemoteMember(ch, u)
+	return ok(ev)
+}
+
+// applyChannelControl applies a channel invitation (this server makes a mirror of the peer's channel for one of
+// its members) or a close (that member is out, or the channel is gone).
+func (s *Service) applyChannelControl(ctx context.Context, a *active, p *store.FederationPeer, ev *wireEvent) eventResult {
+	if ev.To == "" {
+		return rejected(ev, "invalid_event")
+	}
+	recipient, err := s.deps.Store.GetUser(ev.To)
+	if errors.Is(err, db.ErrNotFound) {
+		return rejected(ev, "refused")
+	}
+	if err != nil {
+		return retry(ev, "unavailable")
+	}
+	if recipient.IsRemote() || recipient.IsBot() || recipient.IsSystem || recipient.Status == "deleted" {
+		return rejected(ev, "refused")
+	}
+	sender := store.RemoteUserID(p.Domain, ev.From.ID)
+	if ev.Type == store.FedChannelClose {
+		return s.applyClose(ev, p, recipient)
+	}
+	return s.applyInvite(ctx, a, p, ev, recipient, sender)
+}
+
+// applyChannelMessage applies one message event of a member of the peer in a channel this server is the home of,
+// and forwards it to every other server with a member in the channel.
+func (s *Service) applyChannelMessage(ctx context.Context, a *active, p *store.FederationPeer, ev *wireEvent) eventResult {
+	sender := store.RemoteUserID(p.Domain, ev.From.ID)
+	ch, err := s.conversation(p.Domain, ev.Conversation)
+	if err != nil {
+		return retry(ev, "unavailable")
+	}
+	// Only the home of a channel takes channel messages, and only from one of its members: nothing is created
+	// here without an invitation.
+	if ch == nil || !ch.IsFedHome() || !s.activeMembers(ch.ID, sender) {
+		return rejected(ev, "refused")
+	}
+	forward := &models.Message{ID: ev.Message.ID, ChannelID: ch.ID, SenderID: sender}
+	switch ev.Type {
+	case store.FedMessageDelete:
+		res := s.applyDelete(ev, ch, sender)
+		if res.Status == resultOK {
+			s.Queue(store.FedMessageDelete, ch, forward)
+		}
+		return res
+	case store.FedMessageEdit:
+		res := s.applyEdit(ev, p.Domain, ch, sender)
+		if res.Status == resultOK {
+			s.Queue(store.FedMessageEdit, ch, forward)
+		}
+		return res
+	default:
+		res := s.applyCreate(ctx, a, p, ev, ch, nil, sender)
+		if res.Status == resultOK {
+			s.Queue(store.FedMessageCreate, ch, forward)
+		}
+		return res
 	}
 }
 
@@ -313,7 +467,11 @@ func (s *Service) applyEdit(ev *wireEvent, domain string, ch *models.Channel, se
 	return ok(ev)
 }
 
-func (s *Service) applyCreate(ctx context.Context, a *active, p *store.FederationPeer, ev *wireEvent, ch *models.Channel, recipient *models.User) eventResult {
+func (s *Service) applyCreate(ctx context.Context, a *active, p *store.FederationPeer, ev *wireEvent, ch *models.Channel, recipient *models.User, sender string) eventResult {
+	if recipient == nil && ch == nil {
+		// Only a direct message may come into being with its first message; a channel is created by invitation.
+		return rejected(ev, "refused")
+	}
 	m := &ev.Message
 	id, _ := validMessageID(m.ID)
 	if m.Type == "" {
@@ -337,8 +495,6 @@ func (s *Service) applyCreate(ctx context.Context, a *active, p *store.Federatio
 			return rejected(ev, "invalid_message")
 		}
 	}
-	sender := store.RemoteUserID(p.Domain, ev.From.ID)
-
 	var key []byte
 	var err error
 	if ch != nil {
@@ -381,7 +537,7 @@ func (s *Service) applyCreate(ctx context.Context, a *active, p *store.Federatio
 		}
 	}
 
-	if _, err := s.upsertRemoteUser(ctx, a, p, &ev.From); err != nil {
+	if _, err := s.upsertChannelMember(ctx, a, p, &ev.From); err != nil {
 		if errors.Is(err, ErrPeerLimit) || errors.Is(err, errInvalidProfile) {
 			return rejected(ev, "refused")
 		}
@@ -433,10 +589,15 @@ func (s *Service) applyCreate(ctx context.Context, a *active, p *store.Federatio
 	if file != nil {
 		s.deps.Store.LinkMessageFile(key, msg)
 	}
-	// A message that was on its way while the recipient read the conversation still counts as unread.
-	if uc, err := s.deps.Store.GetUserChannel(recipient.ID, ch.ID); err == nil && !uc.LastReadAt.Before(msg.SentAt) {
-		if err := s.deps.Store.SetLastRead(recipient.ID, ch.ID, msg.SentAt.Add(-time.Nanosecond)); err != nil {
-			logger.Warnf("federation: could not mark a message unread: %v", err)
+	// A message that was on its way while a member read the conversation still counts as unread. In a shared
+	// channel that is every member of this server in it.
+	if recipient != nil {
+		s.markUnread(recipient.ID, ch.ID, msg.SentAt)
+	} else if members, err := s.deps.Store.GetChannelMembers(ch.ID); err == nil {
+		for _, m := range members {
+			if u, err := s.deps.Store.GetUser(m.UserID); err == nil && !u.IsRemote() {
+				s.markUnread(m.UserID, ch.ID, msg.SentAt)
+			}
 		}
 	}
 	if created {
@@ -451,4 +612,180 @@ func channelIDFor(ch *models.Channel, domain, conv string) string {
 		return ch.ID
 	}
 	return store.FederatedID("conv", domain, conv)
+}
+
+// markUnread moves a member's read marker back a step, so a message that was on its way while they read the
+// conversation still counts as unread.
+func (s *Service) markUnread(userID, channelID string, sentAt time.Time) {
+	if uc, err := s.deps.Store.GetUserChannel(userID, channelID); err == nil && !uc.LastReadAt.Before(sentAt) {
+		if err := s.deps.Store.SetLastRead(userID, channelID, sentAt.Add(-time.Nanosecond)); err != nil {
+			logger.Warnf("federation: could not mark a message unread: %v", err)
+		}
+	}
+}
+
+// applyInvite makes (or refreshes) the mirror of the peer's channel for one of this server's members: the same
+// visible name, the member plus this server's view of the home side, and the channel key the invitation carries.
+// It is written to be idempotent: a home may send it again when its roster or retention changes.
+func (s *Service) applyInvite(ctx context.Context, a *active, p *store.FederationPeer, ev *wireEvent, recipient *models.User, inviter string) eventResult {
+	roster, err := rosterOf(ev.Channel)
+	if err != nil {
+		return rejected(ev, "invalid_message")
+	}
+	if ev.Key == nil {
+		return rejected(ev, "missing_key")
+	}
+	key, err := a.id.unwrapKey(ev.Key, wrapAAD(p.Domain, a.settings.Domain, ev.Conversation))
+	if err != nil || len(key) != 32 {
+		// Most likely wrapped for an older key of this server; the sender reads the new one and tries again.
+		return retry(ev, "bad_key")
+	}
+	ch, err := s.conversation(p.Domain, ev.Conversation)
+	if err != nil {
+		return retry(ev, "unavailable")
+	}
+	// A channel invitation is a way of writing to someone, so the same rules as for a direct message hold: a peer
+	// the member refuses cannot invite them, and neither can one they have blocked. An update to a channel they are
+	// already in is not an invitation.
+	joining := ch == nil || !s.activeMembers(ch.ID, recipient.ID)
+	if joining && s.refuses(inviter, recipient.ID) {
+		return rejected(ev, "refused")
+	}
+	n, err := s.deps.Store.CountFedMirrors(p.Domain, recipient.ID)
+	if err != nil {
+		return retry(ev, "unavailable")
+	}
+	if joining && n >= maxMirrorsPerMember {
+		return rejected(ev, "refused")
+	}
+	fresh := ch == nil
+	if fresh {
+		sealed, err := crypto.EncryptAES256GCM(s.deps.KEK, key)
+		if err != nil {
+			return retry(ev, "unavailable")
+		}
+		ch = &models.Channel{
+			ID: store.FederatedID("conv", p.Domain, ev.Conversation), Name: ev.Channel.Name,
+			Description: ev.Channel.Description, IsPrivate: true, CreatorID: inviter, AESKeyEncrypted: sealed,
+			CreatedAt: time.Now().UTC(), FedDomain: p.Domain, FedConvID: ev.Conversation,
+		}
+		ch.RetentionDays = s.mirrorRetention(ch, ev.Channel.RetentionDays)
+	}
+
+	// Everyone else in the channel becomes a record here, shown as their own server's. The roster's entries for
+	// users of this server are skipped: each of them joins through an invitation of their own.
+	memberIDs := []string{recipient.ID}
+	for i := range roster {
+		wu := &roster[i]
+		if wu.Domain == a.settings.Domain {
+			continue
+		}
+		u, err := s.upsertChannelMember(ctx, a, p, wu)
+		if errors.Is(err, ErrPeerLimit) && !joining {
+			continue // an update never costs a member their place
+		}
+		if errors.Is(err, ErrPeerLimit) || errors.Is(err, errInvalidProfile) {
+			return rejected(ev, "refused")
+		}
+		if err != nil {
+			return retry(ev, "unavailable")
+		}
+		memberIDs = append(memberIDs, u.ID)
+	}
+
+	if fresh { // a fresh mirror: write it with all its members at once
+		if err := s.deps.Store.CreateChannelWithMembers(ch, memberIDs); err != nil {
+			return retry(ev, "unavailable")
+		}
+		s.audit(nil, "federation.channel_mirrored", p.Domain+" channel="+ch.ID)
+		s.deps.Hub.BroadcastChannelCreated(ch)
+		return ok(ev)
+	}
+	if !ch.IsFedMirror() {
+		return rejected(ev, "refused")
+	}
+	// A mirror that exists already: the home's view of it wins, within this server's own limits.
+	changed := false
+	if ch.Name != ev.Channel.Name || ch.Description != ev.Channel.Description {
+		ch.Name, ch.Description = ev.Channel.Name, ev.Channel.Description
+		changed = true
+	}
+	if capped := s.mirrorRetention(ch, ev.Channel.RetentionDays); capped != ch.RetentionDays {
+		ch.RetentionDays = capped
+		changed = true
+	}
+	if open, err := crypto.DecryptAES256GCM(s.deps.KEK, ch.AESKeyEncrypted); err != nil {
+		return retry(ev, "unavailable")
+	} else if !bytes.Equal(open, key) {
+		// The home says the channel key changed. It keeps the channel, so its word is taken: older messages of the
+		// mirror can no longer be read, which the home's own retention bounds.
+		sealed, err := crypto.EncryptAES256GCM(s.deps.KEK, key)
+		if err != nil {
+			return retry(ev, "unavailable")
+		}
+		ch.AESKeyEncrypted = sealed
+		changed = true
+		s.audit(nil, "federation.channel_key_changed", p.Domain+" channel="+ch.ID)
+	}
+	for _, uid := range memberIDs {
+		if err := s.deps.Store.AddMemberToChannel(ch.ID, uid, models.RoleMember); err != nil {
+			return retry(ev, "unavailable")
+		}
+	}
+	// Anyone the home no longer names leaves the mirror's view of the channel too (its member stays, invited or
+	// not): their posts could not be applied anyway once the home drops them.
+	if members, err := s.deps.Store.GetChannelMembers(ch.ID); err == nil {
+		for _, m := range members {
+			if m.UserID == recipient.ID || slices.Contains(memberIDs, m.UserID) {
+				continue
+			}
+			if u, err := s.deps.Store.GetUser(m.UserID); err == nil && u.IsRemote() {
+				if err := s.deps.Store.RemoveMemberFromChannel(ch.ID, m.UserID, models.StatusLeft); err != nil {
+					return retry(ev, "unavailable")
+				}
+				changed = true
+			}
+		}
+	}
+	if changed {
+		if err := s.deps.Store.UpdateChannel(ch); err != nil {
+			return retry(ev, "unavailable")
+		}
+	}
+	s.audit(nil, "federation.channel_mirrored", p.Domain+" channel="+ch.ID)
+	s.deps.Hub.BroadcastChannelCreated(ch)
+	return ok(ev)
+}
+
+// mirrorRetention applies the home's retention to a mirror: it keeps at most what the home keeps, and never
+// longer than this server's own rules allow.
+func (s *Service) mirrorRetention(ch *models.Channel, homeDays int) int {
+	serverDays := 0
+	if s.deps.RetentionDays != nil {
+		serverDays = s.deps.RetentionDays()
+	}
+	effective := retention.Effective(serverDays, ch.RetentionDays)
+	if homeDays <= 0 || (effective > 0 && effective <= homeDays) {
+		return ch.RetentionDays // this server's own rules are already at least as strict
+	}
+	return homeDays
+}
+
+// applyClose takes the named member out of a mirror: they left or were removed at the home, or the channel is
+// gone (then each member is named in turn). Their copy of the messages stays under this server's rules, and the
+// other members of this server keep theirs open.
+func (s *Service) applyClose(ev *wireEvent, p *store.FederationPeer, recipient *models.User) eventResult {
+	ch, err := s.conversation(p.Domain, ev.Conversation)
+	if err != nil {
+		return retry(ev, "unavailable")
+	}
+	if ch == nil || !ch.IsFedMirror() || !s.activeMembers(ch.ID, recipient.ID) {
+		return ok(ev) // never known here, or already out: nothing to close
+	}
+	if err := s.deps.Store.RemoveMemberFromChannel(ch.ID, recipient.ID, models.StatusLeft); err != nil {
+		return retry(ev, "unavailable")
+	}
+	s.audit(nil, "federation.channel_closed", p.Domain+" channel="+ch.ID)
+	s.deps.Hub.BroadcastChannelDeleted(ch.ID, []string{recipient.ID})
+	return ok(ev)
 }

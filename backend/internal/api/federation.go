@@ -109,6 +109,11 @@ func (h *Handler) createFederatedDM(w http.ResponseWriter, r *http.Request, crea
 		writeFederationError(w, federation.ErrDisabled)
 		return
 	}
+	if remote.IsVouched() {
+		// Known only through a channel's home: look them up by address to talk to them.
+		writeError(w, http.StatusForbidden, "apiErrors.federation_not_allowed")
+		return
+	}
 	creator, err := h.Store.GetUser(creatorID)
 	if err != nil {
 		writeInternal(w, "federated DM: caller", err, "apiErrors.channel_create_failed")

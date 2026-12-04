@@ -13,8 +13,9 @@ import (
 	"cove/backend/internal/models"
 )
 
-// keyFilesBackfilled marks that the one-time file/message backfill has run.
-const keyFilesBackfilled = "srv:files_backfilled_v1"
+// keyFilesBackfilled marks that the one-time file/message backfill has run. v2 runs it again to link the messages
+// that were stored with the "zstd" label clients put on uncompressed bodies.
+const keyFilesBackfilled = "srv:files_backfilled_v2"
 
 // IsFileMessage reports whether t is a message type that carries an uploaded file.
 func IsFileMessage(t models.MessageType) bool {
@@ -22,10 +23,11 @@ func IsFileMessage(t models.MessageType) bool {
 }
 
 // fileIDOf reads the file id out of a file, voice or video message. The body is encrypted with the channel key, which
-// the server holds, so it can be opened here. It returns "" for anything it cannot read (compressed or malformed
-// bodies); the message then simply has no file link.
+// the server holds, so it can be opened here. The compression label is ignored: clients have labelled uncompressed
+// bodies "zstd". It returns "" for anything that is not readable metadata (really compressed or malformed bodies);
+// the message then simply has no file link.
 func fileIDOf(key []byte, m *models.Message) string {
-	if !IsFileMessage(m.Type) || (m.Compression != "" && m.Compression != "none") {
+	if !IsFileMessage(m.Type) {
 		return ""
 	}
 	plain, err := crypto.OpenGCM(key, m.Nonce, m.Ciphertext)

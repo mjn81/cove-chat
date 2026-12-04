@@ -55,6 +55,8 @@ export interface Channel {
 	member_roles?: Record<string, number>;
 	/** Set on a direct message with someone on another server: that server's domain. */
 	federated_domain?: string;
+	/** Set on a channel of this server that people of other servers are in: those servers' domains. */
+	federated_domains?: string[];
 	/** Flags members who are on another server. */
 	member_remote?: Record<string, boolean>;
 	created_at: string;

@@ -16,6 +16,7 @@ import { useVoiceStore } from './voiceStore';
 import { buildMessagePreview } from '@/utils/messagePreview';
 import { initWhisperListeners } from './whisperStore';
 import { isDirectMessage } from '@/utils/channel';
+import { isAdmin } from '@/utils/role';
 import { botKeys } from '@/domains/bots/api/bots.api';
 import type { BotKeyboard } from '@/domains/bots/types/bots.types';
 
@@ -226,6 +227,12 @@ export function initWebSocket() {
 				avatar_id,
 				is_private,
 			});
+		}
+		if (type === 'invite_refused' && channel_id) {
+			const channel = useChannelStore.getState().channels.find((c) => c.id === channel_id);
+			if (channel && isAdmin(channel.user_role)) {
+				toast.error(i18n.t('federation.invite_refused', { address: payload.address }));
+			}
 		}
 		debouncedRefresh();
 	});

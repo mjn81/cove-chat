@@ -1561,6 +1561,7 @@
 		"federation_peer_limit": "O sunucudan burada zaten çok fazla kişi kayıtlı.",
 		"federation_failed": "Diğer sunucuyla iletişim kurulamadı.",
 		"federation_delete_for_both": "Diğer sunucu kendi kopyasını sakladığı için bu sohbet yalnızca sizin için silinebilir.",
+		"federation_channel_has_bots": "Başka bir sunucudan birini davet etmeden önce bu kanaldaki botları kaldırın.",
 		"federation_unsupported": "Bu, başka bir sunucuyla olan sohbette kullanılamaz."
 	},
 	"themes": {
@@ -1950,6 +1951,7 @@
 		"online": "Çevrimiçi",
 		"offline": "Çevrimdışı",
 		"leave": "Kanaldan ayrıl",
+		"leave_confirm_remote": "\"{{name}}\" kanalından ayrılmak istediğinize emin misiniz? Yeniden katılmak için {{domain}} üzerinden birinin sizi davet etmesi gerekir.",
 		"leave_confirm": "\"{{name}}\" kanalından ayrılmak istediğinizden emin misiniz? Daha sonra tekrar katılmak için bir davet bağlantısına ihtiyacınız olacak.",
 		"kick": "Üyeyi çıkar",
 		"kick_confirm": "{{name}} kullanıcısını kanaldan çıkarmak istediğinizden emin misiniz? Yeniden katılmak için yeni bir davete ihtiyacı olacak.",
@@ -2155,6 +2157,12 @@
 		}
 	},
 	"federation": {
+		"shared_badge": "{{count}} sunucuyla paylaşılıyor",
+		"shared_badge_one": "{{count}} sunucuyla paylaşılıyor",
+		"shared_badge_other": "{{count}} sunucuyla paylaşılıyor",
+		"shared_title": "Diğer sunucularla paylaşılıyor: {{domains}}",
+		"shared_note": "Bu kanal başka sunucularla paylaşılıyor. Kanala bot eklenemez.",
+		"invite_refused": "{{address}} davet edilemedi: sunucusu kabul etmedi.",
 		"badge_title": "Başka bir sunucuda: {{domain}}",
 		"search": {
 			"section": "Başka bir sunucuda",

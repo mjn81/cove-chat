@@ -1561,6 +1561,7 @@
 		"federation_peer_limit": "Too many people from that server are already known here.",
 		"federation_failed": "The other server could not be contacted.",
 		"federation_delete_for_both": "The other server keeps its own copy, so this chat can only be removed for you.",
+		"federation_channel_has_bots": "Remove the bots from this channel before inviting someone from another server.",
 		"federation_unsupported": "This is not available in a chat with another server."
 	},
 	"themes": {
@@ -1950,6 +1951,7 @@
 		"online": "Online",
 		"offline": "Offline",
 		"leave": "Leave channel",
+		"leave_confirm_remote": "Are you sure you want to leave \"{{name}}\"? To join again, someone on {{domain}} will need to invite you.",
 		"leave_confirm": "Are you sure you want to leave \"{{name}}\"? You will need an invite link to join back later.",
 		"kick": "Remove member",
 		"kick_confirm": "Are you sure you want to remove {{name}} from the channel? They will need a new invite to rejoin.",
@@ -2155,6 +2157,12 @@
 		}
 	},
 	"federation": {
+		"shared_badge": "Shared with {{count}} servers",
+		"shared_badge_one": "Shared with {{count}} server",
+		"shared_badge_other": "Shared with {{count}} servers",
+		"shared_title": "Shared with other servers: {{domains}}",
+		"shared_note": "This channel is shared with other servers. Bots cannot be added to it.",
+		"invite_refused": "{{address}} could not be invited: their server did not accept it.",
 		"badge_title": "On another server: {{domain}}",
 		"search": {
 			"section": "On another server",

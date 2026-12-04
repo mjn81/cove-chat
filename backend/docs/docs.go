@@ -8854,8 +8854,14 @@ const docTemplate = `{
                     "type": "integer"
                 },
                 "federated_domain": {
-                    "description": "FederatedDomain is set on a direct message with a user of another server; MemberRemote flags that member.",
+                    "description": "FederatedDomain is set on a direct message with a user of another server; MemberRemote flags that member.\nFederatedDomains lists the other servers a channel is shared with (this server is its home).",
                     "type": "string"
+                },
+                "federated_domains": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
                 },
                 "id": {
                     "type": "string"

@@ -3,6 +3,7 @@ import { useOpenDirectMessage } from '@/domains/channels/hooks/use-open-direct-m
 import { getRelationState } from '@/domains/relationships/utils/relation-state';
 import { statusDotClass } from '@/domains/users/utils/status';
 import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
 import { IconButton } from '@/components/icon-button';
 import { ModalShell } from '@/components/modal-shell';
 import { cn } from '@/lib/utils';
@@ -140,6 +141,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 			onOpenChange(false);
 		} catch (err) {
 			logger.error('Failed to start DM', { error: String(err) });
+			if (targetUser?.is_remote) toast.error(err instanceof Error ? err.message : String(err));
 		}
 	};
 

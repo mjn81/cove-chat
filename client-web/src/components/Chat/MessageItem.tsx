@@ -26,6 +26,7 @@ import { PackShareCard } from '@/domains/stickers/components/pack-share-card';
 import { BotBadge } from '@/domains/bots/components/bot-badge';
 import { DeliveryStatus } from '@/domains/federation/components/delivery-status';
 import { RemoteBadge } from '@/domains/federation/components/remote-badge';
+import { otherServers } from '@/domains/federation/utils/federation';
 import { BotMessage } from '@/domains/bots/components/bot-message';
 import { parsePackShare } from '@/domains/stickers/utils/pack-share';
 import { useEmojiMessageClass } from '@/domains/emoji/hooks/use-emoji-message-class';
@@ -223,8 +224,11 @@ export const MessageItem = memo(
 		// Plain runs: emoji and known :name: shortcodes become images, everything else is left as typed.
 		const renderPlain = (value: string, key: Key) => <EmojiText key={key} text={value} />;
 
-		const renderText = (text: string) => (
-			<MarkdownText text={text} renderPlain={renderPlain} renderMention={renderMention} />
+		// The Cove account writes curated Markdown (release notes, notices), so its messages render as documents
+		// with lists and headings; everything a person types stays chat markdown. Parsing stays memoized per text
+		// in MarkdownText, so this costs nothing on the message-list render path.
+		const renderText = (text: string, mode: 'chat' | 'document' = channel.member_system?.[msg.sender_id] ? 'document' : 'chat') => (
+			<MarkdownText text={text} mode={mode} renderPlain={renderPlain} renderMention={renderMention} />
 		);
 
 		return (
@@ -437,8 +441,11 @@ export const MessageItem = memo(
 								{channel.member_names?.[msg.sender_id] || msg.sender_id}
 							</span>
 							{channel.member_bots?.[msg.sender_id] && <BotBadge className="self-center" />}
-							{channel.federated_domain && channel.member_remote?.[msg.sender_id] && (
-								<RemoteBadge domain={channel.federated_domain} className="self-center" />
+							{channel.member_remote?.[msg.sender_id] && (
+								<RemoteBadge
+									domain={channel.member_domains?.[msg.sender_id] || channel.federated_domain || ''}
+									className="self-center"
+								/>
 							)}
 							<span
 								className={`text-muted-foreground shrink-0 ${isMobile ? 'text-[9px] whitespace-nowrap' : 'text-xs'}`}
@@ -519,6 +526,10 @@ export const MessageItem = memo(
 											{t('chat.edited')}
 										</span>
 									)}
+									{/* The delivery tick sits at the end of the last text line, WhatsApp-style, instead of on its own row below. */}
+									{isOwn && otherServers(channel).length > 0 && !msg.pending && (
+										<DeliveryStatus msg={msg} domain={otherServers(channel).join(', ')} />
+									)}
 								</div>
 							)}
 							{msg.pending === 'sending' && (
@@ -562,7 +573,10 @@ export const MessageItem = memo(
 					{msg.type === 'video' && (
 						<VideoMessageBubble msg={msg} />
 					)}
-					{isOwn && channel.federated_domain && !msg.pending && <DeliveryStatus msg={msg} domain={channel.federated_domain} />}
+					{/* Text messages carry the tick inline (above); the block form is for bubbles without a text flow. */}
+					{isOwn && otherServers(channel).length > 0 && !msg.pending && msg.type !== 'text' && (
+						<DeliveryStatus msg={msg} domain={otherServers(channel).join(', ')} inline={false} />
+					)}
 				</div>
 			</div>
 			{profileUserId && (

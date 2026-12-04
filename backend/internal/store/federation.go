@@ -65,18 +65,30 @@ const (
 	FedMessageCreate = "message.create"
 	FedMessageEdit   = "message.edit"
 	FedMessageDelete = "message.delete"
+	// FedChannelInvite invites one member of a peer to a channel of this server (its home), carrying the channel
+	// key wrapped for the peer. Applying it again is harmless: the mirror and its members are only ensured.
+	FedChannelInvite = "channel.invite"
+	// FedChannelClose tells a peer that one of its members is no longer in the channel (or that the channel is
+	// gone), so its mirror of it is closed.
+	FedChannelClose = "channel.close"
+	// FedChannelLeave tells the home of a mirrored channel that the sender left it.
+	FedChannelLeave = "channel.leave"
 )
 
 // FederationOutboxItem is one event still to be delivered to a peer. It only refers to local records; the event is
 // built when it is sent, so a message deleted in the meantime is never transmitted.
 type FederationOutboxItem struct {
-	ID        string    `json:"id"` // a message-ID-style KSUID, so keys sort in queueing order
-	Domain    string    `json:"domain"`
-	Type      string    `json:"type"`
-	ChannelID string    `json:"channel_id"`
-	MessageID string    `json:"message_id"`
-	SenderID  string    `json:"sender_id"`
-	QueuedAt  time.Time `json:"queued_at"`
+	ID        string `json:"id"` // a message-ID-style KSUID, so keys sort in queueing order
+	Domain    string `json:"domain"`
+	Type      string `json:"type"`
+	ChannelID string `json:"channel_id"`
+	MessageID string `json:"message_id"`
+	SenderID  string `json:"sender_id"`
+	// RecipientID is the local record of the one member the event is for. A shared channel produces one event per
+	// remote member, so each mirror of it receives what it should. Empty on the mirror side, where the event is
+	// for the home itself, and on the older DM items.
+	RecipientID string    `json:"recipient_id,omitempty"`
+	QueuedAt    time.Time `json:"queued_at"`
 }
 
 // MessageFileID reads the file a file, voice or video message carries; "" when there is none or the body cannot be
@@ -300,6 +312,21 @@ func FederatedID(kind, domain string, parts ...string) string {
 // RemoteUserID is the local identifier of the user the peer at domain calls remoteID.
 func RemoteUserID(domain, remoteID string) string { return FederatedID("user", domain, remoteID) }
 
+// CountFedMirrors counts the mirrored channels of peer domain that userID is an active member of.
+func (s *Store) CountFedMirrors(domain, userID string) (int, error) {
+	channels, err := s.db.ListUserChannels(userID)
+	if err != nil {
+		return 0, err
+	}
+	n := 0
+	for _, ch := range channels {
+		if ch.FedDomain == domain && len(ch.FedDomains) == 0 && strings.TrimSpace(ch.Name) != "" {
+			n++
+		}
+	}
+	return n, nil
+}
+
 // FindRemoteUser returns the cached account name@domain, or db.ErrNotFound.
 func (s *Store) FindRemoteUser(domain, username string) (*models.User, error) {
 	users, err := s.db.ListUsers()
@@ -307,7 +334,7 @@ func (s *Store) FindRemoteUser(domain, username string) (*models.User, error) {
 		return nil, err
 	}
 	for _, u := range users {
-		if u.IsRemote() && u.Domain == domain && u.Username == username && u.Status != "deleted" {
+		if u.IsRemote() && !u.IsVouched() && u.Domain == domain && u.Username == username && u.Status != "deleted" {
 			return u, nil
 		}
 	}

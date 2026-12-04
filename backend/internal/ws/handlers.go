@@ -1,10 +1,14 @@
 package ws
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
 
+	"github.com/klauspost/compress/zstd"
+
+	"cove/backend/internal/crypto"
 	"cove/backend/internal/models"
 	"cove/backend/internal/store"
 )
@@ -14,7 +18,22 @@ import (
 const (
 	maxMessageCiphertextBytes = 1 << 20
 	maxMessageNonceBytes      = 64
+	// A decompressed file body is metadata (name, size, mime type, file id), never the file itself.
+	maxFileBodyPlainBytes = 1 << 20
 )
+
+// zstdMagic starts every zstd frame. File metadata is JSON, so it can never begin with these bytes.
+var zstdMagic = []byte{0x28, 0xB5, 0x2F, 0xFD}
+
+// fileBodyZstd decompresses client file bodies. DecodeAll is safe for concurrent use; the memory limit bounds how
+// much one body may expand to (checked again after decoding).
+var fileBodyZstd = func() *zstd.Decoder {
+	d, err := zstd.NewReader(nil, zstd.WithDecoderMaxMemory(maxFileBodyPlainBytes))
+	if err != nil {
+		panic(fmt.Sprintf("ws: zstd decoder: %v", err))
+	}
+	return d
+}()
 
 // handleChatMessage persists and broadcasts an incoming encrypted chat message.
 func (c *Client) handleChatMessage(raw *models.WSMessage) error {
@@ -52,7 +71,7 @@ func (c *Client) handleChatMessage(raw *models.WSMessage) error {
 	}
 
 	ch, chErr := c.hub.store.GetChannel(body.ChannelID)
-	federated := chErr == nil && ch.FedDomain != ""
+	federated := chErr == nil && ch.IsFederated()
 	if federated {
 		if rej := c.checkFederatedSend(ch, body.Type); rej != nil {
 			return c.rejectMessage(body.ChannelID, rej)
@@ -92,6 +111,14 @@ func (c *Client) handleChatMessage(raw *models.WSMessage) error {
 	}
 
 	now := time.Now().UTC()
+	// The server reads file bodies itself (file-message links, retention, federation: another server rewrites the
+	// file id inside the body), so a file, voice or video message is stored as plain "none" whatever the client
+	// sent. Text bodies are never read by the server and keep the client's label.
+	if store.IsFileMessage(body.Type) && body.Compression == "zstd" && chErr == nil {
+		if err := c.normalizeFileBody(ch, &body); err != nil {
+			return fmt.Errorf("file body: %w", err)
+		}
+	}
 	msg := &models.Message{
 		ID:          store.NewMessageID(),
 		ChannelID:   body.ChannelID,
@@ -136,6 +163,45 @@ func (c *Client) handleChatMessage(raw *models.WSMessage) error {
 	if c.hub.bots != nil {
 		c.hub.bots.EmitMessage("message_create", msg)
 	}
+	return nil
+}
+
+// normalizeFileBody makes a file, voice or video body labelled "zstd" readable. The web and Android clients put that
+// label on bodies they never compress, so those are only relabelled. A body that really is compressed is
+// decompressed and re-encrypted with a fresh nonce; it is file metadata (name, size, mime type, file id), so the
+// decompressed size is bounded tightly. A body the channel key does not open is left as sent.
+func (c *Client) normalizeFileBody(ch *models.Channel, body *struct {
+	ChannelID   string             `json:"channel_id"`
+	Type        models.MessageType `json:"type"`
+	Ciphertext  []byte             `json:"ciphertext"`
+	Nonce       []byte             `json:"nonce"`
+	Compression string             `json:"compression"`
+	ReplyToID   string             `json:"reply_to_id"`
+}) error {
+	key, err := c.hub.store.DecryptChannelKey(ch, c.hub.kek)
+	if err != nil {
+		return err
+	}
+	plain, err := crypto.OpenGCM(key, body.Nonce, body.Ciphertext)
+	if err != nil {
+		return nil
+	}
+	if !bytes.HasPrefix(plain, zstdMagic) {
+		body.Compression = "none"
+		return nil
+	}
+	dec, err := fileBodyZstd.DecodeAll(plain, nil)
+	if err != nil {
+		return err
+	}
+	if len(dec) == 0 || len(dec) > maxFileBodyPlainBytes {
+		return fmt.Errorf("decompressed file body of %d bytes out of range", len(dec))
+	}
+	nonce, ciphertext, err := crypto.SealGCM(key, dec)
+	if err != nil {
+		return err
+	}
+	body.Nonce, body.Ciphertext, body.Compression = nonce, ciphertext, "none"
 	return nil
 }
 
@@ -188,7 +254,7 @@ func (c *Client) handleEditMessage(raw *models.WSMessage) error {
 	if err != nil {
 		return fmt.Errorf("channel not found")
 	}
-	if ch.FedDomain != "" {
+	if ch.IsFederated() {
 		if rej := c.checkFederatedSend(ch, msg.Type); rej != nil {
 			return c.rejectMessage(body.ChannelID, rej)
 		}
@@ -212,7 +278,7 @@ func (c *Client) handleEditMessage(raw *models.WSMessage) error {
 		senderID:  c.UserID,
 		msg:       outMsg,
 	})
-	if ch.FedDomain != "" {
+	if ch.IsFederated() {
 		c.hub.federation.Queue(store.FedMessageEdit, ch, msg)
 	}
 	if c.hub.bots != nil {
@@ -263,7 +329,7 @@ func (c *Client) handleDeleteMessage(raw *models.WSMessage) error {
 		msg:       outMsg,
 	})
 	if c.hub.federation != nil {
-		if ch, err := c.hub.store.GetChannel(body.ChannelID); err == nil && ch.FedDomain != "" {
+		if ch, err := c.hub.store.GetChannel(body.ChannelID); err == nil && ch.IsFederated() {
 			c.hub.federation.Queue(store.FedMessageDelete, ch, msg)
 		}
 	}

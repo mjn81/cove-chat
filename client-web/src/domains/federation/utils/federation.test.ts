@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { deliveryReasonKey, federationSendErrorKey, formatFederatedAddress, parseFederatedAddress } from './federation';
+import { deliveryReasonKey, federationSendErrorKey, formatFederatedAddress, otherServers, parseFederatedAddress } from './federation';
 
 describe('parseFederatedAddress', () => {
 	it('reads name and server', () => {
@@ -38,5 +38,14 @@ describe('delivery and send errors', () => {
 		expect(federationSendErrorKey('federation_peer_removed')).toBe('federation.errors.federation_peer_removed');
 		expect(federationSendErrorKey('invite_invalid')).toBeNull();
 		expect(federationSendErrorKey(undefined)).toBeNull();
+	});
+});
+
+describe('otherServers', () => {
+	it('names the peers of a channel kept here, or the server that keeps the conversation', () => {
+		expect(otherServers({ federated_domains: ['b.example.com', 'c.example.com'] })).toEqual(['b.example.com', 'c.example.com']);
+		expect(otherServers({ federated_domain: 'a.example.com' })).toEqual(['a.example.com']);
+		expect(otherServers({})).toEqual([]);
+		expect(otherServers({ federated_domains: [] })).toEqual([]);
 	});
 });

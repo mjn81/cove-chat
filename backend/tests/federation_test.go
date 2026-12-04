@@ -424,12 +424,18 @@ func TestFederation_RemoteAccountsCannotSignInOrHoldRoles(t *testing.T) {
 			t.Fatal("search returned a remote account")
 		}
 	}
-	// Remote accounts cannot be put into group channels.
+	// A remote account joins a group only by invitation, and is always a plain member of it.
 	group := createGroupChannel(t, a.web, alice.token, "team")
 	var added api.AddMembersResponse
 	alice.do("POST", "/api/channels/"+group+"/members", map[string]any{"user_ids": []string{found.ID}}, &added)
-	if len(added.Added) != 0 {
-		t.Fatalf("a remote account joined a group: %+v", added)
+	if len(added.Added) != 1 || len(added.Skipped) != 0 {
+		t.Fatalf("inviting a remote account to a channel: %+v", added)
+	}
+	if uc, err := a.st.GetUserChannel(found.ID, group); err != nil || uc.Role != models.RoleMember {
+		t.Fatalf("an invited remote account is not a plain member: %+v (%v)", uc, err)
+	}
+	if code := alice.do("PATCH", "/api/channels/"+group+"/members/"+found.ID, map[string]any{"role": 10}, nil); code != 403 {
+		t.Fatalf("giving a remote member a role: %d", code)
 	}
 	_ = bob
 }

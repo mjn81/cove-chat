@@ -44,15 +44,30 @@ type wireFile struct {
 // wireEvent is one thing that happened in a conversation both servers take part in.
 type wireEvent struct {
 	ID   string `json:"id"`
-	Type string `json:"type"` // store.FedMessage*
+	Type string `json:"type"` // store.FedMessage*, store.FedChannel*
 	// Conversation is the identifier both servers use: the channel ID on the server that opened it.
 	Conversation string   `json:"conversation"`
 	From         wireUser `json:"from"`
-	// To is the receiving server's user ID.
-	To      string      `json:"to"`
-	Key     *wrappedKey `json:"key,omitempty"`
-	Message wireMessage `json:"message"`
-	File    *wireFile   `json:"file,omitempty"`
+	// To is the receiving server's user ID. A message of a shared channel goes to every member of the receiving
+	// server at once and carries no To; channel invitations and closes are for one member and name them here.
+	To      string       `json:"to"`
+	Key     *wrappedKey  `json:"key,omitempty"`
+	Message wireMessage  `json:"message"`
+	File    *wireFile    `json:"file,omitempty"`
+	Channel *wireChannel `json:"channel,omitempty"`
+}
+
+// wireChannel is what a home server tells a peer about a channel it shares with it.
+type wireChannel struct {
+	Name        string `json:"name"`
+	Description string `json:"description,omitempty"`
+	// Inviter is the member who shared the channel; on a close event it is left out.
+	Inviter *wireUser `json:"inviter,omitempty"`
+	// Roster is the home's view of the members: everyone the mirror should know about.
+	Roster []wireUser `json:"roster,omitempty"`
+	// RetentionDays is how long the home keeps the channel's messages (0 = for ever). The mirror keeps at most
+	// this long, within its own server's limits.
+	RetentionDays int `json:"retention_days,omitempty"`
 }
 
 type eventsRequest struct {

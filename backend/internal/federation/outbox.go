@@ -67,35 +67,57 @@ func (s *Service) CheckSend(ch *models.Channel, t models.MessageType) error {
 	if !federatedType(t) {
 		return errors.New("unsupported_type")
 	}
-	if _, err := s.permitted(a, ch.FedDomain); err != nil && !errors.Is(err, ErrPaused) {
-		return err
+	for _, domain := range ch.FedTargets() {
+		if _, err := s.permitted(a, domain); err != nil && !errors.Is(err, ErrPaused) {
+			return err
+		}
 	}
 	return nil
 }
 
-// Queue puts something a local user did in a conversation with another server on its way. kind is one of the
-// store.FedMessage* values. It never blocks on the peer.
+// Queue puts something a local user did in a channel that crosses to another server on its way. kind is one of the
+// store.FedMessage* values. It never blocks on a peer.
+//
+// A mirror queues one event for its home; a home queues one event for every other server with a member, which
+// hands it to all of them. The author's own server is skipped for what they wrote, since it is already there; a
+// delete goes everywhere, because the home may have made it (moderation, retention).
 func (s *Service) Queue(kind string, ch *models.Channel, msg *models.Message) {
-	if s == nil || ch.FedDomain == "" {
+	if s == nil || !ch.IsFederated() {
 		return
 	}
-	queued, err := s.deps.Store.FederationOutbox(ch.FedDomain, maxQueuedPerPeer)
-	if err == nil && len(queued) >= maxQueuedPerPeer {
-		err = errors.New("queue_full")
+	a := s.current()
+	if a == nil {
+		return
 	}
-	if err == nil {
-		err = s.deps.Store.EnqueueFederationEvent(&store.FederationOutboxItem{
-			Domain: ch.FedDomain, Type: kind, ChannelID: ch.ID, MessageID: msg.ID, SenderID: msg.SenderID,
-		})
+	author := a.settings.Domain
+	if u, err := s.deps.Store.GetUser(msg.SenderID); err == nil && u.IsRemote() {
+		author = u.Domain
 	}
-	if err != nil {
-		logger.Warnf("federation: could not queue an event for %s: %v", ch.FedDomain, err)
-		if kind != store.FedMessageDelete {
-			s.setDelivery(ch.ID, msg.ID, models.DeliveryFailed, "queue_full")
+	local := author == a.settings.Domain
+
+	for _, domain := range ch.FedTargets() {
+		if domain == author && (kind != store.FedMessageDelete || !ch.IsFedHome()) {
+			continue
 		}
-		return
+		queued, err := s.deps.Store.FederationOutbox(domain, maxQueuedPerPeer)
+		if err == nil && len(queued) >= maxQueuedPerPeer {
+			err = errors.New("queue_full")
+		}
+		if err == nil {
+			err = s.deps.Store.EnqueueFederationEvent(&store.FederationOutboxItem{
+				Domain: domain, Type: kind, ChannelID: ch.ID, MessageID: msg.ID, SenderID: msg.SenderID,
+			})
+		}
+		if err != nil {
+			logger.Warnf("federation: could not queue an event for %s: %v", domain, err)
+			// Only the author's own server shows how far their message got.
+			if local && kind != store.FedMessageDelete {
+				s.setDelivery(ch.ID, msg.ID, models.DeliveryFailed, "queue_full")
+			}
+			continue
+		}
+		s.poke(domain)
 	}
-	s.poke(ch.FedDomain)
 }
 
 // setDelivery records and announces how far a message got.
@@ -122,20 +144,35 @@ func (s *Service) finish(it *store.FederationOutboxItem, failure string) error {
 			s.audit(nil, "federation.delivery_failed", it.Domain+" "+failure)
 		}
 	}
-	if it.Type == store.FedMessageDelete {
+	if it.Type != store.FedMessageCreate && it.Type != store.FedMessageEdit {
+		return nil
+	}
+	// Only a message of this server's own user carries a delivery state; what this server merely forwards does not.
+	sender, err := s.deps.Store.GetUser(it.SenderID)
+	if err != nil || sender.IsRemote() {
 		return nil
 	}
 	if failure != "" {
 		s.setDelivery(it.ChannelID, it.MessageID, models.DeliveryFailed, failure)
 		return nil
 	}
-	rest, err := s.deps.Store.FederationOutbox(it.Domain, 0)
-	if err != nil {
-		return err
+	// Delivered only when no server that should have it is still waiting for it.
+	rest := false
+	if ch, err := s.deps.Store.GetChannel(it.ChannelID); err == nil {
+		for _, domain := range ch.FedTargets() {
+			queued, err := s.deps.Store.FederationOutbox(domain, 0)
+			if err != nil {
+				return err
+			}
+			if slices.ContainsFunc(queued, func(o *store.FederationOutboxItem) bool {
+				return o.MessageID == it.MessageID && o.Type != store.FedMessageDelete
+			}) {
+				rest = true
+				break
+			}
+		}
 	}
-	if slices.ContainsFunc(rest, func(o *store.FederationOutboxItem) bool {
-		return o.MessageID == it.MessageID && o.Type != store.FedMessageDelete
-	}) {
+	if rest {
 		return nil
 	}
 	// A failure of the message itself is not undone by a later event about it getting through.
@@ -356,6 +393,20 @@ func (s *Service) buildBatch(a *active, p *store.FederationPeer, items []*store.
 // buildEvent builds the event for one queued item. A nil event with no error means there is nothing to send: the item
 // is finished, with failure saying why it could not be sent (empty when it simply no longer applies).
 func (s *Service) buildEvent(a *active, p *store.FederationPeer, it *store.FederationOutboxItem) (*wireEvent, string, error) {
+	// A close travels by the item alone: the home may have dropped the peer, or deleted the channel, by the time
+	// the event is delivered, and the peer must still hear that its mirror is over.
+	if it.Type == store.FedChannelClose {
+		recipient := s.recipientOf(p, it)
+		if recipient == nil {
+			return nil, "unknown_recipient", nil
+		}
+		from := wireUser{ID: "closed", Username: "closed"}
+		if u, err := s.deps.Store.GetUser(it.SenderID); err == nil && !u.IsRemote() && ValidAddressName(u.Username) {
+			from = s.localProfile(u)
+		}
+		return &wireEvent{ID: it.ID, Type: it.Type, Conversation: it.ChannelID, From: from, To: recipient.RemoteID}, "", nil
+	}
+
 	ch, err := s.deps.Store.GetChannel(it.ChannelID)
 	if errors.Is(err, db.ErrNotFound) {
 		return nil, "", nil
@@ -363,36 +414,88 @@ func (s *Service) buildEvent(a *active, p *store.FederationPeer, it *store.Feder
 	if err != nil {
 		return nil, "", err
 	}
-	if ch.FedDomain != p.Domain {
+	if it.Type == store.FedChannelLeave {
+		u, err := s.deps.Store.GetUser(it.SenderID)
+		if err != nil || u.IsRemote() || !ValidAddressName(u.Username) || ch.FedDomain != p.Domain {
+			return nil, "", nil
+		}
+		return &wireEvent{ID: it.ID, Type: it.Type, Conversation: ch.FedConv(), From: s.localProfile(u)}, "", nil
+	}
+	// A delete by the home of a channel stands by itself: the message is gone and its author may be too.
+	if it.Type == store.FedMessageDelete && ch.IsFedHome() {
+		if !slices.Contains(ch.FedTargets(), p.Domain) {
+			return nil, "", nil
+		}
+		return &wireEvent{ID: it.ID, Type: it.Type, Conversation: ch.FedConv(),
+			From: wireUser{ID: "home", Username: "home"}, Message: wireMessage{ID: it.MessageID}}, "", nil
+	}
+	if !ch.IsFederated() || !slices.Contains(ch.FedTargets(), p.Domain) {
 		return nil, "", nil
 	}
 	sender, err := s.deps.Store.GetUser(it.SenderID)
-	if err != nil || sender.IsRemote() {
+	if err != nil || sender.IsSystem || sender.IsBot() || sender.Status == "deleted" {
 		return nil, "unknown_sender", nil
 	}
-	members, err := s.deps.Store.GetChannelMembers(ch.ID)
-	if err != nil {
-		return nil, "", err
-	}
-	var recipient *models.User
-	for _, m := range members {
-		u, err := s.deps.Store.GetUser(m.UserID)
-		if err == nil && u.IsRemote() && u.Domain == p.Domain {
-			recipient = u
-			break
-		}
-	}
-	if recipient == nil {
-		return nil, "unknown_recipient", nil
-	}
-	from := s.localProfile(sender)
-	if !ValidAddressName(from.Username) {
+	from := s.profileOf(sender)
+	if !sender.IsRemote() && !ValidAddressName(from.Username) {
 		if sender.Status != "deleted" {
 			return nil, "unsupported_username", nil
 		}
 		from.Username = "deleted account"
 	}
-	ev := &wireEvent{ID: it.ID, Type: it.Type, Conversation: ch.FedConvID, From: from, To: recipient.RemoteID, Message: wireMessage{ID: it.MessageID}}
+	ev := &wireEvent{ID: it.ID, Type: it.Type, Conversation: ch.FedConv(), From: from, Message: wireMessage{ID: it.MessageID}}
+
+	// The one member the event is for: named on the item for a shared channel, or simply the other side of a DM.
+	recipient := s.recipientOf(p, it)
+	if it.Type == store.FedChannelInvite {
+		if recipient == nil || !s.activeMembers(ch.ID, recipient.ID) {
+			return nil, "unknown_recipient", nil
+		}
+		if ev.Channel, err = s.wireChannel(a, ch, it.SenderID); err != nil {
+			return nil, "", err
+		}
+		key, kerr := s.deps.Store.DecryptChannelKey(ch, s.deps.KEK)
+		if kerr != nil {
+			return nil, "", kerr
+		}
+		if ev.Key, err = wrapKey(p.BoxKey, key, wrapAAD(a.settings.Domain, p.Domain, ch.FedConv())); err != nil {
+			return nil, "", err
+		}
+		ev.To = recipient.RemoteID
+		return ev, "", nil
+	}
+
+	members, err := s.deps.Store.GetChannelMembers(ch.ID)
+	if err != nil {
+		return nil, "", err
+	}
+	isMember := func(id string) bool {
+		return slices.ContainsFunc(members, func(m *models.UserChannel) bool {
+			return m.UserID == id && m.Status == models.StatusActive
+		})
+	}
+	// Only what a current member wrote crosses.
+	if !isMember(sender.ID) {
+		return nil, "unknown_recipient", nil
+	}
+	// A shared channel's messages are for the server as a whole, so they name no one. A direct message names the
+	// other side.
+	if !ch.IsFedHome() && !ch.IsFedMirror() {
+		if recipient == nil {
+			// Older direct-message items name no one: the conversation's other side is the recipient.
+			for _, m := range members {
+				u, err := s.deps.Store.GetUser(m.UserID)
+				if err == nil && u.IsRemote() && u.Domain == p.Domain {
+					recipient = u
+					break
+				}
+			}
+		}
+		if recipient == nil || !isMember(recipient.ID) {
+			return nil, "unknown_recipient", nil
+		}
+		ev.To = recipient.RemoteID
+	}
 	if it.Type == store.FedMessageDelete {
 		return ev, "", nil
 	}
@@ -417,7 +520,7 @@ func (s *Service) buildEvent(a *active, p *store.FederationPeer, it *store.Feder
 	if it.Type == store.FedMessageCreate {
 		// Every message carries the key, so whichever one arrives first opens the conversation. It is wrapped now,
 		// for the key pinned now.
-		if ev.Key, err = wrapKey(p.BoxKey, key, wrapAAD(a.settings.Domain, p.Domain, ch.FedConvID)); err != nil {
+		if ev.Key, err = wrapKey(p.BoxKey, key, wrapAAD(a.settings.Domain, p.Domain, ch.FedConv())); err != nil {
 			return nil, "", err
 		}
 		if id := s.deps.Store.MessageFileID(key, msg); id != "" {
@@ -430,7 +533,7 @@ func (s *Service) buildEvent(a *active, p *store.FederationPeer, it *store.Feder
 				if f.MessageID == "" {
 					s.deps.Store.LinkMessageFile(key, msg)
 				}
-				ev.File = &wireFile{ID: f.ID, Size: f.SizeBytes, URL: a.fileURL(f.ID, ch.FedConvID, p.Domain, s.deps.Options.Now()), DurationSec: f.DurationSec}
+				ev.File = &wireFile{ID: f.ID, Size: f.SizeBytes, URL: a.fileURL(f.ID, ch.FedConv(), p.Domain, s.deps.Options.Now()), DurationSec: f.DurationSec}
 				if len(f.ThumbCipher) <= maxThumbBytes {
 					ev.File.ThumbCipher, ev.File.ThumbNonce = f.ThumbCipher, f.ThumbNonce
 				}
@@ -438,6 +541,19 @@ func (s *Service) buildEvent(a *active, p *store.FederationPeer, it *store.Feder
 		}
 	}
 	return ev, "", nil
+}
+
+// recipientOf resolves the member an outbox item is for: the one named on the item, or (older direct-message
+// items) the peer's one member of the conversation, resolved by the caller's member scan.
+func (s *Service) recipientOf(p *store.FederationPeer, it *store.FederationOutboxItem) *models.User {
+	if it.RecipientID == "" {
+		return nil
+	}
+	u, err := s.deps.Store.GetUser(it.RecipientID)
+	if err != nil || !u.IsRemote() || u.Domain != p.Domain {
+		return nil
+	}
+	return u
 }
 
 // send delivers one batch and records what the peer said about each event. Events it did not accept for good stay
@@ -486,6 +602,9 @@ func (s *Service) send(ctx context.Context, a *active, p *store.FederationPeer, 
 		case resultOK:
 			err = s.finish(it, "")
 		case resultRejected:
+			if it.Type == store.FedChannelInvite {
+				s.invitationRefused(it, safeReason(r.Reason))
+			}
 			err = s.finish(it, safeReason(r.Reason))
 		default:
 			if r.Reason == "bad_key" {

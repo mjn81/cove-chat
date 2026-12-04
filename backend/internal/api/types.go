@@ -51,39 +51,41 @@ type LoginResponse struct {
 }
 
 type ChannelResponse struct {
-	ID                    string            `json:"id"`
-	Name                  string            `json:"name"`
-	Description           string            `json:"description,omitempty"`
-	AvatarID              string            `json:"avatar_id"`
-	IsPrivate             bool              `json:"is_private"`
-	InviteLink            string            `json:"invite_link"`
-	CreatorID             string            `json:"creator_id"`
-	UserRole              int               `json:"user_role"` // 0=Member, 10=Admin, 20=Owner
+	ID          string `json:"id"`
+	Name        string `json:"name"`
+	Description string `json:"description,omitempty"`
+	AvatarID    string `json:"avatar_id"`
+	IsPrivate   bool   `json:"is_private"`
+	InviteLink  string `json:"invite_link"`
+	CreatorID   string `json:"creator_id"`
+	UserRole    int    `json:"user_role"` // 0=Member, 10=Admin, 20=Owner
 	// RetentionDays is the channel's own setting (0 inherit, -1 forever, 30/90/180/365); EffectiveRetentionDays is
 	// what applies after the server default is taken into account (0 = messages are kept for ever).
-	RetentionDays          int `json:"retention_days"`
-	EffectiveRetentionDays int `json:"effective_retention_days"`
-	Members               []string          `json:"members,omitempty"`
-	MemberNames           map[string]string `json:"member_names,omitempty"`
-	MemberAvatars         map[string]string `json:"member_avatars,omitempty"`
-	MemberDomains         map[string]string `json:"member_domains,omitempty"`
-	MemberStatuses        map[string]string `json:"member_statuses,omitempty"`
+	RetentionDays          int               `json:"retention_days"`
+	EffectiveRetentionDays int               `json:"effective_retention_days"`
+	Members                []string          `json:"members,omitempty"`
+	MemberNames            map[string]string `json:"member_names,omitempty"`
+	MemberAvatars          map[string]string `json:"member_avatars,omitempty"`
+	MemberDomains          map[string]string `json:"member_domains,omitempty"`
+	MemberStatuses         map[string]string `json:"member_statuses,omitempty"`
 	// MemberSystem flags built-in system accounts (the server's Cove account) among the members.
-	MemberSystem          map[string]bool   `json:"member_system,omitempty"`
+	MemberSystem map[string]bool `json:"member_system,omitempty"`
 	// MemberBots flags bot accounts among the members (clients show a BOT badge).
-	MemberBots map[string]bool `json:"member_bots,omitempty"`
-	MemberRoles           map[string]int    `json:"member_roles,omitempty"`
+	MemberBots  map[string]bool `json:"member_bots,omitempty"`
+	MemberRoles map[string]int  `json:"member_roles,omitempty"`
 	// FederatedDomain is set on a direct message with a user of another server; MemberRemote flags that member.
-	FederatedDomain string          `json:"federated_domain,omitempty"`
-	MemberRemote    map[string]bool `json:"member_remote,omitempty"`
-	CreatedAt             time.Time         `json:"created_at"`
-	UnreadCount           int               `json:"unread_count,omitempty"`
-	LastMessageAt         time.Time         `json:"last_message_at"`
-	LastMessageCiphertext []byte            `json:"last_message_ciphertext,omitempty"`
-	LastMessageNonce      []byte            `json:"last_message_nonce,omitempty"`
-	LastMessageType       string            `json:"last_message_type,omitempty"`
-	LastMessageSenderID   string            `json:"last_message_sender_id,omitempty"`
-	LastMessageID         string            `json:"last_message_id,omitempty"`
+	// FederatedDomains lists the other servers a channel is shared with (this server is its home).
+	FederatedDomain       string          `json:"federated_domain,omitempty"`
+	FederatedDomains      []string        `json:"federated_domains,omitempty"`
+	MemberRemote          map[string]bool `json:"member_remote,omitempty"`
+	CreatedAt             time.Time       `json:"created_at"`
+	UnreadCount           int             `json:"unread_count,omitempty"`
+	LastMessageAt         time.Time       `json:"last_message_at"`
+	LastMessageCiphertext []byte          `json:"last_message_ciphertext,omitempty"`
+	LastMessageNonce      []byte          `json:"last_message_nonce,omitempty"`
+	LastMessageType       string          `json:"last_message_type,omitempty"`
+	LastMessageSenderID   string          `json:"last_message_sender_id,omitempty"`
+	LastMessageID         string          `json:"last_message_id,omitempty"`
 }
 
 // InvitePreviewResponse is what an invite link resolves to before the caller decides to join.

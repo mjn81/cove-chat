@@ -646,9 +646,14 @@ definitions:
       effective_retention_days:
         type: integer
       federated_domain:
-        description: FederatedDomain is set on a direct message with a user of another
-          server; MemberRemote flags that member.
+        description: |-
+          FederatedDomain is set on a direct message with a user of another server; MemberRemote flags that member.
+          FederatedDomains lists the other servers a channel is shared with (this server is its home).
         type: string
+      federated_domains:
+        items:
+          type: string
+        type: array
       id:
         type: string
       invite_link:

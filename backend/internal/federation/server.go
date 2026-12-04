@@ -28,7 +28,7 @@ const (
 var ErrTooMany = errors.New("rate_limited")
 
 // capabilities lists what this server's federation understands.
-func capabilities() []string { return []string{"dm", "files"} }
+func capabilities() []string { return []string{"dm", "files", "channels"} }
 
 func (s *Service) routes() *http.ServeMux {
 	mux := http.NewServeMux()

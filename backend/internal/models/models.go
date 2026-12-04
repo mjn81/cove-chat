@@ -2,6 +2,7 @@ package models
 
 import (
 	"encoding/json"
+	"slices"
 	"strings"
 	"time"
 )
@@ -47,6 +48,9 @@ type User struct {
 
 	// RemoteID is the user's identifier on their own server.
 	RemoteID string `json:"remote_id,omitempty"`
+	// OriginDomain is set on a member of a third server, known only because the home of a shared channel named
+	// them. Domain stays the home's (it vouches for the record); OriginDomain is only what is shown.
+	OriginDomain string `json:"origin_domain,omitempty"`
 	// RemoteAvatarID is the avatar the other server last named; AvatarID refers to the local copy.
 	RemoteAvatarID string `json:"remote_avatar_id,omitempty"`
 	// FetchedAt is when the profile was last read from the other server.
@@ -58,6 +62,18 @@ const UserKindRemote = "remote"
 
 // IsRemote reports whether the account belongs to another server.
 func (u *User) IsRemote() bool { return u != nil && u.Kind == UserKindRemote }
+
+// ShownDomain is the server a user is shown as belonging to.
+func (u *User) ShownDomain() string {
+	if u.OriginDomain != "" {
+		return u.OriginDomain
+	}
+	return u.Domain
+}
+
+// IsVouched reports whether the account is a member of a third server as a channel's home describes them. Such a
+// record cannot be written to directly, invited or added: this server has never heard from them.
+func (u *User) IsVouched() bool { return u.IsRemote() && u.OriginDomain != "" }
 
 // IsBot reports whether the account is a bot.
 func (u *User) IsBot() bool { return u != nil && u.Kind == UserKindBot }
@@ -87,12 +103,17 @@ type Channel struct {
 	// forever (only effective when the server default is also 0), otherwise 30, 90, 180 or 365. The stricter of
 	// this and the server default applies; see the retention package.
 	RetentionDays int `json:"retention_days,omitempty"`
-	// FedDomain is set on a direct message with a user of another server: that server's domain. FedConvID is the
-	// identifier both servers use for the conversation (the channel ID on the server that opened it).
+	// FedDomain is set on a direct message with a user of another server, and on a mirrored channel: that other
+	// server's domain (of the peer, or of the home server). FedConvID is the identifier both servers use for the
+	// conversation (the channel ID on the server that opened it).
 	FedDomain string `json:"fed_domain,omitempty"`
 	FedConvID string `json:"fed_conv_id,omitempty"`
-	UnreadCount     int       `json:"unread_count"`    // Ephemeral: Populated per-user in handlers
-	LastMessageAt   time.Time `json:"last_message_at"` // Ephemeral: Populated in ListUserChannels
+	// FedDomains lists the other servers a group channel is shared with. It is set only on the home server — the
+	// one whose user created the channel, which keeps membership, roles, the channel key and retention. The servers
+	// in the list hold a mirror of the channel for each of their members.
+	FedDomains    []string  `json:"fed_domains,omitempty"`
+	UnreadCount   int       `json:"unread_count"`    // Ephemeral: Populated per-user in handlers
+	LastMessageAt time.Time `json:"last_message_at"` // Ephemeral: Populated in ListUserChannels
 
 	// Ephemeral, populated in ListUserChannels: the channel's most recent
 	// message, still encrypted — lets the client render a sidebar preview
@@ -106,6 +127,79 @@ type Channel struct {
 
 func (ch *Channel) IsDM(memberCount int) bool {
 	return strings.TrimSpace(ch.Name) == "" && memberCount == 2
+}
+
+// IsFedHome reports whether this server is the home of a group channel shared with other servers. The home keeps
+// the membership, the roles, the channel key and the retention; everything else holds a mirror.
+func (ch *Channel) IsFedHome() bool { return ch != nil && len(ch.FedDomains) > 0 }
+
+// IsFedMirror reports whether this channel is another server's view of a channel whose home is elsewhere:
+// a group channel (a DM is not) whose FedDomain names the home server.
+func (ch *Channel) IsFedMirror() bool {
+	return ch != nil && !ch.IsFedHome() && ch.FedDomain != "" && ch.FedConvID != "" && strings.TrimSpace(ch.Name) != ""
+}
+
+// IsFederated reports whether anything in the channel crosses to another server.
+func (ch *Channel) IsFederated() bool { return ch.IsFedHome() || ch.FedDomain != "" }
+
+// FedTargets lists the other servers the channel talks to: the peers of a home channel, or the home of a mirror.
+func (ch *Channel) FedTargets() []string {
+	if ch == nil {
+		return nil
+	}
+	if ch.IsFedHome() {
+		return ch.FedDomains
+	}
+	if ch.FedDomain != "" {
+		return []string{ch.FedDomain}
+	}
+	return nil
+}
+
+// FedConv is the conversation identifier both servers use on the wire.
+func (ch *Channel) FedConv() string {
+	if ch.FedConvID != "" {
+		return ch.FedConvID
+	}
+	return ch.ID
+}
+
+// SharesWithDomain reports whether domain is one of the servers the channel talks to.
+func (ch *Channel) SharesWithDomain(domain string) bool {
+	for _, d := range ch.FedTargets() {
+		if d == domain {
+			return true
+		}
+	}
+	return false
+}
+
+// AddFedDomain records that the channel is now shared with domain as well, keeping the list sorted.
+func (ch *Channel) AddFedDomain(domain string) {
+	for _, d := range ch.FedDomains {
+		if d == domain {
+			return
+		}
+	}
+	ch.FedDomains = append(ch.FedDomains, domain)
+	slices.Sort(ch.FedDomains)
+	if ch.FedConvID == "" {
+		ch.FedConvID = ch.ID
+	}
+}
+
+// DropFedDomain forgets that the channel was shared with domain.
+func (ch *Channel) DropFedDomain(domain string) {
+	kept := ch.FedDomains[:0]
+	for _, d := range ch.FedDomains {
+		if d != domain {
+			kept = append(kept, d)
+		}
+	}
+	ch.FedDomains = kept
+	if len(ch.FedDomains) == 0 {
+		ch.FedConvID = ""
+	}
 }
 
 // ---- UserChannel (Junction Index) ------------------------------------------ //
@@ -171,7 +265,7 @@ type Message struct {
 	ChannelID   string      `json:"channel_id"`
 	SenderID    string      `json:"sender_id"`
 	Type        MessageType `json:"type"`        // "text" | "file" | "voice" | "video" | "invite"
-	Ciphertext  []byte     `json:"ciphertext"`  // AES-256-GCM encrypted payload
+	Ciphertext  []byte      `json:"ciphertext"`  // AES-256-GCM encrypted payload
 	Nonce       []byte      `json:"nonce"`       // GCM nonce (also prepended in ciphertext)
 	Compression string      `json:"compression"` // "none", "zstd", etc.
 	Sig         []byte      `json:"sig"`         // Reserved: future sender signature

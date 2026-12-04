@@ -73,4 +73,27 @@ describe('MessageItem', () => {
 		await act(async () => void vi.advanceTimersByTime(600));
 		expect(navigator.clipboard.writeText).toHaveBeenCalledWith('https://example.com/x');
 	});
+
+	it('renders a message from the Cove account as a document, with real lists', () => {
+		const cove = { ...channel, member_system: { u2: true } } as unknown as Channel;
+		render(<MessageItem msg={msg('What\'s new:\n\n- first\n- second')} channel={cove} grouped={false} formatTime={() => '12:00'} />);
+		// The lines become list items instead of literal "- " runs.
+		expect(screen.getAllByRole('listitem')).toHaveLength(2);
+	});
+
+	it('keeps a person\'s typed list markers as typed', () => {
+		renderItem('- not a list');
+		expect(screen.queryByRole('listitem')).toBeNull();
+		expect(screen.getByText(/- not a list/)).toBeTruthy();
+	});
+
+	it('shows the delivery tick at the end of the text line, not as a row below', () => {
+		const fed = { ...channel, federated_domain: 'b.fed.test' } as unknown as Channel;
+		const own = { ...msg('hello there'), sender_id: 'me', delivery: 'delivered' } as Message & { delivery: string };
+		const { container } = render(<MessageItem msg={own} channel={fed} grouped={false} formatTime={() => '12:00'} />);
+		// Floated inside the text flow, so it sits at the end of the last line.
+		expect(container.querySelector('span.float-end svg')).toBeTruthy();
+		// And it is inside the message text container, not a sibling row under it.
+		expect(container.querySelector('div[data-selectable] span.float-end')).toBeTruthy();
+	});
 });

@@ -165,4 +165,48 @@ func TestSmokeFederation(t *testing.T) {
 	bob.ws.waitFor("message_update", first, base64.StdEncoding.EncodeToString(sealed))
 	alice.ws.send("message_delete", map[string]any{"channel_id": channel.ID, "message_id": first})
 	bob.ws.waitFor("message_delete", first)
+
+	// A shared channel: created with bob in it, posted to from both sides, then left.
+	name := "smoke_channel_" + suffix
+	resp = mustDo(t, newJSONReq(t, "POST", urlA+"/api/channels", alice.token,
+		jsonBody(t, map[string]any{"name": name, "members": []string{found.ID}, "is_private": true})))
+	var shared api.ChannelResponse
+	if err := json.NewDecoder(resp.Body).Decode(&shared); err != nil || resp.StatusCode != http.StatusCreated || len(shared.FederatedDomains) != 1 {
+		t.Fatalf("create the shared channel: %d %v %+v", resp.StatusCode, err, shared)
+	}
+	_ = resp.Body.Close()
+	sharedKey := alice.key(shared.ID)
+	var mirrorID string
+	eventually(t, "the mirror on b", func() bool {
+		bob.get("/api/channels", &page)
+		for _, ch := range page.Items {
+			if ch.Name == name {
+				mirrorID = ch.ID
+			}
+		}
+		return mirrorID != ""
+	})
+	mirrorKey := bob.key(mirrorID)
+	posted, ciphertext := alice.send(shared.ID, sharedKey, "text", "welcome to the channel")
+	bob.ws.waitFor("message", posted, ciphertext)
+	answer, ciphertext := bob.send(mirrorID, mirrorKey, "text", "glad to be here")
+	alice.ws.waitFor("message", answer, ciphertext)
+
+	resp = mustDo(t, newJSONReq(t, "DELETE", urlB+"/api/channels/"+mirrorID, bob.token, nil))
+	_ = resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("leave the mirror: %d", resp.StatusCode)
+	}
+	eventually(t, "a to forget bob", func() bool {
+		var channels struct {
+			Items []api.ChannelResponse `json:"items"`
+		}
+		alice.get("/api/channels", &channels)
+		for _, ch := range channels.Items {
+			if ch.ID == shared.ID {
+				return len(ch.FederatedDomains) == 0 && len(ch.Members) == 1
+			}
+		}
+		return false
+	})
 }

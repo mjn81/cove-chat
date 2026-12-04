@@ -29,6 +29,8 @@ var (
 	ErrBadAddress   = errors.New("bad_address")
 	ErrOwnDomain    = errors.New("own_domain")
 	ErrNotAllowed   = errors.New("not_allowed")
+	// ErrChannelHasBots refuses sharing a channel a bot is installed in.
+	ErrChannelHasBots = errors.New("channel_has_bots")
 	ErrPaused       = errors.New("peer_paused")
 	ErrRemoved      = errors.New("peer_removed")
 	ErrKeyChanged   = errors.New("key_changed")
@@ -42,6 +44,8 @@ type Hub interface {
 	BroadcastChannelCreated(ch *models.Channel)
 	PublishMessage(eventType string, msg *models.Message)
 	PublishChannelEvent(channelID, eventType string, payload any)
+	// BroadcastChannelDeleted tells members (or a specific member) that a channel is gone from their list.
+	BroadcastChannelDeleted(channelID string, targetUserIDs []string)
 }
 
 // Deps are the parts of the server the service uses.
@@ -52,6 +56,9 @@ type Deps struct {
 	Hub     Hub
 	// MaxFileBytes is the largest file accepted from another server.
 	MaxFileBytes func() int64
+	// RetentionDays is the server-wide message retention default in days (0 = keep for ever), read on every use.
+	// It caps what mirrors of this server's channels keep.
+	RetentionDays func() int
 	// Version is the server version published to peers.
 	Version string
 	// Options are test hooks; leave zero.

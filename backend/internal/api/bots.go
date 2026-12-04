@@ -542,6 +542,11 @@ func (h *Handler) InstallBot(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotFound, "apiErrors.bot_not_found")
 		return
 	}
+	// A bot of this server may not read what people of another server write.
+	if ch.IsFederated() {
+		writeError(w, http.StatusForbidden, "apiErrors.federation_unsupported")
+		return
+	}
 	var body InstallBotRequest
 	if r.ContentLength != 0 {
 		if !decodeJSON(w, r, &body, "apiErrors.invalid_json") {

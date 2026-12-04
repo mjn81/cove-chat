@@ -27,6 +27,15 @@ export function formatFederatedAddress(name: string, domain: string): string {
 	return `${name}@${domain}`;
 }
 
+/**
+ * The other servers a conversation crosses to: the peers of a channel kept here, or the server that keeps a direct
+ * message's other side or a mirrored channel. Empty for a conversation that stays on this server.
+ */
+export function otherServers(channel: { federated_domain?: string; federated_domains?: string[] }): string[] {
+	if (channel.federated_domains?.length) return channel.federated_domains;
+	return channel.federated_domain ? [channel.federated_domain] : [];
+}
+
 const DELIVERY_REASONS = [
 	'queue_full',
 	'expired',

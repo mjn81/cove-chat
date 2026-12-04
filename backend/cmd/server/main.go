@@ -44,9 +44,9 @@ import (
 	_ "cove/backend/docs" // Swagger generated docs — run 'swag init' to regenerate
 
 	"cove/backend/internal/api"
+	"cove/backend/internal/auth"
 	"cove/backend/internal/backends"
 	"cove/backend/internal/bots"
-	"cove/backend/internal/auth"
 	"cove/backend/internal/calls"
 	"cove/backend/internal/captcha"
 	"cove/backend/internal/cluster"
@@ -58,10 +58,10 @@ import (
 	"cove/backend/internal/geoip"
 	"cove/backend/internal/logger"
 	"cove/backend/internal/mediarouter"
-	"cove/backend/internal/observe"
-	"cove/backend/internal/retention"
 	"cove/backend/internal/middleware"
 	"cove/backend/internal/models"
+	"cove/backend/internal/observe"
+	"cove/backend/internal/retention"
 	"cove/backend/internal/rtc"
 	"cove/backend/internal/store"
 	"cove/backend/internal/version"
@@ -211,25 +211,25 @@ func main() {
 	}
 
 	apiHandler := &api.Handler{
-		Store:               dataStore,
-		Sessions:            sessions,
-		KEK:                 kek,
-		Storage:             blobStorage,
-		TokenTTL:            tokenTTL,
+		Store:                 dataStore,
+		Sessions:              sessions,
+		KEK:                   kek,
+		Storage:               blobStorage,
+		TokenTTL:              tokenTTL,
 		RetentionMessagesDays: cfg.Retention.MessagesDays,
 		PrivacyNoticeVersion:  cfg.Privacy.NoticeVersion,
 		PrivacyNoticeText:     privacyText,
-		MaxFileSizeMB:       cfg.Server.MaxFileSizeMB,
-		MaxVideoSizeMB:      cfg.Server.MaxVideoSizeMB,
-		MaxVideoDurationSec: cfg.Server.MaxVideoDurationSec,
-		FFmpegPath:          cfg.Server.FFmpegPath,
-		PresignDownloads:    cfg.Storage.S3 != nil && cfg.Storage.S3.PresignDownloads,
-		UDPPort:             cfg.Server.UDPPort,
-		IsDev:               cfg.Server.Dev,
-		FrontendOrigin:      cfg.Server.FrontendOrigin,
-		MinClientVersion:    cfg.Server.MinClientVersion,
-		EnforceMinClient:    cfg.Server.EnforceMinClient,
-		VoiceMode:           cfg.Voice.Mode,
+		MaxFileSizeMB:         cfg.Server.MaxFileSizeMB,
+		MaxVideoSizeMB:        cfg.Server.MaxVideoSizeMB,
+		MaxVideoDurationSec:   cfg.Server.MaxVideoDurationSec,
+		FFmpegPath:            cfg.Server.FFmpegPath,
+		PresignDownloads:      cfg.Storage.S3 != nil && cfg.Storage.S3.PresignDownloads,
+		UDPPort:               cfg.Server.UDPPort,
+		IsDev:                 cfg.Server.Dev,
+		FrontendOrigin:        cfg.Server.FrontendOrigin,
+		MinClientVersion:      cfg.Server.MinClientVersion,
+		EnforceMinClient:      cfg.Server.EnforceMinClient,
+		VoiceMode:             cfg.Voice.Mode,
 		Settings: api.NewSettings(api.SettingsInit{
 			RegistrationMode:      cfg.Registration.Mode,
 			CaptchaEnabled:        cfg.Captcha.Enabled,
@@ -286,6 +286,7 @@ func main() {
 			files, video, _ := apiHandler.Settings.Limits()
 			return int64(max(files, video)) << 20
 		},
+		RetentionDays: func() int { return apiHandler.Settings.RetentionDays() },
 	})
 	defer fed.Close()
 	apiHandler.Federation = fed
@@ -308,9 +309,9 @@ func main() {
 		MetricsToken:   cfg.Metrics.Token,
 		DBCheck:        dataStore.Ping,
 		ClusterCheck:   clusterCheck(node),
-		StorageCheck: blobStorage.Check,
-		Connections:  hub.ConnectionCount,
-		MessagesSent: dataStore.MessagesSaved,
+		StorageCheck:   blobStorage.Check,
+		Connections:    hub.ConnectionCount,
+		MessagesSent:   dataStore.MessagesSaved,
 	})
 	probes.Register(rootMux)
 	// ── 7. HTTP server ─────────────────────────────────────────────────────
@@ -318,7 +319,7 @@ func main() {
 	// empty keeps listening on every interface, which Docker and real deployments need.
 	addr := fmt.Sprintf("%s:%d", cfg.Server.BindHost, cfg.Server.HTTPPort)
 	srv := &http.Server{
-		Addr:    addr,
+		Addr: addr,
 		// The federation routes exist only while federation is on.
 		Handler: middleware.Recover(middleware.Logger(fed.Wrap(rootMux))),
 		// Without a header deadline a client can hold a connection open forever by dribbling header bytes
@@ -340,7 +341,8 @@ func main() {
 	var udpConn *net.UDPConn
 	if hostMedia {
 		mediaRouter, udpConn, err = mediarouter.Start(cfg.Voice.Mode, cfg.Server.UDPPort,
-			mediarouter.Config{BindAddr: cfg.Server.BindHost, MaxParticipantsPerCall: cfg.Voice.MaxParticipantsPerCall}, dataStore, hub)
+			mediarouter.Config{BindAddr: cfg.Server.BindHost, MaxParticipantsPerCall: cfg.Voice.MaxParticipantsPerCall},
+			noCallsAcrossServers{Store: dataStore, fed: fed}, hub)
 		if err != nil {
 			logger.Warnf("UDP media router failed to start: %v", err)
 		}
@@ -378,7 +380,7 @@ func main() {
 			TURNPort:               cfg.Voice.EmbeddedTURNPort,
 			TURNRealm:              cfg.Voice.TURNRealm,
 			TURNSharedSecret:       cfg.Voice.TURNSharedSecret,
-		}, dataStore, hub)
+		}, noCallsAcrossServers{Store: dataStore, fed: fed}, hub)
 		if err != nil {
 			logger.Warnf("WebRTC calling failed to start, disabling group calls: %v", err)
 		} else {
@@ -431,6 +433,12 @@ func main() {
 		Audit: func(action, target string) {
 			if err := dataStore.Audit(&models.User{ID: "system", Username: "system"}, action, target); err != nil {
 				logger.Warnf("retention: could not write the audit entry: %v", err)
+			}
+		},
+		Notify: func(channelID string, deleted []*models.Message) {
+			// The mirrors of a channel this server is the home of keep at most what it keeps.
+			if ch, err := dataStore.GetChannel(channelID); err == nil {
+				fed.PurgeDeleted(ch, deleted)
 			}
 		},
 	}
@@ -558,6 +566,20 @@ func main() {
 			logger.Fatalf("Could not restart after the update: %v", err)
 		}
 	}
+}
+
+// noCallsAcrossServers refuses calls in a channel that crosses to another server: calls never do. It wraps the
+// membership the call engines check, so every call_* signal of a shared channel is refused with "not a member".
+type noCallsAcrossServers struct {
+	*store.Store
+	fed *federation.Service
+}
+
+func (c noCallsAcrossServers) GetUserChannel(userID, channelID string) (*models.UserChannel, error) {
+	if ch, err := c.GetChannel(channelID); err == nil && ch.IsFederated() {
+		return nil, fmt.Errorf("calls do not cross servers")
+	}
+	return c.Store.GetUserChannel(userID, channelID)
 }
 
 // connectCluster checks the cluster configuration and connects to Redis, waiting up to a minute for it. The Redis URL

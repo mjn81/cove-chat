@@ -68,6 +68,9 @@ type Purger struct {
 	BatchSize int
 	// Audit records the one summary entry per run; nil skips it.
 	Audit func(action, target string)
+	// Notify is told about the messages a purge deleted from one channel, after they are gone. The home server of
+	// a channel shared with other servers uses this to pass the deletes on; nil skips it.
+	Notify func(channelID string, deleted []*models.Message)
 }
 
 // ChannelResult is what one run deleted from one channel.
@@ -134,6 +137,7 @@ func (p *Purger) RunOnce(ctx context.Context) (Result, error) {
 }
 
 func (p *Purger) purgeChannel(ctx context.Context, ch *models.Channel, cutoff time.Time, batch int, cr *ChannelResult) error {
+	var deleted []*models.Message
 	for {
 		msgs, err := p.Store.ExpiredMessages(ch.ID, cutoff, batch)
 		if err != nil {
@@ -143,11 +147,16 @@ func (p *Purger) purgeChannel(ctx context.Context, ch *models.Channel, cutoff ti
 			if err := p.Store.DeleteMessage(ch.ID, m.ID); err != nil {
 				return err
 			}
+			deleted = append(deleted, m)
 			cr.Messages++
 		}
 		if len(msgs) < batch || ctx.Err() != nil {
 			break
 		}
+	}
+	// The mirrors of a shared channel keep at most what the home keeps.
+	if len(deleted) > 0 && p.Notify != nil {
+		p.Notify(ch.ID, deleted)
 	}
 	// With the messages gone, the files they carried (and any upload that was never sent) are orphans older than the
 	// cutoff: remove the blob first, then the record and its index entry.

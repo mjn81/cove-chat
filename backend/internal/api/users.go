@@ -65,7 +65,7 @@ func (h *Handler) Me(w http.ResponseWriter, r *http.Request) {
 		ID:                      u.ID,
 		Username:                u.Username,
 		IsBot:                   u.IsBot(),
-		Domain:                  u.Domain,
+		Domain:                  u.ShownDomain(),
 		Status:                  u.Status,
 		StatusPreference:        u.StatusPreference,
 		AvatarID:                u.AvatarID,
@@ -333,7 +333,7 @@ func (h *Handler) UpdateProfile(w http.ResponseWriter, r *http.Request) {
 		ID:                      u.ID,
 		Username:                u.Username,
 		IsBot:                   u.IsBot(),
-		Domain:                  u.Domain,
+		Domain:                  u.ShownDomain(),
 		Status:                  u.Status,
 		StatusPreference:        u.StatusPreference,
 		AvatarID:                u.AvatarID,
@@ -403,6 +403,9 @@ func (h *Handler) SearchUsers(w http.ResponseWriter, r *http.Request) {
 
 	res := make([]UserResponse, 0, len(users))
 	for _, u := range users {
+		if u.IsVouched() {
+			continue // known only through a channel's home: nothing can be sent to this record
+		}
 		if u.IsBot() && !h.botSearchable(u, session.UserID) {
 			continue
 		}
@@ -410,7 +413,7 @@ func (h *Handler) SearchUsers(w http.ResponseWriter, r *http.Request) {
 			ID:          u.ID,
 			Username:    u.Username,
 			IsBot:       u.IsBot(),
-			Domain:      u.Domain,
+			Domain:      u.ShownDomain(),
 			Status:      u.Status,
 			AvatarID:    u.AvatarID,
 			AvatarIDs:   u.AvatarIDs,
@@ -449,7 +452,7 @@ func (h *Handler) GetUser(w http.ResponseWriter, r *http.Request) {
 		ID:               u.ID,
 		Username:         u.Username,
 		IsBot:            u.IsBot(),
-		Domain:           u.Domain,
+		Domain:           u.ShownDomain(),
 		Status:           u.Status,
 		StatusPreference: u.StatusPreference,
 		AvatarID:         u.AvatarID,

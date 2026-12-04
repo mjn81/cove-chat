@@ -137,6 +137,77 @@ func (s *Service) upsertRemoteUser(ctx context.Context, a *active, p *store.Fede
 	return u, nil
 }
 
+// validMember checks a member a channel's home describes: one of its own users (no domain) or somebody of another
+// server, whose domain must be a well formed one.
+func validMember(wu *wireUser) error {
+	if wu.Domain != "" {
+		if _, d, err := ParseAddress(wu.Username + "@" + wu.Domain); err != nil || d != wu.Domain {
+			return errInvalidProfile
+		}
+	}
+	return validProfile(wu.Domain, wu)
+}
+
+// vouchedID is the local identifier of the member of origin that the home at domain calls remoteID. It differs from
+// RemoteUserID(origin, remoteID), so what a home says about a third server never touches what that server says.
+func vouchedID(home, origin, remoteID string) string {
+	return store.FederatedID("vouched", home, origin, remoteID)
+}
+
+// channelMemberID is the local identifier of a person the home p names in one of its channels.
+func (s *Service) channelMemberID(a *active, p *store.FederationPeer, wu *wireUser) string {
+	switch wu.Domain {
+	case "", p.Domain:
+		return store.RemoteUserID(p.Domain, wu.ID)
+	case a.settings.Domain:
+		return wu.ID // one of this server's own users, by their own ID
+	}
+	return vouchedID(p.Domain, wu.Domain, wu.ID)
+}
+
+// upsertChannelMember creates or refreshes the record of somebody the home p names in one of its channels who is
+// not a user of this server. The home's own users are ordinary remote users. Somebody of a third server gets a
+// record the home vouches for: it belongs to the home (which alone can change it) and is shown as theirs.
+func (s *Service) upsertChannelMember(ctx context.Context, a *active, p *store.FederationPeer, wu *wireUser) (*models.User, error) {
+	if err := validMember(wu); err != nil {
+		return nil, err
+	}
+	if wu.Domain == "" || wu.Domain == p.Domain {
+		own := *wu
+		own.Domain = ""
+		return s.upsertRemoteUser(ctx, a, p, &own)
+	}
+	if wu.Domain == a.settings.Domain {
+		return nil, errInvalidProfile // this server describes its own users itself
+	}
+	id := vouchedID(p.Domain, wu.Domain, wu.ID)
+	u, err := s.deps.Store.GetUser(id)
+	if errors.Is(err, db.ErrNotFound) {
+		n, err := s.deps.Store.CountRemoteUsers(p.Domain)
+		if err != nil {
+			return nil, err
+		}
+		if n >= maxRemoteUsersPerPeer {
+			return nil, ErrPeerLimit
+		}
+		u = &models.User{ID: id, CreatedAt: time.Now().UTC()}
+	} else if err != nil {
+		return nil, err
+	} else if !u.IsVouched() || u.Domain != p.Domain {
+		return nil, errInvalidProfile
+	}
+	u.Kind, u.Domain, u.OriginDomain, u.RemoteID = models.UserKindRemote, p.Domain, wu.Domain, wu.ID
+	u.Username, u.BannerColor, u.CustomMsg = wu.Username, wu.BannerColor, wu.CustomMsg
+	u.Status, u.StatusPreference = "offline", "offline"
+	u.PwdHash, u.ServerRole = nil, ""
+	u.AllowChannelAdds, u.FriendRequestPermission = "nobody", "nobody"
+	u.FetchedAt = time.Now().UTC()
+	if err := s.deps.Store.UpdateUser(u); err != nil {
+		return nil, err
+	}
+	return u, nil
+}
+
 // replaceAvatar copies the user's new avatar into local storage and removes the old copy. On failure the old one
 // stays and the next profile update tries again.
 func (s *Service) replaceAvatar(ctx context.Context, a *active, p *store.FederationPeer, u *models.User, remoteID string) {

@@ -1,9 +1,10 @@
 ---
 title: Federation
-description: Let people on your Cove server write to people on other Cove servers, with an allow list and signed requests.
+description: Let people on your Cove server talk to people on other Cove servers, in direct messages and shared channels, with an allow list and signed requests.
 ---
 
-Federation lets a person on your server send direct messages to a person on another Cove server. They are written as
+Federation lets a person on your server talk to people on other Cove servers, in direct messages and in shared
+channels. They are written as
 `name@server`, for example `aya@chat.partner.edu.tr` (a leading `@` is accepted too). Each server keeps its own
 accounts, database and master password.
 
@@ -14,13 +15,37 @@ other server.
 
 - **Direct messages** between one person on your server and one on another: text, files, voice and video messages,
   with edits and deletes.
+- **Shared channels**: a group channel with people from other servers in it, with the same kinds of message.
 - **Profiles** of the people who write to each other: name, profile picture, status line and banner colour.
 
-Nothing else does. Group channels, calls, Whisper, bots, stickers and friend requests stay inside one server. A
-conversation with another server always has exactly two people. Whisper is never sent to another server, so
-end-to-end encrypted calls and messages stay between the devices that take part in them.
+Nothing else does. Calls, Whisper, bots, stickers and friend requests stay inside one server. Whisper is never sent to
+another server, so end-to-end encrypted calls and messages stay between the devices that take part in them.
 
-The web client and the desktop app can write to `name@server`. The Android app gets this in a later release.
+The web, desktop and Android apps can write to `name@server`. Adding someone from another server to a channel is done
+in the web or desktop app.
+
+## Federated channels
+
+The server where a channel was created is its **home**. The home keeps the member list, the roles, the channel key
+and the retention. To share a channel, an admin of it opens **Channel settings**, types `name@server` under **Add
+members** and picks the person. The channel's header then says how many servers it is shared with.
+
+The other server makes a **mirror** of the channel for its member: same name, same messages from then on, and the
+home's domain shown in the header. What a member of a mirror writes goes to the home, which stores it, orders it and
+passes it on to every other server with a member in the channel. Nobody's server talks to a third server for it.
+
+- A member from another server is always a plain member. They cannot be made admin, add people, or change anything
+  about the channel.
+- They can **leave** at any time. Admins of the home can remove them. A deleted or removed membership closes that
+  member's mirror; the other members on their server keep theirs.
+- An invitation is refused if the person has blocked the inviter, accepts messages only from friends or from nobody,
+  or is already in 50 channels of your server. The membership is then undone and the channel's admins are told.
+- Inside a shared channel, as inside any channel, blocking someone does not hide what they write there.
+- The home's retention applies to the mirrors too, within each server's own rules, and a message the home deletes or
+  purges is deleted from every mirror.
+- A channel with a bot in it cannot be shared, and bots cannot be added to a shared channel.
+- Members of a third server are shown as `name@their-server` on the say-so of the home. Your server has not checked
+  this with their server, so they cannot be messaged directly from that entry; look them up by their address instead.
 
 ## What you need
 
@@ -101,8 +126,8 @@ You trust a server you allow to say truthfully who its users are.
 
 ## What the other server's operator can read
 
-Cove's direct messages are encrypted in storage, and in transit, with a conversation key that the server holds. This
-does not change across servers: the server that starts the conversation makes the key and sends it to the other one,
+Cove's messages are encrypted in storage, and in transit, with a conversation key that the server holds. This does
+not change across servers: the server that starts the conversation makes the key and sends it to the other one,
 wrapped for it. So:
 
 - **The operators of both servers can read the direct messages between their users**, and the files sent in them,
@@ -112,6 +137,10 @@ wrapped for it. So:
   your other users by name, but only for people who accept direct messages from everyone. Someone who accepts them
   only from friends, or from nobody, cannot be written to from another server, and their profile is not given out.
 - **Files are copied** to the other server. Its storage limits, retention and backups apply to its copy.
+
+For a shared channel, **the operator of every server with a member in it can read the channel** from the time that
+member joined, including what people of third servers write, and sees the channel's name, description and member
+names. You trust the home to say truthfully who wrote what.
 
 If direct messages must stay private from every operator, use Whisper for them.
 
@@ -133,9 +162,11 @@ arrive in order and never twice.
 - Blocking works across servers: your server refuses everything from a person your user has blocked.
 - People on other servers always show as offline. Presence, typing and read receipts are not shared.
 - Deleting the conversation offers only "for you". The other server keeps its own copy.
-- A person on another server cannot sign in to your server, join group channels, be a friend or hold a role.
-- Your retention settings apply to the copies on your server. Purging old messages on one server does not delete them
-  on the other; deleting a message does.
+- A person on another server cannot sign in to your server, be a friend, or be anything but a plain member of a
+  channel that was shared with them. They cannot join one by invite link.
+- Your retention settings apply to the copies on your server. In a direct message, purging old messages on one server
+  does not delete them on the other; deleting a message does. A shared channel follows its home, as above.
+- A mirror of a channel holds only what was sent since its member joined.
 - Once federation is on, new usernames cannot contain `@`. Existing ones that do simply cannot be written to from
   other servers; the log says how many there are when federation starts.
 - Files are accepted up to your own upload limits. At most 10,000 accounts are remembered from one server.
