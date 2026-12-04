@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.11.9](https://github.com/mjn81/cove-chat/compare/v0.11.8...v0.11.9) (2026-12-03)
+
+
+### Features
+
+* **i18n:** add Turkish (tr) language support ([d56c93b](https://github.com/mjn81/cove-chat/commit/d56c93bc93c59bcee1211fa6cbf3e0890da0bf78))
+* **i18n:** bundle Turkish (latin-ext) Roboto font faces ([e43734d](https://github.com/mjn81/cove-chat/commit/e43734d209845be13c97aea5b5d4ad75921b2233))
+* **i18n:** make Turkish fully usable across web, Android, desktop and server ([0175e7e](https://github.com/mjn81/cove-chat/commit/0175e7ec84699961fc191878ff129fa67d1cbe33))
+* Phase 0 edges - observability, tamper-evident audit, retention, Files tab, call telemetry, KVKK and local-AI bots ([b4ab749](https://github.com/mjn81/cove-chat/commit/b4ab74920eee9753b1ff862e4f43605eb04b64e2))
+* Phase 1 - pluggable database (Badger or PostgreSQL) and file storage (local or S3) ([9a6db06](https://github.com/mjn81/cove-chat/commit/9a6db06445357b398a0d52d277487c71cb4e1454))
+* **web:** show channel roles and singular member counts in the UI language ([b4468a9](https://github.com/mjn81/cove-chat/commit/b4468a92a0de3de61d25605942c85aa6c2d91b32))
+
+
+### Bug Fixes
+
+* **backend:** errcheck lint failures on main ([d93aff5](https://github.com/mjn81/cove-chat/commit/d93aff51d04fab06a5de59351472f873c72a0426))
+* **backend:** satisfy errcheck in lossbench and enginetest ([0b3ca54](https://github.com/mjn81/cove-chat/commit/0b3ca544e06e9c2b86bbaa3c1a04e26cfa26e5a7))
+* **db:** back off and retry more on badger write conflicts ([91e89cc](https://github.com/mjn81/cove-chat/commit/91e89cc46c57f352ff6c44825842ec468cac1fe7))
+* **dev:** stop Windows asking for network access on every dev start ([ad8f1d5](https://github.com/mjn81/cove-chat/commit/ad8f1d52a8b519d5a315d1babdede7f48194af73))
+* **server:** write the update-failed audit entry before publishing the failed state ([1ea5b46](https://github.com/mjn81/cove-chat/commit/1ea5b46603e323c83a7c969e75c33e3acea182cd))
+* **server:** write the update-failed audit entry before publishing the failed state ([99daba1](https://github.com/mjn81/cove-chat/commit/99daba167b4755c5b54ed4a632a514cb82e2d9aa))
+
 ## [0.11.8](https://github.com/mjn81/cove-chat/compare/v0.11.7...v0.11.8) (2026-11-25)
 
 
