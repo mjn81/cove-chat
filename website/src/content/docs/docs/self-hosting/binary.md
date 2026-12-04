@@ -27,7 +27,7 @@ Install `ffmpeg` (it includes `ffprobe`) so uploaded videos are converted to MP4
 :::
 
 :::note
-The binary serves the API and WebSocket only. Serve the web client separately: use the `mjn81/cove-webclient` image, or build `client-web` and put `dist/` behind any static web server. See [Web client](../../clients/web/).
+The binary serves the API and WebSocket only. Serve the web client separately: use the `ghcr.io/mjn81/cove-webclient` image, or build `client-web` and put `dist/` behind any static web server. See [Web client](../../clients/web/).
 :::
 
 ## systemd service (Linux)
