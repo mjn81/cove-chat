@@ -74,9 +74,11 @@ func dialControl(allowPrivate bool) func(network, address string, c syscall.RawC
 	}
 }
 
-// Options are hooks for tests. The server never sets them: production always uses the guarded dialer and the system's
-// certificate roots, and there is no configuration that changes that.
+// Options tune the outgoing connections. Apart from ClientCert they are hooks for tests: production always uses the
+// guarded dialer and the system's certificate roots, and there is no configuration that changes that.
 type Options struct {
+	// ClientCert, when set, is presented to a peer that asks for a TLS client certificate (mutual TLS).
+	ClientCert *tls.Certificate
 	// Dial replaces the guarded dialer.
 	Dial func(ctx context.Context, network, address string) (net.Conn, error)
 	// RootCAs replaces the system roots.
@@ -102,6 +104,9 @@ func newHTTPClient(allowPrivate bool, o Options) *http.Client {
 	}
 	if o.Dial != nil {
 		transport.DialContext = o.Dial
+	}
+	if o.ClientCert != nil {
+		transport.TLSClientConfig.Certificates = []tls.Certificate{*o.ClientCert}
 	}
 	return &http.Client{
 		Transport: transport,

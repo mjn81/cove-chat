@@ -44,6 +44,9 @@ type AdminOverviewResponse struct {
 	// server runs on. Read-only: they are set in config.toml.
 	DatabaseDriver string `json:"database_driver" example:"badger"`
 	StorageBackend string `json:"storage_backend" example:"local"`
+	// Clustered is true with several servers: restore, reset, deleting the server, self-update and restart are
+	// refused there, so panels hide them.
+	Clustered bool `json:"clustered" example:"false"`
 }
 
 // ConfigSettingResponse is one editable setting with its current value.
@@ -265,6 +268,7 @@ func (h *Handler) AdminOverview(w http.ResponseWriter, r *http.Request) {
 		DataSizeBytes:    dirSize(h.DataDir),
 		DatabaseDriver:   h.Store.Driver(),
 		StorageBackend:   h.storageKind(),
+		Clustered:        h.cluster != nil,
 	})
 }
 

@@ -186,22 +186,22 @@ definitions:
     type: object
   cove_backend_internal_models.MessageType:
     enum:
+    - bot
     - text
     - file
     - voice
     - video
     - invite
     - sticker
-    - bot
     type: string
     x-enum-varnames:
+    - MessageTypeBot
     - MessageTypeText
     - MessageTypeFile
     - MessageTypeVoice
     - MessageTypeVideo
     - MessageTypeInvite
     - MessageTypeSticker
-    - MessageTypeBot
   internal_api.AddMembersRequest:
     properties:
       user_ids:
@@ -254,6 +254,12 @@ definitions:
       channels:
         example: 12
         type: integer
+      clustered:
+        description: |-
+          Clustered is true with several servers: restore, reset, deleting the server, self-update and restart are
+          refused there, so panels hide them.
+        example: false
+        type: boolean
       data_size_bytes:
         example: 10485760
         type: integer

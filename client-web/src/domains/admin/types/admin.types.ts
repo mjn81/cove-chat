@@ -21,6 +21,8 @@ export interface AdminOverview {
 	/** Active database engine and file storage backend; read-only, set in config.toml. */
 	database_driver?: string;
 	storage_backend?: string;
+	/** Several servers share the work: restore, reset, delete, self-update and restart are not available. */
+	clustered?: boolean;
 }
 
 /** `domains` is a list of server domain names. */

@@ -81,6 +81,7 @@ not in `allow`.
 | `domain` | The name other servers know you by. Default: `server.domain`. Do not change it once others know it |
 | `api_url` | Where other servers reach you. Default: `https://<domain>`. Its host must be your domain or a subdomain of it |
 | `allow_private_networks` | Lets other servers resolve to private addresses, for servers inside one organisation's network. Loopback and link-local addresses stay refused |
+| `client_cert_file`, `client_key_file` | Optional certificate and key (PEM, relative to `config.toml`) shown to other servers that require mutual TLS |
 
 `enabled`, `mode`, `allow` and `deny` can be changed live in **Admin > Settings > Federation** (owner only). The
 other keys are set in the file and need a restart. Federation actions go to the
@@ -123,6 +124,13 @@ removing take effect at once, on every server of a cluster.
   key decides.
 
 You trust a server you allow to say truthfully who its users are.
+
+### Mutual TLS (optional)
+
+Signed requests are what identify a server; a client certificate adds a second check at the network edge. To present
+one, set `client_cert_file` and `client_key_file`. To require one from others, configure your reverse proxy to verify
+client certificates for `/fed/*` against the certificate authorities of your peers: Cove itself does not check incoming
+certificates. `/.well-known/cove/server` and your users' own connections must stay reachable without one.
 
 ## What the other server's operator can read
 

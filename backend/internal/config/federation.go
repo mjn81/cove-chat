@@ -1,6 +1,8 @@
 package config
 
 import (
+	"crypto/tls"
+	"path/filepath"
 	"fmt"
 	"net"
 	"net/url"
@@ -35,6 +37,10 @@ type FederationConfig struct {
 	// AllowPrivateNetworks lets peers resolve to private (RFC 1918, ULA, CGNAT) addresses, for servers inside one
 	// institution's network. Loopback and link-local addresses stay refused. File only.
 	AllowPrivateNetworks bool `toml:"allow_private_networks"`
+	// ClientCertFile and ClientKeyFile (PEM, relative to config.toml) are presented to peers whose proxy requires a
+	// TLS client certificate. Optional; requests are signed either way. Both or neither.
+	ClientCertFile string `toml:"client_cert_file"`
+	ClientKeyFile  string `toml:"client_key_file"`
 }
 
 // DefaultFederation is the safe default: off, and allowlist-only once switched on.
@@ -131,6 +137,9 @@ func (c *Config) validateFederation() error {
 	if err := validateDomainList("federation.deny", f.Deny); err != nil {
 		return err
 	}
+	if (f.ClientCertFile == "") != (f.ClientKeyFile == "") {
+		return fmt.Errorf("config: federation.client_cert_file and federation.client_key_file must be set together")
+	}
 	if !f.Enabled {
 		return nil
 	}
@@ -204,4 +213,22 @@ func coerceDomains(v any) (any, error) {
 		out = append(out, str)
 	}
 	return out, nil
+}
+
+// ClientCertificate loads the certificate this server presents to peers, or nil when none is configured.
+func (f FederationConfig) ClientCertificate(configPath string) (*tls.Certificate, error) {
+	if f.ClientCertFile == "" {
+		return nil, nil
+	}
+	resolve := func(file string) string {
+		if filepath.IsAbs(file) {
+			return file
+		}
+		return filepath.Join(filepath.Dir(configPath), file)
+	}
+	cert, err := tls.LoadX509KeyPair(resolve(f.ClientCertFile), resolve(f.ClientKeyFile))
+	if err != nil {
+		return nil, fmt.Errorf("config: federation client certificate: %w", err)
+	}
+	return &cert, nil
 }

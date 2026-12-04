@@ -2,6 +2,7 @@ package federation
 
 import (
 	"context"
+	"crypto/tls"
 	"errors"
 	"net"
 	"net/http"
@@ -103,5 +104,33 @@ func TestClientDoesNotFollowRedirects(t *testing.T) {
 	_ = res.Body.Close()
 	if res.StatusCode != http.StatusFound || followed.Load() != 0 {
 		t.Fatalf("status %d, followed %d times", res.StatusCode, followed.Load())
+	}
+}
+
+func TestClientPresentsConfiguredCertificate(t *testing.T) {
+	var presented atomic.Int32
+	srv := httptest.NewUnstartedServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
+		presented.Store(int32(len(r.TLS.PeerCertificates)))
+	}))
+	srv.TLS = &tls.Config{ClientAuth: tls.RequestClientCert}
+	srv.StartTLS()
+	defer srv.Close()
+	own := srv.TLS.Certificates[0] // any certificate will do: this server asks for one but does not verify it
+	for want, cert := range map[int32]*tls.Certificate{0: nil, 1: &own} {
+		client := newHTTPClient(false, Options{
+			ClientCert: cert,
+			RootCAs:    srv.Client().Transport.(*http.Transport).TLSClientConfig.RootCAs,
+			Dial: func(ctx context.Context, network, _ string) (net.Conn, error) {
+				return (&net.Dialer{}).DialContext(ctx, network, srv.Listener.Addr().String())
+			},
+		})
+		res, err := client.Get("https://example.com/")
+		if err != nil {
+			t.Fatal(err)
+		}
+		_ = res.Body.Close()
+		if presented.Load() != want {
+			t.Fatalf("client certificates seen: %d, want %d", presented.Load(), want)
+		}
 	}
 }

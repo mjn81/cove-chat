@@ -8194,22 +8194,22 @@ const docTemplate = `{
         "cove_backend_internal_models.MessageType": {
             "type": "string",
             "enum": [
+                "bot",
                 "text",
                 "file",
                 "voice",
                 "video",
                 "invite",
-                "sticker",
-                "bot"
+                "sticker"
             ],
             "x-enum-varnames": [
+                "MessageTypeBot",
                 "MessageTypeText",
                 "MessageTypeFile",
                 "MessageTypeVoice",
                 "MessageTypeVideo",
                 "MessageTypeInvite",
-                "MessageTypeSticker",
-                "MessageTypeBot"
+                "MessageTypeSticker"
             ]
         },
         "internal_api.AddMembersRequest": {
@@ -8290,6 +8290,11 @@ const docTemplate = `{
                 "channels": {
                     "type": "integer",
                     "example": 12
+                },
+                "clustered": {
+                    "description": "Clustered is true with several servers: restore, reset, deleting the server, self-update and restart are\nrefused there, so panels hide them.",
+                    "type": "boolean",
+                    "example": false
                 },
                 "data_size_bytes": {
                     "type": "integer",

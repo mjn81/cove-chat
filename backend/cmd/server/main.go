@@ -280,8 +280,13 @@ func main() {
 	}
 
 	// Federation with other servers. It does nothing at all until it is applied with federation.enabled = true.
+	fedCert, err := cfg.Federation.ClientCertificate(config.Path())
+	if err != nil {
+		logger.Fatalf("%v", err)
+	}
 	fed := federation.New(federation.Deps{
-		Store: dataStore, KEK: kek, Storage: blobStorage, Hub: hub, Version: version.Version,
+		Options: federation.Options{ClientCert: fedCert},
+		Store:   dataStore, KEK: kek, Storage: blobStorage, Hub: hub, Version: version.Version,
 		MaxFileBytes: func() int64 {
 			files, video, _ := apiHandler.Settings.Limits()
 			return int64(max(files, video)) << 20

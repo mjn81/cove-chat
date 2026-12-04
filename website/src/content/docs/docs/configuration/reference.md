@@ -497,6 +497,18 @@ Default: `false` (commented out in the example; optional)
 
 true lets peers resolve to private addresses (institutional networks only)
 
+### `federation.client_cert_file`
+
+Default: `""` (commented out in the example; optional)
+
+PEM certificate shown to peers whose proxy requires one (mutual TLS); optional
+
+### `federation.client_key_file`
+
+Default: `""` (commented out in the example; optional)
+
+its private key; both are relative to this file
+
 ## `[privacy]`
 
 When notice_version is set, people must tick a box saying they have read the notice before they can create an

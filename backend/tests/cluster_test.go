@@ -117,6 +117,14 @@ func TestCluster_LiveSettingsApplyOnEveryNode(t *testing.T) {
 		t.Fatalf("config on node A does not show the change: %s", body)
 	}
 
+	// The overview says so, so that panels do not offer what is refused below.
+	resp = mustDo(t, newJSONReq(t, http.MethodGet, c.a.srv.URL+"/api/admin/overview", owner, nil))
+	body, _ = io.ReadAll(resp.Body)
+	_ = resp.Body.Close()
+	if !strings.Contains(string(body), `"clustered":true`) {
+		t.Fatalf("the overview does not say the server is clustered: %s", body)
+	}
+
 	// What needs a restart, or works on one server only, is refused.
 	if got := patch(c.a, map[string]any{"server.http_port": 4001}, clusterPassword); got != http.StatusConflict {
 		t.Fatalf("restart-required setting: %d", got)

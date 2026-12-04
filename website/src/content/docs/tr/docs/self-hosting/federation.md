@@ -64,6 +64,7 @@ deny = []
 | `domain` | Diğer sunucuların sizi tanıdığı ad. Varsayılan: `server.domain`. Başkaları bunu bir kez öğrendikten sonra değiştirmeyin |
 | `api_url` | Diğer sunucuların size ulaştığı adres. Varsayılan: `https://<domain>`. Sunucusu alan adınız ya da bir alt alan adı olmalıdır |
 | `allow_private_networks` | Diğer sunucuların özel adreslere çözülmesine izin verir; tek bir kuruluşun ağı içindeki sunucular içindir. Döngü geri dönüşü ve bağlantı-yerel adresleri yine de reddedilir |
+| `client_cert_file`, `client_key_file` | Karşılıklı TLS isteyen diğer sunuculara gösterilen isteğe bağlı sertifika ve anahtar (PEM, `config.toml` konumuna göre) |
 
 `enabled`, `mode`, `allow` ve `deny` canlı olarak **Yönetim > Ayarlar > Federasyon** üzerinden değiştirilebilir (yalnızca sahip). Diğer anahtarlar dosyada ayarlanır ve yeniden başlatma gerektirir. Federasyon eylemleri [denetim günlüğüne](../../administration/audit-and-retention/) yazılır; reddedilen istekler de yazılır (her sunucu ve neden için en fazla on dakikada bir kayıt).
 
@@ -93,6 +94,14 @@ Sahip ayrıca **Yönetim > Ayarlar > Federasyon** altında `enabled`, `mode`, `a
 - Bir sunucu yalnızca kendi alan adının kişileri adına, yalnızca kendi kişilerinin yer aldığı konuşmaların içinde hareket edebilir ve yalnızca kendi kişilerinin gönderdiklerini düzenleyip silebilir. Bir isteğin göndericisi hakkında söylediği her şey yok sayılır; imzalama anahtarı belirleyicidir.
 
 İzin verdiğiniz bir sunucuya, kullanıcılarının kim olduğunu doğru söylediği için güvenirsiniz.
+
+### Karşılıklı TLS (isteğe bağlı)
+
+Bir sunucuyu tanıtan şey imzalı isteklerdir; istemci sertifikası ağın ucunda ikinci bir denetim ekler. Sertifika
+sunmak için `client_cert_file` ve `client_key_file` ayarlarını yapın. Diğerlerinden sertifika istemek için ters
+vekil sunucunuzu `/fed/*` yolunda istemci sertifikalarını eşlerinizin sertifika yetkililerine göre doğrulayacak
+şekilde yapılandırın: Cove gelen sertifikaları kendisi denetlemez. `/.well-known/cove/server` ve kendi
+kullanıcılarınızın bağlantıları sertifikasız erişilebilir kalmalıdır.
 
 ## Karşı sunucunun işletmecisi neyi okuyabilir
 

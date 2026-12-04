@@ -237,6 +237,8 @@ mode = "open"
 # domain = ""                   # name other servers use for this one; default server.domain. Do not change it later.
 # api_url = ""                  # https URL other servers send requests to; default https://<domain>
 # allow_private_networks = false # true lets peers resolve to private addresses (institutional networks only)
+# client_cert_file = ""         # PEM certificate shown to peers whose proxy requires one (mutual TLS); optional
+# client_key_file = ""          # its private key; both are relative to this file
 
 # ── Privacy notice at sign-up ─────────────────────────────────────────────
 # When notice_version is set, people must tick a box saying they have read the notice before they can create an
