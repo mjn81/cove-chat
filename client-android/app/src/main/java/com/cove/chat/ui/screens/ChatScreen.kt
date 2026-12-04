@@ -284,9 +284,23 @@ fun ChatScreen(
     LaunchedEffect(channelId) {
         ws.keyboardFlow.collect { u -> if (u.channelId == channelId) keyboards = com.cove.chat.bots.BotLogic.applyKeyboardUpdate(keyboards, u) }
     }
+    // Delivery states of your own messages in a federated DM (`message_delivery`). One can arrive right after its
+    // message was sent but before the message event itself is collected, so the newest states are kept briefly and
+    // also applied when that message shows up.
+    val notedDeliveries = remember { java.util.concurrent.ConcurrentHashMap<String, Pair<String, String?>>() }
     LaunchedEffect(channelId) {
-        ws.messageFlow.collect { m ->
-            if (m.channelId == channelId && messages.none { it.id == m.id }) {
+        ws.deliveryFlow.collect { u ->
+            if (u.channelId != channelId) return@collect
+            if (notedDeliveries.size > 200) notedDeliveries.clear()
+            val error = u.error?.takeIf { it.isNotBlank() }
+            notedDeliveries[u.messageId] = u.delivery to error
+            messages = messages.map { if (it.id == u.messageId) it.copy(delivery = u.delivery, deliveryError = error) else it }
+        }
+    }
+    LaunchedEffect(channelId) {
+        ws.messageFlow.collect { incoming ->
+            if (incoming.channelId == channelId && messages.none { it.id == incoming.id }) {
+                val m = notedDeliveries.remove(incoming.id)?.let { (d, e) -> incoming.copy(delivery = d, deliveryError = e) } ?: incoming
                 messages = listOf(m) + messages
                 ws.sendReadReceipt(channelId)
                 if (listState.firstVisibleItemIndex <= 1) listState.animateScrollToItem(0) else if (m.senderId != me) newCount++
@@ -327,6 +341,9 @@ fun ChatScreen(
     val names = channel?.memberNames ?: emptyMap()
     fun nameOf(id: String) = if (id == me) app.preferencesManager.username ?: "You" else names[id] ?: "Unknown"
     val isDm = channel?.isDirectMessage == true
+    // The other server in a federated DM: no calls, Whisper, sticker sharing or friendship, and your own
+    // messages report how far they got towards that server.
+    val remoteDomain = channel?.federatedDomain?.takeIf { it.isNotBlank() }
     val title = channel?.displayName(me) ?: channelName
     // Voice notes and audio files in this chat become the player's playlist (oldest first), so the bar can list them and
     // the next one starts when one ends.
@@ -530,7 +547,13 @@ fun ChatScreen(
                 }
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
-                    Text(title, color = c.textPrimary, fontSize = CoveType.body.fontSize, lineHeight = 1.2.em, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(title, color = c.textPrimary, fontSize = CoveType.body.fontSize, lineHeight = 1.2.em, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                        if (remoteDomain != null) {
+                            Spacer(Modifier.width(6.dp))
+                            com.cove.chat.ui.components.RemoteBadge(remoteDomain)
+                        }
+                    }
                     if (!isDm) Text("${channel?.members?.size ?: 0} members", color = c.textMuted, fontSize = CoveType.caption.fontSize, lineHeight = 1.2.em, maxLines = 1)
                 }
                 }
@@ -578,6 +601,8 @@ fun ChatScreen(
                         m = m,
                         author = nameOf(m.senderId),
                         isBot = channel?.memberBots?.get(m.senderId) == true,
+                        remoteDomain = if (m.senderId != me) channel?.remoteDomainOf(m.senderId) else null,
+                        deliveryDomain = if (m.senderId == me) remoteDomain else null,
                         botPendingId = botPending,
                         botDoneId = botDone,
                         onBotPress = { customId ->
@@ -597,6 +622,7 @@ fun ChatScreen(
                         quotedAuthor = m.replyToId?.let { rid -> messages.firstOrNull { it.id == rid }?.let { nameOf(it.senderId) } },
                         keyVersion = keyVersion,
                         onQuoteClick = { m.replyToId?.let { jumpTo(it) } },
+                        document = channel?.isSystemChat == true,
                         onOpenChat = onOpenChat,
                         onInvite = { inviteDialog = it },
                         onMention = { u -> mentionMembers.firstOrNull { it.username.equals(u, ignoreCase = true) }?.let { profileMention = it } },
@@ -670,7 +696,8 @@ fun ChatScreen(
                 }
             )
         } else ChatInputBar(
-            onSendSticker = { p, i -> sendSticker(p, i) },
+            // Sticker packs cannot be shared with someone on another server; null hides the Stickers tab.
+            onSendSticker = if (remoteDomain == null) ({ p, i -> sendSticker(p, i) }) else null,
             input = input,
             onInputChange = { input = it },
             targetLabel = if (isDm) "@$title" else "#$title",
@@ -741,7 +768,9 @@ fun ChatScreen(
                 onOpenChat = { id, name -> showProfile = false; if (id != channelId) onOpenChat(id, name) },
                 onCall = { id, name, video -> showProfile = false; onCallIn(id, name, video) },
                 onStartWhisper = { id, name -> showProfile = false; onStartWhisper(id, name) },
-                canContact = channel?.isSystemChat != true
+                canContact = channel?.isSystemChat != true,
+                // A person on another server cannot be called, whispered to or befriended.
+                remoteDomain = remoteDomain
             )
         } else channel?.let { ch ->
             ChannelProfileDialog(
@@ -787,7 +816,8 @@ fun ChatScreen(
             onDismiss = { profileMention = null },
             onOpenChat = { id, name -> profileMention = null; if (id != channelId) onOpenChat(id, name) },
             onCall = { id, name, video -> profileMention = null; onCallIn(id, name, video) },
-            onStartWhisper = { id, name -> profileMention = null; onStartWhisper(id, name) }
+            onStartWhisper = { id, name -> profileMention = null; onStartWhisper(id, name) },
+            remoteDomain = channel?.remoteDomainOf(m.id)
         )
     }
 
@@ -877,6 +907,10 @@ private fun MessageRow(
     m: Message,
     author: String,
     isBot: Boolean,
+    /** The author's home server when they are on another one (federation badge next to the name). */
+    remoteDomain: String?,
+    /** The other server of this federated DM when the message is your own; null otherwise (no delivery UI). */
+    deliveryDomain: String?,
     botPendingId: String?,
     botDoneId: String?,
     onBotPress: (customId: String) -> Unit,
@@ -895,7 +929,9 @@ private fun MessageRow(
     onTap: () -> Unit,
     onLongPress: () -> Unit,
     onReply: () -> Unit,
-    onForward: () -> Unit
+    onForward: () -> Unit,
+    // The Cove account's notices (release notes) are curated Markdown and render as documents.
+    document: Boolean = false
 ) {
     val c = CoveTheme.extendedColors
     // keyVersion forces a re-decrypt once the channel key has arrived over the socket.
@@ -964,6 +1000,7 @@ private fun MessageRow(
                     Row(verticalAlignment = Alignment.Bottom) {
                         Text(author, color = c.textPrimary, fontSize = CoveType.body.fontSize, fontWeight = FontWeight.Bold)
                         if (isBot) { Spacer(Modifier.width(6.dp)); com.cove.chat.ui.components.BotBadge(Modifier.align(Alignment.CenterVertically)) }
+                        if (remoteDomain != null) { Spacer(Modifier.width(6.dp)); com.cove.chat.ui.components.RemoteBadge(remoteDomain, Modifier.align(Alignment.CenterVertically)) }
                         Spacer(Modifier.width(8.dp))
                         Text(m.timeLabel(), color = c.textMuted, fontSize = CoveType.caption.fontSize)
                     }
@@ -989,6 +1026,13 @@ private fun MessageRow(
                     }
                 }
                 val fileMeta = remember(m.id, m.ciphertext, keyVersion) { m.fileMeta() }
+                // Delivery to the other server of a federated DM (own messages only): "delivered" is the tick at the
+                // end of the last text line, "pending"/"failed" render as their own little row below the bubble.
+                val delivery = deliveryDomain?.let { d -> m.delivery.takeIf { it.isNotBlank() }?.let { s -> d to s } }
+                val plainTextFlow = fileMeta == null && m.type != "invite" && m.type != "bot" && m.type != "sticker" &&
+                    !(m.type == "text" && com.cove.chat.emoji.StickerLogic.parseShare(text) != null) &&
+                    com.cove.chat.data.remote.ApiStandard.isKnownMessageType(m.type) &&
+                    emojiClass is com.cove.chat.emoji.EmojiMessageClass.Normal
                 if (fileMeta != null) {
                     when (m.type) {
                         "voice" -> VoiceBubble(m.channelId, fileMeta, keyVersion, author)
@@ -1026,7 +1070,9 @@ private fun MessageRow(
                 } else Row(verticalAlignment = Alignment.Bottom) {
                     MessageText(
                         text, color = c.textPrimary, fontSize = CoveType.body.fontSize, linkColor = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.weight(1f, fill = false), onMention = onMention, onInvite = onInvite, onLongPress = onLongPress
+                        modifier = Modifier.weight(1f, fill = false), onMention = onMention, onInvite = onInvite, onLongPress = onLongPress,
+                        document = document,
+                        endBadge = if (delivery?.second == "delivered") ({ com.cove.chat.ui.components.DeliveryTick(delivery!!.first) }) else null
                     )
                     if (m.editedAt != null) {
                         Spacer(Modifier.width(6.dp))
@@ -1035,6 +1081,12 @@ private fun MessageRow(
                 }
                 // A channel invite in the text gets a card with the channel's details and a Join / Open button.
                 if (fileMeta == null) InviteLinks.code(text)?.let { InviteCard(it, onOpenChat, Modifier.padding(top = 6.dp)) }
+                if (delivery != null && !(delivery.second == "delivered" && plainTextFlow)) {
+                    com.cove.chat.ui.components.DeliveryStatusLine(
+                        domain = delivery.first, state = delivery.second, error = m.deliveryError,
+                        modifier = Modifier.padding(top = 2.dp)
+                    )
+                }
             }
         }
     }

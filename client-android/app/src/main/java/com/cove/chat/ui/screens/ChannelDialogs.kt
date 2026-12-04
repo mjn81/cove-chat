@@ -124,11 +124,18 @@ fun MembersDialog(channel: Channel, me: String, onDismiss: () -> Unit, onChanged
                 ids.forEach { id ->
                     item(key = id) {
                         val role = channel.memberRoles[id] ?: 0
+                        val remote = channel.remoteDomainOf(id)
+                        // Remote members cannot be given roles; removing them from the channel stays possible.
                         val manageable = id != me && myRole >= ROLE_ADMIN && role < myRole
+                        val canSetRole = manageable && remote == null
                         Box {
                             CoveListRow(
                                 title = (channel.memberNames[id] ?: "Unknown") + if (id == me) " (you)" else "",
-                                titleBadge = if (channel.memberBots[id] == true) ({ com.cove.chat.ui.components.BotBadge() }) else null,
+                                titleBadge = when {
+                                    remote != null -> ({ com.cove.chat.ui.components.RemoteBadge(remote) })
+                                    channel.memberBots[id] == true -> ({ com.cove.chat.ui.components.BotBadge() })
+                                    else -> null
+                                },
                                 onClick = if (id != me) ({ menuFor = id }) else null,
                                 contentPadding = PaddingValues(horizontal = Spacing.lg, vertical = 6.dp),
                                 leading = {
@@ -142,7 +149,7 @@ fun MembersDialog(channel: Channel, me: String, onDismiss: () -> Unit, onChanged
                             )
                             DropdownMenu(expanded = menuFor == id, onDismissRequest = { menuFor = null }) {
                                 DropdownMenuItem(text = { Text("View profile") }, onClick = { menuFor = null; onViewProfile(id) })
-                                if (manageable && myRole >= ROLE_OWNER) {
+                                if (canSetRole && myRole >= ROLE_OWNER) {
                                     DropdownMenuItem(
                                         text = { Text(if (role >= ROLE_ADMIN) "Remove admin" else "Make admin") },
                                         onClick = {

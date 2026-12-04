@@ -245,7 +245,7 @@ object Translations {
             { "أرسل ${mapOf("photo" to "صورة", "file" to "ملفًا", "voice message" to "رسالة صوتية", "video message" to "رسالة فيديو")[it.groupValues[1]]}" },
             { mapOf("photo" to "Отправлено фото", "file" to "Отправлен файл", "voice message" to "Отправлено голосовое сообщение", "video message" to "Отправлено видеосообщение").getValue(it.groupValues[1]) },
             { mapOf("photo" to "Bir fotoğraf gönderdi", "file" to "Bir dosya gönderdi", "voice message" to "Bir sesli mesaj gönderdi", "video message" to "Bir video mesajı gönderdi").getValue(it.groupValues[1]) })
-    ) + BotsPatterns + Phase0Patterns
+    ) + BotsPatterns + Phase0Patterns + FederationPatterns
 
     val fa: Map<String, String> = mapOf(
         "ADMIN" to "مدیر", "OWNER" to "مالک", "MEMBER" to "عضو",
@@ -325,7 +325,7 @@ object Translations {
         "Couldn't read the image." to "خواندن تصویر ممکن نشد.", "Sent" to "ارسال شد", "Attach" to "پیوست", "Chat" to "گفتگو", "Close" to "بستن", "Change password" to "تغییر گذرواژه",
         "Cancel" to "لغو", "Waiting…" to "در انتظار…", "Safety number" to "عدد ایمنی", "Your request was declined." to "درخواست شما رد شد.", "The other person ended the session." to "طرف مقابل نشست را پایان داد.",
         "Couldn't establish the encrypted session." to "برقراری نشست رمزنگاری‌شده ممکن نشد."
-    ) + ExtraFa + ParityFa + ThemesEmojiFa + BotsFa + Phase0Fa + AdminFa + com.cove.chat.data.remote.ApiErrors.fa
+    ) + ExtraFa + ParityFa + ThemesEmojiFa + BotsFa + Phase0Fa + AdminFa + FedFa + com.cove.chat.data.remote.ApiErrors.fa
 
     val ar: Map<String, String> = mapOf(
         "ADMIN" to "مشرف", "OWNER" to "المالك", "MEMBER" to "عضو",
@@ -405,9 +405,9 @@ object Translations {
         "Couldn't read the image." to "تعذرت قراءة الصورة.", "Sent" to "تم الإرسال", "Attach" to "إرفاق", "Chat" to "محادثة", "Change password" to "تغيير كلمة المرور",
         "Waiting…" to "في الانتظار…", "Your request was declined." to "تم رفض طلبك.", "The other person ended the session." to "أنهى الطرف الآخر الجلسة.",
         "Couldn't establish the encrypted session." to "تعذر إنشاء الجلسة المشفرة."
-    ) + ExtraAr + ParityAr + ThemesEmojiAr + BotsAr + Phase0Ar + AdminAr + com.cove.chat.data.remote.ApiErrors.ar
+    ) + ExtraAr + ParityAr + ThemesEmojiAr + BotsAr + Phase0Ar + AdminAr + FedAr + com.cove.chat.data.remote.ApiErrors.ar
 
-    val ru: Map<String, String> = CoreRu + ExtraRu + ParityRu + ThemesEmojiRu + BotsRu + Phase0Ru + AdminRu + com.cove.chat.data.remote.ApiErrors.ru
+    val ru: Map<String, String> = CoreRu + ExtraRu + ParityRu + ThemesEmojiRu + BotsRu + Phase0Ru + AdminRu + FedRu + com.cove.chat.data.remote.ApiErrors.ru
 
-    val tr: Map<String, String> = CoreTr + ExtraTr + ParityTr + ThemesEmojiTr + BotsTr + Phase0Tr + AdminTr + ScreensTr + com.cove.chat.data.remote.ApiErrors.tr
+    val tr: Map<String, String> = CoreTr + ExtraTr + ParityTr + ThemesEmojiTr + BotsTr + Phase0Tr + AdminTr + ScreensTr + FedTr + com.cove.chat.data.remote.ApiErrors.tr
 }

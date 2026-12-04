@@ -101,6 +101,8 @@ private fun ProfileRow(icon: ImageVector, label: String, tint: Color, enabled: B
  * call, video call, whisper), then rows for the friend action that fits the relationship and Block.
  *
  * @param canContact false disables calls and whisper, for the automated system accounts that cannot reply.
+ * @param remoteDomain the person's home server when they are on another one (federation): hides calls, Whisper and
+ *   the friend actions, since none of them cross servers, and shows the `@domain` badge next to the name.
  * @param onOpenChat receives the DM id and name.
  * @param onCall starts a call in the DM with that id (`withVideo` picks voice or video).
  * @param onEditProfile for your own profile: opens settings (photos, name, status).
@@ -116,6 +118,7 @@ fun MemberProfileDialog(
     onCall: (channelId: String, name: String, withVideo: Boolean) -> Unit = { _, _, _ -> },
     onStartWhisper: (userId: String, name: String) -> Unit = { _, _ -> },
     canContact: Boolean = true,
+    remoteDomain: String? = null,
     /** When this is your own profile, shows an "Edit profile" row that opens settings. */
     onEditProfile: (() -> Unit)? = null
 ) {
@@ -203,7 +206,13 @@ fun MemberProfileDialog(
             }
 
             Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(username, color = c.textPrimary, fontSize = 22.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                    Text(username, color = c.textPrimary, fontSize = 22.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                    if (remoteDomain != null) {
+                        Spacer(Modifier.width(8.dp))
+                        com.cove.chat.ui.components.RemoteBadge(remoteDomain)
+                    }
+                }
                 profile?.let { p ->
                     val online = p.status == "online"
                     Text(p.status.replaceFirstChar { it.uppercase() }, color = if (online) c.statusOnline else c.textMuted, fontSize = 13.sp)
@@ -220,10 +229,13 @@ fun MemberProfileDialog(
                 Spacer(Modifier.height(16.dp))
                 Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     ActionTile(Icons.Outlined.ChatBubbleOutline, "Message", !busy, Modifier.weight(1f)) { withDm { onOpenChat(it, username) } }
-                    val reachable = canContact && relation != RelationState.Blocked && !busy
-                    ActionTile(Icons.Outlined.Phone, "Call", reachable, Modifier.weight(1f)) { withDm { onCall(it, username, false) } }
-                    ActionTile(Icons.Outlined.Videocam, "Video", reachable, Modifier.weight(1f)) { withDm { onCall(it, username, true) } }
-                    ActionTile(Icons.Outlined.TheaterComedy, "Whisper", reachable, Modifier.weight(1f)) { onStartWhisper(userId, username) }
+                    // A person on another server cannot be called or whispered to; only the Message tile remains.
+                    if (remoteDomain == null) {
+                        val reachable = canContact && relation != RelationState.Blocked && !busy
+                        ActionTile(Icons.Outlined.Phone, "Call", reachable, Modifier.weight(1f)) { withDm { onCall(it, username, false) } }
+                        ActionTile(Icons.Outlined.Videocam, "Video", reachable, Modifier.weight(1f)) { withDm { onCall(it, username, true) } }
+                        ActionTile(Icons.Outlined.TheaterComedy, "Whisper", reachable, Modifier.weight(1f)) { onStartWhisper(userId, username) }
+                    }
                 }
                 if (busy) Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
@@ -231,15 +243,20 @@ fun MemberProfileDialog(
 
                 Spacer(Modifier.height(8.dp))
                 Box(Modifier.fillMaxWidth().height(1.dp).background(c.border))
-                when (relation) {
-                    RelationState.None -> ProfileRow(Icons.Outlined.PersonAdd, "Add friend", primary, !busy) { act("request") }
-                    RelationState.Requested -> ProfileRow(Icons.Outlined.Close, "Cancel friend request", c.textMuted, !busy) { act("cancel") }
-                    RelationState.Incoming -> {
-                        ProfileRow(Icons.Outlined.HowToReg, "Accept friend request", primary, !busy) { act("accept") }
-                        ProfileRow(Icons.Outlined.Close, "Decline request", c.textMuted, !busy) { act("decline") }
+                // Friendships stay on this server, so a remote person gets no friend rows at all.
+                if (remoteDomain == null) {
+                    when (relation) {
+                        RelationState.None -> ProfileRow(Icons.Outlined.PersonAdd, "Add friend", primary, !busy) { act("request") }
+                        RelationState.Requested -> ProfileRow(Icons.Outlined.Close, "Cancel friend request", c.textMuted, !busy) { act("cancel") }
+                        RelationState.Incoming -> {
+                            ProfileRow(Icons.Outlined.HowToReg, "Accept friend request", primary, !busy) { act("accept") }
+                            ProfileRow(Icons.Outlined.Close, "Decline request", c.textMuted, !busy) { act("decline") }
+                        }
+                        RelationState.Friend -> ProfileRow(Icons.Outlined.PersonRemove, "Remove friend", c.textPrimary, !busy) { act("remove") }
+                        RelationState.Blocked -> ProfileRow(Icons.Outlined.Block, "Unblock", primary, !busy) { act("unblock") }
                     }
-                    RelationState.Friend -> ProfileRow(Icons.Outlined.PersonRemove, "Remove friend", c.textPrimary, !busy) { act("remove") }
-                    RelationState.Blocked -> ProfileRow(Icons.Outlined.Block, "Unblock", primary, !busy) { act("unblock") }
+                } else if (relation == RelationState.Blocked) {
+                    ProfileRow(Icons.Outlined.Block, "Unblock", primary, !busy) { act("unblock") }
                 }
                 if (relation != RelationState.Blocked) ProfileRow(Icons.Outlined.Block, "Block user", danger, !busy) { confirmBlock = true }
                 Spacer(Modifier.height(8.dp))

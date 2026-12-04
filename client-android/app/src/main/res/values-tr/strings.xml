@@ -16,4 +16,22 @@
     <string name="unmute">Sesi aç</string>
     <string name="video_on">Kamerayı aç</string>
     <string name="video_off">Kamerayı kapat</string>
+    <!-- Federasyon (aşama 3.6): uzak kullanıcılar, adres araması ve teslimat durumu. -->
+    <string name="federation_badge_title">Başka bir sunucuda: %1$s</string>
+    <string name="federation_search_section">Başka bir sunucuda</string>
+    <string name="federation_search_hint">Bu kişiyi %1$s üzerinde ara</string>
+    <string name="federation_delivery_delivered">%1$s sunucusuna iletildi</string>
+    <string name="federation_delivery_pending">%1$s sunucusuna iletilmeyi bekliyor</string>
+    <string name="federation_delivery_failed">%1$s sunucusuna iletilemedi.</string>
+    <string name="federation_delivery_unreachable">Diğer sunucuya ulaşılamadı.</string>
+    <string name="federation_reason_queue_full">O sunucu için çok fazla mesaj bekliyor.</string>
+    <string name="federation_reason_expired">Sunucuya bir hafta boyunca ulaşılamadı.</string>
+    <string name="federation_reason_refused">Alıcı bunu kabul etmiyor.</string>
+    <string name="federation_reason_peer_removed">O sunucu kaldırıldı.</string>
+    <string name="federation_reason_not_allowed">O sunucuya artık izin verilmiyor.</string>
+    <string name="federation_reason_file_too_large">Dosya o sunucu için çok büyük.</string>
+    <string name="federation_reason_file_invalid">Dosya kopyalanamadı.</string>
+    <string name="federation_reason_unknown_recipient">Alıcı artık yok.</string>
+    <string name="federation_reason_unsupported_username">Kullanıcı adınız diğer sunucularla kullanılamıyor.</string>
+    <string name="federation_reason_other">Diğer sunucu bunu kabul etmedi.</string>
 </resources>

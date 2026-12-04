@@ -226,8 +226,12 @@ fun ChannelListScreen(
                         subtitle = preview,
                         titleColor = if (ch.unreadCount > 0) CoveTheme.extendedColors.textPrimary else CoveTheme.extendedColors.textMuted,
                         onClick = { onChannelSelected(ch.id, name) },
-                        // A DM with a bot shows the BOT badge next to the name.
-                        titleBadge = if (ch.isDirectMessage && ch.members.any { it != me && ch.memberBots[it] == true }) ({ com.cove.chat.ui.components.BotBadge() }) else null,
+                        // A federated DM shows the remote server's domain; a DM with a bot shows the BOT badge.
+                        titleBadge = when {
+                            ch.isFederated -> ({ com.cove.chat.ui.components.RemoteBadge(ch.federatedDomain) })
+                            ch.isDirectMessage && ch.members.any { it != me && ch.memberBots[it] == true } -> ({ com.cove.chat.ui.components.BotBadge() })
+                            else -> null
+                        },
                         leading = {
                             if (ch.isDirectMessage) {
                                 val other = ch.members.firstOrNull { it != CoveApp.instance.preferencesManager.userId } ?: ch.id

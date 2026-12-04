@@ -3,6 +3,7 @@ package com.cove.chat.data.remote
 import com.cove.chat.crypto.CryptoManager
 import com.cove.chat.data.local.PreferencesManager
 import com.cove.chat.data.model.ChannelKeyPayload
+import com.cove.chat.data.model.DeliveryUpdate
 import com.cove.chat.data.model.Message
 import com.cove.chat.data.model.MessageDeletePayload
 import com.cove.chat.data.model.OutboundChatMessagePayload
@@ -64,6 +65,10 @@ class WebSocketManager(private val prefs: PreferencesManager) {
     /** `message_update` (edit) events carry the full updated message. */
     private val _messageUpdateFlow = MutableSharedFlow<Message>(extraBufferCapacity = 64)
     val messageUpdateFlow: SharedFlow<Message> = _messageUpdateFlow.asSharedFlow()
+
+    /** `message_delivery`: how far one of your own messages got towards the other server (federation). */
+    private val _deliveryFlow = MutableSharedFlow<DeliveryUpdate>(extraBufferCapacity = 64)
+    val deliveryFlow: SharedFlow<DeliveryUpdate> = _deliveryFlow.asSharedFlow()
 
     private val _messageDeleteFlow = MutableSharedFlow<MessageDeletePayload>(extraBufferCapacity = 64)
     val messageDeleteFlow: SharedFlow<MessageDeletePayload> = _messageDeleteFlow.asSharedFlow()
@@ -170,6 +175,7 @@ class WebSocketManager(private val prefs: PreferencesManager) {
                 }
                 "message" -> _messageFlow.emit(json.decodeFromJsonElement<Message>(payload))
                 "message_update" -> _messageUpdateFlow.emit(json.decodeFromJsonElement<Message>(payload))
+                "message_delivery" -> _deliveryFlow.emit(json.decodeFromJsonElement<DeliveryUpdate>(payload))
                 "message_delete" -> _messageDeleteFlow.emit(json.decodeFromJsonElement<MessageDeletePayload>(payload))
                 "channel_update", "channel_delete" -> _channelsChangedFlow.emit(Unit)
                 "keyboard_update" -> _keyboardFlow.emit(json.decodeFromJsonElement<com.cove.chat.bots.KeyboardUpdate>(payload))

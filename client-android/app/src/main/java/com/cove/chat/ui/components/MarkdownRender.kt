@@ -133,7 +133,7 @@ fun MarkdownDocument(text: String, color: Color, linkColor: Color, fontSize: Tex
 }
 
 @Composable
-private fun MdBlockView(block: MdBlock, color: Color, linkColor: Color, fontSize: TextUnit, depth: Int) {
+internal fun MdBlockView(block: MdBlock, color: Color, linkColor: Color, fontSize: TextUnit, depth: Int) {
     val c = CoveTheme.extendedColors
     val codeBg = c.card
     when (block) {

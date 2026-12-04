@@ -16,4 +16,22 @@
     <string name="unmute">Включить микрофон</string>
     <string name="video_on">Включить видео</string>
     <string name="video_off">Выключить видео</string>
+    <!-- Федерация (этап 3.6): пользователи других серверов, поиск по адресу и статус доставки. -->
+    <string name="federation_badge_title">На другом сервере: %1$s</string>
+    <string name="federation_search_section">На другом сервере</string>
+    <string name="federation_search_hint">Найти этого пользователя на %1$s</string>
+    <string name="federation_delivery_delivered">Доставлено на %1$s</string>
+    <string name="federation_delivery_pending">Ожидает доставки на %1$s</string>
+    <string name="federation_delivery_failed">Не доставлено на %1$s.</string>
+    <string name="federation_delivery_unreachable">Не удалось связаться с тем сервером.</string>
+    <string name="federation_reason_queue_full">Для того сервера накопилось слишком много сообщений.</string>
+    <string name="federation_reason_expired">Сервер был недоступен неделю.</string>
+    <string name="federation_reason_refused">Получатель не принимает это.</string>
+    <string name="federation_reason_peer_removed">Тот сервер удалён.</string>
+    <string name="federation_reason_not_allowed">Тот сервер больше не разрешён.</string>
+    <string name="federation_reason_file_too_large">Файл слишком велик для того сервера.</string>
+    <string name="federation_reason_file_invalid">Не удалось скопировать файл.</string>
+    <string name="federation_reason_unknown_recipient">Получателя больше нет.</string>
+    <string name="federation_reason_unsupported_username">Ваше имя пользователя нельзя использовать с другими серверами.</string>
+    <string name="federation_reason_other">Другой сервер это не принял.</string>
 </resources>

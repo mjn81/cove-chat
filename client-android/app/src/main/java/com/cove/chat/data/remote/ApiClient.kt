@@ -282,6 +282,14 @@ class ApiClient(private val prefs: PreferencesManager) {
     }
 
     /**
+     * Looks up someone on another server by their `name@server` address (federation); this server asks theirs,
+     * if its federation policy allows it. 404 unknown/undeliverable, 403 peer not allowed, 400 bad address.
+     */
+    suspend fun federationLookup(address: String): Result<UserSummary> = runCatching {
+        client.get(url("/api/federation/lookup")) { bearer(); parameter("address", address) }.ok().body()
+    }
+
+    /**
      * Newest-first page of messages. [cursor] is the previous page's `nextCursor` (opaque); the answer's
      * [PageResponse.nextCursor] leads to the next older page and is empty once the conversation start is reached.
      */
