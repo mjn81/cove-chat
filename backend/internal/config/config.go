@@ -3,6 +3,7 @@ package config
 import (
 	"crypto/rand"
 	"encoding/base64"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -32,7 +33,22 @@ type Config struct {
 	Metrics      MetricsConfig      `toml:"metrics"`
 	Retention    RetentionConfig    `toml:"retention"`
 	Privacy      PrivacyConfig      `toml:"privacy"`
+	Cluster      ClusterConfig      `toml:"cluster"`
 }
+
+// ClusterConfig makes several servers behind one address work as one (see the clustering docs). With an empty
+// RedisURL the server is on its own and connects to no Redis.
+type ClusterConfig struct {
+	// RedisURL is a redis:// or rediss:// URL; COVE_REDIS_URL overrides it. It may carry a password.
+	RedisURL string `toml:"redis_url"`
+	// NodeID names this server among the others; default the host name.
+	NodeID string `toml:"node_id"`
+	// Media says whether this server may host calls. In raw_udp mode exactly one server must.
+	Media bool `toml:"media"`
+}
+
+// Enabled reports whether the server is one of a cluster.
+func (c ClusterConfig) Enabled() bool { return c.RedisURL != "" }
 
 // Registration modes.
 const (
@@ -229,6 +245,7 @@ const configPath = "config.toml"
 func defaults() *Config {
 	return &Config{
 		Captcha: CaptchaConfig{Difficulty: "medium"},
+		Cluster: ClusterConfig{Media: true},
 		Emoji:   EmojiConfig{EnabledStyles: append([]string(nil), EmojiStyleIDs...), DefaultStyle: DefaultEmojiStyle},
 		Bots:    DefaultBots(),
 		Packs:   PacksConfig{UserUploadsEnabled: true, MaxPacksPerUser: 10, MaxStickersPerPack: 60, MaxUserStorageMB: 20},
@@ -324,6 +341,9 @@ func Load() (*Config, error) {
 	if v := os.Getenv("COVE_S3_SECRET_KEY"); v != "" {
 		cfg.Storage.S3.SecretKey = v
 	}
+	if v := os.Getenv("COVE_REDIS_URL"); v != "" {
+		cfg.Cluster.RedisURL = v
+	}
 
 	if err := cfg.Validate(); err != nil {
 		return nil, err
@@ -337,6 +357,11 @@ func Load() (*Config, error) {
 	// Dev mode override (keeps development convenience)
 	if os.Getenv("NODE_ENV") == "development" || os.Getenv("GO_ENV") == "development" {
 		cfg.Server.Dev = true
+	}
+
+	// Every node of a cluster must hold the same password, so one is never made up for a single node.
+	if cfg.Security.MasterPassword == "" && cfg.Cluster.Enabled() {
+		return nil, errors.New("config: a cluster needs the same master password on every node: set COVE_MASTER_PASSWORD or security.master_password")
 	}
 
 	// If still unset, generate a secure random password and persist it.

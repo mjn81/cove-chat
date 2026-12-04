@@ -24,6 +24,7 @@ jobs:
       android: ${{ steps.f.outputs.android }}
       version: ${{ steps.f.outputs.version }}
       ops: ${{ steps.f.outputs.ops }}
+      cluster: ${{ steps.f.outputs.cluster }}
     steps:
       - uses: actions/checkout@v4
       - uses: dorny/paths-filter@v4
@@ -45,6 +46,11 @@ jobs:
               - '.github/workflows/ci.yml'
             ops:
               - 'ops/**'
+              - '.github/workflows/ci.yml'
+            cluster:
+              - 'backend/**'
+              - 'examples/docker-compose/cluster/**'
+              - 'deploy/helm/**'
               - '.github/workflows/ci.yml'
             version:
               - 'VERSION'
@@ -166,9 +172,31 @@ jobs:
       - name: Caddyfile is valid
         run: docker run --rm -v "$PWD/ops/proxy:/etc/caddy:ro" caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile
 
+  cluster:
+    # Two server nodes behind Caddy with PostgreSQL, Redis and SeaweedFS, from the image of this checkout: sign in on
+    # one node, receive on the other, join a call hosted on the other.
+    needs: changes
+    if: needs.changes.outputs.cluster == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - name: Helm chart renders
+        run: |
+          helm lint deploy/helm/cove --set existingSecret=cove
+          helm template cove deploy/helm/cove --set existingSecret=cove > /dev/null
+          helm template cove deploy/helm/cove --set secrets.masterPassword=x,secrets.databaseDSN=x,secrets.redisURL=x,ingress.enabled=true > /dev/null
+      - name: Smoke script
+        run: shellcheck examples/docker-compose/cluster/smoke.sh
+      - run: docker build -t cove-server:local backend
+      - run: bash examples/docker-compose/cluster/smoke.sh
+
   ci-gate:
     if: always()
-    needs: [changes, backend, backend-postgres, web, android, version, ops]
+    needs: [changes, backend, backend-postgres, web, android, version, ops, cluster]
     runs-on: ubuntu-latest
     steps:
       - name: Fail if any job failed or was cancelled

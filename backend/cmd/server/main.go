@@ -31,10 +31,12 @@ import (
 	"context"
 	"flag"
 	"fmt"
+	"net"
 	"net/http"
 	"os"
 	"os/signal"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"syscall"
 	"time"
@@ -45,7 +47,10 @@ import (
 	"cove/backend/internal/backends"
 	"cove/backend/internal/bots"
 	"cove/backend/internal/auth"
+	"cove/backend/internal/calls"
 	"cove/backend/internal/captcha"
+	"cove/backend/internal/cluster"
+	"cove/backend/internal/clusternode"
 	"cove/backend/internal/config"
 	"cove/backend/internal/crypto"
 	"cove/backend/internal/db"
@@ -91,6 +96,15 @@ func main() {
 	// ── 2. Derive KEK ─────────────────────────────────────────────────────
 	kek := crypto.DeriveKEK(cfg.Security.MasterPassword)
 
+	// ── 2b. Cluster (several servers behind one address) ──────────────────
+	// Without cluster.redis_url there is no Redis connection and this server is on its own. The one-off restore
+	// command works on a stopped cluster and does not join it.
+	var node *cluster.Node
+	if restoring := len(os.Args) >= 2 && os.Args[1] == "restore"; cfg.Cluster.Enabled() && !restoring {
+		node = connectCluster(cfg, kek)
+		defer func() { _ = node.Close() }()
+	}
+
 	// ── 3. Open the database (BadgerDB or PostgreSQL) ─────────────────────
 	// A damaged embedded table file would stop the server from starting at all, so it is repaired first and the
 	// admins are told once the chat is up. OpenDatabase also refuses to start on an empty database when the other
@@ -109,20 +123,6 @@ func main() {
 		_ = database.Close()
 	}()
 
-	stopGC := make(chan struct{})
-	go func() {
-		t := time.NewTicker(5 * time.Minute)
-		defer t.Stop()
-		for {
-			select {
-			case <-stopGC:
-				return
-			case <-t.C:
-				_ = database.RunGC()
-			}
-		}
-	}()
-
 	// ── 5. App layers ──────────────────────────────────────────────────────
 	dataStore := store.New(database)
 
@@ -132,41 +132,58 @@ func main() {
 	if len(os.Args) >= 3 && os.Args[1] == "restore" {
 		os.Exit(runRestore(dataStore, os.Args[2], len(os.Args) > 3 && os.Args[3] == "--force"))
 	}
-	// Files and messages written before File.MessageID existed are linked once.
-	if n, err := dataStore.BackfillFileMessages(kek); err != nil {
-		logger.Warnf("files: could not link existing files to their messages: %v", err)
-	} else if n > 0 {
-		logger.Infof("files: linked %d existing files to their messages", n)
-	}
-	// Audit entries written before the hash chain existed are linked once, oldest first.
-	if n, err := dataStore.ChainAudit(); err != nil {
-		logger.Warnf("audit: could not chain existing entries: %v", err)
-	} else if n > 0 {
-		logger.Infof("audit: linked %d existing entries into the hash chain", n)
-	}
 	tokenTTL := time.Duration(cfg.Security.TokenExpireHours) * time.Hour
-	sessions := auth.NewSessionStore(tokenTTL, database)
-
-	// Registration invites declared in config.toml are mirrored into the DB,
-	// and a configured owner_username can reclaim ownership (lost-login recovery).
-	var inviteSpecs []models.InviteSpec
-	for _, inv := range cfg.Registration.Invites {
-		spec := models.InviteSpec{Code: inv.Code, Note: inv.Note, MaxUses: inv.MaxUses}
-		if inv.ExpiresAt != "" {
-			if t, perr := time.Parse(time.RFC3339, inv.ExpiresAt); perr == nil {
-				spec.ExpiresAt = &t
+	// One-off writes made at start-up. Nodes of a cluster that start together take turns.
+	startupWrites := func() error {
+		// Files and messages written before File.MessageID existed are linked once.
+		if n, err := dataStore.BackfillFileMessages(kek); err != nil {
+			logger.Warnf("files: could not link existing files to their messages: %v", err)
+		} else if n > 0 {
+			logger.Infof("files: linked %d existing files to their messages", n)
+		}
+		// Audit entries written before the hash chain existed are linked once, oldest first.
+		if n, err := dataStore.ChainAudit(); err != nil {
+			logger.Warnf("audit: could not chain existing entries: %v", err)
+		} else if n > 0 {
+			logger.Infof("audit: linked %d existing entries into the hash chain", n)
+		}
+		// Registration invites declared in config.toml are mirrored into the DB,
+		// and a configured owner_username can reclaim ownership (lost-login recovery).
+		var inviteSpecs []models.InviteSpec
+		for _, inv := range cfg.Registration.Invites {
+			spec := models.InviteSpec{Code: inv.Code, Note: inv.Note, MaxUses: inv.MaxUses}
+			if inv.ExpiresAt != "" {
+				if t, perr := time.Parse(time.RFC3339, inv.ExpiresAt); perr == nil {
+					spec.ExpiresAt = &t
+				}
+			}
+			inviteSpecs = append(inviteSpecs, spec)
+		}
+		if err := dataStore.SeedConfigInvites(inviteSpecs); err != nil {
+			logger.Warnf("registration: could not sync config invites: %v", err)
+		}
+		if cfg.Admin.OwnerUsername != "" {
+			if err := dataStore.RecoverOwner(cfg.Admin.OwnerUsername); err != nil {
+				logger.Warnf("admin: owner_username recovery failed: %v", err)
 			}
 		}
-		inviteSpecs = append(inviteSpecs, spec)
-	}
-	if err := dataStore.SeedConfigInvites(inviteSpecs); err != nil {
-		logger.Warnf("registration: could not sync config invites: %v", err)
-	}
-	if cfg.Admin.OwnerUsername != "" {
-		if err := dataStore.RecoverOwner(cfg.Admin.OwnerUsername); err != nil {
-			logger.Warnf("admin: owner_username recovery failed: %v", err)
+
+		if _, err := dataStore.EnsureSystemUser(); err != nil {
+			logger.Warnf("could not create the Cove system account: %v", err)
 		}
+		return nil
 	}
+	if node != nil {
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
+		err = node.WithLock(ctx, "startup", startupWrites)
+		cancel()
+		if err != nil {
+			logger.Fatalf("%v", err)
+		}
+	} else {
+		_ = startupWrites()
+	}
+	sessions := auth.NewSessionStore(tokenTTL, database)
 
 	// ── 6. HTTP router + WebSocket Hub ────────────────────────────────────
 	blobStorage, err := backends.OpenStorage(cfg)
@@ -234,9 +251,6 @@ func main() {
 		Updater:            updater,
 		NotifyUpdates:      cfg.Update.NotifyAdmins,
 	}
-	if _, err := dataStore.EnsureSystemUser(); err != nil {
-		logger.Warnf("could not create the Cove system account: %v", err)
-	}
 	if cfg.Sessions.GeoIPDBPath != "" {
 		if geo, err := geoip.Open(cfg.Sessions.GeoIPDBPath); err != nil {
 			logger.Warnf("GeoIP disabled: %v", err)
@@ -260,22 +274,19 @@ func main() {
 	defer botDispatcher.Close()
 	apiHandler.Bots = botDispatcher
 	hub.SetBotSink(botDispatcher)
-	go func() {
-		// Interactions are valid for 15 minutes; expired rows are only dead weight.
-		t := time.NewTicker(30 * time.Minute)
-		defer t.Stop()
-		for range t.C {
-			if _, err := dataStore.PurgeExpiredInteractions(time.Now()); err != nil {
-				logger.Warnf("bots: purging expired interactions failed: %v", err)
-			}
-		}
-	}()
 	if _, err := apiHandler.NotifyAdminsOfDatabaseRepair(repaired); err != nil {
 		logger.Warnf("could not tell the admins about the database repair: %v", err)
 	}
 
 	// Sign-up proof-of-work. The service always exists; the admin panel switches enforcement on and off live.
-	apiHandler.Captcha = captcha.New(nil, 5*time.Minute)
+	// Nodes of a cluster sign with the same key, so a challenge from one is accepted by another.
+	var captchaKey []byte
+	if node != nil {
+		if captchaKey, err = node.DeriveKey("captcha"); err != nil {
+			logger.Fatalf("captcha key: %v", err)
+		}
+	}
+	apiHandler.Captcha = captcha.New(captchaKey, 5*time.Minute)
 
 	rootMux := http.NewServeMux()
 	// Liveness, readiness and (optionally) Prometheus metrics. No session needed; see internal/observe.
@@ -283,21 +294,12 @@ func main() {
 		MetricsEnabled: cfg.Metrics.Enabled,
 		MetricsToken:   cfg.Metrics.Token,
 		DBCheck:        dataStore.Ping,
+		ClusterCheck:   clusterCheck(node),
 		StorageCheck: blobStorage.Check,
 		Connections:  hub.ConnectionCount,
 		MessagesSent: dataStore.MessagesSaved,
 	})
 	probes.Register(rootMux)
-	// Swagger UI — available at /api/docs/ only in dev mode
-	if cfg.Server.Dev {
-		rootMux.Handle("/api/docs/", httpSwagger.WrapHandler)
-	}
-	rootMux.Handle("/", api.NewRouter(apiHandler, float64(cfg.RateLimit.GlobalRPS), float64(cfg.RateLimit.AuthRPS)))
-	// Mounted after NewRouter so the upgrade shares the API's per-IP rate limiter and carries the version headers.
-	rootMux.Handle("/ws", apiHandler.WrapWS(hub))
-	// The bot gateway authenticates with a bot token during the handshake; same rate limit and version headers.
-	rootMux.Handle("/gateway/bot", apiHandler.WrapWS(botDispatcher.GatewayHandler()))
-
 	// ── 7. HTTP server ─────────────────────────────────────────────────────
 	addr := fmt.Sprintf(":%d", cfg.Server.HTTPPort)
 	srv := &http.Server{
@@ -316,10 +318,16 @@ func main() {
 	// docs/udp-media.md. In the default "webrtc" mode nothing listens on server.udp_port; there is no other UDP voice
 	// path (the unencrypted audio-only router was removed).
 	hub.SetVoiceMode(cfg.Voice.Mode)
-	mediaRouter, udpConn, err := mediarouter.Start(cfg.Voice.Mode, cfg.Server.UDPPort,
-		mediarouter.Config{MaxParticipantsPerCall: cfg.Voice.MaxParticipantsPerCall}, dataStore, hub)
-	if err != nil {
-		logger.Warnf("UDP media router failed to start: %v", err)
+	// A node of a cluster with cluster.media = false hosts no calls; it relays signalling to the nodes that do.
+	hostMedia := node == nil || cfg.Cluster.Media
+	var mediaRouter *mediarouter.Router
+	var udpConn *net.UDPConn
+	if hostMedia {
+		mediaRouter, udpConn, err = mediarouter.Start(cfg.Voice.Mode, cfg.Server.UDPPort,
+			mediarouter.Config{MaxParticipantsPerCall: cfg.Voice.MaxParticipantsPerCall}, dataStore, hub)
+		if err != nil {
+			logger.Warnf("UDP media router failed to start: %v", err)
+		}
 	}
 	if mediaRouter != nil {
 		hub.SetRTCManager(mediaRouter)
@@ -331,7 +339,7 @@ func main() {
 	// mode — "raw_udp" mode deployments (isolated/LAN networks) use only the
 	// router above and never touch this package at all.
 	var rtcManager *rtc.Manager
-	if cfg.Voice.Mode == "webrtc" {
+	if cfg.Voice.Mode == "webrtc" && hostMedia {
 		resolvedPublicIP := cfg.Voice.PublicIP
 		if resolvedPublicIP == "auto" {
 			ip, discoverErr := rtc.DiscoverPublicIP(cfg.Voice.PublicIPDiscoverySTUNServers, 5*time.Second)
@@ -364,9 +372,35 @@ func main() {
 		}
 	}
 
+	// ── 8c. Cluster membership, then the HTTP routes ──────────────────────
+	var member *clusternode.Member
+	if node != nil {
+		var engine calls.Engine
+		switch {
+		case rtcManager != nil:
+			engine = rtcManager
+		case mediaRouter != nil:
+			engine = mediaRouter
+		}
+		member = clusternode.Join(node, clusternode.Parts{
+			API: apiHandler, Hub: hub, Bots: botDispatcher, Calls: engine,
+			VoiceEnabled: engine != nil || !cfg.Cluster.Media,
+		})
+		logger.Infof("cluster: node %q joined", node.NodeID())
+	}
+
+	// Swagger UI — available at /api/docs/ only in dev mode
+	if cfg.Server.Dev {
+		rootMux.Handle("/api/docs/", httpSwagger.WrapHandler)
+	}
+	rootMux.Handle("/", api.NewRouter(apiHandler, float64(cfg.RateLimit.GlobalRPS), float64(cfg.RateLimit.AuthRPS)))
+	// Mounted after NewRouter so the upgrade shares the API's per-IP rate limiter and carries the version headers.
+	rootMux.Handle("/ws", apiHandler.WrapWS(hub))
+	// The bot gateway authenticates with a bot token during the handshake; same rate limit and version headers.
+	rootMux.Handle("/gateway/bot", apiHandler.WrapWS(botDispatcher.GatewayHandler()))
+
+	// ── 8d. Background jobs ───────────────────────────────────────────────
 	// Message retention: purge expired messages and their files at start-up and then every hour.
-	retentionCtx, stopRetention := context.WithCancel(context.Background())
-	retentionDone := make(chan struct{})
 	purger := &retention.Purger{
 		Store:      dataStore,
 		Storage:    blobStorage,
@@ -377,17 +411,38 @@ func main() {
 			}
 		},
 	}
+	jobs := func(ctx context.Context) {
+		var wg sync.WaitGroup
+		run := func(fn func()) {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				fn()
+			}()
+		}
+		run(func() { every(ctx, 5*time.Minute, func() { _ = database.RunGC() }) })
+		// Interactions are valid for 15 minutes; expired rows are only dead weight.
+		run(func() {
+			every(ctx, 30*time.Minute, func() {
+				if _, err := dataStore.PurgeExpiredInteractions(time.Now()); err != nil {
+					logger.Warnf("bots: purging expired interactions failed: %v", err)
+				}
+			})
+		})
+		run(func() { purger.Run(ctx, time.Hour) })
+		// Tell the owner and admins (once per version) when a new release is out.
+		run(func() { apiHandler.RunUpdateNotifier(ctx, 2*time.Minute, 12*time.Hour) })
+		wg.Wait()
+	}
+	jobsCtx, stopJobs := context.WithCancel(context.Background())
+	jobsDone := make(chan struct{})
 	go func() {
-		defer close(retentionDone)
-		purger.Run(retentionCtx, time.Hour)
-	}()
-
-	// Tell the owner and admins (once per version) when a new release is out. Stopped during shutdown below.
-	notifierCtx, stopNotifier := context.WithCancel(context.Background())
-	notifierDone := make(chan struct{})
-	go func() {
-		defer close(notifierDone)
-		apiHandler.RunUpdateNotifier(notifierCtx, 2*time.Minute, 12*time.Hour)
+		defer close(jobsDone)
+		if member != nil {
+			member.Lead(jobsCtx, jobs) // on one node of the cluster at a time
+			return
+		}
+		jobs(jobsCtx)
 	}()
 
 	// ── 9. Graceful shutdown ───────────────────────────────────────────────
@@ -429,12 +484,12 @@ func main() {
 		os.Exit(1)
 	}()
 
-	// 1. Stop background GC ticker and the update notifier
-	close(stopGC)
-	stopNotifier()
-	<-notifierDone
-	stopRetention()
-	<-retentionDone
+	// 1. Stop the background jobs, then give up the calls other nodes may host
+	stopJobs()
+	<-jobsDone
+	if member != nil {
+		member.Close()
+	}
 
 	// 2. Close UDP voice listener immediately (releases UDP port)
 	if udpConn != nil {
@@ -460,6 +515,9 @@ func main() {
 		logger.Warnf("HTTP server shutdown timed out: %v, forcing close", err)
 		_ = srv.Close()
 	}
+	if node != nil {
+		_ = node.Close() // after the hub, which tells the other nodes who disconnected
+	}
 
 	// 5. Explicitly close BadgerDB to flush data and release directory lock
 	if err := database.Close(); err != nil {
@@ -472,6 +530,47 @@ func main() {
 		// Only returns on Windows (child started) or on failure; Unix replaces the process image.
 		if err := restartSelf(updater.ExePath); err != nil {
 			logger.Fatalf("Could not restart after the update: %v", err)
+		}
+	}
+}
+
+// connectCluster checks the cluster configuration and connects to Redis, waiting up to a minute for it. The Redis URL
+// is never logged: it may carry a password.
+func connectCluster(cfg *config.Config, kek []byte) *cluster.Node {
+	if err := backends.ValidateCluster(cfg); err != nil {
+		logger.Fatalf("%v", err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+	defer cancel()
+	n, err := cluster.Connect(ctx, cluster.Options{URL: cfg.Cluster.RedisURL, NodeID: cfg.Cluster.NodeID, Secret: kek})
+	if err != nil {
+		logger.Fatalf("%v", err)
+	}
+	return n
+}
+
+// clusterCheck is the readiness check of the cluster connection; nil on a single server.
+func clusterCheck(n *cluster.Node) func() error {
+	if n == nil {
+		return nil
+	}
+	return func() error {
+		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+		defer cancel()
+		return n.Check(ctx)
+	}
+}
+
+// every runs fn each interval until ctx ends.
+func every(ctx context.Context, interval time.Duration, fn func()) {
+	t := time.NewTicker(interval)
+	defer t.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-t.C:
+			fn()
 		}
 	}
 }

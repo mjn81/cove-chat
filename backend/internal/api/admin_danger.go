@@ -150,6 +150,7 @@ func (h *Handler) AdminBackup(w http.ResponseWriter, r *http.Request) {
 //	@Failure     400 {object} ErrorResponse
 //	@Failure     401 {object} ErrorResponse
 //	@Failure     403 {object} ErrorResponse
+//	@Failure     409 {object} ErrorResponse
 //	@Failure     429 {object} ErrorResponse
 //	@Failure     500 {object} ErrorResponse
 //	@Router      /api/admin/reset [post]
@@ -200,6 +201,7 @@ func (h *Handler) AdminReset(w http.ResponseWriter, r *http.Request) {
 //	@Failure     400 {object} ErrorResponse
 //	@Failure     401 {object} ErrorResponse
 //	@Failure     403 {object} ErrorResponse
+//	@Failure     409 {object} ErrorResponse
 //	@Failure     429 {object} ErrorResponse
 //	@Failure     500 {object} ErrorResponse
 //	@Router      /api/admin/delete [post]
@@ -258,6 +260,7 @@ const maxRestoreBytes = 1 << 30
 //	@Failure     400 {object} ErrorResponse
 //	@Failure     401 {object} ErrorResponse
 //	@Failure     403 {object} ErrorResponse
+//	@Failure     409 {object} ErrorResponse
 //	@Failure     413 {object} ErrorResponse
 //	@Failure     429 {object} ErrorResponse
 //	@Failure     500 {object} ErrorResponse

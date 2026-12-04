@@ -86,10 +86,7 @@ func (d *Dispatcher) GatewayHandler() http.Handler {
 			apistd.WriteError(w, http.StatusForbidden, apistd.CodeForbidden, "this bot is disabled", nil)
 			return
 		}
-		d.mu.RLock()
-		open := len(d.sessions[bot.ID])
-		d.mu.RUnlock()
-		if open >= maxGatewaySessions {
+		if d.openSessions(bot.ID) >= maxGatewaySessions {
 			apistd.WriteError(w, http.StatusConflict, apistd.CodeConflict, "too many open connections for this bot", nil)
 			return
 		}
@@ -107,10 +104,12 @@ func (d *Dispatcher) GatewayHandler() http.Handler {
 		d.mu.Lock()
 		d.sessions[bot.ID] = append(d.sessions[bot.ID], s)
 		d.mu.Unlock()
+		d.register(bot.ID)
 		d.wg.Add(1)
 		defer d.wg.Done()
 		defer func() {
 			d.removeSession(bot.ID, s)
+			d.register(bot.ID)
 			s.close("goodbye")
 		}()
 

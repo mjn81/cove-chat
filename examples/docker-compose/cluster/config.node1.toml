@@ -1,0 +1,35 @@
+# Cove configuration of node1. The two nodes' files differ only in node_id and in the UDP ports, which must be different
+# because both containers publish them on one host. Secrets (database password, S3 keys, master password, Redis URL)
+# are not in this file: docker-compose.yml passes them as environment variables.
+
+[server]
+domain = "localhost"          # your public domain
+http_port = 4000
+frontend_origin = "http://localhost:8080"   # the address people open (COVE_PUBLIC_URL)
+trust_proxy_headers = true    # the node is reachable only through Caddy, which sets the client address
+
+[database]
+driver = "postgres"           # required for a cluster; the DSN comes from COVE_DATABASE_DSN
+max_conns = 20
+
+[storage]
+backend = "s3"                # required for a cluster
+
+[storage.s3]
+endpoint = "seaweedfs:8333"   # the SeaweedFS S3 API
+bucket = "cove"
+use_ssl = false               # plain HTTP inside the compose network
+prefix = "cove/"
+presign_downloads = false
+
+[voice]
+mode = "webrtc"
+webrtc_port_min = 50000       # this node's own range, as published in docker-compose.yml
+webrtc_port_max = 50049
+public_ip = "auto"
+embedded_turn_enabled = true
+embedded_turn_port = 3478
+
+[cluster]
+node_id = "node1"             # unique among the nodes
+# redis_url comes from COVE_REDIS_URL

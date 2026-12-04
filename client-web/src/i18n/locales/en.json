@@ -1052,6 +1052,8 @@
 			"config_unreadable": "The configuration file could not be read.",
 			"config_unavailable": "No configuration file is available.",
 			"config_write_failed": "The configuration file could not be written.",
+			"cluster_restart_setting": "This server runs as a cluster. Change this setting in config.toml on every node and restart them.",
+			"cluster_unsupported": "This action is not available while the server runs as a cluster.",
 			"internal": "Internal error.",
 			"invite_max_uses": "Number of uses must be between 0 and 1,000,000.",
 			"invite_note_too_long": "The note is too long.",

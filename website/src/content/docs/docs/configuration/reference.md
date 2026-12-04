@@ -423,6 +423,27 @@ keep messages longer than this server default. Whisper chats are never stored an
 
 Default: `0` (commented out in the example; optional)
 
+## `[cluster]`
+
+Leave redis_url empty for a single server: no Redis connection is made at all. To run two or more servers behind a
+load balancer, give every one the same redis_url, the same master password, the same PostgreSQL database
+(database.driver = "postgres") and the same S3 bucket (storage.backend = "s3"); the server refuses to start
+otherwise. Use rediss:// for TLS. COVE_REDIS_URL overrides redis_url (keep the password out of the file).
+node_id names this server among the others (default: the host name). media = false keeps calls off this server;
+in voice.mode = "raw_udp" exactly one server may have media = true. See the clustering page of the documentation.
+
+### `cluster.redis_url`
+
+Default: `""` (commented out in the example; optional)
+
+### `cluster.node_id`
+
+Default: `""` (commented out in the example; optional)
+
+### `cluster.media`
+
+Default: `true` (commented out in the example; optional)
+
 ## `[privacy]`
 
 When notice_version is set, people must tick a box saying they have read the notice before they can create an

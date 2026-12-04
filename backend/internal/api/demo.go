@@ -15,6 +15,8 @@ const signupWindow = 24 * time.Hour
 type signupLimiter struct {
 	mu   sync.Mutex
 	seen map[string][]time.Time
+	// shared, when set, counts sign-ups across servers; the local count still applies.
+	shared *sharedFailures
 }
 
 // allow records a signup for ip and reports whether it is within limit per rolling window.
@@ -23,6 +25,15 @@ func (l *signupLimiter) allow(ip string, limit int, now time.Time) bool {
 	if limit <= 0 {
 		return true
 	}
+	if !l.allowHere(ip, limit, now) {
+		return false
+	}
+	n, shared := l.shared.fail(ip)
+	return !shared || n <= int64(limit)
+}
+
+// allowHere is allow for the sign-ups made on this server.
+func (l *signupLimiter) allowHere(ip string, limit int, now time.Time) bool {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	if l.seen == nil {

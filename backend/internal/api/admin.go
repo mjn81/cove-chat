@@ -292,7 +292,7 @@ func dirSize(dir string) int64 {
 //	@Failure     500 {object} ErrorResponse
 //	@Router      /api/admin/config [get]
 func (h *Handler) AdminGetConfig(w http.ResponseWriter, r *http.Request) {
-	cfg, err := config.Read(h.ConfigPath)
+	cfg, err := h.readConfig()
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "admin.errors.config_unreadable")
 		return
@@ -318,6 +318,7 @@ func (h *Handler) AdminGetConfig(w http.ResponseWriter, r *http.Request) {
 //	@Failure     400 {object} ErrorResponse
 //	@Failure     401 {object} ErrorResponse
 //	@Failure     403 {object} ErrorResponse
+//	@Failure     409 {object} ErrorResponse
 //	@Router      /api/admin/config [patch]
 func (h *Handler) AdminUpdateConfig(w http.ResponseWriter, r *http.Request) {
 	actor := adminActor(r)
@@ -331,7 +332,7 @@ func (h *Handler) AdminUpdateConfig(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if cur, rerr := config.Read(h.ConfigPath); rerr == nil {
+	if cur, rerr := h.readConfig(); rerr == nil {
 		if cerr := config.CheckEmojiChange(cur, changes); cerr != nil {
 			writeError(w, http.StatusBadRequest, "admin.errors.invalid_setting: "+cerr.Error())
 			return
@@ -357,18 +358,31 @@ func (h *Handler) AdminUpdateConfig(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, UpdateConfigResponse{Applied: []string{}, RestartRequired: []string{}})
 		return
 	}
-	if h.ConfigPath == "" {
-		writeError(w, http.StatusInternalServerError, "admin.errors.config_unavailable")
-		return
-	}
-
-	patch := make([]config.Change, len(changes))
-	for i, c := range changes {
-		patch[i] = c.Change
-	}
-	if err := config.PatchFile(h.ConfigPath, patch); err != nil {
-		writeError(w, http.StatusInternalServerError, "admin.errors.config_write_failed")
-		return
+	if h.cluster != nil {
+		// A setting that needs a restart lives in each server's own file, which one server cannot change for all.
+		for _, c := range changes {
+			if c.Setting.RestartRequired {
+				writeError(w, http.StatusConflict, "admin.errors.cluster_restart_setting")
+				return
+			}
+		}
+		if err := h.saveClusterSettings(changes); err != nil {
+			writeInternal(w, "config: save cluster settings", err, "admin.errors.config_write_failed")
+			return
+		}
+	} else {
+		if h.ConfigPath == "" {
+			writeError(w, http.StatusInternalServerError, "admin.errors.config_unavailable")
+			return
+		}
+		patch := make([]config.Change, len(changes))
+		for i, c := range changes {
+			patch[i] = c.Change
+		}
+		if err := config.PatchFile(h.ConfigPath, patch); err != nil {
+			writeError(w, http.StatusInternalServerError, "admin.errors.config_write_failed")
+			return
+		}
 	}
 
 	resp := UpdateConfigResponse{Applied: []string{}, RestartRequired: []string{}}
@@ -389,10 +403,10 @@ func (h *Handler) AdminUpdateConfig(w http.ResponseWriter, r *http.Request) {
 // applyLiveSettings re-reads the saved config and pushes the live-editable
 // values into the running server.
 func (h *Handler) applyLiveSettings() {
-	if h.Settings == nil || h.ConfigPath == "" {
+	if h.Settings == nil || (h.ConfigPath == "" && h.cluster == nil) {
 		return
 	}
-	cfg, err := config.Read(h.ConfigPath)
+	cfg, err := h.readConfig()
 	if err != nil {
 		return
 	}

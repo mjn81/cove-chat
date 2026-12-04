@@ -7,6 +7,7 @@ import (
 	"sync"
 	"time"
 
+	"cove/backend/internal/cluster"
 	"cove/backend/internal/logger"
 	"cove/backend/internal/models"
 	"cove/backend/internal/store"
@@ -44,6 +45,9 @@ type Dispatcher struct {
 	sessions map[string][]*gwSession // bot id -> open connections
 	pending  map[string]int          // bot id -> webhook deliveries in flight or waiting to retry
 
+	// cluster is nil on a single server; see cluster.go.
+	cluster *cluster.Node
+
 	events chan func()
 	ctx    context.Context
 	cancel context.CancelFunc
@@ -77,11 +81,16 @@ func (d *Dispatcher) Close() {
 	d.cancel()
 	d.mu.Lock()
 	var all []*gwSession
-	for _, l := range d.sessions {
+	var ids []string
+	for id, l := range d.sessions {
+		ids = append(ids, id)
 		all = append(all, l...)
 	}
 	d.sessions = map[string][]*gwSession{}
 	d.mu.Unlock()
+	for _, id := range ids {
+		d.register(id) // withdraws this node's entry
+	}
 	for _, s := range all {
 		s.close("server shutting down")
 	}
@@ -112,14 +121,17 @@ func (d *Dispatcher) enqueue(fn func()) {
 func (d *Dispatcher) enabled() bool { return d.cfg.Enabled() }
 
 // Online reports whether the bot has an open gateway connection.
-func (d *Dispatcher) Online(botID string) bool {
-	d.mu.RLock()
-	defer d.mu.RUnlock()
-	return len(d.sessions[botID]) > 0
-}
+func (d *Dispatcher) Online(botID string) bool { return d.openSessions(botID) > 0 }
 
 // DisconnectBot closes the bot's gateway connections (token rotated, bot disabled or deleted).
 func (d *Dispatcher) DisconnectBot(botID string) {
+	if d.cluster != nil {
+		d.cluster.Publish(botDisconnectTopic, []byte(botID))
+	}
+	d.disconnectLocal(botID)
+}
+
+func (d *Dispatcher) disconnectLocal(botID string) {
 	d.mu.Lock()
 	list := d.sessions[botID]
 	delete(d.sessions, botID)
@@ -127,6 +139,7 @@ func (d *Dispatcher) DisconnectBot(botID string) {
 	for _, s := range list {
 		s.close("bot token changed or bot disabled")
 	}
+	d.register(botID)
 }
 
 // wire is the envelope of every event.
@@ -148,21 +161,33 @@ func (d *Dispatcher) Deliver(botID, eventType string, payload any) bool {
 		return false
 	}
 	ev := wire{ID: uuid.New().String(), Type: eventType, BotID: botID, Payload: raw}
+	sent := d.pushLocal(botID, ev)
+	if d.forward(botID, ev, sent) || sent {
+		return true
+	}
+	return d.webhook(botID, ev)
+}
+
+// pushLocal queues the event on this node's gateway connections of the bot and reports whether one took it.
+func (d *Dispatcher) pushLocal(botID string, ev wire) bool {
 	d.mu.RLock()
 	sessions := append([]*gwSession(nil), d.sessions[botID]...)
 	d.mu.RUnlock()
-	if len(sessions) > 0 {
-		frame, _ := json.Marshal(ev)
-		sent := false
-		for _, s := range sessions {
-			if s.push(frame) {
-				sent = true
-			}
-		}
-		if sent {
-			return true
+	if len(sessions) == 0 {
+		return false
+	}
+	frame, _ := json.Marshal(ev)
+	sent := false
+	for _, s := range sessions {
+		if s.push(frame) {
+			sent = true
 		}
 	}
+	return sent
+}
+
+// webhook queues the event for the bot's webhook, if it has one.
+func (d *Dispatcher) webhook(botID string, ev wire) bool {
 	b, err := d.cfg.Store.GetBot(botID)
 	if err != nil || b.Disabled || b.WebhookURL == "" {
 		return false

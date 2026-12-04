@@ -360,7 +360,7 @@ func (h *Handler) PostBotMessage(w http.ResponseWriter, r *http.Request) {
 		fail.write(w)
 		return
 	}
-	if !h.limiterFor("botmsg:"+u.ID+":"+ch.ID, botMessagePerChannelRPS, botMessagePerChannelRPS).Allow() {
+	if !h.allowRate(r.Context(), "botmsg:"+u.ID+":"+ch.ID, botMessagePerChannelRPS, botMessagePerChannelRPS) {
 		tooManyRequests(w)
 		return
 	}

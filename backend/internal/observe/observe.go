@@ -27,6 +27,8 @@ type Options struct {
 	DBCheck func() error
 	// StorageCheck verifies the blob storage is usable; readiness fails when it returns an error.
 	StorageCheck func() error
+	// ClusterCheck verifies the shared Redis of a cluster; nil on a single server.
+	ClusterCheck func() error
 	// Connections returns the number of open WebSocket connections.
 	Connections func() int
 	// MessagesSent returns the number of messages stored since start.
@@ -122,6 +124,10 @@ func (s *Server) Readyz(w http.ResponseWriter, _ *http.Request) {
 	}
 	if s.opts.StorageCheck != nil && s.opts.StorageCheck() != nil {
 		fail("storage")
+		return
+	}
+	if s.opts.ClusterCheck != nil && s.opts.ClusterCheck() != nil {
+		fail("redis")
 		return
 	}
 	_, _ = w.Write([]byte("ready\n"))

@@ -49,8 +49,14 @@ func AuditKey(e *models.AuditEntry) string {
 // AppendAudit chains e to the current head and stores it, in one transaction with the new head. It fills in
 // PrevHash and Hash. Entries are stored under keys that sort by time, so listing is chronological.
 func (d *DB) AppendAudit(e *models.AuditEntry) error {
+	// The mutex only spares this process needless transaction conflicts. Between the servers of a cluster the
+	// transaction itself keeps the chain from forking: PostgreSQL runs it serializably and retries the loser.
 	auditMu.Lock()
 	defer auditMu.Unlock()
+	return d.appendAudit(e)
+}
+
+func (d *DB) appendAudit(e *models.AuditEntry) error {
 	return d.Tx(func(tx *Tx) error {
 		var head auditHead
 		if err := tx.Get(keyAuditHead, &head); err != nil && !errors.Is(err, ErrNotFound) {

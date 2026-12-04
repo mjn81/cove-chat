@@ -674,3 +674,17 @@ func (d *DB) GetKnownDevices(userID string) ([]string, error) {
 func (d *DB) SetKnownDevices(userID string, devices []string) error {
 	return d.set(prefixKnownDevices+userID, devices)
 }
+
+// UpdateSession writes a Session record only if one is stored under the same token, and reports whether it did.
+func (d *DB) UpdateSession(s *models.Session) (bool, error) {
+	found := false
+	err := d.Tx(func(tx *Tx) error {
+		ok, err := tx.Exists(sessionKey(s.Token))
+		found = ok
+		if err != nil || !ok {
+			return err
+		}
+		return tx.Set(sessionKey(s.Token), s)
+	})
+	return found, err
+}

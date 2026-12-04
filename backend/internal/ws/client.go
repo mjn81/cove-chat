@@ -42,28 +42,32 @@ func (h *Hub) unregister(c *Client) {
 	}
 	h.mu.Unlock()
 
-	// If user has no more active connections, clean up any whisper sessions,
-	// purge stale call state (a client that crashes/drops without
-	// sending call_leave would otherwise stay a ghost participant forever), and notify peers.
-	if !stillConnected {
-		if h.rtc != nil {
-			h.rtc.RemoveUser(c.UserID)
+	// If user has no more active connections, here or on another node, clean up what only a connected user can have.
+	if !stillConnected && !h.dropPresence(c.UserID) {
+		h.endUserState(c.UserID)
+	}
+}
+
+// endUserState cleans up any whisper sessions of a user who is gone, purges stale call state (a client that
+// crashes/drops without sending call_leave would otherwise stay a ghost participant forever), and notifies peers.
+func (h *Hub) endUserState(userID string) {
+	if h.rtc != nil {
+		h.rtc.RemoveUser(userID)
+	}
+	closedSessions := h.CleanupUserWhisperSessions(userID)
+	for _, sess := range closedSessions {
+		peerID := sess.TargetID
+		if peerID == userID {
+			peerID = sess.InitiatorID
 		}
-		closedSessions := h.CleanupUserWhisperSessions(c.UserID)
-		for _, sess := range closedSessions {
-			peerID := sess.TargetID
-			if peerID == c.UserID {
-				peerID = sess.InitiatorID
-			}
-			payload, _ := json.Marshal(map[string]any{
-				"session_id": sess.ID,
-				"reason":     "peer_disconnected",
-			})
-			h.SendToUser(peerID, &models.WSMessage{
-				Type:    "whisper_close",
-				Payload: payload,
-			})
-		}
+		payload, _ := json.Marshal(map[string]any{
+			"session_id": sess.ID,
+			"reason":     "peer_disconnected",
+		})
+		h.SendToUser(peerID, &models.WSMessage{
+			Type:    "whisper_close",
+			Payload: payload,
+		})
 	}
 }
 

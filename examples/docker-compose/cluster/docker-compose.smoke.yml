@@ -1,0 +1,9 @@
+# Added by smoke.sh: lets the smoke test reach each node directly, on the loopback interface only. Not for real
+# deployments, where the nodes must be reachable through the proxy only (they trust its client-address headers).
+services:
+  node1:
+    ports:
+      - "127.0.0.1:${SMOKE_NODE1_PORT:-14001}:4000"
+  node2:
+    ports:
+      - "127.0.0.1:${SMOKE_NODE2_PORT:-14002}:4000"

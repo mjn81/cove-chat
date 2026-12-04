@@ -2331,6 +2331,10 @@ paths:
           description: Forbidden
           schema:
             $ref: '#/definitions/internal_api.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
       security:
       - BearerAuth: []
       summary: Change server settings
@@ -2367,6 +2371,10 @@ paths:
             $ref: '#/definitions/internal_api.ErrorResponse'
         "403":
           description: Forbidden
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "409":
+          description: Conflict
           schema:
             $ref: '#/definitions/internal_api.ErrorResponse'
         "429":
@@ -3112,6 +3120,10 @@ paths:
           description: Forbidden
           schema:
             $ref: '#/definitions/internal_api.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
         "429":
           description: Too Many Requests
           schema:
@@ -3222,6 +3234,10 @@ paths:
             $ref: '#/definitions/internal_api.ErrorResponse'
         "403":
           description: Forbidden
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "409":
+          description: Conflict
           schema:
             $ref: '#/definitions/internal_api.ErrorResponse'
         "413":

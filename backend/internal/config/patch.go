@@ -227,3 +227,32 @@ func quoteString(s string) string {
 	b.WriteByte('"')
 	return b.String()
 }
+
+// ReadWith is Read with changes applied on top of the file, without writing anything. A cluster uses it to lay the
+// settings stored in the database over each server's own config.toml.
+func ReadWith(path string, changes []ValidatedChange) (*Config, error) {
+	var original []byte
+	if path != "" {
+		data, err := os.ReadFile(path)
+		if err != nil && !os.IsNotExist(err) {
+			return nil, fmt.Errorf("config: read %s: %w", path, err)
+		}
+		original = data
+	}
+	lines := splitLines(string(original))
+	for _, c := range changes {
+		encoded, err := encodeValue(c.Value)
+		if err != nil {
+			return nil, fmt.Errorf("config: %s.%s: %w", c.Section, c.Key, err)
+		}
+		lines = setKey(lines, c.Section, c.Key, encoded)
+	}
+	cfg := defaults()
+	if _, err := toml.Decode(strings.Join(lines, "\n"), cfg); err != nil {
+		return nil, fmt.Errorf("config: settings do not apply to %s: %w", path, err)
+	}
+	if err := cfg.Validate(); err != nil {
+		return nil, err
+	}
+	return cfg, nil
+}

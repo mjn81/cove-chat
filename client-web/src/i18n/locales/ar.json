@@ -1052,6 +1052,8 @@
       "config_unreadable": "تعذّرت قراءة ملف الإعدادات.",
       "config_unavailable": "ملف الإعدادات غير متاح.",
       "config_write_failed": "تعذّرت كتابة ملف الإعدادات.",
+      "cluster_restart_setting": "يعمل هذا الخادم كعنقود. غيّر هذا الإعداد في ملف config.toml على كل عقدة ثم أعد تشغيلها.",
+      "cluster_unsupported": "هذا الإجراء غير متاح أثناء تشغيل الخادم كعنقود.",
       "internal": "خطأ داخلي.",
       "invite_max_uses": "يجب أن يكون عدد مرات الاستخدام بين 0 و1,000,000.",
       "invite_note_too_long": "الملاحظة طويلة جداً.",

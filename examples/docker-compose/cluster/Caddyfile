@@ -1,0 +1,31 @@
+# TLS (when COVE_SITE_ADDRESS is a domain name), WebSockets and balancing over the Cove nodes. No sticky sessions are
+# needed: any node serves any request.
+{$COVE_SITE_ADDRESS::80} {
+	encode zstd gzip
+
+	# The API, the WebSocket and the bot gateway go to the nodes; every other path is the web client. /readyz and
+	# /metrics are deliberately not published.
+	@backend path /api/* /ws /ws/* /gateway/* /healthz
+	handle @backend {
+		reverse_proxy node1:4000 node2:4000 {
+			lb_policy least_conn
+			lb_try_duration 3s
+			# A node that is shutting down or has lost the database or Redis answers 503 here and gets no traffic.
+			health_uri /readyz
+			health_interval 5s
+			health_timeout 3s
+			fail_duration 10s
+			# The nodes trust the client address they are given, so never pass on one the client made up.
+			header_up -CF-Connecting-IP
+			header_up X-Real-IP {remote_host}
+			# Long-lived sockets must not be cut by an idle timeout.
+			transport http {
+				read_timeout 1h
+				write_timeout 1h
+			}
+		}
+	}
+	handle {
+		reverse_proxy web:80
+	}
+}

@@ -95,6 +95,14 @@ type Service struct {
 
 	mu   sync.Mutex
 	used map[string]int64 // signature -> unix expiry
+	// shared, when set, marks a signature used for all servers and reports whether it was unused.
+	shared func(signature string, ttl time.Duration) (bool, error)
+}
+
+// ShareReplays records used challenges where other servers with the same key see them. When claim fails the local
+// record alone applies. Call before serving.
+func (s *Service) ShareReplays(claim func(signature string, ttl time.Duration) (bool, error)) {
+	s.shared = claim
 }
 
 // New creates a Service. A nil or empty key generates a random one, which is the normal case.
@@ -169,6 +177,21 @@ func (s *Service) Verify(payload string) error {
 	if now > expires {
 		return ErrExpired
 	}
+	key := strings.ToLower(sol.Signature)
+	if err := s.consume(key, now, expires); err != nil {
+		return err
+	}
+	if s.shared != nil {
+		// Kept a second longer than the challenge lives, so it cannot be replayed at the edge.
+		if fresh, err := s.shared(key, time.Duration(expires-now+1)*time.Second); err == nil && !fresh {
+			return ErrReplayed
+		}
+	}
+	return nil
+}
+
+// consume records the signature in this process and reports ErrReplayed when it was already there.
+func (s *Service) consume(key string, now, expires int64) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	for sig, exp := range s.used {
@@ -176,7 +199,6 @@ func (s *Service) Verify(payload string) error {
 			delete(s.used, sig)
 		}
 	}
-	key := strings.ToLower(sol.Signature)
 	if _, dup := s.used[key]; dup {
 		return ErrReplayed
 	}

@@ -10,6 +10,7 @@ import (
 
 	"cove/backend/internal/auth"
 	"cove/backend/internal/captcha"
+	"cove/backend/internal/cluster"
 	"cove/backend/internal/config"
 	"cove/backend/internal/geoip"
 	"cove/backend/internal/middleware"
@@ -110,6 +111,9 @@ type Handler struct {
 	// botLimiters holds the per-bot (and per-bot-per-channel) token buckets. Ephemeral by design, like every limiter.
 	botLimiters sync.Map
 
+	// cluster is nil on a single server; set by JoinCluster.
+	cluster *cluster.Node
+
 	// Packs overrides the built-in emoji and sticker assets (tests); nil means the ones embedded in the binary.
 	Packs *packs.Catalog
 }
@@ -121,6 +125,8 @@ func NewRouter(h *Handler, globalRPS, authRPS float64) http.Handler {
 	authLimiter := middleware.NewRateLimiter(authRPS, int(authRPS)*2)
 	globalLimiter := middleware.NewRateLimiter(globalRPS, int(globalRPS)*2)
 	h.globalLimiter = globalLimiter
+	h.shareLimiter(authLimiter, "auth", authRPS, int(authRPS)*2)
+	h.shareLimiter(globalLimiter, "global", globalRPS, int(globalRPS)*2)
 	protect := func(handler http.HandlerFunc) http.Handler {
 		return globalLimiter.Limit(h.Sessions.Require(handler))
 	}
@@ -160,13 +166,13 @@ func NewRouter(h *Handler, globalRPS, authRPS float64) http.Handler {
 	mux.Handle("DELETE /api/admin/admins/{username}", protectOwner(h.AdminRevokeAdmin))
 	mux.Handle("POST /api/admin/owner/transfer", protectOwner(h.AdminTransferOwner))
 	mux.Handle("POST /api/admin/backup", protectOwner(h.AdminBackup))
-	mux.Handle("POST /api/admin/restore", protectOwner(h.AdminRestore))
-	mux.Handle("POST /api/admin/reset", protectOwner(h.AdminReset))
-	mux.Handle("POST /api/admin/delete", protectOwner(h.AdminDeleteServer))
+	mux.Handle("POST /api/admin/restore", protectOwner(h.singleNodeOnly(h.AdminRestore)))
+	mux.Handle("POST /api/admin/reset", protectOwner(h.singleNodeOnly(h.AdminReset)))
+	mux.Handle("POST /api/admin/delete", protectOwner(h.singleNodeOnly(h.AdminDeleteServer)))
 	mux.Handle("GET /api/admin/update", protectAdmin(h.AdminGetUpdate))
-	mux.Handle("POST /api/admin/update", protectOwner(h.AdminStartUpdate))
-	mux.Handle("POST /api/admin/update/upload", protectOwner(h.AdminUploadUpdate))
-	mux.Handle("POST /api/admin/restart", protectOwner(h.AdminRestart))
+	mux.Handle("POST /api/admin/update", protectOwner(h.singleNodeOnly(h.AdminStartUpdate)))
+	mux.Handle("POST /api/admin/update/upload", protectOwner(h.singleNodeOnly(h.AdminUploadUpdate)))
+	mux.Handle("POST /api/admin/restart", protectOwner(h.singleNodeOnly(h.AdminRestart)))
 	// Emoji packs and stickers (docs/packs-api.md). Admin management first; the catch-all below stays last.
 	mux.Handle("GET /api/admin/packs", protectAdmin(h.AdminListPacks))
 	mux.Handle("POST /api/admin/packs", protectAdmin(h.AdminCreatePack))

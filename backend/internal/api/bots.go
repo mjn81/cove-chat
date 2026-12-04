@@ -802,7 +802,7 @@ func (h *Handler) CreateInteraction(w http.ResponseWriter, r *http.Request) {
 	}
 	session := auth.SessionFromContext(r.Context())
 	ch := ChannelFromContext(r.Context())
-	if !h.limiterFor("ia:"+session.UserID, 5, 10).Allow() {
+	if !h.allowRate(r.Context(), "ia:"+session.UserID, 5, 10) {
 		tooManyRequests(w)
 		return
 	}

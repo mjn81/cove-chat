@@ -1,0 +1,85 @@
+# Cove cluster. Nothing here installs PostgreSQL, Redis or object storage: create them first and give their addresses.
+# See the clustering page of the documentation for what runs where and for the limits.
+
+replicaCount: 2
+
+image:
+  repository: ghcr.io/mjn81/cove-server
+  # Must be a release that includes clustering: an older server ignores [cluster] and the pods would run unconnected.
+  tag: latest
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+
+# Secrets every pod shares. Either name an existing Secret holding the keys below, or fill in the values and the chart
+# creates one:
+#   COVE_MASTER_PASSWORD   long random string; back it up
+#   COVE_DATABASE_DSN      postgres://user:password@host:5432/cove?sslmode=require
+#   COVE_REDIS_URL         redis://:password@host:6379/0 (rediss:// for TLS)
+#   COVE_S3_ACCESS_KEY
+#   COVE_S3_SECRET_KEY
+existingSecret: ""
+secrets:
+  masterPassword: ""
+  databaseDSN: ""
+  redisURL: ""
+  s3AccessKey: ""
+  s3SecretKey: ""
+
+config:
+  domain: chat.example.com
+  # The address people open, for example https://chat.example.com
+  publicURL: https://chat.example.com
+  # Trust the client address set by the ingress. Enable only if port 4000 of the pods cannot be reached from outside
+  # (with hostNetwork it listens on every host: firewall it) and the ingress overwrites CF-Connecting-IP and X-Real-IP.
+  # While false, rate limits see all traffic as coming from the ingress.
+  trustProxyHeaders: false
+  s3:
+    endpoint: s3.example.com
+    bucket: cove
+    region: ""
+    useSSL: true
+    prefix: cove/
+  voice:
+    # "webrtc" or "raw_udp". In raw_udp mode exactly one server may host media, which this chart does not arrange.
+    mode: webrtc
+    webrtcPortMin: 50000
+    webrtcPortMax: 50100
+    publicIP: auto
+    turnEnabled: true
+    turnPort: 3478
+  # Appended to config.toml as it is, for other sections (retention, metrics, ...; see the configuration reference).
+  # A section written by the chart ([server], [database], [storage], [voice]) cannot be repeated here.
+  extra: ""
+
+# Calls send media over UDP straight to the pod that hosts them, which a Service or Ingress cannot do. With
+# hostNetwork each pod uses its host's network, one pod per host: open the UDP ports above (and the TURN port) on
+# every host that runs a pod. Without it calls do not work across the cluster boundary.
+hostNetwork: true
+
+service:
+  type: ClusterIP
+  port: 4000
+
+ingress:
+  enabled: false
+  className: ""
+  # For ingress-nginx, WebSockets need long timeouts and uploads a larger body limit, for example:
+  #   nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+  #   nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+  #   nginx.ingress.kubernetes.io/proxy-body-size: "110m"
+  annotations: {}
+  host: chat.example.com
+  tlsSecretName: ""
+
+web:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: ghcr.io/mjn81/cove-webclient
+    tag: latest
+    pullPolicy: IfNotPresent
+
+resources: {}
+nodeSelector: {}
+tolerations: []

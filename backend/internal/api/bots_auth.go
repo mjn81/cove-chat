@@ -70,7 +70,7 @@ func (h *Handler) requireBot(next http.HandlerFunc) http.HandlerFunc {
 			return
 		}
 		rps := float64(h.botSettings().RateLimitRPS)
-		if !h.limiterFor("bot:"+bot.ID, rps, int(rps)*2).Allow() {
+		if !h.allowRate(r.Context(), "bot:"+bot.ID, rps, int(rps)*2) {
 			tooManyRequests(w)
 			return
 		}

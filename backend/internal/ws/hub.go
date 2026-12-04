@@ -12,6 +12,7 @@ import (
 
 	"cove/backend/internal/apistd"
 	"cove/backend/internal/auth"
+	"cove/backend/internal/cluster"
 	"cove/backend/internal/desktop"
 	"cove/backend/internal/logger"
 	"cove/backend/internal/models"
@@ -67,7 +68,7 @@ type Hub struct {
 	sessions *auth.SessionStore
 	kek      []byte
 
-	rtc         RTCSignalHandler
+	rtc RTCSignalHandler
 	// bots, when set, is told about messages and membership changes so bots receive them (set once before serving).
 	bots BotSink
 	// voiceMode is the configured calling engine; "raw_udp" makes the hello event advertise the encrypted UDP media
@@ -86,12 +87,17 @@ type Hub struct {
 
 	broadcast chan *envelope
 	closed    bool
+
+	// cluster is nil on a single server; see cluster.go.
+	cluster       *cluster.Node
+	stopHeartbeat chan struct{}
+	heartbeatDone chan struct{}
 }
 
 // Client represents a connected WebSocket peer.
 type Client struct {
-	UserID     string
-	Username   string
+	UserID   string
+	Username string
 	// SessionID is the public id of the session that opened this socket, so terminating that session can close it.
 	SessionID  string
 	RemoteAddr string
@@ -107,6 +113,8 @@ type envelope struct {
 	channelID string
 	senderID  string
 	msg       *models.WSMessage
+	// remote marks an event that came from another node: it is delivered here and not announced again.
+	remote bool
 }
 
 // NewHub creates and starts a Hub. isDev relaxes WebSocket Origin
@@ -257,12 +265,18 @@ func (h *Hub) Close() {
 		_ = c.conn.Close(websocket.StatusGoingAway, "server shutting down")
 	}
 	h.background.Wait()
+	h.leaveCluster()
 }
 
 // DisconnectAllExcept closes every WebSocket except those of keepUserID. The
 // admin "reset server" action uses it so removed accounts cannot keep a live
 // connection after their data and sessions are gone.
 func (h *Hub) DisconnectAllExcept(keepUserID string) {
+	h.publish(hubOp{Op: opDisconnectAll, ID: keepUserID})
+	h.disconnectLocalExcept(keepUserID)
+}
+
+func (h *Hub) disconnectLocalExcept(keepUserID string) {
 	h.mu.Lock()
 	var drop []*Client
 	for uid, list := range h.clients {
@@ -281,6 +295,11 @@ func (h *Hub) DisconnectAllExcept(keepUserID string) {
 // DisconnectSession closes every WebSocket opened by the session with the given public id, used when the user
 // terminates a device or a password change revokes it.
 func (h *Hub) DisconnectSession(sessionID string) {
+	h.publish(hubOp{Op: opDisconnectSession, ID: sessionID})
+	h.disconnectLocalSession(sessionID)
+}
+
+func (h *Hub) disconnectLocalSession(sessionID string) {
 	h.mu.Lock()
 	var drop []*Client
 	for uid, list := range h.clients {
@@ -321,6 +340,10 @@ func (h *Hub) run() {
 
 // dispatch delivers one envelope to every member of its channel.
 func (h *Hub) dispatch(e *envelope) {
+	if !e.remote {
+		// Announced from the dispatcher goroutine, so other nodes see a channel's events in the same order.
+		h.publish(hubOp{Op: opChannel, Channel: e.channelID, Sender: e.senderID, Msg: e.msg})
+	}
 	members, err := h.store.GetChannelMembers(e.channelID)
 	if err != nil {
 		logger.Warnf("ws: dropping envelope for channel %s: failed to load members: %v", e.channelID, err)
@@ -396,23 +419,13 @@ func (h *Hub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		limiter:    newTokenBucket(clientEventsPerSecond, clientEventBurst),
 	}
 	h.register(client)
+	if h.cluster != nil {
+		_ = h.setPresence(session.UserID)
+	}
 	// Queued before the pumps start (the buffer is empty), so hello is always the first frame the client sees.
 	client.send <- &envelope{msg: h.helloMessage()}
 
-	// Fetch user to check their status preference
-	status, isAuto := "online", true
-	if u, err := h.store.GetUser(session.UserID); err == nil {
-		status, isAuto = effectiveStatus(u)
-	}
-
-	_ = h.store.SetPresence(session.UserID, status)
-	if isAuto {
-		_ = h.store.UpdateUserStatus(session.UserID, status)
-	}
-
-	if status != "offline" {
-		h.BroadcastPresence(session.UserID, status)
-	}
+	h.announceOnline(session.UserID)
 
 	// Replay any pending incoming whisper invitations for this user
 	h.ReplayPendingWhisperInvites(client)
@@ -440,18 +453,8 @@ func (h *Hub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	// Cleanup on disconnect
 	h.unregister(client)
 
-	h.mu.RLock()
-	_, stillConnected := h.clients[session.UserID]
-	h.mu.RUnlock()
-
-	if !stillConnected {
-		_ = h.store.SetPresence(session.UserID, "offline")
-		if u, err := h.store.GetUser(session.UserID); err == nil {
-			if u.StatusPreference == "auto" || u.StatusPreference == "" {
-				_ = h.store.UpdateUserStatus(session.UserID, "offline")
-			}
-		}
-		h.BroadcastPresence(session.UserID, "offline")
+	if !h.connectedHere(session.UserID) && !h.dropPresence(session.UserID) {
+		h.markOffline(session.UserID)
 	}
 	_ = conn.Close(websocket.StatusNormalClosure, "goodbye")
 }
@@ -521,81 +524,62 @@ func (c *Client) readPump(ctx context.Context) {
 	}
 }
 
-// BroadcastChannelCreated notifies all connected clients of a user's status change.
-func (h *Hub) BroadcastChannelCreated(ch *models.Channel) {
-	rawKey, err := h.store.DecryptChannelKey(ch, h.kek)
-	if err != nil {
-		logger.Errorf("ws: cannot decrypt key for new channel %s: %v", ch.ID, err)
-		return
-	}
-	payload, _ := json.Marshal(map[string]any{
-		"channel_id": ch.ID,
-		"aes_key":    rawKey,
-	})
-	msg := &models.WSMessage{Type: "channel_key", Payload: payload}
-	env := &envelope{msg: msg}
-
-	members, err := h.store.GetChannelMembers(ch.ID)
-	if err != nil {
-		return
-	}
-
+// connectedHere reports whether the user has a socket on this node.
+func (h *Hub) connectedHere(userID string) bool {
 	h.mu.RLock()
 	defer h.mu.RUnlock()
-	for _, m := range members {
-		if clients, ok := h.clients[m.UserID]; ok {
-			for _, c := range clients {
-				select {
-				case c.send <- env:
-				default:
-				}
-			}
+	return len(h.clients[userID]) > 0
+}
+
+// markOffline records and announces that a user has no connection left.
+func (h *Hub) markOffline(userID string) {
+	_ = h.store.SetPresence(userID, "offline")
+	if u, err := h.store.GetUser(userID); err == nil {
+		if u.StatusPreference == "auto" || u.StatusPreference == "" {
+			_ = h.store.UpdateUserStatus(userID, "offline")
 		}
+	}
+	h.BroadcastPresence(userID, "offline")
+}
+
+// announceOnline records and announces the presence of a connected user.
+func (h *Hub) announceOnline(userID string) {
+	status, isAuto := "online", true
+	if u, err := h.store.GetUser(userID); err == nil {
+		status, isAuto = effectiveStatus(u)
+	}
+
+	_ = h.store.SetPresence(userID, status)
+	if isAuto {
+		_ = h.store.UpdateUserStatus(userID, status)
+	}
+
+	if status != "offline" {
+		h.BroadcastPresence(userID, status)
 	}
 }
 
-// SendChannelKey pushes a specific channel's AES key to a specific user.
-func (h *Hub) SendChannelKey(channelID, userID string) {
-	ch, err := h.store.GetChannel(channelID)
-	if err != nil {
-		return
-	}
-
-	rawKey, err := h.store.DecryptChannelKey(ch, h.kek)
-	if err != nil {
-		logger.Errorf("ws: cannot decrypt key for channel %s: %v", channelID, err)
-		return
-	}
-
-	payload, _ := json.Marshal(map[string]any{
-		"channel_id": ch.ID,
-		"aes_key":    rawKey,
-	})
-	msg := &models.WSMessage{Type: "channel_key", Payload: payload}
-	env := &envelope{msg: msg}
-
+// deliverUsers queues env on every socket this node holds for the users, and reports whether there was one.
+func (h *Hub) deliverUsers(userIDs []string, env *envelope) bool {
 	h.mu.RLock()
 	defer h.mu.RUnlock()
-	if clients, ok := h.clients[userID]; ok {
-		for _, c := range clients {
+	found := false
+	for _, uid := range userIDs {
+		for _, c := range h.clients[uid] {
+			found = true
 			select {
 			case c.send <- env:
 			default:
 			}
 		}
 	}
+	return found
 }
 
-// BroadcastPresence notifies all connected clients of a user's status change.
-func (h *Hub) BroadcastPresence(userID, status string) {
-	payload, _ := json.Marshal(map[string]string{
-		"user_id": userID,
-		"status":  status,
-	})
-	msg := &models.WSMessage{Type: "presence", Payload: payload}
-	env := &envelope{msg: msg}
-
+// deliverAll queues env on every socket of this node.
+func (h *Hub) deliverAll(env *envelope) {
 	h.mu.RLock()
+	defer h.mu.RUnlock()
 	for _, clients := range h.clients {
 		for _, c := range clients {
 			select {
@@ -604,7 +588,97 @@ func (h *Hub) BroadcastPresence(userID, status string) {
 			}
 		}
 	}
-	h.mu.RUnlock()
+}
+
+// sendUsers delivers msg to the users' sockets on every node.
+func (h *Hub) sendUsers(userIDs []string, msg *models.WSMessage) {
+	h.deliverUsers(userIDs, &envelope{msg: msg})
+	h.publish(hubOp{Op: opUsers, Users: userIDs, Msg: msg})
+}
+
+// sendAll delivers msg to every socket on every node.
+func (h *Hub) sendAll(msg *models.WSMessage) {
+	h.deliverAll(&envelope{msg: msg})
+	h.publish(hubOp{Op: opAll, Msg: msg})
+}
+
+// channelKeyMessage builds the event carrying a channel's AES key.
+func (h *Hub) channelKeyMessage(ch *models.Channel) (*models.WSMessage, bool) {
+	rawKey, err := h.store.DecryptChannelKey(ch, h.kek)
+	if err != nil {
+		logger.Errorf("ws: cannot decrypt key for channel %s: %v", ch.ID, err)
+		return nil, false
+	}
+	payload, _ := json.Marshal(map[string]any{
+		"channel_id": ch.ID,
+		"aes_key":    rawKey,
+	})
+	return &models.WSMessage{Type: "channel_key", Payload: payload}, true
+}
+
+// deliverChannelKey sends the key of a channel to the users' sockets on this node. Each node reads the key from the
+// database itself: keys never cross the bus.
+func (h *Hub) deliverChannelKey(channelID string, userIDs []string) {
+	if h.cluster != nil && !h.anyConnectedHere(userIDs) {
+		return
+	}
+	ch, err := h.store.GetChannel(channelID)
+	if err != nil {
+		return
+	}
+	if msg, ok := h.channelKeyMessage(ch); ok {
+		h.deliverUsers(userIDs, &envelope{msg: msg})
+	}
+}
+
+func (h *Hub) anyConnectedHere(userIDs []string) bool {
+	for _, id := range userIDs {
+		if h.connectedHere(id) {
+			return true
+		}
+	}
+	return false
+}
+
+// BroadcastChannelCreated hands the new channel's key to its connected members.
+func (h *Hub) BroadcastChannelCreated(ch *models.Channel) {
+	msg, ok := h.channelKeyMessage(ch)
+	if !ok {
+		return
+	}
+	members, err := h.store.GetChannelMembers(ch.ID)
+	if err != nil {
+		return
+	}
+	userIDs := make([]string, 0, len(members))
+	for _, m := range members {
+		userIDs = append(userIDs, m.UserID)
+	}
+	h.deliverUsers(userIDs, &envelope{msg: msg})
+	h.publish(hubOp{Op: opChannelKey, Channel: ch.ID, Users: userIDs})
+}
+
+// SendChannelKey pushes a specific channel's AES key to a specific user.
+func (h *Hub) SendChannelKey(channelID, userID string) {
+	ch, err := h.store.GetChannel(channelID)
+	if err != nil {
+		return
+	}
+	msg, ok := h.channelKeyMessage(ch)
+	if !ok {
+		return
+	}
+	h.deliverUsers([]string{userID}, &envelope{msg: msg})
+	h.publish(hubOp{Op: opChannelKey, Channel: channelID, Users: []string{userID}})
+}
+
+// BroadcastPresence notifies all connected clients of a user's status change.
+func (h *Hub) BroadcastPresence(userID, status string) {
+	payload, _ := json.Marshal(map[string]string{
+		"user_id": userID,
+		"status":  status,
+	})
+	h.sendAll(&models.WSMessage{Type: "presence", Payload: payload})
 }
 
 // BroadcastMessage fans out an already-persisted message (for example one authored by the Cove system account)
@@ -680,21 +754,11 @@ func (h *Hub) BroadcastMemberLeft(channelID string, userID string) {
 
 	// Also send targeted notification to the user who left/was kicked
 	// so their UI can react (e.g. remove channel from sidebar)
-	h.mu.RLock()
-	defer h.mu.RUnlock()
-	if clients, ok := h.clients[userID]; ok {
-		for _, c := range clients {
-			kickPayload, _ := json.Marshal(map[string]any{
-				"channel_id": channelID,
-				"type":       "kicked",
-			})
-			kickMsg := &models.WSMessage{Type: "channel_update", Payload: kickPayload}
-			select {
-			case c.send <- &envelope{msg: kickMsg}:
-			default:
-			}
-		}
-	}
+	kickPayload, _ := json.Marshal(map[string]any{
+		"channel_id": channelID,
+		"type":       "kicked",
+	})
+	h.sendUsers([]string{userID}, &models.WSMessage{Type: "channel_update", Payload: kickPayload})
 }
 
 // BroadcastMemberRoleUpdated notifies all members that a user's role has changed.
@@ -711,16 +775,7 @@ func (h *Hub) BroadcastMemberRoleUpdated(channelID string, userID string, role i
 	h.enqueue(&envelope{channelID: channelID, msg: msg})
 
 	// Also send targeted notification to the user who was updated
-	h.mu.RLock()
-	defer h.mu.RUnlock()
-	if clients, ok := h.clients[userID]; ok {
-		for _, c := range clients {
-			select {
-			case c.send <- &envelope{msg: msg}:
-			default:
-			}
-		}
-	}
+	h.sendUsers([]string{userID}, msg)
 }
 
 // BroadcastChannelUpdated notifies all members that channel settings (like Name, Description, AvatarID) have changed.
@@ -742,39 +797,13 @@ func (h *Hub) BroadcastChannelDeleted(channelID string, targetUserIDs []string) 
 	payload, _ := json.Marshal(map[string]any{
 		"channel_id": channelID,
 	})
-	msg := &models.WSMessage{Type: "channel_delete", Payload: payload}
-	env := &envelope{msg: msg}
-
-	h.mu.RLock()
-	defer h.mu.RUnlock()
-	for _, uid := range targetUserIDs {
-		if clients, ok := h.clients[uid]; ok {
-			for _, c := range clients {
-				select {
-				case c.send <- env:
-				default:
-				}
-			}
-		}
-	}
+	h.sendUsers(targetUserIDs, &models.WSMessage{Type: "channel_delete", Payload: payload})
 }
 
 // BroadcastRelationshipUpdate notifies a specific user of a relationship change.
 func (h *Hub) BroadcastRelationshipUpdate(targetUserID string, rel *models.Relationship) {
 	payload, _ := json.Marshal(rel)
-	msg := &models.WSMessage{Type: "relationship_update", Payload: payload}
-	env := &envelope{msg: msg}
-
-	h.mu.RLock()
-	defer h.mu.RUnlock()
-	if clients, ok := h.clients[targetUserID]; ok {
-		for _, c := range clients {
-			select {
-			case c.send <- env:
-			default:
-			}
-		}
-	}
+	h.sendUsers([]string{targetUserID}, &models.WSMessage{Type: "relationship_update", Payload: payload})
 }
 
 // BroadcastVideoReady notifies channel members that an uploaded video is processed and ready.
@@ -789,17 +818,7 @@ func (h *Hub) BroadcastVideoReady(fileID string, channelID string) {
 		h.enqueue(&envelope{channelID: channelID, msg: msg})
 	} else {
 		// Broadcast to all clients if not channel-specific
-		env := &envelope{msg: msg}
-		h.mu.RLock()
-		defer h.mu.RUnlock()
-		for _, clients := range h.clients {
-			for _, c := range clients {
-				select {
-				case c.send <- env:
-				default:
-				}
-			}
-		}
+		h.sendAll(msg)
 	}
 }
 
@@ -825,19 +844,7 @@ func (h *Hub) SendVoiceState(userID string, channelID string, activeUsers []stri
 		"channel_id": channelID,
 		"users":      activeUsers,
 	})
-	msg := &models.WSMessage{Type: "voice_update", Payload: payload}
-	env := &envelope{msg: msg}
-
-	h.mu.RLock()
-	defer h.mu.RUnlock()
-	if clients, ok := h.clients[userID]; ok {
-		for _, c := range clients {
-			select {
-			case c.send <- env:
-			default:
-			}
-		}
-	}
+	h.sendUsers([]string{userID}, &models.WSMessage{Type: "voice_update", Payload: payload})
 }
 
 // maxPendingWhisperPerUser caps how many not-yet-accepted whisper invitations one user may have outstanding. Pending
@@ -875,6 +882,8 @@ func (h *Hub) RegisterWhisperSession(sess *WhisperSession) error {
 		return ErrWhisperTooManyPending
 	}
 	h.whisperSessions[sess.ID] = sess
+	cp := *sess
+	h.publish(hubOp{Op: opWhisperPut, Whisper: &cp})
 	return nil
 }
 
@@ -903,6 +912,7 @@ func (h *Hub) AcceptWhisperSession(id, userID string) (*WhisperSession, bool) {
 	}
 	sess.Pending = false
 	cp := *sess
+	h.publish(hubOp{Op: opWhisperPut, Whisper: &cp})
 	return &cp, true
 }
 
@@ -913,7 +923,7 @@ func (h *Hub) RemoveWhisperSession(id string) *WhisperSession {
 	defer h.whisperMu.Unlock()
 	sess, ok := h.whisperSessions[id]
 	if ok {
-		delete(h.whisperSessions, id)
+		h.deleteWhisperLocked(id)
 	}
 	return sess
 }
@@ -927,7 +937,7 @@ func (h *Hub) RemoveWhisperSessionBy(id, userID string) *WhisperSession {
 	if !ok || (sess.InitiatorID != userID && sess.TargetID != userID) {
 		return nil
 	}
-	delete(h.whisperSessions, id)
+	h.deleteWhisperLocked(id)
 	return sess
 }
 
@@ -941,11 +951,11 @@ func (h *Hub) CleanupUserWhisperSessions(userID string) []*WhisperSession {
 		if sess.InitiatorID == userID {
 			// Initiator disconnected; their ephemeral private key is destroyed in client memory
 			closed = append(closed, sess)
-			delete(h.whisperSessions, id)
+			h.deleteWhisperLocked(id)
 		} else if sess.TargetID == userID && !sess.Pending {
 			// Target disconnected from an already established session
 			closed = append(closed, sess)
-			delete(h.whisperSessions, id)
+			h.deleteWhisperLocked(id)
 		}
 	}
 	return closed
@@ -954,27 +964,28 @@ func (h *Hub) CleanupUserWhisperSessions(userID string) []*WhisperSession {
 // ReplayPendingWhisperInvites delivers pending whisper invitations to a newly connected client.
 func (h *Hub) ReplayPendingWhisperInvites(c *Client) {
 	h.whisperMu.Lock()
-	var toDeliver []*WhisperSession
-	var toDelete []string
+	var pending []WhisperSession
 	now := time.Now().UTC()
-
 	for id, sess := range h.whisperSessions {
-		if sess.Pending && now.Sub(sess.CreatedAt) > 30*time.Minute {
-			toDelete = append(toDelete, id)
+		if sess.Pending && now.Sub(sess.CreatedAt) > pendingWhisperTTL {
+			h.deleteWhisperLocked(id)
 			continue
 		}
 		if sess.Pending && sess.TargetID == c.UserID {
-			if !h.IsUserOnline(sess.InitiatorID) {
-				toDelete = append(toDelete, id)
-			} else {
-				toDeliver = append(toDeliver, sess)
-			}
+			pending = append(pending, *sess)
 		}
 	}
-	for _, id := range toDelete {
-		delete(h.whisperSessions, id)
-	}
 	h.whisperMu.Unlock()
+
+	// Presence is looked up outside the lock: with several nodes it is a network call.
+	var toDeliver []WhisperSession
+	for _, sess := range pending {
+		if h.IsUserOnline(sess.InitiatorID) {
+			toDeliver = append(toDeliver, sess)
+		} else {
+			h.RemoveWhisperSession(sess.ID)
+		}
+	}
 
 	for _, sess := range toDeliver {
 		relayedPayload, _ := json.Marshal(map[string]any{
@@ -995,28 +1006,24 @@ func (h *Hub) ReplayPendingWhisperInvites(c *Client) {
 	}
 }
 
-// IsUserOnline returns true if the user has at least one active connection to the Hub.
-func (h *Hub) IsUserOnline(userID string) bool {
-	h.mu.RLock()
-	defer h.mu.RUnlock()
-	clients, ok := h.clients[userID]
-	return ok && len(clients) > 0
+// deleteWhisperLocked removes a whisper session here and on the other nodes; the caller holds whisperMu.
+func (h *Hub) deleteWhisperLocked(id string) {
+	delete(h.whisperSessions, id)
+	h.publish(hubOp{Op: opWhisperDel, ID: id})
 }
 
-// SendToUser dispatches a WSMessage to all active connections for a given user.
+// IsUserOnline returns true if the user has at least one active connection, on this node or another.
+func (h *Hub) IsUserOnline(userID string) bool {
+	return h.connectedHere(userID) || h.onlineElsewhere(userID)
+}
+
+// SendToUser dispatches a WSMessage to all active connections for a given user, on whichever nodes they are, and
+// reports whether there is one.
 func (h *Hub) SendToUser(userID string, msg *models.WSMessage) bool {
-	env := &envelope{msg: msg}
-	h.mu.RLock()
-	defer h.mu.RUnlock()
-	clients, ok := h.clients[userID]
-	if !ok || len(clients) == 0 {
-		return false
+	local := h.deliverUsers([]string{userID}, &envelope{msg: msg})
+	if !h.onlineElsewhere(userID) {
+		return local
 	}
-	for _, c := range clients {
-		select {
-		case c.send <- env:
-		default:
-		}
-	}
+	h.publish(hubOp{Op: opUsers, Users: []string{userID}, Msg: msg})
 	return true
 }

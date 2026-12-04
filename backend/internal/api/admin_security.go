@@ -65,15 +65,21 @@ const (
 type stepUpGuard struct {
 	mu       sync.Mutex
 	failures map[string][]time.Time
+	// shared, when set, counts failures across servers; the local count still applies.
+	shared *sharedFailures
 }
 
 func (g *stepUpGuard) locked(userID string, now time.Time) bool {
+	if g.shared.count(userID) >= stepUpMaxFailures {
+		return true
+	}
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	return len(g.recent(userID, now)) >= stepUpMaxFailures
 }
 
 func (g *stepUpGuard) fail(userID string, now time.Time) {
+	g.shared.fail(userID)
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	if g.failures == nil {
@@ -83,6 +89,7 @@ func (g *stepUpGuard) fail(userID string, now time.Time) {
 }
 
 func (g *stepUpGuard) reset(userID string) {
+	g.shared.reset(userID)
 	g.mu.Lock()
 	delete(g.failures, userID)
 	g.mu.Unlock()

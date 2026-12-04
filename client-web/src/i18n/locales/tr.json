@@ -1052,6 +1052,8 @@
 			"config_unreadable": "Yapılandırma dosyası okunamadı.",
 			"config_unavailable": "Kullanılabilir bir yapılandırma dosyası yok.",
 			"config_write_failed": "Yapılandırma dosyası yazılamadı.",
+			"cluster_restart_setting": "Bu sunucu küme olarak çalışıyor. Bu ayarı her düğümdeki config.toml dosyasında değiştirip düğümleri yeniden başlatın.",
+			"cluster_unsupported": "Sunucu küme olarak çalışırken bu işlem kullanılamaz.",
 			"internal": "Dahili hata.",
 			"invite_max_uses": "Kullanım sayısı 0 ile 1.000.000 arasında olmalıdır.",
 			"invite_note_too_long": "Not çok uzun.",
