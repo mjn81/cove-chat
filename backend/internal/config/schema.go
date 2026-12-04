@@ -102,6 +102,9 @@ var schema = []Setting{
 		get: func(c *Config) any { return c.Bots.WebhookAllowPrivate }},
 	{Key: "bots.rate_limit_rps", Group: "bots", Type: "int", Min: 1, Max: 500,
 		get: func(c *Config) any { return c.Bots.RateLimitRPS }},
+	// Deletes data, so only the owner (with their password) may change it. Applied live: the next hourly purge uses it.
+	{Key: "retention.messages_days", Group: "retention", Type: "int", Min: 0, Max: 36500, OwnerOnly: true,
+		get: func(c *Config) any { return c.Retention.MessagesDays }},
 	{Key: "security.token_expire_hours", Group: "security", Type: "int", Min: 1, Max: 8760, OwnerOnly: true, RestartRequired: true,
 		get: func(c *Config) any { return c.Security.TokenExpireHours }},
 }

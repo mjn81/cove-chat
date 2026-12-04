@@ -7972,7 +7972,7 @@ const docTemplate = `{
                     "example": "invite_only"
                 },
                 "retention_messages_days": {
-                    "description": "RetentionMessagesDays is the server default message retention (0 = forever); change it in config.toml.",
+                    "description": "RetentionMessagesDays is the server default message retention (0 = forever). The owner changes it in the admin\npanel's settings (retention.messages_days) or in config.toml.",
                     "type": "integer",
                     "example": 0
                 },
@@ -8733,6 +8733,9 @@ const docTemplate = `{
                         "invite_only",
                         "closed"
                     ]
+                },
+                "retention.messages_days": {
+                    "type": "integer"
                 },
                 "security.token_expire_hours": {
                     "type": "integer"

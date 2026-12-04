@@ -213,15 +213,16 @@ func main() {
 		EnforceMinClient:    cfg.Server.EnforceMinClient,
 		VoiceMode:           cfg.Voice.Mode,
 		Settings: api.NewSettings(api.SettingsInit{
-			RegistrationMode:    cfg.Registration.Mode,
-			CaptchaEnabled:      cfg.Captcha.Enabled,
-			CaptchaDifficulty:   cfg.Captcha.Difficulty,
-			MaxFileSizeMB:       cfg.Server.MaxFileSizeMB,
-			MaxVideoSizeMB:      cfg.Server.MaxVideoSizeMB,
-			MaxVideoDurationSec: cfg.Server.MaxVideoDurationSec,
-			Emoji:               cfg.Emoji,
-			Packs:               cfg.Packs,
-			Bots:                cfg.Bots,
+			RegistrationMode:      cfg.Registration.Mode,
+			CaptchaEnabled:        cfg.Captcha.Enabled,
+			CaptchaDifficulty:     cfg.Captcha.Difficulty,
+			MaxFileSizeMB:         cfg.Server.MaxFileSizeMB,
+			MaxVideoSizeMB:        cfg.Server.MaxVideoSizeMB,
+			MaxVideoDurationSec:   cfg.Server.MaxVideoDurationSec,
+			Emoji:                 cfg.Emoji,
+			Packs:                 cfg.Packs,
+			Bots:                  cfg.Bots,
+			RetentionMessagesDays: cfg.Retention.MessagesDays,
 		}),
 		Demo:               cfg.Demo,
 		LoginNotifications: cfg.Sessions.LoginNotifications,
@@ -369,7 +370,7 @@ func main() {
 	purger := &retention.Purger{
 		Store:      dataStore,
 		Storage:    blobStorage,
-		ServerDays: func() int { return cfg.Retention.MessagesDays },
+		ServerDays: func() int { return apiHandler.Settings.RetentionDays() }, // follows the admin panel setting live
 		Audit: func(action, target string) {
 			if err := dataStore.Audit(&models.User{ID: "system", Username: "system"}, action, target); err != nil {
 				logger.Warnf("retention: could not write the audit entry: %v", err)

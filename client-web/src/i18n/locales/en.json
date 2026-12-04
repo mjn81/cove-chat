@@ -59,7 +59,7 @@
 			"too_many_attempts": "Too many failed attempts for this account. Try again in a few minutes.",
 			"captcha_required": "Please complete the human check first.",
 			"captcha_failed": "The human check failed. Please try again.",
-	"privacy_notice_required": "Please accept the privacy notice to create an account."
+			"privacy_notice_required": "Please accept the privacy notice to create an account."
 		},
 		"privacy": {
 			"accept": "I have read and accept the",
@@ -827,7 +827,7 @@
 			"storage_local": "Local disk",
 			"storage_s3": "S3-compatible object storage",
 			"retention_forever": "Messages are kept forever",
-			"retention_hint": "Change it with messages_days under [retention] in config.toml and restart the server. Channels can choose a shorter period; the stricter value wins."
+			"retention_hint": "The owner can change it in Settings > Message retention (or messages_days under [retention] in config.toml). It takes effect at the next hourly check and deleted messages cannot be recovered. Channels can choose a shorter period; the stricter value wins."
 		},
 		"audit": {
 			"title": "Recent admin activity",
@@ -946,7 +946,8 @@
 				"network": "Network",
 				"security": "Security",
 				"updates": "Updates",
-				"bots": "Bots"
+				"bots": "Bots",
+				"retention": "Message retention"
 			},
 			"keys": {
 				"server": {
@@ -987,6 +988,9 @@
 					"max_per_user": "Max bots per user",
 					"webhook_allow_private": "Allow webhooks to private networks",
 					"rate_limit_rps": "Bot requests per second"
+				},
+				"retention": {
+					"messages_days": "Delete messages after (days, 0 = never)"
 				}
 			}
 		},

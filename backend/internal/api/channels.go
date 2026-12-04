@@ -995,7 +995,7 @@ func (h *Handler) toChannelResponse(ch *models.Channel, userID string) ChannelRe
 		CreatorID:             ch.CreatorID,
 		UserRole:              userRole,
 		RetentionDays:          ch.RetentionDays,
-		EffectiveRetentionDays: retention.Effective(h.RetentionMessagesDays, ch.RetentionDays),
+		EffectiveRetentionDays: retention.Effective(h.retentionDays(), ch.RetentionDays),
 		Members:               memberIDs,
 		MemberNames:           memberNames,
 		MemberAvatars:         memberAvatars,

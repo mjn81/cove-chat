@@ -15,6 +15,8 @@ type SettingsInit struct {
 	MaxVideoDurationSec int
 	CaptchaEnabled      bool
 	CaptchaDifficulty   string
+	// RetentionMessagesDays is the server-wide message retention in days; 0 keeps messages for ever.
+	RetentionMessagesDays int
 	// Emoji and Packs are the live emoji-style and sticker-pack settings (zero values mean the config defaults).
 	Emoji config.EmojiConfig
 	Packs config.PacksConfig
@@ -129,6 +131,23 @@ func (s *Settings) Bots() config.BotsConfig {
 	return s.init.Bots
 }
 
+// RetentionDays returns the server-wide message retention in days (0 = keep for ever).
+func (s *Settings) RetentionDays() int {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return s.init.RetentionMessagesDays
+}
+
+// SetRetentionDays changes the server-wide retention. Values outside 0..36500 are ignored.
+func (s *Settings) SetRetentionDays(days int) {
+	if days < 0 || days > 36500 {
+		return
+	}
+	s.mu.Lock()
+	s.init.RetentionMessagesDays = days
+	s.mu.Unlock()
+}
+
 // SetBots replaces the Bot API policy. An invalid policy is ignored so a bad value never opens the API wider.
 func (s *Settings) SetBots(b config.BotsConfig) {
 	if config.ValidateBots(b) != nil {
@@ -137,6 +156,15 @@ func (s *Settings) SetBots(b config.BotsConfig) {
 	s.mu.Lock()
 	s.init.Bots = b
 	s.mu.Unlock()
+}
+
+// retentionDays is the server-wide retention the handlers report: the live setting when there is one, otherwise the
+// value the Handler was built with.
+func (h *Handler) retentionDays() int {
+	if h.Settings == nil {
+		return h.RetentionMessagesDays
+	}
+	return h.Settings.RetentionDays()
 }
 
 // botSettings is the policy the handlers use; a Handler built without live settings gets the defaults.

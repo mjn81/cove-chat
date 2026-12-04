@@ -35,7 +35,8 @@ type AdminOverviewResponse struct {
 	RegistrationMode string `json:"registration_mode" example:"invite_only"`
 	UptimeSeconds    int64  `json:"uptime_seconds" example:"86400"`
 	DataSizeBytes    int64  `json:"data_size_bytes" example:"10485760"`
-	// RetentionMessagesDays is the server default message retention (0 = forever); change it in config.toml.
+	// RetentionMessagesDays is the server default message retention (0 = forever). The owner changes it in the admin
+	// panel's settings (retention.messages_days) or in config.toml.
 	RetentionMessagesDays int `json:"retention_messages_days" example:"0"`
 	// DatabaseDriver and StorageBackend say which database ("badger" or "postgres") and file storage ("local" or "s3") the
 	// server runs on. Read-only: they are set in config.toml.
@@ -87,6 +88,7 @@ type ConfigChanges struct {
 	UpdateGitHubFallback   *bool   `json:"update.github_fallback,omitempty"`
 	UpdateNotifyAdmins     *bool   `json:"update.notify_admins,omitempty"`
 	SecurityTokenExpire    *int    `json:"security.token_expire_hours,omitempty"`
+	RetentionMessagesDays  *int    `json:"retention.messages_days,omitempty"`
 
 	EmojiEnabledStyles    *[]string `json:"emoji.enabled_styles,omitempty" enums:"native,noto,twemoji,blobmoji,fluent,fxemoji"`
 	EmojiDefaultStyle     *string   `json:"emoji.default_style,omitempty" enums:"native,noto,twemoji,blobmoji,fluent,fxemoji"`
@@ -246,7 +248,7 @@ func (h *Handler) AdminOverview(w http.ResponseWriter, r *http.Request) {
 	}
 	writeJSON(w, http.StatusOK, AdminOverviewResponse{
 		Version:          appVersion,
-		RetentionMessagesDays: h.RetentionMessagesDays,
+		RetentionMessagesDays: h.retentionDays(),
 		Domain:           h.ServerDomain,
 		Users:            active,
 		Channels:         len(channels),
@@ -400,6 +402,7 @@ func (h *Handler) applyLiveSettings() {
 	h.Settings.SetEmoji(cfg.Emoji)
 	h.Settings.SetPacks(cfg.Packs)
 	h.Settings.SetBots(cfg.Bots)
+	h.Settings.SetRetentionDays(cfg.Retention.MessagesDays)
 }
 
 // ---- Invites ---------------------------------------------------------------- //

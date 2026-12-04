@@ -59,7 +59,7 @@
 			"too_many_attempts": "Bu hesap için çok fazla başarısız deneme. Birkaç dakika sonra tekrar deneyin.",
 			"captcha_required": "Lütfen önce insan doğrulamasını tamamlayın.",
 			"captcha_failed": "İnsan doğrulaması başarısız oldu. Lütfen tekrar deneyin.",
-	"privacy_notice_required": "Hesap oluşturmak için lütfen gizlilik bildirimini kabul edin."
+			"privacy_notice_required": "Hesap oluşturmak için lütfen gizlilik bildirimini kabul edin."
 		},
 		"privacy": {
 			"accept": "Okudum ve kabul ediyorum:",
@@ -827,7 +827,7 @@
 			"storage_local": "Yerel disk",
 			"storage_s3": "S3 uyumlu nesne depolama",
 			"retention_forever": "İletiler süresiz saklanır",
-			"retention_hint": "config.toml içindeki [retention] altında messages_days ile değiştirin ve sunucuyu yeniden başlatın. Kanallar daha kısa bir süre seçebilir; daha sıkı olan değer geçerli olur."
+			"retention_hint": "Sunucu sahibi bunu Ayarlar > Mesaj saklama bölümünden (veya config.toml içinde [retention] altındaki messages_days ile) değiştirebilir. Değişiklik bir sonraki saatlik kontrolde uygulanır ve silinen mesajlar geri getirilemez. Kanallar daha kısa bir süre seçebilir; daha katı olan değer geçerlidir."
 		},
 		"audit": {
 			"title": "Son yönetici etkinlikleri",
@@ -946,7 +946,8 @@
 				"network": "Ağ",
 				"security": "Güvenlik",
 				"updates": "Güncellemeler",
-				"bots": "Botlar"
+				"bots": "Botlar",
+				"retention": "Mesaj saklama"
 			},
 			"keys": {
 				"server": {
@@ -987,6 +988,9 @@
 					"max_per_user": "Kullanıcı başına maksimum bot",
 					"webhook_allow_private": "Özel ağlara webhook izni ver",
 					"rate_limit_rps": "Saniyedeki bot isteği"
+				},
+				"retention": {
+					"messages_days": "Mesajları şu kadar gün sonra sil (0 = hiçbir zaman)"
 				}
 			}
 		},

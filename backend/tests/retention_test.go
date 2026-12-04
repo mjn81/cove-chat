@@ -288,7 +288,7 @@ func TestChannelFilesListingFiltersPagesAndSkipsDeletedMessages(t *testing.T) {
 func TestChannelFilesEndpointAndRetentionSetting(t *testing.T) {
 	e := newAdminEnv(t, "open")
 	owner, _, member := e.seedRoles(t)
-	e.handler.RetentionMessagesDays = 90
+	e.settings.SetRetentionDays(90) // the live server default (admin panel setting)
 	ownerID := e.userID(t, "owner")
 	ch, err := e.store.CreateChannel("room", ownerID, false, []string{ownerID}, make([]byte, 32))
 	if err != nil {

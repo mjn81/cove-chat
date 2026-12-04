@@ -238,8 +238,9 @@ definitions:
         example: invite_only
         type: string
       retention_messages_days:
-        description: RetentionMessagesDays is the server default message retention
-          (0 = forever); change it in config.toml.
+        description: |-
+          RetentionMessagesDays is the server default message retention (0 = forever). The owner changes it in the admin
+          panel's settings (retention.messages_days) or in config.toml.
         example: 0
         type: integer
       storage_backend:
@@ -767,6 +768,8 @@ definitions:
         - invite_only
         - closed
         type: string
+      retention.messages_days:
+        type: integer
       security.token_expire_hours:
         type: integer
       server.dev:
