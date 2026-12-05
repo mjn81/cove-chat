@@ -7,6 +7,12 @@ description: Bir Cove sunucusu barındırmak için gereken donanım, yazılım v
 
 Cove gömülü veritabanına sahip tek bir Go sürecidir, bu yüzden küçük makinelerde rahatça çalışır. Küçük bir topluluk için 1 CPU çekirdeği, 1 GB RAM ve birkaç GB disk içeren bir sanal makine makul bir başlangıçtır. Grup aramaları CPU ve bant genişliğinin ana belirleyicisidir: SFU medyayı kod dönüştürmeden aktarır, bu yüzden yük katılımcı sayısına ve video kalitesine göre büyür; sohbet hacmine göre değil.
 
+### Küçük makineler
+
+Sunucunun 1 GB veya daha az belleği olduğunda (bir kapsayıcı sınırı ya da Linux'ta makinenin kendi belleği), daha küçük veritabanı arabellekleri kullanır ve aynı anda yalnızca birkaç parolayı denetler; böylece sunucunun belleği tükenmek yerine oturum açmalar kısa süre sıraya girer. Bunu yaptığında başlangıçta bir `memory:` satırı yazar. Yapılandırılacak bir şey yoktur; bütçeyi kendiniz seçmek için `GOMEMLIMIT` ortam değişkenini ayarlayın (örneğin `GOMEMLIMIT=400MiB`).
+
+Düşük boyutlar yazılı sohbet içindir. `ffmpeg` ile video dönüştürme, grup aramaları ve yönetim panelinin yedeği (bellekte oluşturulur) daha fazlasını gerektirir.
+
 Disk alanını yüklemeler (`data/uploads`) ve veritabanı (`data/db`) için planlayın.
 
 ## Yazılım
