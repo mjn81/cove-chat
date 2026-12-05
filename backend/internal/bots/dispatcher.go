@@ -110,10 +110,22 @@ func (d *Dispatcher) worker() {
 	}
 }
 
+// enqueueTimeout bounds how long a producer waits for room, so a stuck worker cannot hold it for ever.
+const enqueueTimeout = 10 * time.Second
+
+// enqueue waits when the worker is behind: that slows the sender down instead of a bot missing the event.
 func (d *Dispatcher) enqueue(fn func()) {
 	select {
 	case d.events <- fn:
+		return
 	default:
+	}
+	timer := time.NewTimer(enqueueTimeout)
+	defer timer.Stop()
+	select {
+	case d.events <- fn:
+	case <-d.ctx.Done():
+	case <-timer.C:
 		logger.Warnf("bots: event queue full, dropping an event")
 	}
 }
@@ -243,13 +255,20 @@ type botAccess struct {
 // botMembers returns the bots that are active members of the channel with their scopes. Bots without an install in
 // a group channel are not listed.
 func (d *Dispatcher) botMembers(channelID string) []botAccess {
-	members, err := d.cfg.Store.GetChannelMembers(channelID)
-	if err != nil {
+	// This runs on every message of every channel, so it must not cost more as a channel grows.
+	// Bots are few and channels can be large, so ask about each bot's membership (one read each) instead of listing the
+	// channel's members and looking every one up to see whether it is a bot. The bot ids come from the database on
+	// every call, so a bot made or removed on another node is seen at once.
+	ids, err := d.cfg.Store.BotIDs()
+	if err != nil || len(ids) == 0 {
 		return nil
 	}
 	var out []botAccess
-	for _, m := range members {
-		u, err := d.cfg.Store.GetUser(m.UserID)
+	for _, id := range ids {
+		if uc, err := d.cfg.Store.GetUserChannel(id, channelID); err != nil || uc.Status != models.StatusActive {
+			continue
+		}
+		u, err := d.cfg.Store.GetUser(id)
 		if err != nil || !u.IsBot() {
 			continue
 		}

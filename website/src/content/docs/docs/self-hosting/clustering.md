@@ -109,6 +109,11 @@ The nodes reconnect and resubscribe by themselves.
 - Settings that need a restart cannot be changed in the panel. Edit `config.toml` on every node and restart them.
 - After a node crashes, its users are shown as online for up to about half a minute.
 - Update by replacing every node with the same version. Do not leave mixed versions running.
+- Upgrade all nodes together: stop every node, upgrade them, then start them. This release keeps a per-channel member
+  index next to the membership rows, and the first node to start builds it once. A node still running an older version
+  adds members without index entries, and the new nodes then do not see those members (they miss messages, bot
+  events and member lists). There is no command to rebuild the index by hand; if it was ever left incomplete, restoring
+  a backup rebuilds it.
 - Webhook deliveries waiting for a retry are held by the node that queued them and are lost if it stops, as on a
   single server.
 - One Redis and one PostgreSQL: their availability is the availability of the cluster. Use managed or replicated

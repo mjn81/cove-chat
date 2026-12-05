@@ -91,6 +91,7 @@ Düğümler kendi kendilerine yeniden bağlanır ve yeniden abone olurlar.
 - Yeniden başlatma gerektiren ayarlar panelden değiştirilemez. `config.toml` dosyasını her düğümde düzenleyin ve onları yeniden başlatın.
 - Bir düğüm çöktükten sonra kullanıcıları yaklaşık yarım dakikaya kadar çevrimiçi görünür.
 - Tüm düğümleri aynı sürümle değiştirerek güncelleyin. Karışık sürümleri çalışır durumda bırakmayın.
+- Tüm düğümleri birlikte yükseltin: önce bütün düğümleri durdurun, yükseltin, sonra başlatın. Bu sürüm, üyelik satırlarının yanında kanal başına bir üye dizini tutar ve ilk açılan düğüm bunu bir kez oluşturur. Eski sürümde çalışmaya devam eden bir düğüm dizin kaydı olmadan üye ekler; yeni düğümler bu üyeleri görmez (mesajları, bot olaylarını ve üye listelerini kaçırırlar). Dizini elle yeniden oluşturan bir komut yoktur; dizin eksik kalırsa bir yedeği geri yüklemek onu yeniden oluşturur.
 - Yeniden denemeyi bekleyen webhook teslimatları, onları kuyruğa alan düğüm tarafından tutulur ve düğüm durursa kaybolur; tek sunucudaki gibi.
 - Tek Redis ve tek PostgreSQL: bunların erişilebilirliği kümenin erişilebilirliğidir. Bu yeterli değilse yönetilen veya kopyalanmış servisler kullanın.
 - Redis'in olayları düşürmemesi, tekrarlamaması ve sıralarını bozmaması beklenir. Şifreleme içeriklerini gizler ama Redis'e yazma erişimi olan birinin bir olayı yeniden oynatmasını engelleyemez. Bunu parola, özel ağ ve makineler arası TLS ile koruyun.
