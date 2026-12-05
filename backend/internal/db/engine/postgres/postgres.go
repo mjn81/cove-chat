@@ -51,7 +51,10 @@ const (
 	engineFormat  = "cove-kv/1 values=aes-256-gcm"
 	valueVersion  = byte(1) // first byte of every stored value; room to change the sealing later
 	metaDEK       = "dek"
-	maxAttempts   = 10
+	// maxAttempts bounds retries of a serialization failure. PostgreSQL always lets one of the conflicting
+	// transactions through, but on a hot row a single caller can lose several rounds in a row (a dozen writers on one
+	// counter exhausted 10 attempts on a loaded CI runner), so the bound is generous; backoff caps at 320 ms.
+	maxAttempts   = 40
 	scanPage      = 500
 )
 
