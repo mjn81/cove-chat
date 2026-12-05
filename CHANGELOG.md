@@ -1,5 +1,33 @@
 # Changelog
 
+## [0.11.10](https://github.com/mjn81/cove-chat/compare/v0.11.9...v0.11.10) (2026-12-05)
+
+
+### Features
+
+* **admin:** message retention is an owner-only live setting in the admin panel ([8d32c3e](https://github.com/mjn81/cove-chat/commit/8d32c3eae14a8bc7652e99689749960f595c7946))
+* **android:** notify channel admins when a federated invitation is refused ([4c89e00](https://github.com/mjn81/cove-chat/commit/4c89e008157ed3185b66e6d3bc02d8054054c0e9))
+* **android:** shared channels, adding people by address, and missing error texts ([4f1e982](https://github.com/mjn81/cove-chat/commit/4f1e982ac0c023337ec73dddf1261d4fb5184f9c))
+* **android:** show federated people and channels (Phase 3.6) ([adf4c3e](https://github.com/mjn81/cove-chat/commit/adf4c3e58267c64bc2ac37347c122c4739896e1b))
+* clients reload message history after a reconnect ([f6a40e1](https://github.com/mjn81/cove-chat/commit/f6a40e10020ec215f9132b05bc48bcf46e47c118))
+* **db:** index channel members per channel and look bots up without listing members ([da3562e](https://github.com/mjn81/cove-chat/commit/da3562eee769efb1b66f6fd63587bbf38b1465bd))
+* federated channels (Phase 3.5) and attachment fixes ([4248938](https://github.com/mjn81/cove-chat/commit/4248938bc8697e0b16cdde44595e63e9049ac605))
+* low-memory profile and flow control for constrained hosts ([dac1ba4](https://github.com/mjn81/cove-chat/commit/dac1ba488a4787014f94e2d1fca553d4a8f9450f))
+* optional mTLS towards federation peers; hide admin actions a cluster refuses ([add0d86](https://github.com/mjn81/cove-chat/commit/add0d86aa50ca00bf121394524c753a37db7a13c))
+* Phase 2 - several Cove nodes behind one address with Redis ([3d59196](https://github.com/mjn81/cove-chat/commit/3d59196ec3af225fb081fb233a82c208b9f9e5bf))
+* Phase 3 stage 1 - opt-in federation with federated direct messages ([d4edcdd](https://github.com/mjn81/cove-chat/commit/d4edcddd62d527bed96fa09676cf687b667e74ff))
+
+
+### Bug Fixes
+
+* **bench:** publish the benchmark stacks on the loopback interface only ([d6f251d](https://github.com/mjn81/cove-chat/commit/d6f251d44a334e667f664e1cbe7ebb009becf10f))
+* **calls:** a camera arriving after a screen share is not labelled as a screen share ([d138fa8](https://github.com/mjn81/cove-chat/commit/d138fa858818e4267ac09aef9ce0ed71be532636))
+* **config:** save settings when config.toml is a single-file bind mount ([ed64bbd](https://github.com/mjn81/cove-chat/commit/ed64bbd6ec32fe0f3047f54d9cc7e1f5984cd531))
+* **docs:** point at the GHCR images; releases do not publish to Docker Hub ([9ff09ea](https://github.com/mjn81/cove-chat/commit/9ff09eab4604c0212f2026d9b223cd6c8a1425c2))
+* **federation:** tell admins when a remote server refuses an invite, on every failure path ([c85a137](https://github.com/mjn81/cove-chat/commit/c85a13797e95306c636876069f4ab22833b1909b))
+* **ops:** stop clients choosing the IP address the server rate-limits ([3c8b035](https://github.com/mjn81/cove-chat/commit/3c8b03516e038890ffbf42322188f482996bbf8d))
+* **web:** translate sidebar tab labels and keep line breaks in document-mode paragraphs ([72ede74](https://github.com/mjn81/cove-chat/commit/72ede74cd560a2eacb7220b2a81da634cda0d6a6))
+
 ## [0.11.9](https://github.com/mjn81/cove-chat/compare/v0.11.8...v0.11.9) (2026-12-03)
 
 
