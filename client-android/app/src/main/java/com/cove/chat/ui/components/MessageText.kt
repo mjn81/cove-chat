@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material3.Icon
@@ -58,6 +59,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
 
+/** Key of the inline content that carries the end-of-line badge (the federation delivery tick). */
+private const val END_BADGE_ID = "cove:endBadge"
+
 /**
  * A chat message: Markdown text (bold/italic/strike, inline code, links, mentions), fenced code blocks with a copy
  * button and quotes. A plain message is a single text block and behaves exactly as before; see [MessageTextBody] for
@@ -73,22 +77,30 @@ fun MessageText(
     lineHeight: TextUnit = 22.sp,
     onMention: (username: String) -> Unit = {},
     onInvite: ((code: String) -> Unit)? = null,
-    onLongPress: (() -> Unit)? = null
+    onLongPress: (() -> Unit)? = null,
+    // The Cove account writes curated Markdown (release notes, notices): its messages render as documents with
+    // headings and lists. Everything a person types stays chat markdown. remember() caches the parse per text, so
+    // scrolling the message list stays at full speed.
+    document: Boolean = false,
+    // Small composable drawn at the very end of the last text line (the federation delivery tick). Only for the
+    // single text block that makes up an ordinary chat message; bubbles without a text flow use their own row.
+    endBadge: (@Composable () -> Unit)? = null,
 ) {
-    val blocks = remember(text) { parseMarkdown(text, MdMode.Chat) }
-    MessageBlocks(blocks, text, color, fontSize, linkColor, modifier, lineHeight, onMention, onInvite, onLongPress)
+    val blocks = remember(text, document) { parseMarkdown(text, if (document) MdMode.Document else MdMode.Chat) }
+    MessageBlocks(blocks, text, color, fontSize, linkColor, modifier, lineHeight, onMention, onInvite, onLongPress, endBadge)
 }
 
 @Composable
 private fun MessageBlocks(
     blocks: List<MdBlock>, text: String, color: Color, fontSize: TextUnit, linkColor: Color, modifier: Modifier,
-    lineHeight: TextUnit, onMention: (String) -> Unit, onInvite: ((String) -> Unit)?, onLongPress: (() -> Unit)?
+    lineHeight: TextUnit, onMention: (String) -> Unit, onInvite: ((String) -> Unit)?, onLongPress: (() -> Unit)?,
+    endBadge: (@Composable () -> Unit)? = null
 ) {
     val c = CoveTheme.extendedColors
     val single = blocks.singleOrNull()
     if (blocks.isEmpty() || single is MdBlock.Text) {
         val nodes = (single as? MdBlock.Text)?.children ?: listOf(MdInline.Text(text))
-        MessageTextBody(text, nodes, color, fontSize, linkColor, modifier, lineHeight, onMention, onInvite, onLongPress)
+        MessageTextBody(text, nodes, color, fontSize, linkColor, modifier, lineHeight, onMention, onInvite, onLongPress, endBadge)
         return
     }
     androidx.compose.foundation.layout.Column(modifier, verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp)) {
@@ -99,7 +111,9 @@ private fun MessageBlocks(
                 Box(Modifier.width(3.dp).fillMaxHeight().background(linkColor.copy(alpha = 0.6f)))
                 MessageBlocks(b.children, text, color.copy(alpha = 0.85f), fontSize, linkColor, Modifier.padding(start = 10.dp), lineHeight, onMention, onInvite, onLongPress)
             }
-            else -> Unit // headings, lists and rules are only produced in document mode
+            // Headings, lists and rules only appear in document mode (system notices): render them like the
+            // release-notes screen does.
+            else -> MdBlockView(b, color, linkColor, fontSize, 0)
         }
     }
 }
@@ -123,7 +137,8 @@ private fun MessageTextBody(
     lineHeight: TextUnit = 22.sp,
     onMention: (username: String) -> Unit = {},
     onInvite: ((code: String) -> Unit)? = null,
-    onLongPress: (() -> Unit)? = null
+    onLongPress: (() -> Unit)? = null,
+    endBadge: (@Composable () -> Unit)? = null
 ) {
     val c = CoveTheme.extendedColors
     val onMentionState = rememberUpdatedState(onMention)
@@ -132,11 +147,22 @@ private fun MessageTextBody(
     val emojiEpoch = com.cove.chat.emoji.EmojiEngine.epoch
     val inline = remember(text, fontSize, emojiEpoch) { com.cove.chat.emoji.EmojiInline(fontSize, com.cove.chat.emoji.EmojiText.SCALE_MESSAGE) }
     val codeBackground = c.card
-    val body = remember(nodes, linkColor, onInvite != null, inline) {
+    val hasBadge = endBadge != null
+    val body = remember(nodes, linkColor, onInvite != null, inline, hasBadge) {
         buildAnnotatedString {
             appendInlines(nodes, linkColor, codeBackground, { onMentionState.value(it) }, if (onInvite != null) ({ code -> onInviteState.value?.invoke(code) }) else null, inline)
+            // The end badge (delivery tick) rides along after two non-breaking spaces so it hugs the last glyph.
+            if (endBadge != null) {
+                append("\u00A0\u00A0")
+                appendInlineContent(END_BADGE_ID, " ")
+            }
         }
     }
+    val inlineContent = if (endBadge != null) {
+        inline.content + (END_BADGE_ID to androidx.compose.foundation.text.InlineTextContent(
+            androidx.compose.ui.text.Placeholder(12.sp, 12.sp, androidx.compose.ui.text.PlaceholderVerticalAlign.TextBottom)
+        ) { _ -> endBadge() })
+    } else inline.content
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     val clipboard = LocalClipboardManager.current
     val haptic = LocalHapticFeedback.current
@@ -197,7 +223,7 @@ private fun MessageTextBody(
     ) {
         androidx.compose.material3.Text(
             text = body, color = color, fontSize = fontSize, lineHeight = lineHeight,
-            inlineContent = inline.content,
+            inlineContent = inlineContent,
             onTextLayout = { layout = it }
         )
         AnimatedVisibility(

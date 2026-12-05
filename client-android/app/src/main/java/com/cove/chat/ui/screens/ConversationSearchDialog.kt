@@ -43,6 +43,7 @@ import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Tag
 import androidx.compose.material3.CircularProgressIndicator
@@ -76,6 +77,8 @@ import com.cove.chat.data.model.CreateChannelRequest
 import com.cove.chat.data.model.UserSummary
 import com.cove.chat.data.model.ExploreChannel
 import com.cove.chat.ui.components.InitialsAvatar
+import com.cove.chat.ui.components.formatFederatedAddress
+import com.cove.chat.ui.components.parseFederatedAddress
 import com.cove.chat.ui.components.SectionDivider
 import com.cove.chat.ui.components.Text
 import com.cove.chat.ui.components.UserAvatar
@@ -124,9 +127,17 @@ fun ConversationSearchDialog(
     var bots by remember { mutableStateOf<List<com.cove.chat.bots.Bot>>(emptyList()) }
     var loadingBots by remember { mutableStateOf(false) }
     var startingBot by remember { mutableStateOf<String?>(null) }
+    // Federation: the server talks to other servers, so a `name@server` query offers a message to someone there.
+    var federation by remember { mutableStateOf(false) }
+    var lookingUp by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) { focus.requestFocus() }
-    LaunchedEffect(Unit) { botsSupported = com.cove.chat.data.remote.ApiStandard.supportsBots(api.getVersion().getOrNull()?.capabilities) }
+    LaunchedEffect(Unit) {
+        api.getVersion().getOrNull()?.capabilities?.let { caps ->
+            botsSupported = com.cove.chat.data.remote.ApiStandard.supportsBots(caps)
+            federation = com.cove.chat.data.remote.ApiStandard.supportsFederation(caps)
+        }
+    }
     LaunchedEffect(debounced, filter, botsSupported) {
         if (!botsSupported || filter != SearchFilter.Bots) return@LaunchedEffect
         loadingBots = true
@@ -163,7 +174,9 @@ fun ConversationSearchDialog(
     val dmPeers = channels.filter { it.isDirectMessage }.flatMap { it.members }.toSet()
     val people = if (showsPeople(filter, q)) peopleToStart(found, me.orEmpty(), dmPeers) else emptyList()
     val showPeople = people.isNotEmpty()
-    val empty = !showDms && !showPeople && !showGroups && publicExplore.let { !(showExplore && it.isNotEmpty()) }
+    // A typed `name@server` is offered as someone on another server to message; nothing is looked up until picked.
+    val address = if (federation && (filter == SearchFilter.All || filter == SearchFilter.Dms)) parseFederatedAddress(query) else null
+    val empty = !showDms && !showPeople && address == null && !showGroups && publicExplore.let { !(showExplore && it.isNotEmpty()) }
 
     fun startDm(user: UserSummary) {
         if (startingDm != null) return
@@ -175,6 +188,24 @@ fun ConversationSearchDialog(
                 onSuccess = { onOpenChannel(it) },
                 onFailure = { dmError = it.message; startingDm = null }
             )
+        }
+    }
+
+    /** Looks the typed address up on its server and opens the direct message with that person. */
+    fun messageAddress(target: com.cove.chat.ui.components.FederatedAddress) {
+        if (lookingUp || startingDm != null) return
+        lookingUp = true
+        dmError = null
+        scope.launch {
+            api.federationLookup(formatFederatedAddress(target.name, target.domain)).fold(
+                onSuccess = { user -> startDm(user) },
+                onFailure = { e ->
+                    // The backend's error text is already in the app language; a timeout or unreachable server
+                    // (any non-API failure) gets a plain sentence instead of a raw exception message.
+                    dmError = (e as? com.cove.chat.data.remote.ApiException)?.message ?: "The other server could not be reached."
+                }
+            )
+            lookingUp = false
         }
     }
 
@@ -274,6 +305,7 @@ fun ConversationSearchDialog(
                         val status = ch.memberStatuses[other] ?: "offline"
                         CoveListRow(
                             title = ch.displayName(me), subtitle = status.replaceFirstChar { it.uppercase() },
+                            titleBadge = if (ch.isFederated) ({ com.cove.chat.ui.components.RemoteBadge(ch.federatedDomain) }) else null,
                             compact = true, onClick = { onOpenChannel(ch) },
                             contentPadding = PaddingValues(horizontal = Spacing.md, vertical = Spacing.sm),
                             leading = {
@@ -301,6 +333,28 @@ fun ConversationSearchDialog(
                         )
                     }
                     dmError?.let { err -> item { Text(err, color = MaterialTheme.colorScheme.error, fontSize = CoveType.caption.fontSize, modifier = Modifier.padding(Spacing.md)) } }
+                }
+                if (address != null) {
+                    item { SectionHeader("On another server") }
+                    item(key = "address") {
+                        CoveListRow(
+                            title = formatFederatedAddress(address.name, address.domain),
+                            subtitle = "Look this person up on ${address.domain}",
+                            compact = true, onClick = { messageAddress(address) },
+                            contentPadding = PaddingValues(horizontal = Spacing.md, vertical = Spacing.sm),
+                            leading = {
+                                Box(
+                                    Modifier.size(36.dp).clip(CircleShape).background(c.card),
+                                    contentAlignment = Alignment.Center
+                                ) { Icon(Icons.Outlined.Public, null, tint = c.textMuted, modifier = Modifier.size(20.dp)) }
+                            },
+                            trailing = {
+                                if (lookingUp) CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
+                                else Text("Message", color = c.textMuted, fontSize = CoveType.caption.fontSize)
+                            }
+                        )
+                    }
+                    dmError?.let { err -> item(key = "address-error") { Text(err, color = MaterialTheme.colorScheme.error, fontSize = CoveType.caption.fontSize, modifier = Modifier.padding(Spacing.md)) } }
                 }
                 if (showGroups) {
                     item { SectionHeader("Channels") }

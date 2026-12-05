@@ -492,6 +492,12 @@ const docTemplate = `{
                         "schema": {
                             "$ref": "#/definitions/internal_api.ErrorResponse"
                         }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
                     }
                 }
             }
@@ -546,6 +552,12 @@ const docTemplate = `{
                     },
                     "403": {
                         "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
                         "schema": {
                             "$ref": "#/definitions/internal_api.ErrorResponse"
                         }
@@ -714,6 +726,200 @@ const docTemplate = `{
                     },
                     "500": {
                         "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/admin/federation": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "**Access:** Server Admin.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Federation status and peers",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.FederationOverviewResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/admin/federation/peers": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "The domain must be permitted by the allow and deny lists.\n**Access:** Server Admin.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Contact a server and pin its key",
+                "parameters": [
+                    {
+                        "description": "Server to contact",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.FederationPeerRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.StatusResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "503": {
+                        "description": "Service Unavailable",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/admin/federation/peers/{domain}/{action}": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "` + "`" + `action` + "`" + ` is pause, remove, resume or accept-key. Pausing and removing take effect at once. Resuming and\naccepting a key need the owner and their password.\n**Access:** Server Admin (resume and accept-key: Owner).",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Pause, resume or remove a peer, or accept its new key",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Peer domain",
+                        "name": "domain",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "pause, resume, remove or accept-key",
+                        "name": "action",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Password and key id",
+                        "name": "body",
+                        "in": "body",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.FederationPeerActionRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.StatusResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
                         "schema": {
                             "$ref": "#/definitions/internal_api.ErrorResponse"
                         }
@@ -1643,6 +1849,12 @@ const docTemplate = `{
                             "$ref": "#/definitions/internal_api.ErrorResponse"
                         }
                     },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
                     "429": {
                         "description": "Too Many Requests",
                         "schema": {
@@ -1802,6 +2014,12 @@ const docTemplate = `{
                     },
                     "403": {
                         "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
                         "schema": {
                             "$ref": "#/definitions/internal_api.ErrorResponse"
                         }
@@ -5317,6 +5535,82 @@ const docTemplate = `{
                 }
             }
         },
+        "/api/federation/lookup": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Resolves a \"name@domain\" address. The server's allow and deny lists are applied before any request leaves it.\n**Access:** Authenticated. 404 while federation is off.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "federation"
+                ],
+                "summary": "Look up a user of another server",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "name@domain",
+                        "name": "address",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.UserResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "503": {
+                        "description": "Service Unavailable",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/api/files": {
             "post": {
                 "security": [
@@ -7685,6 +7979,42 @@ const docTemplate = `{
                 }
             }
         },
+        "cove_backend_internal_federation.PeerStatus": {
+            "type": "object",
+            "properties": {
+                "domain": {
+                    "type": "string"
+                },
+                "first_seen": {
+                    "type": "string"
+                },
+                "key_id": {
+                    "type": "string"
+                },
+                "last_contact": {
+                    "type": "string"
+                },
+                "last_error": {
+                    "type": "string"
+                },
+                "last_error_at": {
+                    "type": "string"
+                },
+                "pending_key_id": {
+                    "type": "string"
+                },
+                "queued": {
+                    "type": "integer"
+                },
+                "status": {
+                    "description": "Status is \"active\", \"paused\", \"removed\", \"key_changed\" or \"not_allowed\" (excluded by the allow or deny list).",
+                    "type": "string"
+                },
+                "version": {
+                    "type": "string"
+                }
+            }
+        },
         "cove_backend_internal_models.AuditEntry": {
             "type": "object",
             "properties": {
@@ -7815,6 +8145,13 @@ const docTemplate = `{
                     "description": "\"none\", \"zstd\", etc.",
                     "type": "string"
                 },
+                "delivery": {
+                    "description": "Delivery is set on a message sent to another server: \"pending\" until that server accepted it, then\n\"delivered\", or \"failed\" with DeliveryError saying why. Empty for everything else.",
+                    "type": "string"
+                },
+                "delivery_error": {
+                    "type": "string"
+                },
                 "edited_at": {
                     "type": "string"
                 },
@@ -7857,22 +8194,22 @@ const docTemplate = `{
         "cove_backend_internal_models.MessageType": {
             "type": "string",
             "enum": [
+                "bot",
                 "text",
                 "file",
                 "voice",
                 "video",
                 "invite",
-                "sticker",
-                "bot"
+                "sticker"
             ],
             "x-enum-varnames": [
+                "MessageTypeBot",
                 "MessageTypeText",
                 "MessageTypeFile",
                 "MessageTypeVoice",
                 "MessageTypeVideo",
                 "MessageTypeInvite",
-                "MessageTypeSticker",
-                "MessageTypeBot"
+                "MessageTypeSticker"
             ]
         },
         "internal_api.AddMembersRequest": {
@@ -7954,6 +8291,11 @@ const docTemplate = `{
                     "type": "integer",
                     "example": 12
                 },
+                "clustered": {
+                    "description": "Clustered is true with several servers: restore, reset, deleting the server, self-update and restart are\nrefused there, so panels hide them.",
+                    "type": "boolean",
+                    "example": false
+                },
                 "data_size_bytes": {
                     "type": "integer",
                     "example": 10485760
@@ -7972,7 +8314,7 @@ const docTemplate = `{
                     "example": "invite_only"
                 },
                 "retention_messages_days": {
-                    "description": "RetentionMessagesDays is the server default message retention (0 = forever); change it in config.toml.",
+                    "description": "RetentionMessagesDays is the server default message retention (0 = forever). The owner changes it in the admin\npanel's settings (retention.messages_days) or in config.toml.",
                     "type": "integer",
                     "example": 0
                 },
@@ -8516,6 +8858,16 @@ const docTemplate = `{
                 "effective_retention_days": {
                     "type": "integer"
                 },
+                "federated_domain": {
+                    "description": "FederatedDomain is set on a direct message with a user of another server; MemberRemote flags that member.\nFederatedDomains lists the other servers a channel is shared with (this server is its home).",
+                    "type": "string"
+                },
+                "federated_domains": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
                 "id": {
                     "type": "string"
                 },
@@ -8572,6 +8924,12 @@ const docTemplate = `{
                     "type": "object",
                     "additionalProperties": {
                         "type": "string"
+                    }
+                },
+                "member_remote": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "boolean"
                     }
                 },
                 "member_roles": {
@@ -8708,6 +9066,28 @@ const docTemplate = `{
                         ]
                     }
                 },
+                "federation.allow": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "federation.deny": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "federation.enabled": {
+                    "type": "boolean"
+                },
+                "federation.mode": {
+                    "type": "string",
+                    "enum": [
+                        "allowlist",
+                        "open"
+                    ]
+                },
                 "packs.max_packs_per_user": {
                     "type": "integer"
                 },
@@ -8733,6 +9113,9 @@ const docTemplate = `{
                         "invite_only",
                         "closed"
                     ]
+                },
+                "retention.messages_days": {
+                    "type": "integer"
                 },
                 "security.token_expire_hours": {
                     "type": "integer"
@@ -8828,7 +9211,7 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "type": {
-                    "description": "\"enum\" | \"int\" | \"bool\" | \"string\"",
+                    "description": "\"enum\" | \"int\" | \"bool\" | \"string\" | \"list\" | \"domains\"",
                     "type": "string"
                 },
                 "value": {}
@@ -9136,6 +9519,66 @@ const docTemplate = `{
                 },
                 "name": {
                     "type": "string"
+                }
+            }
+        },
+        "internal_api.FederationOverviewResponse": {
+            "type": "object",
+            "properties": {
+                "allow": {
+                    "description": "Allow and Deny are the saved lists (editable through PATCH /api/admin/config).",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "api_url": {
+                    "type": "string"
+                },
+                "deny": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "domain": {
+                    "type": "string"
+                },
+                "enabled": {
+                    "type": "boolean"
+                },
+                "key_id": {
+                    "type": "string"
+                },
+                "mode": {
+                    "type": "string"
+                },
+                "peers": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/cove_backend_internal_federation.PeerStatus"
+                    }
+                }
+            }
+        },
+        "internal_api.FederationPeerActionRequest": {
+            "type": "object",
+            "properties": {
+                "key_id": {
+                    "type": "string",
+                    "example": "ed25519:3q2-7wKJxkQ0aVn1"
+                },
+                "password": {
+                    "type": "string"
+                }
+            }
+        },
+        "internal_api.FederationPeerRequest": {
+            "type": "object",
+            "properties": {
+                "domain": {
+                    "type": "string",
+                    "example": "chat.example.org"
                 }
             }
         },
@@ -9824,6 +10267,10 @@ const docTemplate = `{
                         "type": "string"
                     }
                 },
+                "federation_domain": {
+                    "description": "FederationDomain is this server's name towards other servers (users' addresses are name@domain). Absent while\nfederation is off.",
+                    "type": "string"
+                },
                 "needs_owner": {
                     "description": "NeedsOwner is true on a fresh server: the next account created becomes the owner.",
                     "type": "boolean",
@@ -10396,6 +10843,10 @@ const docTemplate = `{
                 },
                 "is_bot": {
                     "description": "IsBot marks bot accounts; clients show a BOT badge next to the name.",
+                    "type": "boolean"
+                },
+                "is_remote": {
+                    "description": "IsRemote marks a user of another server: their address is name@domain.",
                     "type": "boolean"
                 },
                 "server_role": {

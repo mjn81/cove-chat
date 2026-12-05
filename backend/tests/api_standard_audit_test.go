@@ -12,6 +12,7 @@ import (
 )
 
 func TestCodeForStatus_NotImplementedIsFeatureUnsupported(t *testing.T) {
+	t.Parallel()
 	if got := apistd.CodeForStatus(http.StatusNotImplemented); got != apistd.CodeFeatureUnsupported {
 		t.Fatalf("501 -> %q, want feature_unsupported", got)
 	}
@@ -19,6 +20,7 @@ func TestCodeForStatus_NotImplementedIsFeatureUnsupported(t *testing.T) {
 
 // Every envelope, whichever layer writes it, is application/json with a code.
 func TestEnvelopes_AreJSONWithCodeFromEveryLayer(t *testing.T) {
+	t.Parallel()
 	srv, _, cleanup := setupWhisperTestServer(t)
 	defer cleanup()
 
@@ -51,6 +53,7 @@ func TestEnvelopes_AreJSONWithCodeFromEveryLayer(t *testing.T) {
 }
 
 func TestRateLimitEnvelopeIsJSONWithCode(t *testing.T) {
+	t.Parallel()
 	srv := testServerWithLimits(t, 1, 1000, nil)
 	var last *http.Response
 	for i := 0; i < 10; i++ {
@@ -73,6 +76,7 @@ func TestRateLimitEnvelopeIsJSONWithCode(t *testing.T) {
 }
 
 func TestUpdate_UnsupportedAndDockerCarryFeatureUnsupportedCode(t *testing.T) {
+	t.Parallel()
 	u := newUpdateEnv(t, update.ModeDocker, nil)
 	resp := u.do(t, "POST", "/api/admin/update", u.owner, ownerPW)
 	if resp.StatusCode != http.StatusConflict {
@@ -94,6 +98,7 @@ func TestUpdate_UnsupportedAndDockerCarryFeatureUnsupportedCode(t *testing.T) {
 }
 
 func TestOversizeJSONBodyIs413(t *testing.T) {
+	t.Parallel()
 	srv := testServer(t)
 	tok := registerAndLogin(t, srv, "big_json", testPassword)
 	huge := `{"name":"` + strings.Repeat("a", 2<<20) + `"}`
@@ -113,6 +118,7 @@ func TestOversizeJSONBodyIs413(t *testing.T) {
 }
 
 func TestChannels_InputBounds(t *testing.T) {
+	t.Parallel()
 	srv := testServer(t)
 	tok := registerAndLogin(t, srv, "bounds_owner", testPassword)
 	chID := createGroupChannel(t, srv, tok, "ok")
@@ -150,6 +156,7 @@ func uniqueIDs(base []string, n int) []string {
 }
 
 func TestMessages_InvalidLimitIs400(t *testing.T) {
+	t.Parallel()
 	srv := testServer(t)
 	tok := registerAndLogin(t, srv, "lim_user", testPassword)
 	chID := createGroupChannel(t, srv, tok, "g")
@@ -166,6 +173,7 @@ func TestMessages_InvalidLimitIs400(t *testing.T) {
 
 // A channel you are not in is indistinguishable from one that does not exist.
 func TestNonMemberAndMissingChannelAreBoth404(t *testing.T) {
+	t.Parallel()
 	srv := testServer(t)
 	tokA := registerAndLogin(t, srv, "nm_owner", testPassword)
 	tokE := registerAndLogin(t, srv, "nm_eve", testPassword)
@@ -186,6 +194,7 @@ func TestNonMemberAndMissingChannelAreBoth404(t *testing.T) {
 }
 
 func TestRelationships_ErrorHandling(t *testing.T) {
+	t.Parallel()
 	srv := testServer(t)
 	tokA := registerAndLogin(t, srv, "rel_a", testPassword)
 	tokB := registerAndLogin(t, srv, "rel_b", testPassword)

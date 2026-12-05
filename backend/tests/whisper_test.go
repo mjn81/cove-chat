@@ -71,6 +71,7 @@ func getUser(t *testing.T, srv *httptest.Server, token string) models.User {
 }
 
 func TestWhisperRelay_FriendsOnlyAndLifecycle(t *testing.T) {
+	t.Parallel()
 	srv, dataStore, cleanup := setupWhisperTestServer(t)
 	defer cleanup()
 
@@ -294,6 +295,7 @@ func TestWhisperRelay_FriendsOnlyAndLifecycle(t *testing.T) {
 }
 
 func TestWhisperRelay_OfflineTargetDeliveredOnLogin(t *testing.T) {
+	t.Parallel()
 	srv, dataStore, cleanup := setupWhisperTestServer(t)
 	defer cleanup()
 

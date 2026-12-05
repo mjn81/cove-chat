@@ -64,12 +64,12 @@ func sendSticker(t *testing.T, ctx context.Context, conn *wsConn, st *store.Stor
 		payload["compression"] = compression
 	}
 	sendWS(t, ctx, conn.Conn, "message", payload)
-	rejection = waitForWSEvent(conn, "message_error", 700*time.Millisecond)
-	return waitForMessage(t, st, chID, ct) != nil, rejection
+	return awaitStoredOrRejected(t, conn, st, chID, ct)
 }
 
 
 func TestStickerMessage_ValidationAndAccess(t *testing.T) {
+	t.Parallel()
 	srv, st, cleanup := setupWhisperTestServer(t)
 	defer cleanup()
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
@@ -166,6 +166,7 @@ func TestStickerMessage_ValidationAndAccess(t *testing.T) {
 }
 
 func TestStickerMessage_RequiresMembershipAndCannotBeEdited(t *testing.T) {
+	t.Parallel()
 	srv, st, cleanup := setupWhisperTestServer(t)
 	defer cleanup()
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
@@ -213,6 +214,7 @@ func TestStickerMessage_RequiresMembershipAndCannotBeEdited(t *testing.T) {
 }
 
 func TestMessageType_StickerIsValid(t *testing.T) {
+	t.Parallel()
 	if !models.MessageTypeSticker.Valid() || models.MessageTypeSticker != "sticker" {
 		t.Fatal("sticker must be a valid message type")
 	}

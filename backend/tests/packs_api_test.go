@@ -203,6 +203,7 @@ func (e *adminEnv) get(t *testing.T, path, token string, headers map[string]stri
 // ---- authentication on every route ------------------------------------------------------------------------------ //
 
 func TestPacks_EveryRouteRequiresSignIn(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	routes := []struct{ method, path string }{
 		{"GET", "/api/emoji/styles"},
@@ -240,6 +241,7 @@ func TestPacks_EveryRouteRequiresSignIn(t *testing.T) {
 }
 
 func TestPacks_AdminRoutesRefuseMembers(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	_, _, member := e.seedRoles(t)
 	routes := []struct{ method, path string }{
@@ -271,6 +273,7 @@ type stylesDTO struct {
 }
 
 func TestEmojiStyles_ListAndImmutableAssets(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	_, _, member := e.seedRoles(t)
 
@@ -336,6 +339,7 @@ func TestEmojiStyles_ListAndImmutableAssets(t *testing.T) {
 }
 
 func TestEmojiStyles_AdminChoosesStylesAndDefault(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	_, admin, member := e.seedRoles(t)
 
@@ -367,6 +371,7 @@ func TestEmojiStyles_AdminChoosesStylesAndDefault(t *testing.T) {
 }
 
 func TestEmojiStyles_AdminSettingValidation(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	_, admin, _ := e.seedRoles(t)
 	before, _ := os.ReadFile(e.configPath)
@@ -406,6 +411,7 @@ func TestEmojiStyles_AdminSettingValidation(t *testing.T) {
 }
 
 func TestEmojiStyles_EmbeddedStylesMatchTheConfigList(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	_, _, member := e.seedRoles(t)
 	var list stylesDTO
@@ -422,6 +428,7 @@ func TestEmojiStyles_EmbeddedStylesMatchTheConfigList(t *testing.T) {
 }
 
 func TestPacks_CapabilitiesAdvertised(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	var v struct {
 		Capabilities []string `json:"capabilities"`
@@ -438,6 +445,7 @@ func TestPacks_CapabilitiesAdvertised(t *testing.T) {
 // ---- built-in sticker packs --------------------------------------------------------------------------------------- //
 
 func TestBuiltinPacks_ListDetailAndAssets(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	_, _, member := e.seedRoles(t)
 
@@ -478,6 +486,7 @@ func TestBuiltinPacks_ListDetailAndAssets(t *testing.T) {
 }
 
 func TestBuiltinPacks_AdminEnablesDisablesAndSetsDefault(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	_, admin, member := e.seedRoles(t)
 
@@ -529,6 +538,7 @@ func TestBuiltinPacks_AdminEnablesDisablesAndSetsDefault(t *testing.T) {
 }
 
 func TestAnimatedEmojiAndAttribution(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	_, _, member := e.seedRoles(t)
 
@@ -588,6 +598,7 @@ func TestAnimatedEmojiAndAttribution(t *testing.T) {
 // ---- user packs --------------------------------------------------------------------------------------------------- //
 
 func TestUserPacks_CreateValidationAndQuota(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	_, admin, member := e.seedRoles(t)
 
@@ -621,6 +632,7 @@ func TestUserPacks_CreateValidationAndQuota(t *testing.T) {
 }
 
 func TestUserPacks_UploadsCanBeSwitchedOff(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	_, admin, member := e.seedRoles(t)
 	p := e.createUserPack(t, member, "Mine")
@@ -651,6 +663,7 @@ func TestUserPacks_UploadsCanBeSwitchedOff(t *testing.T) {
 }
 
 func TestUserPacks_UploadStrictValidation(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	e.noFFmpeg()
 	_, _, member := e.seedRoles(t)
@@ -712,6 +725,7 @@ func TestUserPacks_UploadStrictValidation(t *testing.T) {
 }
 
 func TestUserPacks_UploadNormalisesWithFFmpeg(t *testing.T) {
+	t.Parallel()
 	needFFmpeg(t)
 	e := newAdminEnv(t, "open")
 	_, _, member := e.seedRoles(t)
@@ -741,6 +755,7 @@ func TestUserPacks_UploadNormalisesWithFFmpeg(t *testing.T) {
 }
 
 func TestUserPacks_ItemQuotas(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	e.noFFmpeg()
 	_, admin, member := e.seedRoles(t)
@@ -777,6 +792,7 @@ func TestUserPacks_ItemQuotas(t *testing.T) {
 }
 
 func TestUserPacks_OnlyTheOwnerChangesAPack(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	e.noFFmpeg()
 	_, admin, member := e.seedRoles(t)
@@ -816,6 +832,7 @@ func TestUserPacks_OnlyTheOwnerChangesAPack(t *testing.T) {
 }
 
 func TestUserPacks_RenameReorderDeleteItemAndPack(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	e.noFFmpeg()
 	_, _, member := e.seedRoles(t)
@@ -879,6 +896,7 @@ func TestUserPacks_RenameReorderDeleteItemAndPack(t *testing.T) {
 }
 
 func TestUserPacks_ShareInstallUninstall(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	e.noFFmpeg()
 	_, _, member := e.seedRoles(t)
@@ -945,6 +963,7 @@ func TestUserPacks_ShareInstallUninstall(t *testing.T) {
 }
 
 func TestUserPacks_DeletingTheAccountRemovesThePacks(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	e.noFFmpeg()
 	e.seedRoles(t)
@@ -970,6 +989,7 @@ func TestUserPacks_DeletingTheAccountRemovesThePacks(t *testing.T) {
 // ---- admin: server packs, moderation, custom emoji ---------------------------------------------------------------- //
 
 func TestAdminPacks_ServerPackLifecycleAndDefault(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	e.noFFmpeg()
 	_, admin, member := e.seedRoles(t)
@@ -1047,6 +1067,7 @@ func TestAdminPacks_ServerPackLifecycleAndDefault(t *testing.T) {
 }
 
 func TestAdminPacks_ListAndModerateUserPacks(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	e.noFFmpeg()
 	_, admin, member := e.seedRoles(t)
@@ -1100,6 +1121,7 @@ func TestAdminPacks_ListAndModerateUserPacks(t *testing.T) {
 }
 
 func TestAdminPacks_AdminCanAddToAndReorderServerPack(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	e.noFFmpeg()
 	_, admin, _ := e.seedRoles(t)
@@ -1133,6 +1155,7 @@ func TestAdminPacks_AdminCanAddToAndReorderServerPack(t *testing.T) {
 }
 
 func TestCustomEmoji_AdminManagesTheSet(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	e.noFFmpeg()
 	_, admin, member := e.seedRoles(t)

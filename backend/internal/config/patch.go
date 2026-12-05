@@ -1,12 +1,14 @@
 package config
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
 	"regexp"
 	"strconv"
 	"strings"
+	"syscall"
 
 	"github.com/BurntSushi/toml"
 )
@@ -32,7 +34,9 @@ var (
 //     untouched and the error is returned;
 //   - the previous file is kept as <path>.bak;
 //   - the new file is written to a temp file in the same directory and renamed
-//     over the original, so a crash can never leave a half-written config;
+//     over the original, so a crash can never leave a half-written config. A
+//     config bind-mounted into a container as a single file cannot be renamed
+//     over; it is then rewritten in place, with <path>.bak to recover from;
 //   - the file is created/kept with mode 0600 (it can hold secrets).
 //
 // Keys are only matched inside their own [section], so "mode" under
@@ -92,11 +96,24 @@ func PatchFile(path string, changes []Change) error {
 			return fmt.Errorf("config: write backup: %w", err)
 		}
 	}
-	if err := os.Rename(tmpName, path); err != nil {
+	if err := renameFile(tmpName, path); err != nil {
 		cleanup()
-		return fmt.Errorf("config: replace %s: %w", path, err)
+		if !existed || !isMountPointError(err) {
+			return fmt.Errorf("config: replace %s: %w", path, err)
+		}
+		if err := os.WriteFile(path, []byte(patched), 0600); err != nil {
+			return fmt.Errorf("config: rewrite %s: %w", path, err)
+		}
 	}
 	return nil
+}
+
+// renameFile is replaced in tests.
+var renameFile = os.Rename
+
+// isMountPointError reports whether a rename failed because the target is a mount point (a single-file bind mount).
+func isMountPointError(err error) bool {
+	return errors.Is(err, syscall.EBUSY) || errors.Is(err, syscall.EXDEV)
 }
 
 func splitLines(s string) []string {
@@ -209,4 +226,33 @@ func quoteString(s string) string {
 	}
 	b.WriteByte('"')
 	return b.String()
+}
+
+// ReadWith is Read with changes applied on top of the file, without writing anything. A cluster uses it to lay the
+// settings stored in the database over each server's own config.toml.
+func ReadWith(path string, changes []ValidatedChange) (*Config, error) {
+	var original []byte
+	if path != "" {
+		data, err := os.ReadFile(path)
+		if err != nil && !os.IsNotExist(err) {
+			return nil, fmt.Errorf("config: read %s: %w", path, err)
+		}
+		original = data
+	}
+	lines := splitLines(string(original))
+	for _, c := range changes {
+		encoded, err := encodeValue(c.Value)
+		if err != nil {
+			return nil, fmt.Errorf("config: %s.%s: %w", c.Section, c.Key, err)
+		}
+		lines = setKey(lines, c.Section, c.Key, encoded)
+	}
+	cfg := defaults()
+	if _, err := toml.Decode(strings.Join(lines, "\n"), cfg); err != nil {
+		return nil, fmt.Errorf("config: settings do not apply to %s: %w", path, err)
+	}
+	if err := cfg.Validate(); err != nil {
+		return nil, err
+	}
+	return cfg, nil
 }

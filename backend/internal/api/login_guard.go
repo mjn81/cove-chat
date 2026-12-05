@@ -23,6 +23,8 @@ const (
 type loginGuard struct {
 	mu       sync.Mutex
 	failures map[string][]time.Time
+	// shared, when set, counts failures across servers; the local count still applies.
+	shared *sharedFailures
 }
 
 func loginKey(username string) string { return strings.ToLower(strings.TrimSpace(username)) }
@@ -44,12 +46,16 @@ func (g *loginGuard) recent(key string, now time.Time) []time.Time {
 }
 
 func (g *loginGuard) locked(username string, now time.Time) bool {
+	if g.shared.count(loginKey(username)) >= loginMaxFailures {
+		return true
+	}
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	return len(g.recent(loginKey(username), now)) >= loginMaxFailures
 }
 
 func (g *loginGuard) fail(username string, now time.Time) {
+	g.shared.fail(loginKey(username))
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	if g.failures == nil {
@@ -68,6 +74,7 @@ func (g *loginGuard) fail(username string, now time.Time) {
 }
 
 func (g *loginGuard) reset(username string) {
+	g.shared.reset(loginKey(username))
 	g.mu.Lock()
 	delete(g.failures, loginKey(username))
 	g.mu.Unlock()

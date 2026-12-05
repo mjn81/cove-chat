@@ -38,6 +38,7 @@ func seq(n int) []int {
 }
 
 func TestUDPMedia_FragmentReassembleInOrderShuffledAndDuplicated(t *testing.T) {
+	t.Parallel()
 	for _, size := range []int{0, 1, 1100, 1101, 5000, 64 * 1100, 500_000, 1024 * 1100} {
 		data := mkFrame(size, int64(size))
 		parts := udpmedia.Fragment(udpmedia.MediaHeader{Kind: udpmedia.KindVideo, Codec: udpmedia.CodecH264, Flags: udpmedia.FlagKeyframe, FrameID: 9, TS: 77}, data)
@@ -66,6 +67,7 @@ func TestUDPMedia_FragmentReassembleInOrderShuffledAndDuplicated(t *testing.T) {
 }
 
 func TestUDPMedia_ParseMediaRejectsMalformed(t *testing.T) {
+	t.Parallel()
 	good := udpmedia.AppendMedia(nil, udpmedia.MediaHeader{Kind: udpmedia.KindAudio, FragCnt: 1}, []byte("x"))
 	if _, _, err := udpmedia.ParseMedia(good); err != nil {
 		t.Fatal(err)
@@ -87,6 +89,7 @@ func TestUDPMedia_ParseMediaRejectsMalformed(t *testing.T) {
 }
 
 func TestUDPMedia_NackAndKeyframeCodecs(t *testing.T) {
+	t.Parallel()
 	items := []udpmedia.NackItem{{FrameID: 1, Frag: 2}, {FrameID: 0xFFFFFFFF, Frag: udpmedia.AllFragments}}
 	b := udpmedia.AppendNack(nil, 5, udpmedia.KindScreen, items)
 	src, kind, got, err := udpmedia.ParseNack(b)
@@ -118,6 +121,7 @@ func frameParts(id uint32, n int, key bool) [][]byte {
 }
 
 func TestUDPMedia_ReassemblerNacksMissingFragmentThenRecovers(t *testing.T) {
+	t.Parallel()
 	r := udpmedia.NewReassembler(true)
 	t0 := time.Now()
 	parts := frameParts(1, 4000, true) // 4 fragments
@@ -143,6 +147,7 @@ func TestUDPMedia_ReassemblerNacksMissingFragmentThenRecovers(t *testing.T) {
 }
 
 func TestUDPMedia_ReassemblerWholeFrameLossAndOrdering(t *testing.T) {
+	t.Parallel()
 	r := udpmedia.NewReassembler(true)
 	t0 := time.Now()
 	if got := pushAll(t, r, frameParts(1, 500, true), []int{0}, t0); len(got) != 1 {
@@ -164,6 +169,7 @@ func TestUDPMedia_ReassemblerWholeFrameLossAndOrdering(t *testing.T) {
 }
 
 func TestUDPMedia_ReassemblerGivesUpAndAsksForKeyframe(t *testing.T) {
+	t.Parallel()
 	r := udpmedia.NewReassembler(true)
 	t0 := time.Now()
 	pushAll(t, r, frameParts(1, 500, true), []int{0}, t0)
@@ -189,6 +195,7 @@ func TestUDPMedia_ReassemblerGivesUpAndAsksForKeyframe(t *testing.T) {
 }
 
 func TestUDPMedia_ReassemblerAudioSkipsWithoutKeyframe(t *testing.T) {
+	t.Parallel()
 	r := udpmedia.NewReassembler(false)
 	t0 := time.Now()
 	audio := func(id uint32) [][]byte {
@@ -206,6 +213,7 @@ func TestUDPMedia_ReassemblerAudioSkipsWithoutKeyframe(t *testing.T) {
 }
 
 func TestUDPMedia_ReassemblerHandlesWraparoundLateAndDuplicates(t *testing.T) {
+	t.Parallel()
 	r := udpmedia.NewReassembler(false)
 	t0 := time.Now()
 	one := func(id uint32) [][]byte {
@@ -226,6 +234,7 @@ func TestUDPMedia_ReassemblerHandlesWraparoundLateAndDuplicates(t *testing.T) {
 }
 
 func TestUDPMedia_ReassemblerBoundsMemoryUnderHugeGap(t *testing.T) {
+	t.Parallel()
 	r := udpmedia.NewReassembler(true)
 	t0 := time.Now()
 	pushAll(t, r, frameParts(1, 100, true), []int{0}, t0)

@@ -134,9 +134,10 @@ function renderBlocks(
 	return blocks.map((b, i) => {
 		switch (b.type) {
 			case 'text':
-				// Chat text keeps its newlines (the container is whitespace-pre-wrap); documents use real paragraphs.
+				// Chat text keeps its newlines (the container is whitespace-pre-wrap); documents use real paragraphs that
+				// still show the author's single newlines, so notices like "Device: …\nIP: …" keep their line layout.
 				return mode === 'document' ? (
-					<p key={i} className="my-1.5 whitespace-normal">
+					<p key={i} className="my-1.5 whitespace-pre-wrap">
 						{renderInline(b.children, props)}
 					</p>
 				) : (

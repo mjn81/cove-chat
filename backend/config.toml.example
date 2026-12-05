@@ -2,10 +2,14 @@
 # Copy this to config.toml and customize for your deployment.
 
 [server]
-# The public domain name of this node. Used for inter-node federation.
+# The public domain name of this server. With [federation] on, it is the name other servers know it by.
 domain = "localhost"
 # HTTP API and WebSocket port.
 http_port = 4000
+# Interface the HTTP server and the UDP media router listen on, as in "127.0.0.1". Empty listens on
+# every interface, which Docker and deployments behind a proxy need. On a dev machine set "127.0.0.1"
+# so Windows shows no firewall prompt for the server.
+bind_host = ""
 # UDP port of the encrypted media router. Only used when [voice] mode = "raw_udp"
 # (air-gapped/LAN calls, native clients); nothing listens on it in the default "webrtc" mode.
 udp_port = 9090
@@ -207,6 +211,34 @@ mode = "open"
 # keep messages longer than this server default. Whisper chats are never stored and are not affected.
 [retention]
 # messages_days = 0
+
+# ── Cluster: several servers behind one address ───────────────────────────
+# Leave redis_url empty for a single server: no Redis connection is made at all. To run two or more servers behind a
+# load balancer, give every one the same redis_url, the same master password, the same PostgreSQL database
+# (database.driver = "postgres") and the same S3 bucket (storage.backend = "s3"); the server refuses to start
+# otherwise. Use rediss:// for TLS. COVE_REDIS_URL overrides redis_url (keep the password out of the file).
+# node_id names this server among the others (default: the host name). media = false keeps calls off this server;
+# in voice.mode = "raw_udp" exactly one server may have media = true. See the clustering page of the documentation.
+[cluster]
+# redis_url = ""
+# node_id = ""
+# media = true
+
+# ── Federation with other Cove servers ────────────────────────────────────
+# Off by default: no signing key is made or published, no federation route exists and no other server is contacted.
+# When on, users can write to "name@domain" addresses on servers that this policy allows (see the federation page of
+# the documentation, including what the other server's operator can read). enabled, mode, allow and deny can be changed
+# live from the admin panel by the owner.
+[federation]
+# enabled = false
+# mode = "allowlist"            # "allowlist": only the domains in allow; "open": any domain not in deny
+# allow = []                    # one domain per entry, e.g. "chat.example.org"
+# deny = []
+# domain = ""                   # name other servers use for this one; default server.domain. Do not change it later.
+# api_url = ""                  # https URL other servers send requests to; default https://<domain>
+# allow_private_networks = false # true lets peers resolve to private addresses (institutional networks only)
+# client_cert_file = ""         # PEM certificate shown to peers whose proxy requires one (mutual TLS); optional
+# client_key_file = ""          # its private key; both are relative to this file
 
 # ── Privacy notice at sign-up ─────────────────────────────────────────────
 # When notice_version is set, people must tick a box saying they have read the notice before they can create an

@@ -37,5 +37,5 @@ then switch `[database]` and `[storage]` as printed by the commands.
 
 ## Scaling note
 
-This is one Cove node. The database and file layers can be shared, but Cove's live state (WebSocket connections,
-calls, sessions) is per process, so do not run several nodes behind one load balancer yet.
+This is one Cove node. To run several behind one load balancer, see [`../cluster`](../cluster) and the clustering page of the
+documentation: it needs Redis in addition to PostgreSQL and S3.

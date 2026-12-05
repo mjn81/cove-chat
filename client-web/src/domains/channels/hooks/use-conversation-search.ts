@@ -1,6 +1,10 @@
 import { useCallback, useMemo, useState } from 'react';
+import { toast } from 'sonner';
 
 import { apiJoinChannel } from '@/api/client';
+import { apiFederationLookup } from '@/domains/federation/api/federation.api';
+import { formatFederatedAddress, type FederatedAddress } from '@/domains/federation/utils/federation';
+import { useServerCapabilities } from '@/domains/system/api/use-server-capabilities';
 import { useExploreChannels } from '@/hooks/useChannels';
 import { useUserSearch } from '@/hooks/useUsers';
 import { useDebounce } from '@/hooks/use-debounce';
@@ -29,6 +33,9 @@ export function useConversationSearch(onDone: () => void) {
 	const [selectedIndex, setSelectedIndex] = useState(0);
 	const [joiningId, setJoiningId] = useState<string | null>(null);
 	const [startingDmId, setStartingDmId] = useState<string | null>(null);
+	const [lookingUp, setLookingUp] = useState(false);
+	const { supports } = useServerCapabilities();
+	const federation = supports('federation');
 
 	const debounced = useDebounce(search.trim(), 300);
 	const { data: exploreChannels = [], isFetching: isExploring } = useExploreChannels(debounced);
@@ -44,8 +51,9 @@ export function useConversationSearch(onDone: () => void) {
 				filter,
 				query: search,
 				displayName: (ch) => getChannelDisplayName(ch, userId),
+				federation,
 			}),
-		[channels, exploreChannels, users, filter, search, userId],
+		[channels, exploreChannels, users, filter, search, userId, federation],
 	);
 
 	/** Totals shown on the tabs (independent of the query). */
@@ -83,11 +91,29 @@ export function useConversationSearch(onDone: () => void) {
 				onDone();
 			} catch (err) {
 				logger.error('Failed to start DM', { error: String(err) });
+				if (target.is_remote) toast.error(err instanceof Error ? err.message : String(err));
 			} finally {
 				setStartingDmId(null);
 			}
 		},
 		[startingDmId, userId, setActiveChannel, onDone],
+	);
+
+	/** Looks the typed address up on its server and opens the direct message with that person. */
+	const messageAddress = useCallback(
+		async ({ name, domain }: FederatedAddress) => {
+			if (lookingUp) return;
+			setLookingUp(true);
+			try {
+				const found = await apiFederationLookup(formatFederatedAddress(name, domain));
+				await startDm(found);
+			} catch (err) {
+				toast.error(err instanceof Error ? err.message : String(err));
+			} finally {
+				setLookingUp(false);
+			}
+		},
+		[lookingUp, startDm],
 	);
 
 	const joinChannel = useCallback(
@@ -135,10 +161,11 @@ export function useConversationSearch(onDone: () => void) {
 				if (!current) return;
 				if (current.type === 'channel') openChannel(current.channel);
 				else if (current.type === 'user') startDm(current.user);
+				else if (current.type === 'address') messageAddress(current.address);
 				else joinChannel(current.channel);
 			}
 		},
-		[sections.items, selectedIndex, openChannel, joinChannel, startDm],
+		[sections.items, selectedIndex, openChannel, joinChannel, startDm, messageAddress],
 	);
 
 	return {
@@ -157,6 +184,8 @@ export function useConversationSearch(onDone: () => void) {
 		openChannel,
 		joinChannel,
 		startDm,
+		messageAddress,
+		lookingUp,
 		handleKeyDown,
 		onBotOpened,
 	};

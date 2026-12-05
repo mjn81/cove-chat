@@ -51,6 +51,8 @@ type Session struct {
 	Meta         SessionMeta
 	// seq orders sessions by creation even when two share a timestamp (eviction picks the lowest).
 	seq uint64
+	// verified is when a shared store last saw the session in the database (see shared.go).
+	verified time.Time
 }
 
 // SessionPersister defines optional persistence for sessions across server restarts.
@@ -129,6 +131,9 @@ type SessionStore struct {
 	ttl       time.Duration
 	persister SessionPersister
 	nextSeq   uint64
+	// shared is nil unless other servers use the same database (see shared.go); revoked remembers what they ended.
+	shared  *sharing
+	revoked map[string]time.Time
 }
 
 // NewSessionStore creates a new SessionStore, hydrates valid sessions if a persister is provided,
@@ -179,6 +184,7 @@ func (ss *SessionStore) CreateWithMeta(userID, username string, meta SessionMeta
 	}
 	token := base64.URLEncoding.EncodeToString(raw)
 	now := time.Now()
+	ss.refreshAll() // the per-user cap counts sessions made on every server
 	s := &Session{
 		ID:           id,
 		UserID:       userID,
@@ -187,6 +193,7 @@ func (ss *SessionStore) CreateWithMeta(userID, username string, meta SessionMeta
 		ExpiresAt:    now.Add(ss.ttl),
 		LastActiveAt: now,
 		Meta:         meta,
+		verified:     now,
 	}
 	key := hashToken(token)
 	ss.mu.Lock()
@@ -203,6 +210,7 @@ func (ss *SessionStore) CreateWithMeta(userID, username string, meta SessionMeta
 			_ = ss.persister.DeleteSession(k)
 		}
 	}
+	ss.announceRevoked(evicted...)
 	return token, *s, nil
 }
 
@@ -222,7 +230,7 @@ func (ss *SessionStore) evictOldestLocked(userID, keep string) []string {
 			if k == keep {
 				continue
 			}
-			if oldest < 0 || ss.sessions[k].seq < ss.sessions[mine[oldest]].seq {
+			if oldest < 0 || ss.olderLocked(k, mine[oldest]) {
 				oldest = i
 			}
 		}
@@ -238,6 +246,16 @@ func (ss *SessionStore) evictOldestLocked(userID, keep string) []string {
 	return evicted
 }
 
+// olderLocked reports whether the session under a was created before the one under b. The sequence only orders
+// sessions of one process, so a shared store goes by creation time first.
+func (ss *SessionStore) olderLocked(a, b string) bool {
+	x, y := ss.sessions[a], ss.sessions[b]
+	if ss.shared != nil && !x.CreatedAt.Equal(y.CreatedAt) {
+		return x.CreatedAt.Before(y.CreatedAt)
+	}
+	return x.seq < y.seq
+}
+
 // Validate returns a copy of the session associated with token, or an error if it is invalid or expired.
 // It also refreshes the session's last-active time.
 func (ss *SessionStore) Validate(token string) (*Session, error) {
@@ -249,10 +267,16 @@ func (ss *SessionStore) Validate(token string) (*Session, error) {
 		snapshot = *s
 	}
 	ss.mu.RUnlock()
-	if !ok {
-		return nil, errors.New("auth: invalid session token")
-	}
 	now := time.Now()
+	if ss.shared != nil && (!ok || !ss.fresh(snapshot, now)) {
+		// Made on another server, or possibly ended there.
+		var err error
+		if snapshot, err = ss.reload(key); err != nil {
+			return nil, err
+		}
+	} else if !ok {
+		return nil, errUnknownSession
+	}
 	if now.After(snapshot.ExpiresAt) {
 		ss.deleteKey(key)
 		return nil, errors.New("auth: session expired")
@@ -281,7 +305,21 @@ func (ss *SessionStore) touch(key string, now time.Time) {
 	}
 	ss.mu.Unlock()
 	if rec != nil {
+		ss.persist(rec)
+	}
+}
+
+// persist writes a changed session. A shared store never writes one back that another server has deleted.
+func (ss *SessionStore) persist(rec *models.Session) {
+	if ss.shared == nil {
 		_ = ss.persister.SetSession(rec)
+		return
+	}
+	if found, err := ss.shared.db.UpdateSession(rec); err == nil && !found {
+		ss.mu.Lock()
+		delete(ss.sessions, rec.Token)
+		delete(ss.persistAt, rec.Token)
+		ss.mu.Unlock()
 	}
 }
 
@@ -293,6 +331,7 @@ func (ss *SessionStore) deleteKey(key string) {
 	if ss.persister != nil {
 		_ = ss.persister.DeleteSession(key)
 	}
+	ss.announceRevoked(key)
 }
 
 // Delete removes a session (logout).
@@ -302,6 +341,7 @@ func (ss *SessionStore) Delete(token string) {
 
 // ListByUser returns copies of the user's live sessions, most recently active first.
 func (ss *SessionStore) ListByUser(userID string) []Session {
+	ss.refreshAll()
 	now := time.Now()
 	ss.mu.RLock()
 	var out []Session
@@ -318,6 +358,7 @@ func (ss *SessionStore) ListByUser(userID string) []Session {
 // DeleteByID ends the session with the given public id, but only if it belongs to userID, so one user can never
 // terminate another's session. It reports whether a session was removed.
 func (ss *SessionStore) DeleteByID(userID, id string) bool {
+	ss.refreshAll()
 	ss.mu.Lock()
 	var key string
 	for k, s := range ss.sessions {
@@ -336,6 +377,7 @@ func (ss *SessionStore) DeleteByID(userID, id string) bool {
 	if ss.persister != nil {
 		_ = ss.persister.DeleteSession(key)
 	}
+	ss.announceRevoked(key)
 	return true
 }
 
@@ -350,18 +392,31 @@ func (ss *SessionStore) DeleteAllForUser(userID string) []string {
 func (ss *SessionStore) Alive(sessionID string) bool {
 	now := time.Now()
 	ss.mu.RLock()
-	defer ss.mu.RUnlock()
-	for _, s := range ss.sessions {
+	var key string
+	var snapshot Session
+	for k, s := range ss.sessions {
 		if s.ID == sessionID {
-			return now.Before(s.ExpiresAt)
+			key, snapshot = k, *s
+			break
 		}
 	}
-	return false
+	ss.mu.RUnlock()
+	if key == "" {
+		return false
+	}
+	if ss.shared != nil && !ss.fresh(snapshot, now) {
+		var err error
+		if snapshot, err = ss.reload(key); err != nil {
+			return false
+		}
+	}
+	return now.Before(snapshot.ExpiresAt)
 }
 
 // DeleteOthers ends every session of userID except keepID and returns the ids it removed, so the caller can
 // also close their live WebSockets.
 func (ss *SessionStore) DeleteOthers(userID, keepID string) []string {
+	ss.refreshAll()
 	ss.mu.Lock()
 	var keys, ids []string
 	for k, s := range ss.sessions {
@@ -378,6 +433,7 @@ func (ss *SessionStore) DeleteOthers(userID, keepID string) []string {
 			_ = ss.persister.DeleteSession(k)
 		}
 	}
+	ss.announceRevoked(keys...)
 	return ids
 }
 
@@ -394,7 +450,10 @@ func (ss *SessionStore) UpdateUsername(token, newUsername string) {
 	}
 	ss.mu.Unlock()
 	if rec != nil {
-		_ = ss.persister.SetSession(rec)
+		ss.persist(rec)
+		if ss.shared != nil {
+			ss.shared.announce(SessionChange{Changed: []string{key}})
+		}
 	}
 }
 
@@ -618,6 +677,7 @@ func writeError(w http.ResponseWriter, code int, msg string) {
 // DeleteExcept ends every session that does not belong to userID. The admin
 // "reset server" action uses it so only the owner stays signed in.
 func (ss *SessionStore) DeleteExcept(userID string) {
+	ss.refreshAll()
 	ss.mu.Lock()
 	var drop []string
 	for token, s := range ss.sessions {
@@ -633,4 +693,5 @@ func (ss *SessionStore) DeleteExcept(userID string) {
 			_ = ss.persister.DeleteSession(t)
 		}
 	}
+	ss.announceRevoked(drop...)
 }

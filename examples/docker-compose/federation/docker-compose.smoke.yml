@@ -1,0 +1,8 @@
+# Added by smoke.sh: lets the smoke test reach each server's API directly, on the loopback interface only.
+services:
+  server-a:
+    ports:
+      - "127.0.0.1:${SMOKE_A_PORT:-14101}:4000"
+  server-b:
+    ports:
+      - "127.0.0.1:${SMOKE_B_PORT:-14102}:4000"

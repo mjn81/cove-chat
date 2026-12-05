@@ -46,6 +46,7 @@ func (m *memBlobs) has(path string) bool {
 }
 
 func TestRetentionEffectiveTakesTheStricterValue(t *testing.T) {
+	t.Parallel()
 	for _, c := range []struct{ server, channel, want int }{
 		{0, 0, 0}, {0, -1, 0}, {0, 30, 30}, {0, 365, 365},
 		{90, 0, 90}, {90, -1, 90}, {90, 30, 30}, {90, 365, 90}, {90, 90, 90},
@@ -133,6 +134,7 @@ func newChannel(t *testing.T, s *store.Store, u *models.User, name string) (*mod
 }
 
 func TestRetentionPurgeDeletesOldMessagesAndFilesKeepsNewOnes(t *testing.T) {
+	t.Parallel()
 	s, u := newRetentionStore(t)
 	blobs := &memBlobs{}
 	now := time.Date(2026, 6, 1, 12, 0, 0, 0, time.UTC)
@@ -183,6 +185,7 @@ func TestRetentionPurgeDeletesOldMessagesAndFilesKeepsNewOnes(t *testing.T) {
 }
 
 func TestRetentionOverrideAndStricterWins(t *testing.T) {
+	t.Parallel()
 	s, u := newRetentionStore(t)
 	now := time.Date(2026, 6, 1, 12, 0, 0, 0, time.UTC)
 	short, _ := newChannel(t, s, u, "short")  // 30 days of its own
@@ -214,6 +217,7 @@ func TestRetentionOverrideAndStricterWins(t *testing.T) {
 }
 
 func TestRetentionZeroKeepsEverything(t *testing.T) {
+	t.Parallel()
 	s, u := newRetentionStore(t)
 	blobs := &memBlobs{}
 	now := time.Date(2026, 6, 1, 12, 0, 0, 0, time.UTC)
@@ -232,6 +236,7 @@ func TestRetentionZeroKeepsEverything(t *testing.T) {
 }
 
 func TestChannelFilesListingFiltersPagesAndSkipsDeletedMessages(t *testing.T) {
+	t.Parallel()
 	s, u := newRetentionStore(t)
 	blobs := &memBlobs{}
 	base := time.Now().UTC().Add(-time.Hour)
@@ -286,9 +291,10 @@ func TestChannelFilesListingFiltersPagesAndSkipsDeletedMessages(t *testing.T) {
 }
 
 func TestChannelFilesEndpointAndRetentionSetting(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	owner, _, member := e.seedRoles(t)
-	e.handler.RetentionMessagesDays = 90
+	e.settings.SetRetentionDays(90) // the live server default (admin panel setting)
 	ownerID := e.userID(t, "owner")
 	ch, err := e.store.CreateChannel("room", ownerID, false, []string{ownerID}, make([]byte, 32))
 	if err != nil {
@@ -355,6 +361,7 @@ func TestChannelFilesEndpointAndRetentionSetting(t *testing.T) {
 }
 
 func TestBackfillLinksOldFilesToTheirMessages(t *testing.T) {
+	t.Parallel()
 	s, u := newRetentionStore(t)
 	blobs := &memBlobs{}
 	kek := make([]byte, 32)

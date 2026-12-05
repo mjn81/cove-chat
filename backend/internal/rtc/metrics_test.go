@@ -10,6 +10,7 @@ import (
 // forwarding activity, since these numbers are the whole point of the
 // hardening pass — a metric nobody can trust is worse than no metric.
 func TestManagerStats_TracksJoinsAndForwarding(t *testing.T) {
+	t.Parallel()
 	channelID := "chan-stats"
 	sender := newFakeSender()
 	membership := &fakeMembership{allowed: map[string]bool{

@@ -13,6 +13,7 @@ import (
 // SR-B1: a bot cannot take the name of the Cove system account or of a person (case-insensitively), so it cannot
 // pass for either in a member list or a notification.
 func TestBotSecurity_NamesCannotImpersonate(t *testing.T) {
+	t.Parallel()
 	e := newBotEnv(t)
 	if _, err := e.store.CreateUser("Helper", "password123!", "localhost"); err != nil {
 		t.Fatal(err)
@@ -29,6 +30,7 @@ func TestBotSecurity_NamesCannotImpersonate(t *testing.T) {
 // SR-B2: deleting a channel takes the bot installs, keyboards and channel commands with it, so a bot's gateway hello
 // no longer lists channels that do not exist.
 func TestBotSecurity_DeletingAChannelDropsItsInstalls(t *testing.T) {
+	t.Parallel()
 	e := newBotEnv(t)
 	ch := e.channel(t, "doomed")
 	bot := e.createBot(t, e.admin, "leftover", nil)
@@ -46,6 +48,7 @@ func TestBotSecurity_DeletingAChannelDropsItsInstalls(t *testing.T) {
 
 // SR-B3: an interaction token travels in the callback URL path, so the access log must not print it.
 func TestBotSecurity_InteractionTokenIsNotLogged(t *testing.T) {
+	t.Parallel()
 	got := middleware.LogPath("/api/interactions/0b1c/SECRET-token_value/callback")
 	if got != "/api/interactions/0b1c/***/callback" {
 		t.Fatalf("LogPath = %q, token not redacted", got)
@@ -58,6 +61,7 @@ func TestBotSecurity_InteractionTokenIsNotLogged(t *testing.T) {
 // A person cannot send a rich `bot` message over the socket: the type is reserved for the REST path that validates
 // buttons and links, so a person cannot pass off a crafted button grid as a bot's.
 func TestBotSecurity_PeopleCannotSendBotMessages(t *testing.T) {
+	t.Parallel()
 	e := newBotEnv(t)
 	wsURL := e.withHub(t)
 	ch := e.channel(t, "room")

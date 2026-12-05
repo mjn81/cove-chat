@@ -17,6 +17,7 @@ import (
 var _ ws.RTCSignalHandler = (*mediarouter.Router)(nil)
 
 func TestCapabilitiesForMode(t *testing.T) {
+	t.Parallel()
 	raw := apistd.CapabilitiesForMode("raw_udp")
 	for _, want := range []string{apistd.CapInviteMessages, apistd.CapWhisper, apistd.CapRawUDPVoice, apistd.CapRawUDPMedia} {
 		if !slices.Contains(raw, want) {
@@ -36,6 +37,7 @@ func TestCapabilitiesForMode(t *testing.T) {
 }
 
 func TestVersionAdvertisesRawUDPMedia(t *testing.T) {
+	t.Parallel()
 	for mode, want := range map[string]bool{"raw_udp": true, "webrtc": false} {
 		srv := testServerWith(t, func(h *api.Handler) { h.VoiceMode = mode; h.UDPPort = 9090 })
 		resp := getWith(t, srv, "/api/version", "")
@@ -60,6 +62,7 @@ func TestVersionAdvertisesRawUDPMedia(t *testing.T) {
 // TestHubKickEndsMediaSession proves the kick path is connected: the hub's BroadcastMemberLeft (called by the kick and
 // leave handlers) ends the member's UDP media session when the router is the hub's call engine.
 func TestHubKickEndsMediaSession(t *testing.T) {
+	t.Parallel()
 	ss := testServerWithStore(t)
 	hub := ws.NewHub(ss.store, auth.NewSessionStore(time.Hour), make([]byte, 32), true, "")
 	t.Cleanup(hub.Close)

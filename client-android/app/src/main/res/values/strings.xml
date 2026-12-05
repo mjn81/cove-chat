@@ -15,4 +15,24 @@
     <string name="unmute">Unmute</string>
     <string name="video_on">Video On</string>
     <string name="video_off">Video Off</string>
+    <!-- Federation (phase 3.6): remote users, address search and delivery status. The Compose UI reads these
+         sentences from the in-app translation tables (ui/components/I18nFederation.kt); the copies here keep the
+         same English source and translations available to the resource system. -->
+    <string name="federation_badge_title">On another server: %1$s</string>
+    <string name="federation_search_section">On another server</string>
+    <string name="federation_search_hint">Look this person up on %1$s</string>
+    <string name="federation_delivery_delivered">Delivered to %1$s</string>
+    <string name="federation_delivery_pending">Waiting to be delivered to %1$s</string>
+    <string name="federation_delivery_failed">Not delivered to %1$s.</string>
+    <string name="federation_delivery_unreachable">The other server could not be reached.</string>
+    <string name="federation_reason_queue_full">Too many messages are waiting for that server.</string>
+    <string name="federation_reason_expired">The server could not be reached for a week.</string>
+    <string name="federation_reason_refused">The recipient does not accept it.</string>
+    <string name="federation_reason_peer_removed">That server was removed.</string>
+    <string name="federation_reason_not_allowed">That server is no longer allowed.</string>
+    <string name="federation_reason_file_too_large">The file is too large for that server.</string>
+    <string name="federation_reason_file_invalid">The file could not be copied.</string>
+    <string name="federation_reason_unknown_recipient">The recipient no longer exists.</string>
+    <string name="federation_reason_unsupported_username">Your username cannot be used with other servers.</string>
+    <string name="federation_reason_other">The other server did not accept it.</string>
 </resources>

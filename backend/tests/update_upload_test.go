@@ -69,6 +69,7 @@ func (u *updateEnv) goodZip(t *testing.T) []byte {
 }
 
 func TestUploadRequiresOwner(t *testing.T) {
+	t.Parallel()
 	u := newUpdateEnv(t, update.ModeBinary, nil)
 	z := u.goodZip(t)
 	f := map[string]string{"version": "1.0.0"}
@@ -83,6 +84,7 @@ func TestUploadRequiresOwner(t *testing.T) {
 }
 
 func TestUploadThenApplyHappyPath(t *testing.T) {
+	t.Parallel()
 	u := newUpdateEnv(t, update.ModeBinary, nil)
 	z := u.goodZip(t)
 	resp := u.upload(t, u.owner, map[string]string{"version": "1.0.0", "sha256": sha(z)}, "cove-server-linux-amd64.zip", z)
@@ -126,6 +128,7 @@ func TestUploadThenApplyHappyPath(t *testing.T) {
 }
 
 func TestUploadPlainBinaryWithSumsFile(t *testing.T) {
+	t.Parallel()
 	u := newUpdateEnv(t, update.ModeBinary, nil)
 	bin := elfHeader(0x3e, "payload")
 	sums := sha(bin) + "  cove-server-linux-amd64\n"
@@ -144,6 +147,7 @@ func TestUploadPlainBinaryWithSumsFile(t *testing.T) {
 }
 
 func TestUploadWithoutChecksumIsAllowedButUnverified(t *testing.T) {
+	t.Parallel()
 	u := newUpdateEnv(t, update.ModeBinary, nil)
 	resp := u.upload(t, u.owner, map[string]string{"version": "1.0.0"}, "a.zip", u.goodZip(t))
 	var out api.UpdateUploadResponse
@@ -154,6 +158,7 @@ func TestUploadWithoutChecksumIsAllowedButUnverified(t *testing.T) {
 }
 
 func TestUploadRejections(t *testing.T) {
+	t.Parallel()
 	u := newUpdateEnv(t, update.ModeBinary, nil)
 	good := u.goodZip(t)
 	arm := makeZip(t, map[string][]byte{"cove-server-linux-arm64": []byte("x")})
@@ -194,6 +199,7 @@ func TestUploadRejections(t *testing.T) {
 }
 
 func TestUploadSizeLimit(t *testing.T) {
+	t.Parallel()
 	u := newUpdateEnv(t, update.ModeBinary, nil)
 	u.updater.MaxDownload = 4 << 10
 	big := elfHeader(0x3e, strings.Repeat("a", 64<<10))
@@ -207,6 +213,7 @@ func TestUploadSizeLimit(t *testing.T) {
 }
 
 func TestUploadRefusedInDockerAndUnknownMode(t *testing.T) {
+	t.Parallel()
 	for _, mode := range []update.InstallMode{update.ModeDocker, update.ModeUnknown} {
 		u := newUpdateEnv(t, mode, nil)
 		resp := u.upload(t, u.owner, map[string]string{"version": "1.0.0"}, "a.zip", u.goodZip(t))
@@ -229,6 +236,7 @@ func adminMessages(t *testing.T, u *updateEnv, username string) []string {
 }
 
 func TestAdminsAreToldOncePerVersionAndUsersNever(t *testing.T) {
+	t.Parallel()
 	u := newUpdateEnv(t, update.ModeBinary, nil)
 	u.handler.NotifyUpdates = true
 	u.handler.FrontendOrigin = "https://chat.test"
@@ -267,6 +275,7 @@ func TestAdminsAreToldOncePerVersionAndUsersNever(t *testing.T) {
 }
 
 func TestNotificationsCanBeSwitchedOffAndSkipUpToDate(t *testing.T) {
+	t.Parallel()
 	u := newUpdateEnv(t, update.ModeBinary, nil)
 	u.handler.NotifyUpdates = false
 	if sent, _ := u.handler.NotifyAdminsOfUpdate(context.Background()); sent != 0 {
@@ -281,6 +290,7 @@ func TestNotificationsCanBeSwitchedOffAndSkipUpToDate(t *testing.T) {
 }
 
 func TestUpdateNotifierLoopStopsOnCancel(t *testing.T) {
+	t.Parallel()
 	u := newUpdateEnv(t, update.ModeBinary, nil)
 	u.handler.NotifyUpdates = true
 	ctx, cancel := context.WithCancel(context.Background())

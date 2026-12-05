@@ -15,6 +15,8 @@ import (
 	"cove/backend/internal/apistd"
 	"cove/backend/internal/config"
 	"cove/backend/internal/db"
+	"cove/backend/internal/federation"
+	"cove/backend/internal/logger"
 	"cove/backend/internal/models"
 	"cove/backend/internal/store"
 	"cove/backend/internal/version"
@@ -35,12 +37,16 @@ type AdminOverviewResponse struct {
 	RegistrationMode string `json:"registration_mode" example:"invite_only"`
 	UptimeSeconds    int64  `json:"uptime_seconds" example:"86400"`
 	DataSizeBytes    int64  `json:"data_size_bytes" example:"10485760"`
-	// RetentionMessagesDays is the server default message retention (0 = forever); change it in config.toml.
+	// RetentionMessagesDays is the server default message retention (0 = forever). The owner changes it in the admin
+	// panel's settings (retention.messages_days) or in config.toml.
 	RetentionMessagesDays int `json:"retention_messages_days" example:"0"`
 	// DatabaseDriver and StorageBackend say which database ("badger" or "postgres") and file storage ("local" or "s3") the
 	// server runs on. Read-only: they are set in config.toml.
 	DatabaseDriver string `json:"database_driver" example:"badger"`
 	StorageBackend string `json:"storage_backend" example:"local"`
+	// Clustered is true with several servers: restore, reset, deleting the server, self-update and restart are
+	// refused there, so panels hide them.
+	Clustered bool `json:"clustered" example:"false"`
 }
 
 // ConfigSettingResponse is one editable setting with its current value.
@@ -87,6 +93,7 @@ type ConfigChanges struct {
 	UpdateGitHubFallback   *bool   `json:"update.github_fallback,omitempty"`
 	UpdateNotifyAdmins     *bool   `json:"update.notify_admins,omitempty"`
 	SecurityTokenExpire    *int    `json:"security.token_expire_hours,omitempty"`
+	RetentionMessagesDays  *int    `json:"retention.messages_days,omitempty"`
 
 	EmojiEnabledStyles    *[]string `json:"emoji.enabled_styles,omitempty" enums:"native,noto,twemoji,blobmoji,fluent,fxemoji"`
 	EmojiDefaultStyle     *string   `json:"emoji.default_style,omitempty" enums:"native,noto,twemoji,blobmoji,fluent,fxemoji"`
@@ -100,6 +107,11 @@ type ConfigChanges struct {
 	BotsMaxPerUser          *int    `json:"bots.max_per_user,omitempty"`
 	BotsWebhookAllowPrivate *bool   `json:"bots.webhook_allow_private,omitempty"`
 	BotsRateLimitRPS        *int    `json:"bots.rate_limit_rps,omitempty"`
+
+	FederationEnabled *bool     `json:"federation.enabled,omitempty"`
+	FederationMode    *string   `json:"federation.mode,omitempty" enums:"allowlist,open"`
+	FederationAllow   *[]string `json:"federation.allow,omitempty"`
+	FederationDeny    *[]string `json:"federation.deny,omitempty"`
 }
 
 // UnmarshalJSON decodes strictly: a key that is not an editable setting, or a value of the wrong type, is an error.
@@ -246,7 +258,7 @@ func (h *Handler) AdminOverview(w http.ResponseWriter, r *http.Request) {
 	}
 	writeJSON(w, http.StatusOK, AdminOverviewResponse{
 		Version:          appVersion,
-		RetentionMessagesDays: h.RetentionMessagesDays,
+		RetentionMessagesDays: h.retentionDays(),
 		Domain:           h.ServerDomain,
 		Users:            active,
 		Channels:         len(channels),
@@ -256,6 +268,7 @@ func (h *Handler) AdminOverview(w http.ResponseWriter, r *http.Request) {
 		DataSizeBytes:    dirSize(h.DataDir),
 		DatabaseDriver:   h.Store.Driver(),
 		StorageBackend:   h.storageKind(),
+		Clustered:        h.cluster != nil,
 	})
 }
 
@@ -290,7 +303,7 @@ func dirSize(dir string) int64 {
 //	@Failure     500 {object} ErrorResponse
 //	@Router      /api/admin/config [get]
 func (h *Handler) AdminGetConfig(w http.ResponseWriter, r *http.Request) {
-	cfg, err := config.Read(h.ConfigPath)
+	cfg, err := h.readConfig()
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "admin.errors.config_unreadable")
 		return
@@ -316,6 +329,7 @@ func (h *Handler) AdminGetConfig(w http.ResponseWriter, r *http.Request) {
 //	@Failure     400 {object} ErrorResponse
 //	@Failure     401 {object} ErrorResponse
 //	@Failure     403 {object} ErrorResponse
+//	@Failure     409 {object} ErrorResponse
 //	@Router      /api/admin/config [patch]
 func (h *Handler) AdminUpdateConfig(w http.ResponseWriter, r *http.Request) {
 	actor := adminActor(r)
@@ -329,8 +343,15 @@ func (h *Handler) AdminUpdateConfig(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if cur, rerr := config.Read(h.ConfigPath); rerr == nil {
+	if cur, rerr := h.readConfig(); rerr == nil {
 		if cerr := config.CheckEmojiChange(cur, changes); cerr != nil {
+			writeError(w, http.StatusBadRequest, "admin.errors.invalid_setting: "+cerr.Error())
+			return
+		}
+	}
+
+	if cur, rerr := h.readConfig(); rerr == nil {
+		if cerr := config.CheckFederationChange(cur, changes); cerr != nil {
 			writeError(w, http.StatusBadRequest, "admin.errors.invalid_setting: "+cerr.Error())
 			return
 		}
@@ -355,18 +376,31 @@ func (h *Handler) AdminUpdateConfig(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, UpdateConfigResponse{Applied: []string{}, RestartRequired: []string{}})
 		return
 	}
-	if h.ConfigPath == "" {
-		writeError(w, http.StatusInternalServerError, "admin.errors.config_unavailable")
-		return
-	}
-
-	patch := make([]config.Change, len(changes))
-	for i, c := range changes {
-		patch[i] = c.Change
-	}
-	if err := config.PatchFile(h.ConfigPath, patch); err != nil {
-		writeError(w, http.StatusInternalServerError, "admin.errors.config_write_failed")
-		return
+	if h.cluster != nil {
+		// A setting that needs a restart lives in each server's own file, which one server cannot change for all.
+		for _, c := range changes {
+			if c.Setting.RestartRequired {
+				writeError(w, http.StatusConflict, "admin.errors.cluster_restart_setting")
+				return
+			}
+		}
+		if err := h.saveClusterSettings(changes); err != nil {
+			writeInternal(w, "config: save cluster settings", err, "admin.errors.config_write_failed")
+			return
+		}
+	} else {
+		if h.ConfigPath == "" {
+			writeError(w, http.StatusInternalServerError, "admin.errors.config_unavailable")
+			return
+		}
+		patch := make([]config.Change, len(changes))
+		for i, c := range changes {
+			patch[i] = c.Change
+		}
+		if err := config.PatchFile(h.ConfigPath, patch); err != nil {
+			writeError(w, http.StatusInternalServerError, "admin.errors.config_write_failed")
+			return
+		}
 	}
 
 	resp := UpdateConfigResponse{Applied: []string{}, RestartRequired: []string{}}
@@ -387,10 +421,10 @@ func (h *Handler) AdminUpdateConfig(w http.ResponseWriter, r *http.Request) {
 // applyLiveSettings re-reads the saved config and pushes the live-editable
 // values into the running server.
 func (h *Handler) applyLiveSettings() {
-	if h.Settings == nil || h.ConfigPath == "" {
+	if h.Settings == nil || (h.ConfigPath == "" && h.cluster == nil) {
 		return
 	}
-	cfg, err := config.Read(h.ConfigPath)
+	cfg, err := h.readConfig()
 	if err != nil {
 		return
 	}
@@ -400,6 +434,12 @@ func (h *Handler) applyLiveSettings() {
 	h.Settings.SetEmoji(cfg.Emoji)
 	h.Settings.SetPacks(cfg.Packs)
 	h.Settings.SetBots(cfg.Bots)
+	h.Settings.SetRetentionDays(cfg.Retention.MessagesDays)
+	if h.Federation != nil {
+		if err := h.Federation.Apply(federation.SettingsFrom(cfg)); err != nil {
+			logger.Errorf("admin: federation could not be applied: %v", err)
+		}
+	}
 }
 
 // ---- Invites ---------------------------------------------------------------- //

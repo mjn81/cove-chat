@@ -45,6 +45,10 @@ import { useUserSearch } from '@/hooks/useUsers';
 import { useDebounce } from '@/hooks/use-debounce';
 import { isAdmin as checkAdmin, isOwner as checkOwner } from '@/utils/role';
 import { logger } from '@/utils/logger';
+import { apiFederationLookup } from '@/domains/federation/api/federation.api';
+import { RemoteBadge } from '@/domains/federation/components/remote-badge';
+import { formatFederatedAddress, otherServers, parseFederatedAddress } from '@/domains/federation/utils/federation';
+import { useServerCapabilities } from '@/domains/system/api/use-server-capabilities';
 import { ChannelBotsSection } from '@/domains/bots/components/channel-bots-section';
 
 interface GroupSettingsModalProps {
@@ -95,6 +99,28 @@ export const GroupSettingsModal: React.FC<GroupSettingsModalProps> = ({
 	);
 
 	const isAdmin = checkAdmin(channel.user_role);
+	const { supports } = useServerCapabilities();
+	const sharedWith = otherServers(channel);
+	// Someone on another server is invited by their address, `name@server`.
+	const address = supports('federation') ? parseFederatedAddress(searchTerm) : null;
+	const [lookingUp, setLookingUp] = useState(false);
+
+	const addByAddress = async () => {
+		if (!address || lookingUp) return;
+		setLookingUp(true);
+		try {
+			const found = await apiFederationLookup(formatFederatedAddress(address.name, address.domain));
+			if (!channel.members.includes(found.id) && !selectedUsers.some((s) => s.id === found.id)) {
+				handleAddMember(found);
+			} else {
+				setSearchTerm('');
+			}
+		} catch (err) {
+			toast.error(err instanceof Error ? err.message : String(err));
+		} finally {
+			setLookingUp(false);
+		}
+	};
 	const isOwner = checkOwner(channel.user_role);
 
 	// Hide people who are already members or already picked
@@ -160,7 +186,9 @@ export const GroupSettingsModal: React.FC<GroupSettingsModalProps> = ({
 				setAddMemberNotice(
 					t('channel.settings.skipped', {
 						count: res.skipped.length,
-						reasons: res.skipped.map((s) => s.reason).join(', '),
+						reasons: res.skipped
+							.map((s) => (s.reason.startsWith('apiErrors.') ? t(s.reason) : s.reason))
+							.join(', '),
 					}),
 				);
 			}
@@ -441,6 +469,23 @@ export const GroupSettingsModal: React.FC<GroupSettingsModalProps> = ({
 									)}
 								</div>
 
+								{address && (
+									<div className="rounded-md border border-border bg-muted p-1">
+										<ListRow
+											onClick={addByAddress}
+											leading={
+												lookingUp ? (
+													<Loader2 size={20} className="animate-spin text-primary" />
+												) : (
+													<Globe size={20} className="text-muted-foreground" />
+												)
+											}
+											title={formatFederatedAddress(address.name, address.domain)}
+											subtitle={t('federation.search.hint', { domain: address.domain })}
+										/>
+									</div>
+								)}
+
 								{visibleResults.length > 0 && (
 									<div className="max-h-48 space-y-0.5 overflow-y-auto rounded-md border border-border bg-muted p-1">
 										{visibleResults.map((u) => (
@@ -464,6 +509,7 @@ export const GroupSettingsModal: React.FC<GroupSettingsModalProps> = ({
 											>
 												<Avatar userId={u.id} avatarId={u.avatar_id} size={20} />
 												<span className="text-xs font-medium">{u.username}</span>
+												{u.is_remote && <RemoteBadge domain={u.domain} />}
 												<button
 													type="button"
 													aria-label={t('channel.settings.remove_selected', { name: u.username })}
@@ -495,11 +541,14 @@ export const GroupSettingsModal: React.FC<GroupSettingsModalProps> = ({
 					)}
 
 					{/* Bots: channel admins add and remove them (the server enforces it too) */}
-					{isAdmin && (
+					{isAdmin && sharedWith.length === 0 && (
 						<>
 							<Separator />
 							<ChannelBotsSection channel={channel} />
 						</>
+					)}
+					{isAdmin && sharedWith.length > 0 && (
+						<p className="text-xs text-muted-foreground">{t('federation.shared_note')}</p>
 					)}
 
 					{/* Invite link */}

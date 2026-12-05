@@ -27,7 +27,7 @@ Check an exported file later with `sha256sum -c cove-audit-….jsonl.sha256`. To
 
 ## Message retention
 
-Retention is off by default. Set a server default in `config.toml`:
+Retention is off by default. The owner sets the server default in **Admin > Settings > Message retention** ("Delete messages after", in days; 0 turns it off). Changing it needs the owner password, takes effect at the next hourly run without a restart, and is written to `config.toml`. You can also set it in the file directly:
 
 ```toml
 [retention]
@@ -38,7 +38,7 @@ Channel owners and admins can choose a period for their own channel in **Channel
 
 A job runs at start-up and then every hour. It deletes expired messages in bounded batches together with their files (the stored blob, the file record and the Files-tab index entry), and it also removes files whose message is already gone and that are older than the period. Whisper chats are never stored and are not touched. Each run that deleted something writes one `retention.purge` audit entry with counts per channel only, never content or names. Channel retention changes are audited too, as `channel.retention`.
 
-Channel info shows "Messages are deleted after N days" when a period applies, and **Admin > Overview** shows the server default and reminds you to change it in `config.toml`.
+Channel info shows "Messages are deleted after N days" when a period applies, and **Admin > Overview** shows the server default. Lowering the period deletes older messages at the next run, and deleted messages cannot be recovered.
 
 ## Channel Files tab
 

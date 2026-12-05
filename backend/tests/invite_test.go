@@ -69,6 +69,7 @@ func (f *inviteFixture) addMember(t *testing.T) {
 }
 
 func TestInvitePreview_NonMember(t *testing.T) {
+	t.Parallel()
 	f := newInviteFixture(t)
 
 	resp := mustDo(t, newJSONReq(t, http.MethodGet, f.srv.URL+"/api/join/"+f.inviteLink, f.otherTok, nil))
@@ -92,6 +93,7 @@ func TestInvitePreview_NonMember(t *testing.T) {
 }
 
 func TestInvitePreview_AlreadyMember(t *testing.T) {
+	t.Parallel()
 	f := newInviteFixture(t)
 
 	resp := mustDo(t, newJSONReq(t, http.MethodGet, f.srv.URL+"/api/join/"+f.inviteLink, f.ownerTok, nil))
@@ -103,6 +105,7 @@ func TestInvitePreview_AlreadyMember(t *testing.T) {
 }
 
 func TestInvitePreview_Unauthenticated(t *testing.T) {
+	t.Parallel()
 	f := newInviteFixture(t)
 	resp := mustDo(t, newJSONReq(t, http.MethodGet, f.srv.URL+"/api/join/"+f.inviteLink, "", nil))
 	if resp.StatusCode != http.StatusUnauthorized {
@@ -111,6 +114,7 @@ func TestInvitePreview_Unauthenticated(t *testing.T) {
 }
 
 func TestInvitePreview_UnknownLink(t *testing.T) {
+	t.Parallel()
 	f := newInviteFixture(t)
 	resp := mustDo(t, newJSONReq(t, http.MethodGet, f.srv.URL+"/api/join/nope", f.otherTok, nil))
 	if resp.StatusCode != http.StatusNotFound {
@@ -137,6 +141,7 @@ func dmInviteLink(t *testing.T, f *inviteFixture) string {
 }
 
 func TestInvitePreview_DMLinkIs404(t *testing.T) {
+	t.Parallel()
 	f := newInviteFixture(t)
 	link := dmInviteLink(t, f)
 
@@ -152,6 +157,7 @@ func TestInvitePreview_DMLinkIs404(t *testing.T) {
 }
 
 func TestRegenerateInvite_AdminOnlyAndOldLinkDies(t *testing.T) {
+	t.Parallel()
 	f := newInviteFixture(t)
 	f.addMember(t)
 	url := f.srv.URL + "/api/channels/" + f.channelID + "/invite/regenerate"
@@ -188,6 +194,7 @@ func TestRegenerateInvite_AdminOnlyAndOldLinkDies(t *testing.T) {
 }
 
 func TestInviteLink_HiddenFromPlainMembers(t *testing.T) {
+	t.Parallel()
 	f := newInviteFixture(t)
 	f.addMember(t)
 
@@ -200,6 +207,7 @@ func TestInviteLink_HiddenFromPlainMembers(t *testing.T) {
 }
 
 func TestJoin_KickedCannotRejoinButLeftCan(t *testing.T) {
+	t.Parallel()
 	f := newInviteFixture(t)
 	f.addMember(t)
 	member := f.srv.URL + "/api/channels/" + f.channelID + "/members/" + f.otherID

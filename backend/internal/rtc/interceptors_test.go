@@ -19,6 +19,7 @@ import (
 // runtime error, just quietly worse call quality under real network
 // conditions. This test would catch that.
 func TestInterceptors_NACKAndTWCCAreNegotiated(t *testing.T) {
+	t.Parallel()
 	sender := newFakeSender()
 	membership := &fakeMembership{allowed: map[string]bool{}}
 

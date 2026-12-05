@@ -277,6 +277,10 @@ func relationshipInboxKey(toID, fromID string) string {
 // key in its cove_meta table instead (see internal/db/engine/postgres).
 func BootstrapDEK(metaPath string, kek []byte) ([]byte, error) {
 	metaOpts := badger.DefaultOptions(metaPath).WithLogger(nil)
+	metaOpts, err := badgerengine.Tune(metaOpts)
+	if err != nil {
+		return nil, fmt.Errorf("db: failed to open meta store: %w", err)
+	}
 	metaDB, err := badger.Open(metaOpts)
 	if err != nil {
 		return nil, fmt.Errorf("db: failed to open meta store: %w", err)

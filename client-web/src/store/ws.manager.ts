@@ -7,14 +7,20 @@ import { senderFrom } from '@/domains/desktop/utils/sender-avatar';
 import { CALL_RING_PATH, playNotificationSound, showBrowserNotification } from '@/utils/notifications';
 import { callRinger } from '@/lib/ringtone';
 import i18n from '@/i18n';
+import { toast } from 'sonner';
+import { applyDelivery, noteDelivery, type DeliveryUpdate } from '@/domains/federation/utils/delivery';
+import { federationSendErrorKey } from '@/domains/federation/utils/federation';
 import type { Message } from '@/types/api';
 import { useAppStore } from './app.slice';
 import { useVoiceStore } from './voiceStore';
 import { buildMessagePreview } from '@/utils/messagePreview';
 import { initWhisperListeners } from './whisperStore';
 import { isDirectMessage } from '@/utils/channel';
+import { isAdmin } from '@/utils/role';
 import { botKeys } from '@/domains/bots/api/bots.api';
 import type { BotKeyboard } from '@/domains/bots/types/bots.types';
+import { fetchMessagePage } from '@/hooks/useMessages';
+import { mergeLatestPage } from '@/domains/messages/utils/catch-up';
 
 let initialized = false;
 let refreshTimeout: ReturnType<typeof setTimeout> | null = null;
@@ -49,18 +55,45 @@ function retryFailedMessages() {
 	}
 }
 
+// The server disconnects a client that falls too far behind, and any connection can drop: reload what was missed in
+// the open chats. Chats that are not on screen reload when they are next shown.
+function catchUpMessages() {
+	void useChannelStore.getState().refreshChannels();
+	const queryClient = (window as any).queryClient;
+	if (!queryClient) return;
+	for (const query of queryClient.getQueryCache().findAll({ queryKey: ['messages'], type: 'active' })) {
+		const channelId = query.queryKey[1] as string;
+		void fetchMessagePage(channelId)
+			.then((latest) => {
+				let gap = false;
+				queryClient.setQueryData(query.queryKey, (old: any) => {
+					if (!old?.pages) return old;
+					const merged = mergeLatestPage<any>(old, latest);
+					gap = merged === null;
+					return merged ?? old;
+				});
+				if (gap) void queryClient.resetQueries({ queryKey: query.queryKey, exact: true });
+			})
+			.catch(() => {}); // Offline again: the next reconnect retries.
+	}
+}
+
 export function initWebSocket() {
 	if (initialized) return;
 	initialized = true;
 
 	initWhisperListeners();
 
+	let dropped = false;
 	onWS('open', () => {
 		useAppStore.getState().setWsState('connected');
+		if (dropped) catchUpMessages();
+		dropped = false;
 		retryFailedMessages();
 	});
 
 	onWS('close', () => {
+		dropped = true;
 		useAppStore.getState().setWsState('disconnected');
 	});
 
@@ -224,6 +257,12 @@ export function initWebSocket() {
 				is_private,
 			});
 		}
+		if (type === 'invite_refused' && channel_id) {
+			const channel = useChannelStore.getState().channels.find((c) => c.id === channel_id);
+			if (channel && isAdmin(channel.user_role)) {
+				toast.error(i18n.t('federation.invite_refused', { address: payload.address }));
+			}
+		}
 		debouncedRefresh();
 	});
 
@@ -262,6 +301,22 @@ export function initWebSocket() {
 			currentUserId || '',
 		);
 		bumpLastMessage(msg.channel_id, msg.sent_at, preview, msg.id);
+	});
+
+	// A message to another server was delivered, or given up on. Every loaded chat is updated, not just the open one;
+	// one that is still decrypting its message gets the state when the message arrives (withLaterDelivery).
+	onWS('message_delivery', (payload: unknown) => {
+		const update = payload as DeliveryUpdate;
+		const queryClient = (window as any).queryClient;
+		if (!queryClient || !update?.channel_id) return;
+		noteDelivery(update);
+		queryClient.setQueryData(['messages', update.channel_id], (old: any) => applyDelivery(old, update));
+	});
+
+	// The server refused a message to another server; say why (the optimistic copy is marked failed separately).
+	onWS('message_error', (payload: unknown) => {
+		const key = federationSendErrorKey((payload as { code?: string } | null)?.code);
+		if (key) toast.error(i18n.t(key));
 	});
 
 	onWS('message_delete', (payload: any) => {

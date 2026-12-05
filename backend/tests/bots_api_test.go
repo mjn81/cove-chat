@@ -13,6 +13,7 @@ import (
 // ---- creation policy ------------------------------------------------------------------------------------------- //
 
 func TestBots_CreationPolicy(t *testing.T) {
+	t.Parallel()
 	e := newBotEnv(t)
 
 	resp := e.do(t, "POST", "/api/bots", "", map[string]any{"username": "nobody"})
@@ -37,6 +38,7 @@ func TestBots_CreationPolicy(t *testing.T) {
 }
 
 func TestBots_CreateValidationCapAndDuplicates(t *testing.T) {
+	t.Parallel()
 	e := newBotEnv(t)
 	e.setBots(func(c *config.BotsConfig) { c.Creation = config.BotCreationUsers; c.MaxPerUser = 2 })
 
@@ -71,6 +73,7 @@ func TestBots_CreateValidationCapAndDuplicates(t *testing.T) {
 }
 
 func TestBots_TokenShownOnceAndAuthenticates(t *testing.T) {
+	t.Parallel()
 	e := newBotEnv(t)
 	b := e.createBot(t, e.admin, "pingbot", map[string]any{"description": "pings"})
 
@@ -98,6 +101,7 @@ func TestBots_TokenShownOnceAndAuthenticates(t *testing.T) {
 }
 
 func TestBots_WebhookSecretOnCreateAndRotate(t *testing.T) {
+	t.Parallel()
 	e := newBotEnv(t)
 	resp := e.do(t, "POST", "/api/bots", e.admin, map[string]any{"username": "hooky", "webhook_url": "https://example.com/hook"})
 	wantStatus(t, resp, http.StatusCreated)
@@ -151,6 +155,7 @@ var botRoutes = []struct{ method, path string }{
 }
 
 func TestBots_BotRoutesRequireABotToken(t *testing.T) {
+	t.Parallel()
 	e := newBotEnv(t)
 	for _, rt := range botRoutes {
 		// No credential.
@@ -174,6 +179,7 @@ func TestBots_BotRoutesRequireABotToken(t *testing.T) {
 }
 
 func TestBots_BotTokenReachesNothingElse(t *testing.T) {
+	t.Parallel()
 	e := newBotEnv(t)
 	b := e.createBot(t, e.admin, "snoop", nil)
 	ch := e.channel(t, "room")
@@ -208,6 +214,7 @@ func TestBots_BotTokenReachesNothingElse(t *testing.T) {
 }
 
 func TestBots_MalformedBotTokens(t *testing.T) {
+	t.Parallel()
 	e := newBotEnv(t)
 	b := e.createBot(t, e.admin, "pingbot", nil)
 	secret := strings.SplitN(b.Token, ".", 2)[1]
@@ -223,6 +230,7 @@ func TestBots_MalformedBotTokens(t *testing.T) {
 // ---- ownership, rotate, disable, delete -------------------------------------------------------------------------- //
 
 func TestBots_OwnershipRules(t *testing.T) {
+	t.Parallel()
 	e := newBotEnv(t)
 	e.setBots(func(c *config.BotsConfig) { c.Creation = config.BotCreationUsers })
 	mine := e.createBot(t, e.member, "mine", nil)
@@ -276,6 +284,7 @@ func TestBots_OwnershipRules(t *testing.T) {
 }
 
 func TestBots_RotateDisableDelete(t *testing.T) {
+	t.Parallel()
 	e := newBotEnv(t)
 	b := e.createBot(t, e.admin, "rotator", nil)
 
@@ -311,6 +320,7 @@ func TestBots_RotateDisableDelete(t *testing.T) {
 }
 
 func TestBots_PerBotRateLimit(t *testing.T) {
+	t.Parallel()
 	e := newBotEnv(t)
 	e.setBots(func(c *config.BotsConfig) { c.RateLimitRPS = 1 })
 	b := e.createBot(t, e.admin, "chatty", nil)
@@ -333,6 +343,7 @@ func TestBots_PerBotRateLimit(t *testing.T) {
 // ---- install ---------------------------------------------------------------------------------------------------- //
 
 func TestBots_InstallRules(t *testing.T) {
+	t.Parallel()
 	e := newBotEnv(t)
 	e.setBots(func(c *config.BotsConfig) { c.Creation = config.BotCreationUsers })
 	ch := e.channel(t, "room")
@@ -402,6 +413,7 @@ func TestBots_InstallRules(t *testing.T) {
 }
 
 func TestBots_NoInstallInDMsAndNoRolesOrKicks(t *testing.T) {
+	t.Parallel()
 	e := newBotEnv(t)
 	b := e.createBot(t, e.admin, "helper", nil)
 
@@ -444,6 +456,7 @@ func TestBots_NoInstallInDMsAndNoRolesOrKicks(t *testing.T) {
 }
 
 func TestBots_AuditTrailAndCapability(t *testing.T) {
+	t.Parallel()
 	e := newBotEnv(t)
 	b := e.createBot(t, e.admin, "audited", map[string]any{"webhook_url": "https://example.com/h"})
 	ch := e.channel(t, "room")
@@ -491,6 +504,7 @@ func TestBots_AuditTrailAndCapability(t *testing.T) {
 }
 
 func TestBots_AdminSettingsApplyLive(t *testing.T) {
+	t.Parallel()
 	e := newBotEnv(t)
 	resp := e.patchConfig(t, e.admin, map[string]any{"bots.creation": "users", "bots.max_per_user": 1})
 	wantStatus(t, resp, http.StatusOK)
@@ -509,6 +523,7 @@ func TestBots_AdminSettingsApplyLive(t *testing.T) {
 }
 
 func TestBots_DeletingTheOwnerDeletesTheirBots(t *testing.T) {
+	t.Parallel()
 	e := newBotEnv(t)
 	e.setBots(func(c *config.BotsConfig) { c.Creation = config.BotCreationUsers })
 	b := e.createBot(t, e.member, "orphan", nil)

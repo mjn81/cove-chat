@@ -13,6 +13,7 @@ import (
 func ptrTime(t time.Time) *time.Time { return &t }
 
 func TestFirstRegisteredUserBecomesOwnerOnlyOnce(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	e.mustRegister(t, "alice")
 	e.mustRegister(t, "bob")
@@ -32,6 +33,7 @@ func TestFirstRegisteredUserBecomesOwnerOnlyOnce(t *testing.T) {
 }
 
 func TestConcurrentFirstRegistrationsCreateExactlyOneOwner(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	var wg sync.WaitGroup
 	for i := 0; i < 8; i++ {
@@ -56,6 +58,7 @@ func TestConcurrentFirstRegistrationsCreateExactlyOneOwner(t *testing.T) {
 }
 
 func TestClosedRegistrationBlocksEveryoneAfterTheOwner(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "closed")
 	if code := e.register(t, "founder", ""); code != http.StatusCreated {
 		t.Fatalf("founder on a fresh closed server = %d, want 201 (bootstrap)", code)
@@ -66,6 +69,7 @@ func TestClosedRegistrationBlocksEveryoneAfterTheOwner(t *testing.T) {
 }
 
 func TestInviteOnlyRequiresAValidCode(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "invite_only")
 	e.mustRegister(t, "founder") // bootstrap owner
 
@@ -85,6 +89,7 @@ func TestInviteOnlyRequiresAValidCode(t *testing.T) {
 }
 
 func TestInviteLimitedUsesRunOut(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "invite_only")
 	e.mustRegister(t, "founder")
 	_ = e.store.CreateInvite(&models.Invite{Code: "LIMITED000000001", CreatedBy: "x", MaxUses: 2})
@@ -104,6 +109,7 @@ func TestInviteLimitedUsesRunOut(t *testing.T) {
 }
 
 func TestInviteUnlimitedNeverRunsOut(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "invite_only")
 	e.mustRegister(t, "founder")
 	_ = e.store.CreateInvite(&models.Invite{Code: "UNLIMITED0000001", CreatedBy: "x", MaxUses: 0})
@@ -116,6 +122,7 @@ func TestInviteUnlimitedNeverRunsOut(t *testing.T) {
 }
 
 func TestInviteExpiryAndRevocation(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "invite_only")
 	e.mustRegister(t, "founder")
 
@@ -139,6 +146,7 @@ func TestInviteExpiryAndRevocation(t *testing.T) {
 }
 
 func TestFailedRegistrationDoesNotConsumeAnInviteUse(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "invite_only")
 	e.mustRegister(t, "founder")
 	_ = e.store.CreateInvite(&models.Invite{Code: "ONEUSE0000000001", CreatedBy: "x", MaxUses: 1})
@@ -153,6 +161,7 @@ func TestFailedRegistrationDoesNotConsumeAnInviteUse(t *testing.T) {
 }
 
 func TestInviteRaceNeverExceedsMaxUses(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "invite_only")
 	e.mustRegister(t, "founder")
 	_ = e.store.CreateInvite(&models.Invite{Code: "RACE000000000001", CreatedBy: "x", MaxUses: 1})
@@ -175,6 +184,7 @@ func TestInviteRaceNeverExceedsMaxUses(t *testing.T) {
 }
 
 func TestServerInfoIsPublicAndReportsRegistrationMode(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "invite_only")
 	var info struct {
 		RegistrationMode string `json:"registration_mode"`
@@ -190,6 +200,7 @@ func TestServerInfoIsPublicAndReportsRegistrationMode(t *testing.T) {
 }
 
 func TestStaticInvitesFromConfigAreSeededOnce(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "invite_only")
 	specs := []models.InviteSpec{{Code: "welcome-2026", MaxUses: 3, Note: "launch"}}
 

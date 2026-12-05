@@ -26,7 +26,10 @@ function downloadBlob(blob: Blob, filename: string) {
 export function DataPanel() {
 	const { t } = useTranslation();
 	const logout = useAuthStore((s) => s.logout);
-	const domain = useAdminOverview().data?.domain ?? '';
+	const overview = useAdminOverview().data;
+	const domain = overview?.domain ?? '';
+	// The server refuses these with several nodes, so they are not offered there.
+	const clustered = overview?.clustered === true;
 	const [action, setAction] = useState<Action | null>(null);
 
 	const stamp = () => new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
@@ -41,15 +44,19 @@ export function DataPanel() {
 						{t('admin.data.backup_button')}
 					</Button>
 				</SettingRow>
-				<SettingRow title={t('admin.data.restore')} description={t('admin.data.restore_hint')}>
-					<Button variant="outline" onClick={() => setAction('restore')}>
-						<Upload />
-						{t('admin.data.restore_button')}
-					</Button>
-				</SettingRow>
+				{!clustered && (
+					<SettingRow title={t('admin.data.restore')} description={t('admin.data.restore_hint')}>
+						<Button variant="outline" onClick={() => setAction('restore')}>
+							<Upload />
+							{t('admin.data.restore_button')}
+						</Button>
+					</SettingRow>
+				)}
 			</section>
 
-			<section className="rounded-lg border border-destructive/40 p-4">
+			{clustered && <p className="text-sm text-muted-foreground">{t('admin.errors.cluster_unsupported')}</p>}
+
+			<section hidden={clustered} className="rounded-lg border border-destructive/40 p-4">
 				<h3 className="text-sm font-semibold text-destructive">{t('admin.data.danger_title')}</h3>
 				<div className="divide-y divide-border">
 					<SettingRow title={t('admin.data.reset')} description={t('admin.data.reset_hint')}>

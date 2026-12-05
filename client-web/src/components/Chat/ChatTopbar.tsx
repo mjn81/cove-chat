@@ -39,6 +39,8 @@ import { useVoiceStore } from '@/store/voiceStore';
 import { UserProfileModal } from '../UserProfileModal';
 import { getFileUrl } from '@/api/client';
 import { BotChatMenu } from '@/domains/bots/components/bot-chat-menu';
+import { RemoteBadge, SharedBadge } from '@/domains/federation/components/remote-badge';
+import { otherServers } from '@/domains/federation/utils/federation';
 import { normalizeStatus } from '@/domains/users/utils/status';
 
 interface ChatTopbarProps {
@@ -90,7 +92,10 @@ export const ChatTopbar: React.FC<ChatTopbarProps> = ({
 	const isFriend = outgoingRel?.type === 'friend';
 	const isRequested = outgoingRel?.type === 'requested';
 	const isBlocked = outgoingRel?.type === 'blocked';
-	const canAddFriend = isDM && otherMemberId !== currentUserId && !isFriend && !isBlocked;
+	// A conversation with another server has no calls, whisper or friendships.
+	const remoteDomain = liveChannel.federated_domain;
+	const sharedWith = otherServers(liveChannel);
+	const canAddFriend = isDM && !remoteDomain && otherMemberId !== currentUserId && !isFriend && !isBlocked;
 
 	const isMobile = useMediaQuery('(max-width: 768px)');
 	const isRightSidebarOpen = useAppStore((state) => state.isRightSidebarOpen);
@@ -153,7 +158,7 @@ export const ChatTopbar: React.FC<ChatTopbarProps> = ({
 										<EmojiText text={getChannelDisplayName(liveChannel, currentUserId)} em={1.25} />
 									</div>
 									<div className="text-[12px] text-muted-foreground leading-tight mt-0.5 truncate">
-										{dmSubtitle}
+										{remoteDomain ? <RemoteBadge domain={remoteDomain} /> : dmSubtitle}
 									</div>
 								</div>
 							</button>
@@ -187,6 +192,11 @@ export const ChatTopbar: React.FC<ChatTopbarProps> = ({
 										className="text-[12px] text-muted-foreground leading-tight truncate max-w-[200px] sm:max-w-xs md:max-w-md mt-0.5"
 										title={liveChannel.description || undefined}
 									>
+										{remoteDomain ? (
+											<RemoteBadge domain={remoteDomain} className="me-1.5" />
+										) : (
+											sharedWith.length > 0 && <SharedBadge domains={sharedWith} className="me-1.5" />
+										)}
 										{liveChannel.description
 											? liveChannel.description
 											: t('chat.members', { count: liveChannel.members?.length ?? 0 })}
@@ -310,7 +320,7 @@ export const ChatTopbar: React.FC<ChatTopbarProps> = ({
 						</button>
 					)}
 
-					{isDM && otherMemberId !== currentUserId && (
+					{isDM && !remoteDomain && otherMemberId !== currentUserId && (
 						<button
 							type="button"
 							onClick={async () => {
@@ -396,7 +406,7 @@ export const ChatTopbar: React.FC<ChatTopbarProps> = ({
 					)}
 
 					{/* Call Status / Action Button (Clean unboxed icon with color) */}
-					{isSystemChannel(liveChannel) ? null : isActive ? (
+					{isSystemChannel(liveChannel) || sharedWith.length > 0 ? null : isActive ? (
 						<button
 							type="button"
 							onClick={() => stopVoice()}

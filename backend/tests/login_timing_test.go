@@ -10,6 +10,7 @@ import (
 // An unknown username must cost as much as a wrong password (a dummy Argon2id verify), otherwise response time
 // tells an attacker which usernames exist.
 func TestLogin_UnknownUserCostsAsMuchAsWrongPassword(t *testing.T) {
+	t.Parallel()
 	srv := testServer(t)
 	registerAndLogin(t, srv, "timing_user", testPassword)
 

@@ -61,6 +61,7 @@ func (ms *manifestServer) client(gh *fakeGitHub) *update.Client {
 }
 
 func TestManifestIsPreferredOverGitHub(t *testing.T) {
+	t.Parallel()
 	ms := newManifestServer(t, "1.2.0", "beta", makeZip(t, map[string][]byte{"cove-server-linux-amd64": []byte("x")}), "")
 	gh := newFakeGitHub(t)
 	gh.publish("v9.9.9", false, map[string][]byte{"a.zip": []byte("x")}, nil)
@@ -80,6 +81,7 @@ func TestManifestIsPreferredOverGitHub(t *testing.T) {
 }
 
 func TestFallsBackToGitHubWhenManifestUnreachableOrBroken(t *testing.T) {
+	t.Parallel()
 	ms := newManifestServer(t, "1.2.0", "stable", makeZip(t, map[string][]byte{"x": []byte("x")}), "")
 	gh := newFakeGitHub(t)
 	gh.publish("v1.1.0", false, map[string][]byte{"a.zip": []byte("x")}, nil)
@@ -99,6 +101,7 @@ func TestFallsBackToGitHubWhenManifestUnreachableOrBroken(t *testing.T) {
 }
 
 func TestNoFallbackModeStaysOffGitHub(t *testing.T) {
+	t.Parallel()
 	ms := newManifestServer(t, "1.2.0", "stable", makeZip(t, map[string][]byte{"x": []byte("x")}), "")
 	gh := newFakeGitHub(t)
 	gh.publish("v1.1.0", false, map[string][]byte{"a.zip": []byte("x")}, nil)
@@ -111,6 +114,7 @@ func TestNoFallbackModeStaysOffGitHub(t *testing.T) {
 }
 
 func TestBothSourcesUnreachable(t *testing.T) {
+	t.Parallel()
 	ms := newManifestServer(t, "1.2.0", "stable", makeZip(t, map[string][]byte{"x": []byte("x")}), "")
 	ms.status = http.StatusInternalServerError
 	if _, _, err := ms.client(nil).LoadReleases(context.Background()); err == nil {
@@ -119,6 +123,7 @@ func TestBothSourcesUnreachable(t *testing.T) {
 }
 
 func TestManifestChecksumIsEnforced(t *testing.T) {
+	t.Parallel()
 	zipBytes := makeZip(t, map[string][]byte{"cove-server-linux-amd64": []byte("x")})
 	ms := newManifestServer(t, "1.2.0", "stable", zipBytes, strings.Repeat("0", 64))
 	rels, _, err := ms.client(nil).LoadReleases(context.Background())
@@ -138,6 +143,7 @@ func TestManifestChecksumIsEnforced(t *testing.T) {
 }
 
 func TestManifestMinVersionBlocksDirectUpgrade(t *testing.T) {
+	t.Parallel()
 	zipBytes := makeZip(t, map[string][]byte{"x": []byte("x")})
 	ms := newManifestServer(t, "2.0.0", "stable", zipBytes, "")
 	ms.manifest.MinVersion = "1.5.0"
@@ -149,6 +155,7 @@ func TestManifestMinVersionBlocksDirectUpgrade(t *testing.T) {
 }
 
 func TestManifestRejectsPlainHTTPAssetsInProduction(t *testing.T) {
+	t.Parallel()
 	ms := newManifestServer(t, "1.2.0", "stable", makeZip(t, map[string][]byte{"x": []byte("x")}), "")
 	c := ms.client(nil)
 	c.AllowInsecure = false

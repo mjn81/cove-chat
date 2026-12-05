@@ -36,14 +36,14 @@ The apps use **one address for everything**: the REST API at `/api/*` and the We
 
 1. A DNS record for your domain pointing at the server.
 2. HTTPS on that domain (Caddy gets and renews certificates by itself, which makes it the easiest choice).
-3. `/api/*` **and** `/ws` forwarded to the Cove server, with WebSocket upgrades allowed. Everything else can go to the web client.
+3. `/api/*` **and** `/ws` forwarded to the Cove server, with WebSocket upgrades allowed. Everything else can go to the web client. To use [federation](/docs/self-hosting/federation/), forward `/fed/*` and `/.well-known/cove/*` to the server as well.
 4. Call media is **not** proxied: open the WebRTC UDP range and TURN port directly (see [Reverse proxy and TLS](/docs/self-hosting/reverse-proxy-tls/)).
 
 A complete Caddy setup for the whole domain:
 
 ```text title="Caddyfile"
 chat.example.com {
-    @backend path /api/* /ws
+    @backend path /api/* /ws /fed/* /.well-known/cove/*
     handle @backend {
         reverse_proxy cove-server:4000
     }

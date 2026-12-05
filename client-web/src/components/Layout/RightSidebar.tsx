@@ -39,6 +39,8 @@ interface Member {
 	role: number;
 	/** Bot accounts get a BOT badge and are managed from the channel's Bots section, not kicked or promoted. */
 	isBot?: boolean;
+	/** On another server: always a plain member, so no role can be given. */
+	isRemote?: boolean;
 }
 
 interface RightSidebarProps {
@@ -89,6 +91,7 @@ export default function RightSidebar({
 			avatar_id: activeChannel.member_avatars?.[id],
 			role: activeChannel.member_roles?.[id] ?? 0,
 			isBot: activeChannel.member_bots?.[id] === true,
+			isRemote: activeChannel.member_remote?.[id] === true,
 		}));
 	}, [activeChannel]);
 
@@ -317,7 +320,15 @@ export default function RightSidebar({
 					onClose={() => setShowLeaveConfirm(false)}
 					onConfirm={handleLeave}
 					title={t('members.leave')}
-					message={t('members.leave_confirm', { name: activeChannel.name })}
+					message={
+							// A channel kept on another server has no invite link here: someone there has to invite again.
+							activeChannel.federated_domain
+								? t('members.leave_confirm_remote', {
+										name: activeChannel.name,
+										domain: activeChannel.federated_domain,
+									})
+								: t('members.leave_confirm', { name: activeChannel.name })
+						}
 					confirmText={t('members.leave')}
 					variant="danger"
 				/>
@@ -416,7 +427,7 @@ const MemberRow = memo(
 		const isMe = member.id === user?.id;
 		const canKick = !isDM && isAdmin(myRole) && myRole > member.role && !isMe && !member.isBot;
 		const canPromote =
-			!isDM && isOwner(myRole) && member.role === ChannelRole.MEMBER && !isMe && !member.isBot;
+			!isDM && isOwner(myRole) && member.role === ChannelRole.MEMBER && !isMe && !member.isBot && !member.isRemote;
 		const canDemote =
 			!isDM && isOwner(myRole) && member.role === ChannelRole.ADMIN && !isMe;
 

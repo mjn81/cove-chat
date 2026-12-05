@@ -9,8 +9,6 @@ import (
 	"fmt"
 	"io"
 	"sync"
-
-	"golang.org/x/crypto/argon2"
 )
 
 // Argon2id parameters — tuned for interactive logins on modest hardware.
@@ -37,7 +35,7 @@ func HashPassword(password string) ([]byte, error) {
 	if _, err := rand.Read(salt); err != nil {
 		return nil, fmt.Errorf("crypto: salt generation failed: %w", err)
 	}
-	hash := argon2.IDKey([]byte(password), salt, argonTime, argonMemory, argonThreads, argonKeyLen)
+	hash := IDKey([]byte(password), salt, argonTime, argonMemory, argonThreads)
 	return json.Marshal(SaltedHash{Hash: hash, Salt: salt})
 }
 
@@ -47,7 +45,7 @@ func VerifyPassword(password string, stored []byte) (bool, error) {
 	if err := json.Unmarshal(stored, &sh); err != nil {
 		return false, fmt.Errorf("crypto: invalid stored hash format: %w", err)
 	}
-	candidate := argon2.IDKey([]byte(password), sh.Salt, argonTime, argonMemory, argonThreads, argonKeyLen)
+	candidate := IDKey([]byte(password), sh.Salt, argonTime, argonMemory, argonThreads)
 
 	// Constant-time comparison to prevent timing attacks.
 	if len(candidate) != len(sh.Hash) {
@@ -85,7 +83,7 @@ func DeriveKEK(masterPassword string) []byte {
 	salt := []byte("cove:kek:v1:")
 	padded := make([]byte, saltLen)
 	copy(padded, salt)
-	return argon2.IDKey([]byte(masterPassword), padded, argonTime, argonMemory, argonThreads, argonKeyLen)
+	return IDKey([]byte(masterPassword), padded, argonTime, argonMemory, argonThreads)
 }
 
 // GenerateAES256Key generates a cryptographically random 256-bit AES key for

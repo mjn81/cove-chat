@@ -3,6 +3,7 @@ package com.cove.chat.data.remote
 import com.cove.chat.crypto.CryptoManager
 import com.cove.chat.data.local.PreferencesManager
 import com.cove.chat.data.model.ChannelKeyPayload
+import com.cove.chat.data.model.DeliveryUpdate
 import com.cove.chat.data.model.Message
 import com.cove.chat.data.model.MessageDeletePayload
 import com.cove.chat.data.model.OutboundChatMessagePayload
@@ -65,6 +66,10 @@ class WebSocketManager(private val prefs: PreferencesManager) {
     private val _messageUpdateFlow = MutableSharedFlow<Message>(extraBufferCapacity = 64)
     val messageUpdateFlow: SharedFlow<Message> = _messageUpdateFlow.asSharedFlow()
 
+    /** `message_delivery`: how far one of your own messages got towards the other server (federation). */
+    private val _deliveryFlow = MutableSharedFlow<DeliveryUpdate>(extraBufferCapacity = 64)
+    val deliveryFlow: SharedFlow<DeliveryUpdate> = _deliveryFlow.asSharedFlow()
+
     private val _messageDeleteFlow = MutableSharedFlow<MessageDeletePayload>(extraBufferCapacity = 64)
     val messageDeleteFlow: SharedFlow<MessageDeletePayload> = _messageDeleteFlow.asSharedFlow()
 
@@ -79,6 +84,10 @@ class WebSocketManager(private val prefs: PreferencesManager) {
     /** Fires when the channel list changed server-side (joined, kicked, renamed, ...). */
     private val _channelsChangedFlow = MutableSharedFlow<Unit>(extraBufferCapacity = 8)
     val channelsChangedFlow: SharedFlow<Unit> = _channelsChangedFlow.asSharedFlow()
+
+    /** `invite_refused`: a remote server did not accept a federated invitation. */
+    private val _inviteRefusedFlow = MutableSharedFlow<InviteRefused>(extraBufferCapacity = 8)
+    val inviteRefusedFlow: SharedFlow<InviteRefused> = _inviteRefusedFlow.asSharedFlow()
 
     /** (channelId, user ids currently in that channel's call) from `voice_update`. */
     private val _voiceFlow = MutableSharedFlow<Pair<String, List<String>>>(extraBufferCapacity = 64)
@@ -170,8 +179,14 @@ class WebSocketManager(private val prefs: PreferencesManager) {
                 }
                 "message" -> _messageFlow.emit(json.decodeFromJsonElement<Message>(payload))
                 "message_update" -> _messageUpdateFlow.emit(json.decodeFromJsonElement<Message>(payload))
+                "message_delivery" -> _deliveryFlow.emit(json.decodeFromJsonElement<DeliveryUpdate>(payload))
                 "message_delete" -> _messageDeleteFlow.emit(json.decodeFromJsonElement<MessageDeletePayload>(payload))
                 "channel_update", "channel_delete" -> _channelsChangedFlow.emit(Unit)
+                "invite_refused" -> {
+                    parseInviteRefused(root)?.let { _inviteRefusedFlow.emit(it) }
+                    // The server removed the member again: reload the channel and its member list.
+                    _channelsChangedFlow.emit(Unit)
+                }
                 "keyboard_update" -> _keyboardFlow.emit(json.decodeFromJsonElement<com.cove.chat.bots.KeyboardUpdate>(payload))
                 "voice_update" -> {
                     val obj = payload.jsonObject

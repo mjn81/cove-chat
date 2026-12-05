@@ -17,7 +17,7 @@ type Setting struct {
 	Section string   `json:"section"` // TOML table
 	Name    string   `json:"name"`    // TOML key
 	Group   string   `json:"group"`   // panel grouping
-	Type    string   `json:"type"`    // "enum" | "int" | "bool" | "string"
+	Type    string   `json:"type"`    // "enum" | "int" | "bool" | "string" | "list" | "domains"
 	Options []string `json:"options,omitempty"`
 	Min     int      `json:"min,omitempty"`
 	Max     int      `json:"max,omitempty"`
@@ -102,6 +102,19 @@ var schema = []Setting{
 		get: func(c *Config) any { return c.Bots.WebhookAllowPrivate }},
 	{Key: "bots.rate_limit_rps", Group: "bots", Type: "int", Min: 1, Max: 500,
 		get: func(c *Config) any { return c.Bots.RateLimitRPS }},
+	// Deletes data, so only the owner (with their password) may change it. Applied live: the next hourly purge uses it.
+	{Key: "retention.messages_days", Group: "retention", Type: "int", Min: 0, Max: 36500, OwnerOnly: true,
+		get: func(c *Config) any { return c.Retention.MessagesDays }},
+	// Federation opens the server to other servers, so only the owner may change it. Applied live. The domain, API URL
+	// and private-network switch are file only.
+	{Key: "federation.enabled", Group: "federation", Type: "bool", OwnerOnly: true,
+		get: func(c *Config) any { return c.Federation.Enabled }},
+	{Key: "federation.mode", Group: "federation", Type: "enum", Options: []string{FederationAllowlist, FederationOpen}, OwnerOnly: true,
+		get: func(c *Config) any { return c.Federation.Mode }},
+	{Key: "federation.allow", Group: "federation", Type: "domains", OwnerOnly: true,
+		get: func(c *Config) any { return c.Federation.Allow }},
+	{Key: "federation.deny", Group: "federation", Type: "domains", OwnerOnly: true,
+		get: func(c *Config) any { return c.Federation.Deny }},
 	{Key: "security.token_expire_hours", Group: "security", Type: "int", Min: 1, Max: 8760, OwnerOnly: true, RestartRequired: true,
 		get: func(c *Config) any { return c.Security.TokenExpireHours }},
 }
@@ -208,6 +221,8 @@ func coerce(s Setting, v any) (any, error) {
 		return nil, fmt.Errorf("must be one of %v", s.Options)
 	case "list":
 		return coerceList(s, v)
+	case "domains":
+		return coerceDomains(v)
 	case "string":
 		str, ok := v.(string)
 		if !ok {

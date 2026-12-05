@@ -33,6 +33,18 @@ describe('MarkdownText', () => {
 		expect(container.textContent).not.toContain('**');
 	});
 
+	it('keeps single newlines inside a document paragraph, like a system notice', () => {
+		const { container } = render(
+			<MarkdownText mode="document" text={'New login to your account\n\nDevice: Desktop\nIP address: 203.0.113.9\nLocation: Izmir, Türkiye'} />,
+		);
+		const paragraphs = container.querySelectorAll('p');
+		expect(paragraphs).toHaveLength(2);
+		// The detail lines are one paragraph that still breaks where the author broke it.
+		expect(paragraphs[1].className).toContain('whitespace-pre-wrap');
+		expect(paragraphs[1].textContent).toContain('Device: Desktop');
+		expect(paragraphs[1].textContent).toContain('Location: Izmir, Türkiye');
+	});
+
 	it('copies a fenced code block with its copy button', async () => {
 		const writeText = vi.fn().mockResolvedValue(undefined);
 		Object.assign(navigator, { clipboard: { writeText } });

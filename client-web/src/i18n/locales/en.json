@@ -59,7 +59,7 @@
 			"too_many_attempts": "Too many failed attempts for this account. Try again in a few minutes.",
 			"captcha_required": "Please complete the human check first.",
 			"captcha_failed": "The human check failed. Please try again.",
-	"privacy_notice_required": "Please accept the privacy notice to create an account."
+			"privacy_notice_required": "Please accept the privacy notice to create an account."
 		},
 		"privacy": {
 			"accept": "I have read and accept the",
@@ -807,7 +807,8 @@
 			"admins": "Admins",
 			"data": "Data",
 			"notices": "Notices",
-			"emoji": "Emoji and stickers"
+			"emoji": "Emoji and stickers",
+			"federation": "Federation"
 		},
 		"roles": {
 			"owner": "Owner",
@@ -827,7 +828,7 @@
 			"storage_local": "Local disk",
 			"storage_s3": "S3-compatible object storage",
 			"retention_forever": "Messages are kept forever",
-			"retention_hint": "Change it with messages_days under [retention] in config.toml and restart the server. Channels can choose a shorter period; the stricter value wins."
+			"retention_hint": "The owner can change it in Settings > Message retention (or messages_days under [retention] in config.toml). It takes effect at the next hourly check and deleted messages cannot be recovered. Channels can choose a shorter period; the stricter value wins."
 		},
 		"audit": {
 			"title": "Recent admin activity",
@@ -883,6 +884,21 @@
 				},
 				"retention": {
 					"purge": "purged expired messages:"
+				},
+				"federation": {
+					"peer_added": "first contact with server",
+					"key_changed": "a server presented a new key:",
+					"peer_checked": "connected to server",
+					"peer_resumed": "resumed server",
+					"peer_paused": "paused server",
+					"peer_removed": "removed server",
+					"key_accepted": "accepted a new key of",
+					"user_lookup": "looked up",
+					"dm_opened": "opened a chat with server",
+					"dm_received": "received a chat from server",
+					"request_rejected": "rejected a request from",
+					"event_rejected": "rejected a change from",
+					"delivery_failed": "could not deliver to"
 				}
 			},
 			"verify": "Verify chain",
@@ -946,7 +962,9 @@
 				"network": "Network",
 				"security": "Security",
 				"updates": "Updates",
-				"bots": "Bots"
+				"bots": "Bots",
+				"retention": "Message retention",
+				"federation": "Federation"
 			},
 			"keys": {
 				"server": {
@@ -987,6 +1005,15 @@
 					"max_per_user": "Max bots per user",
 					"webhook_allow_private": "Allow webhooks to private networks",
 					"rate_limit_rps": "Bot requests per second"
+				},
+				"retention": {
+					"messages_days": "Delete messages after (days, 0 = never)"
+				},
+				"federation": {
+					"enabled": "Talk to other servers",
+					"mode": "Which servers",
+					"allow": "Allowed domains",
+					"deny": "Denied domains"
 				}
 			}
 		},
@@ -1048,6 +1075,8 @@
 			"config_unreadable": "The configuration file could not be read.",
 			"config_unavailable": "No configuration file is available.",
 			"config_write_failed": "The configuration file could not be written.",
+			"cluster_restart_setting": "This server runs as a cluster. Change this setting in config.toml on every node and restart them.",
+			"cluster_unsupported": "This action is not available while the server runs as a cluster.",
 			"internal": "Internal error.",
 			"invite_max_uses": "Number of uses must be between 0 and 1,000,000.",
 			"invite_note_too_long": "The note is too long.",
@@ -1210,6 +1239,46 @@
 			"uploads_title": "Member sticker uploads",
 			"user_uploads": "Allow members to make sticker packs",
 			"user_uploads_hint": "When off, existing packs keep working but nobody can create packs or upload stickers."
+		},
+		"federation": {
+			"description": "People here can message people on these servers. The allow and deny lists are in the Settings tab.",
+			"disabled": "Federation is off. The owner can switch it on in the Settings tab.",
+			"unavailable": "Federation status is not available.",
+			"domain": "Domain",
+			"mode": "Policy",
+			"modes": {
+				"allowlist": "Only listed servers",
+				"open": "Any server not denied"
+			},
+			"key": "This server's key",
+			"no_peers": "No other server has been contacted yet.",
+			"status": {
+				"active": "Active",
+				"paused": "Paused",
+				"removed": "Removed",
+				"key_changed": "Key changed",
+				"not_allowed": "Not on the lists"
+			},
+			"last_contact": "Last contact: {{when}}",
+			"never": "never",
+			"queued": "Waiting: {{count}}",
+			"new_key": "New key waiting for the owner: {{key}}",
+			"last_error": "Last error ({{when}}):",
+			"add": "Connect to a server",
+			"connect": "Connect",
+			"added": "Connected to {{domain}}",
+			"pause": "Pause",
+			"resume": "Resume",
+			"remove": "Remove",
+			"accept_key": "Accept new key",
+			"remove_title": "Remove {{domain}}?",
+			"remove_message": "Nothing more is exchanged with this server, waiting messages fail and its key is forgotten.",
+			"confirm": {
+				"resume_title": "Resume {{domain}}?",
+				"resume_description": "Messages are exchanged with this server again.",
+				"accept-key_title": "Accept the new key of {{domain}}?",
+				"accept-key_description": "Only do this after confirming with its operator that {{key}} is theirs. Whoever holds this key can speak for that server."
+			}
 		}
 	},
 	"devices": {
@@ -1480,7 +1549,20 @@
 		"clear_dm_only": "Only direct messages can be cleared.",
 		"invalid_retention": "Choose 30, 90, 180 or 365 days, or keep messages forever.",
 		"invalid_file_kind": "Unknown file type filter.",
-		"files_load_failed": "Couldn't load the files."
+		"files_load_failed": "Couldn't load the files.",
+		"federation_disabled": "This server does not talk to other servers.",
+		"federation_bad_address": "Write the address as name@domain.",
+		"federation_own_domain": "That address is on this server.",
+		"federation_not_allowed": "This server does not exchange messages with that server.",
+		"federation_key_changed": "That server presented a new key. An administrator has to check it first.",
+		"federation_unreachable": "That server cannot be reached right now.",
+		"federation_user_not_found": "There is no such person on that server.",
+		"federation_rate_limited": "Too many lookups. Try again in a moment.",
+		"federation_peer_limit": "Too many people from that server are already known here.",
+		"federation_failed": "The other server could not be contacted.",
+		"federation_delete_for_both": "The other server keeps its own copy, so this chat can only be removed for you.",
+		"federation_channel_has_bots": "Remove the bots from this channel before inviting someone from another server.",
+		"federation_unsupported": "This is not available in a chat with another server."
 	},
 	"themes": {
 		"title": "Themes",
@@ -1869,6 +1951,7 @@
 		"online": "Online",
 		"offline": "Offline",
 		"leave": "Leave channel",
+		"leave_confirm_remote": "Are you sure you want to leave \"{{name}}\"? To join again, someone on {{domain}} will need to invite you.",
 		"leave_confirm": "Are you sure you want to leave \"{{name}}\"? You will need an invite link to join back later.",
 		"kick": "Remove member",
 		"kick_confirm": "Are you sure you want to remove {{name}} from the channel? They will need a new invite to rejoin.",
@@ -2071,6 +2154,42 @@
 			"block": "Block bot",
 			"block_message": "Block {{bot}}? It can no longer message you or be started until you unblock it.",
 			"blocked": "{{bot}} blocked"
+		}
+	},
+	"federation": {
+		"shared_badge": "Shared with {{count}} servers",
+		"shared_badge_one": "Shared with {{count}} server",
+		"shared_badge_other": "Shared with {{count}} servers",
+		"shared_title": "Shared with other servers: {{domains}}",
+		"shared_note": "This channel is shared with other servers. Bots cannot be added to it.",
+		"invite_refused": "{{address}} could not be invited: their server did not accept it.",
+		"badge_title": "On another server: {{domain}}",
+		"search": {
+			"section": "On another server",
+			"hint": "Look this person up on {{domain}}"
+		},
+		"delivery": {
+			"delivered": "Delivered to {{domain}}",
+			"pending": "Waiting to be delivered to {{domain}}",
+			"failed": "Not delivered to {{domain}}.",
+			"reasons": {
+				"queue_full": "Too many messages are waiting for that server.",
+				"expired": "The server could not be reached for a week.",
+				"refused": "The recipient does not accept it.",
+				"peer_removed": "That server was removed.",
+				"not_allowed": "That server is no longer allowed.",
+				"file_too_large": "The file is too large for that server.",
+				"file_invalid": "The file could not be copied.",
+				"unknown_recipient": "The recipient no longer exists.",
+				"unsupported_username": "Your username cannot be used with other servers.",
+				"other": "The other server did not accept it."
+			}
+		},
+		"errors": {
+			"federation_disabled": "Not sent: this server no longer talks to other servers.",
+			"federation_not_allowed": "Not sent: that server is not allowed.",
+			"federation_peer_removed": "Not sent: that server was removed.",
+			"federation_unsupported_type": "Not sent: this kind of message cannot go to another server."
 		}
 	}
 }

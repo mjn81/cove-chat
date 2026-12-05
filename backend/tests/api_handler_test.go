@@ -120,6 +120,7 @@ func newJSONReq(t *testing.T, method, url, token string, body *bytes.Buffer) *ht
 // ─────────────────────────────────────────────────────────────
 
 func TestRegister_Success(t *testing.T) {
+	t.Parallel()
 	srv := testServer(t)
 	defer srv.Close()
 
@@ -141,6 +142,7 @@ func TestRegister_Success(t *testing.T) {
 }
 
 func TestRegister_ShortPassword(t *testing.T) {
+	t.Parallel()
 	srv := testServer(t)
 	defer srv.Close()
 
@@ -153,6 +155,7 @@ func TestRegister_ShortPassword(t *testing.T) {
 }
 
 func TestRegister_EmptyUsername(t *testing.T) {
+	t.Parallel()
 	srv := testServer(t)
 	defer srv.Close()
 
@@ -165,6 +168,7 @@ func TestRegister_EmptyUsername(t *testing.T) {
 }
 
 func TestLogin_Success(t *testing.T) {
+	t.Parallel()
 	srv := testServer(t)
 	defer srv.Close()
 
@@ -193,6 +197,7 @@ func TestLogin_Success(t *testing.T) {
 }
 
 func TestLogin_WrongPassword(t *testing.T) {
+	t.Parallel()
 	srv := testServer(t)
 	defer srv.Close()
 
@@ -208,6 +213,7 @@ func TestLogin_WrongPassword(t *testing.T) {
 }
 
 func TestLogin_UnknownUser(t *testing.T) {
+	t.Parallel()
 	srv := testServer(t)
 	defer srv.Close()
 
@@ -247,6 +253,7 @@ func registerAndLogin(t *testing.T, srv *httptest.Server, username, password str
 // ─────────────────────────────────────────────────────────────
 
 func TestMe_Authenticated(t *testing.T) {
+	t.Parallel()
 	srv := testServer(t)
 	defer srv.Close()
 
@@ -264,6 +271,7 @@ func TestMe_Authenticated(t *testing.T) {
 }
 
 func TestMe_Unauthenticated(t *testing.T) {
+	t.Parallel()
 	srv := testServer(t)
 	defer srv.Close()
 
@@ -278,6 +286,7 @@ func TestMe_Unauthenticated(t *testing.T) {
 // ─────────────────────────────────────────────────────────────
 
 func TestCreateChannel_GroupAndDM(t *testing.T) {
+	t.Parallel()
 	srv := testServer(t)
 	defer srv.Close()
 
@@ -314,6 +323,7 @@ func TestCreateChannel_GroupAndDM(t *testing.T) {
 }
 
 func TestListChannels_ReturnsOnlyUserChannels(t *testing.T) {
+	t.Parallel()
 	srv := testServer(t)
 	defer srv.Close()
 
@@ -347,6 +357,7 @@ func TestListChannels_ReturnsOnlyUserChannels(t *testing.T) {
 // ─────────────────────────────────────────────────────────────
 
 func TestListMessages_EmptyChannel(t *testing.T) {
+	t.Parallel()
 	srv := testServer(t)
 	defer srv.Close()
 
@@ -378,6 +389,7 @@ func TestListMessages_EmptyChannel(t *testing.T) {
 // ─────────────────────────────────────────────────────────────
 
 func TestLogout_InvalidatesToken(t *testing.T) {
+	t.Parallel()
 	srv := testServer(t)
 	defer srv.Close()
 
@@ -401,6 +413,7 @@ func TestLogout_InvalidatesToken(t *testing.T) {
 // ─────────────────────────────────────────────────────────────
 
 func TestAccountDeletion(t *testing.T) {
+	t.Parallel()
 	srv := testServer(t)
 	defer srv.Close()
 
@@ -422,6 +435,7 @@ func TestAccountDeletion(t *testing.T) {
 }
 
 func TestExploreAndJoinChannel(t *testing.T) {
+	t.Parallel()
 	srv := testServer(t)
 	defer srv.Close()
 
@@ -468,6 +482,7 @@ func TestExploreAndJoinChannel(t *testing.T) {
 }
 
 func TestSearchUsers(t *testing.T) {
+	t.Parallel()
 	srv := testServer(t)
 	defer srv.Close()
 
@@ -487,6 +502,7 @@ func TestSearchUsers(t *testing.T) {
 // ─────────────────────────────────────────────────────────────
 
 func TestMessageEncryptionAndStorage(t *testing.T) {
+	t.Parallel()
 	// 1. Setup server and storage
 	dir := t.TempDir()
 	kek := crypto.DeriveKEK("super-secret-master-key")

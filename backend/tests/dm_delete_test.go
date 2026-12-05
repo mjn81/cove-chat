@@ -9,6 +9,7 @@ import (
 )
 
 func TestDeleteDM_ForBoth(t *testing.T) {
+	t.Parallel()
 	srv := testServer(t)
 	defer srv.Close()
 
@@ -66,6 +67,7 @@ func TestDeleteDM_ForBoth(t *testing.T) {
 }
 
 func TestDeleteDM_ForMeOnly(t *testing.T) {
+	t.Parallel()
 	srv := testServer(t)
 	defer srv.Close()
 
@@ -112,6 +114,7 @@ func TestDeleteDM_ForMeOnly(t *testing.T) {
 }
 
 func TestDeleteDM_Unauthorized(t *testing.T) {
+	t.Parallel()
 	srv := testServer(t)
 	defer srv.Close()
 

@@ -44,6 +44,7 @@ func findFreePort(t *testing.T) int {
 // requests on both transports is exactly what lets a client whose network
 // blocks outbound UDP still traverse NAT via TURN-over-TCP.
 func TestTURNServer_UDPAndTCPBothRespondToSTUNBinding(t *testing.T) {
+	t.Parallel()
 	port := findFreePort(t)
 	cfg := Config{
 		LoopbackOnly:     true,
@@ -115,6 +116,7 @@ func TestTURNServer_UDPAndTCPBothRespondToSTUNBinding(t *testing.T) {
 // with) agree with each other, which is easy to silently break by editing
 // one side (e.g. changing the realm or secret plumbing) without the other.
 func TestTURNServer_MintedCredentialsAuthenticate(t *testing.T) {
+	t.Parallel()
 	ts := &turnServer{cfg: Config{TURNSharedSecret: "shhh", TURNRealm: "cove", TURNCredentialTTL: time.Minute}}
 	username, password, err := ts.mintCredentials("alice")
 	if err != nil {

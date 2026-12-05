@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Keyboard, Smile } from 'lucide-react';
 
 import VoiceRecorder from '@/domains/recording/components/voice-recorder';
+import { otherServers } from '@/domains/federation/utils/federation';
 import { ComposerActionButton } from '@/domains/recording/components/composer-action-button';
 import { VideoMessageRecorderModal } from '@/domains/recording/components/video-message-recorder-modal';
 import { useAuthStore, getChannelDisplayName } from '@/store/store';
@@ -425,7 +426,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 				<ComposerEmojiPanel
 					open={showEmoji}
 					anchor={emojiButtonRef}
-					stickersEnabled={supports('stickers')}
+					stickersEnabled={supports('stickers') && otherServers(channel).length === 0}
 					onEmoji={handleEmojiSelect}
 					onSticker={handleStickerSelect}
 					onClose={() => openEmoji(false)}

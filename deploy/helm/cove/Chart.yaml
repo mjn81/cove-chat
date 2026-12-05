@@ -1,0 +1,7 @@
+apiVersion: v2
+name: cove
+description: Cove chat server as a cluster of two or more nodes. PostgreSQL, Redis and S3 storage are provided by you.
+type: application
+version: 0.1.0
+appVersion: "latest"
+home: https://github.com/mjn81/cove-chat

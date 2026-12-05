@@ -7,7 +7,7 @@ import { Loader2, RotateCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuthStore } from '@/store/store';
 import { adminKeys, adminOverview } from '../api/admin.api';
-import { useRestartServer, useServerUpdate } from '../api/use-admin';
+import { useAdminOverview, useRestartServer, useServerUpdate } from '../api/use-admin';
 import { serverRestartStage } from '../utils/server-restart';
 import { StepUpDialog, type StepUpValues } from './step-up-dialog';
 
@@ -25,6 +25,8 @@ export function ServerRestartControl({ variant = 'card' }: { variant?: 'card' | 
 	const qc = useQueryClient();
 	const isOwner = useAuthStore((s) => s.user?.server_role) === 'owner';
 	const info = useServerUpdate().data;
+	// With several servers the server refuses a restart from the panel.
+	const clustered = useAdminOverview().data?.clustered === true;
 	const restart = useRestartServer();
 	const [confirmOpen, setConfirmOpen] = useState(false);
 	const [requested, setRequested] = useState(false);
@@ -66,7 +68,7 @@ export function ServerRestartControl({ variant = 'card' }: { variant?: 'card' | 
 		};
 	}, [requested, baseline, t, qc]);
 
-	if (!isOwner || !info) return null;
+	if (!isOwner || !info || clustered) return null;
 
 	// A wrong password throws, and StepUpDialog shows the message inside the dialog and keeps it open.
 	const confirm = async ({ password }: StepUpValues) => {

@@ -8,6 +8,8 @@ import type {
 	ConfigSetting,
 	ConfigValue,
 	CreateInviteInput,
+	FederationOverview,
+	FederationPeerAction,
 	Invite,
 	NoticeResult,
 	ServerUpdateInfo,
@@ -26,7 +28,21 @@ export const adminKeys = {
 	audit: () => ['admin', 'audit'] as const,
 	update: () => ['admin', 'update'] as const,
 	packs: () => ['admin', 'packs'] as const,
+	federation: () => ['admin', 'federation'] as const,
 };
+
+export const adminFederation = () => request<FederationOverview>(apiClient.get('/api/admin/federation'));
+
+/** Contacts a server the policy allows and pins its key. */
+export const adminAddPeer = (domain: string) =>
+	request<{ status: string }>(apiClient.post('/api/admin/federation/peers', { domain }));
+
+/** `resume` and `accept-key` are the owner's and need the password; `accept-key` also names the key. */
+export const adminPeerAction = (
+	domain: string,
+	action: FederationPeerAction,
+	body: { password?: string; key_id?: string } = {},
+) => request<{ status: string }>(apiClient.post(`/api/admin/federation/peers/${encodeURIComponent(domain)}/${action}`, body));
 
 export const adminOverview = () => request<AdminOverview>(apiClient.get('/api/admin/overview'));
 

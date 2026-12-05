@@ -27,11 +27,20 @@ type Product struct {
 
 // Products lists every stack, in the order they are measured.
 var Products = []Product{
-	{"cove", "compose/cove.yml", "http://127.0.0.1:4000/healthz", ""},
+	{"cove", "compose/cove.yml", "http://127.0.0.1:" + envOr("COVE_BENCH_PORT", "4000") + "/healthz", ""},
+	{"cove-postgres", "compose/cove-postgres.yml", "http://127.0.0.1:" + envOr("COVE_BENCH_PORT", "4000") + "/healthz", ""},
 	{"mattermost", "compose/mattermost.yml", "http://127.0.0.1:8065/api/v4/system/ping", ""},
 	{"rocketchat", "compose/rocketchat.yml", "http://127.0.0.1:3000/api/info", ""},
 	{"synapse", "compose/synapse.yml", "http://127.0.0.1:8008/health", ""},
-	{"nextcloud-talk", "compose/nextcloud.yml", "http://127.0.0.1:8080/status.php", `"installed":true`},
+	{"nextcloud-talk", "compose/nextcloud.yml", "http://127.0.0.1:" + envOr("NEXTCLOUD_BENCH_PORT", "8080") + "/status.php", `"installed":true`},
+}
+
+// envOr returns the environment variable, or def when it is unset. The compose file of that product reads the same variable.
+func envOr(name, def string) string {
+	if v := os.Getenv(name); v != "" {
+		return v
+	}
+	return def
 }
 
 // docker runs the docker CLI and returns its combined output.

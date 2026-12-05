@@ -37,6 +37,15 @@ func (h *Handler) GetVersion(w http.ResponseWriter, r *http.Request) {
 		UDPPort:          h.UDPPort,
 		APIVersion:       apistd.APIVersion,
 		MinClientVersion: h.MinClientVersion,
-		Capabilities:     apistd.CapabilitiesForMode(h.VoiceMode),
+		Capabilities:     h.capabilities(),
 	})
+}
+
+// capabilities lists the optional features switched on right now.
+func (h *Handler) capabilities() []string {
+	caps := apistd.CapabilitiesForMode(h.VoiceMode)
+	if h.Federation.Enabled() {
+		caps = append(caps, apistd.CapFederation)
+	}
+	return caps
 }

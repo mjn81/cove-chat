@@ -59,7 +59,7 @@
 			"too_many_attempts": "Bu hesap için çok fazla başarısız deneme. Birkaç dakika sonra tekrar deneyin.",
 			"captcha_required": "Lütfen önce insan doğrulamasını tamamlayın.",
 			"captcha_failed": "İnsan doğrulaması başarısız oldu. Lütfen tekrar deneyin.",
-	"privacy_notice_required": "Hesap oluşturmak için lütfen gizlilik bildirimini kabul edin."
+			"privacy_notice_required": "Hesap oluşturmak için lütfen gizlilik bildirimini kabul edin."
 		},
 		"privacy": {
 			"accept": "Okudum ve kabul ediyorum:",
@@ -807,7 +807,8 @@
 			"admins": "Yöneticiler",
 			"data": "Veri",
 			"notices": "Duyurular",
-			"emoji": "Emoji ve çıkartmalar"
+			"emoji": "Emoji ve çıkartmalar",
+			"federation": "Federasyon"
 		},
 		"roles": {
 			"owner": "Sahip",
@@ -827,7 +828,7 @@
 			"storage_local": "Yerel disk",
 			"storage_s3": "S3 uyumlu nesne depolama",
 			"retention_forever": "İletiler süresiz saklanır",
-			"retention_hint": "config.toml içindeki [retention] altında messages_days ile değiştirin ve sunucuyu yeniden başlatın. Kanallar daha kısa bir süre seçebilir; daha sıkı olan değer geçerli olur."
+			"retention_hint": "Sunucu sahibi bunu Ayarlar > Mesaj saklama bölümünden (veya config.toml içinde [retention] altındaki messages_days ile) değiştirebilir. Değişiklik bir sonraki saatlik kontrolde uygulanır ve silinen mesajlar geri getirilemez. Kanallar daha kısa bir süre seçebilir; daha katı olan değer geçerlidir."
 		},
 		"audit": {
 			"title": "Son yönetici etkinlikleri",
@@ -883,6 +884,21 @@
 				},
 				"retention": {
 					"purge": "süresi dolan iletileri sildi:"
+				},
+				"federation": {
+					"peer_added": "sunucuyla ilk iletişim",
+					"key_changed": "bir sunucu yeni anahtar sundu:",
+					"peer_checked": "sunucuya bağlandı",
+					"peer_resumed": "sunucuyu sürdürdü",
+					"peer_paused": "sunucuyu duraklattı",
+					"peer_removed": "sunucuyu kaldırdı",
+					"key_accepted": "yeni anahtarı kabul etti:",
+					"user_lookup": "arattı:",
+					"dm_opened": "sunucuyla sohbet açtı:",
+					"dm_received": "sunucudan sohbet alındı:",
+					"request_rejected": "bir isteği reddetti:",
+					"event_rejected": "bir değişikliği reddetti:",
+					"delivery_failed": "iletilemedi:"
 				}
 			},
 			"verify": "Zinciri doğrula",
@@ -946,7 +962,9 @@
 				"network": "Ağ",
 				"security": "Güvenlik",
 				"updates": "Güncellemeler",
-				"bots": "Botlar"
+				"bots": "Botlar",
+				"retention": "Mesaj saklama",
+				"federation": "Federasyon"
 			},
 			"keys": {
 				"server": {
@@ -987,6 +1005,15 @@
 					"max_per_user": "Kullanıcı başına maksimum bot",
 					"webhook_allow_private": "Özel ağlara webhook izni ver",
 					"rate_limit_rps": "Saniyedeki bot isteği"
+				},
+				"retention": {
+					"messages_days": "Mesajları şu kadar gün sonra sil (0 = hiçbir zaman)"
+				},
+				"federation": {
+					"enabled": "Diğer sunucularla iletişim kur",
+					"mode": "Hangi sunucular",
+					"allow": "İzin verilen alan adları",
+					"deny": "Engellenen alan adları"
 				}
 			}
 		},
@@ -1048,6 +1075,8 @@
 			"config_unreadable": "Yapılandırma dosyası okunamadı.",
 			"config_unavailable": "Kullanılabilir bir yapılandırma dosyası yok.",
 			"config_write_failed": "Yapılandırma dosyası yazılamadı.",
+			"cluster_restart_setting": "Bu sunucu küme olarak çalışıyor. Bu ayarı her düğümdeki config.toml dosyasında değiştirip düğümleri yeniden başlatın.",
+			"cluster_unsupported": "Sunucu küme olarak çalışırken bu işlem kullanılamaz.",
 			"internal": "Dahili hata.",
 			"invite_max_uses": "Kullanım sayısı 0 ile 1.000.000 arasında olmalıdır.",
 			"invite_note_too_long": "Not çok uzun.",
@@ -1210,6 +1239,46 @@
 			"uploads_title": "Üye çıkartma yüklemeleri",
 			"user_uploads": "Üyelerin çıkartma paketi oluşturmasına izin ver",
 			"user_uploads_hint": "Kapalı olduğunda mevcut paketler çalışmaya devam eder ancak kimse paket oluşturamaz veya çıkartma yükleyemez."
+		},
+		"federation": {
+			"description": "Buradaki kişiler bu sunuculardaki kişilere mesaj gönderebilir. İzin ve engel listeleri Ayarlar sekmesindedir.",
+			"disabled": "Federasyon kapalı. Sahip, Ayarlar sekmesinden açabilir.",
+			"unavailable": "Federasyon durumu alınamıyor.",
+			"domain": "Alan adı",
+			"mode": "Politika",
+			"modes": {
+				"allowlist": "Yalnızca listedeki sunucular",
+				"open": "Engellenmemiş her sunucu"
+			},
+			"key": "Bu sunucunun anahtarı",
+			"no_peers": "Henüz başka bir sunucuyla iletişim kurulmadı.",
+			"status": {
+				"active": "Etkin",
+				"paused": "Duraklatıldı",
+				"removed": "Kaldırıldı",
+				"key_changed": "Anahtar değişti",
+				"not_allowed": "Listelerde izinli değil"
+			},
+			"last_contact": "Son iletişim: {{when}}",
+			"never": "hiç",
+			"queued": "Bekleyen: {{count}}",
+			"new_key": "Sahibin onayını bekleyen yeni anahtar: {{key}}",
+			"last_error": "Son hata ({{when}}):",
+			"add": "Bir sunucuya bağlan",
+			"connect": "Bağlan",
+			"added": "{{domain}} sunucusuna bağlanıldı",
+			"pause": "Duraklat",
+			"resume": "Sürdür",
+			"remove": "Kaldır",
+			"accept_key": "Yeni anahtarı kabul et",
+			"remove_title": "{{domain}} kaldırılsın mı?",
+			"remove_message": "Bu sunucuyla artık hiçbir şey paylaşılmaz, bekleyen mesajlar başarısız olur ve anahtarı unutulur.",
+			"confirm": {
+				"resume_title": "{{domain}} sürdürülsün mü?",
+				"resume_description": "Bu sunucuyla yeniden mesajlaşılır.",
+				"accept-key_title": "{{domain}} için yeni anahtar kabul edilsin mi?",
+				"accept-key_description": "Bunu yalnızca {{key}} anahtarının kendilerine ait olduğunu sunucu işletmecisiyle doğruladıktan sonra yapın. Bu anahtarı elinde tutan o sunucu adına konuşabilir."
+			}
 		}
 	},
 	"devices": {
@@ -1480,7 +1549,20 @@
 		"clear_dm_only": "Yalnızca doğrudan mesajlar temizlenebilir.",
 		"invalid_retention": "30, 90, 180 veya 365 gün seçin ya da iletileri süresiz saklayın.",
 		"invalid_file_kind": "Bilinmeyen dosya türü filtresi.",
-		"files_load_failed": "Dosyalar yüklenemedi."
+		"files_load_failed": "Dosyalar yüklenemedi.",
+		"federation_disabled": "Bu sunucu diğer sunucularla iletişim kurmuyor.",
+		"federation_bad_address": "Adresi ad@alanadı biçiminde yazın.",
+		"federation_own_domain": "Bu adres bu sunucuda.",
+		"federation_not_allowed": "Bu sunucu o sunucuyla mesajlaşmıyor.",
+		"federation_key_changed": "O sunucu yeni bir anahtar sundu. Önce bir yöneticinin kontrol etmesi gerekiyor.",
+		"federation_unreachable": "O sunucuya şu anda ulaşılamıyor.",
+		"federation_user_not_found": "O sunucuda böyle bir kişi yok.",
+		"federation_rate_limited": "Çok fazla arama yapıldı. Biraz sonra tekrar deneyin.",
+		"federation_peer_limit": "O sunucudan burada zaten çok fazla kişi kayıtlı.",
+		"federation_failed": "Diğer sunucuyla iletişim kurulamadı.",
+		"federation_delete_for_both": "Diğer sunucu kendi kopyasını sakladığı için bu sohbet yalnızca sizin için silinebilir.",
+		"federation_channel_has_bots": "Başka bir sunucudan birini davet etmeden önce bu kanaldaki botları kaldırın.",
+		"federation_unsupported": "Bu, başka bir sunucuyla olan sohbette kullanılamaz."
 	},
 	"themes": {
 		"title": "Temalar",
@@ -1869,6 +1951,7 @@
 		"online": "Çevrimiçi",
 		"offline": "Çevrimdışı",
 		"leave": "Kanaldan ayrıl",
+		"leave_confirm_remote": "\"{{name}}\" kanalından ayrılmak istediğinize emin misiniz? Yeniden katılmak için {{domain}} üzerinden birinin sizi davet etmesi gerekir.",
 		"leave_confirm": "\"{{name}}\" kanalından ayrılmak istediğinizden emin misiniz? Daha sonra tekrar katılmak için bir davet bağlantısına ihtiyacınız olacak.",
 		"kick": "Üyeyi çıkar",
 		"kick_confirm": "{{name}} kullanıcısını kanaldan çıkarmak istediğinizden emin misiniz? Yeniden katılmak için yeni bir davete ihtiyacı olacak.",
@@ -2071,6 +2154,42 @@
 			"block": "Botu engelle",
 			"block_message": "{{bot}} engellensin mi? Engelini kaldırana kadar size mesaj gönderemez veya başlatılamaz.",
 			"blocked": "{{bot}} engellendi"
+		}
+	},
+	"federation": {
+		"shared_badge": "{{count}} sunucuyla paylaşılıyor",
+		"shared_badge_one": "{{count}} sunucuyla paylaşılıyor",
+		"shared_badge_other": "{{count}} sunucuyla paylaşılıyor",
+		"shared_title": "Diğer sunucularla paylaşılıyor: {{domains}}",
+		"shared_note": "Bu kanal başka sunucularla paylaşılıyor. Kanala bot eklenemez.",
+		"invite_refused": "{{address}} davet edilemedi: sunucusu kabul etmedi.",
+		"badge_title": "Başka bir sunucuda: {{domain}}",
+		"search": {
+			"section": "Başka bir sunucuda",
+			"hint": "Bu kişiyi {{domain}} üzerinde ara"
+		},
+		"delivery": {
+			"delivered": "{{domain}} sunucusuna iletildi",
+			"pending": "{{domain}} sunucusuna iletilmeyi bekliyor",
+			"failed": "{{domain}} sunucusuna iletilemedi.",
+			"reasons": {
+				"queue_full": "O sunucu için çok fazla mesaj bekliyor.",
+				"expired": "Sunucuya bir hafta boyunca ulaşılamadı.",
+				"refused": "Alıcı bunu kabul etmiyor.",
+				"peer_removed": "O sunucu kaldırıldı.",
+				"not_allowed": "O sunucuya artık izin verilmiyor.",
+				"file_too_large": "Dosya o sunucu için çok büyük.",
+				"file_invalid": "Dosya kopyalanamadı.",
+				"unknown_recipient": "Alıcı artık yok.",
+				"unsupported_username": "Kullanıcı adınız diğer sunucularla kullanılamıyor.",
+				"other": "Diğer sunucu bunu kabul etmedi."
+			}
+		},
+		"errors": {
+			"federation_disabled": "Gönderilmedi: bu sunucu artık diğer sunucularla iletişim kurmuyor.",
+			"federation_not_allowed": "Gönderilmedi: o sunucuya izin verilmiyor.",
+			"federation_peer_removed": "Gönderilmedi: o sunucu kaldırıldı.",
+			"federation_unsupported_type": "Gönderilmedi: bu tür mesaj başka bir sunucuya gönderilemez."
 		}
 	}
 }

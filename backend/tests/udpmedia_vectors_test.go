@@ -80,6 +80,7 @@ func vecKeys(t *testing.T) (c2sKey, s2cKey, c2sSalt, s2cSalt []byte) {
 }
 
 func TestUDPMediaVectors_KeyScheduleAndPackets(t *testing.T) {
+	t.Parallel()
 	sid, shared, cn, sn := vecInputs()
 	c2sKey, s2cKey, c2sSalt, s2cSalt := vecKeys(t)
 	wantHex := func(name string, got []byte, want string) {
@@ -120,6 +121,7 @@ func TestUDPMediaVectors_KeyScheduleAndPackets(t *testing.T) {
 }
 
 func TestUDPMediaVectors_X25519RFC7748(t *testing.T) {
+	t.Parallel()
 	// RFC 7748 section 6.1 Diffie-Hellman test, used by the Kotlin port (no platform X25519 below API 33).
 	dec := func(s string) []byte { b, _ := hex.DecodeString(s); return b }
 	curve := ecdh.X25519()
@@ -137,6 +139,7 @@ func TestUDPMediaVectors_X25519RFC7748(t *testing.T) {
 // TestUDPMediaVectors_ControlPlaintexts pins the media header, NACK and KEYFRAME_REQ layouts that the Kotlin port tests
 // against the same hex strings (client-android WireTest).
 func TestUDPMediaVectors_ControlPlaintexts(t *testing.T) {
+	t.Parallel()
 	h := udpmedia.MediaHeader{Src: 0x0102, Kind: udpmedia.KindVideo, Codec: udpmedia.CodecH264, Flags: udpmedia.FlagKeyframe,
 		FrameID: 0xAABBCCDD, FragIdx: 2, FragCnt: 5, TS: 0x01020304}
 	if got := hex.EncodeToString(udpmedia.AppendMedia(nil, h, []byte{9, 8, 7})); got != "010202030100aabbccdd0002000501020304090807" {

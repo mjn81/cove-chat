@@ -55,8 +55,12 @@ export function OverviewPanel() {
 				<p className="mt-1 text-xs text-muted-foreground">{t('admin.overview.retention_hint')}</p>
 			</div>
 
-			<ServerUpdatePanel />
-			<ServerRestartControl />
+			{!o.clustered && (
+				<>
+					<ServerUpdatePanel />
+					<ServerRestartControl />
+				</>
+			)}
 
 			<section>
 				<h3 className="mb-2 text-sm font-semibold text-foreground">

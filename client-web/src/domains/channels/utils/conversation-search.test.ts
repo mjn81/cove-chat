@@ -22,7 +22,7 @@ const people = [user('sara', 'sara'), user('omar', 'omar'), user('me', 'me')];
 const run = (filter: Parameters<typeof buildSearchItems>[0]['filter'], query = '', users: User[] = []) =>
 	buildSearchItems({ channels, exploreChannels: explore, users, currentUserId: 'me', filter, query, displayName });
 
-const idOf = (i: SearchItem) => (i.type === 'user' ? i.user.id : i.channel.id);
+const idOf = (i: SearchItem) => (i.type === 'user' ? i.user.id : i.type === 'address' ? i.address.domain : i.channel.id);
 
 describe('buildSearchItems', () => {
 	it('lists DMs first, then channels, with no public results until the user types', () => {
@@ -77,5 +77,25 @@ describe('buildSearchItems', () => {
 
 	it('leaves the bots tab to its own list (no selectable rows)', () => {
 		expect(run('bots').items).toEqual([]);
+	});
+});
+
+describe('buildSearchItems with federation', () => {
+	const args = {
+		channels: [],
+		exploreChannels: [],
+		users: [],
+		currentUserId: 'me',
+		filter: 'all' as const,
+		query: 'bob@chat.example.org',
+		displayName: () => '',
+	};
+
+	it('offers an address on another server only when the server federates', () => {
+		expect(buildSearchItems(args).items).toEqual([]);
+		const found = buildSearchItems({ ...args, federation: true });
+		expect(found.address).toEqual({ name: 'bob', domain: 'chat.example.org' });
+		expect(found.items).toEqual([{ type: 'address', address: found.address }]);
+		expect(buildSearchItems({ ...args, federation: true, filter: 'channels' }).items).toEqual([]);
 	});
 });

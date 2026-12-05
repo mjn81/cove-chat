@@ -30,6 +30,7 @@ func stickerItem(packID, fileID string, size int64) *models.PackItem {
 }
 
 func TestPackStore_CreateGetListDelete(t *testing.T) {
+	t.Parallel()
 	s := newPackStore(t)
 	p, err := s.CreatePack(userPack("u1", "Mine"), store.PackLimits{})
 	if err != nil {
@@ -59,6 +60,7 @@ func TestPackStore_CreateGetListDelete(t *testing.T) {
 }
 
 func TestPackStore_PacksPerUserQuota(t *testing.T) {
+	t.Parallel()
 	s := newPackStore(t)
 	lim := store.PackLimits{MaxPacksPerUser: 2}
 	for i := 0; i < 2; i++ {
@@ -75,6 +77,7 @@ func TestPackStore_PacksPerUserQuota(t *testing.T) {
 }
 
 func TestPackStore_ItemsQuotaOrderAndVersion(t *testing.T) {
+	t.Parallel()
 	s := newPackStore(t)
 	p, _ := s.CreatePack(userPack("u1", "Mine"), store.PackLimits{})
 	lim := store.PackLimits{MaxItemsPerPack: 2, MaxUserBytes: 100}
@@ -114,6 +117,7 @@ func TestPackStore_ItemsQuotaOrderAndVersion(t *testing.T) {
 }
 
 func TestPackStore_DeleteItemAndReorder(t *testing.T) {
+	t.Parallel()
 	s := newPackStore(t)
 	p, _ := s.CreatePack(userPack("u1", "Mine"), store.PackLimits{})
 	var ids []string
@@ -146,6 +150,7 @@ func TestPackStore_DeleteItemAndReorder(t *testing.T) {
 }
 
 func TestPackStore_DeletePackRemovesItemsInstallsAndNames(t *testing.T) {
+	t.Parallel()
 	s := newPackStore(t)
 	emoji, err := s.EnsureCustomEmojiPack()
 	if err != nil {
@@ -194,6 +199,7 @@ func TestPackStore_DeletePackRemovesItemsInstallsAndNames(t *testing.T) {
 }
 
 func TestPackStore_DefaultStickerPackIsExclusive(t *testing.T) {
+	t.Parallel()
 	s := newPackStore(t)
 	mk := func(name string) *models.Pack {
 		p, err := s.CreatePack(&models.Pack{Kind: models.PackKindSticker, Scope: models.PackScopeServer, Name: name, Enabled: true}, store.PackLimits{})
@@ -233,6 +239,7 @@ func TestPackStore_DefaultStickerPackIsExclusive(t *testing.T) {
 }
 
 func TestPackStore_DeleteUserPacks(t *testing.T) {
+	t.Parallel()
 	s := newPackStore(t)
 	p, _ := s.CreatePack(userPack("u1", "Mine"), store.PackLimits{})
 	_, _ = s.AddPackItem(stickerItem(p.ID, "f1", 1), store.PackLimits{})
@@ -260,6 +267,7 @@ func TestPackStore_DeleteUserPacks(t *testing.T) {
 
 // Many concurrent uploads by one user must never overshoot the quota: the check and the write share a transaction.
 func TestPackStore_QuotaHoldsUnderConcurrency(t *testing.T) {
+	t.Parallel()
 	s := newPackStore(t)
 	p, _ := s.CreatePack(userPack("u1", "Mine"), store.PackLimits{})
 	lim := store.PackLimits{MaxItemsPerPack: 5}

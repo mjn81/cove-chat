@@ -10,6 +10,7 @@ import (
 )
 
 func TestUpdateConfigDefaultsAndOverrides(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	path := filepath.Join(dir, "config.toml")
 	if err := os.WriteFile(path, []byte("[update]\nmanifest_url = \"https://mirror.test/m.json\"\ngithub_fallback = false\n"), 0o600); err != nil {
@@ -33,6 +34,7 @@ func TestUpdateConfigDefaultsAndOverrides(t *testing.T) {
 }
 
 func TestUpdateSettingsAreOwnerOnlyEditable(t *testing.T) {
+	t.Parallel()
 	for _, key := range []string{"update.manifest_url", "update.github_fallback"} {
 		s, ok := config.LookupSetting(key)
 		if !ok || !s.OwnerOnly || !s.RestartRequired {

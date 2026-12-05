@@ -16,6 +16,7 @@ import (
 const testPassphrase = "a-long-archive-passphrase"
 
 func TestBackupIsEncryptedAndRestorable(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	owner, _, _ := e.seedRoles(t)
 
@@ -52,6 +53,7 @@ func containsBytes(hay, needle []byte) bool {
 }
 
 func TestBackupValidation(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	owner, _, _ := e.seedRoles(t)
 
@@ -64,6 +66,7 @@ func TestBackupValidation(t *testing.T) {
 }
 
 func TestResetKeepsOnlyTheOwner(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	owner, admin, member := e.seedRoles(t)
 
@@ -101,6 +104,7 @@ func TestResetKeepsOnlyTheOwner(t *testing.T) {
 }
 
 func TestDeleteServerNeedsTheDomainAndStopsTheProcess(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	owner, _, _ := e.seedRoles(t)
 
@@ -126,6 +130,7 @@ func TestDeleteServerNeedsTheDomainAndStopsTheProcess(t *testing.T) {
 }
 
 func TestDangerousActionsLockAfterRepeatedWrongPasswords(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	owner, _, _ := e.seedRoles(t)
 
@@ -145,6 +150,7 @@ func TestDangerousActionsLockAfterRepeatedWrongPasswords(t *testing.T) {
 }
 
 func TestBackupRestoresIntoAFreshServer(t *testing.T) {
+	t.Parallel()
 	src := newAdminEnv(t, "open")
 	owner, _, _ := src.seedRoles(t)
 	resp := src.do(t, "POST", "/api/admin/backup", owner, map[string]any{"password": testPassword, "passphrase": testPassphrase})
@@ -199,6 +205,7 @@ func (e *adminEnv) restore(t *testing.T, token string, archive []byte, fields ma
 }
 
 func TestRestoreReplacesCurrentDataFromABackup(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	owner, _, member := e.seedRoles(t)
 
@@ -228,6 +235,7 @@ func TestRestoreReplacesCurrentDataFromABackup(t *testing.T) {
 }
 
 func TestRestoreRejectsBadInputWithoutTouchingData(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	owner, admin, _ := e.seedRoles(t)
 	resp := e.do(t, "POST", "/api/admin/backup", owner, map[string]any{"password": testPassword, "passphrase": testPassphrase})

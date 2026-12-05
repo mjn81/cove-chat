@@ -90,6 +90,8 @@ const (
 	// CapBots means the Bot API exists: bot accounts, slash commands, interactive messages and the bot gateway
 	// (docs/bots-api.md). Clients hide bot UI without it.
 	CapBots = "bots"
+	// CapFederation means federation is switched on: users can write to "name@domain" addresses.
+	CapFederation = "federation"
 )
 
 // CodeForStatus maps an HTTP status to the generic error code used when a handler did not pick a specific one.

@@ -1,0 +1,28 @@
+# Cove with PostgreSQL instead of its embedded database, for a like-for-like comparison with stacks that use one:
+# PostgreSQL writes every commit to disk, BadgerDB's default does not.
+name: covebench-cove-postgres
+services:
+  db:
+    image: postgres:17.12-alpine
+    environment:
+      POSTGRES_USER: cove
+      POSTGRES_PASSWORD: cove
+      POSTGRES_DB: cove
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "cove"]
+      interval: 1s
+      retries: 60
+  cove:
+    build:
+      context: ../../backend
+      dockerfile: Dockerfile
+    image: cove-server:bench
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${COVE_BENCH_PORT:-4000}:4000"
+    environment:
+      COVE_DATABASE_DSN: postgres://cove:cove@db:5432/cove?sslmode=disable
+    volumes:
+      - ../cove/config.bench-postgres.toml:/app/config.toml:ro

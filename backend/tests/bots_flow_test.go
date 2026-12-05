@@ -23,6 +23,7 @@ import (
 // ---- messages --------------------------------------------------------------------------------------------------- //
 
 func TestBotMessages_ScopesAndAccess(t *testing.T) {
+	t.Parallel()
 	e := newBotEnv(t)
 	ch := e.channel(t, "room")
 	other := e.channel(t, "elsewhere")
@@ -58,6 +59,7 @@ func TestBotMessages_ScopesAndAccess(t *testing.T) {
 }
 
 func TestBotMessages_SendEncryptsAndHistoryDecrypts(t *testing.T) {
+	t.Parallel()
 	e := newBotEnv(t)
 	ch := e.channel(t, "room")
 	b := e.createBot(t, e.admin, "talker", nil)
@@ -119,6 +121,7 @@ func TestBotMessages_SendEncryptsAndHistoryDecrypts(t *testing.T) {
 }
 
 func TestBotMessages_Validation(t *testing.T) {
+	t.Parallel()
 	e := newBotEnv(t)
 	ch := e.channel(t, "room")
 	b := e.createBot(t, e.admin, "talker", nil)
@@ -145,6 +148,7 @@ func TestBotMessages_Validation(t *testing.T) {
 }
 
 func TestBotMessages_PerChannelRateLimit(t *testing.T) {
+	t.Parallel()
 	e := newBotEnv(t)
 	ch := e.channel(t, "room")
 	b := e.createBot(t, e.admin, "spammer", nil)
@@ -164,6 +168,7 @@ func TestBotMessages_PerChannelRateLimit(t *testing.T) {
 }
 
 func TestBotMessages_EditAndDeleteOnlyOwn(t *testing.T) {
+	t.Parallel()
 	e := newBotEnv(t)
 	ch := e.channel(t, "room")
 	b := e.createBot(t, e.admin, "editor", nil)
@@ -205,6 +210,7 @@ func TestBotMessages_EditAndDeleteOnlyOwn(t *testing.T) {
 }
 
 func TestBotMembers_OnlyIdentity(t *testing.T) {
+	t.Parallel()
 	e := newBotEnv(t)
 	ch := e.channel(t, "room")
 	b := e.createBot(t, e.admin, "census", nil)
@@ -230,6 +236,7 @@ func TestBotMembers_OnlyIdentity(t *testing.T) {
 // ---- commands --------------------------------------------------------------------------------------------------- //
 
 func TestBotCommands_RegisterListAndAutocomplete(t *testing.T) {
+	t.Parallel()
 	e := newBotEnv(t)
 	ch := e.channel(t, "room")
 	other := e.channel(t, "other")
@@ -367,6 +374,7 @@ func (e *botEnv) webhookBot(t *testing.T, name string, hook *hookServer, scopes 
 }
 
 func TestBotInteractions_CommandRoundTripOverWebhook(t *testing.T) {
+	t.Parallel()
 	e := newBotEnv(t)
 	hook := newHookServer(t)
 	b, ch := e.webhookBot(t, "echobot", hook, models.ScopeMessagesSend)
@@ -459,6 +467,7 @@ func TestBotInteractions_CommandRoundTripOverWebhook(t *testing.T) {
 }
 
 func TestBotInteractions_ButtonsAndUpdateMessage(t *testing.T) {
+	t.Parallel()
 	e := newBotEnv(t)
 	hook := newHookServer(t)
 	b, ch := e.webhookBot(t, "counter", hook, models.ScopeMessagesSend)
@@ -506,6 +515,7 @@ func TestBotInteractions_ButtonsAndUpdateMessage(t *testing.T) {
 }
 
 func TestBotInteractions_OfflineBotIsReportedNotDelivered(t *testing.T) {
+	t.Parallel()
 	e := newBotEnv(t)
 	ch := e.channel(t, "room")
 	b := e.createBot(t, e.admin, "sleeper", nil) // no gateway, no webhook
@@ -537,6 +547,7 @@ func TestBotInteractions_OfflineBotIsReportedNotDelivered(t *testing.T) {
 // ---- keyboards -------------------------------------------------------------------------------------------------- //
 
 func TestBotKeyboards_SetListPressRemove(t *testing.T) {
+	t.Parallel()
 	e := newBotEnv(t)
 	hook := newHookServer(t)
 	b, ch := e.webhookBot(t, "menubot", hook, models.ScopeMessagesSend)
@@ -597,6 +608,7 @@ func TestBotKeyboards_SetListPressRemove(t *testing.T) {
 // ---- DMs -------------------------------------------------------------------------------------------------------- //
 
 func TestBotDMs_ContactRule(t *testing.T) {
+	t.Parallel()
 	e := newBotEnv(t)
 	b := e.createBot(t, e.admin, "dmbot", map[string]any{"public": true})
 	memberID := e.userID(t, "member")
@@ -635,6 +647,7 @@ func TestBotDMs_ContactRule(t *testing.T) {
 }
 
 func TestBotDMs_PrivateBotsAndFriendship(t *testing.T) {
+	t.Parallel()
 	e := newBotEnv(t)
 	priv := e.createBot(t, e.admin, "privbot", nil)
 	// A person cannot open a DM with somebody else's private bot.
@@ -657,6 +670,7 @@ func TestBotDMs_PrivateBotsAndFriendship(t *testing.T) {
 }
 
 func TestBots_MemberListsMarkBots(t *testing.T) {
+	t.Parallel()
 	e := newBotEnv(t)
 	ch := e.channel(t, "room")
 	b := e.createBot(t, e.admin, "marked", nil)
@@ -728,6 +742,7 @@ func readEvent(t *testing.T, c *websocket.Conn, want string) json.RawMessage {
 }
 
 func TestBotGateway_AuthAndHello(t *testing.T) {
+	t.Parallel()
 	e := newBotEnv(t)
 	url := e.gatewayServer(t)
 	b := e.createBot(t, e.admin, "gwbot", nil)
@@ -793,6 +808,7 @@ func TestBotGateway_AuthAndHello(t *testing.T) {
 }
 
 func TestBotGateway_MessageFiltering(t *testing.T) {
+	t.Parallel()
 	e := newBotEnv(t)
 	url := e.gatewayServer(t)
 	ch := e.channel(t, "room")
@@ -856,6 +872,7 @@ func TestBotGateway_MessageFiltering(t *testing.T) {
 }
 
 func TestBotGateway_MemberEventsNeedTheScope(t *testing.T) {
+	t.Parallel()
 	e := newBotEnv(t)
 	url := e.gatewayServer(t)
 	ch := e.channel(t, "room")
@@ -891,6 +908,7 @@ func TestBotGateway_MemberEventsNeedTheScope(t *testing.T) {
 }
 
 func TestBotGateway_InteractionGoesOverTheSocketAndEscapesNobodyElse(t *testing.T) {
+	t.Parallel()
 	e := newBotEnv(t)
 	url := e.gatewayServer(t)
 	ch := e.channel(t, "room")
@@ -928,6 +946,7 @@ func TestBotGateway_InteractionGoesOverTheSocketAndEscapesNobodyElse(t *testing.
 // ---- webhook delivery ------------------------------------------------------------------------------------------- //
 
 func TestBotWebhook_RetriesOnServerErrors(t *testing.T) {
+	t.Parallel()
 	e := newBotEnv(t)
 	hook := newHookServer(t)
 	disp := bots.NewDispatcher(bots.Config{
@@ -953,6 +972,7 @@ func TestBotWebhook_RetriesOnServerErrors(t *testing.T) {
 }
 
 func TestBotWebhook_PrivateAddressesBlockedUnlessAllowed(t *testing.T) {
+	t.Parallel()
 	e := newBotEnv(t)
 	hook := newHookServer(t) // listens on 127.0.0.1
 	b, _ := e.webhookBot(t, "ssrfbot", hook, models.ScopeMessagesSend)
@@ -972,6 +992,7 @@ func TestBotWebhook_PrivateAddressesBlockedUnlessAllowed(t *testing.T) {
 }
 
 func TestBotWebhook_AddressPolicy(t *testing.T) {
+	t.Parallel()
 	for _, c := range []struct {
 		ip      string
 		blocked bool
@@ -987,6 +1008,7 @@ func TestBotWebhook_AddressPolicy(t *testing.T) {
 }
 
 func TestBotWebhook_SignatureIsReproducible(t *testing.T) {
+	t.Parallel()
 	a := bots.Sign("s3cret", "1700000000", []byte(`{"x":1}`))
 	if a != bots.Sign("s3cret", "1700000000", []byte(`{"x":1}`)) || !strings.HasPrefix(a, "sha256=") {
 		t.Fatal("signature must be deterministic and prefixed")

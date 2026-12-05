@@ -119,6 +119,16 @@ func (s *Store) GetBot(id string) (*models.Bot, error) {
 // SaveBot writes a changed bot record.
 func (s *Store) SaveBot(b *models.Bot) error { return s.db.SetKey(db.BotKey(b.ID), b) }
 
+// HasBots reports whether any bot exists. It is cheap, for work done on every message.
+func (s *Store) HasBots() bool {
+	found, err := s.db.HasPrefix(db.BotPrefix())
+	return found || err != nil
+}
+
+// BotIDs returns the id of every bot, reading keys only. Bots live in the shared database, so a bot created or deleted
+// on another node of a cluster shows up here at once; nothing is cached.
+func (s *Store) BotIDs() ([]string, error) { return s.db.ListBotIDs() }
+
 // ListAllBots returns every bot, oldest first.
 func (s *Store) ListAllBots() ([]*models.Bot, error) {
 	rows, err := s.db.ScanJSON(db.BotPrefix(), func() any { return &models.Bot{} })

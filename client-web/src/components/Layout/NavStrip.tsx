@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { LayoutList, MessageCircle, Hash } from 'lucide-react';
 import { MacLightsSpacer } from '@/domains/desktop/components/mac-drag-region';
 import { isMacDesktop } from '@/domains/desktop/utils/is-mac-desktop';
@@ -28,6 +29,8 @@ const TABS: { id: SidebarTab; icon: React.ElementType; label: string }[] = [
 
 export function NavStrip({ activeTab, onChange, orientation = 'vertical' }: NavStripProps) {
 	const isHorizontal = orientation === 'horizontal';
+	// The TABS entries carry i18n keys; they only become words here.
+	const { t } = useTranslation();
 
 	return (
 		<TooltipProvider delayDuration={150}>
@@ -65,12 +68,12 @@ export function NavStrip({ activeTab, onChange, orientation = 'vertical' }: NavS
 							>
 								<Icon size={isHorizontal ? 18 : 20} />
 								{isHorizontal && (
-									<span className="hidden min-[480px]:inline truncate">{label}</span>
+									<span className="hidden min-[480px]:inline truncate">{t(label)}</span>
 								)}
 							</button>
 						</TooltipTrigger>
 						<TooltipContent side={isHorizontal ? 'bottom' : 'right'} sideOffset={8}>
-							{label}
+							{t(label)}
 						</TooltipContent>
 					</Tooltip>
 				))}

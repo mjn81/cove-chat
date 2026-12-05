@@ -34,6 +34,7 @@ func settingsByKey(t *testing.T, e *adminEnv, token string) map[string]configSet
 }
 
 func TestConfigEndpointNeverExposesSecrets(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	owner, _, _ := e.seedRoles(t)
 
@@ -50,6 +51,7 @@ func TestConfigEndpointNeverExposesSecrets(t *testing.T) {
 }
 
 func TestConfigPatchWritesTheFileKeepsCommentsAndAppliesLive(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	_, admin, _ := e.seedRoles(t)
 
@@ -87,6 +89,7 @@ func TestConfigPatchWritesTheFileKeepsCommentsAndAppliesLive(t *testing.T) {
 }
 
 func TestConfigPatchValidation(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	owner, admin, _ := e.seedRoles(t)
 	before, _ := os.ReadFile(e.configPath)
@@ -133,7 +136,50 @@ func TestConfigPatchValidation(t *testing.T) {
 	resp.Body.Close()
 }
 
+func TestRetentionIsAnOwnerOnlyLiveSetting(t *testing.T) {
+	t.Parallel()
+	e := newAdminEnv(t, "open")
+	owner, admin, _ := e.seedRoles(t)
+
+	s := settingsByKey(t, e, owner)["retention.messages_days"]
+	if s.Type != "int" || !s.OwnerOnly || s.RestartRequired {
+		t.Fatalf("retention.messages_days should be a live, owner-only int: %+v", s)
+	}
+
+	resp := e.do(t, "PATCH", "/api/admin/config", admin, map[string]any{"changes": map[string]any{"retention.messages_days": 30}})
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusForbidden {
+		t.Errorf("admin changing retention = %d, want 403", resp.StatusCode)
+	}
+
+	resp = e.do(t, "PATCH", "/api/admin/config", owner, map[string]any{"password": testPassword, "changes": map[string]any{"retention.messages_days": 30}})
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("owner changing retention = %d, want 200", resp.StatusCode)
+	}
+	if got := e.settings.RetentionDays(); got != 30 {
+		t.Errorf("live retention = %d after PATCH, want 30", got)
+	}
+	raw, _ := os.ReadFile(e.configPath)
+	if !strings.Contains(string(raw), "messages_days = 30") {
+		t.Errorf("retention not written to the file:\n%s", raw)
+	}
+
+	resp = e.do(t, "PATCH", "/api/admin/config", owner, map[string]any{"password": testPassword, "changes": map[string]any{"retention.messages_days": -1}})
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusBadRequest {
+		t.Errorf("negative retention = %d, want 400", resp.StatusCode)
+	}
+
+	resp = e.do(t, "PATCH", "/api/admin/config", owner, map[string]any{"password": testPassword, "changes": map[string]any{"retention.messages_days": 0}})
+	resp.Body.Close()
+	if got := e.settings.RetentionDays(); resp.StatusCode != http.StatusOK || got != 0 {
+		t.Errorf("turning retention off = %d, live value %d", resp.StatusCode, got)
+	}
+}
+
 func TestConfigSchemaMarksRestartAndOwnerOnlyKeys(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	owner, _, _ := e.seedRoles(t)
 	m := settingsByKey(t, e, owner)
@@ -161,6 +207,7 @@ type inviteView struct {
 }
 
 func TestInviteLifecycleThroughTheAPI(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "invite_only")
 	_, admin, _ := e.seedRoles(t)
 
@@ -217,6 +264,7 @@ func TestInviteLifecycleThroughTheAPI(t *testing.T) {
 }
 
 func TestInviteCreationValidation(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "invite_only")
 	_, admin, _ := e.seedRoles(t)
 
@@ -248,6 +296,7 @@ func TestInviteCreationValidation(t *testing.T) {
 // ---- Admins, ownership, audit ------------------------------------------------
 
 func TestOwnerManagesAdminsWithAPassword(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	owner, _, _ := e.seedRoles(t)
 	e.mustRegister(t, "newbie")
@@ -289,6 +338,7 @@ func TestOwnerManagesAdminsWithAPassword(t *testing.T) {
 }
 
 func TestOwnerRoleCannotBeRemovedOrGivenAway(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	owner, _, _ := e.seedRoles(t)
 
@@ -305,6 +355,7 @@ func TestOwnerRoleCannotBeRemovedOrGivenAway(t *testing.T) {
 }
 
 func TestOwnershipTransfer(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	owner, admin, _ := e.seedRoles(t)
 
@@ -346,6 +397,7 @@ func TestOwnershipTransfer(t *testing.T) {
 }
 
 func TestAuditLogRecordsAdminActions(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	owner, admin, _ := e.seedRoles(t)
 
@@ -376,6 +428,7 @@ func TestAuditLogRecordsAdminActions(t *testing.T) {
 }
 
 func TestOverviewReportsBasicCounts(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	_, admin, _ := e.seedRoles(t)
 

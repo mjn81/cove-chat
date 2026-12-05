@@ -46,6 +46,7 @@ func errEnvelope(t *testing.T, resp *http.Response) (msg, code string) {
 // ---- #5 explore never leaks invite links; public channels join by id ----- //
 
 func TestExplore_HidesInviteLinkAndJoinWorksByPublicID(t *testing.T) {
+	t.Parallel()
 	srv := testServer(t)
 	tokA := registerAndLogin(t, srv, "ex_alice", testPassword)
 	tokB := registerAndLogin(t, srv, "ex_bob", testPassword)
@@ -81,6 +82,7 @@ func TestExplore_HidesInviteLinkAndJoinWorksByPublicID(t *testing.T) {
 // ---- #6 UpdateMember: DTO + role whitelist ------------------------------- //
 
 func TestUpdateMember_RoleWhitelist(t *testing.T) {
+	t.Parallel()
 	srv := testServer(t)
 	tokO := registerAndLogin(t, srv, "um_owner", testPassword)
 	tokM := registerAndLogin(t, srv, "um_member", testPassword)
@@ -127,6 +129,7 @@ func uploadMultipart(t *testing.T, base, token string, content []byte) *http.Res
 }
 
 func TestUploadFile_ResponseHasNoStoragePath(t *testing.T) {
+	t.Parallel()
 	srv := testServer(t)
 	tok := registerAndLogin(t, srv, "up_user", testPassword)
 	resp := uploadMultipart(t, srv.URL, tok, []byte("opaque-ciphertext"))
@@ -144,6 +147,7 @@ func TestUploadFile_ResponseHasNoStoragePath(t *testing.T) {
 }
 
 func TestUploadFile_OversizeIs413AndOtherParseErrorsAre400(t *testing.T) {
+	t.Parallel()
 	srv := testServerWith(t, func(h *api.Handler) { h.MaxFileSizeMB = 1 })
 	tok := registerAndLogin(t, srv, "ov_user", testPassword)
 	resp := uploadMultipart(t, srv.URL, tok, bytes.Repeat([]byte("x"), 3<<20))
@@ -166,6 +170,7 @@ func TestUploadFile_OversizeIs413AndOtherParseErrorsAre400(t *testing.T) {
 // ---- #8 invite codes stay out of logs and the audit trail ---------------- //
 
 func TestInviteCodes_NotLoggedOrAuditedInPlaintext(t *testing.T) {
+	t.Parallel()
 	var logs bytes.Buffer
 	logger.SetOutput(&logs)
 	defer logger.SetOutput(os.Stdout)
@@ -191,6 +196,7 @@ func TestInviteCodes_NotLoggedOrAuditedInPlaintext(t *testing.T) {
 // ---- #9 restore checks the password before reading the upload ------------ //
 
 func TestRestore_WrongPasswordRejectedBeforeParsingTheUpload(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	owner, _, _ := e.seedRoles(t)
 
@@ -211,6 +217,7 @@ func TestRestore_WrongPasswordRejectedBeforeParsingTheUpload(t *testing.T) {
 // ---- #10 server update needs the owner's password ------------------------ //
 
 func TestUpdate_StartRequiresPassword(t *testing.T) {
+	t.Parallel()
 	u := newUpdateEnv(t, update.ModeBinary, nil)
 	for name, body := range map[string]any{
 		"missing": map[string]any{},
@@ -231,6 +238,7 @@ func TestUpdate_StartRequiresPassword(t *testing.T) {
 }
 
 func TestUpdate_UploadRequiresPasswordBeforeTheFile(t *testing.T) {
+	t.Parallel()
 	u := newUpdateEnv(t, update.ModeBinary, nil)
 	z := u.goodZip(t)
 	resp := u.upload(t, u.owner, map[string]string{"version": "1.0.0", "password": "wrong"}, "a.zip", z)
@@ -249,6 +257,7 @@ func TestUpdate_UploadRequiresPasswordBeforeTheFile(t *testing.T) {
 // ---- #11 user search bounds ---------------------------------------------- //
 
 func TestSearchUsers_MinLengthAndCap(t *testing.T) {
+	t.Parallel()
 	e := testServerWithStore(t)
 	tok := registerAndLogin(t, e.srv, "zz_searcher", testPassword)
 	for i := 0; i < 60; i++ {
@@ -274,6 +283,7 @@ func TestSearchUsers_MinLengthAndCap(t *testing.T) {
 // ---- #13 captcha challenge is rate limited ------------------------------- //
 
 func TestCaptchaChallenge_IsRateLimited(t *testing.T) {
+	t.Parallel()
 	srv := testServerWithLimits(t, 1, 1000, nil)
 	limited := false
 	for i := 0; i < 20; i++ {
@@ -293,6 +303,7 @@ func TestCaptchaChallenge_IsRateLimited(t *testing.T) {
 // ---- #15 enum validation on the profile ---------------------------------- //
 
 func TestUpdateProfile_RejectsInvalidEnums(t *testing.T) {
+	t.Parallel()
 	srv := testServer(t)
 	tok := registerAndLogin(t, srv, "pe_user", testPassword)
 	for _, body := range []map[string]any{

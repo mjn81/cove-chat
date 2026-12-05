@@ -542,6 +542,11 @@ func (h *Handler) InstallBot(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotFound, "apiErrors.bot_not_found")
 		return
 	}
+	// A bot of this server may not read what people of another server write.
+	if ch.IsFederated() {
+		writeError(w, http.StatusForbidden, "apiErrors.federation_unsupported")
+		return
+	}
 	var body InstallBotRequest
 	if r.ContentLength != 0 {
 		if !decodeJSON(w, r, &body, "apiErrors.invalid_json") {
@@ -802,7 +807,7 @@ func (h *Handler) CreateInteraction(w http.ResponseWriter, r *http.Request) {
 	}
 	session := auth.SessionFromContext(r.Context())
 	ch := ChannelFromContext(r.Context())
-	if !h.limiterFor("ia:"+session.UserID, 5, 10).Allow() {
+	if !h.allowRate(r.Context(), "ia:"+session.UserID, 5, 10) {
 		tooManyRequests(w)
 		return
 	}

@@ -214,7 +214,14 @@ fun ChatInputBar(
     val discardT by animateFloatAsState(if (discarding) 1f else 0f, tween(280), label = "discard")
     // The field keeps its own selection so emoji land at the cursor; the parent still owns the plain text.
     var field by remember { mutableStateOf(TextFieldValue(input)) }
-    LaunchedEffect(input) { if (input != field.text) field = TextFieldValue(input, TextRange(input.length)) }
+    // The last text both sides agreed on. Only a value the parent changed by itself (send, edit, a draft) replaces the
+    // field. This is decided during composition: an effect runs later and would put back an older value over characters
+    // typed in the meantime.
+    val synced = remember { arrayOf(input) }
+    if (input != synced[0]) {
+        synced[0] = input
+        if (input != field.text) field = TextFieldValue(input, TextRange(input.length))
+    }
 
     // Remember the keyboard's height so the emoji panel can take exactly its place.
     val imeBottom = WindowInsets.ime.getBottom(density)
@@ -239,6 +246,7 @@ fun ChatInputBar(
         val sel = field.selection
         val text = field.text.replaceRange(sel.min, sel.max, s)
         field = TextFieldValue(text, TextRange(sel.min + s.length))
+        synced[0] = text
         onInputChange(text)
     }
 
@@ -290,7 +298,7 @@ fun ChatInputBar(
                             LaunchedEffect(press) { press.interactions.collect { if (it is PressInteraction.Press) emojiOpen = false } }
                             BasicTextField(
                                 value = field,
-                                onValueChange = { field = it; if (it.text != input) onInputChange(it.text) },
+                                onValueChange = { field = it; if (it.text != synced[0]) { synced[0] = it.text; onInputChange(it.text) } },
                                 textStyle = TextStyle(
                                     // The app's face (Vazirmatn) covers Persian, Arabic and Latin; other scripts fall back to the system.
                                     fontFamily = com.cove.chat.ui.theme.CoveFontFamily,

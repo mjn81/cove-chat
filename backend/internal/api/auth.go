@@ -44,7 +44,7 @@ func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "auth.errors.invalid_length")
 		return
 	}
-	if !store.ValidUsername(body.Username) {
+	if !store.ValidUsername(body.Username) || h.usernameBlockedByFederation(body.Username) {
 		writeError(w, http.StatusBadRequest, "auth.errors.username_invalid")
 		return
 	}

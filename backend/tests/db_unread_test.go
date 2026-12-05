@@ -21,6 +21,7 @@ import (
 // KSUID payload for the unread message (the worst case for the old code)
 // and asserts it's still counted.
 func TestCountUnreadMessages_SameSecondAsLastRead(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	kek := crypto.DeriveKEK("unread-test-master-password")
 	database := dbtest.Open(t, dir, kek)

@@ -2,14 +2,16 @@
 name: covebench-synapse
 services:
   db:
-    image: postgres:16.4-alpine
+    image: postgres:17.12-alpine
+    # The default of 100 connections is exhausted under load, which would measure this file, not the product.
+    command: ["postgres", "-c", "max_connections=500"]
     environment:
       POSTGRES_USER: synapse
       POSTGRES_PASSWORD: synapse
       POSTGRES_DB: synapse
       POSTGRES_INITDB_ARGS: "--encoding=UTF-8 --lc-collate=C --lc-ctype=C"
   init:
-    image: matrixdotorg/synapse:v1.111.1
+    image: matrixdotorg/synapse:v1.166.0
     volumes:
       - data:/data
       - ../synapse/init.sh:/init.sh:ro
@@ -18,7 +20,7 @@ services:
       SYNAPSE_REPORT_STATS: "no"
     entrypoint: ["/bin/sh", "/init.sh"]
   synapse:
-    image: matrixdotorg/synapse:v1.111.1
+    image: matrixdotorg/synapse:v1.166.0
     depends_on:
       db:
         condition: service_started
@@ -27,6 +29,6 @@ services:
     volumes:
       - data:/data
     ports:
-      - "8008:8008"
+      - "127.0.0.1:8008:8008"
 volumes:
   data:

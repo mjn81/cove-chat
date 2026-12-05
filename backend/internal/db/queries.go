@@ -74,7 +74,17 @@ func (d *DB) SetUserChannel(uc *models.UserChannel) error {
 	if uc.JoinedAt.IsZero() {
 		uc.JoinedAt = time.Now().UTC()
 	}
-	return d.set(ucKey(uc.UserID, uc.ChannelID), uc)
+	data, err := json.Marshal(uc)
+	if err != nil {
+		return fmt.Errorf("db: marshal error for key %q: %w", ucKey(uc.UserID, uc.ChannelID), err)
+	}
+	// The members index entry changes in the same transaction, so the two cannot disagree (see members.go).
+	return d.eng.Update(func(txn engine.Txn) error {
+		if err := txn.Set([]byte(ucKey(uc.UserID, uc.ChannelID)), data); err != nil {
+			return err
+		}
+		return indexMember(txn, uc)
+	})
 }
 
 // GetUserChannel retrieves a junction entry.
@@ -95,22 +105,28 @@ func (d *DB) GetUserChannel(userID, channelID string) (*models.UserChannel, erro
 
 // DeleteUserChannel removes the junction index entry for a user↔channel mapping.
 func (d *DB) DeleteUserChannel(userID, channelID string) error {
-	return d.delete(ucKey(userID, channelID))
+	return d.eng.Update(func(txn engine.Txn) error {
+		if err := txn.Delete([]byte(ucKey(userID, channelID))); err != nil {
+			return err
+		}
+		return txn.Delete([]byte(memberKey(channelID, userID)))
+	})
 }
 
 // UpdateUserChannelReadTime updates the last read timestamp for a user in a channel. It only ever touches an
 // existing ACTIVE membership: creating one here would let any authenticated user join any channel just by
 // sending a read receipt, so a missing or inactive membership is ErrNotFound.
 func (d *DB) UpdateUserChannelReadTime(userID, channelID string, t time.Time) error {
-	uc, err := d.GetUserChannel(userID, channelID)
-	if err != nil {
-		return err
-	}
-	if uc.Status != models.StatusActive {
-		return ErrNotFound
-	}
-	uc.LastReadAt = t
-	return d.SetUserChannel(uc)
+	// One transaction, so a kick or a leave that lands in between is not undone by writing the old row back. Only
+	// LastReadAt changes, which the members index does not carry.
+	var uc models.UserChannel
+	return d.update(ucKey(userID, channelID), &uc, func() error {
+		if uc.Status != models.StatusActive {
+			return ErrNotFound
+		}
+		uc.LastReadAt = t
+		return nil
+	})
 }
 
 // CountUnreadMessages counts how many messages in a channel are strictly newer than the user's LastReadAt.
@@ -207,34 +223,16 @@ func (d *DB) ListActiveMemberships(userID string) ([]*models.UserChannel, error)
 }
 
 // CountActiveMembersByChannel returns the number of active members of every channel from a single scan of the
-// membership index. It replaces one full scan per channel (ListChannelMembers) when many counts are needed at once.
+// members index (keys only, no values read). It replaces one listing per channel when many counts are needed at once.
 func (d *DB) CountActiveMembersByChannel() (map[string]int, error) {
 	counts := make(map[string]int)
-	err := scanAs(d.eng, prefixUserChannel, engine.ScanOpts{}, func(_ string, uc *models.UserChannel) (bool, error) {
-		if uc.Status == models.StatusActive {
-			counts[uc.ChannelID]++
+	err := d.eng.Scan([]byte(prefixChannelMember), engine.ScanOpts{KeysOnly: true}, func(k, _ []byte) error {
+		if cid, _, ok := strings.Cut(strings.TrimPrefix(string(k), prefixChannelMember), ":"); ok {
+			counts[cid]++
 		}
-		return true, nil
+		return nil
 	})
 	return counts, err
-}
-
-// ListChannelMembers returns all users currently in a channel.
-//
-//	Messages
-func (d *DB) ListChannelMembers(channelID string) ([]*models.UserChannel, error) {
-	var members []*models.UserChannel
-	// Note: uc is indexed by user_id:channel_id, so listing members for a channelID
-	// requires a full scan of uc or a secondary index cid:uid.
-	// For now, Cove uses a small-scale approach, but we should add cid:uid index if scaled.
-	// RE-EVALUATION: Actually, we scan all uc:* keys to find members of this CID.
-	err := scanAs(d.eng, prefixUserChannel, engine.ScanOpts{}, func(_ string, uc *models.UserChannel) (bool, error) {
-		if uc.ChannelID == channelID && uc.Status == models.StatusActive {
-			members = append(members, uc)
-		}
-		return true, nil
-	})
-	return members, err
 }
 
 // ============================================================
@@ -263,25 +261,36 @@ func (d *DB) SetMessage(msg *models.Message) error {
 	return d.set(key, msg)
 }
 
-// DeleteChannelMessages removes all messages for a specific channel.
+// DeleteChannelMessages removes all messages for a specific channel. It deletes in batches: one transaction holding
+// every message of a busy channel is more than the database accepts.
 func (d *DB) DeleteChannelMessages(channelID string) error {
 	prefix := []byte(fmt.Sprintf("%s%s:", prefixMessage, channelID))
-	return d.eng.Update(func(txn engine.Txn) error {
-		var keys [][]byte
-		if err := txn.Scan(prefix, engine.ScanOpts{KeysOnly: true}, func(k, _ []byte) error {
-			keys = append(keys, k)
+	var keys [][]byte
+	if err := d.eng.Scan(prefix, engine.ScanOpts{KeysOnly: true}, func(k, _ []byte) error {
+		keys = append(keys, k)
+		return nil
+	}); err != nil {
+		return err
+	}
+	for len(keys) > 0 {
+		batch := keys[:min(len(keys), deleteBatch)]
+		keys = keys[len(batch):]
+		if err := d.eng.Update(func(txn engine.Txn) error {
+			for _, k := range batch {
+				if err := txn.Delete(k); err != nil {
+					return err
+				}
+			}
 			return nil
 		}); err != nil {
 			return err
 		}
-		for _, k := range keys {
-			if err := txn.Delete(k); err != nil {
-				return err
-			}
-		}
-		return nil
-	})
+	}
+	return nil
 }
+
+// deleteBatch is how many keys one transaction deletes.
+const deleteBatch = 5000
 
 // ListMessages returns up to `limit` messages for a channel, newest-first.
 // If before is provided, it strictly returns messages older than that ID.
@@ -622,7 +631,13 @@ func (d *DB) Backup(w io.Writer) error { return d.eng.Backup(w) }
 
 // Restore loads a snapshot produced by Backup into the (normally empty) database. A Postgres install reads and writes
 // the portable backup format; a Badger install writes Badger's stream format and reads both.
-func (d *DB) Restore(r io.Reader) error { return d.eng.Restore(r) }
+func (d *DB) Restore(r io.Reader) error {
+	if err := d.eng.Restore(r); err != nil {
+		return err
+	}
+	// The backup may predate the members index (or carry entries the restored rows no longer match).
+	return d.RebuildMemberIndex()
+}
 
 // ResetKeepUser deletes every key and then re-creates only the given account
 // and the owner marker, so the owner can sign straight back in.
@@ -673,4 +688,18 @@ func (d *DB) GetKnownDevices(userID string) ([]string, error) {
 // SetKnownDevices replaces a user's device fingerprint list.
 func (d *DB) SetKnownDevices(userID string, devices []string) error {
 	return d.set(prefixKnownDevices+userID, devices)
+}
+
+// UpdateSession writes a Session record only if one is stored under the same token, and reports whether it did.
+func (d *DB) UpdateSession(s *models.Session) (bool, error) {
+	found := false
+	err := d.Tx(func(tx *Tx) error {
+		ok, err := tx.Exists(sessionKey(s.Token))
+		found = ok
+		if err != nil || !ok {
+			return err
+		}
+		return tx.Set(sessionKey(s.Token), s)
+	})
+	return found, err
 }

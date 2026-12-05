@@ -12,6 +12,7 @@ Browsers need HTTPS for microphone, camera and screen capture, so anything beyon
 | Web client static files | Yes |
 | REST API (`/api/*`) | Yes |
 | WebSocket (`/ws`) | Yes, but the proxy must forward `Upgrade` headers. It lives at `/ws`, outside `/api` |
+| [Federation](/docs/self-hosting/federation/) (`/fed/*`, `/.well-known/cove/*`) | Yes, only if you switch it on |
 | WebRTC media (UDP 50000-50100) | **No.** Expose these ports directly |
 | TURN (UDP 3478) | **No.** Expose directly |
 
@@ -21,7 +22,7 @@ Caddy obtains certificates automatically and proxies WebSockets with no extra co
 
 ```text title="Caddyfile"
 chat.example.com {
-    @backend path /api/* /ws
+    @backend path /api/* /ws /fed/* /.well-known/cove/*
     handle @backend {
         reverse_proxy localhost:4000
     }
@@ -41,8 +42,8 @@ server {
     server_name chat.example.com;
     # ssl_certificate / ssl_certificate_key from certbot or your CA
 
-    # Both the REST API and the WebSocket (/ws) go to the server.
-    location ~ ^/(api/|ws$) {
+    # The REST API, the WebSocket (/ws) and, for federation, /fed/ and /.well-known/cove/ go to the server.
+    location ~ ^/(api/|ws$|fed/|\.well-known/cove/) {
         proxy_pass http://127.0.0.1:4000;
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;

@@ -2,6 +2,7 @@ package middleware
 
 import (
 	"bufio"
+	"context"
 	"errors"
 	"net"
 	"net/http"
@@ -108,6 +109,27 @@ type RateLimiter struct {
 	clients map[string]*ipLimiter
 	rps     rate.Limit
 	burst   int
+	// shared, when set, takes a token from a bucket all servers use.
+	shared func(ctx context.Context, ip string) (bool, error)
+}
+
+// Share adds a limit that holds across servers, on top of the local one. When take fails (the shared store is
+// unreachable) the local limit alone applies. Call before serving.
+func (rl *RateLimiter) Share(take func(ctx context.Context, ip string) (bool, error)) {
+	rl.shared = take
+}
+
+// allow reports whether the client may make one more request.
+func (rl *RateLimiter) allow(ctx context.Context, ip string) bool {
+	if !rl.getLimiter(ip).Allow() {
+		return false
+	}
+	if rl.shared != nil {
+		if ok, err := rl.shared(ctx, ip); err == nil {
+			return ok
+		}
+	}
+	return true
 }
 
 // NewRateLimiter creates a new RateLimiter with the given requests-per-second
@@ -166,7 +188,7 @@ func (rl *RateLimiter) sweepIdle() {
 func (rl *RateLimiter) Limit(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		ip := realIP(r)
-		if !rl.getLimiter(ip).Allow() {
+		if !rl.allow(r.Context(), ip) {
 			apistd.WriteError(w, http.StatusTooManyRequests, apistd.CodeRateLimited, "rate limit exceeded", nil)
 			return
 		}

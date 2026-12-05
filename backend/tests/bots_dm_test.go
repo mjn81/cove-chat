@@ -37,6 +37,7 @@ func (e *botEnv) messageCount(t *testing.T, channel, token string) int {
 }
 
 func TestBotDM_ClearHistoryRemoveAndStartAgain(t *testing.T) {
+	t.Parallel()
 	e := newBotEnv(t)
 	b := e.createBot(t, e.admin, "chatbot", map[string]any{"public": true})
 

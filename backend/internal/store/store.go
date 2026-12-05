@@ -106,7 +106,8 @@ func (s *Store) GetUserByUsername(username string) (*models.User, error) {
 		return nil, err
 	}
 	for _, u := range users {
-		if u.Username == username {
+		// A remote account is not a local name: it is addressed as name@domain.
+		if u.Username == username && !u.IsRemote() {
 			return u, nil
 		}
 	}
@@ -124,6 +125,11 @@ func (s *Store) AuthenticateUser(username, password string) (*models.User, error
 			return nil, ErrInvalidCredentials
 		}
 		return nil, fmt.Errorf("store: look up user: %w", err)
+	}
+	if u.IsRemote() {
+		// A user of another server never signs in here.
+		crypto.BurnPasswordVerify(password)
+		return nil, ErrInvalidCredentials
 	}
 	if u.IsBot() {
 		// Bots have no password; they sign in with a bot token only. Same cost and answer as a wrong password.
@@ -150,7 +156,7 @@ func (s *Store) SearchUsers(query string) ([]*models.User, error) {
 	var matched []*models.User
 	q := FoldSearch(query)
 	for _, u := range users {
-		if u.Status != "deleted" && !u.IsSystem && strings.Contains(FoldSearch(u.Username), q) {
+		if u.Status != "deleted" && !u.IsSystem && !u.IsRemote() && strings.Contains(FoldSearch(u.Username), q) {
 			safeUser := &models.User{
 				ID:        u.ID,
 				Username:  u.Username,
@@ -793,6 +799,9 @@ func (s *Store) CanAddToChannel(actorID, targetID string) (bool, string) {
 	target, err := s.GetUser(targetID)
 	if err != nil {
 		return false, "User not found"
+	}
+	if target.IsRemote() {
+		return false, "Users of other servers cannot be added to channels"
 	}
 	pref := target.AllowChannelAdds
 	if pref == "" {

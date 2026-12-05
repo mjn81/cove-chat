@@ -54,7 +54,7 @@ class TurkishTranslationsTest {
 
     @Test fun everyPatternRendersTurkish() {
         val samples = listOf(
-            "Created Jan 5", "Message #general", "Download 4,7 MB", "Add 5 members", "Couldn't add bob: nope", "5 min ago", "5 h ago", "5 d ago",
+            "Created Jan 5", "bob@b.example.com could not be invited: their server did not accept it.", "Message #general", "Download 4,7 MB", "Add 5 members", "Couldn't add bob: nope", "5 min ago", "5 h ago", "5 d ago",
             "Too many attempts. Try again in 5 s", "Sign bob out of your account?", "5 members", "5 in call",
             "Public · 5 members", "ADMIN — 5", "Pending (5)", "Replying to bob", "Welcome to #general!",
             "This is the start of the #general channel.", "This is the beginning of your direct message history with bob.",
@@ -70,6 +70,9 @@ class TurkishTranslationsTest {
             "Delete bob? It is removed from every channel and its token stops working. Its past messages stay.",
             "bob is offline and cannot answer right now.", "In 5 channels", "You have reached the limit of 5 bots.",
             "Missing value for \"x\".", "\"x\" has an invalid value.", "Unexpected value \"x\".", "\"x\" must be one of its listed choices.", "Messages are deleted after 30 days", "12.5 KB/s", "30 ms",
+            "On another server: b.fed.test", "Look this person up on b.fed.test", "Delivered to b.fed.test",
+            "Waiting to be delivered to b.fed.test", "Not delivered to b.fed.test.",
+            "Shared with 2 servers", "Shared with other servers: b.fed.test",
         )
         val used = mutableSetOf<Pattern>()
         for (sample in samples) {

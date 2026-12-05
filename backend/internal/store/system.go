@@ -58,7 +58,7 @@ func (s *Store) UsernameTaken(name, exceptID string) (bool, error) {
 		return false, err
 	}
 	for _, u := range users {
-		if u.ID != exceptID && u.Status != "deleted" && strings.EqualFold(u.Username, name) {
+		if u.ID != exceptID && u.Status != "deleted" && !u.IsRemote() && strings.EqualFold(u.Username, name) {
 			return true, nil
 		}
 	}

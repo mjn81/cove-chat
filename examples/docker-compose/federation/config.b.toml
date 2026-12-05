@@ -1,0 +1,15 @@
+# Cove configuration of server B. The two files differ only in which name is "us" and which is the peer.
+# The master password is not in this file: docker-compose.yml passes it as COVE_MASTER_PASSWORD.
+
+[server]
+domain = "b.fed.test"            # your public domain; people elsewhere write name@b.fed.test
+http_port = 4000
+frontend_origin = "http://b.localhost:8080"   # the address people open in a browser for this demo
+trust_proxy_headers = true     # reachable only through Caddy (the smoke test also uses a loopback port)
+
+[federation]
+enabled = true
+mode = "allowlist"
+allow = ["a.fed.test"]
+# Only because both servers sit on one private Docker network here. Leave this off for servers on the internet.
+allow_private_networks = true

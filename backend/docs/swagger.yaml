@@ -38,6 +38,31 @@ definitions:
       type:
         type: string
     type: object
+  cove_backend_internal_federation.PeerStatus:
+    properties:
+      domain:
+        type: string
+      first_seen:
+        type: string
+      key_id:
+        type: string
+      last_contact:
+        type: string
+      last_error:
+        type: string
+      last_error_at:
+        type: string
+      pending_key_id:
+        type: string
+      queued:
+        type: integer
+      status:
+        description: Status is "active", "paused", "removed", "key_changed" or "not_allowed"
+          (excluded by the allow or deny list).
+        type: string
+      version:
+        type: string
+    type: object
   cove_backend_internal_models.AuditEntry:
     properties:
       action:
@@ -127,6 +152,13 @@ definitions:
       compression:
         description: '"none", "zstd", etc.'
         type: string
+      delivery:
+        description: |-
+          Delivery is set on a message sent to another server: "pending" until that server accepted it, then
+          "delivered", or "failed" with DeliveryError saying why. Empty for everything else.
+        type: string
+      delivery_error:
+        type: string
       edited_at:
         type: string
       id:
@@ -154,22 +186,22 @@ definitions:
     type: object
   cove_backend_internal_models.MessageType:
     enum:
+    - bot
     - text
     - file
     - voice
     - video
     - invite
     - sticker
-    - bot
     type: string
     x-enum-varnames:
+    - MessageTypeBot
     - MessageTypeText
     - MessageTypeFile
     - MessageTypeVoice
     - MessageTypeVideo
     - MessageTypeInvite
     - MessageTypeSticker
-    - MessageTypeBot
   internal_api.AddMembersRequest:
     properties:
       user_ids:
@@ -222,6 +254,12 @@ definitions:
       channels:
         example: 12
         type: integer
+      clustered:
+        description: |-
+          Clustered is true with several servers: restore, reset, deleting the server, self-update and restart are
+          refused there, so panels hide them.
+        example: false
+        type: boolean
       data_size_bytes:
         example: 10485760
         type: integer
@@ -238,8 +276,9 @@ definitions:
         example: invite_only
         type: string
       retention_messages_days:
-        description: RetentionMessagesDays is the server default message retention
-          (0 = forever); change it in config.toml.
+        description: |-
+          RetentionMessagesDays is the server default message retention (0 = forever). The owner changes it in the admin
+          panel's settings (retention.messages_days) or in config.toml.
         example: 0
         type: integer
       storage_backend:
@@ -612,6 +651,15 @@ definitions:
         type: string
       effective_retention_days:
         type: integer
+      federated_domain:
+        description: |-
+          FederatedDomain is set on a direct message with a user of another server; MemberRemote flags that member.
+          FederatedDomains lists the other servers a channel is shared with (this server is its home).
+        type: string
+      federated_domains:
+        items:
+          type: string
+        type: array
       id:
         type: string
       invite_link:
@@ -651,6 +699,10 @@ definitions:
       member_names:
         additionalProperties:
           type: string
+        type: object
+      member_remote:
+        additionalProperties:
+          type: boolean
         type: object
       member_roles:
         additionalProperties:
@@ -749,6 +801,21 @@ definitions:
           - fxemoji
           type: string
         type: array
+      federation.allow:
+        items:
+          type: string
+        type: array
+      federation.deny:
+        items:
+          type: string
+        type: array
+      federation.enabled:
+        type: boolean
+      federation.mode:
+        enum:
+        - allowlist
+        - open
+        type: string
       packs.max_packs_per_user:
         type: integer
       packs.max_stickers_per_pack:
@@ -767,6 +834,8 @@ definitions:
         - invite_only
         - closed
         type: string
+      retention.messages_days:
+        type: integer
       security.token_expire_hours:
         type: integer
       server.dev:
@@ -836,7 +905,7 @@ definitions:
         description: TOML table
         type: string
       type:
-        description: '"enum" | "int" | "bool" | "string"'
+        description: '"enum" | "int" | "bool" | "string" | "list" | "domains"'
         type: string
       value: {}
     type: object
@@ -1058,6 +1127,46 @@ definitions:
       member_count:
         type: integer
       name:
+        type: string
+    type: object
+  internal_api.FederationOverviewResponse:
+    properties:
+      allow:
+        description: Allow and Deny are the saved lists (editable through PATCH /api/admin/config).
+        items:
+          type: string
+        type: array
+      api_url:
+        type: string
+      deny:
+        items:
+          type: string
+        type: array
+      domain:
+        type: string
+      enabled:
+        type: boolean
+      key_id:
+        type: string
+      mode:
+        type: string
+      peers:
+        items:
+          $ref: '#/definitions/cove_backend_internal_federation.PeerStatus'
+        type: array
+    type: object
+  internal_api.FederationPeerActionRequest:
+    properties:
+      key_id:
+        example: ed25519:3q2-7wKJxkQ0aVn1
+        type: string
+      password:
+        type: string
+    type: object
+  internal_api.FederationPeerRequest:
+    properties:
+      domain:
+        example: chat.example.org
         type: string
     type: object
   internal_api.InstallBotRequest:
@@ -1548,6 +1657,11 @@ definitions:
         items:
           type: string
         type: array
+      federation_domain:
+        description: |-
+          FederationDomain is this server's name towards other servers (users' addresses are name@domain). Absent while
+          federation is off.
+        type: string
       needs_owner:
         description: 'NeedsOwner is true on a fresh server: the next account created
           becomes the owner.'
@@ -1965,6 +2079,9 @@ definitions:
         description: IsBot marks bot accounts; clients show a BOT badge next to the
           name.
         type: boolean
+      is_remote:
+        description: 'IsRemote marks a user of another server: their address is name@domain.'
+        type: boolean
       server_role:
         description: ServerRole is only filled in for the caller's own account (/api/me),
           never for other users.
@@ -2328,6 +2445,10 @@ paths:
           description: Forbidden
           schema:
             $ref: '#/definitions/internal_api.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
       security:
       - BearerAuth: []
       summary: Change server settings
@@ -2364,6 +2485,10 @@ paths:
             $ref: '#/definitions/internal_api.ErrorResponse'
         "403":
           description: Forbidden
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "409":
+          description: Conflict
           schema:
             $ref: '#/definitions/internal_api.ErrorResponse'
         "429":
@@ -2484,6 +2609,135 @@ paths:
       security:
       - BearerAuth: []
       summary: Remove a custom emoji
+      tags:
+      - admin
+  /api/admin/federation:
+    get:
+      description: '**Access:** Server Admin.'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_api.FederationOverviewResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Federation status and peers
+      tags:
+      - admin
+  /api/admin/federation/peers:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        The domain must be permitted by the allow and deny lists.
+        **Access:** Server Admin.
+      parameters:
+      - description: Server to contact
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_api.FederationPeerRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_api.StatusResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Contact a server and pin its key
+      tags:
+      - admin
+  /api/admin/federation/peers/{domain}/{action}:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        `action` is pause, remove, resume or accept-key. Pausing and removing take effect at once. Resuming and
+        accepting a key need the owner and their password.
+        **Access:** Server Admin (resume and accept-key: Owner).
+      parameters:
+      - description: Peer domain
+        in: path
+        name: domain
+        required: true
+        type: string
+      - description: pause, resume, remove or accept-key
+        in: path
+        name: action
+        required: true
+        type: string
+      - description: Password and key id
+        in: body
+        name: body
+        schema:
+          $ref: '#/definitions/internal_api.FederationPeerActionRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_api.StatusResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Pause, resume or remove a peer, or accept its new key
       tags:
       - admin
   /api/admin/invites:
@@ -3109,6 +3363,10 @@ paths:
           description: Forbidden
           schema:
             $ref: '#/definitions/internal_api.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
         "429":
           description: Too Many Requests
           schema:
@@ -3219,6 +3477,10 @@ paths:
             $ref: '#/definitions/internal_api.ErrorResponse'
         "403":
           description: Forbidden
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "409":
+          description: Conflict
           schema:
             $ref: '#/definitions/internal_api.ErrorResponse'
         "413":
@@ -5628,6 +5890,57 @@ paths:
       summary: Download an emoji style's sprite sheet or index
       tags:
       - emoji
+  /api/federation/lookup:
+    get:
+      description: |-
+        Resolves a "name@domain" address. The server's allow and deny lists are applied before any request leaves it.
+        **Access:** Authenticated. 404 while federation is off.
+      parameters:
+      - description: name@domain
+        in: query
+        name: address
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_api.UserResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Look up a user of another server
+      tags:
+      - federation
   /api/files:
     post:
       consumes:

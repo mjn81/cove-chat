@@ -51,6 +51,9 @@ object ApiStandard {
     /** Whether the server has the Bot API (capability "bots"); all bot UI is hidden without it. */
     fun supportsBots(capabilities: List<String>?): Boolean = hasCapability(capabilities, "bots")
 
+    /** Whether the server talks to other Cove servers (capability "federation"); `name@server` search needs it. */
+    fun supportsFederation(capabilities: List<String>?): Boolean = hasCapability(capabilities, "federation")
+
     /** Whether a server advertises [name]. A missing list (old server) means no optional features. */
     fun hasCapability(capabilities: List<String>?, name: String): Boolean = capabilities?.contains(name) == true
 

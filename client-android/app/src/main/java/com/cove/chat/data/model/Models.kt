@@ -43,7 +43,9 @@ data class UserSummary(
     @SerialName("custom_msg") val customMsg: String? = null,
     @SerialName("banner_color") val bannerColor: String? = null,
     /** True for bot accounts (they get a BOT badge). */
-    @SerialName("is_bot") val isBot: Boolean = false
+    @SerialName("is_bot") val isBot: Boolean = false,
+    /** True for an account of another server (federation); their address is `username@domain`. */
+    @SerialName("is_remote") val isRemote: Boolean = false
 )
 
 @Serializable
@@ -100,6 +102,14 @@ data class Channel(
     @SerialName("member_system") val memberSystem: Map<String, Boolean> = emptyMap(),
     /** Flags bot accounts among the members (BOT badge). */
     @SerialName("member_bots") val memberBots: Map<String, Boolean> = emptyMap(),
+    /** The home server of each member (federation); members left out are on this server. */
+    @SerialName("member_domains") val memberDomains: Map<String, String> = emptyMap(),
+    /** Flags members whose account lives on another server (the `@domain` badge). */
+    @SerialName("member_remote") val memberRemote: Map<String, Boolean> = emptyMap(),
+    /** The other server in a direct message with one of its users; blank for local conversations. */
+    @SerialName("federated_domain") val federatedDomain: String = "",
+    /** The other servers a channel kept on this server is shared with; empty otherwise. */
+    @SerialName("federated_domains") val federatedDomains: List<String> = emptyList(),
     /** Group photo (a file id), empty when the group has none. */
     @SerialName("avatar_id") val avatarId: String? = null,
     @SerialName("created_at") val createdAt: String = "",
@@ -119,6 +129,17 @@ data class Channel(
 
     /** A chat with the Cove system account: read-only, no calls, nobody to reply to. */
     val isSystemChat: Boolean get() = memberSystem.values.any { it }
+
+    /** A direct message or mirrored channel that another server takes part in: no calls, Whisper or friendship. */
+    val isFederated: Boolean get() = federatedDomain.isNotBlank()
+
+    /** Same rule as `otherServers` in client-web: every other server this conversation crosses to. */
+    val otherServers: List<String>
+        get() = federatedDomains.ifEmpty { if (isFederated) listOf(federatedDomain) else emptyList() }
+
+    /** The member's home server when they are on another one (federation), else null. */
+    fun remoteDomainOf(userId: String): String? =
+        if (memberRemote[userId] == true) memberDomains[userId]?.takeIf { it.isNotBlank() } else null
 
     /** Same rule as `getChannelDisplayName` in client-web/src/utils/channel.ts. */
     fun displayName(currentUserId: String?): String {
@@ -158,7 +179,11 @@ data class Message(
     val compression: String = "none",
     @SerialName("sent_at") val sentAt: String = "",
     @SerialName("edited_at") val editedAt: String? = null,
-    @SerialName("reply_to_id") val replyToId: String? = null
+    @SerialName("reply_to_id") val replyToId: String? = null,
+    /** On one of your own messages in a federated DM: "pending" | "delivered" | "failed" on the other server. */
+    val delivery: String = "",
+    /** Why the other server refused the message (a short code); set only when [delivery] = "failed". */
+    @SerialName("delivery_error") val deliveryError: String? = null
 )
 
 /** Payload of the `message_delete` WebSocket event. */
@@ -166,6 +191,15 @@ data class Message(
 data class MessageDeletePayload(
     @SerialName("channel_id") val channelId: String,
     @SerialName("message_id") val messageId: String
+)
+
+/** Payload of the `message_delivery` WebSocket event: how far one of your messages got towards the other server. */
+@Serializable
+data class DeliveryUpdate(
+    @SerialName("channel_id") val channelId: String,
+    @SerialName("message_id") val messageId: String,
+    val delivery: String,
+    val error: String? = null
 )
 
 /** Payload of the `message_edit` WebSocket request. */

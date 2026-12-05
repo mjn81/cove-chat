@@ -47,6 +47,8 @@ export type WSEventType =
 	| 'message'
 	| 'message_update'
 	| 'message_delete'
+	| 'message_delivery'
+	| 'message_error'
 	| 'presence'
 	| 'channel_key'
 	| 'channel_update'
@@ -362,6 +364,10 @@ function handleInbound(msg: { type: string; payload: unknown }) {
 				'message_delete',
 				msg.payload as { channel_id: string; message_id: string },
 			);
+			break;
+		case 'message_delivery':
+		case 'message_error':
+			emit(msg.type as WSEventType, msg.payload);
 			break;
 		case 'presence':
 			emit('presence', msg.payload);

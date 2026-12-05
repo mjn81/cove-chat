@@ -1,18 +1,17 @@
 package api
 
 import (
-	"errors"
-	"mime/multipart"
 	"bytes"
+	"cove/backend/internal/crypto"
 	"crypto/aes"
 	"crypto/cipher"
 	"crypto/rand"
+	"errors"
 	"io"
+	"mime/multipart"
 	"net/http"
 	"os"
 	"time"
-
-	"golang.org/x/crypto/argon2"
 
 	"cove/backend/internal/logger"
 	"cove/backend/internal/models"
@@ -79,7 +78,7 @@ func DecryptBackup(data []byte, passphrase string) ([]byte, error) {
 }
 
 func backupGCM(passphrase string, salt []byte) (cipher.AEAD, error) {
-	key := argon2.IDKey([]byte(passphrase), salt, 3, 64*1024, 2, 32)
+	key := crypto.IDKey([]byte(passphrase), salt, 3, 64*1024, 2)
 	block, err := aes.NewCipher(key)
 	if err != nil {
 		return nil, err
@@ -150,6 +149,7 @@ func (h *Handler) AdminBackup(w http.ResponseWriter, r *http.Request) {
 //	@Failure     400 {object} ErrorResponse
 //	@Failure     401 {object} ErrorResponse
 //	@Failure     403 {object} ErrorResponse
+//	@Failure     409 {object} ErrorResponse
 //	@Failure     429 {object} ErrorResponse
 //	@Failure     500 {object} ErrorResponse
 //	@Router      /api/admin/reset [post]
@@ -182,6 +182,9 @@ func (h *Handler) AdminReset(w http.ResponseWriter, r *http.Request) {
 			logger.Warnf("admin: reset could not wipe uploads: %v", err)
 		}
 	}
+	if h.Federation != nil {
+		h.Federation.Reload() // the signing key and the peers went with the rest
+	}
 	h.audit(actor, "server.reset", "")
 	writeJSON(w, http.StatusOK, StatusResponse{Status: "success"})
 }
@@ -200,6 +203,7 @@ func (h *Handler) AdminReset(w http.ResponseWriter, r *http.Request) {
 //	@Failure     400 {object} ErrorResponse
 //	@Failure     401 {object} ErrorResponse
 //	@Failure     403 {object} ErrorResponse
+//	@Failure     409 {object} ErrorResponse
 //	@Failure     429 {object} ErrorResponse
 //	@Failure     500 {object} ErrorResponse
 //	@Router      /api/admin/delete [post]
@@ -258,6 +262,7 @@ const maxRestoreBytes = 1 << 30
 //	@Failure     400 {object} ErrorResponse
 //	@Failure     401 {object} ErrorResponse
 //	@Failure     403 {object} ErrorResponse
+//	@Failure     409 {object} ErrorResponse
 //	@Failure     413 {object} ErrorResponse
 //	@Failure     429 {object} ErrorResponse
 //	@Failure     500 {object} ErrorResponse
@@ -374,6 +379,9 @@ func (h *Handler) AdminRestore(w http.ResponseWriter, r *http.Request) {
 	h.Sessions.DeleteExcept("")
 	if d, ok := h.Hub.(interface{ DisconnectAllExcept(string) }); ok {
 		d.DisconnectAllExcept("")
+	}
+	if h.Federation != nil {
+		h.Federation.Reload() // the signing key and the peers are now the restored ones
 	}
 	h.audit(actor, "server.restore", "")
 	writeJSON(w, http.StatusOK, StatusResponse{Status: "success"})

@@ -37,6 +37,7 @@ func s3Server(t *testing.T, presign bool) *httptest.Server {
 }
 
 func TestS3Files_UploadDownloadAndRange(t *testing.T) {
+	t.Parallel()
 	srv := s3Server(t, false)
 	defer srv.Close()
 	owner := registerAndLogin(t, srv, "s3_owner", "password123!")
@@ -65,6 +66,7 @@ func TestS3Files_UploadDownloadAndRange(t *testing.T) {
 }
 
 func TestS3Files_PresignRedirectOnlyAfterTheAccessChecks(t *testing.T) {
+	t.Parallel()
 	srv := s3Server(t, true)
 	defer srv.Close()
 	owner := registerAndLogin(t, srv, "s3p_owner", "password123!")

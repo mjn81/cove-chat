@@ -13,6 +13,7 @@ import (
 	"cove/backend/internal/apistd"
 	"cove/backend/internal/auth"
 	"cove/backend/internal/db"
+	"cove/backend/internal/federation"
 	"cove/backend/internal/logger"
 	"cove/backend/internal/models"
 	"cove/backend/internal/retention"
@@ -92,6 +93,16 @@ func (h *Handler) CreateChannel(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if isDM {
+		// A user of another server: the conversation is shared with that server.
+		for _, id := range memberSet {
+			if id == session.UserID {
+				continue
+			}
+			if other, err := h.Store.GetUser(id); err == nil && other.IsRemote() {
+				h.createFederatedDM(w, r, session.UserID, other)
+				return
+			}
+		}
 		existingByMe, err := h.Store.ListUserChannels(session.UserID)
 		if err != nil {
 			// Not fatal: worst case a second DM is created, which the sidebar merges. Still worth knowing about.
@@ -123,11 +134,16 @@ func (h *Handler) CreateChannel(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	// Filter non-creator members by privacy setting
-	var allowedMembers []string
+	// Filter non-creator members by privacy setting. A user of another server is not added here at all: they are
+	// invited once the channel exists.
+	var allowedMembers, remoteMembers []string
 	for _, uid := range memberSet {
 		if uid == session.UserID {
 			allowedMembers = append(allowedMembers, uid)
+			continue
+		}
+		if other, err := h.Store.GetUser(uid); err == nil && other.IsRemote() {
+			remoteMembers = append(remoteMembers, uid)
 			continue
 		}
 		if ok, _ := h.Store.CanAddToChannel(session.UserID, uid); ok {
@@ -159,6 +175,16 @@ func (h *Handler) CreateChannel(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	// Members of another server: each gets an invitation, and their server makes a mirror of the channel for
+	// them. One that cannot be invited does not hold the channel up. This runs after the channel is written for the
+	// last time, since inviting marks it as shared.
+	if len(remoteMembers) > 0 {
+		h.inviteRemoteMembers(r, session.UserID, ch, remoteMembers)
+		if fresh, err := h.Store.GetChannel(ch.ID); err == nil {
+			ch = fresh
+		}
+	}
+
 	// Notify all members via WebSocket
 	if h.Hub != nil {
 		h.Hub.BroadcastChannelCreated(ch)
@@ -169,6 +195,71 @@ func (h *Handler) CreateChannel(w http.ResponseWriter, r *http.Request) {
 
 // channelCursorKind namespaces channel cursors; the value is the id of the last channel of the page just served.
 const channelCursorKind = "chan"
+
+// leaveMirror takes a user of this server out of a mirrored channel and tells its home.
+func (h *Handler) leaveMirror(ch *models.Channel, userID string) error {
+	if err := h.Store.RemoveMemberFromChannel(ch.ID, userID, models.StatusLeft); err != nil {
+		return err
+	}
+	if h.Federation != nil {
+		h.Federation.LeaveMirror(ch, userID)
+	}
+	if h.Hub != nil {
+		h.Hub.BroadcastMemberLeft(ch.ID, userID)
+		h.Hub.BroadcastChannelDeleted(ch.ID, []string{userID})
+	}
+	return nil
+}
+
+// inviteRemoteMembers invites every user of another server in the list to the channel, as a member of it. Their
+// server then holds a mirror for each of them. A refused invitation is logged, never held against the channel.
+func (h *Handler) inviteRemoteMembers(r *http.Request, actorID string, ch *models.Channel, memberIDs []string) {
+	if h.Federation == nil || !h.Federation.Enabled() {
+		return
+	}
+	actor, err := h.Store.GetUser(actorID)
+	if err != nil {
+		return
+	}
+	for _, uid := range memberIDs {
+		if uid == actorID {
+			continue
+		}
+		other, err := h.Store.GetUser(uid)
+		if err != nil || !other.IsRemote() {
+			continue
+		}
+		if err := h.Federation.InviteToChannel(r.Context(), actor, ch, other); err != nil {
+			logger.Warnf("api: could not invite %s@%s to channel %s: %v", other.Username, other.Domain, ch.ID, err)
+		}
+	}
+}
+
+// federationSkipReason names the apiError key for why a user of another server could not be invited.
+func federationSkipReason(err error) string {
+	switch {
+	case errors.Is(err, federation.ErrDisabled):
+		return "apiErrors.federation_disabled"
+	case errors.Is(err, federation.ErrBadAddress), errors.Is(err, federation.ErrOwnDomain):
+		return "apiErrors.federation_bad_address"
+	case errors.Is(err, federation.ErrNotAllowed), errors.Is(err, federation.ErrPaused), errors.Is(err, federation.ErrRemoved):
+		return "apiErrors.federation_not_allowed"
+	case errors.Is(err, federation.ErrKeyChanged):
+		return "apiErrors.federation_key_changed"
+	case errors.Is(err, federation.ErrUnreachable):
+		return "apiErrors.federation_unreachable"
+	case errors.Is(err, federation.ErrChannelHasBots):
+		return "apiErrors.federation_channel_has_bots"
+	case errors.Is(err, federation.ErrUserNotFound):
+		return "apiErrors.federation_user_not_found"
+	case errors.Is(err, federation.ErrTooMany):
+		return "apiErrors.federation_rate_limited"
+	case errors.Is(err, federation.ErrPeerLimit):
+		return "apiErrors.federation_peer_limit"
+	default:
+		return "apiErrors.federation_failed"
+	}
+}
 
 // ListChannels godoc
 //
@@ -369,6 +460,7 @@ func (h *Handler) UpdateChannel(w http.ResponseWriter, r *http.Request) {
 		ch.IsPrivate = *body.IsPrivate
 	}
 	oldRetention := ch.RetentionDays
+	oldName, oldDesc := ch.Name, ch.Description
 	if body.RetentionDays != nil {
 		if !retention.ValidChannelDays(*body.RetentionDays) {
 			writeError(w, http.StatusBadRequest, "apiErrors.invalid_retention")
@@ -380,6 +472,12 @@ func (h *Handler) UpdateChannel(w http.ResponseWriter, r *http.Request) {
 	if err := h.Store.UpdateChannel(ch); err != nil {
 		writeInternal(w, "update channel "+ch.ID, err, "apiErrors.channel_update_failed")
 		return
+	}
+
+	// The mirrors copy what the home says a channel is called and how long it is kept.
+	if h.Federation != nil && ch.IsFedHome() &&
+		(ch.Name != oldName || ch.Description != oldDesc || ch.RetentionDays != oldRetention) {
+		h.Federation.RefreshChannel(ch)
 	}
 
 	if ch.RetentionDays != oldRetention {
@@ -433,6 +531,26 @@ func (h *Handler) DeleteChannel(w http.ResponseWriter, r *http.Request) {
 	isDM := ch.IsDM(len(members))
 	forBoth := r.URL.Query().Get("for_both") == "true" || r.URL.Query().Get("for_everyone") == "true"
 
+	if ch.IsFedMirror() {
+		// A mirror is one member's view of a channel whose home is elsewhere: they may remove it, and that is all.
+		// Their copy of the messages stays, under this server's rules for a cleared conversation.
+		if forBoth {
+			writeError(w, http.StatusForbidden, "apiErrors.federation_delete_for_both")
+			return
+		}
+		// Removing it is leaving the channel: the home is told, and stops sending.
+		if err := h.Store.ClearChannelForUser(session.UserID, ch.ID, time.Now().UTC()); err != nil {
+			writeInternal(w, "clear channel "+ch.ID, err, "apiErrors.channel_clear_failed")
+			return
+		}
+		if err := h.leaveMirror(ch, session.UserID); err != nil {
+			writeInternal(w, "leave channel "+ch.ID, err, "apiErrors.channel_leave_failed")
+			return
+		}
+		writeJSON(w, http.StatusOK, StatusResponse{Status: "success"})
+		return
+	}
+
 	if !isDM {
 		// Group channels can only be deleted by the owner, and are always deleted for everyone
 		if uc.Role < models.RoleOwner {
@@ -442,10 +560,21 @@ func (h *Handler) DeleteChannel(w http.ResponseWriter, r *http.Request) {
 		forBoth = true
 	}
 
+	if forBoth && ch.FedDomain != "" {
+		// The other server keeps its own copy; this one cannot delete it.
+		writeError(w, http.StatusForbidden, "apiErrors.federation_delete_for_both")
+		return
+	}
+
 	if forBoth {
 		var memberIDs []string
 		for _, m := range members {
 			memberIDs = append(memberIDs, m.UserID)
+		}
+
+		// The mirrors of a channel shared with other servers are told before the channel goes.
+		if h.Federation != nil {
+			h.Federation.CloseChannel(ch)
 		}
 
 		if err := h.Store.DeleteChannel(ch.ID); err != nil {
@@ -521,6 +650,10 @@ func (h *Handler) JoinChannel(w http.ResponseWriter, r *http.Request) {
 	// Notify members
 	if h.Hub != nil {
 		h.Hub.BroadcastMemberJoined(ch.ID, session.UserID)
+	}
+	// The mirrors of a channel shared with other servers learn the new member.
+	if ch.IsFedHome() && h.Federation != nil {
+		h.Federation.RefreshChannel(ch)
 	}
 
 	writeJSON(w, http.StatusOK, h.toChannelResponse(ch, session.UserID))
@@ -671,10 +804,11 @@ func (h *Handler) GetChannelMembers(w http.ResponseWriter, r *http.Request) {
 		members = append(members, UserResponse{
 			ID:       u.ID,
 			Username: u.Username,
-			Domain:   u.Domain,
+			Domain:   u.ShownDomain(),
 			Status:   u.Status,
 			AvatarID: u.AvatarID,
 			IsBot:    u.IsBot(),
+			IsRemote: u.IsRemote(),
 		})
 	}
 	writeJSON(w, http.StatusOK, UserPageResponse{Items: members, NextCursor: next})
@@ -731,6 +865,28 @@ func (h *Handler) AddMembers(w http.ResponseWriter, r *http.Request) {
 			skipped = append(skipped, SkippedMember{UserID: uid, Reason: apistd.CodeBotInstallRequired})
 			continue
 		}
+		// A user of another server is not added here but invited: their server makes a mirror of the channel
+		// for them, and until it accepts they simply take part through it.
+		if other, err := h.Store.GetUser(uid); err == nil && other.IsRemote() {
+			if h.Federation == nil {
+				skipped = append(skipped, SkippedMember{UserID: uid, Reason: "apiErrors.federation_disabled"})
+				continue
+			}
+			actor, aerr := h.Store.GetUser(session.UserID)
+			if aerr != nil {
+				skipped = append(skipped, SkippedMember{UserID: uid, Reason: "failed to add to channel"})
+				continue
+			}
+			if err := h.Federation.InviteToChannel(r.Context(), actor, ch, other); err != nil {
+				skipped = append(skipped, SkippedMember{UserID: uid, Reason: federationSkipReason(err)})
+				continue
+			}
+			added = append(added, uid)
+			if h.Hub != nil {
+				h.Hub.BroadcastMemberJoined(ch.ID, uid)
+			}
+			continue
+		}
 		canAdd, reason := h.Store.CanAddToChannel(session.UserID, uid)
 		if !canAdd {
 			skipped = append(skipped, SkippedMember{UserID: uid, Reason: reason})
@@ -744,6 +900,12 @@ func (h *Handler) AddMembers(w http.ResponseWriter, r *http.Request) {
 		added = append(added, uid)
 		if h.Hub != nil {
 			h.Hub.BroadcastMemberJoined(ch.ID, uid)
+		}
+	}
+	// The mirrors learn a changed roster, whoever joined.
+	if len(added) > 0 && ch.IsFedHome() && h.Federation != nil {
+		if fresh, err := h.Store.GetChannel(ch.ID); err == nil {
+			h.Federation.RefreshChannel(fresh)
 		}
 	}
 	writeJSON(w, http.StatusOK, AddMembersResponse{Added: added, Skipped: skipped})
@@ -782,6 +944,26 @@ func (h *Handler) RemoveMember(w http.ResponseWriter, r *http.Request) {
 		writeErrorCode(w, http.StatusBadRequest, apistd.CodeBotInstallRequired, "apiErrors.bot_uninstall_required")
 		return
 	}
+	if ch.IsFedMirror() {
+		// Membership of a mirrored channel is the home's business; all a member can do here is leave.
+		if targetUID != session.UserID {
+			writeError(w, http.StatusForbidden, "apiErrors.federation_unsupported")
+			return
+		}
+		if err := h.leaveMirror(ch, session.UserID); err != nil {
+			writeInternal(w, "leave channel "+ch.ID, err, "apiErrors.channel_leave_failed")
+			return
+		}
+		writeJSON(w, http.StatusOK, StatusResponse{Status: "success"})
+		return
+	}
+	target, targetErr := h.Store.GetUser(targetUID)
+	isRemoteTarget := targetErr == nil && target.IsRemote()
+	if ch.FedDomain != "" && !isRemoteTarget {
+		// A direct message with another server always has exactly its two people.
+		writeError(w, http.StatusForbidden, "apiErrors.federation_unsupported")
+		return
+	}
 	if session.UserID == targetUID {
 		if err := h.Store.RemoveMemberFromChannel(ch.ID, targetUID, models.StatusLeft); err != nil {
 			writeInternal(w, "leave channel "+ch.ID, err, "apiErrors.channel_leave_failed")
@@ -789,6 +971,14 @@ func (h *Handler) RemoveMember(w http.ResponseWriter, r *http.Request) {
 		}
 		if h.Hub != nil {
 			h.Hub.BroadcastMemberLeft(ch.ID, targetUID)
+		}
+		// The mirrors drop them from their view of the channel at the next roster update.
+		if ch.IsFedHome() && h.Federation != nil {
+			if isRemoteTarget {
+				h.Federation.RemoveRemoteMember(ch, target)
+			} else {
+				h.Federation.RefreshChannel(ch)
+			}
 		}
 		writeJSON(w, http.StatusOK, StatusResponse{Status: "success"})
 		return
@@ -818,6 +1008,10 @@ func (h *Handler) RemoveMember(w http.ResponseWriter, r *http.Request) {
 	if err := h.Store.RemoveMemberFromChannel(ch.ID, targetUID, models.StatusKicked); err != nil {
 		writeInternal(w, "kick member from channel "+ch.ID, err, "apiErrors.member_remove_failed")
 		return
+	}
+	// Their server is told to close that member's mirror of the channel.
+	if isRemoteTarget && h.Federation != nil {
+		h.Federation.RemoveRemoteMember(ch, target)
 	}
 	if h.Hub != nil {
 		h.Hub.BroadcastMemberLeft(ch.ID, targetUID)
@@ -870,6 +1064,12 @@ func (h *Handler) UpdateMember(w http.ResponseWriter, r *http.Request) {
 
 	if h.isBotUser(targetUID) {
 		writeErrorCode(w, http.StatusBadRequest, apistd.CodeBotInstallRequired, "apiErrors.bot_no_roles")
+		return
+	}
+	// Membership, roles and everything else about a shared channel live on its home; a member of another server is
+	// always a plain member there, and nobody hands them a role.
+	if target, err := h.Store.GetUser(targetUID); err == nil && target.IsRemote() {
+		writeError(w, http.StatusForbidden, "apiErrors.federation_unsupported")
 		return
 	}
 
@@ -949,6 +1149,7 @@ func (h *Handler) toChannelResponse(ch *models.Channel, userID string) ChannelRe
 	memberRoles := make(map[string]int)
 	memberSystem := make(map[string]bool)
 	memberBots := make(map[string]bool)
+	memberRemote := make(map[string]bool)
 	members, err := h.Store.GetChannelMembers(ch.ID)
 
 	userRole := models.RoleMember
@@ -972,8 +1173,11 @@ func (h *Handler) toChannelResponse(ch *models.Channel, userID string) ChannelRe
 				if u.IsBot() {
 					memberBots[m.UserID] = true
 				}
+				if u.IsRemote() {
+					memberRemote[m.UserID] = true
+				}
 				memberAvatars[m.UserID] = u.AvatarID
-				memberDomains[m.UserID] = u.Domain
+				memberDomains[m.UserID] = u.ShownDomain()
 				memberStatuses[m.UserID] = u.Status
 			}
 		}
@@ -986,31 +1190,34 @@ func (h *Handler) toChannelResponse(ch *models.Channel, userID string) ChannelRe
 	}
 
 	return ChannelResponse{
-		ID:                    ch.ID,
-		Name:                  ch.Name,
-		Description:           ch.Description,
-		AvatarID:              ch.AvatarID,
-		IsPrivate:             ch.IsPrivate,
-		InviteLink:            inviteLink,
-		CreatorID:             ch.CreatorID,
-		UserRole:              userRole,
+		ID:                     ch.ID,
+		Name:                   ch.Name,
+		Description:            ch.Description,
+		AvatarID:               ch.AvatarID,
+		IsPrivate:              ch.IsPrivate,
+		InviteLink:             inviteLink,
+		CreatorID:              ch.CreatorID,
+		UserRole:               userRole,
 		RetentionDays:          ch.RetentionDays,
-		EffectiveRetentionDays: retention.Effective(h.RetentionMessagesDays, ch.RetentionDays),
-		Members:               memberIDs,
-		MemberNames:           memberNames,
-		MemberAvatars:         memberAvatars,
-		MemberDomains:         memberDomains,
-		MemberStatuses:        memberStatuses,
-		MemberRoles:           memberRoles,
-		MemberSystem:          memberSystem,
-		MemberBots:            memberBots,
-		CreatedAt:             ch.CreatedAt,
-		UnreadCount:           ch.UnreadCount,
-		LastMessageAt:         lastMessageAt,
-		LastMessageCiphertext: ch.LastMessageCiphertext,
-		LastMessageNonce:      ch.LastMessageNonce,
-		LastMessageType:       string(ch.LastMessageType),
-		LastMessageSenderID:   ch.LastMessageSenderID,
-		LastMessageID:         ch.LastMessageID,
+		EffectiveRetentionDays: retention.Effective(h.retentionDays(), ch.RetentionDays),
+		Members:                memberIDs,
+		MemberNames:            memberNames,
+		MemberAvatars:          memberAvatars,
+		MemberDomains:          memberDomains,
+		MemberStatuses:         memberStatuses,
+		MemberRoles:            memberRoles,
+		MemberSystem:           memberSystem,
+		MemberBots:             memberBots,
+		MemberRemote:           memberRemote,
+		FederatedDomain:        ch.FedDomain,
+		FederatedDomains:       ch.FedDomains,
+		CreatedAt:              ch.CreatedAt,
+		UnreadCount:            ch.UnreadCount,
+		LastMessageAt:          lastMessageAt,
+		LastMessageCiphertext:  ch.LastMessageCiphertext,
+		LastMessageNonce:       ch.LastMessageNonce,
+		LastMessageType:        string(ch.LastMessageType),
+		LastMessageSenderID:    ch.LastMessageSenderID,
+		LastMessageID:          ch.LastMessageID,
 	}
 }

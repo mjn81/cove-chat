@@ -59,6 +59,7 @@ func concretePath(route string) (method, path string) {
 // Every non-public route answers 401 to an anonymous caller (never 200/403/404, which would leak that the route
 // or its object exists).
 func TestAccessMatrix_AnonymousIsRejectedEverywhere(t *testing.T) {
+	t.Parallel()
 	srv := testServer(t)
 	defer srv.Close()
 	for _, route := range registeredRoutes(t) {
@@ -76,6 +77,7 @@ func TestAccessMatrix_AnonymousIsRejectedEverywhere(t *testing.T) {
 
 // A cookie-authenticated mutation without the CSRF header is refused on every mutating route.
 func TestAccessMatrix_CookieMutationsNeedCSRFEverywhere(t *testing.T) {
+	t.Parallel()
 	srv := testServer(t)
 	defer srv.Close()
 	client, _ := loginWithCookies(t, srv, "csrfowner", "password123!")
@@ -100,6 +102,7 @@ func TestAccessMatrix_CookieMutationsNeedCSRFEverywhere(t *testing.T) {
 // A signed-in outsider gets the same 404 for another user's private channel as for a channel that does not exist,
 // on every channel-scoped route: no existence leak and no access.
 func TestAccessMatrix_NonMemberSeesNothingOfAPrivateChannel(t *testing.T) {
+	t.Parallel()
 	srv := testServer(t)
 	defer srv.Close()
 	owner := registerAndLogin(t, srv, "chowner", "password123!")
@@ -139,6 +142,7 @@ func TestAccessMatrix_NonMemberSeesNothingOfAPrivateChannel(t *testing.T) {
 // The Bot tier is deny-by-default in both directions: a user session (cookie or Bearer) never satisfies a bot route,
 // and a bot-shaped Authorization header never satisfies a user route. Both answer a plain 401.
 func TestAccessMatrix_BotTier(t *testing.T) {
+	t.Parallel()
 	srv := testServer(t)
 	defer srv.Close()
 	user := registerAndLogin(t, srv, "bt_user", "password123!")

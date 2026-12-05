@@ -21,6 +21,7 @@ func restartCalled(u *updateEnv, wait time.Duration) bool {
 }
 
 func TestRestartHappyPathRestartsOnceAfterResponding(t *testing.T) {
+	t.Parallel()
 	u := newUpdateEnv(t, update.ModeBinary, nil)
 	u.updater.RestartDelay = 10 * time.Millisecond
 	resp := u.do(t, "POST", "/api/admin/restart", u.owner, ownerPW)
@@ -44,6 +45,7 @@ func TestRestartHappyPathRestartsOnceAfterResponding(t *testing.T) {
 }
 
 func TestRestartWrongOrMissingPassword(t *testing.T) {
+	t.Parallel()
 	u := newUpdateEnv(t, update.ModeBinary, nil)
 	for name, body := range map[string]any{
 		"wrong":   map[string]any{"password": "not-the-password"},
@@ -61,6 +63,7 @@ func TestRestartWrongOrMissingPassword(t *testing.T) {
 }
 
 func TestRestartRequiresOwnerAndAuth(t *testing.T) {
+	t.Parallel()
 	u := newUpdateEnv(t, update.ModeBinary, nil)
 	for name, tc := range map[string]struct {
 		tok  string
@@ -76,6 +79,7 @@ func TestRestartRequiresOwnerAndAuth(t *testing.T) {
 }
 
 func TestRestartRefusedWhenInstallCannotRestartItself(t *testing.T) {
+	t.Parallel()
 	cases := map[string]struct {
 		mode update.InstallMode
 		key  string
@@ -96,6 +100,7 @@ func TestRestartRefusedWhenInstallCannotRestartItself(t *testing.T) {
 }
 
 func TestRestartWithoutUpdaterIsUnsupported(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	owner, _, _ := e.seedRoles(t)
 	if got := e.do(t, "POST", "/api/admin/restart", owner, ownerPW); got.StatusCode != http.StatusNotImplemented {
@@ -104,6 +109,7 @@ func TestRestartWithoutUpdaterIsUnsupported(t *testing.T) {
 }
 
 func TestUpdateInfoReportsCanRestart(t *testing.T) {
+	t.Parallel()
 	if in := newUpdateEnv(t, update.ModeBinary, nil); !in.info(t, in.owner, "").CanRestart {
 		t.Error("binary install should report can_restart")
 	}

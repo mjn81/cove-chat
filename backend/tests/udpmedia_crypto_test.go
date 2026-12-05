@@ -33,6 +33,7 @@ func newKeyringPair(t *testing.T) (client, server *udpmedia.Keyring) {
 }
 
 func TestUDPMedia_RoundTripBothDirections(t *testing.T) {
+	t.Parallel()
 	cli, srv := newKeyringPair(t)
 	for _, tc := range []struct {
 		name     string
@@ -58,6 +59,7 @@ func TestUDPMedia_RoundTripBothDirections(t *testing.T) {
 // TestUDPMedia_KeyScheduleMatchesSpec re-derives the keys from docs/udp-media.md section 3 with raw HKDF and AES-GCM
 // calls and checks the library's packet bytes match, so the document and the code cannot drift apart.
 func TestUDPMedia_KeyScheduleMatchesSpec(t *testing.T) {
+	t.Parallel()
 	shared := bytes.Repeat([]byte{0x11}, 32)
 	cn := bytes.Repeat([]byte{0x22}, 16)
 	sn := bytes.Repeat([]byte{0x33}, 16)
@@ -109,6 +111,7 @@ func TestUDPMedia_KeyScheduleMatchesSpec(t *testing.T) {
 }
 
 func TestUDPMedia_TamperIsRejectedEverywhere(t *testing.T) {
+	t.Parallel()
 	cli, srv := newKeyringPair(t)
 	pkt, _ := cli.Seal(udpmedia.TypeMedia, []byte("payload-payload-payload"))
 	for i := 0; i < len(pkt); i++ {
@@ -125,6 +128,7 @@ func TestUDPMedia_TamperIsRejectedEverywhere(t *testing.T) {
 }
 
 func TestUDPMedia_WrongKeyAndWrongSession(t *testing.T) {
+	t.Parallel()
 	cli, _ := newKeyringPair(t)
 	_, otherSrv := newKeyringPair(t)
 	pkt, _ := cli.Seal(udpmedia.TypeMedia, []byte("x"))
@@ -150,6 +154,7 @@ func TestUDPMedia_WrongKeyAndWrongSession(t *testing.T) {
 }
 
 func TestUDPMedia_NoReflection(t *testing.T) {
+	t.Parallel()
 	cli, _ := newKeyringPair(t)
 	pkt, _ := cli.Seal(udpmedia.TypeMedia, []byte("x"))
 	// The client's own outbound packet must not verify as inbound (directional keys and nonce salts).
@@ -159,6 +164,7 @@ func TestUDPMedia_NoReflection(t *testing.T) {
 }
 
 func TestUDPMedia_ReplayAndReorderWindow(t *testing.T) {
+	t.Parallel()
 	cli, srv := newKeyringPair(t)
 	pkts := make([][]byte, 20)
 	for i := range pkts {
@@ -178,6 +184,7 @@ func TestUDPMedia_ReplayAndReorderWindow(t *testing.T) {
 }
 
 func TestUDPMedia_TooOldPacketIsRejected(t *testing.T) {
+	t.Parallel()
 	cli, srv := newKeyringPair(t)
 	first, _ := cli.Seal(udpmedia.TypeMedia, []byte("old"))
 	var last []byte
@@ -193,6 +200,7 @@ func TestUDPMedia_TooOldPacketIsRejected(t *testing.T) {
 }
 
 func TestUDPMedia_LossDoesNotBreakTheSession(t *testing.T) {
+	t.Parallel()
 	cli, srv := newKeyringPair(t)
 	var got int
 	for i := 0; i < 500; i++ {
@@ -211,6 +219,7 @@ func TestUDPMedia_LossDoesNotBreakTheSession(t *testing.T) {
 }
 
 func TestUDPMedia_RotationByClockAndExplicit(t *testing.T) {
+	t.Parallel()
 	cli, srv := newKeyringPair(t)
 	now := time.Now()
 	cli.SetClock(func() time.Time { return now })
@@ -269,6 +278,7 @@ func TestUDPMedia_RotationByClockAndExplicit(t *testing.T) {
 }
 
 func TestUDPMedia_ForgedNextEpochDoesNotRotate(t *testing.T) {
+	t.Parallel()
 	cli, srv := newKeyringPair(t)
 	good, _ := cli.Seal(udpmedia.TypeMedia, []byte("ok"))
 	forged := append([]byte{}, good...)
@@ -290,6 +300,7 @@ func TestUDPMedia_ForgedNextEpochDoesNotRotate(t *testing.T) {
 }
 
 func TestUDPMedia_RejectsMalformedAndOversize(t *testing.T) {
+	t.Parallel()
 	_, srv := newKeyringPair(t)
 	if _, _, err := srv.Open(nil); !errors.Is(err, udpmedia.ErrShortPacket) {
 		t.Errorf("nil: %v", err)
@@ -316,6 +327,7 @@ func TestUDPMedia_RejectsMalformedAndOversize(t *testing.T) {
 }
 
 func TestUDPMedia_HandshakeRejectsBadInput(t *testing.T) {
+	t.Parallel()
 	_, req, _ := udpmedia.NewClientJoin()
 	for name, mutate := range map[string]func(*udpmedia.JoinRequest){
 		"empty key":     func(r *udpmedia.JoinRequest) { r.ClientPub = "" },

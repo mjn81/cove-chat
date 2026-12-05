@@ -1,12 +1,14 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Bot, Compass, Hash, Loader2, Plus, Search, User, X } from 'lucide-react';
+import { Bot, Compass, Globe, Hash, Loader2, Plus, Search, User, X } from 'lucide-react';
 
 import { Avatar, ChannelAvatar } from '@/components/Avatar';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { EmptyState } from '@/components/empty-state';
 import { IconButton } from '@/components/icon-button';
+import { RemoteBadge } from '@/domains/federation/components/remote-badge';
+import { formatFederatedAddress } from '@/domains/federation/utils/federation';
 import { ModalShell } from '@/components/modal-shell';
 import { StatusDot } from '@/domains/users/components/status-dot';
 import { normalizeStatus } from '@/domains/users/utils/status';
@@ -73,12 +75,13 @@ const SearchPanel = ({
 	const user = useAuthStore((s) => s.user);
 	const relationships = useAuthStore((s) => s.relationships);
 	const s = useConversationSearch(onClose);
-	const { dms, groupChannels, publicChannels, people, items } = s.sections;
+	const { dms, groupChannels, publicChannels, people, address, items } = s.sections;
 
 	// Position of each row in the flattened list, so keyboard selection matches what is on screen.
 	const indexOf = (type: 'channel' | 'explore', id: string) =>
 		items.findIndex((it) => it.type === type && it.channel.id === id);
 	const indexOfUser = (id: string) => items.findIndex((it) => it.type === 'user' && it.user.id === id);
+	const addressIndex = items.findIndex((it) => it.type === 'address');
 
 	const counts: Record<SearchFilter, number | null> = { ...s.counts, explore: null, bots: null };
 	const botsSupported = useBotsSupported();
@@ -182,6 +185,7 @@ const SearchPanel = ({
 											title={
 												<>
 													{getChannelDisplayName(ch, user?.id ?? '')}
+													{ch.federated_domain && <RemoteBadge domain={ch.federated_domain} className="ms-1.5" />}
 													{blocked && (
 														<span className="ms-1.5 rounded bg-destructive/10 px-1 text-[10px] text-destructive">
 															{t('sidebar.blocked')}
@@ -223,6 +227,26 @@ const SearchPanel = ({
 										/>
 									);
 								})}
+							</Section>
+						)}
+
+						{address && (
+							<Section title={t('federation.search.section')}>
+								<SearchRow
+									selected={s.selectedIndex === addressIndex}
+									onClick={() => s.messageAddress(address)}
+									onHover={() => s.setSelectedIndex(addressIndex)}
+									leading={<Globe className="h-9 w-9 rounded-full bg-muted p-2 text-muted-foreground" />}
+									title={<span dir="ltr">{formatFederatedAddress(address.name, address.domain)}</span>}
+									subtitle={t('federation.search.hint', { domain: address.domain })}
+									trailing={
+										s.lookingUp ? (
+											<Loader2 className="h-4 w-4 animate-spin text-primary" />
+										) : (
+											<span className="text-xs text-muted-foreground">{t('search.message_user')}</span>
+										)
+									}
+								/>
 							</Section>
 						)}
 

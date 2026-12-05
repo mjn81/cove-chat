@@ -22,6 +22,9 @@ type ServerInfoResponse struct {
 	UserStickersEnabled bool `json:"user_stickers_enabled" example:"true"`
 	// PrivacyNotice is present when the server asks people to accept a privacy notice at sign-up.
 	PrivacyNotice *PrivacyNoticeInfo `json:"privacy_notice,omitempty"`
+	// FederationDomain is this server's name towards other servers (users' addresses are name@domain). Absent while
+	// federation is off.
+	FederationDomain string `json:"federation_domain,omitempty"`
 }
 
 // PrivacyNoticeInfo is the privacy notice shown on the sign-up screen.
@@ -46,6 +49,7 @@ func (h *Handler) GetServerInfo(w http.ResponseWriter, r *http.Request) {
 		RegistrationMode: h.registrationMode(),
 		NeedsOwner:       !h.Store.HasOwner(),
 		Demo:             h.Demo.Enabled,
+		FederationDomain: h.Federation.Domain(),
 	}
 	info.CaptchaRequired = h.captchaOn() && !info.NeedsOwner
 	emoji := h.emojiSettings()

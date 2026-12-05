@@ -53,6 +53,7 @@ func listSessions(t *testing.T, srv *httptest.Server, token string) []api.Sessio
 }
 
 func TestSessions_RequireAuth(t *testing.T) {
+	t.Parallel()
 	srv := testServer(t)
 	defer srv.Close()
 
@@ -68,6 +69,7 @@ func TestSessions_RequireAuth(t *testing.T) {
 	}
 }
 
+// Not parallel: it switches middleware.TrustProxyHeaders, which every server in the process reads.
 func TestSessions_LoginRecordsDeviceAndMarksCurrent(t *testing.T) {
 	srv := testServerWith(t, func(h *api.Handler) { h.Geo = stubGeo{} })
 	defer srv.Close()
@@ -113,6 +115,7 @@ func TestSessions_LoginRecordsDeviceAndMarksCurrent(t *testing.T) {
 }
 
 func TestSessions_TerminateOneKicksThatTokenOnly(t *testing.T) {
+	t.Parallel()
 	srv := testServer(t)
 	defer srv.Close()
 
@@ -138,6 +141,7 @@ func TestSessions_TerminateOneKicksThatTokenOnly(t *testing.T) {
 }
 
 func TestSessions_CannotTerminateAnotherUsersSession(t *testing.T) {
+	t.Parallel()
 	srv := testServer(t)
 	defer srv.Close()
 
@@ -158,6 +162,7 @@ func TestSessions_CannotTerminateAnotherUsersSession(t *testing.T) {
 }
 
 func TestSessions_TerminateOthersKeepsCurrent(t *testing.T) {
+	t.Parallel()
 	srv := testServer(t)
 	defer srv.Close()
 
@@ -177,6 +182,7 @@ func TestSessions_TerminateOthersKeepsCurrent(t *testing.T) {
 }
 
 func TestSessions_PasswordChangeRevokesOtherSessions(t *testing.T) {
+	t.Parallel()
 	srv := testServer(t)
 	defer srv.Close()
 
@@ -198,6 +204,7 @@ func TestSessions_PasswordChangeRevokesOtherSessions(t *testing.T) {
 }
 
 func TestSessions_TerminateClosesLiveWebSocket(t *testing.T) {
+	t.Parallel()
 	srv, _, cleanup := setupWhisperTestServer(t)
 	defer cleanup()
 
@@ -233,6 +240,7 @@ func TestSessions_TerminateClosesLiveWebSocket(t *testing.T) {
 	}
 }
 
+// Not parallel: it switches middleware.TrustProxyHeaders, which every server in the process reads.
 func TestClientIP_HandlesIPv6AndForwardedList(t *testing.T) {
 	middleware.TrustProxyHeaders = false
 	r := httptest.NewRequest(http.MethodGet, "/", nil)

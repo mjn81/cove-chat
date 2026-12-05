@@ -1,0 +1,13 @@
+Cove is starting as {{ .Values.replicaCount }} server pods.
+
+  kubectl -n {{ .Release.Namespace }} rollout status deployment/{{ include "cove.name" . }}
+
+The first account that registers becomes the server owner.
+
+Calls: open UDP {{ .Values.config.voice.webrtcPortMin }}-{{ .Values.config.voice.webrtcPortMax }}{{ if .Values.config.voice.turnEnabled }} and {{ .Values.config.voice.turnPort }}{{ end }} on every host that runs a server pod.
+{{- if .Values.hostNetwork }}
+Each pod needs its own host ({{ .Values.replicaCount }} schedulable hosts), and port 4000 listens on those hosts: firewall it.
+{{- end }}
+{{- if not .Values.config.trustProxyHeaders }}
+config.trustProxyHeaders is off: behind an ingress, per-address rate limits see every client as the ingress.
+{{- end }}

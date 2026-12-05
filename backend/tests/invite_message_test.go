@@ -30,16 +30,25 @@ func waitForMessage(t *testing.T, s *store.Store, channelID string, ciphertext [
 	t.Helper()
 	deadline := time.Now().Add(3 * time.Second)
 	for time.Now().Before(deadline) {
-		msgs, err := s.ListMessages(channelID, "", 50)
-		if err != nil {
-			t.Fatalf("list messages: %v", err)
+		if m := findMessage(t, s, channelID, ciphertext); m != nil {
+			return m
 		}
-		for i := range msgs {
-			if bytes.Equal(msgs[i].Ciphertext, ciphertext) {
-				return msgs[i]
-			}
+		time.Sleep(10 * time.Millisecond)
+	}
+	return nil
+}
+
+// findMessage looks once for a stored message with the given ciphertext.
+func findMessage(t *testing.T, s *store.Store, channelID string, ciphertext []byte) *models.Message {
+	t.Helper()
+	msgs, err := s.ListMessages(channelID, "", 50)
+	if err != nil {
+		t.Fatalf("list messages: %v", err)
+	}
+	for i := range msgs {
+		if bytes.Equal(msgs[i].Ciphertext, ciphertext) {
+			return msgs[i]
 		}
-		time.Sleep(25 * time.Millisecond)
 	}
 	return nil
 }
@@ -54,6 +63,7 @@ func newInviteChannel(t *testing.T, srvURL, token string) string {
 }
 
 func TestInviteMessage_IsStoredWithItsType(t *testing.T) {
+	t.Parallel()
 	srv, dataStore, cleanup := setupWhisperTestServer(t)
 	defer cleanup()
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
@@ -85,6 +95,7 @@ func TestInviteMessage_IsStoredWithItsType(t *testing.T) {
 }
 
 func TestMessage_UnknownTypeIsRejected(t *testing.T) {
+	t.Parallel()
 	srv, dataStore, cleanup := setupWhisperTestServer(t)
 	defer cleanup()
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
@@ -114,6 +125,7 @@ func TestMessage_UnknownTypeIsRejected(t *testing.T) {
 }
 
 func TestInviteMessage_CannotBeEdited(t *testing.T) {
+	t.Parallel()
 	srv, dataStore, cleanup := setupWhisperTestServer(t)
 	defer cleanup()
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)

@@ -23,6 +23,7 @@ func publicUser(u *models.User) *UserResponse {
 		BannerColor: u.BannerColor,
 		CustomMsg:   u.CustomMsg,
 		IsBot:       u.IsBot(),
+		IsRemote:    u.IsRemote(),
 	}
 }
 

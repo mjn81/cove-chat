@@ -1,6 +1,7 @@
 package tests
 
 import (
+	"fmt"
 	"context"
 	"net/http"
 	"net/http/httptest"
@@ -77,6 +78,7 @@ func dialWithOrigin(t *testing.T, srv *httptest.Server, token, origin string) er
 // The desktop shell connects with its own origin, which is never the server's frontend_origin. REST already
 // allows it (CORS); the WebSocket must too, or the desktop app logs in but stays offline and cannot decrypt.
 func TestWS_ProductionAcceptsDesktopOriginsAndConfiguredWebOrigin(t *testing.T) {
+	t.Parallel()
 	srv, token := prodHub(t)
 	for _, origin := range []string{
 		"https://chat.example.test", // the configured web origin
@@ -92,6 +94,7 @@ func TestWS_ProductionAcceptsDesktopOriginsAndConfiguredWebOrigin(t *testing.T) 
 }
 
 func TestWS_ProductionStillRejectsForeignOrigins(t *testing.T) {
+	t.Parallel()
 	srv, token := prodHub(t)
 	for _, origin := range []string{"https://evil.example", "http://localhost:34115", "http://wails.localhost.evil.example"} {
 		if err := dialWithOrigin(t, srv, token, origin); err == nil {
@@ -103,19 +106,29 @@ func TestWS_ProductionStillRejectsForeignOrigins(t *testing.T) {
 // A connection starts a background push of channel keys that reads the database. Shutting down right after a
 // client connects used to close the database underneath it and panic ("DB Closed"), crashing the process.
 func TestWS_ShutdownWaitsForConnectionWork(t *testing.T) {
+	t.Parallel()
+	// The rounds are independent (each has its own server and database), so they run side by side; that also
+	// makes the shutdown races more likely, not less.
 	for i := 0; i < 60; i++ {
-		srv, token, shutdown := prodHubManual(t)
-		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-		conn, _, err := websocket.Dial(ctx, "ws"+srv.URL[4:]+"/ws", &websocket.DialOptions{
-			HTTPHeader: http.Header{"Authorization": []string{"Bearer " + token}},
+		t.Run(fmt.Sprintf("round-%d", i), func(t *testing.T) {
+			t.Parallel()
+			shutdownRound(t, i)
 		})
-		cancel()
-		if err != nil {
-			t.Fatalf("round %d: dial: %v", i, err)
-		}
-		// The client leaves first (as in the CI crash), so the server closes immediately and the database is
-		// shut while the key push may still be running.
-		_ = conn.CloseNow()
-		shutdown() // must not panic or leave goroutines touching a closed database
 	}
+}
+
+func shutdownRound(t *testing.T, i int) {
+	srv, token, shutdown := prodHubManual(t)
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	conn, _, err := websocket.Dial(ctx, "ws"+srv.URL[4:]+"/ws", &websocket.DialOptions{
+		HTTPHeader: http.Header{"Authorization": []string{"Bearer " + token}},
+	})
+	cancel()
+	if err != nil {
+		t.Fatalf("round %d: dial: %v", i, err)
+	}
+	// The client leaves first (as in the CI crash), so the server closes immediately and the database is
+	// shut while the key push may still be running.
+	_ = conn.CloseNow()
+	shutdown() // must not panic or leave goroutines touching a closed database
 }

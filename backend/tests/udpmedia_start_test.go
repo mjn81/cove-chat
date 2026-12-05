@@ -62,6 +62,7 @@ func TestMediaRouterStart_RawUDPModeServesOnPort(t *testing.T) {
 }
 
 func TestMediaRouterStart_RawUDPWithoutPortOpensNoSocket(t *testing.T) {
+	t.Parallel()
 	e := newCallEnv(t, mediarouter.Config{})
 	r, conn, err := mediarouter.Start("raw_udp", 0, mediarouter.Config{BindAddr: "127.0.0.1"}, e.members, e.sender)
 	if err != nil || conn != nil {

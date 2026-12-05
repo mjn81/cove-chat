@@ -11,12 +11,14 @@ import (
 var semver = regexp.MustCompile(`^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$`)
 
 func TestVersion_DefaultIsSemver(t *testing.T) {
+	t.Parallel()
 	if !semver.MatchString(version.Version) {
 		t.Fatalf("version.Version = %q, want MAJOR.MINOR.PATCH[-pre]", version.Version)
 	}
 }
 
 func TestVersion_DisplayIsPrefixed(t *testing.T) {
+	t.Parallel()
 	want := "Cove v" + version.Version
 	if got := version.Display(); got != want {
 		t.Fatalf("Display() = %q, want %q", got, want)

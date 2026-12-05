@@ -12,6 +12,7 @@ import { useAuthStore } from '@/store/store';
 import { useAdminConfig, useUpdateAdminConfig } from '../api/use-admin';
 import { adminErrorMessage } from '../utils/admin-errors';
 import type { ConfigSetting, ConfigValue } from '../types/admin.types';
+import { parseDomains, sameValue } from '../utils/config-values';
 import { ServerRestartControl } from './server-restart-control';
 import { StepUpDialog } from './step-up-dialog';
 
@@ -31,6 +32,8 @@ function SettingControl({
 	const { t } = useTranslation();
 	const label = t(`admin.config.keys.${setting.key}`, { defaultValue: setting.key });
 	switch (setting.type) {
+		case 'domains':
+			return <DomainsInput value={value} disabled={disabled} label={label} onChange={onChange} />;
 		case 'bool':
 			return <Switch checked={Boolean(value)} onCheckedChange={onChange} disabled={disabled} aria-label={label} />;
 		case 'enum':
@@ -78,6 +81,42 @@ function SettingControl({
 	}
 }
 
+/** A list of domain names, typed with commas or spaces between them. The text is kept as typed while editing. */
+function DomainsInput({
+	value,
+	disabled,
+	label,
+	onChange,
+}: {
+	value: ConfigValue;
+	disabled: boolean;
+	label: string;
+	onChange: (v: ConfigValue) => void;
+}) {
+	const list = Array.isArray(value) ? value : [];
+	const [text, setText] = useState<string | null>(null);
+	// The typed text is only used while it still means the current value (discarding changes resets it).
+	const shown = text !== null && sameValue(parseDomains(text), list) ? text : list.join(', ');
+	return (
+		<Input
+			className="w-72"
+			dir="ltr"
+			value={shown}
+			disabled={disabled}
+			aria-label={label}
+			placeholder="chat.example.org"
+			autoComplete="off"
+			autoCorrect="off"
+			autoCapitalize="off"
+			spellCheck={false}
+			onChange={(e) => {
+				setText(e.target.value);
+				onChange(parseDomains(e.target.value));
+			}}
+		/>
+	);
+}
+
 /**
  * Schema-driven editor for config.toml. The server decides which keys exist
  * and which need the owner; this panel never invents a setting.
@@ -92,7 +131,7 @@ export function ConfigPanel() {
 
 	// Registration and emoji/stickers live in their own tabs (the emoji group has a list setting this form cannot edit).
 	const settings = (config.data?.settings ?? []).filter((s) => s.key !== 'registration.mode' && s.group !== 'emoji');
-	const dirty = settings.filter((s) => s.key in draft && draft[s.key] !== s.value);
+	const dirty = settings.filter((s) => s.key in draft && !sameValue(draft[s.key], s.value));
 	const needsOwner = dirty.some((s) => s.owner_only);
 	const invalid = dirty.some((s) => draft[s.key] === '');
 

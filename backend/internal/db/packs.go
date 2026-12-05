@@ -122,8 +122,20 @@ func (d *DB) View(fn func(*Tx) error) error {
 	return d.eng.View(func(r engine.Reader) error { return fn(&Tx{r: r}) })
 }
 
+// HasPrefix reports whether any key starts with prefix, reading no values.
+func (d *DB) HasPrefix(prefix string) (bool, error) {
+	found := false
+	err := d.eng.Scan([]byte(prefix), engine.ScanOpts{KeysOnly: true, Limit: 1}, func(_, _ []byte) error {
+		found = true
+		return nil
+	})
+	return found, err
+}
+
 // ScanJSON decodes every value under prefix into a new element made by newFn (a read-only convenience).
-func (d *DB) ScanJSON(prefix string, newFn func() any) ([]any, error) { return d.listByPrefix(prefix, newFn) }
+func (d *DB) ScanJSON(prefix string, newFn func() any) ([]any, error) {
+	return d.listByPrefix(prefix, newFn)
+}
 
 // SetKey stores v as JSON under key.
 func (d *DB) SetKey(key string, v any) error { return d.set(key, v) }

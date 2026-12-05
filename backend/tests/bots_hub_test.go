@@ -77,6 +77,7 @@ func (e *botEnv) sealed(t *testing.T, channelID, text string) map[string]any {
 }
 
 func TestBotHub_PeopleMessagesReachBotsAndBotMessagesReachPeople(t *testing.T) {
+	t.Parallel()
 	e := newBotEnv(t)
 	wsURL := e.withHub(t)
 	gw := e.gatewayServer(t)
@@ -172,6 +173,7 @@ func TestBotHub_PeopleMessagesReachBotsAndBotMessagesReachPeople(t *testing.T) {
 }
 
 func TestBotHub_NoBotEverSeesWhispersOrKeys(t *testing.T) {
+	t.Parallel()
 	e := newBotEnv(t)
 	wsURL := e.withHub(t)
 	gw := e.gatewayServer(t)
@@ -201,6 +203,48 @@ func TestBotHub_NoBotEverSeesWhispersOrKeys(t *testing.T) {
 			if strings.Contains(s, banned) {
 				t.Fatalf("the bot gateway leaked %q: %s", banned, s)
 			}
+		}
+	}
+}
+
+// A person's message reaches exactly the bots installed in that channel: not a bot that was uninstalled from it and
+// not one that only lives in another channel (this exercises the dispatcher's channel-to-bots lookup).
+func TestBotHub_PeopleMessagesReachOnlyBotsInstalledInThatChannel(t *testing.T) {
+	t.Parallel()
+	e := newBotEnv(t)
+	wsURL := e.withHub(t)
+	gw := e.gatewayServer(t)
+	ch := e.channel(t, "room")
+	other := e.channel(t, "elsewhere")
+	inside := e.createBot(t, e.admin, "inside", nil)
+	removed := e.createBot(t, e.admin, "removed", nil)
+	away := e.createBot(t, e.admin, "away", nil)
+	e.install(t, ch, inside.ID, models.ScopeMessagesRead)
+	e.install(t, ch, removed.ID, models.ScopeMessagesRead)
+	e.install(t, other, away.ID, models.ScopeMessagesRead)
+	wantStatus(t, e.do(t, "DELETE", "/api/channels/"+ch+"/bots/"+removed.ID, e.owner, nil), http.StatusOK)
+
+	ic, _, _ := dialGateway(t, gw, inside.Token)
+	defer ic.CloseNow()
+	rc, _, _ := dialGateway(t, gw, removed.Token)
+	defer rc.CloseNow()
+	ac, _, _ := dialGateway(t, gw, away.Token)
+	defer ac.CloseNow()
+
+	user := dialUser(t, wsURL, e.member)
+	userSend(t, user, "message", e.sealed(t, ch, "only for the room"))
+
+	var got struct{ Content string }
+	_ = json.Unmarshal(readEvent(t, ic, "message_create"), &got)
+	if got.Content != "only for the room" {
+		t.Fatalf("the installed bot got %q", got.Content)
+	}
+	for name, c := range map[string]*websocket.Conn{"uninstalled": rc, "other channel": ac} {
+		ctx, cancel := context.WithTimeout(context.Background(), 600*time.Millisecond)
+		_, data, err := c.Read(ctx)
+		cancel()
+		if err == nil && strings.Contains(string(data), "message_create") {
+			t.Fatalf("the %s bot must not receive the message: %s", name, data)
 		}
 	}
 }

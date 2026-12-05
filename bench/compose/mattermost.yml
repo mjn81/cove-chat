@@ -2,17 +2,23 @@
 name: covebench-mattermost
 services:
   db:
-    image: postgres:16.4-alpine
+    image: postgres:17.12-alpine
+    # The default of 100 connections is exhausted under load, which would measure this file, not the product.
+    command: ["postgres", "-c", "max_connections=500"]
     environment:
       POSTGRES_USER: mmuser
       POSTGRES_PASSWORD: mmpass
       POSTGRES_DB: mattermost
   mattermost:
-    image: mattermost/mattermost-team-edition:9.11.2
+    image: mattermost/mattermost-team-edition:12.1.1
     depends_on: [db]
     ports:
-      - "8065:8065"
+      - "127.0.0.1:8065:8065"
     environment:
       MM_SQLSETTINGS_DRIVERNAME: postgres
       MM_SQLSETTINGS_DATASOURCE: postgres://mmuser:mmpass@db:5432/mattermost?sslmode=disable&connect_timeout=10
       MM_SERVICESETTINGS_SITEURL: http://localhost:8065
+      # Load tests create their users at once and put them all in one team.
+      MM_TEAMSETTINGS_MAXUSERSPERTEAM: "10000"
+      MM_RATELIMITSETTINGS_ENABLE: "false"
+      MM_SERVICESETTINGS_ENABLEBOTACCOUNTCREATION: "false"
