@@ -2,16 +2,18 @@
 name: covebench-nextcloud
 services:
   db:
-    image: postgres:16.4-alpine
+    image: postgres:17.12-alpine
+    # The default of 100 connections is exhausted under load, which would measure this file, not the product.
+    command: ["postgres", "-c", "max_connections=500"]
     environment:
       POSTGRES_USER: nextcloud
       POSTGRES_PASSWORD: nextcloud
       POSTGRES_DB: nextcloud
   nextcloud:
-    image: nextcloud:29.0.6-apache
+    image: nextcloud:35.0.3-apache
     depends_on: [db]
     ports:
-      - "127.0.0.1:8080:80"
+      - "127.0.0.1:${NEXTCLOUD_BENCH_PORT:-8080}:80"
     environment:
       POSTGRES_HOST: db
       POSTGRES_USER: nextcloud

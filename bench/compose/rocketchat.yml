@@ -2,7 +2,7 @@
 name: covebench-rocketchat
 services:
   mongodb:
-    image: mongo:6.0.16
+    image: mongo:8.0.38
     command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
     healthcheck:
       test: ["CMD", "mongosh", "--quiet", "--eval", "try { rs.status().ok } catch (e) { rs.initiate({_id: 'rs0', members: [{_id: 0, host: 'mongodb:27017'}]}).ok }"]
@@ -10,7 +10,7 @@ services:
       timeout: 10s
       retries: 30
   rocketchat:
-    image: rocket.chat:6.10.1
+    image: rocket.chat:9.0.0
     depends_on:
       mongodb:
         condition: service_healthy
@@ -21,3 +21,17 @@ services:
       MONGO_OPLOG_URL: mongodb://mongodb:27017/local?replicaSet=rs0
       ROOT_URL: http://localhost:3000
       PORT: "3000"
+      # A first administrator, no setup wizard and no request limits, so load tests can run.
+      ADMIN_USERNAME: benchadmin
+      ADMIN_PASS: benchmark-only-password
+      ADMIN_EMAIL: benchadmin@example.test
+      OVERWRITE_SETTING_Show_Setup_Wizard: completed
+      OVERWRITE_SETTING_Accounts_TwoFactorAuthentication_Enabled: "false"
+      OVERWRITE_SETTING_API_Enable_Rate_Limiter: "false"
+      OVERWRITE_SETTING_DDP_Rate_Limit_IP_Enabled: "false"
+      OVERWRITE_SETTING_DDP_Rate_Limit_User_Enabled: "false"
+      OVERWRITE_SETTING_DDP_Rate_Limit_Connection_Enabled: "false"
+      OVERWRITE_SETTING_DDP_Rate_Limit_User_By_Method_Enabled: "false"
+      OVERWRITE_SETTING_DDP_Rate_Limit_Connection_By_Method_Enabled: "false"
+      OVERWRITE_SETTING_Accounts_TwoFactorAuthentication_By_Email_Enabled: "false"
+      OVERWRITE_SETTING_Accounts_Send_Email_When_Activating: "false"

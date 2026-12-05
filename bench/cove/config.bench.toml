@@ -52,9 +52,9 @@ path = "./data/db"
 
 [rate_limit]
 # Global rate limit: max requests per second per IP address.
-global_rps = 100
+global_rps = 100000
 # Strict rate limit for auth endpoints (/api/login, /api/register).
-auth_rps = 5
+auth_rps = 100000
 
 [voice]
 # Group audio/video calling + screen share engine.
