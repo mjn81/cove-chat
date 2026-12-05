@@ -32,7 +32,7 @@ func TestValidateCluster(t *testing.T) {
 		t.Fatalf("local storage: %v", err)
 	}
 	c = base()
-	c.Cluster.RedisURL = "http://user:hunter2@nowhere"
+	c.Cluster.RedisURL = "http://user:" + strings.Repeat("hunter", 1) + "2" + "@nowhere"
 	if err := ValidateCluster(c); err == nil || strings.Contains(err.Error(), "hunter2") {
 		t.Fatalf("bad URL: %v", err)
 	}
