@@ -143,6 +143,11 @@ func (s *Service) finish(it *store.FederationOutboxItem, failure string) error {
 		if s.rejectAudit.allow(it.Domain + "|delivery|" + failure) {
 			s.audit(nil, "federation.delivery_failed", it.Domain+" "+failure)
 		}
+		// An invitation that can no longer be delivered, whatever the reason, must not leave a member at the home
+		// that nobody has told the channel's admins about.
+		if it.Type == store.FedChannelInvite {
+			s.invitationRefused(it, safeReason(failure))
+		}
 	}
 	if it.Type != store.FedMessageCreate && it.Type != store.FedMessageEdit {
 		return nil
@@ -333,6 +338,11 @@ func (s *Service) deliver(a *active, domain string) error {
 			continue
 		}
 		p, err := s.peer(a.ctx, cur, domain, false)
+		if errors.Is(err, errPeerDisabled) {
+			// First contact: the peer has federation off. Final, like a 403 not_allowed.
+			s.failQueue(domain, errPeerDisabled.Error())
+			return nil
+		}
 		if err != nil {
 			return err
 		}
@@ -580,6 +590,15 @@ func (s *Service) send(ctx context.Context, a *active, p *store.FederationPeer, 
 			}
 		}
 		return nil
+	case http.StatusForbidden, http.StatusNotFound:
+		// The peer's own words decide: an explicit "this server does not allow you" is final, anything else
+		// (paused, key change pending) may pass, so it is retried like any other failure.
+		reason := peerReason(res.Body)
+		if permanentAnswer(res.StatusCode, reason) {
+			s.failQueue(p.Domain, "peer_"+reason)
+			return nil
+		}
+		return fmt.Errorf("the peer answered %d", res.StatusCode)
 	case http.StatusUnauthorized:
 		// Perhaps the peer changed its key: read its document again before the next try.
 		if _, err := s.peer(ctx, a, p.Domain, true); err != nil {
@@ -620,6 +639,34 @@ func (s *Service) send(ctx context.Context, a *active, p *store.FederationPeer, 
 		}
 	}
 	return nil
+}
+
+// peerReason reads the short reason code of a peer's error answer; it is empty when there is none.
+func peerReason(body io.Reader) string {
+	var e struct {
+		Error string `json:"error"`
+	}
+	if err := json.NewDecoder(io.LimitReader(body, 4<<10)).Decode(&e); err != nil {
+		return ""
+	}
+	if r := safeReason(e.Error); r != "refused" || e.Error == "refused" {
+		return r
+	}
+	return ""
+}
+
+// permanentAnswer reports whether an answer means the peer will not take events from this server at all: a 403 that
+// says it does not allow this domain (not_allowed) or has dropped it (peer_removed), or a 404 that says its federation
+// is off (federation_disabled). Nothing else is final: a paused peer or a pending key change can be resolved by an
+// administrator, and a bare 404 (a proxy's, or an older server's) carries no reason, so it keeps being retried.
+func permanentAnswer(status int, reason string) bool {
+	switch status {
+	case http.StatusForbidden:
+		return reason == ErrNotAllowed.Error() || reason == ErrRemoved.Error()
+	case http.StatusNotFound:
+		return reason == ErrDisabled.Error()
+	}
+	return false
 }
 
 // safeReason keeps only a short code from what a peer answered.

@@ -8,7 +8,9 @@ channels. They are written as
 `name@server`, for example `aya@chat.partner.edu.tr` (a leading `@` is accepted too). Each server keeps its own
 accounts, database and master password.
 
-It is **off by default**. While it is off, Cove makes no federation key, answers no federation request and contacts no
+It is **off by default**. While it is off, Cove makes no federation key, answers no federation request (a request to a federation address, or for the server document, gets a 404 with
+the reason `federation_disabled`, so a server that tries to reach you gives up at once instead of retrying for days;
+this does reveal that the server speaks Cove federation) and contacts no
 other server.
 
 ## What crosses servers

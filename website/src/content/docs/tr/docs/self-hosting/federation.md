@@ -5,7 +5,7 @@ description: Cove sunucunuzdaki kişilerin diğer Cove sunucularındaki kişiler
 
 Federasyon, sizin sunucunuzdaki bir kişinin başka Cove sunucularındaki kişilerle doğrudan mesajlarda ve paylaşılan kanallarda konuşabilmesini sağlar. Bu kişiler `name@server` biçiminde yazılır, örneğin `aya@chat.partner.edu.tr` (baştaki `@` de kabul edilir). Her sunucu kendi hesaplarını, veritabanını ve ana parolasını tutar.
 
-Bu özellik **varsayılan olarak kapalıdır**. Kapalıyken Cove hiçbir federasyon anahtarı üretmez, hiçbir federasyon isteğini yanıtlamaz ve başka hiçbir sunucuyla bağlantı kurmaz.
+Bu özellik **varsayılan olarak kapalıdır**. Kapalıyken Cove hiçbir federasyon anahtarı üretmez, hiçbir federasyon isteğini yanıtlamaz (federasyon adreslerine ya da sunucu belgesine gelen isteğe `federation_disabled` gerekçesiyle 404 döner; böylece size ulaşmaya çalışan sunucu günlerce yeniden denemek yerine hemen vazgeçer; bu, sunucunun Cove federasyonunu bildiğini açığa çıkarır) ve başka hiçbir sunucuyla bağlantı kurmaz.
 
 ## Sunucular arasında ne geçer
 

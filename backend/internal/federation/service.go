@@ -25,16 +25,19 @@ import (
 
 // Why a federation operation is refused. The text doubles as the reason shown to admins and stored on messages.
 var (
-	ErrDisabled     = errors.New("federation_disabled")
-	ErrBadAddress   = errors.New("bad_address")
-	ErrOwnDomain    = errors.New("own_domain")
-	ErrNotAllowed   = errors.New("not_allowed")
+	ErrDisabled   = errors.New("federation_disabled")
+	ErrBadAddress = errors.New("bad_address")
+	ErrOwnDomain  = errors.New("own_domain")
+	ErrNotAllowed = errors.New("not_allowed")
 	// ErrChannelHasBots refuses sharing a channel a bot is installed in.
 	ErrChannelHasBots = errors.New("channel_has_bots")
-	ErrPaused       = errors.New("peer_paused")
-	ErrRemoved      = errors.New("peer_removed")
-	ErrKeyChanged   = errors.New("key_changed")
-	ErrUnreachable  = errors.New("peer_unreachable")
+	ErrPaused         = errors.New("peer_paused")
+	ErrRemoved        = errors.New("peer_removed")
+	ErrKeyChanged     = errors.New("key_changed")
+	ErrUnreachable    = errors.New("peer_unreachable")
+	// errPeerDisabled: the peer answered that its federation is off. It is always wrapped together with
+	// ErrUnreachable, so callers that only know the latter keep working.
+	errPeerDisabled = errors.New("peer_federation_disabled")
 	ErrUserNotFound = errors.New("user_not_found")
 	ErrPeerLimit    = errors.New("peer_limit")
 )
@@ -385,15 +388,21 @@ func (s *Service) audit(actor *models.User, action, target string) {
 	}
 }
 
-// Wrap serves the federation routes in front of next while the service is on. While it is off every request goes to
-// next untouched, so the server behaves as if federation did not exist.
+// Wrap serves the federation routes in front of next while the service is on. While it is off, the federation routes
+// (and the discovery document) answer 404 with the reason federation_disabled, so a peer can tell "this server has
+// federation off" from a proxy's or an unrelated server's 404 and stops retrying; every other request goes to next
+// untouched. A server whose service was never built (nil) does not answer them at all.
 func (s *Service) Wrap(next http.Handler) http.Handler {
 	if s == nil {
 		return next
 	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if (strings.HasPrefix(r.URL.Path, "/fed/") || strings.HasPrefix(r.URL.Path, "/.well-known/cove/")) && s.Enabled() {
-			s.mux.ServeHTTP(w, r)
+		if strings.HasPrefix(r.URL.Path, "/fed/") || strings.HasPrefix(r.URL.Path, "/.well-known/cove/") {
+			if s.Enabled() {
+				s.mux.ServeHTTP(w, r)
+			} else {
+				writeError(w, http.StatusNotFound, ErrDisabled.Error())
+			}
 			return
 		}
 		next.ServeHTTP(w, r)

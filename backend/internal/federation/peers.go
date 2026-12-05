@@ -69,6 +69,9 @@ func (s *Service) fetchDocument(ctx context.Context, a *active, domain string) (
 	}
 	defer func() { _ = res.Body.Close() }()
 	if res.StatusCode != http.StatusOK {
+		if res.StatusCode == http.StatusNotFound && peerReason(res.Body) == ErrDisabled.Error() {
+			return nil, fmt.Errorf("%w: %w", ErrUnreachable, errPeerDisabled)
+		}
 		return nil, fmt.Errorf("%w: %s answered %d", ErrUnreachable, wellKnownPath, res.StatusCode)
 	}
 	var doc serverDocument
@@ -153,6 +156,9 @@ func (s *Service) peer(ctx context.Context, a *active, domain string, refresh bo
 		}
 		if pinned {
 			return p, ErrKeyChanged
+		}
+		if errors.Is(err, errPeerDisabled) {
+			return p, err // wraps ErrUnreachable
 		}
 		return p, ErrUnreachable
 	}
