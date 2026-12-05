@@ -54,7 +54,7 @@ class TurkishTranslationsTest {
 
     @Test fun everyPatternRendersTurkish() {
         val samples = listOf(
-            "Created Jan 5", "Message #general", "Download 4,7 MB", "Add 5 members", "Couldn't add bob: nope", "5 min ago", "5 h ago", "5 d ago",
+            "Created Jan 5", "bob@b.example.com could not be invited: their server did not accept it.", "Message #general", "Download 4,7 MB", "Add 5 members", "Couldn't add bob: nope", "5 min ago", "5 h ago", "5 d ago",
             "Too many attempts. Try again in 5 s", "Sign bob out of your account?", "5 members", "5 in call",
             "Public · 5 members", "ADMIN — 5", "Pending (5)", "Replying to bob", "Welcome to #general!",
             "This is the start of the #general channel.", "This is the beginning of your direct message history with bob.",
