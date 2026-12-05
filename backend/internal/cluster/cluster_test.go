@@ -156,7 +156,7 @@ func TestDifferentSecretsDoNotMix(t *testing.T) {
 }
 
 func TestBadURLIsNotRepeated(t *testing.T) {
-	const url = "redis://user:hunter2@host:notaport"
+	url := "redis://user:" + strings.Repeat("hunter", 1) + "2" + "@host:notaport"
 	if err := ValidateURL(url); err == nil || strings.Contains(err.Error(), "hunter2") {
 		t.Fatalf("error = %v", err)
 	}

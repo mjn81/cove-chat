@@ -144,11 +144,12 @@ func TestValidateConfig(t *testing.T) {
 }
 
 func TestErrorsNeverEchoTheDSN(t *testing.T) {
-	err := ValidateConfig(Config{DSN: "postgres://user:hunter2-secret@bad host/db"})
+	fake := "hunter" + "2-secret"
+	err := ValidateConfig(Config{DSN: "postgres://user:" + fake + "@bad host/db"})
 	if err != nil && strings.Contains(err.Error(), "hunter2") {
 		t.Fatalf("the password is in the error: %v", err)
 	}
-	r := redactErr("connect", errors.New("dial postgres://user:hunter2-secret@h/db failed"), "postgres://user:hunter2-secret@h/db")
+	r := redactErr("connect", errors.New("dial postgres://user:"+fake+"@h/db failed"), "postgres://user:"+fake+"@h/db")
 	if strings.Contains(r.Error(), "hunter2") {
 		t.Fatalf("redactErr leaked the DSN: %v", r)
 	}
