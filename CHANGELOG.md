@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.11.11](https://github.com/mjn81/cove-chat/compare/v0.11.10...v0.11.11) (2026-12-05)
+
+
+### Bug Fixes
+
+* **db:** allow more retries of a serialization failure on a hot row ([d37526b](https://github.com/mjn81/cove-chat/commit/d37526bfa6e89562f326f493314cc9b14b699e8d))
+* **ws:** close a socket whose session ended during the upgrade ([3b249b8](https://github.com/mjn81/cove-chat/commit/3b249b80dc837273facf29bf88d3b6223d3af800))
+* **ws:** close a socket whose session ended during the upgrade ([baae40b](https://github.com/mjn81/cove-chat/commit/baae40ba649fde5ab8a4ecf3c64602ff00bdaa45))
+
 ## [0.11.10](https://github.com/mjn81/cove-chat/compare/v0.11.9...v0.11.10) (2026-12-05)
 
 
