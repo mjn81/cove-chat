@@ -443,6 +443,14 @@ func (h *Hub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		limiter:    newTokenBucket(clientEventsPerSecond, clientEventBurst),
 	}
 	h.register(client)
+	// The upgrade response reaches the peer before the client is registered, so a session terminated in between was
+	// not found by DisconnectSession. Termination deletes the session before disconnecting, so checking again now
+	// that the client is registered leaves no gap: either the disconnect sees the client or this check sees the end.
+	if _, err := h.sessions.Validate(token); err != nil {
+		h.unregister(client)
+		_ = conn.Close(websocket.StatusPolicyViolation, "session terminated")
+		return
+	}
 	if h.cluster != nil {
 		_ = h.setPresence(session.UserID)
 	}
