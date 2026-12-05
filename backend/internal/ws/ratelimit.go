@@ -28,21 +28,18 @@ func newTokenBucket(rate, burst float64) *tokenBucket {
 	return &tokenBucket{tokens: burst, last: time.Now(), rate: rate, burst: burst}
 }
 
-// allow consumes one token and reports whether the event may proceed.
-func (b *tokenBucket) allow() bool {
+// take consumes one token and returns how long the event must wait for it, zero when it may proceed now.
+func (b *tokenBucket) take() time.Duration {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	now := time.Now()
-	b.tokens += now.Sub(b.last).Seconds() * b.rate
-	if b.tokens > b.burst {
-		b.tokens = b.burst
-	}
+	b.tokens = min(b.tokens+now.Sub(b.last).Seconds()*b.rate, b.burst)
 	b.last = now
-	if b.tokens < 1 {
-		return false
-	}
 	b.tokens--
-	return true
+	if b.tokens >= 0 {
+		return 0
+	}
+	return time.Duration(-b.tokens / b.rate * float64(time.Second))
 }
 
 // effectiveStatus is the presence a user should show while connected: their explicit preference when they set one

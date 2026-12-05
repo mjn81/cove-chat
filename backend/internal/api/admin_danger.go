@@ -1,18 +1,17 @@
 package api
 
 import (
-	"errors"
-	"mime/multipart"
 	"bytes"
+	"cove/backend/internal/crypto"
 	"crypto/aes"
 	"crypto/cipher"
 	"crypto/rand"
+	"errors"
 	"io"
+	"mime/multipart"
 	"net/http"
 	"os"
 	"time"
-
-	"golang.org/x/crypto/argon2"
 
 	"cove/backend/internal/logger"
 	"cove/backend/internal/models"
@@ -79,7 +78,7 @@ func DecryptBackup(data []byte, passphrase string) ([]byte, error) {
 }
 
 func backupGCM(passphrase string, salt []byte) (cipher.AEAD, error) {
-	key := argon2.IDKey([]byte(passphrase), salt, 3, 64*1024, 2, 32)
+	key := crypto.IDKey([]byte(passphrase), salt, 3, 64*1024, 2)
 	block, err := aes.NewCipher(key)
 	if err != nil {
 		return nil, err

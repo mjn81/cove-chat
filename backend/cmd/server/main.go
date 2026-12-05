@@ -35,6 +35,8 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"runtime"
+	"runtime/debug"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -54,10 +56,12 @@ import (
 	"cove/backend/internal/config"
 	"cove/backend/internal/crypto"
 	"cove/backend/internal/db"
+	badgerengine "cove/backend/internal/db/engine/badger"
 	"cove/backend/internal/federation"
 	"cove/backend/internal/geoip"
 	"cove/backend/internal/logger"
 	"cove/backend/internal/mediarouter"
+	"cove/backend/internal/memory"
 	"cove/backend/internal/middleware"
 	"cove/backend/internal/models"
 	"cove/backend/internal/observe"
@@ -69,6 +73,20 @@ import (
 	httpSwagger "github.com/swaggo/http-swagger"
 )
 
+// fitMemory sizes password hashing and the embedded database's buffers to the memory the process may use.
+func fitMemory() {
+	budget := memory.Budget()
+	p := memory.For(budget, runtime.NumCPU())
+	crypto.LimitHashing(p.Hashes, p.Small)
+	badgerengine.Compact = p.Small
+	if p.SoftLimit > 0 && os.Getenv("GOMEMLIMIT") == "" {
+		debug.SetMemoryLimit(p.SoftLimit)
+	}
+	if p.Small {
+		logger.Infof("memory: %d MiB available, using small buffers and %d password hash(es) at a time", budget>>20, p.Hashes)
+	}
+}
+
 func main() {
 	// ── 1. Load config ────────────────────────────────────────────────────
 	cfg, err := config.Load()
@@ -76,6 +94,8 @@ func main() {
 		logger.Fatalf("Config load failed: %v", err)
 	}
 	middleware.TrustProxyHeaders = cfg.Server.TrustProxyHeaders
+	// Before the first password hash and before any database is opened.
+	fitMemory()
 
 	if err := backends.ValidateConfig(cfg); err != nil {
 		logger.Fatalf("%v", err)
@@ -117,6 +137,10 @@ func main() {
 	if len(repaired.Removed) > 0 {
 		logger.Warnf("database repaired automatically: removed %s; original kept in %s",
 			strings.Join(repaired.Removed, ", "), repaired.BackupDir)
+	}
+	// A database written before the members-by-channel index existed gets it built once; every start checks the marker.
+	if err := database.EnsureMemberIndex(); err != nil {
+		logger.Fatalf("Database index build failed: %v", err)
 	}
 	dbName, filesName := backends.Describe(cfg)
 	logger.Infof("storage: database=%s files=%s", dbName, filesName)

@@ -32,6 +32,10 @@ func Open(path string, dek []byte) (*Engine, error) {
 		WithLogger(nil). // suppress chatty default logger; use structured logs instead
 		WithEncryptionKey(dek).
 		WithIndexCacheSize(64 << 20) // 64MB index cache
+	opts, err := Tune(opts)
+	if err != nil {
+		return nil, fmt.Errorf("db: failed to open BadgerDB at %s: %w", path, err)
+	}
 	db, err := bgr.Open(opts)
 	if err != nil {
 		return nil, fmt.Errorf("db: failed to open BadgerDB at %s: %w", path, err)

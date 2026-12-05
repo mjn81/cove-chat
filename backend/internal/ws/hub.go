@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"cove/backend/internal/apistd"
@@ -119,6 +120,9 @@ type Client struct {
 	hub        *Hub
 	// limiter throttles client-originated events so one connection cannot flood the hub.
 	limiter *tokenBucket
+	// lastWrite (Unix nanoseconds) and tooSlow serve flow control, see flow.go.
+	lastWrite atomic.Int64
+	tooSlow   atomic.Bool
 }
 
 // envelope wraps a wire message with routing metadata.
@@ -374,17 +378,12 @@ func (h *Hub) dispatch(e *envelope) {
 		logger.Warnf("ws: dropping envelope for channel %s: failed to load members: %v", e.channelID, err)
 		return
 	}
+	h.pace(members)
 	h.mu.RLock()
 	defer h.mu.RUnlock()
 	for _, m := range members {
-		if clients, ok := h.clients[m.UserID]; ok {
-			for _, c := range clients {
-				select {
-				case c.send <- e:
-				default:
-					logger.Warnf("ws: send buffer full for user %s, dropping envelope", m.UserID)
-				}
-			}
+		for _, c := range h.clients[m.UserID] {
+			c.deliver(e)
 		}
 	}
 }
@@ -439,7 +438,7 @@ func (h *Hub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		SessionID:  session.ID,
 		RemoteAddr: r.RemoteAddr,
 		conn:       conn,
-		send:       make(chan *envelope, 256), // Increased buffer for high volume
+		send:       make(chan *envelope, sendBuffer),
 		hub:        h,
 		limiter:    newTokenBucket(clientEventsPerSecond, clientEventBurst),
 	}
@@ -487,6 +486,7 @@ func (h *Hub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 // writePump handles outgoing messages from the Hub to the Client.
 func (c *Client) writePump(ctx context.Context) {
 	ticker := time.NewTicker(30 * time.Second)
+	var pinging atomic.Bool
 	defer func() {
 		ticker.Stop()
 		_ = c.conn.Close(websocket.StatusAbnormalClosure, "write pump closed")
@@ -509,6 +509,7 @@ func (c *Client) writePump(ctx context.Context) {
 			if err != nil {
 				return
 			}
+			c.lastWrite.Store(time.Now().UnixNano())
 		case <-ticker.C:
 			// A revoked or expired session must not keep a live socket: the token is never sent again after the
 			// handshake, so this is the only place the server can notice.
@@ -517,12 +518,17 @@ func (c *Client) writePump(ctx context.Context) {
 				return
 			}
 			// Heartbeat
-			writeCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
-			err := c.conn.Ping(writeCtx)
-			cancel()
-			if err != nil {
-				return
+			if !pinging.CompareAndSwap(false, true) {
+				continue
 			}
+			go func() {
+				defer pinging.Store(false)
+				pingCtx, cancel := context.WithTimeout(ctx, pingTimeout)
+				defer cancel()
+				if err := c.conn.Ping(pingCtx); err != nil {
+					_ = c.conn.Close(websocket.StatusPolicyViolation, "no answer to ping")
+				}
+			}()
 		}
 	}
 }
@@ -538,10 +544,15 @@ func (c *Client) readPump(ctx context.Context) {
 		if err := wsjson.Read(ctx, c.conn, &raw); err != nil {
 			break
 		}
-		if c.limiter != nil && !c.limiter.allow() {
-			// Dropped, not disconnected: a burst from a legitimate client (reconnect replay) recovers on its own.
-			logger.Debugf("ws: rate limit exceeded for %s, dropping %q", c.UserID, raw.Type)
-			continue
+		// Over the allowance the event waits, and with it everything the client sends after it.
+		if c.limiter != nil {
+			if wait := c.limiter.take(); wait > 0 {
+				select {
+				case <-time.After(wait):
+				case <-ctx.Done():
+					return
+				}
+			}
 		}
 		if err := c.handleMessage(ctx, &raw); err != nil {
 			logger.Warnf("ws: handle error for %s: %v", c.UserID, err)
@@ -592,16 +603,14 @@ func (h *Hub) deliverUsers(userIDs []string, env *envelope) bool {
 	for _, uid := range userIDs {
 		for _, c := range h.clients[uid] {
 			found = true
-			select {
-			case c.send <- env:
-			default:
-			}
+			c.deliver(env)
 		}
 	}
 	return found
 }
 
-// deliverAll queues env on every socket of this node.
+// deliverAll queues env on every socket of this node. It carries presence, which the next change supersedes, so a
+// full queue skips it.
 func (h *Hub) deliverAll(env *envelope) {
 	h.mu.RLock()
 	defer h.mu.RUnlock()
@@ -718,9 +727,9 @@ func (h *Hub) BroadcastMessage(msg *models.Message) {
 }
 
 // broadcastEnqueueTimeout bounds how long a producer waits for room in the broadcast queue. The queue is drained
-// by one dispatcher goroutine that hits the store per envelope, so under a flood it can fill up; an unbounded
-// send would then stall every handler (and REST request) that tries to broadcast.
-const broadcastEnqueueTimeout = 2 * time.Second
+// by one dispatcher goroutine, and waiting here is what slows senders down when it cannot keep up (see flow.go). The
+// bound only keeps a stuck dispatcher from holding every handler (and REST request) for ever.
+const broadcastEnqueueTimeout = 10 * time.Second
 
 // enqueue hands an envelope to the dispatcher in order, waiting at most broadcastEnqueueTimeout. It reports false
 // (and logs) when the envelope was dropped because the queue stayed full or the hub is closed.
