@@ -105,6 +105,7 @@ func loginWithCookies(t *testing.T, srv *httptest.Server, username, password str
 }
 
 func TestLogin_SetsSessionAndCSRFCookies(t *testing.T) {
+	t.Parallel()
 	srv := testServer(t)
 	defer srv.Close()
 
@@ -174,6 +175,7 @@ func TestLogin_SetsSessionAndCSRFCookies(t *testing.T) {
 // the API (fixing that for real would mean reverse-proxying /api under the
 // Wails asset-server origin, not a cookie-attribute tweak).
 func TestLogin_AlwaysUsesSameSiteLax_RegardlessOfOrigin(t *testing.T) {
+	t.Parallel()
 	for _, origin := range []string{"http://localhost:5173", "wails://wails.localhost", "http://localhost:34115"} {
 		t.Run(origin, func(t *testing.T) {
 			srv := testServer(t)
@@ -213,6 +215,7 @@ func TestLogin_AlwaysUsesSameSiteLax_RegardlessOfOrigin(t *testing.T) {
 }
 
 func TestMe_AuthenticatedViaCookieAlone(t *testing.T) {
+	t.Parallel()
 	srv := testServerDev(t)
 	defer srv.Close()
 
@@ -231,6 +234,7 @@ func TestMe_AuthenticatedViaCookieAlone(t *testing.T) {
 }
 
 func TestMutatingRequest_ViaCookie_RequiresCSRFHeader(t *testing.T) {
+	t.Parallel()
 	srv := testServerDev(t)
 	defer srv.Close()
 
@@ -265,6 +269,7 @@ func TestMutatingRequest_ViaCookie_RequiresCSRFHeader(t *testing.T) {
 }
 
 func TestMutatingRequest_ViaCookie_WrongCSRFTokenRejected(t *testing.T) {
+	t.Parallel()
 	srv := testServerDev(t)
 	defer srv.Close()
 
@@ -285,6 +290,7 @@ func TestMutatingRequest_ViaCookie_WrongCSRFTokenRejected(t *testing.T) {
 }
 
 func TestBearerToken_DoesNotRequireCSRF(t *testing.T) {
+	t.Parallel()
 	// Desktop/API clients authenticate with a Bearer token, not an ambient
 	// cookie, so CSRF (which only defends against ambient-credential misuse)
 	// must not apply to them.
@@ -301,6 +307,7 @@ func TestBearerToken_DoesNotRequireCSRF(t *testing.T) {
 }
 
 func TestLogout_ClearsCookiesAndInvalidatesSession(t *testing.T) {
+	t.Parallel()
 	srv := testServerDev(t)
 	defer srv.Close()
 
@@ -333,6 +340,7 @@ func TestLogout_ClearsCookiesAndInvalidatesSession(t *testing.T) {
 // ─────────────────────────────────────────────────────────────
 
 func TestAddMembers_RegularMemberForbidden(t *testing.T) {
+	t.Parallel()
 	srv := testServer(t)
 	defer srv.Close()
 
@@ -415,6 +423,7 @@ func uploadFile(t *testing.T, srv *httptest.Server, token, channelID, content st
 }
 
 func TestDownloadFile_ChannelScoped_NonMemberForbidden(t *testing.T) {
+	t.Parallel()
 	srv := testServer(t)
 	defer srv.Close()
 
@@ -443,6 +452,7 @@ func TestDownloadFile_ChannelScoped_NonMemberForbidden(t *testing.T) {
 }
 
 func TestDownloadFile_ChannelScoped_MemberAllowed(t *testing.T) {
+	t.Parallel()
 	srv := testServer(t)
 	defer srv.Close()
 
@@ -465,6 +475,7 @@ func TestDownloadFile_ChannelScoped_MemberAllowed(t *testing.T) {
 }
 
 func TestDownloadFile_Unscoped_AnyAuthenticatedUserAllowed(t *testing.T) {
+	t.Parallel()
 	// Files with no channel_id (e.g. avatars) are intentionally visible to
 	// any authenticated user, matching how avatars are shown platform-wide.
 	srv := testServer(t)
@@ -482,6 +493,7 @@ func TestDownloadFile_Unscoped_AnyAuthenticatedUserAllowed(t *testing.T) {
 }
 
 func TestUploadFile_ChannelScoped_NonMemberForbidden(t *testing.T) {
+	t.Parallel()
 	srv := testServer(t)
 	defer srv.Close()
 
@@ -520,6 +532,7 @@ func TestUploadFile_ChannelScoped_NonMemberForbidden(t *testing.T) {
 // be reported to the caller as a success while the account was left
 // completely untouched.
 func TestDeleteUser_ReturnsErrorWhenAnonymizationFails(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	kek := crypto.DeriveKEK("test-master-password")
 	database := dbtest.Open(t, dir, kek)

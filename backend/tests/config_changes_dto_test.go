@@ -12,6 +12,7 @@ import (
 // The typed PATCH /api/admin/config body must stay in step with the config schema: every editable setting has a
 // pointer field of the matching kind, and nothing extra is exposed.
 func TestConfigChangesDTO_MatchesSchema(t *testing.T) {
+	t.Parallel()
 	typ := reflect.TypeOf(api.ConfigChanges{})
 	fields := map[string]reflect.Type{}
 	for i := 0; i < typ.NumField(); i++ {
@@ -36,6 +37,7 @@ func TestConfigChangesDTO_MatchesSchema(t *testing.T) {
 }
 
 func TestConfigChanges_MapOnlyHoldsSetFields(t *testing.T) {
+	t.Parallel()
 	mode, port, dev := "closed", 8080, true
 	got := api.ConfigChanges{RegistrationMode: &mode, ServerHTTPPort: &port, ServerDev: &dev}.Map()
 	want := map[string]any{"registration.mode": "closed", "server.http_port": float64(8080), "server.dev": true}

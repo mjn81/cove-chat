@@ -109,6 +109,7 @@ func (u *updateEnv) auditActions(t *testing.T) []string {
 }
 
 func TestUpdateInfoReportsLatestAndCapability(t *testing.T) {
+	t.Parallel()
 	u := newUpdateEnv(t, update.ModeBinary, nil)
 	for _, tok := range []string{u.admin, u.owner} {
 		in := u.info(t, tok, "")
@@ -125,6 +126,7 @@ func TestUpdateInfoReportsLatestAndCapability(t *testing.T) {
 }
 
 func TestUpdateInfoIsUpToDateWhenNothingNewer(t *testing.T) {
+	t.Parallel()
 	u := newUpdateEnv(t, update.ModeBinary, nil)
 	u.updater.Current = "1.0.0"
 	u.updater.IncludePrerelease = true // a stable 1.x build only sees the v1.0.0 pre-release when opted in
@@ -135,6 +137,7 @@ func TestUpdateInfoIsUpToDateWhenNothingNewer(t *testing.T) {
 }
 
 func TestUpdateInfoSurvivesGitHubOutage(t *testing.T) {
+	t.Parallel()
 	u := newUpdateEnv(t, update.ModeBinary, nil)
 	u.gh.srv.Close()
 	in := u.info(t, u.owner, "")
@@ -144,6 +147,7 @@ func TestUpdateInfoSurvivesGitHubOutage(t *testing.T) {
 }
 
 func TestUpdateDockerModeNeverSelfReplaces(t *testing.T) {
+	t.Parallel()
 	u := newUpdateEnv(t, update.ModeDocker, nil)
 	in := u.info(t, u.owner, "")
 	if in.Mode != "docker" || in.CanUpdate || in.Reason != "docker" || in.Instructions != "docker compose pull && docker compose up -d" {
@@ -164,6 +168,7 @@ func TestUpdateDockerModeNeverSelfReplaces(t *testing.T) {
 }
 
 func TestUpdateUnknownModeIsRefused(t *testing.T) {
+	t.Parallel()
 	u := newUpdateEnv(t, update.ModeUnknown, nil)
 	if in := u.info(t, u.owner, ""); in.CanUpdate || in.Reason != "unsupported" {
 		t.Errorf("info = %+v", in)
@@ -175,6 +180,7 @@ func TestUpdateUnknownModeIsRefused(t *testing.T) {
 }
 
 func TestUpdateRequiresOwnerAndAuth(t *testing.T) {
+	t.Parallel()
 	u := newUpdateEnv(t, update.ModeBinary, nil)
 	if got := u.do(t, "GET", "/api/admin/update", "", nil); got.StatusCode != http.StatusUnauthorized {
 		t.Errorf("anonymous GET = %d, want 401", got.StatusCode)
@@ -197,6 +203,7 @@ func TestUpdateRequiresOwnerAndAuth(t *testing.T) {
 }
 
 func TestUpdateHappyPathSwapsBinaryAndRestarts(t *testing.T) {
+	t.Parallel()
 	u := newUpdateEnv(t, update.ModeBinary, nil)
 	resp := u.do(t, "POST", "/api/admin/update", u.owner, ownerPW)
 	if resp.StatusCode != http.StatusAccepted {
@@ -239,6 +246,7 @@ func TestUpdateHappyPathSwapsBinaryAndRestarts(t *testing.T) {
 }
 
 func TestUpdateChecksumMismatchAbortsBeforeReplacing(t *testing.T) {
+	t.Parallel()
 	bad := []byte(strings.Repeat("0", 64) + "  cove-server-linux-amd64.zip\n")
 	u := newUpdateEnv(t, update.ModeBinary, bad)
 	if resp := u.do(t, "POST", "/api/admin/update", u.owner, ownerPW); resp.StatusCode != http.StatusAccepted {
@@ -265,6 +273,7 @@ func TestUpdateChecksumMismatchAbortsBeforeReplacing(t *testing.T) {
 }
 
 func TestUpdateMissingSumsAbortsToo(t *testing.T) {
+	t.Parallel()
 	u := newUpdateEnv(t, update.ModeBinary, []byte("-")) // "-" = publish without SHA256SUMS
 	// Without SHA256SUMS the release is not even offered: the platform check requires it.
 	if in := u.info(t, u.owner, ""); in.UpdateAvailable {
@@ -280,6 +289,7 @@ func TestUpdateMissingSumsAbortsToo(t *testing.T) {
 }
 
 func TestUpdateRefusesDowngradeAndSameVersion(t *testing.T) {
+	t.Parallel()
 	u := newUpdateEnv(t, update.ModeBinary, nil)
 	for _, cur := range []string{"1.0.0", "2.0.0"} {
 		u.updater.Current = cur
@@ -294,6 +304,7 @@ func TestUpdateRefusesDowngradeAndSameVersion(t *testing.T) {
 }
 
 func TestUpdateWrongArchitectureAssetIsSkipped(t *testing.T) {
+	t.Parallel()
 	u := newUpdateEnv(t, update.ModeBinary, nil)
 	u.updater.GOARCH = "arm64" // the release only carries linux/amd64
 	if in := u.info(t, u.owner, ""); in.UpdateAvailable || in.CanUpdate {
@@ -305,6 +316,7 @@ func TestUpdateWrongArchitectureAssetIsSkipped(t *testing.T) {
 }
 
 func TestUpdateRefreshIsAudited(t *testing.T) {
+	t.Parallel()
 	u := newUpdateEnv(t, update.ModeBinary, nil)
 	u.info(t, u.owner, "?refresh=1")
 	if actions := strings.Join(u.auditActions(t), ","); !strings.Contains(actions, "server.update.check") {
@@ -313,6 +325,7 @@ func TestUpdateRefreshIsAudited(t *testing.T) {
 }
 
 func TestUpdateWithoutUpdaterConfigured(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	owner, _, _ := e.seedRoles(t)
 	resp := e.do(t, "GET", "/api/admin/update", owner, nil)

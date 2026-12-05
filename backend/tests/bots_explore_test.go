@@ -30,6 +30,7 @@ func (e *botEnv) discover(t *testing.T, token, q string) discovered {
 }
 
 func TestBotExplore_ListsOnlyPublicEnabledBotsWithCommandCounts(t *testing.T) {
+	t.Parallel()
 	e := newBotEnv(t)
 	pub := e.createBot(t, e.admin, "pubbot", map[string]any{"public": true, "description": "rolls dice"})
 	e.createBot(t, e.admin, "privbot", nil)
@@ -58,6 +59,7 @@ func TestBotExplore_ListsOnlyPublicEnabledBotsWithCommandCounts(t *testing.T) {
 }
 
 func TestBotStart_OpensTheDMOnceRecordsContactAndTellsTheBot(t *testing.T) {
+	t.Parallel()
 	e := newBotEnv(t)
 	hook := newHookServer(t)
 	resp := e.do(t, "POST", "/api/bots", e.admin, map[string]any{"username": "starter", "public": true, "webhook_url": hook.srv.URL})
@@ -125,6 +127,7 @@ func TestBotStart_OpensTheDMOnceRecordsContactAndTellsTheBot(t *testing.T) {
 }
 
 func TestBotStart_RefusesPrivateDisabledAndSwitchedOffBots(t *testing.T) {
+	t.Parallel()
 	e := newBotEnv(t)
 	priv := e.createBot(t, e.admin, "secretbot", nil)
 	off := e.createBot(t, e.admin, "sleepbot", map[string]any{"public": true})

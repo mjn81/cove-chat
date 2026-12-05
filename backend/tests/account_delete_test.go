@@ -8,6 +8,7 @@ import (
 )
 
 func TestDeleteAccount_RequiresCurrentPassword(t *testing.T) {
+	t.Parallel()
 	srv := testServer(t)
 	registerAndLogin(t, srv, "del_founder", testPassword) // first account is the owner
 	tok := registerAndLogin(t, srv, "del_victim", testPassword)
@@ -55,6 +56,7 @@ func TestDeleteAccount_RequiresCurrentPassword(t *testing.T) {
 }
 
 func TestDeleteAccount_WrongPasswordLocksOut(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	_, _, member := e.seedRoles(t)
 	for i := 0; i < 5; i++ {

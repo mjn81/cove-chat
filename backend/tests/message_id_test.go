@@ -8,6 +8,7 @@ import (
 
 // KSUIDs only order by whole seconds, so messages created in the same second used to sort randomly.
 func TestNewMessageIDIsStrictlyIncreasing(t *testing.T) {
+	t.Parallel()
 	prev := store.NewMessageID()
 	for i := 0; i < 5000; i++ {
 		next := store.NewMessageID()

@@ -39,6 +39,7 @@ func repairFixture(t *testing.T) (mainPath string, dek []byte) {
 }
 
 func TestRepairDropsTheDamagedTableAndKeepsTheRest(t *testing.T) {
+	t.Parallel()
 	dbtest.SkipOnPostgres(t, "BadgerDB table repair and corrupt-table detection")
 	mainPath, dek := repairFixture(t)
 	if _, err := db.Open(mainPath, dek); err == nil {
@@ -73,6 +74,7 @@ func TestRepairDropsTheDamagedTableAndKeepsTheRest(t *testing.T) {
 }
 
 func TestRepairLeavesAHealthyDatabaseAlone(t *testing.T) {
+	t.Parallel()
 	dbtest.SkipOnPostgres(t, "BadgerDB table repair and corrupt-table detection")
 	dir := t.TempDir()
 	dek, err := db.BootstrapDEK(filepath.Join(dir, "meta"), crypto.DeriveKEK("test-master-password"))

@@ -68,6 +68,7 @@ func (u *fedUser) invite(channelID string, other *fedUser) {
 }
 
 func TestFederation_ChannelSharePostEditDelete(t *testing.T) {
+	t.Parallel()
 	a, b := fedPair(t)
 	alice, bob := a.user("alice"), b.user("bob")
 	carol := a.user("carol") // a second local member, on the home server
@@ -156,10 +157,10 @@ func TestFederation_ChannelSharePostEditDelete(t *testing.T) {
 			}
 		}
 	}
-	if !a.auditHas("federation.channel_shared", b.domain) {
+	if !a.auditSoon("federation.channel_shared", b.domain) {
 		t.Error("a has no audit entry for the channel it shared")
 	}
-	if !b.auditHas("federation.channel_mirrored", a.domain) {
+	if !b.auditSoon("federation.channel_mirrored", a.domain) {
 		t.Error("b has no audit entry for the mirror it made")
 	}
 }
@@ -169,6 +170,7 @@ func shadowBob(bob *fedUser) string { return store.RemoteUserID(bob.node.domain,
 // TestFederation_ChannelFiles verifies the DM file exchange on a shared channel, both ways: a copy on every
 // server it reaches, the message pointing at it, and the copy going with the message.
 func TestFederation_ChannelFiles(t *testing.T) {
+	t.Parallel()
 	a, b := fedPair(t)
 	alice, bob := a.user("alice"), b.user("bob")
 	homeID, mirrorID := shareChannel(t, alice, bob, "site reports")
@@ -207,6 +209,7 @@ func TestFederation_ChannelFiles(t *testing.T) {
 // TestFederation_ChannelFanOutThroughHome: with members on three servers, every post reaches the home, which
 // orders it and hands it to each other server, in order and once.
 func TestFederation_ChannelFanOutThroughHome(t *testing.T) {
+	t.Parallel()
 	n := newFedNetwork()
 	a, b, c := n.node(t, "a.example.com"), n.node(t, "b.example.com"), n.node(t, "c.example.com")
 	a.enable(b.domain, c.domain)
@@ -280,6 +283,7 @@ func TestFederation_ChannelFanOutThroughHome(t *testing.T) {
 // TestFederation_ChannelPeerOfflineThenCatchesUp: a server that is down misses nothing, and its member's own
 // posts wait for the home rather than blocking them.
 func TestFederation_ChannelPeerOfflineThenCatchesUp(t *testing.T) {
+	t.Parallel()
 	a, b := fedPair(t)
 	alice, bob := a.user("alice"), b.user("bob")
 	homeID, mirrorID := shareChannel(t, alice, bob, "slow news")
@@ -334,6 +338,7 @@ func TestFederation_ChannelPeerOfflineThenCatchesUp(t *testing.T) {
 // TestFederation_ChannelRetentionMirrors: the mirror keeps at most what the home keeps, and the home's purges
 // are passed on.
 func TestFederation_ChannelRetentionMirrors(t *testing.T) {
+	t.Parallel()
 	a, b := fedPair(t)
 	alice, bob := a.user("alice"), b.user("bob")
 
@@ -401,6 +406,7 @@ func mustChannel(t *testing.T, f *fedNode, id string) *models.Channel {
 // TestFederation_ChannelCloseOnLeaveAndDelete: when the last remote member leaves, or the home deletes the
 // channel, the mirror is closed and the member keeps their copy.
 func TestFederation_ChannelCloseOnLeaveAndDelete(t *testing.T) {
+	t.Parallel()
 	a, b := fedPair(t)
 	alice, bob := a.user("alice"), b.user("bob")
 	homeID, mirrorID := shareChannel(t, alice, bob, "short lived")
@@ -424,10 +430,10 @@ func TestFederation_ChannelCloseOnLeaveAndDelete(t *testing.T) {
 	if err != nil || len(home.FedDomains) != 0 {
 		t.Fatalf("the channel is still marked as shared: %+v (%v)", home, err)
 	}
-	if !a.auditHas("federation.channel_unshared", b.domain) {
+	if !a.auditSoon("federation.channel_unshared", b.domain) {
 		t.Error("no audit entry for the channel that stopped being shared on a")
 	}
-	if !b.auditHas("federation.channel_closed", a.domain) {
+	if !b.auditSoon("federation.channel_closed", a.domain) {
 		t.Error("no audit entry for the closed mirror on b")
 	}
 
@@ -443,6 +449,7 @@ func TestFederation_ChannelCloseOnLeaveAndDelete(t *testing.T) {
 // TestFederation_ChannelRefusals: a peer that is not allowed, a member of no shared channel, and a replayed or
 // tampered delivery can none of them touch a channel.
 func TestFederation_ChannelRefusals(t *testing.T) {
+	t.Parallel()
 	a, b := fedPair(t)
 	alice, bob := a.user("alice"), b.user("bob")
 	homeID, mirrorID := shareChannel(t, alice, bob, "guarded")

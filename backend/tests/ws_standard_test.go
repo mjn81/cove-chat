@@ -37,6 +37,7 @@ func wsWrapperServer(t *testing.T, enforce bool) (apiSrv, wsSrv *httptest.Server
 
 // The WebSocket mount lives outside NewRouter, but its upgrade must still advertise the API/server version.
 func TestWSUpgrade_CarriesVersionHeadersEvenForOutdatedClients(t *testing.T) {
+	t.Parallel()
 	_, wsSrv := wsWrapperServer(t, true) // hard minimum on: the upgrade must still go through
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
@@ -54,6 +55,7 @@ func TestWSUpgrade_CarriesVersionHeadersEvenForOutdatedClients(t *testing.T) {
 
 // The upgrade shares the API's per-IP bucket, so /ws cannot be used to dodge the limit.
 func TestWSUpgrade_SharesTheAPIRateLimit(t *testing.T) {
+	t.Parallel()
 	apiSrv, wsSrv := wsWrapperServer(t, false)
 	// burst is 2: one API call and one upgrade attempt use it up.
 	if r := mustDo(t, newJSONReq(t, http.MethodGet, apiSrv.URL+"/api/captcha/challenge", "", nil)); r.StatusCode == http.StatusTooManyRequests {

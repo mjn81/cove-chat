@@ -24,6 +24,7 @@ func jsonReq(t *testing.T, method, url, token string, v any) *http.Response {
 
 // SR-01: deleting an account must end every session of that account, not only the one that asked.
 func TestSecurityReview_DeleteAccountRevokesEverySession(t *testing.T) {
+	t.Parallel()
 	srv := testServer(t)
 	defer srv.Close()
 	registerAndLogin(t, srv, "founder", testPassword)
@@ -46,6 +47,7 @@ func TestSecurityReview_DeleteAccountRevokesEverySession(t *testing.T) {
 
 // SR-02: signing out must also close the session's live WebSocket.
 func TestSecurityReview_LogoutClosesTheLiveSocket(t *testing.T) {
+	t.Parallel()
 	srv, _, cleanup := setupWhisperTestServer(t)
 	defer cleanup()
 	tok := registerAndLogin(t, srv, "sockuser", testPassword)
@@ -77,6 +79,7 @@ func TestSecurityReview_LogoutClosesTheLiveSocket(t *testing.T) {
 
 // SR-03: usernames cannot be blank, huge, carry control/bidi characters, or differ from an existing one only by case.
 func TestSecurityReview_UsernameRules(t *testing.T) {
+	t.Parallel()
 	srv := testServer(t)
 	defer srv.Close()
 	registerAndLogin(t, srv, "Founder", testPassword)
@@ -102,6 +105,7 @@ func TestSecurityReview_UsernameRules(t *testing.T) {
 
 // SR-04: free-text profile fields are bounded.
 func TestSecurityReview_ProfileTextIsBounded(t *testing.T) {
+	t.Parallel()
 	srv := testServer(t)
 	defer srv.Close()
 	tok := registerAndLogin(t, srv, "bio_user", testPassword)
@@ -124,6 +128,7 @@ func firstKey(m map[string]any) string {
 
 // SR-05: a chat message ciphertext has a size cap, so one member cannot fill the database with 20 MB frames.
 func TestSecurityReview_OversizedMessageIsNotStored(t *testing.T) {
+	t.Parallel()
 	srv, st, cleanup := setupWhisperTestServer(t)
 	defer cleanup()
 	tok := registerAndLogin(t, srv, "chatty", testPassword)
@@ -149,6 +154,7 @@ func TestSecurityReview_OversizedMessageIsNotStored(t *testing.T) {
 // SR-06: bytes that are not a real video must never reach ffmpeg, whatever the uploader claims with is_video.
 // (A text playlist makes ffmpeg read local files or fetch URLs.)
 func TestSecurityReview_NonVideoIsNeverTranscoded(t *testing.T) {
+	t.Parallel()
 	srv := testServer(t)
 	defer srv.Close()
 	tok := registerAndLogin(t, srv, "vid_user", testPassword)
@@ -175,6 +181,7 @@ func TestSecurityReview_NonVideoIsNeverTranscoded(t *testing.T) {
 
 // SR-07: repeated wrong passwords for one account are throttled even when they come from many addresses.
 func TestSecurityReview_LoginFailuresForOneAccountAreThrottled(t *testing.T) {
+	t.Parallel()
 	srv := testServerWithLimits(t, 100000, 100000, nil)
 	defer srv.Close()
 	registerAndLogin(t, srv, "target", testPassword)
@@ -191,6 +198,7 @@ func TestSecurityReview_LoginFailuresForOneAccountAreThrottled(t *testing.T) {
 
 // OP-07: limits and calling settings weaken the server when abused, so only the owner may change them.
 func TestSecurityReview_RateLimitAndVoiceSettingsAreOwnerOnly(t *testing.T) {
+	t.Parallel()
 	for _, key := range []string{
 		"rate_limit.global_rps", "rate_limit.auth_rps", "voice.mode", "voice.max_participants_per_call",
 		"voice.public_ip", "voice.embedded_turn_enabled",
@@ -204,6 +212,7 @@ func TestSecurityReview_RateLimitAndVoiceSettingsAreOwnerOnly(t *testing.T) {
 
 // OP-08: one account cannot hold an unbounded number of live sessions; the oldest is evicted.
 func TestSecurityReview_SessionsPerUserAreCapped(t *testing.T) {
+	t.Parallel()
 	ss := auth.NewSessionStore(time.Hour)
 	var first string
 	for i := 0; i < auth.MaxSessionsPerUser+5; i++ {

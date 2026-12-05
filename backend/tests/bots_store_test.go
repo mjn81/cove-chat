@@ -12,6 +12,7 @@ import (
 )
 
 func TestBotStore_CreateTokenAuthRotate(t *testing.T) {
+	t.Parallel()
 	s := newPackStore(t)
 	u, b, token, err := s.CreateBot("owner1", "helper", "does things", "chat.test", 5)
 	if err != nil {
@@ -50,6 +51,7 @@ func TestBotStore_CreateTokenAuthRotate(t *testing.T) {
 }
 
 func TestBotStore_BotsCannotLogInWithAPassword(t *testing.T) {
+	t.Parallel()
 	s := newPackStore(t)
 	if _, _, _, err := s.CreateBot("o", "robot", "", "chat.test", 5); err != nil {
 		t.Fatal(err)
@@ -63,6 +65,7 @@ func TestBotStore_BotsCannotLogInWithAPassword(t *testing.T) {
 }
 
 func TestBotStore_OwnerCapAndUniqueName(t *testing.T) {
+	t.Parallel()
 	s := newPackStore(t)
 	for _, n := range []string{"a1", "a2"} {
 		if _, _, _, err := s.CreateBot("o", n, "", "d", 2); err != nil {
@@ -81,6 +84,7 @@ func TestBotStore_OwnerCapAndUniqueName(t *testing.T) {
 }
 
 func TestBotStore_InstallUninstallDelete(t *testing.T) {
+	t.Parallel()
 	s := newPackStore(t)
 	owner, _ := s.CreateUser("owner", "pw-long-enough", "d")
 	ch, err := s.CreateChannel("room", owner.ID, false, []string{owner.ID}, make([]byte, 32))
@@ -140,6 +144,7 @@ func TestBotStore_InstallUninstallDelete(t *testing.T) {
 }
 
 func TestBotStore_CommandsReplaceAndResolve(t *testing.T) {
+	t.Parallel()
 	s := newPackStore(t)
 	if err := s.ReplaceBotCommands("b", store.GlobalScope, []*models.BotCommand{{Name: "ping", Description: "global"}, {Name: "help", Description: "h"}}); err != nil {
 		t.Fatal(err)
@@ -165,6 +170,7 @@ func TestBotStore_CommandsReplaceAndResolve(t *testing.T) {
 }
 
 func TestBotStore_InteractionTokenRules(t *testing.T) {
+	t.Parallel()
 	s := newPackStore(t)
 	in := &models.Interaction{Type: models.InteractionCommand, BotID: "b", ChannelID: "c", UserID: "u"}
 	tok, err := s.CreateInteraction(in)
@@ -198,6 +204,7 @@ func TestBotStore_InteractionTokenRules(t *testing.T) {
 // ---- pure validation --------------------------------------------------------------------------------------------- //
 
 func TestBotsValidate_Names(t *testing.T) {
+	t.Parallel()
 	for _, ok := range []string{"ab", "pingbot", "my-bot_2", "a.b"} {
 		if !bots.ValidBotName(ok) {
 			t.Errorf("%q should be valid", ok)
@@ -211,6 +218,7 @@ func TestBotsValidate_Names(t *testing.T) {
 }
 
 func TestBotsValidate_Scopes(t *testing.T) {
+	t.Parallel()
 	got, err := bots.ValidateScopes(nil)
 	if err != nil || len(got) != 1 || got[0] != models.ScopeMessagesSend {
 		t.Fatalf("default scope: %v %v", got, err)
@@ -225,6 +233,7 @@ func TestBotsValidate_Scopes(t *testing.T) {
 }
 
 func TestBotsValidate_WebhookURL(t *testing.T) {
+	t.Parallel()
 	cases := []struct {
 		url string
 		dev bool
@@ -251,6 +260,7 @@ func TestBotsValidate_WebhookURL(t *testing.T) {
 }
 
 func TestBotsValidate_Buttons(t *testing.T) {
+	t.Parallel()
 	good := [][]models.Button{{{Label: "Yes", CustomID: "yes", Style: "primary"}, {Label: "Docs", URL: "https://example.com"}}}
 	out, err := bots.ValidateMessage("hi", good)
 	if err != nil || out[0][0].Style != models.ButtonPrimary {
@@ -290,6 +300,7 @@ func TestBotsValidate_Buttons(t *testing.T) {
 }
 
 func TestBotsValidate_Keyboard(t *testing.T) {
+	t.Parallel()
 	k := &models.Keyboard{Rows: [][]models.Button{{{Label: "A", CustomID: "a"}, {Label: "B", CustomID: "b"}}}, Placeholder: "Pick"}
 	if err := bots.ValidateKeyboard(k); err != nil {
 		t.Fatal(err)
@@ -306,6 +317,7 @@ func TestBotsValidate_Keyboard(t *testing.T) {
 }
 
 func TestBotsValidate_CommandDefinitions(t *testing.T) {
+	t.Parallel()
 	ok := &models.BotCommand{Name: "roll", Description: "Roll dice", Options: []models.CommandOption{
 		{Name: "sides", Description: "n", Type: models.OptionInteger, Required: true, Choices: []models.CommandChoice{{Name: "d6", Value: "6"}, {Name: "d20", Value: "20"}}},
 		{Name: "note", Description: "n", Type: models.OptionString},
@@ -340,6 +352,7 @@ func TestBotsValidate_CommandDefinitions(t *testing.T) {
 }
 
 func TestBotsValidate_Invocation(t *testing.T) {
+	t.Parallel()
 	cmd := &models.BotCommand{Name: "roll", Options: []models.CommandOption{
 		{Name: "sides", Type: models.OptionInteger, Required: true, Choices: []models.CommandChoice{{Name: "d6", Value: "6"}, {Name: "d20", Value: "20"}}},
 		{Name: "loud", Type: models.OptionBoolean},

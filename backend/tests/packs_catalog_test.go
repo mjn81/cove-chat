@@ -12,6 +12,7 @@ import (
 )
 
 func TestPacksCatalog_EmbeddedAssetsAreComplete(t *testing.T) {
+	t.Parallel()
 	cat, err := packs.Builtin()
 	if err != nil {
 		t.Fatalf("embedded catalog: %v", err)
@@ -79,6 +80,7 @@ func TestPacksCatalog_EmbeddedAssetsAreComplete(t *testing.T) {
 }
 
 func TestPacksCatalog_LicenceFilesAreEmbedded(t *testing.T) {
+	t.Parallel()
 	cat, _ := packs.Builtin()
 	for _, s := range cat.Styles {
 		txt, err := cat.ReadFile(s.LicenseFile)
@@ -102,6 +104,7 @@ func TestPacksCatalog_LicenceFilesAreEmbedded(t *testing.T) {
 var stickerImgLimits = packs.ImageLimits{MaxBytes: 512 << 10, MaxDim: 512, Formats: []string{"png", "jpeg", "gif", "webp"}}
 
 func TestInspect_IdentifiesByMagicBytes(t *testing.T) {
+	t.Parallel()
 	p, err := packs.Inspect(pngBytes(t, 30, 20, false))
 	if err != nil || p.Format != "png" || p.Width != 30 || p.Height != 20 || p.MIME != "image/png" || p.Animated {
 		t.Errorf("png = %+v, %v", p, err)
@@ -135,6 +138,7 @@ func TestInspect_IdentifiesByMagicBytes(t *testing.T) {
 }
 
 func TestNormalize_StrictFallbackKeepsOnlyWhatFits(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	const none = "no-such-ffmpeg-binary"
 	good := pngBytes(t, 100, 100, false)
@@ -161,6 +165,7 @@ func TestNormalize_StrictFallbackKeepsOnlyWhatFits(t *testing.T) {
 }
 
 func TestNormalize_FFmpegBoundsSizeAndKeepsAnimation(t *testing.T) {
+	t.Parallel()
 	if _, err := exec.LookPath("ffmpeg"); err != nil {
 		t.Skip("ffmpeg is not installed")
 	}

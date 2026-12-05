@@ -49,6 +49,7 @@ func sendCompressedTyped(u *fedUser, channelID, kind, body string) *models.Messa
 }
 
 func TestFederation_CompressedFileBodyReachesThePeer(t *testing.T) {
+	t.Parallel()
 	a, b := fedPair(t)
 	alice, bob := a.user("alice"), b.user("bob")
 
@@ -112,6 +113,7 @@ func TestFederation_CompressedFileBodyReachesThePeer(t *testing.T) {
 
 // The shape the web and Android clients really send: plain metadata labelled "zstd".
 func TestFederation_MislabelledFileBodyReachesThePeer(t *testing.T) {
+	t.Parallel()
 	a, b := fedPair(t)
 	alice, bob := a.user("alice"), b.user("bob")
 	chA := alice.openDM(bob)

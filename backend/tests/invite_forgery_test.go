@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"sync"
 	"testing"
 	"time"
 
@@ -17,8 +18,9 @@ import (
 	"github.com/coder/websocket/wsjson"
 )
 
-// inviteTestKEK matches the KEK setupWhisperTestServer derives.
-var inviteTestKEK = crypto.DeriveKEK("whisper-test-kek")
+// inviteTestKEK matches the KEK setupWhisperTestServer derives. It is derived on first use, not at package
+// initialisation, so that it uses the cost TestMain selected.
+var inviteTestKEK = sync.OnceValue(func() []byte { return crypto.DeriveKEK("whisper-test-kek") })
 
 // sealForChannel encrypts plaintext with the channel's key the way a client does (separate nonce and ciphertext).
 func sealForChannel(t *testing.T, st *store.Store, channelID, plaintext string) (nonce, ct []byte) {
@@ -27,7 +29,7 @@ func sealForChannel(t *testing.T, st *store.Store, channelID, plaintext string) 
 	if err != nil {
 		t.Fatalf("get channel: %v", err)
 	}
-	key, err := st.DecryptChannelKey(ch, inviteTestKEK)
+	key, err := st.DecryptChannelKey(ch, inviteTestKEK())
 	if err != nil {
 		t.Fatalf("channel key: %v", err)
 	}
@@ -104,11 +106,29 @@ func sendInvite(t *testing.T, ctx context.Context, conn *wsConn, st *store.Store
 	t.Helper()
 	nonce, ct := sealForChannel(t, st, transport, body)
 	sendWS(t, ctx, conn.Conn, "message", map[string]any{"channel_id": transport, "type": "invite", "ciphertext": ct, "nonce": nonce})
-	rejection = waitForWSEvent(conn, "message_error", 700*time.Millisecond)
-	return waitForMessage(t, st, transport, ct) != nil, rejection
+	return awaitStoredOrRejected(t, conn, st, transport, ct)
+}
+
+// awaitStoredOrRejected waits for what the server does with a message just sent: it is stored, or a message_error
+// arrives. It returns as soon as either happens (a rejected or accepted message no longer waits out a fixed window);
+// a message that is silently dropped still takes the full 3 seconds to be reported as not stored.
+func awaitStoredOrRejected(t *testing.T, conn *wsConn, st *store.Store, channelID string, ct []byte) (stored bool, rejection map[string]any) {
+	t.Helper()
+	deadline := time.Now().Add(3 * time.Second)
+	for time.Now().Before(deadline) {
+		if m := waitForWSEvent(conn, "message_error", 10*time.Millisecond); m != nil {
+			// A rejection must come with nothing stored; look once more to report a message that was stored anyway.
+			return findMessage(t, st, channelID, ct) != nil, m
+		}
+		if findMessage(t, st, channelID, ct) != nil {
+			return true, waitForWSEvent(conn, "message_error", 20*time.Millisecond)
+		}
+	}
+	return false, nil
 }
 
 func TestInviteMessage_ForgeryIsRejected(t *testing.T) {
+	t.Parallel()
 	srv, st, cleanup := setupWhisperTestServer(t)
 	defer cleanup()
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
@@ -180,6 +200,7 @@ func TestInviteMessage_ForgeryIsRejected(t *testing.T) {
 }
 
 func TestInviteMessage_AdminMaySharePrivateLinkAndKickedMayNot(t *testing.T) {
+	t.Parallel()
 	srv, st, cleanup := setupWhisperTestServer(t)
 	defer cleanup()
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)

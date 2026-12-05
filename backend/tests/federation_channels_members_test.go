@@ -52,6 +52,7 @@ func (f *fedNode) active(userID, channelID string) bool {
 
 // Two members of one server share one mirror: each appears once, and removing one leaves the other.
 func TestFederation_ChannelTwoMembersOfOneServer(t *testing.T) {
+	t.Parallel()
 	a, b := fedPair(t)
 	alice, bob, beth := a.user("alice"), b.user("bob"), b.user("beth")
 	homeID, mirrorID := shareChannel(t, alice, bob, "pair")
@@ -88,6 +89,7 @@ func TestFederation_ChannelTwoMembersOfOneServer(t *testing.T) {
 
 // A member from a third server is shown with their own server's name and is not mistaken for anyone of the home.
 func TestFederation_ChannelThirdServerMember(t *testing.T) {
+	t.Parallel()
 	n := newFedNetwork()
 	a, b, c := n.node(t, "a.example.com"), n.node(t, "b.example.com"), n.node(t, "c.example.com")
 	a.enable(b.domain, c.domain)
@@ -124,6 +126,7 @@ func TestFederation_ChannelThirdServerMember(t *testing.T) {
 
 // Creating a channel with a member of another server in it invites them, as adding one later does.
 func TestFederation_ChannelCreatedWithRemoteMember(t *testing.T) {
+	t.Parallel()
 	a, b := fedPair(t)
 	alice, bob := a.user("alice"), b.user("bob")
 	var found api.UserResponse
@@ -142,6 +145,7 @@ func TestFederation_ChannelCreatedWithRemoteMember(t *testing.T) {
 
 // A member of another server can leave, by either route a client uses, and the home forgets them.
 func TestFederation_ChannelRemoteMemberLeaves(t *testing.T) {
+	t.Parallel()
 	a, b := fedPair(t)
 	alice, bob := a.user("alice"), b.user("bob")
 	for _, route := range []struct{ name, suffix string }{{"delete the mirror", ""}, {"remove themselves", "/members/" + bob.id}} {
@@ -165,6 +169,7 @@ func TestFederation_ChannelRemoteMemberLeaves(t *testing.T) {
 
 // A refused invitation leaves nobody behind at the home and creates nothing on the other server.
 func TestFederation_ChannelRefusedInvitation(t *testing.T) {
+	t.Parallel()
 	a, b := fedPair(t)
 	alice, bob := a.user("alice"), b.user("bob")
 	var ch api.ChannelResponse
@@ -190,7 +195,7 @@ func TestFederation_ChannelRefusedInvitation(t *testing.T) {
 		home, err := a.st.GetChannel(ch.ID)
 		return err == nil && !a.active(shadowBob(bob), ch.ID) && len(home.FedDomains) == 0
 	})
-	if !a.auditHas("federation.invite_refused", b.domain) {
+	if !a.auditSoon("federation.invite_refused", b.domain) {
 		t.Error("no audit entry for the refused invitation")
 	}
 	alice.send(ch.ID, "just me now")
@@ -208,6 +213,7 @@ func TestFederation_ChannelRefusedInvitation(t *testing.T) {
 
 // Bots of one server may not read what people of another write.
 func TestFederation_NoBotsInSharedChannels(t *testing.T) {
+	t.Parallel()
 	e := newBotEnv(t)
 	bot := e.createBot(t, e.owner, "helper", nil)
 	channelID := e.channel(t, "shared")

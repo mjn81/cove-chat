@@ -14,6 +14,7 @@ import (
 // ---- apistd helpers ------------------------------------------------------- //
 
 func TestParsePageLimit(t *testing.T) {
+	t.Parallel()
 	cases := []struct {
 		raw     string
 		want    int
@@ -36,6 +37,7 @@ func TestParsePageLimit(t *testing.T) {
 }
 
 func TestCursorRoundTripAndTamper(t *testing.T) {
+	t.Parallel()
 	c := apistd.EncodeCursor("msg", "01ABC")
 	if c == "" {
 		t.Fatal("empty cursor")
@@ -55,6 +57,7 @@ func TestCursorRoundTripAndTamper(t *testing.T) {
 }
 
 func TestPaginateOffsets(t *testing.T) {
+	t.Parallel()
 	items := []int{1, 2, 3, 4, 5}
 	page, next, err := apistd.Paginate(items, "", 2)
 	if err != nil || len(page) != 2 || next == "" {
@@ -168,6 +171,7 @@ func assertBadPaging(t *testing.T, base, path, token string) {
 // ---- endpoints ------------------------------------------------------------- //
 
 func TestListMessages_PagedNewestFirst(t *testing.T) {
+	t.Parallel()
 	e := testServerWithStore(t)
 	tok := registerAndLogin(t, e.srv, "pg_msg", testPassword)
 	chID := createGroupChannel(t, e.srv, tok, "paged")
@@ -198,6 +202,7 @@ func TestListMessages_PagedNewestFirst(t *testing.T) {
 }
 
 func TestListMessages_CursorIsNotTransferableBetweenEndpoints(t *testing.T) {
+	t.Parallel()
 	e := testServerWithStore(t)
 	tok := registerAndLogin(t, e.srv, "pg_x", testPassword)
 	for i := 0; i < 3; i++ {
@@ -215,6 +220,7 @@ func TestListMessages_CursorIsNotTransferableBetweenEndpoints(t *testing.T) {
 }
 
 func TestListChannels_Paged(t *testing.T) {
+	t.Parallel()
 	srv := testServer(t)
 	tok := registerAndLogin(t, srv, "pg_chan", testPassword)
 	for i := 0; i < 5; i++ {
@@ -229,6 +235,7 @@ func TestListChannels_Paged(t *testing.T) {
 }
 
 func TestExplore_Paged(t *testing.T) {
+	t.Parallel()
 	srv := testServer(t)
 	tokA := registerAndLogin(t, srv, "pg_exa", testPassword)
 	tokB := registerAndLogin(t, srv, "pg_exb", testPassword)
@@ -241,6 +248,7 @@ func TestExplore_Paged(t *testing.T) {
 }
 
 func TestChannelMembers_Paged(t *testing.T) {
+	t.Parallel()
 	srv := testServer(t)
 	tokO := registerAndLogin(t, srv, "pg_mo", testPassword)
 	var ids []string
@@ -255,6 +263,7 @@ func TestChannelMembers_Paged(t *testing.T) {
 }
 
 func TestSearchUsers_PagedKeepsMinLengthAndTotalCap(t *testing.T) {
+	t.Parallel()
 	e := testServerWithStore(t)
 	tok := registerAndLogin(t, e.srv, "zz_pgsearch", testPassword)
 	for i := 0; i < 60; i++ {
@@ -272,6 +281,7 @@ func TestSearchUsers_PagedKeepsMinLengthAndTotalCap(t *testing.T) {
 }
 
 func TestRelationships_Paged(t *testing.T) {
+	t.Parallel()
 	srv := testServer(t)
 	tokT := registerAndLogin(t, srv, "pg_target", testPassword)
 	tID := meID(t, srv, tokT)
@@ -294,6 +304,7 @@ func TestRelationships_Paged(t *testing.T) {
 }
 
 func TestAdminInvitesAndAudit_Paged(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	owner, _, _ := e.seedRoles(t)
 	for i := 0; i < 5; i++ {
@@ -314,6 +325,7 @@ func TestAdminInvitesAndAudit_Paged(t *testing.T) {
 }
 
 func TestAdminAudit_NotTruncatedAt200(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	owner, _, _ := e.seedRoles(t)
 	actor, err := e.store.GetUserByUsername("owner")

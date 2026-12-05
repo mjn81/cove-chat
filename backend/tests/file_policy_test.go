@@ -10,6 +10,7 @@ import (
 // Files attached to a channel are served to that channel's active members only, public channels included: a public
 // channel is browsable in explore, but its messages (and so its attachments) are not readable without joining.
 func TestDownloadFile_PublicChannel_MembersOnly(t *testing.T) {
+	t.Parallel()
 	srv := testServer(t)
 	defer srv.Close()
 
@@ -43,6 +44,7 @@ func TestDownloadFile_PublicChannel_MembersOnly(t *testing.T) {
 
 // A user who was removed from a channel loses access to its files, including ones they uploaded themselves.
 func TestDownloadFile_RemovedUploaderLosesAccess(t *testing.T) {
+	t.Parallel()
 	srv := testServer(t)
 	defer srv.Close()
 

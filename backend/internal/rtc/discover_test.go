@@ -13,6 +13,7 @@ import (
 // DiscoverPublicIP returns an error rather than hanging or panicking). It stays
 // on loopback so the test opens no socket Windows Firewall would ask about.
 func TestDiscoverPublicIP_AllServersUnreachable(t *testing.T) {
+	t.Parallel()
 	start := time.Now()
 	ip, err := DiscoverPublicIP([]string{"stun:127.0.0.1:9"}, 500*time.Millisecond)
 	elapsed := time.Since(start)
@@ -33,6 +34,7 @@ func TestDiscoverPublicIP_AllServersUnreachable(t *testing.T) {
 // TestDiscoverPublicIP_InvalidURI guards against a malformed configured
 // STUN server crashing discovery instead of just failing that one entry.
 func TestDiscoverPublicIP_InvalidURI(t *testing.T) {
+	t.Parallel()
 	_, err := DiscoverPublicIP([]string{"not-a-stun-uri"}, 500*time.Millisecond)
 	if err == nil {
 		t.Fatal("expected an error for a malformed STUN URI")

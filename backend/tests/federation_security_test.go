@@ -86,6 +86,7 @@ func deliver(t *testing.T, from, to *fedNode, events ...map[string]any) []string
 }
 
 func TestFederationSecurity_Signatures(t *testing.T) {
+	t.Parallel()
 	a, b := fedPair(t)
 	a.user("alice")
 	b.user("bob")
@@ -146,12 +147,13 @@ func TestFederationSecurity_Signatures(t *testing.T) {
 	q.key = other.signingKey()
 	expect("signed with another key", q, 401, "signature_invalid")
 
-	if !b.auditHas("federation.request_rejected", a.domain+" replayed") {
+	if !b.auditSoon("federation.request_rejected", a.domain+" replayed") {
 		t.Error("the rejected replay is not in the audit log")
 	}
 }
 
 func TestFederationSecurity_PolicyAndSpoofedSenders(t *testing.T) {
+	t.Parallel()
 	s := startTalking(t)
 	c := s.a.net.node(t, "c.example.com")
 	c.enable(s.b.domain) // c allows b; b does not allow c
@@ -197,6 +199,7 @@ func TestFederationSecurity_PolicyAndSpoofedSenders(t *testing.T) {
 }
 
 func TestFederationSecurity_OnlyOwnUsersAndOwnMessages(t *testing.T) {
+	t.Parallel()
 	s := startTalking(t)
 	group := createGroupChannel(t, s.b.web, s.bob.token, "team")
 	s.bob.ws = (&testNode{srv: s.b.web}).connect(t, s.bob.token)
@@ -259,6 +262,7 @@ func TestFederationSecurity_OnlyOwnUsersAndOwnMessages(t *testing.T) {
 }
 
 func TestFederationSecurity_Bounds(t *testing.T) {
+	t.Parallel()
 	s := startTalking(t)
 	status := func(q forged) int {
 		code, _ := q.do(t, s.b)
@@ -345,6 +349,7 @@ func TestFederationSecurity_Bounds(t *testing.T) {
 }
 
 func TestFederationSecurity_ChangedKeyNeedsAnAdmin(t *testing.T) {
+	t.Parallel()
 	s := startTalking(t)
 	owner := &models.User{ID: "x", Username: "admin"}
 	oldKey := s.a.signingKey()
@@ -366,7 +371,7 @@ func TestFederationSecurity_ChangedKeyNeedsAnAdmin(t *testing.T) {
 	if code, body := ask(); code != 403 || !strings.Contains(body, "key_changed") {
 		t.Fatalf("a new key: %d %s", code, body)
 	}
-	if !s.b.auditHas("federation.key_changed", s.a.domain) {
+	if !s.b.auditSoon("federation.key_changed", s.a.domain) {
 		t.Error("the key change is not in the audit log")
 	}
 	status, err := s.b.fed.Status()
@@ -404,6 +409,7 @@ func TestFederationSecurity_ChangedKeyNeedsAnAdmin(t *testing.T) {
 }
 
 func TestFederationSecurity_FileAddresses(t *testing.T) {
+	t.Parallel()
 	s := startTalking(t)
 	c := s.a.net.node(t, "c.example.com")
 	c.enable(s.a.domain)
@@ -470,6 +476,8 @@ func TestFederationSecurity_FileAddresses(t *testing.T) {
 	eventually(t, "the file to stop being served", func() bool { code, _ := get(s.b, address); return code == 404 })
 }
 
+// Not parallel: it looks at the stacks of every goroutine in the process, so another test running a federation
+// service at the same time would make it fail.
 func TestFederationSecurity_DisabledExposesNothing(t *testing.T) {
 	n := newFedNetwork()
 	off := n.node(t, "a.example.com")
@@ -494,10 +502,14 @@ func TestFederationSecurity_DisabledExposesNothing(t *testing.T) {
 			{"GET", "/.well-known/cove/server"}, {"POST", "/fed/v1/events"}, {"GET", "/fed/v1/users/alice"},
 			{"GET", "/fed/v1/avatars/x"}, {"GET", "/fed/v1/files/x"},
 		} {
-			// Exactly what a path that never existed answers.
-			wantCode, wantBody := answer(off, r[0], strings.Replace(strings.Replace(r[1], "/fed/", "/gone/", 1), "/.well-known/cove/", "/.well-known/gone/", 1))
-			if code, body := answer(off, r[0], r[1]); code != wantCode || body != wantBody {
-				t.Errorf("%s: %s %s answers %d %q, an unknown path %d %q", when, r[0], r[1], code, body, wantCode, wantBody)
+			// A federation route says federation is off (so a peer gives up at once); it serves nothing else.
+			const wantBody = "{\"error\":\"federation_disabled\",\"code\":\"not_found\"}\n"
+			if code, body := answer(off, r[0], r[1]); code != 404 || body != wantBody {
+				t.Errorf("%s: %s %s answers %d %q, want 404 %q", when, r[0], r[1], code, body, wantBody)
+			}
+			// Every other path that never existed keeps the router's own answer.
+			if code, body := answer(off, r[0], strings.Replace(strings.Replace(r[1], "/fed/", "/gone/", 1), "/.well-known/cove/", "/.well-known/gone/", 1)); code != 404 || body != "404 page not found\n" {
+				t.Errorf("%s: an unknown path answers %d %q", when, code, body)
 			}
 		}
 		for _, path := range []string{"/api/version", "/api/server-info"} {
@@ -565,6 +577,7 @@ func TestFederationSecurity_DisabledExposesNothing(t *testing.T) {
 }
 
 func TestFederation_AdminAPI(t *testing.T) {
+	t.Parallel()
 	n := newFedNetwork()
 	b := n.node(t, "b.example.com")
 	b.enable("a.example.com")
@@ -648,6 +661,7 @@ func TestFederation_AdminAPI(t *testing.T) {
 
 // Two servers behind one address are one peer: a request used once is refused by both, and only the leader delivers.
 func TestFederation_Cluster(t *testing.T) {
+	t.Parallel()
 	m := miniredis.NewMiniRedis()
 	if err := m.StartAddr("127.0.0.1:0"); err != nil {
 		t.Fatal(err)

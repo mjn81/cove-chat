@@ -372,6 +372,19 @@ func (f *fedNode) auditHas(action, contains string) bool {
 	return false
 }
 
+// auditSoon is auditHas for an entry the server writes just after the effect the test waited for (a mirror closing,
+// a key changing): it looks for up to 3 seconds instead of once, and returns at once when the entry is there.
+func (f *fedNode) auditSoon(action, contains string) bool {
+	for deadline := time.Now().Add(3 * time.Second); ; time.Sleep(20 * time.Millisecond) {
+		if f.auditHas(action, contains) {
+			return true
+		}
+		if time.Now().After(deadline) {
+			return false
+		}
+	}
+}
+
 // ---- Signing requests by hand --------------------------------------------------- //
 
 // signingKey opens a server's stored signing key, to act as that server (or as an attacker who has its key).

@@ -34,6 +34,7 @@ func settingsByKey(t *testing.T, e *adminEnv, token string) map[string]configSet
 }
 
 func TestConfigEndpointNeverExposesSecrets(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	owner, _, _ := e.seedRoles(t)
 
@@ -50,6 +51,7 @@ func TestConfigEndpointNeverExposesSecrets(t *testing.T) {
 }
 
 func TestConfigPatchWritesTheFileKeepsCommentsAndAppliesLive(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	_, admin, _ := e.seedRoles(t)
 
@@ -87,6 +89,7 @@ func TestConfigPatchWritesTheFileKeepsCommentsAndAppliesLive(t *testing.T) {
 }
 
 func TestConfigPatchValidation(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	owner, admin, _ := e.seedRoles(t)
 	before, _ := os.ReadFile(e.configPath)
@@ -134,6 +137,7 @@ func TestConfigPatchValidation(t *testing.T) {
 }
 
 func TestRetentionIsAnOwnerOnlyLiveSetting(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	owner, admin, _ := e.seedRoles(t)
 
@@ -175,6 +179,7 @@ func TestRetentionIsAnOwnerOnlyLiveSetting(t *testing.T) {
 }
 
 func TestConfigSchemaMarksRestartAndOwnerOnlyKeys(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	owner, _, _ := e.seedRoles(t)
 	m := settingsByKey(t, e, owner)
@@ -202,6 +207,7 @@ type inviteView struct {
 }
 
 func TestInviteLifecycleThroughTheAPI(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "invite_only")
 	_, admin, _ := e.seedRoles(t)
 
@@ -258,6 +264,7 @@ func TestInviteLifecycleThroughTheAPI(t *testing.T) {
 }
 
 func TestInviteCreationValidation(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "invite_only")
 	_, admin, _ := e.seedRoles(t)
 
@@ -289,6 +296,7 @@ func TestInviteCreationValidation(t *testing.T) {
 // ---- Admins, ownership, audit ------------------------------------------------
 
 func TestOwnerManagesAdminsWithAPassword(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	owner, _, _ := e.seedRoles(t)
 	e.mustRegister(t, "newbie")
@@ -330,6 +338,7 @@ func TestOwnerManagesAdminsWithAPassword(t *testing.T) {
 }
 
 func TestOwnerRoleCannotBeRemovedOrGivenAway(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	owner, _, _ := e.seedRoles(t)
 
@@ -346,6 +355,7 @@ func TestOwnerRoleCannotBeRemovedOrGivenAway(t *testing.T) {
 }
 
 func TestOwnershipTransfer(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	owner, admin, _ := e.seedRoles(t)
 
@@ -387,6 +397,7 @@ func TestOwnershipTransfer(t *testing.T) {
 }
 
 func TestAuditLogRecordsAdminActions(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	owner, admin, _ := e.seedRoles(t)
 
@@ -417,6 +428,7 @@ func TestAuditLogRecordsAdminActions(t *testing.T) {
 }
 
 func TestOverviewReportsBasicCounts(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	_, admin, _ := e.seedRoles(t)
 

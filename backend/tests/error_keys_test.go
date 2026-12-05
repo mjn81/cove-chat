@@ -20,6 +20,7 @@ var (
 )
 
 func TestHandlerErrorMessagesAreI18nKeys(t *testing.T) {
+	t.Parallel()
 	for _, name := range keyedHandlers {
 		src, err := os.ReadFile(filepath.Join("..", "internal", "api", name))
 		if err != nil {
@@ -34,6 +35,7 @@ func TestHandlerErrorMessagesAreI18nKeys(t *testing.T) {
 }
 
 func TestAPIErrorKeysExistInEveryLocale(t *testing.T) {
+	t.Parallel()
 	used := map[string]bool{}
 	for _, name := range keyedHandlers {
 		src, _ := os.ReadFile(filepath.Join("..", "internal", "api", name))

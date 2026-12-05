@@ -58,6 +58,7 @@ func errorCode(t *testing.T, resp *http.Response) string {
 }
 
 func TestAdminRoutesRBACMatrix(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	owner, admin, member := e.seedRoles(t)
 
@@ -108,6 +109,7 @@ func errorCodeOf(resp *http.Response) string {
 }
 
 func TestUnknownAdminPathsAreGuardedToo(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	_, admin, member := e.seedRoles(t)
 
@@ -123,6 +125,7 @@ func TestUnknownAdminPathsAreGuardedToo(t *testing.T) {
 }
 
 func TestRevokingAnAdminTakesEffectOnTheNextRequest(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	owner, admin, _ := e.seedRoles(t)
 
@@ -140,6 +143,7 @@ func TestRevokingAnAdminTakesEffectOnTheNextRequest(t *testing.T) {
 }
 
 func TestServerRoleCannotBeSetThroughTheProfileEndpoint(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	_, _, member := e.seedRoles(t)
 
@@ -156,6 +160,7 @@ func TestServerRoleCannotBeSetThroughTheProfileEndpoint(t *testing.T) {
 }
 
 func TestServerRoleIsOnlyVisibleToTheAccountItself(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	owner, _, member := e.seedRoles(t)
 	ownerID := e.userID(t, "owner")
@@ -178,6 +183,7 @@ func TestServerRoleIsOnlyVisibleToTheAccountItself(t *testing.T) {
 }
 
 func TestOwnerCannotDeleteTheirAccountButMembersCan(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	owner, _, member := e.seedRoles(t)
 

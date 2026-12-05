@@ -46,6 +46,7 @@ func mustChallenge(t *testing.T, s *captcha.Service, maxNumber int) captcha.Chal
 // ── service ───────────────────────────────────────────────────────────────
 
 func TestCaptcha_SolvedChallengeVerifiesOnceOnly(t *testing.T) {
+	t.Parallel()
 	s := captcha.New(nil, time.Minute)
 	payload := solve(t, mustChallenge(t, s, 2000))
 	if err := s.Verify(payload); err != nil {
@@ -57,6 +58,7 @@ func TestCaptcha_SolvedChallengeVerifiesOnceOnly(t *testing.T) {
 }
 
 func TestCaptcha_TamperedPayloadsAreRejected(t *testing.T) {
+	t.Parallel()
 	s := captcha.New(nil, time.Minute)
 	ch := mustChallenge(t, s, 2000)
 	good := solve(t, ch)
@@ -101,6 +103,7 @@ func TestCaptcha_TamperedPayloadsAreRejected(t *testing.T) {
 }
 
 func TestCaptcha_ChallengeSignedByAnotherKeyIsRejected(t *testing.T) {
+	t.Parallel()
 	issuer := captcha.New([]byte("key-one-key-one-key-one-key-one!"), time.Minute)
 	other := captcha.New([]byte("key-two-key-two-key-two-key-two!"), time.Minute)
 	if err := other.Verify(solve(t, mustChallenge(t, issuer, 2000))); err == nil {
@@ -109,6 +112,7 @@ func TestCaptcha_ChallengeSignedByAnotherKeyIsRejected(t *testing.T) {
 }
 
 func TestCaptcha_ExpiredChallengeIsRejected(t *testing.T) {
+	t.Parallel()
 	now := time.Unix(1_800_000_000, 0)
 	s := captcha.NewWithClock(nil, time.Minute, func() time.Time { return now })
 	payload := solve(t, mustChallenge(t, s, 2000))
@@ -119,6 +123,7 @@ func TestCaptcha_ExpiredChallengeIsRejected(t *testing.T) {
 }
 
 func TestCaptcha_DifficultyMapsToIncreasingWork(t *testing.T) {
+	t.Parallel()
 	low, medium, high := captcha.MaxNumberFor("low"), captcha.MaxNumberFor("medium"), captcha.MaxNumberFor("high")
 	if low >= medium || medium >= high {
 		t.Fatalf("difficulty must grow: low=%d medium=%d high=%d", low, medium, high)
@@ -167,6 +172,7 @@ func registerCaptcha(t *testing.T, base string, n int, payload string) *http.Res
 }
 
 func TestCaptchaAPI_ServerInfoAnnouncesRequirement(t *testing.T) {
+	t.Parallel()
 	for _, enabled := range []bool{true, false} {
 		base, _ := captchaAPIServer(t, enabled)
 		// On a fresh server the first account is exempt, so the requirement only shows once an owner exists.
@@ -184,6 +190,7 @@ func TestCaptchaAPI_ServerInfoAnnouncesRequirement(t *testing.T) {
 }
 
 func TestCaptchaAPI_ChallengeEndpointOnlyWhenEnabled(t *testing.T) {
+	t.Parallel()
 	base, _ := captchaAPIServer(t, true)
 	ch := fetchChallenge(t, base)
 	if ch.Algorithm != "SHA-256" || ch.Challenge == "" || ch.Salt == "" || ch.Signature == "" || ch.MaxNumber <= 0 {
@@ -197,6 +204,7 @@ func TestCaptchaAPI_ChallengeEndpointOnlyWhenEnabled(t *testing.T) {
 }
 
 func TestCaptchaAPI_RegisterRequiresASolvedChallenge(t *testing.T) {
+	t.Parallel()
 	base, _ := captchaAPIServer(t, true)
 
 	// The first account bootstraps the owner and is exempt, so an operator can always set a server up.
@@ -224,6 +232,7 @@ func TestCaptchaAPI_RegisterRequiresASolvedChallenge(t *testing.T) {
 }
 
 func TestCaptchaAPI_DisabledServerIgnoresTheField(t *testing.T) {
+	t.Parallel()
 	base, _ := captchaAPIServer(t, false)
 	for i := 0; i < 3; i++ {
 		if r := registerCaptcha(t, base, i, ""); r.StatusCode != http.StatusCreated {
@@ -235,6 +244,7 @@ func TestCaptchaAPI_DisabledServerIgnoresTheField(t *testing.T) {
 // ── admin ─────────────────────────────────────────────────────────────────
 
 func TestCaptchaAdmin_TogglesLiveFromTheAdminPanel(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	e.handler.Captcha = captcha.New(nil, 5*time.Minute)
 	_, admin, _ := e.seedRoles(t)
@@ -285,6 +295,7 @@ func errorKey(t *testing.T, r *http.Response) string {
 // limit. The challenge must therefore not share the strict sign-in limiter: a person who retries, or several
 // people behind one address, would otherwise be told the check failed.
 func TestCaptchaAPI_ChallengeIsNotThrottledLikeSignIn(t *testing.T) {
+	t.Parallel()
 	srv := testServerWithLimits(t, 1000, 1, func(h *api.Handler) {
 		h.Captcha = captcha.New(nil, 5*time.Minute)
 		h.Settings = api.NewSettings(api.SettingsInit{

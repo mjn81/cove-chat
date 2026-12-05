@@ -99,6 +99,7 @@ func inCall(mgr *rtc.Manager, user string) bool {
 
 // Signaling from someone who never joined (a non-member included) must not reach the room.
 func TestRTCSignals_NonParticipantIsIgnored(t *testing.T) {
+	t.Parallel()
 	mgr, mem, snd := newSignalFixture(t)
 	signal(t, mgr, "alice", rtc.MsgJoin, map[string]string{"channel_id": "c1"})
 	mem.set("mallory", "") // no membership record at all
@@ -117,6 +118,7 @@ func TestRTCSignals_NonParticipantIsIgnored(t *testing.T) {
 
 // A member who is removed while in a call is dropped at their next signal, and signals do not take effect.
 func TestRTCSignals_KickedMemberIsEvictedOnNextSignal(t *testing.T) {
+	t.Parallel()
 	mgr, mem, snd := newSignalFixture(t)
 	signal(t, mgr, "alice", rtc.MsgJoin, map[string]string{"channel_id": "c1"})
 	signal(t, mgr, "bob", rtc.MsgJoin, map[string]string{"channel_id": "c1"})
@@ -140,6 +142,7 @@ func TestRTCSignals_KickedMemberIsEvictedOnNextSignal(t *testing.T) {
 
 // The REST kick/leave path evicts the member from a running call immediately.
 func TestRTCRemoveUserFromChannel_EvictsOnlyThatChannel(t *testing.T) {
+	t.Parallel()
 	mgr, _, _ := newSignalFixture(t)
 	signal(t, mgr, "alice", rtc.MsgJoin, map[string]string{"channel_id": "c1"})
 	signal(t, mgr, "bob", rtc.MsgJoin, map[string]string{"channel_id": "c1"})
@@ -156,6 +159,7 @@ func TestRTCRemoveUserFromChannel_EvictsOnlyThatChannel(t *testing.T) {
 
 // Call signaling rides the authenticated WebSocket: an unauthenticated upgrade is refused, so no call_* frame can be sent.
 func TestRTCSignals_UnauthenticatedWebSocketIsRefused(t *testing.T) {
+	t.Parallel()
 	srv, _, cleanup := setupWhisperTestServer(t)
 	defer cleanup()
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)

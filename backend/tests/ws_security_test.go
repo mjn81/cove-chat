@@ -91,6 +91,7 @@ func createGroupChannel(t *testing.T, srv *httptest.Server, token, name string, 
 // ---- #1 read receipt must not create memberships ------------------------- //
 
 func TestWS_ReadReceipt_DoesNotJoinChannel(t *testing.T) {
+	t.Parallel()
 	srv, st, cleanup := setupWhisperTestServer(t)
 	defer cleanup()
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
@@ -116,6 +117,7 @@ func TestWS_ReadReceipt_DoesNotJoinChannel(t *testing.T) {
 }
 
 func TestStore_UpdateChannelRead_RequiresActiveMembership(t *testing.T) {
+	t.Parallel()
 	srv, st, cleanup := setupWhisperTestServer(t)
 	defer cleanup()
 	tokA := registerAndLogin(t, srv, "ur_alice", "Password123!")
@@ -142,6 +144,7 @@ func TestStore_UpdateChannelRead_RequiresActiveMembership(t *testing.T) {
 // ---- #2 / #3 whisper session ownership ----------------------------------- //
 
 func TestWS_WhisperRejectAndClose_OnlyParticipants(t *testing.T) {
+	t.Parallel()
 	srv, st, hub, cleanup := setupWhisperTestServerHub(t)
 	defer cleanup()
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
@@ -182,6 +185,7 @@ func TestWS_WhisperRejectAndClose_OnlyParticipants(t *testing.T) {
 }
 
 func TestWS_WhisperInit_DuplicateIDAndPendingCap(t *testing.T) {
+	t.Parallel()
 	srv, st, hub, cleanup := setupWhisperTestServerHub(t)
 	defer cleanup()
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
@@ -229,6 +233,7 @@ func TestWS_WhisperInit_DuplicateIDAndPendingCap(t *testing.T) {
 // ---- #4 edit/delete need an active membership ---------------------------- //
 
 func TestWS_EditDelete_RequireActiveMembership(t *testing.T) {
+	t.Parallel()
 	srv, st, cleanup := setupWhisperTestServer(t)
 	defer cleanup()
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
@@ -275,6 +280,7 @@ func TestWS_EditDelete_RequireActiveMembership(t *testing.T) {
 // ---- #14 ping keeps the user's status preference, events are rate limited - //
 
 func TestWS_Ping_DoesNotOverrideStatusPreference(t *testing.T) {
+	t.Parallel()
 	srv, st, cleanup := setupWhisperTestServer(t)
 	defer cleanup()
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
@@ -303,30 +309,33 @@ func TestWS_Ping_DoesNotOverrideStatusPreference(t *testing.T) {
 	}
 }
 
-func TestWS_ClientEventsAreRateLimited(t *testing.T) {
+func TestWS_ClientEventsAreSlowedNotDropped(t *testing.T) {
+	t.Parallel()
 	srv, st, cleanup := setupWhisperTestServer(t)
 	defer cleanup()
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 
 	tok := registerAndLogin(t, srv, "rl_user", "Password123!")
-	u := getUser(t, srv, tok)
 	chID := createGroupChannel(t, srv, tok, "g")
 	c := wsDial(t, ctx, srv, tok)
 	wsSync(t, ctx, c)
 
-	const n = 400
+	// 60 pass at once, the rest at 30 per second.
+	const n = 120
+	start := time.Now()
 	for i := 0; i < n; i++ {
 		wsSend(t, ctx, c, "message", map[string]any{"channel_id": chID, "ciphertext": []byte("c"), "nonce": []byte("n")})
 	}
-	time.Sleep(1500 * time.Millisecond) // let the bucket refill so the sync ping is not itself throttled
-	wsSync(t, ctx, c)
+	wsSync(t, ctx, c) // answered only after everything sent before it was handled
+	if took := time.Since(start); took < 1500*time.Millisecond {
+		t.Errorf("%d events handled in %v, the limiter did not slow them", n, took)
+	}
 	msgs, err := st.ListMessages(chID, "", 1000)
 	if err != nil {
 		t.Fatal(err)
 	}
-	_ = u
-	if len(msgs) == 0 || len(msgs) >= n {
-		t.Fatalf("stored %d of %d burst messages; expected the limiter to drop most but not all", len(msgs), n)
+	if len(msgs) != n {
+		t.Fatalf("stored %d of %d messages, none may be dropped", len(msgs), n)
 	}
 }

@@ -11,6 +11,7 @@ import (
 // When the server repaired its database at start-up, the owner and admins hear about it from the Cove account,
 // naming what was dropped and where the original copy is. Regular users are never contacted.
 func TestAdminsAreToldWhenTheDatabaseWasAutoRepaired(t *testing.T) {
+	t.Parallel()
 	u := newUpdateEnv(t, update.ModeBinary, nil)
 	report := db.RepairReport{Removed: []string{"000011.sst"}, BackupDir: "/srv/cove/data/db/main.bak-20261107-133303"}
 
@@ -35,6 +36,7 @@ func TestAdminsAreToldWhenTheDatabaseWasAutoRepaired(t *testing.T) {
 }
 
 func TestNoNoticeWhenNothingWasRepaired(t *testing.T) {
+	t.Parallel()
 	u := newUpdateEnv(t, update.ModeBinary, nil)
 	if sent, err := u.handler.NotifyAdminsOfDatabaseRepair(db.RepairReport{}); err != nil || sent != 0 {
 		t.Fatalf("sent %d (%v) for an empty report, want 0", sent, err)

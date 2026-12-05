@@ -364,6 +364,7 @@ func waitConnected(t *testing.T, label string, pc *webrtc.PeerConnection) {
 // the room when a track starts, matching the production join/publish/
 // subscribe/renegotiate signaling flow end-to-end.
 func TestSFU_ForwardsPublishedTrackToExistingAndLateSubscribers(t *testing.T) {
+	t.Parallel()
 	channelID := "chan-1"
 	sender := newFakeSender()
 	membership := &fakeMembership{allowed: map[string]bool{
@@ -448,6 +449,7 @@ func TestSFU_ForwardsPublishedTrackToExistingAndLateSubscribers(t *testing.T) {
 // a member of must be rejected before any PeerConnection/room state for you
 // is created.
 func TestSFU_JoinRejectedForNonMember(t *testing.T) {
+	t.Parallel()
 	channelID := "chan-private"
 	sender := newFakeSender()
 	membership := &fakeMembership{allowed: map[string]bool{
@@ -484,6 +486,7 @@ func TestSFU_JoinRejectedForNonMember(t *testing.T) {
 // TestSFU_MaxParticipantsEnforced guards the resource cap: a join beyond
 // MaxParticipantsPerCall must be rejected rather than silently accepted.
 func TestSFU_MaxParticipantsEnforced(t *testing.T) {
+	t.Parallel()
 	channelID := "chan-cap"
 	sender := newFakeSender()
 	allowed := map[string]bool{}
@@ -526,6 +529,7 @@ func TestSFU_MaxParticipantsEnforced(t *testing.T) {
 // a LAN-only/dev deployment. Failing here used to silently disable group
 // calling entirely on any fresh install.
 func TestNewManager_TURNDisabledGracefullyWithoutPublicIP(t *testing.T) {
+	t.Parallel()
 	sender := newFakeSender()
 	membership := &fakeMembership{allowed: map[string]bool{}}
 
@@ -553,6 +557,7 @@ func TestNewManager_TURNDisabledGracefullyWithoutPublicIP(t *testing.T) {
 // bookkeeping and the corresponding forwarded track was never removed from
 // subscribers' connections.
 func TestSFU_UnpublishedTrackIsUnwiredFromSubscribers(t *testing.T) {
+	t.Parallel()
 	channelID := "chan-unpublish"
 	sender := newFakeSender()
 	membership := &fakeMembership{allowed: map[string]bool{
@@ -697,6 +702,7 @@ func TestSFU_UnpublishedTrackIsUnwiredFromSubscribers(t *testing.T) {
 // subscribe PC, renegotiation, and actual RTP packets arriving on the
 // other side — the same path already proven for audio, now for video.
 func TestSFU_ForwardsVideoTrack(t *testing.T) {
+	t.Parallel()
 	channelID := "chan-video"
 	sender := newFakeSender()
 	membership := &fakeMembership{allowed: map[string]bool{
@@ -791,6 +797,7 @@ func TestSFU_ForwardsVideoTrack(t *testing.T) {
 // delivered to other participants, and that forwarding works identically
 // to camera video.
 func TestSFU_ScreenShareClassifiedAndForwarded(t *testing.T) {
+	t.Parallel()
 	channelID := "chan-screen"
 	sender := newFakeSender()
 	membership := &fakeMembership{allowed: map[string]bool{
@@ -876,6 +883,7 @@ func TestSFU_ScreenShareClassifiedAndForwarded(t *testing.T) {
 // once (mic + camera + screen share) on a SINGLE publish connection via
 // sequential renegotiation, all three correctly classified and forwarded.
 func TestSFU_ScreenShareAlongsideCameraAndMic(t *testing.T) {
+	t.Parallel()
 	channelID := "chan-multi"
 	sender := newFakeSender()
 	membership := &fakeMembership{allowed: map[string]bool{
@@ -950,6 +958,7 @@ func TestSFU_ScreenShareAlongsideCameraAndMic(t *testing.T) {
 // actual target scale, where wiring bugs in room.go (e.g. an off-by-one in
 // "every other participant") would only show up once N is large enough.
 func TestSFU_TenParticipantsFullMeshAudio(t *testing.T) {
+	t.Parallel()
 	const n = 10
 	channelID := "chan-ten"
 	sender := newFakeSender()
@@ -1042,6 +1051,7 @@ func TestSFU_TenParticipantsFullMeshAudio(t *testing.T) {
 // TestSFU_RequestKeyframeSignaling proves that clients can request keyframes on-demand
 // via call_request_keyframe signaling.
 func TestSFU_RequestKeyframeSignaling(t *testing.T) {
+	t.Parallel()
 	channelID := "chan-keyframe-sig"
 	sender := newFakeSender()
 	membership := &fakeMembership{allowed: map[string]bool{
@@ -1089,6 +1099,7 @@ func TestSFU_RequestKeyframeSignaling(t *testing.T) {
 }
 
 func TestSFU_BothUsersScreenShareSimultaneously(t *testing.T) {
+	t.Parallel()
 	channelID := "chan-both-screen"
 	sender := newFakeSender()
 	membership := &fakeMembership{allowed: map[string]bool{
@@ -1136,6 +1147,7 @@ func TestSFU_BothUsersScreenShareSimultaneously(t *testing.T) {
 }
 
 func TestSFU_InspectSubscriberSDPOffer(t *testing.T) {
+	t.Parallel()
 	channelID := "chan-sdp-test"
 	sender := newFakeSender()
 	membership := &fakeMembership{allowed: map[string]bool{
@@ -1179,6 +1191,7 @@ func TestSFU_InspectSubscriberSDPOffer(t *testing.T) {
 // session and get a call_joined, not "already in this call" (which left the
 // page with no PeerConnection and dead call buttons).
 func TestSFU_RejoinReplacesStaleSession(t *testing.T) {
+	t.Parallel()
 	channelID := "chan-rejoin"
 	sender := newFakeSender()
 	membership := &fakeMembership{allowed: map[string]bool{"u1:" + channelID: true}}
@@ -1219,6 +1232,7 @@ func TestSFU_RejoinReplacesStaleSession(t *testing.T) {
 // TestSFU_JoinedPayloadNeverHasNullLists guards the wire contract the web client relies on: with TURN disabled the
 // server used to send "ice_servers": null, which crashed the client's join and left the call UI inert.
 func TestSFU_JoinedPayloadNeverHasNullLists(t *testing.T) {
+	t.Parallel()
 	channelID := "chan-null"
 	sender := newFakeSender()
 	membership := &fakeMembership{allowed: map[string]bool{"u1:" + channelID: true}}

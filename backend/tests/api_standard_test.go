@@ -36,6 +36,7 @@ func getWith(t *testing.T, srv *httptest.Server, path, clientHeader string) *htt
 }
 
 func TestAPIStandard_VersionPayload(t *testing.T) {
+	t.Parallel()
 	srv := testServerWith(t, func(h *api.Handler) {
 		h.UDPPort = 9090
 		h.MinClientVersion = "0.9.0"
@@ -73,6 +74,7 @@ func TestAPIStandard_VersionPayload(t *testing.T) {
 }
 
 func TestAPIStandard_HeadersOnEveryResponse(t *testing.T) {
+	t.Parallel()
 	srv := testServer(t)
 	defer srv.Close()
 	// success, 401 (protected), 404 (unknown route)
@@ -89,6 +91,7 @@ func TestAPIStandard_HeadersOnEveryResponse(t *testing.T) {
 }
 
 func TestAPIStandard_ErrorEnvelopeHasCode(t *testing.T) {
+	t.Parallel()
 	srv := testServer(t)
 	defer srv.Close()
 	resp := getWith(t, srv, "/api/me", "")
@@ -103,6 +106,7 @@ func TestAPIStandard_ErrorEnvelopeHasCode(t *testing.T) {
 }
 
 func TestAPIStandard_CodeForStatus(t *testing.T) {
+	t.Parallel()
 	cases := map[int]string{
 		400: "validation_failed", 401: "unauthorized", 403: "forbidden", 404: "not_found", 409: "conflict",
 		413: "payload_too_large", 426: "client_outdated", 429: "rate_limited", 500: "internal", 502: "internal",
@@ -115,6 +119,7 @@ func TestAPIStandard_CodeForStatus(t *testing.T) {
 }
 
 func TestAPIStandard_ParseClientAndCompare(t *testing.T) {
+	t.Parallel()
 	c := apistd.ParseClient("android/0.9.9 (api 1)")
 	if !c.Known || c.Platform != "android" || c.Version != "0.9.9" || c.APIVersion != 1 {
 		t.Errorf("parsed = %+v", c)
@@ -135,6 +140,7 @@ func enforcing(min string, hard bool) func(h *api.Handler) {
 }
 
 func TestAPIStandard_OutdatedClientGets426WhenEnforced(t *testing.T) {
+	t.Parallel()
 	srv := testServerWith(t, enforcing("1.0.0", true))
 	defer srv.Close()
 
@@ -153,6 +159,7 @@ func TestAPIStandard_OutdatedClientGets426WhenEnforced(t *testing.T) {
 }
 
 func TestAPIStandard_CurrentClientPassesWhenEnforced(t *testing.T) {
+	t.Parallel()
 	srv := testServerWith(t, enforcing("1.0.0", true))
 	defer srv.Close()
 	resp := getWith(t, srv, "/api/me", "web/1.0.0 (api 1)")
@@ -162,6 +169,7 @@ func TestAPIStandard_CurrentClientPassesWhenEnforced(t *testing.T) {
 }
 
 func TestAPIStandard_NoHeaderAllowedUnlessHardMinimum(t *testing.T) {
+	t.Parallel()
 	soft := testServerWith(t, enforcing("1.0.0", false))
 	defer soft.Close()
 	if resp := getWith(t, soft, "/api/me", ""); resp.StatusCode != http.StatusUnauthorized {
@@ -184,6 +192,7 @@ func TestAPIStandard_NoHeaderAllowedUnlessHardMinimum(t *testing.T) {
 }
 
 func TestAPIStandard_UnknownHeaderTolerated(t *testing.T) {
+	t.Parallel()
 	srv := testServerWith(t, enforcing("", false))
 	defer srv.Close()
 	for _, h := range []string{"???", "toaster", "x/y/z (api banana)"} {
@@ -194,6 +203,7 @@ func TestAPIStandard_UnknownHeaderTolerated(t *testing.T) {
 }
 
 func TestAPIStandard_ExemptPathsNeverBlocked(t *testing.T) {
+	t.Parallel()
 	srv := testServerWith(t, enforcing("99.0.0", true))
 	defer srv.Close()
 	for _, p := range []string{"/api/version", "/api/server-info"} {
@@ -204,6 +214,7 @@ func TestAPIStandard_ExemptPathsNeverBlocked(t *testing.T) {
 }
 
 func TestAPIStandard_WSHelloAndUnknownEventTolerated(t *testing.T) {
+	t.Parallel()
 	srv, token := prodHub(t)
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()

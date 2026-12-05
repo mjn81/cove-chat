@@ -39,6 +39,7 @@ func joinStats(t *testing.T, status string) rtc.Stats {
 
 // Kicked, left and banned members keep a junction record, but must not be able to join (or listen in on) a call.
 func TestRTCJoin_RequiresActiveMembership(t *testing.T) {
+	t.Parallel()
 	for _, status := range []string{models.StatusKicked, models.StatusLeft, "banned", ""} {
 		s := joinStats(t, status)
 		if s.JoinsTotal != 0 || s.JoinsRejected != 1 {

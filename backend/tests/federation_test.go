@@ -44,6 +44,7 @@ func fileOf(t *testing.T, f *fedNode, channelID string, m *models.Message) strin
 }
 
 func TestFederation_DirectMessagesBothWays(t *testing.T) {
+	t.Parallel()
 	a, b := fedPair(t)
 	alice, bob := a.user("alice"), b.user("bob")
 
@@ -167,16 +168,17 @@ func TestFederation_DirectMessagesBothWays(t *testing.T) {
 		t.Fatalf("the conversation key is not sealed (%v)", err)
 	}
 	for _, action := range []string{"federation.peer_added", "federation.dm_opened", "federation.user_lookup"} {
-		if !a.auditHas(action, b.domain) {
+		if !a.auditSoon(action, b.domain) {
 			t.Errorf("a has no audit entry %s", action)
 		}
 	}
-	if !b.auditHas("federation.dm_received", a.domain) {
+	if !b.auditSoon("federation.dm_received", a.domain) {
 		t.Error("b has no audit entry for the conversation it received")
 	}
 }
 
 func TestFederation_PeerOfflineThenCatchesUpInOrder(t *testing.T) {
+	t.Parallel()
 	a, b := fedPair(t)
 	alice, bob := a.user("alice"), b.user("bob")
 	chA := alice.openDM(bob)
@@ -253,6 +255,7 @@ func TestFederation_PeerOfflineThenCatchesUpInOrder(t *testing.T) {
 }
 
 func TestFederation_PauseRemoveAndDenyTakeEffectAtOnce(t *testing.T) {
+	t.Parallel()
 	a, b := fedPair(t)
 	alice, bob := a.user("alice"), b.user("bob")
 	chA := alice.openDM(bob)
@@ -331,6 +334,7 @@ func (f *fedNode) snapshotRequests() []string {
 }
 
 func TestFederation_BlockingAndPrivacyAcrossServers(t *testing.T) {
+	t.Parallel()
 	a, b := fedPair(t)
 	alice, bob := a.user("alice"), b.user("bob")
 	chA := alice.openDM(bob)
@@ -384,6 +388,7 @@ func TestFederation_BlockingAndPrivacyAcrossServers(t *testing.T) {
 }
 
 func TestFederation_RemoteAccountsCannotSignInOrHoldRoles(t *testing.T) {
+	t.Parallel()
 	a, b := fedPair(t)
 	alice := a.user("alice") // first account of a: its owner
 	bob := b.user("bob")
@@ -441,6 +446,7 @@ func TestFederation_RemoteAccountsCannotSignInOrHoldRoles(t *testing.T) {
 }
 
 func TestFederation_ConversationRules(t *testing.T) {
+	t.Parallel()
 	a, b := fedPair(t)
 	alice, bob := a.user("alice"), b.user("bob")
 	chA := alice.openDM(bob)
@@ -490,6 +496,7 @@ func TestFederation_ConversationRules(t *testing.T) {
 }
 
 func TestFederation_AvatarIsCopied(t *testing.T) {
+	t.Parallel()
 	a, b := fedPair(t)
 	alice, bob := a.user("alice"), b.user("bob")
 	png, _ := base64.StdEncoding.DecodeString("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==")

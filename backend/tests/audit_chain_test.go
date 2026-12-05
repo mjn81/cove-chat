@@ -35,6 +35,7 @@ func auditEntry(i int) *models.AuditEntry {
 }
 
 func TestAuditChainBuildsAndVerifies(t *testing.T) {
+	t.Parallel()
 	d := openAuditDB(t)
 	for i := 0; i < 5; i++ {
 		if err := d.AppendAudit(auditEntry(i)); err != nil {
@@ -57,6 +58,7 @@ func TestAuditChainBuildsAndVerifies(t *testing.T) {
 }
 
 func TestAuditChainDetectsTamperingAtTheRightEntry(t *testing.T) {
+	t.Parallel()
 	d := openAuditDB(t)
 	for i := 0; i < 6; i++ {
 		if err := d.AppendAudit(auditEntry(i)); err != nil {
@@ -76,6 +78,7 @@ func TestAuditChainDetectsTamperingAtTheRightEntry(t *testing.T) {
 }
 
 func TestAuditChainDetectsRemovedEntries(t *testing.T) {
+	t.Parallel()
 	d := openAuditDB(t)
 	for i := 0; i < 4; i++ {
 		_ = d.AppendAudit(auditEntry(i))
@@ -101,6 +104,7 @@ func TestAuditChainDetectsRemovedEntries(t *testing.T) {
 }
 
 func TestAuditChainConcurrentAppendsStayLinear(t *testing.T) {
+	t.Parallel()
 	d := openAuditDB(t)
 	var wg sync.WaitGroup
 	for i := 0; i < 40; i++ {
@@ -131,6 +135,7 @@ func TestAuditChainConcurrentAppendsStayLinear(t *testing.T) {
 }
 
 func TestAuditChainLegacyEntriesAreChainedOnce(t *testing.T) {
+	t.Parallel()
 	d := openAuditDB(t)
 	// Entries written before the chain existed have no hashes.
 	for i := 0; i < 3; i++ {
@@ -157,6 +162,7 @@ func TestAuditChainLegacyEntriesAreChainedOnce(t *testing.T) {
 }
 
 func TestAuditVerifyAndExportEndpoints(t *testing.T) {
+	t.Parallel()
 	e := newAdminEnv(t, "open")
 	owner, admin, member := e.seedRoles(t)
 

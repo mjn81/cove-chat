@@ -21,6 +21,7 @@ func corsServer() http.Handler {
 }
 
 func TestCORS_AllowsEveryDesktopOriginWithCredentials(t *testing.T) {
+	t.Parallel()
 	for _, origin := range append(append([]string{}, realDesktopOrigins...), "https://wails.localhost", "https://chat.example.test") {
 		for _, method := range []string{http.MethodGet, http.MethodOptions} {
 			req := httptest.NewRequest(method, "/api/version", nil)
@@ -38,6 +39,7 @@ func TestCORS_AllowsEveryDesktopOriginWithCredentials(t *testing.T) {
 }
 
 func TestCORS_StillRejectsForeignOrigins(t *testing.T) {
+	t.Parallel()
 	for _, origin := range []string{"https://evil.example", "wails://wails.evil.example", "http://wails.localhost.evil.example", "null"} {
 		req := httptest.NewRequest(http.MethodGet, "/api/version", nil)
 		req.Header.Set("Origin", origin)
@@ -50,6 +52,7 @@ func TestCORS_StillRejectsForeignOrigins(t *testing.T) {
 }
 
 func TestDesktopOriginsListCoversTheRealOnes(t *testing.T) {
+	t.Parallel()
 	listed := map[string]bool{}
 	for _, o := range desktop.Origins {
 		listed[o] = true

@@ -30,6 +30,7 @@ func serverInfo(t *testing.T, base string) (demo bool) {
 }
 
 func TestDemo_ServerInfoReportsDemoFlag(t *testing.T) {
+	t.Parallel()
 	if serverInfo(t, demoServer(t, config.DemoConfig{})) {
 		t.Fatal("demo flag must be false when demo mode is off")
 	}
@@ -39,6 +40,7 @@ func TestDemo_ServerInfoReportsDemoFlag(t *testing.T) {
 }
 
 func TestDemo_OffByDefaultAllowsUnlimitedSignups(t *testing.T) {
+	t.Parallel()
 	base := demoServer(t, config.DemoConfig{})
 	for i := 0; i < 6; i++ {
 		if r := register(t, base, i); r.StatusCode != http.StatusCreated {
@@ -48,6 +50,7 @@ func TestDemo_OffByDefaultAllowsUnlimitedSignups(t *testing.T) {
 }
 
 func TestDemo_MaxUsersCapsRegistration(t *testing.T) {
+	t.Parallel()
 	base := demoServer(t, config.DemoConfig{Enabled: true, MaxUsers: 2, SignupsPerIPPerDay: 100})
 	for i := 0; i < 2; i++ {
 		if r := register(t, base, i); r.StatusCode != http.StatusCreated {
@@ -68,6 +71,7 @@ func TestDemo_MaxUsersCapsRegistration(t *testing.T) {
 }
 
 func TestDemo_SignupsPerIPPerDay(t *testing.T) {
+	t.Parallel()
 	// The first account on a fresh server bootstraps the owner and is exempt from the per-IP limit.
 	base := demoServer(t, config.DemoConfig{Enabled: true, MaxUsers: 100, SignupsPerIPPerDay: 2})
 	for i := 0; i < 3; i++ {

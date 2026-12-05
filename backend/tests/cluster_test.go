@@ -19,6 +19,7 @@ import (
 )
 
 func TestCluster_MessagesPresenceAndLogoutAcrossNodes(t *testing.T) {
+	t.Parallel()
 	c := newTestCluster(t, "webrtc")
 	alice, aliceID := c.user(t, "alice", c.a)
 	bob, bobID := c.user(t, "bob", c.b)
@@ -65,6 +66,7 @@ func TestCluster_MessagesPresenceAndLogoutAcrossNodes(t *testing.T) {
 }
 
 func TestCluster_DevicesAndPasswordChange(t *testing.T) {
+	t.Parallel()
 	c := newTestCluster(t, "webrtc")
 	first, _ := c.user(t, "alice", c.a)
 	resp := mustDo(t, newJSONReq(t, http.MethodPost, c.b.srv.URL+"/api/login", "", jsonBody(t, map[string]string{"username": "alice", "password": clusterPassword})))
@@ -87,6 +89,7 @@ func TestCluster_DevicesAndPasswordChange(t *testing.T) {
 }
 
 func TestCluster_LiveSettingsApplyOnEveryNode(t *testing.T) {
+	t.Parallel()
 	c := newTestCluster(t, "webrtc")
 	owner, _ := c.user(t, "owner", c.a)
 
@@ -137,6 +140,7 @@ func TestCluster_LiveSettingsApplyOnEveryNode(t *testing.T) {
 }
 
 func TestCluster_ThrottlesAreShared(t *testing.T) {
+	t.Parallel()
 	c := newTestCluster(t, "webrtc")
 	c.user(t, "victim", c.a)
 	guess := func(n *testNode, password string) int {
@@ -168,6 +172,7 @@ func (c *testCluster) channelWith(t *testing.T) (alice, aliceID, bob, bobID, cha
 }
 
 func TestCluster_CallJoinFromTheNonOwningNode(t *testing.T) {
+	t.Parallel()
 	c := newTestCluster(t, "webrtc")
 	alice, aliceID, bob, bobID, channel := c.channelWith(t)
 	aliceWS, bobWS := c.a.connect(t, alice), c.b.connect(t, bob)
@@ -228,6 +233,7 @@ func TestCluster_CallJoinFromTheNonOwningNode(t *testing.T) {
 }
 
 func TestCluster_RawUDPCallsAreRelayed(t *testing.T) {
+	t.Parallel()
 	c := newTestCluster(t, "raw_udp")
 	alice, aliceID, bob, bobID, channel := c.channelWith(t)
 	aliceWS, bobWS := c.a.connect(t, alice), c.b.connect(t, bob)
@@ -252,6 +258,7 @@ func TestCluster_RawUDPCallsAreRelayed(t *testing.T) {
 }
 
 func TestCluster_LeaderFailover(t *testing.T) {
+	t.Parallel()
 	c := newTestCluster(t, "webrtc")
 	alice, aliceID := c.user(t, "alice", c.a)
 	bob, bobID := c.user(t, "bob", c.b)
@@ -287,6 +294,7 @@ func readyz(t *testing.T, n *testNode) (int, string) {
 }
 
 func TestCluster_RedisOutageAndRecovery(t *testing.T) {
+	t.Parallel()
 	c := newTestCluster(t, "webrtc")
 	alice, _, bob, _, channel := c.channelWith(t)
 	bobOnA := c.a.connect(t, bob)
@@ -352,6 +360,7 @@ func TestCluster_RedisOutageAndRecovery(t *testing.T) {
 // TestCluster_NoPlaintextOnTheRedisWire records everything the nodes exchange with Redis while the server handles
 // the plaintext it does see (bot events), session tokens, channel keys and a whisper.
 func TestCluster_NoPlaintextOnTheRedisWire(t *testing.T) {
+	t.Parallel()
 	c := newTestCluster(t, "webrtc")
 	alice, aliceID, bob, bobID, channel := c.channelWith(t)
 

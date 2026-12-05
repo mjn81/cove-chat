@@ -73,6 +73,7 @@ func userIDOf(t *testing.T, srv *httptest.Server, token string) string {
 }
 
 func TestLoginNotice_FirstLoginIsSilentNewDeviceNotifies(t *testing.T) {
+	t.Parallel()
 	srv, st, kek := noticeServer(t, "chat.example.com")
 	defer srv.Close()
 
@@ -106,6 +107,7 @@ func TestLoginNotice_FirstLoginIsSilentNewDeviceNotifies(t *testing.T) {
 }
 
 func TestLoginNotice_OffByDefault(t *testing.T) {
+	t.Parallel()
 	var st *store.Store
 	srv := testServerWith(t, func(h *api.Handler) { st = h.Store })
 	defer srv.Close()
@@ -119,6 +121,7 @@ func TestLoginNotice_OffByDefault(t *testing.T) {
 }
 
 func TestCoveAccount_ReservedNameAndHiddenFromSearch(t *testing.T) {
+	t.Parallel()
 	srv, _, _ := noticeServer(t, "localhost")
 	defer srv.Close()
 
@@ -150,6 +153,7 @@ func TestCoveAccount_ReservedNameAndHiddenFromSearch(t *testing.T) {
 }
 
 func TestCoveAccount_UsersCannotMessageOrFriendIt(t *testing.T) {
+	t.Parallel()
 	srv, st, _ := noticeServer(t, "localhost")
 	defer srv.Close()
 
@@ -166,6 +170,7 @@ func TestCoveAccount_UsersCannotMessageOrFriendIt(t *testing.T) {
 }
 
 func TestCoveAccount_ChannelShowsServerLabelAndBrandAvatar(t *testing.T) {
+	t.Parallel()
 	srv, _, _ := noticeServer(t, "https://Chat.Example.com/")
 	defer srv.Close()
 
@@ -190,6 +195,7 @@ func TestCoveAccount_ChannelShowsServerLabelAndBrandAvatar(t *testing.T) {
 }
 
 func TestFormatServerLabel(t *testing.T) {
+	t.Parallel()
 	cases := map[string]string{
 		"chat.example.com":             "chat.example.com",
 		"https://Chat.Example.com/":    "chat.example.com",
@@ -210,6 +216,7 @@ func TestFormatServerLabel(t *testing.T) {
 }
 
 func TestOwnerNotice_AccessControlAndValidation(t *testing.T) {
+	t.Parallel()
 	srv, _, _ := noticeServer(t, "localhost")
 	defer srv.Close()
 
@@ -234,6 +241,7 @@ func TestOwnerNotice_AccessControlAndValidation(t *testing.T) {
 }
 
 func TestOwnerNotice_DeliveredToEveryUserOnce(t *testing.T) {
+	t.Parallel()
 	srv, st, kek := noticeServer(t, "localhost")
 	defer srv.Close()
 

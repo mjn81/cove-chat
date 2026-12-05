@@ -81,6 +81,7 @@ func (a *smokeAccount) send(channelID string, key []byte, kind, text string) (id
 // by its smoke.sh). It is a client only and skips unless both addresses are given in COVE_SMOKE_FED_A and
 // COVE_SMOKE_FED_B.
 func TestSmokeFederation(t *testing.T) {
+	t.Parallel()
 	urlA, urlB := os.Getenv("COVE_SMOKE_FED_A"), os.Getenv("COVE_SMOKE_FED_B")
 	if urlA == "" || urlB == "" {
 		t.Skip("needs two running servers: see examples/docker-compose/federation/smoke.sh")

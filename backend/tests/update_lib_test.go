@@ -103,6 +103,7 @@ func (f *fakeGitHub) publish(tag string, pre bool, assets map[string][]byte, sum
 }
 
 func TestVersionCompare(t *testing.T) {
+	t.Parallel()
 	cases := []struct {
 		a, b string
 		want int
@@ -129,6 +130,7 @@ func TestVersionCompare(t *testing.T) {
 }
 
 func TestSelectPicksHighestSemverNotListOrder(t *testing.T) {
+	t.Parallel()
 	rels := []update.Release{
 		{Tag: "v0.9.10", Prerelease: true},
 		{Tag: "v0.10.0", Prerelease: true},
@@ -154,6 +156,7 @@ func TestSelectPicksHighestSemverNotListOrder(t *testing.T) {
 }
 
 func TestAllowPrerelease(t *testing.T) {
+	t.Parallel()
 	if !update.AllowPrerelease("0.9.9", false) {
 		t.Error("0.x builds should allow pre-releases by default")
 	}
@@ -166,6 +169,7 @@ func TestAllowPrerelease(t *testing.T) {
 }
 
 func TestSelectSkipsReleasesWithoutThePlatformAsset(t *testing.T) {
+	t.Parallel()
 	rels := []update.Release{
 		{Tag: "v2.0.0", Assets: []update.Asset{{Name: "cove-server-linux-arm64.zip"}, {Name: update.ChecksumsAsset}}},
 		{Tag: "v1.5.0", Assets: []update.Asset{{Name: "cove-server-linux-amd64.zip"}, {Name: update.ChecksumsAsset}}},
@@ -177,6 +181,7 @@ func TestSelectSkipsReleasesWithoutThePlatformAsset(t *testing.T) {
 }
 
 func TestPlatformAssets(t *testing.T) {
+	t.Parallel()
 	z, e, ok := update.ServerAsset("windows", "amd64")
 	if !ok || z != "cove-server-windows-amd64.zip" || e != "cove-server-windows-amd64.exe" {
 		t.Errorf("windows server asset = %q %q %v", z, e, ok)
@@ -196,6 +201,7 @@ func TestPlatformAssets(t *testing.T) {
 }
 
 func TestListReleasesDropsDraftsAndReportsHTTPErrors(t *testing.T) {
+	t.Parallel()
 	f := newFakeGitHub(t)
 	f.publish("v1.0.0", false, map[string][]byte{"a.zip": []byte("x")}, nil)
 	f.releases = append(f.releases, update.Release{Tag: "v9.9.9", Draft: true})
@@ -221,6 +227,7 @@ func fetchFixture(t *testing.T, tag string, assets map[string][]byte, sums []byt
 }
 
 func TestFetchVerifiesChecksumAndReportsProgress(t *testing.T) {
+	t.Parallel()
 	zipBytes := makeZip(t, map[string][]byte{"bin": []byte("new binary")})
 	f, rel := fetchFixture(t, "v1.1.0", map[string][]byte{"app.zip": zipBytes}, nil)
 
@@ -241,6 +248,7 @@ func TestFetchVerifiesChecksumAndReportsProgress(t *testing.T) {
 }
 
 func TestFetchRefusesBadChecksum(t *testing.T) {
+	t.Parallel()
 	zipBytes := makeZip(t, map[string][]byte{"bin": []byte("new binary")})
 	wrong := []byte(strings.Repeat("0", 64) + "  app.zip\n")
 	f, rel := fetchFixture(t, "v1.1.0", map[string][]byte{"app.zip": zipBytes}, wrong)
@@ -256,6 +264,7 @@ func TestFetchRefusesBadChecksum(t *testing.T) {
 }
 
 func TestFetchRefusesMissingSumsAndMissingEntry(t *testing.T) {
+	t.Parallel()
 	zipBytes := makeZip(t, map[string][]byte{"bin": []byte("x")})
 
 	f, rel := fetchFixture(t, "v1.1.0", map[string][]byte{"app.zip": zipBytes}, []byte("-"))
@@ -271,6 +280,7 @@ func TestFetchRefusesMissingSumsAndMissingEntry(t *testing.T) {
 }
 
 func TestFetchRefusesDowngradeWrongAssetAndOversize(t *testing.T) {
+	t.Parallel()
 	zipBytes := makeZip(t, map[string][]byte{"bin": []byte("x")})
 	f, rel := fetchFixture(t, "v1.1.0", map[string][]byte{"app.zip": zipBytes}, nil)
 	c := f.client()
@@ -293,6 +303,7 @@ func TestFetchRefusesDowngradeWrongAssetAndOversize(t *testing.T) {
 }
 
 func TestDownloadEnforcesLimitWhenContentLengthLies(t *testing.T) {
+	t.Parallel()
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Transfer-Encoding", "chunked") // no Content-Length
 		_, _ = w.Write(bytes.Repeat([]byte("a"), 4096))
@@ -305,6 +316,7 @@ func TestDownloadEnforcesLimitWhenContentLengthLies(t *testing.T) {
 }
 
 func TestExtractFileAndZipSlip(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	zp := filepath.Join(dir, "a.zip")
 	_ = os.WriteFile(zp, makeZip(t, map[string][]byte{"cove-server": []byte("payload")}), 0o600)
@@ -333,6 +345,7 @@ func TestExtractFileAndZipSlip(t *testing.T) {
 }
 
 func TestExtractTreeKeepsLayout(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	zp := filepath.Join(dir, "mac.zip")
 	_ = os.WriteFile(zp, makeZip(t, map[string][]byte{
@@ -359,6 +372,7 @@ func TestExtractTreeKeepsLayout(t *testing.T) {
 }
 
 func TestReplacePathKeepsOldAndRollsBack(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	target := filepath.Join(dir, "cove")
 	staged := filepath.Join(t.TempDir(), "downloaded")
@@ -402,6 +416,7 @@ func TestReplacePathKeepsOldAndRollsBack(t *testing.T) {
 }
 
 func TestReplacePathLeavesTargetAloneWhenStagedMissing(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	target := filepath.Join(dir, "cove")
 	_ = os.WriteFile(target, []byte("v1"), 0o755)
@@ -417,6 +432,7 @@ func TestReplacePathLeavesTargetAloneWhenStagedMissing(t *testing.T) {
 }
 
 func TestReplacePathDirectory(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	target := filepath.Join(dir, "Cove.app")
 	_ = os.MkdirAll(filepath.Join(target, "Contents"), 0o755)
@@ -441,6 +457,7 @@ func TestReplacePathDirectory(t *testing.T) {
 }
 
 func TestDetectInstallMode(t *testing.T) {
+	t.Parallel()
 	base := update.Probe{
 		Exists:      func(string) bool { return false },
 		ReadFile:    func(string) ([]byte, error) { return nil, os.ErrNotExist },

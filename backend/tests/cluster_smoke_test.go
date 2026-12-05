@@ -24,6 +24,7 @@ import (
 //	COVE_SMOKE_PROXY                    the load balancer in front of them
 //	COVE_SMOKE_NODE1_PORTS              node 1's WebRTC UDP port range, e.g. "50000-50049"
 func TestSmokeCluster(t *testing.T) {
+	t.Parallel()
 	node1 := &testNode{srv: &httptest.Server{URL: os.Getenv("COVE_SMOKE_NODE1")}}
 	node2 := &testNode{srv: &httptest.Server{URL: os.Getenv("COVE_SMOKE_NODE2")}}
 	proxy := &testNode{srv: &httptest.Server{URL: os.Getenv("COVE_SMOKE_PROXY")}}

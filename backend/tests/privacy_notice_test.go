@@ -36,6 +36,7 @@ func registerWithNotice(t *testing.T, base, name, version string) *http.Response
 }
 
 func TestPrivacyNotice_ServerInfoShowsTheNoticeOnlyWhenConfigured(t *testing.T) {
+	t.Parallel()
 	on, _ := privacyServer(t, noticeVersion)
 	var info api.ServerInfoResponse
 	decodeJSON(t, mustDo(t, newJSONReq(t, "GET", on+"/api/server-info", "", nil)), &info)
@@ -53,6 +54,7 @@ func TestPrivacyNotice_ServerInfoShowsTheNoticeOnlyWhenConfigured(t *testing.T) 
 }
 
 func TestPrivacyNotice_RegisterRefusedWithoutTheCurrentVersion(t *testing.T) {
+	t.Parallel()
 	base, st := privacyServer(t, noticeVersion)
 	for name, version := range map[string]string{"missing": "", "stale": "2020-01", "wrong case": "2026-01 "} {
 		r := registerWithNotice(t, base, "nobody", version)
@@ -66,6 +68,7 @@ func TestPrivacyNotice_RegisterRefusedWithoutTheCurrentVersion(t *testing.T) {
 }
 
 func TestPrivacyNotice_AcceptedVersionAndTimeAreStoredAndAudited(t *testing.T) {
+	t.Parallel()
 	base, st := privacyServer(t, noticeVersion)
 	if r := registerWithNotice(t, base, "owner1", noticeVersion); r.StatusCode != http.StatusCreated {
 		t.Fatalf("sign-up with the notice accepted: %d, want 201", r.StatusCode)
@@ -99,6 +102,7 @@ func TestPrivacyNotice_AcceptedVersionAndTimeAreStoredAndAudited(t *testing.T) {
 }
 
 func TestPrivacyNotice_OffServerIgnoresTheFieldAndStoresNothing(t *testing.T) {
+	t.Parallel()
 	base, st := privacyServer(t, "")
 	if r := registerWithNotice(t, base, "plain", ""); r.StatusCode != http.StatusCreated {
 		t.Fatalf("sign-up on a server without a notice: %d, want 201", r.StatusCode)
@@ -112,6 +116,7 @@ func TestPrivacyNotice_OffServerIgnoresTheFieldAndStoresNothing(t *testing.T) {
 }
 
 func TestPrivacyNotice_ConfigLoading(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	cfgPath := filepath.Join(dir, "config.toml")
 	write := func(name, body string) {
@@ -151,6 +156,7 @@ func TestPrivacyNotice_ConfigLoading(t *testing.T) {
 }
 
 func TestPrivacyNotice_ErrorKeyExistsInEveryWebLocale(t *testing.T) {
+	t.Parallel()
 	for _, lang := range []string{"en", "fa", "ar", "ru", "tr"} {
 		raw, err := os.ReadFile(filepath.Join("..", "..", "client-web", "src", "i18n", "locales", lang+".json"))
 		if err != nil {
