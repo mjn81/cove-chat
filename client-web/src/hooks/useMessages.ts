@@ -8,29 +8,32 @@ import { hasTextBody } from '@/domains/messages/utils/message-types';
 
 const PAGINATION_LIMIT = MAX_PAGE_LIMIT;
 
+/** One page of a channel's history, newest first, decrypted and cached. */
+export async function fetchMessagePage(channelId: string, pageParam?: string) {
+	const page = await apiListMessages(channelId, PAGINATION_LIMIT, pageParam);
+	const msgs = pageItems(page);
+	const decrypted: CachedMessage[] = await Promise.all(
+		msgs.map(async (m) => ({
+			...m,
+			text: hasTextBody(m.type) ? await decryptMessage(m) : undefined,
+		})),
+	);
+	
+	if (decrypted.length > 0) {
+		// Written in the background: the page is returned (and drawn) without waiting for the encrypted cache write.
+		void db.cacheMessages(decrypted).catch(() => {});
+	}
+	
+	// The cursor is opaque and cannot live in the plain-array page the WebSocket handlers edit in place, so it
+	// is remembered against this page's oldest message (see message-cursors.ts).
+	rememberMessageCursor(channelId, decrypted, page.next_cursor);
+	return decrypted; // backend returns newest-first
+}
+
 export function useMessages(channelId: string) {
 	return useInfiniteQuery({
 		queryKey: ['messages', channelId],
-		queryFn: async ({ pageParam }) => {
-			const page = await apiListMessages(channelId, PAGINATION_LIMIT, pageParam as string | undefined);
-			const msgs = pageItems(page);
-			const decrypted: CachedMessage[] = await Promise.all(
-				msgs.map(async (m) => ({
-					...m,
-					text: hasTextBody(m.type) ? await decryptMessage(m) : undefined,
-				})),
-			);
-			
-			if (decrypted.length > 0) {
-				// Written in the background: the page is returned (and drawn) without waiting for the encrypted cache write.
-				void db.cacheMessages(decrypted).catch(() => {});
-			}
-			
-			// The cursor is opaque and cannot live in the plain-array page the WebSocket handlers edit in place, so it
-			// is remembered against this page's oldest message (see message-cursors.ts).
-			rememberMessageCursor(channelId, decrypted, page.next_cursor);
-			return decrypted; // backend returns newest-first
-		},
+		queryFn: ({ pageParam }) => fetchMessagePage(channelId, pageParam as string | undefined),
 		initialPageParam: undefined as string | undefined,
 		// Undefined once the server stopped handing out a cursor (the start of the conversation was reached).
 		getNextPageParam: (lastPage) => nextMessageCursor(channelId, lastPage),

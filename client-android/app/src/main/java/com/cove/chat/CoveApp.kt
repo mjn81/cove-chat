@@ -5,6 +5,8 @@ import com.cove.chat.data.local.LocalData
 import com.cove.chat.data.local.PreferencesManager
 import com.cove.chat.data.remote.ApiClient
 import com.cove.chat.data.remote.WebSocketManager
+import com.cove.chat.data.remote.inviteRefusedText
+import com.cove.chat.data.remote.shouldNotifyInviteRefused
 import com.cove.chat.data.model.previewText
 import com.cove.chat.notify.ActiveChat
 import com.cove.chat.notify.CallCoordinator
@@ -117,6 +119,20 @@ class CoveApp : Application() {
             webSocketManager.authFailedFlow.collect {
                 withContext(Dispatchers.Main) { signOutLocally() }
                 _sessionEnded.emit(Unit)
+            }
+        }
+        // A remote server refused a federated invitation: tell the channel's admins and owners (as the web client does).
+        appScope.launch {
+            webSocketManager.inviteRefusedFlow.collect { refused ->
+                val me = preferencesManager.userId
+                val channel = apiClient.getChannels().getOrNull()?.firstOrNull { it.id == refused.channelId } ?: return@collect
+                val role = channel.memberRoles[me] ?: channel.userRole
+                if (!shouldNotifyInviteRefused(role)) return@collect
+                withContext(Dispatchers.Main) {
+                    com.cove.chat.ui.components.I18nToast.make(
+                        this@CoveApp, inviteRefusedText(refused.address), android.widget.Toast.LENGTH_LONG
+                    ).show()
+                }
             }
         }
         CallCoordinator.start(this)

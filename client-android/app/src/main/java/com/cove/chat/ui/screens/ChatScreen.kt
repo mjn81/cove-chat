@@ -279,6 +279,27 @@ fun ChatScreen(
             hasMore = it.hasMore
         }
     }
+    // What was sent, edited or deleted while the socket was down is not sent again (the server also disconnects a
+    // client that falls too far behind): reload the newest page after reconnecting.
+    LaunchedEffect(channelId) {
+        var dropped = false
+        ws.connectionState.collect { up ->
+            if (!up) {
+                dropped = true
+            } else if (dropped) {
+                dropped = false
+                api.getMessages(channelId, pageSize).onSuccess { page ->
+                    val merged = com.cove.chat.data.mergeLatestPage(messages, page.items)
+                    if (merged == null) {
+                        olderCursor = page.nextCursor
+                        hasMore = page.hasMore
+                    }
+                    messages = merged ?: page.items
+                    com.cove.chat.data.local.ClientCache.writeMessages(channelId, page.items)
+                }
+            }
+        }
+    }
     LaunchedEffect(channelId) { ws.channelsChangedFlow.collect { api.getChannels().onSuccess { l -> channel = l.firstOrNull { it.id == channelId } }; loadBots() } }
     LaunchedEffect(channelId) { loadBots() }
     LaunchedEffect(channelId) {

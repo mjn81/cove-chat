@@ -19,6 +19,8 @@ import { isDirectMessage } from '@/utils/channel';
 import { isAdmin } from '@/utils/role';
 import { botKeys } from '@/domains/bots/api/bots.api';
 import type { BotKeyboard } from '@/domains/bots/types/bots.types';
+import { fetchMessagePage } from '@/hooks/useMessages';
+import { mergeLatestPage } from '@/domains/messages/utils/catch-up';
 
 let initialized = false;
 let refreshTimeout: ReturnType<typeof setTimeout> | null = null;
@@ -53,18 +55,45 @@ function retryFailedMessages() {
 	}
 }
 
+// The server disconnects a client that falls too far behind, and any connection can drop: reload what was missed in
+// the open chats. Chats that are not on screen reload when they are next shown.
+function catchUpMessages() {
+	void useChannelStore.getState().refreshChannels();
+	const queryClient = (window as any).queryClient;
+	if (!queryClient) return;
+	for (const query of queryClient.getQueryCache().findAll({ queryKey: ['messages'], type: 'active' })) {
+		const channelId = query.queryKey[1] as string;
+		void fetchMessagePage(channelId)
+			.then((latest) => {
+				let gap = false;
+				queryClient.setQueryData(query.queryKey, (old: any) => {
+					if (!old?.pages) return old;
+					const merged = mergeLatestPage<any>(old, latest);
+					gap = merged === null;
+					return merged ?? old;
+				});
+				if (gap) void queryClient.resetQueries({ queryKey: query.queryKey, exact: true });
+			})
+			.catch(() => {}); // Offline again: the next reconnect retries.
+	}
+}
+
 export function initWebSocket() {
 	if (initialized) return;
 	initialized = true;
 
 	initWhisperListeners();
 
+	let dropped = false;
 	onWS('open', () => {
 		useAppStore.getState().setWsState('connected');
+		if (dropped) catchUpMessages();
+		dropped = false;
 		retryFailedMessages();
 	});
 
 	onWS('close', () => {
+		dropped = true;
 		useAppStore.getState().setWsState('disconnected');
 	});
 
