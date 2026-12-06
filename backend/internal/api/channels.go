@@ -341,7 +341,7 @@ func (h *Handler) ExploreChannels(w http.ResponseWriter, r *http.Request) {
 	// Filter first and count members only for the page that is served (one index scan, not one per channel).
 	matched := make([]*models.Channel, 0)
 	for _, ch := range allChannels {
-		if ch.IsPrivate {
+		if ch.IsPrivate || ch.IsSaved() {
 			continue // Hide private
 		}
 		if searchQuery == "" || strings.Contains(store.FoldSearch(ch.Name), searchQuery) {
@@ -432,6 +432,11 @@ func (h *Handler) UpdateChannel(w http.ResponseWriter, r *http.Request) {
 	if !decodeJSON(w, r, &body, "apiErrors.invalid_json") {
 		return
 	}
+	// Saved Messages keeps its fixed title, avatar and privacy; only its retention can be set.
+	if ch.IsSaved() && (body.Name != nil || body.Description != nil || body.AvatarID != nil || body.IsPrivate != nil) {
+		writeError(w, http.StatusForbidden, apiErrSavedRestricted)
+		return
+	}
 
 	if body.Name != nil {
 		newName, ok := validChannelText(*body.Name, maxChannelNameRunes)
@@ -514,6 +519,12 @@ func (h *Handler) UpdateChannel(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) DeleteChannel(w http.ResponseWriter, r *http.Request) {
 	session := auth.SessionFromContext(r.Context())
 	ch := ChannelFromContext(r.Context())
+
+	// Saved Messages is the user's for good: it can be cleared (POST /api/channels/{id}/clear) but not deleted.
+	if ch.IsSaved() {
+		writeError(w, http.StatusForbidden, apiErrSavedRestricted)
+		return
+	}
 
 	// Fetch members before deletion for permission checks and WS broadcast
 	members, err := h.Store.GetChannelMembers(ch.ID)
@@ -671,7 +682,7 @@ func (h *Handler) groupByInviteLink(w http.ResponseWriter, link string) (*models
 			return nil, 0, false
 		}
 		byID, idErr := h.Store.GetChannel(link)
-		if idErr != nil || byID.IsPrivate {
+		if idErr != nil || byID.IsPrivate || byID.IsSaved() {
 			writeError(w, http.StatusNotFound, "apiErrors.channel_not_found")
 			return nil, 0, false
 		}
@@ -682,7 +693,7 @@ func (h *Handler) groupByInviteLink(w http.ResponseWriter, link string) (*models
 		writeInternal(w, "invite link: list members of channel "+ch.ID, err, "apiErrors.channel_load_failed")
 		return nil, 0, false
 	}
-	if ch.IsDM(len(members)) {
+	if ch.IsDM(len(members)) || ch.IsSaved() {
 		writeError(w, http.StatusNotFound, "apiErrors.channel_not_found")
 		return nil, 0, false
 	}
@@ -742,6 +753,10 @@ func (h *Handler) PreviewInvite(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) RegenerateInvite(w http.ResponseWriter, r *http.Request) {
 	session := auth.SessionFromContext(r.Context())
 	ch := ChannelFromContext(r.Context())
+	if ch.IsSaved() {
+		writeError(w, http.StatusForbidden, apiErrSavedRestricted)
+		return
+	}
 
 	uc, err := h.Store.GetUserChannel(session.UserID, ch.ID)
 	if err != nil || uc.Role < models.RoleAdmin {
@@ -836,6 +851,10 @@ func (h *Handler) GetChannelMembers(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) AddMembers(w http.ResponseWriter, r *http.Request) {
 	session := auth.SessionFromContext(r.Context())
 	ch := ChannelFromContext(r.Context())
+	if ch.IsSaved() {
+		writeError(w, http.StatusForbidden, apiErrSavedRestricted)
+		return
+	}
 
 	actorUC, err := h.Store.GetUserChannel(session.UserID, ch.ID)
 	if err != nil || actorUC.Role < models.RoleAdmin {
@@ -932,6 +951,10 @@ func (h *Handler) RemoveMember(w http.ResponseWriter, r *http.Request) {
 	session := auth.SessionFromContext(r.Context())
 	ch := ChannelFromContext(r.Context())
 	targetUID := r.PathValue("uid")
+	if ch.IsSaved() {
+		writeError(w, http.StatusForbidden, apiErrSavedRestricted)
+		return
+	}
 
 	// Get actor's role
 	actorUC, err := h.Store.GetUserChannel(session.UserID, ch.ID)
@@ -1045,6 +1068,10 @@ func (h *Handler) UpdateMember(w http.ResponseWriter, r *http.Request) {
 	session := auth.SessionFromContext(r.Context())
 	ch := ChannelFromContext(r.Context())
 	targetUID := r.PathValue("uid")
+	if ch.IsSaved() {
+		writeError(w, http.StatusForbidden, apiErrSavedRestricted)
+		return
+	}
 
 	// Only Owner can change roles
 	actorUC, err := h.Store.GetUserChannel(session.UserID, ch.ID)
@@ -1187,7 +1214,7 @@ func (h *Handler) toChannelResponse(ch *models.Channel, userID string) ChannelRe
 
 	// The link is a join credential: only admins and the owner get to see (and re-share) it.
 	inviteLink := ""
-	if userRole >= models.RoleAdmin {
+	if userRole >= models.RoleAdmin && !ch.IsSaved() {
 		inviteLink = ch.InviteLink
 	}
 
@@ -1199,6 +1226,7 @@ func (h *Handler) toChannelResponse(ch *models.Channel, userID string) ChannelRe
 		IsPrivate:              ch.IsPrivate,
 		InviteLink:             inviteLink,
 		CreatorID:              ch.CreatorID,
+		Kind:                   ch.Kind,
 		UserRole:               userRole,
 		RetentionDays:          ch.RetentionDays,
 		EffectiveRetentionDays: retention.Effective(h.retentionDays(), ch.RetentionDays),

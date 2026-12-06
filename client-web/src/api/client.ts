@@ -455,6 +455,11 @@ export async function apiDeleteChannel(id: string, forBoth: boolean = false) {
 }
 
 /** Clears a direct message's history for the caller only; the chat stays in their list. */
+/** Gets (or creates, on first use) your private Saved Messages chat. Idempotent. */
+export async function apiGetOrCreateSavedChannel() {
+	return request<Channel>(apiClient.post('/api/me/saved'));
+}
+
 export async function apiClearHistory(id: string) {
 	return apiClient.post(`/api/channels/${id}/clear`);
 }

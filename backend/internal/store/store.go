@@ -192,6 +192,13 @@ func (s *Store) DeleteUser(userID string) error {
 				logger.Warnf("store: DeleteUser(%s): failed to load members of channel %s: %v", userID, ch.ID, merr)
 				continue
 			}
+			if ch.IsSaved() {
+				// Private to the deleted account: nobody else can ever read it.
+				if derr := s.DeleteChannel(ch.ID); derr != nil {
+					logger.Warnf("store: DeleteUser(%s): failed to delete saved messages %s: %v", userID, ch.ID, derr)
+				}
+				continue
+			}
 			if !ch.IsDM(len(members)) {
 				if rerr := s.RemoveMemberFromChannel(ch.ID, userID, models.StatusLeft); rerr != nil {
 					logger.Warnf("store: DeleteUser(%s): failed to remove membership in channel %s: %v", userID, ch.ID, rerr)
@@ -278,6 +285,45 @@ func (s *Store) CreateChannel(name, creatorID string, isPrivate bool, memberIDs 
 	return ch, nil
 }
 
+// savedChannelNS namespaces the deterministic IDs of the "Saved Messages" chats.
+var savedChannelNS = uuid.MustParse("5a6e6d65-7373-4361-9665-436f76650001")
+
+// SavedChannelID is the ID of the user's "Saved Messages" chat. It is derived from the user ID, so a user has one
+// such chat however many requests or servers race to create it.
+func SavedChannelID(userID string) string {
+	return uuid.NewSHA1(savedChannelNS, []byte("saved:"+userID)).String()
+}
+
+// GetOrCreateSavedChannel returns the user's private "Saved Messages" chat, creating it (with its own channel key,
+// the user as its only member and owner, pinned to the top of their list) on first use. created reports whether this
+// call made it. It is idempotent and safe to call concurrently.
+func (s *Store) GetOrCreateSavedChannel(userID string, kek []byte) (ch *models.Channel, prefs []*models.UserChannel, created bool, err error) {
+	// The common case (the chat exists) costs two reads and generates no key.
+	if existing, gerr := s.db.GetChannel(SavedChannelID(userID)); gerr == nil && existing.IsSaved() {
+		if _, uerr := s.db.GetUserChannel(userID, existing.ID); uerr == nil {
+			return existing, nil, false, nil
+		}
+	}
+	rawKey, err := crypto.GenerateAES256Key()
+	if err != nil {
+		return nil, nil, false, fmt.Errorf("store: channel key generation failed: %w", err)
+	}
+	encKey, err := crypto.EncryptAES256GCM(kek, rawKey)
+	if err != nil {
+		return nil, nil, false, fmt.Errorf("store: channel key encryption failed: %w", err)
+	}
+	now := time.Now().UTC()
+	return s.db.EnsureSavedChannel(&models.Channel{
+		ID:              SavedChannelID(userID),
+		Kind:            models.ChannelKindSaved,
+		IsPrivate:       true,
+		InviteLink:      "", // a saved chat has no invite link
+		CreatorID:       userID,
+		AESKeyEncrypted: encKey,
+		CreatedAt:       now,
+	}, now)
+}
+
 // GetChannelMembers returns all active members in a channel.
 func (s *Store) GetChannelMembers(channelID string) ([]*models.UserChannel, error) {
 	return s.db.ListChannelMembers(channelID)
@@ -301,18 +347,24 @@ func newInviteLink() string {
 // RegenerateInviteLink replaces the channel's invite link with a new random one and persists it,
 // so the previous link stops resolving.
 func (s *Store) RegenerateInviteLink(ch *models.Channel) error {
+	if ch.IsSaved() {
+		return rule("store: a saved-messages chat has no invite link")
+	}
 	ch.InviteLink = newInviteLink()
 	return s.db.SetChannel(ch)
 }
 
 // GetChannelByInviteLink searches for a channel by its unique invite link.
 func (s *Store) GetChannelByInviteLink(link string) (*models.Channel, error) {
+	if link == "" {
+		return nil, db.ErrNotFound
+	}
 	channels, err := s.db.ListAllChannels()
 	if err != nil {
 		return nil, err
 	}
 	for _, ch := range channels {
-		if ch.InviteLink == link {
+		if ch.InviteLink == link && !ch.IsSaved() {
 			return ch, nil
 		}
 	}
@@ -321,6 +373,10 @@ func (s *Store) GetChannelByInviteLink(link string) (*models.Channel, error) {
 
 // AddMemberToChannel adds or reactivates a user in a channel.
 func (s *Store) AddMemberToChannel(channelID, userID string, role int) error {
+	// Defence in depth: whatever path asks, nobody but its owner is ever a member of a saved-messages chat.
+	if ch, cerr := s.db.GetChannel(channelID); cerr == nil && ch.IsSaved() && ch.CreatorID != userID {
+		return rule("store: a saved-messages chat has no other members")
+	}
 	uc, err := s.db.GetUserChannel(userID, channelID)
 	if err == nil {
 		// Existing record, update status to active
@@ -358,6 +414,7 @@ func (s *Store) ListUserChannels(userID string) ([]*models.Channel, error) {
 			ch.LastMessageSenderID = latest[0].SenderID
 			ch.LastMessageID = latest[0].ID
 		}
+		hideClearedLastMessage(ch, uc)
 
 		// If user cleared/deleted this channel (e.g. DM "delete for me"), hide it unless a message arrived after ClearedAt
 		if uc != nil && !uc.ClearedAt.IsZero() && !uc.KeepListed {
@@ -404,6 +461,20 @@ func (s *Store) ListUserChannelsPage(userID, after string, limit int) (page []*m
 	return page, false, nil
 }
 
+// hideClearedLastMessage drops the last-message summary when the user cleared the history after that message, so
+// the list does not keep showing a message the chat itself no longer holds. LastMessageAt stays (it decides whether
+// a cleared direct message reappears).
+func hideClearedLastMessage(ch *models.Channel, uc *models.UserChannel) {
+	if uc == nil || uc.ClearedAt.IsZero() || ch.LastMessageAt.After(uc.ClearedAt) {
+		return
+	}
+	ch.LastMessageCiphertext = nil
+	ch.LastMessageNonce = nil
+	ch.LastMessageType = ""
+	ch.LastMessageSenderID = ""
+	ch.LastMessageID = ""
+}
+
 // enrichChannelForUser fills the per-user derived fields (last message summary, unread count).
 func (s *Store) enrichChannelForUser(ch *models.Channel, uc *models.UserChannel) {
 	ch.LastMessageAt = ch.CreatedAt
@@ -415,6 +486,7 @@ func (s *Store) enrichChannelForUser(ch *models.Channel, uc *models.UserChannel)
 		ch.LastMessageSenderID = latest[0].SenderID
 		ch.LastMessageID = latest[0].ID
 	}
+	hideClearedLastMessage(ch, uc)
 	if uc.ClearedAt.IsZero() || ch.LastMessageAt.After(uc.ClearedAt) {
 		if count, err := s.db.CountUnreadMessages(uc.UserID, ch.ID); err == nil {
 			ch.UnreadCount = count

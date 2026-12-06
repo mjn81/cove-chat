@@ -41,7 +41,7 @@ func (s *Service) InviteToChannel(ctx context.Context, actor *models.User, ch *m
 	if remote.Domain == a.settings.Domain {
 		return ErrOwnDomain
 	}
-	if ch.IsDM(0) || ch.IsFedMirror() || ch.FedDomain != "" {
+	if ch.IsSaved() || ch.IsDM(0) || ch.IsFedMirror() || ch.FedDomain != "" {
 		return ErrBadAddress // direct messages and mirrors never take another member
 	}
 	// A peer that cannot be reached right now is fine as long as its keys are known: the invitation waits.

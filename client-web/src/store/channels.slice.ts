@@ -1,6 +1,6 @@
 // channels.slice.ts
 import { create } from 'zustand';
-import { apiListChannels, apiCreateChannel } from '@/api/client';
+import { apiListChannels, apiCreateChannel, apiGetOrCreateSavedChannel } from '@/api/client';
 import type { Channel } from '@/types/api';
 import { wsSendReadReceipt } from '@/ws';
 import { seedMentions } from './mentions.store';
@@ -56,6 +56,13 @@ export interface ChannelSlice {
 		description?: string,
 		avatarId?: string,
 	) => Promise<Channel>;
+	/**
+	 * Gets or creates the Saved Messages chat, makes sure it is in the list exactly once (a channel_key refresh
+	 * of the same chat may arrive too) and returns it. Does not change the selection.
+	 */
+	ensureSavedChannel: () => Promise<Channel>;
+	/** Same as ensureSavedChannel, then opens the chat. */
+	openSavedMessages: () => Promise<Channel>;
 	incrementUnread: (id: string) => void;
 	bumpLastMessage: (id: string, timestamp: string, preview?: string, messageId?: string) => void;
 	setLastMessagePreview: (id: string, preview: string | undefined) => void;
@@ -189,6 +196,28 @@ export const useChannelStore = create<ChannelSlice>((set, get) => ({
 		});
 		return ch;
 	},
+	ensureSavedChannel: async () => {
+		const existing = get().channels.find((c) => c.kind === 'saved');
+		if (existing) return existing;
+		const ch = await apiGetOrCreateSavedChannel();
+		let result = ch;
+		set((s) => {
+			const known = s.channels.find((c) => c.id === ch.id);
+			if (known) {
+				result = known;
+				return s;
+			}
+			return { channels: [ch, ...s.channels] };
+		});
+		return result;
+	},
+
+	openSavedMessages: async () => {
+		const ch = await get().ensureSavedChannel();
+		get().setActiveChannel(ch);
+		return ch;
+	},
+
 	updateMemberStatus: (userId, status) => {
 		set((state) => {
 			const updatedChannels = state.channels.map((c) => {

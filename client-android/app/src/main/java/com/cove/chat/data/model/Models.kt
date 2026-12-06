@@ -132,8 +132,13 @@ data class Channel(
     @SerialName("last_message_ciphertext") val lastMessageCiphertext: String? = null,
     @SerialName("last_message_nonce") val lastMessageNonce: String? = null,
     @SerialName("last_message_type") val lastMessageType: String? = null,
-    @SerialName("last_message_sender_id") val lastMessageSenderId: String? = null
+    @SerialName("last_message_sender_id") val lastMessageSenderId: String? = null,
+    /** "saved" for your private Saved Messages chat; empty for ordinary channels and DMs (and older servers). */
+    val kind: String = ""
 ) {
+    /** Your private Saved Messages chat: one member (you), no name (the title is localized by the client). */
+    val isSaved: Boolean get() = kind == "saved"
+
     /** Same rule as `isDirectMessage` in client-web/src/utils/channel.ts. */
     val isDirectMessage: Boolean get() = members.size == 2 && name.isBlank()
 
@@ -153,6 +158,7 @@ data class Channel(
 
     /** Same rule as `getChannelDisplayName` in client-web/src/utils/channel.ts. */
     fun displayName(currentUserId: String?): String {
+        if (isSaved) return com.cove.chat.ui.components.t("Saved Messages")
         if (isDirectMessage) {
             val other = members.firstOrNull { it != currentUserId }
             return memberNames[other] ?: other ?: "Unknown"

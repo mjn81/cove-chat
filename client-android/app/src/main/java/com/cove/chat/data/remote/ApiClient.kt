@@ -279,6 +279,11 @@ class ApiClient(private val prefs: PreferencesManager) {
         }.ok().body()
     }
 
+    /** Gets (201 on first call) or opens (200) your private Saved Messages channel. */
+    suspend fun getOrCreateSavedChannel(): Result<Channel> = runCatching {
+        client.post(url("/api/me/saved")) { bearer() }.ok().body()
+    }
+
     /** A search palette never needs more than a few pages, so the walk is bounded (500 results). */
     suspend fun exploreChannels(query: String = ""): Result<List<ExploreChannel>> = runCatching {
         collectAllPages(maxPages = 5) { c ->

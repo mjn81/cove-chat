@@ -62,6 +62,12 @@ describe('buildFeedItems', () => {
 		}
 	});
 
+	it('shows the header for an empty feed only when asked to (the empty Saved Messages chat)', () => {
+		expect(buildFeedItems([], false, labels)).toEqual([]);
+		expect(buildFeedItems([], false, labels, true)).toEqual([{ type: 'header', id: 'welcome-header' }]);
+		expect(buildFeedItems([], true, labels, true)).toEqual([]);
+	});
+
 	it('adds the welcome header only once the whole history is loaded', () => {
 		const messages = history(3);
 		expect(buildFeedItems(messages, false, labels).at(-1)).toEqual({ type: 'header', id: 'welcome-header' });

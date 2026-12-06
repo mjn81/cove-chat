@@ -58,6 +58,7 @@ import androidx.compose.material.icons.outlined.AlternateEmail
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.material.icons.outlined.Bookmark
 import androidx.compose.material.icons.outlined.ChevronLeft
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Delete
@@ -108,6 +109,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.cove.chat.CoveApp
 import com.cove.chat.crypto.CryptoManager
+import com.cove.chat.data.SavedMessages
 import com.cove.chat.data.TypingLogic
 import com.cove.chat.data.model.Channel
 import com.cove.chat.data.model.Message
@@ -433,6 +435,9 @@ fun ChatScreen(
     val names = channel?.memberNames ?: emptyMap()
     fun nameOf(id: String) = if (id == me) app.preferencesManager.username ?: "You" else names[id] ?: "Unknown"
     val isDm = channel?.isDirectMessage == true
+    // Your private Saved Messages chat: no members, invite, rename, call or delete; only Clear history.
+    val isSaved = channel?.isSaved == true
+    var savedMenuOpen by remember { mutableStateOf(false) }
 
     // "X is typing": others' state comes from the socket, ours is sent from the composer text (throttled, privacy-aware).
     val typingState by ws.typingState.collectAsState()
@@ -509,6 +514,18 @@ fun ChatScreen(
     LaunchedEffect(pendingJump, searchPanelOpen) {
         val id = pendingJump
         if (id != null && !searchPanelOpen) { pendingJump = null; jumpTo(id) }
+    }
+
+    /** Saves [batch] to Saved Messages (created on first use) with an attribution line, reusing the forward machinery. */
+    fun saveToSaved(batch: List<Message>) {
+        scope.launch {
+            val savedChannel = api.getOrCreateSavedChannel().getOrNull()
+            if (savedChannel == null || !awaitChannelKey(savedChannel.id)) { toast("Couldn't save the message."); return@launch }
+            val source = SavedMessages.sourceLabel(channel?.name.orEmpty().ifBlank { title }, isDm, title)
+            val label = com.cove.chat.ui.components.t("Saved from")
+            val ok = batch.all { forwardMessage(it, savedChannel.id, SavedMessages.header(label, source, it.sentAt)) }
+            toast(if (ok) "Saved to Saved Messages" else "Couldn't save the message.")
+        }
     }
 
     val showJump by remember { derivedStateOf { listState.firstVisibleItemIndex > 2 } }
@@ -661,6 +678,7 @@ fun ChatScreen(
                     toast("Copied")
                 },
                 onForward = { forwardMsgs = selectedMessages; selectedIds = emptySet() },
+                onSave = if (isSaved) null else ({ val batch = selectedMessages; selectedIds = emptySet(); saveToSaved(batch) }),
                 onEdit = { val target = selectedMessages.first(); editing = target; replyTo = null; input = bodyOf(target); selectedIds = emptySet() },
                 onDelete = { confirmDelete = true }
             ) else Row(
@@ -671,11 +689,11 @@ fun ChatScreen(
                     Icon(Icons.Outlined.ChevronLeft, "Back", tint = c.textPrimary, modifier = Modifier.size(26.dp).mirrorInRtl())
                 }
                 // Avatar + title open the profile (person for a DM, group profile otherwise), like the web header.
-                Row(Modifier.weight(1f).fillMaxHeight().clickable { showProfile = true }, verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.weight(1f).fillMaxHeight().clickable(enabled = !isSaved) { showProfile = true }, verticalAlignment = Alignment.CenterVertically) {
                 if (isDm) {
                     UserAvatar(channel?.members?.firstOrNull { it != me } ?: channelId, size = 38.dp, avatarId = channel?.memberAvatars?.get(channel?.members?.firstOrNull { it != me }))
                 } else {
-                    com.cove.chat.ui.components.ChannelAvatar(channelId, title, channel?.avatarId, size = 38.dp)
+                    com.cove.chat.ui.components.ChannelAvatar(channelId, title, channel?.avatarId, size = 38.dp, saved = isSaved)
                 }
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
@@ -689,7 +707,7 @@ fun ChatScreen(
                             com.cove.chat.ui.components.SharedBadge(sharedWith)
                         }
                     }
-                    if (!isDm) Text("${channel?.members?.size ?: 0} members", color = c.textMuted, fontSize = CoveType.caption.fontSize, lineHeight = 1.2.em, maxLines = 1)
+                    if (!isDm && !isSaved) Text("${channel?.members?.size ?: 0} members", color = c.textMuted, fontSize = CoveType.caption.fontSize, lineHeight = 1.2.em, maxLines = 1)
                 }
                 }
                 CoveIconButton(Icons.Outlined.Search, "Search", { searching = !searching; if (!searching) { filters = com.cove.chat.data.model.SearchFilters(); filtersOpen = false } }, iconSize = 21.dp)
@@ -700,6 +718,13 @@ fun ChatScreen(
                         DropdownMenuItem(text = { Text("Clear history") }, onClick = { botMenuOpen = false; botConfirm = "clear" })
                         DropdownMenuItem(text = { Text("Remove conversation") }, onClick = { botMenuOpen = false; botConfirm = "remove" })
                         DropdownMenuItem(text = { Text("Block bot", color = MaterialTheme.colorScheme.error) }, onClick = { botMenuOpen = false; botConfirm = "block" })
+                    }
+                }
+                // Saved Messages offers nothing but Clear history (no members, invite, rename, calls or delete).
+                if (isSaved) Box {
+                    CoveIconButton(Icons.Outlined.MoreVert, "Saved Messages options", { savedMenuOpen = true }, size = 48.dp, iconSize = 21.dp)
+                    DropdownMenu(expanded = savedMenuOpen, onDismissRequest = { savedMenuOpen = false }) {
+                        DropdownMenuItem(text = { Text("Clear history") }, onClick = { savedMenuOpen = false; botConfirm = "clear" })
                     }
                 }
                 // Members, settings and calling live in the profile (tap the header), so the bar is just search and a
@@ -778,7 +803,7 @@ fun ChatScreen(
                     )
                 }
             }
-            item(key = "welcome") { WelcomeHeader(title, isDm) }
+            item(key = "welcome") { if (isSaved) SavedEmptyState() else WelcomeHeader(title, isDm) }
         }
 
         androidx.compose.animation.AnimatedVisibility(
@@ -891,7 +916,7 @@ fun ChatScreen(
             onSendSticker = if (sharedWith.isEmpty()) ({ p, i -> sendSticker(p, i) }) else null,
             input = input,
             onInputChange = { input = it },
-            targetLabel = if (isDm) "@$title" else "#$title",
+            targetLabel = if (isDm) "@$title" else if (isSaved) title else "#$title",
             context = (replyTo ?: editing)?.let { InputContext(editing != null, nameOf(it.senderId), bodyOf(it), it.id) },
             onCancelContext = { replyTo = null; if (editing != null) { editing = null; input = "" } },
             onJumpToContext = { (replyTo ?: editing)?.let { jumpTo(it.id) } },
@@ -924,7 +949,8 @@ fun ChatScreen(
         com.cove.chat.ui.components.CoveConfirmDialog(
             title = when (action) { "clear" -> "Clear history"; "remove" -> "Remove conversation"; else -> "Block bot" },
             message = when (action) {
-                "clear" -> "Clear your messages with $botName? This only affects your side; $botName keeps its own copy. The chat stays in your list."
+                "clear" -> if (isSaved) "Clear everything in Saved Messages? This can't be undone."
+                    else "Clear your messages with $botName? This only affects your side; $botName keeps its own copy. The chat stays in your list."
                 "remove" -> "Remove the chat with $botName from your list? You can start it again from Explore > Bots; the old messages stay hidden."
                 else -> "Block $botName? It can no longer message you or be started until you unblock it."
             },
@@ -1065,6 +1091,21 @@ internal fun DaySeparator(label: String) {
                 .border(1.dp, hairline, CircleShape)
                 .padding(horizontal = 12.dp, vertical = 2.dp)
         )
+    }
+}
+
+/** Start of Saved Messages: a bookmark, what the chat is for and that only you see it. */
+@Composable
+private fun SavedEmptyState() {
+    val c = CoveTheme.extendedColors
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 48.dp, bottom = 16.dp)) {
+        com.cove.chat.ui.components.SavedAvatar(64.dp)
+        Spacer(Modifier.height(12.dp))
+        Text("Save messages here", color = c.textPrimary, fontSize = 28.sp, fontWeight = FontWeight.Bold, lineHeight = 34.sp)
+        Spacer(Modifier.height(6.dp))
+        Text("Forward or save messages, files and notes here. Only you can see them.", color = c.textMuted, fontSize = CoveType.body.fontSize)
+        Spacer(Modifier.height(24.dp))
+        SectionDivider()
     }
 }
 
@@ -1332,6 +1373,7 @@ private fun SelectionBar(
     onReply: () -> Unit,
     onCopy: () -> Unit,
     onForward: () -> Unit,
+    onSave: (() -> Unit)?,
     onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
@@ -1346,6 +1388,7 @@ private fun SelectionBar(
         if (actions.canEdit(me)) CoveIconButton(Icons.Outlined.Edit, "Edit", onEdit, iconSize = 21.dp)
         if (actions.canCopy) CoveIconButton(Icons.Outlined.ContentCopy, "Copy", onCopy, iconSize = 21.dp)
         if (actions.canForward) CoveIconButton(Icons.AutoMirrored.Outlined.Forward, "Forward", onForward, iconSize = 21.dp)
+        if (onSave != null && actions.canSave) CoveIconButton(Icons.Outlined.Bookmark, "Save", onSave, iconSize = 21.dp)
         if (actions.canDelete(me)) CoveIconButton(Icons.Outlined.Delete, "Delete", onDelete, iconSize = 21.dp, tint = MaterialTheme.colorScheme.error)
     }
 }

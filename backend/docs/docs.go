@@ -6346,6 +6346,55 @@ const docTemplate = `{
                 }
             }
         },
+        "/api/me/saved": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Returns the caller's private \"Saved Messages\" chat, creating it on first use: a channel of kind ` + "`" + `saved` + "`" + `\nwith its own channel key, the caller as its only member, pinned to the top of their list. Calling it again\n(also concurrently, from several devices) returns the same chat with **200**; the call that creates it\nanswers **201**. The chat has no invite link, never appears in explore, cannot be joined, invited to,\nshared with another server, given to a bot or deleted (it can be cleared with ` + "`" + `POST /api/channels/{id}/clear` + "`" + `),\nand its title is localized by the client. Messages are saved into it with the ordinary message endpoints.\n**Access:** Authenticated.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "channels"
+                ],
+                "summary": "Get or create your Saved Messages chat",
+                "responses": {
+                    "200": {
+                        "description": "the existing Saved Messages chat",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ChannelResponse"
+                        }
+                    },
+                    "201": {
+                        "description": "created by this call",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ChannelResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/api/packs": {
             "get": {
                 "security": [
@@ -9180,6 +9229,10 @@ const docTemplate = `{
                 },
                 "is_private": {
                     "type": "boolean"
+                },
+                "kind": {
+                    "description": "Kind is empty for a channel or direct message and \"saved\" for the caller's private Saved Messages chat\n(see POST /api/me/saved). Clients show it with the localized title \"Saved Messages\" and a bookmark avatar.",
+                    "type": "string"
                 },
                 "last_message_at": {
                     "type": "string"

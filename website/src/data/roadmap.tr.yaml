@@ -9,6 +9,7 @@ items:
   encrypted-chat: { title: "Şifreli mesajlaşma", note: "İstemcide AES-256-GCM, anahtarlar ana anahtarınızla sarılı." }
   realtime: { title: "Gerçek zamanlı iletim ve durum", note: "Çevrimiçi durumu ve yazıyor göstergeleri ile WebSocket merkezi (yazıyor göstergeleri federe sunucularla paylaşılmaz)." }
   channels-dms: { title: "Kanallar, DM'ler ve arkadaşlar", note: "Kanal başına üye, yönetici ve sahip rolleri." }
+  saved-messages: { title: "Kayıtlı Mesajlar", note: "Yalnızca size ait özel bir sohbet: herhangi bir mesajı, dosyayı veya notu tek dokunuşla kaydedin. Diğer sohbetler gibi şifrelenir, cihazlarınız arasında eşitlenir ve diğer sunucularla asla paylaşılmaz." }
   voice-notes: { title: "Sesli notlar ve emoji seçici", note: "Ses kaydedip gönderin ve emoji seçin." }
   files: { title: "Dosyalar, görseller ve video mesajlar", note: "Boyut sınırlarıyla yükleme ve ffmpeg kodlama." }
   webrtc-calls: { title: "Grup aramaları ve ekran paylaşımı", note: "DTLS-SRTP ve yerleşik TURN içeren dahili WebRTC SFU." }

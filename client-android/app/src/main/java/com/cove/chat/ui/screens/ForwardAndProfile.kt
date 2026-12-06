@@ -56,7 +56,7 @@ fun ForwardDialog(currentChannelId: String, onDismiss: () -> Unit, onPick: (chan
                         onClick = { onPick(ch.id) },
                         leading = {
                             if (peer != null) UserAvatar(peer, size = 36.dp, avatarId = ch.memberAvatars[peer])
-                            else com.cove.chat.ui.components.ChannelAvatar(ch.id, ch.name, ch.avatarId, size = 36.dp)
+                            else com.cove.chat.ui.components.ChannelAvatar(ch.id, ch.name, ch.avatarId, size = 36.dp, saved = ch.isSaved)
                         }
                     )
                 }

@@ -59,7 +59,10 @@ type ChannelResponse struct {
 	IsPrivate   bool   `json:"is_private"`
 	InviteLink  string `json:"invite_link"`
 	CreatorID   string `json:"creator_id"`
-	UserRole    int    `json:"user_role"` // 0=Member, 10=Admin, 20=Owner
+	// Kind is empty for a channel or direct message and "saved" for the caller's private Saved Messages chat
+	// (see POST /api/me/saved). Clients show it with the localized title "Saved Messages" and a bookmark avatar.
+	Kind     string `json:"kind,omitempty"`
+	UserRole int    `json:"user_role"` // 0=Member, 10=Admin, 20=Owner
 	// RetentionDays is the channel's own setting (0 inherit, -1 forever, 30/90/180/365); EffectiveRetentionDays is
 	// what applies after the server default is taken into account (0 = messages are kept for ever).
 	RetentionDays          int               `json:"retention_days"`

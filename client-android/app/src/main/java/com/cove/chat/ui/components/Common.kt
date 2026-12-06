@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material.icons.filled.Bookmark
 import com.cove.chat.ui.theme.CoveShapes
 import com.cove.chat.ui.theme.CoveType
 import com.cove.chat.ui.theme.CoveTheme
@@ -95,9 +96,21 @@ fun InitialsAvatar(id: String, name: String, size: Dp = 40.dp, modifier: Modifie
     }
 }
 
-/** A group's photo when it has one (cached after the first load), otherwise its coloured initials. */
+/** The Saved Messages avatar: a bookmark on a primary-container circle. */
 @Composable
-fun ChannelAvatar(id: String, name: String, avatarId: String?, size: Dp = 40.dp, modifier: Modifier = Modifier) {
+fun SavedAvatar(size: Dp = 40.dp, modifier: Modifier = Modifier) {
+    Box(modifier.size(size).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
+        androidx.compose.material3.Icon(
+            androidx.compose.material.icons.Icons.Filled.Bookmark, contentDescription = null,
+            tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(size * 0.55f)
+        )
+    }
+}
+
+/** A group's photo when it has one (cached after the first load), otherwise its coloured initials ([saved]: the bookmark). */
+@Composable
+fun ChannelAvatar(id: String, name: String, avatarId: String?, size: Dp = 40.dp, modifier: Modifier = Modifier, saved: Boolean = false) {
+    if (saved) { SavedAvatar(size, modifier); return }
     if (!avatarId.isNullOrBlank()) {
         var photo by remember(avatarId) { mutableStateOf(AvatarCache.peek(avatarId)) }
         LaunchedEffect(avatarId) { if (photo == null) photo = AvatarCache.load(avatarId) }

@@ -422,6 +422,23 @@
 			"unnamed": "Unnamed file"
 		}
 	},
+	"savedMessages": {
+		"title": "Saved Messages",
+		"savedFrom": "Saved from",
+		"save": "Save",
+		"saved": "Saved to Saved Messages",
+		"failed": "Couldn't save the message.",
+		"menu": "Saved Messages",
+		"emptyTitle": "Save messages here",
+		"emptyHint": "Forward or save messages, files and notes here. Only you can see them.",
+		"moreActions": "More actions",
+		"clearHistory": "Clear history",
+		"clearTitle": "Clear Saved Messages?",
+		"clearMessage": "All messages here will be removed from your devices' view. This can't be undone.",
+		"clearConfirm": "Clear",
+		"cleared": "History cleared",
+		"clearFailed": "Couldn't clear the history."
+	},
 	"empty_state": {
 		"title": "Welcome to Cove",
 		"description": "Select a conversation on the left, or click ✏️ to start a new one."
@@ -1487,6 +1504,7 @@
 		"account_delete_failed": "Couldn't delete the account.",
 		"account_not_addable": "This account can't be added to chats.",
 		"cannot_add_members": "You don't have permission to add members.",
+		"saved_channel_restricted": "This isn't available in Saved Messages.",
 		"cannot_change_owner_role": "The owner's role can't be changed.",
 		"cannot_kick_higher_role": "You can't remove someone with an equal or higher role.",
 		"cannot_kick_members": "You don't have permission to remove members.",
