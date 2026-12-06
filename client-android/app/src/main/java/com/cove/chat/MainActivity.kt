@@ -59,6 +59,8 @@ class MainActivity : ComponentActivity() {
         super.onStart()
         AppLock.onForeground()
         applySecureFlag()
+        // With push-only background mode the socket is closed while the app is away; bring it back (no-op when already up).
+        if (!CoveApp.instance.preferencesManager.authToken.isNullOrBlank()) CoveApp.instance.webSocketManager.connect()
     }
 
     override fun onStop() {

@@ -88,6 +88,8 @@ type Handler struct {
 
 	// LinkPreviews serves POST /api/link-preview. Nil (the default) means the feature is off and the route answers 404.
 	LinkPreviews *LinkPreviewService
+	// Push serves /api/push/subscriptions and fills the push block of /api/server-info. Nil (the default) means push is off and the routes answer 404.
+	Push *PushService
 
 	// Captcha issues and verifies the sign-up proof-of-work challenges. Whether it is enforced is a live
 	// setting (Settings), so the admin panel can switch it on and off without a restart.
@@ -305,6 +307,9 @@ func NewRouter(h *Handler, globalRPS, authRPS float64) http.Handler {
 	mux.Handle("POST /api/interactions/{id}/{token}/callback", protectBot(h.InteractionCallback))
 
 	mux.Handle("POST /api/link-preview", protect(h.LinkPreview))
+	mux.Handle("POST /api/push/subscriptions", protect(h.SubscribePush))
+	mux.Handle("GET /api/push/subscriptions", protect(h.GetPushSubscription))
+	mux.Handle("DELETE /api/push/subscriptions", protect(h.UnsubscribePush))
 	mux.Handle("POST /api/files", protect(h.UploadFile))
 	mux.Handle("GET /api/files/{id}", protect(h.DownloadFile))
 

@@ -595,3 +595,36 @@ type AuditEntry struct {
 	PrevHash string `json:"prev_hash,omitempty"`
 	Hash     string `json:"hash,omitempty"`
 }
+
+// ---- Push notifications ---------------------------------------------------- //
+
+// Push providers (PushSubscription.Provider).
+const (
+	// PushProviderWebPush is a browser Push API subscription (endpoint at the browser vendor push service).
+	PushProviderWebPush = "webpush"
+	// PushProviderUnifiedPush is an endpoint handed out by the UnifiedPush distributor of an Android device.
+	PushProviderUnifiedPush = "unifiedpush"
+)
+
+// PushSubscription is where to send the wake-up for one signed-in device (one session). It never holds message
+// content. The endpoint is a bearer capability (anyone holding it can push to the device), so it is never logged
+// and never returned by the API.
+type PushSubscription struct {
+	UserID    string `json:"user_id"`
+	SessionID string `json:"session_id"`
+	Provider  string `json:"provider"`
+	Endpoint  string `json:"endpoint"`
+	// P256dh and Auth are the RFC 8291 key material of the device (base64url). A UnifiedPush endpoint registered
+	// without keys leaves them empty and gets the wake-up unencrypted (it carries no content either way).
+	P256dh string `json:"p256dh,omitempty"`
+	Auth   string `json:"auth,omitempty"`
+	// NotifyAllInMuted mirrors the device switch "notify for @everyone in muted chats".
+	NotifyAllInMuted bool      `json:"notify_all_in_muted,omitempty"`
+	CreatedAt        time.Time `json:"created_at"`
+}
+
+// PushVAPID is the persisted VAPID key pair of the server. The private key is sealed with the server key.
+type PushVAPID struct {
+	Public        string `json:"public"`
+	PrivateSealed []byte `json:"private_sealed"`
+}

@@ -184,6 +184,14 @@ When the server runs with `server.dev = true`, an interactive Swagger UI is serv
 | `PUT` | `/api/packs/{id}/order` | Reorder the stickers of a pack | Authenticated (pack owner). |
 | `GET` | `/api/stickers/builtin/{pack}/{version}/{file}` | Download a built-in sticker | Authenticated. |
 
+## push
+
+| Method | Path | Summary | Access |
+| --- | --- | --- | --- |
+| `GET` | `/api/push/subscriptions` | Is this device registered for push? | Authenticated. |
+| `POST` | `/api/push/subscriptions` | Register this device for push notifications | Authenticated. |
+| `DELETE` | `/api/push/subscriptions` | Unregister this device from push notifications | Authenticated. |
+
 ## relationships
 
 | Method | Path | Summary | Access |

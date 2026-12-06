@@ -28,6 +28,8 @@ type ServerInfoResponse struct {
 	// LinkPreview is true when POST /api/link-preview is enabled. Off by default: enabling it means the server sees the
 	// URLs people preview. Additive.
 	LinkPreview bool `json:"link_preview" example:"false"`
+	// Push is present when push notifications are enabled: the VAPID public key browsers subscribe with. Additive.
+	Push *PushInfo `json:"push,omitempty"`
 }
 
 // PrivacyNoticeInfo is the privacy notice shown on the sign-up screen.
@@ -59,6 +61,9 @@ func (h *Handler) GetServerInfo(w http.ResponseWriter, r *http.Request) {
 	emoji := h.emojiSettings()
 	info.EmojiStyles, info.DefaultEmojiStyle = emoji.EnabledStyles, emoji.DefaultStyle
 	info.UserStickersEnabled = h.packSettings().UserUploadsEnabled
+	if h.Push != nil {
+		info.Push = &PushInfo{VAPIDPublicKey: h.Push.VAPIDPublicKey, UnifiedPush: true}
+	}
 	if h.PrivacyNoticeVersion != "" {
 		info.PrivacyNotice = &PrivacyNoticeInfo{Version: h.PrivacyNoticeVersion, Text: h.PrivacyNoticeText}
 	}

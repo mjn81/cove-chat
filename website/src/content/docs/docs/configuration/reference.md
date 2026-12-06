@@ -545,6 +545,40 @@ Default: `20` (commented out in the example; optional)
 
 previews one account may request per minute
 
+## `[push]`
+
+Wakes the devices of members who are offline when a message arrives: Web Push for the browser app, UnifiedPush for
+the Android app. Off by default because enabling it makes this server contact the push services people's devices
+use. The push carries NO message text, sender or chat name, only a chat id and a message id, encrypted for the
+device; the device then fetches and decrypts the message itself. See docs (self-hosting > push notifications).
+Needs a restart.
+
+### `push.enabled`
+
+Default: `false` (commented out in the example; optional)
+
+### `push.vapid_public_key`
+
+Default: `""` (commented out in the example; optional)
+
+leave both empty: a key pair is generated on first start and kept in the database
+
+### `push.vapid_private_key`
+
+Default: `""` (commented out in the example; optional)
+
+### `push.subscriber`
+
+Default: `"mailto:admin@example.com"` (commented out in the example; optional)
+
+contact in the VAPID token; default https://<server.domain>
+
+### `push.allow_private_endpoints`
+
+Default: `false` (commented out in the example; optional)
+
+only for a UnifiedPush distributor on your own network (turns the SSRF guard off)
+
 ## `[emoji]`
 
 The emoji styles are built into the server binary (no internet needed). Users pick one of the enabled styles;

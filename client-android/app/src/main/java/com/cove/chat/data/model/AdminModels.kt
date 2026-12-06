@@ -17,7 +17,28 @@ data class ServerInfo(
     @SerialName("user_stickers_enabled") val userStickersEnabled: Boolean = true,
     /** Set when the server asks people to accept a privacy notice (Markdown text) before they can sign up. */
     @SerialName("privacy_notice") val privacyNotice: PrivacyNotice? = null,
+    /** Present when the admin turned push notifications on; [PushInfo.vapidPublicKey] is the server's VAPID key. */
+    val push: PushInfo? = null,
 )
+
+/** The `push` block of `/api/server-info`. */
+@Serializable
+data class PushInfo(
+    @SerialName("vapid_public_key") val vapidPublicKey: String = "",
+    @SerialName("unified_push") val unifiedPush: Boolean = false,
+)
+
+/** Body of `POST /api/push/subscriptions`; the keys are the UnifiedPush connector's Web Push key set (null when it has none). */
+@Serializable
+data class PushSubscribeRequest(
+    val provider: String = "unifiedpush",
+    val endpoint: String,
+    val keys: PushKeys? = null,
+    @SerialName("notify_all_in_muted") val notifyAllInMuted: Boolean = false,
+)
+
+@Serializable
+data class PushKeys(val p256dh: String, val auth: String)
 
 @Serializable
 data class PrivacyNotice(val version: String = "", val text: String = "")

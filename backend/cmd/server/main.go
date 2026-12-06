@@ -66,6 +66,7 @@ import (
 	"cove/backend/internal/middleware"
 	"cove/backend/internal/models"
 	"cove/backend/internal/observe"
+	"cove/backend/internal/push"
 	"cove/backend/internal/retention"
 	"cove/backend/internal/rtc"
 	"cove/backend/internal/store"
@@ -294,6 +295,29 @@ func main() {
 	hub := ws.NewHub(dataStore, sessions, kek, cfg.Server.Dev, cfg.Server.FrontendOrigin)
 	apiHandler.Hub = hub
 	hub.SetMinClientVersion(cfg.Server.MinClientVersion)
+
+	// Push notifications (off by default): content-free wake-ups for devices of members who are offline.
+	if cfg.Push.Enabled {
+		vapidPub, vapidPriv, err := push.LoadOrCreateVAPID(dataStore, kek, cfg.Push.VAPIDPublicKey, cfg.Push.VAPIDPrivateKey)
+		if err != nil {
+			logger.Fatalf("push: %v", err)
+		}
+		subscriber := cfg.Push.Subscriber
+		if subscriber == "" {
+			subscriber = "https://" + cfg.Server.Domain
+		}
+		pushDispatcher := push.New(push.Options{
+			Storage: dataStore,
+			Sender:  push.NewSender(subscriber, vapidPub, vapidPriv, cfg.Push.AllowPrivateEndpoints),
+			Online:  hub.IsUserOnline,
+			Alive:   sessions.Alive,
+		})
+		defer pushDispatcher.Close()
+		hub.SetPushSink(pushDispatcher)
+		sessions.SetRemoveHook(func(userID, sessionID string) { _ = dataStore.DeletePushSubscription(userID, sessionID) })
+		apiHandler.Push = &api.PushService{VAPIDPublicKey: vapidPub, AllowPrivate: cfg.Push.AllowPrivateEndpoints}
+		logger.Infof("push: notifications enabled (Web Push and UnifiedPush)")
+	}
 
 	// Bot API: events from chat reach bots (gateway and webhooks) through this dispatcher. The enable switch and the
 	// webhook address policy are read live from the admin settings.

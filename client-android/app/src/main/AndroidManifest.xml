@@ -84,6 +84,16 @@
                 android:value="Persistent chat connection for message and call notifications (no push service)" />
         </service>
 
+        <!-- UnifiedPush: the user's push distributor delivers content-free wake-ups here (see docs: push notifications). -->
+        <service
+            android:name=".push.CovePushService"
+            android:exported="true"
+            tools:ignore="ExportedService">
+            <intent-filter>
+                <action android:name="org.unifiedpush.android.connector.PUSH_EVENT" />
+            </intent-filter>
+        </service>
+
         <receiver android:name=".notify.NotificationActionReceiver" android:exported="false" />
 
         <receiver android:name=".service.BootReceiver" android:exported="true">

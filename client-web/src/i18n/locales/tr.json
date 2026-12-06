@@ -564,7 +564,14 @@
 		"microphone_n": "Mikrofon {{id}}",
 		"bots": "Botlar",
 		"notifications_everyone_muted": "Sessize alınan sohbetlerde @everyone için bildir",
-		"notifications_everyone_muted_desc": "Sessize alınan sohbetler, biri sizden adınızla bahsettiğinde yine de uyarır. @everyone ve @here için de bildirim almak üzere bunu açın."
+		"notifications_everyone_muted_desc": "Sessize alınan sohbetler, biri sizden adınızla bahsettiğinde yine de uyarır. @everyone ve @here için de bildirim almak üzere bunu açın.",
+		"notifications_push": "Anlık bildirimler",
+		"notifications_push_desc": "Cove kapalıyken mesaj geldiğinde bildirim alın. Bildirim metin, gönderen veya sohbet adı taşımaz; tarayıcınız yalnızca yeni bir şey geldiğini öğrenir.",
+		"notifications_push_denied": "Bu site için bildirimler engellenmiş. Önce tarayıcı ayarlarından izin verin.",
+		"notifications_push_failed": "Anlık bildirimler açılamadı.",
+		"push_title": "Yeni mesaj",
+		"push_body": "Okumak için Cove'u açın.",
+		"push_body_many": "{{n}} yeni mesaj. Okumak için Cove'u açın."
 	},
 	"image_editor": {
 		"title": "Fotoğrafı düzenle",
@@ -1542,6 +1549,10 @@
 	},
 	"apiErrors": {
 		"account_delete_failed": "Hesap silinemedi.",
+		"push_disabled": "Bu sunucuda anlık bildirimler kapalı.",
+		"push_invalid_endpoint": "Bu anlık bildirim adresine izin verilmiyor.",
+		"push_invalid_subscription": "Bu anlık bildirim kaydı geçerli değil.",
+		"push_failed": "Anlık bildirim kaydı kaydedilemedi.",
 		"account_not_addable": "Bu hesap sohbetlere eklenemez.",
 		"cannot_add_members": "Üye ekleme izniniz yok.",
 		"saved_channel_restricted": "Bu işlem Kayıtlı Mesajlar'da kullanılamaz.",

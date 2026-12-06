@@ -152,7 +152,11 @@ object ApiErrors {
         "pin_limit" to "You can pin up to 10 chats.",
         "prefs_invalid" to "That change isn't valid.",
         "prefs_save_failed" to "Couldn't save the change.",
-        "saved_channel_restricted" to "This isn't available in Saved Messages."
+        "saved_channel_restricted" to "This isn't available in Saved Messages.",
+        "push_disabled" to "Push notifications are turned off on this server.",
+        "push_invalid_endpoint" to "That push address isn't allowed.",
+        "push_invalid_subscription" to "That push registration isn't valid.",
+        "push_failed" to "Couldn't save the push registration."
     )
 
     val fa: Map<String, String> = mapOf(
@@ -286,7 +290,11 @@ object ApiErrors {
         "You can pin up to 10 chats." to "حداکثر ۱۰ گفتگو را می‌توان سنجاق کرد.",
         "That change isn't valid." to "این تغییر معتبر نیست.",
         "Couldn't save the change." to "تغییر ذخیره نشد.",
-        "This isn't available in Saved Messages." to "این کار در پیام‌های ذخیره‌شده امکان‌پذیر نیست."
+        "This isn't available in Saved Messages." to "این کار در پیام‌های ذخیره‌شده امکان‌پذیر نیست.",
+        "Push notifications are turned off on this server." to "اعلان‌های فوری روی این سرور خاموش است.",
+        "That push address isn't allowed." to "این نشانی اعلان فوری مجاز نیست.",
+        "That push registration isn't valid." to "این ثبت اعلان فوری معتبر نیست.",
+        "Couldn't save the push registration." to "ذخیرهٔ ثبت اعلان فوری ممکن نشد."
     )
 
     val ar: Map<String, String> = mapOf(
@@ -420,7 +428,11 @@ object ApiErrors {
         "You can pin up to 10 chats." to "يمكن تثبيت 10 محادثات كحد أقصى.",
         "That change isn't valid." to "هذا التغيير غير صالح.",
         "Couldn't save the change." to "تعذّر حفظ التغيير.",
-        "This isn't available in Saved Messages." to "هذا غير متاح في الرسائل المحفوظة."
+        "This isn't available in Saved Messages." to "هذا غير متاح في الرسائل المحفوظة.",
+        "Push notifications are turned off on this server." to "الإشعارات الفورية متوقفة على هذا الخادم.",
+        "That push address isn't allowed." to "عنوان الإشعارات الفورية هذا غير مسموح به.",
+        "That push registration isn't valid." to "تسجيل الإشعارات الفورية هذا غير صالح.",
+        "Couldn't save the push registration." to "تعذّر حفظ تسجيل الإشعارات الفورية."
     )
 
     val ru: Map<String, String> = mapOf(
@@ -554,7 +566,11 @@ object ApiErrors {
         "You can pin up to 10 chats." to "Можно закрепить не более 10 чатов.",
         "That change isn't valid." to "Это изменение недопустимо.",
         "Couldn't save the change." to "Не удалось сохранить изменение.",
-        "This isn't available in Saved Messages." to "Это недоступно в разделе «Избранное»."
+        "This isn't available in Saved Messages." to "Это недоступно в разделе «Избранное».",
+        "Push notifications are turned off on this server." to "На этом сервере push-уведомления отключены.",
+        "That push address isn't allowed." to "Этот push-адрес не разрешён.",
+        "That push registration isn't valid." to "Эта push-регистрация недействительна.",
+        "Couldn't save the push registration." to "Не удалось сохранить push-регистрацию."
     )
 
     val tr: Map<String, String> = mapOf(
@@ -688,6 +704,10 @@ object ApiErrors {
         "You can pin up to 10 chats." to "En fazla 10 sohbet sabitlenebilir.",
         "That change isn't valid." to "Bu değişiklik geçerli değil.",
         "Couldn't save the change." to "Değişiklik kaydedilemedi.",
-        "This isn't available in Saved Messages." to "Bu işlem Kayıtlı Mesajlar'da kullanılamaz."
+        "This isn't available in Saved Messages." to "Bu işlem Kayıtlı Mesajlar'da kullanılamaz.",
+        "Push notifications are turned off on this server." to "Bu sunucuda anlık bildirimler kapalı.",
+        "That push address isn't allowed." to "Bu anlık bildirim adresine izin verilmiyor.",
+        "That push registration isn't valid." to "Bu anlık bildirim kaydı geçerli değil.",
+        "Couldn't save the push registration." to "Anlık bildirim kaydı kaydedilemedi."
     )
 }

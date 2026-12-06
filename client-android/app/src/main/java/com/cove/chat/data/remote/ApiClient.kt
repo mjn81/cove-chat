@@ -192,6 +192,22 @@ class ApiClient(private val prefs: PreferencesManager) {
         Unit
     }
 
+    /** Registers this device's UnifiedPush endpoint so the server can wake it for new messages (one per session). */
+    suspend fun pushSubscribe(req: com.cove.chat.data.model.PushSubscribeRequest): Result<Unit> = runCatching {
+        client.post(url("/api/push/subscriptions")) {
+            bearer()
+            contentType(ContentType.Application.Json)
+            setBody(req)
+        }.ok()
+        Unit
+    }
+
+    /** Removes this device's push subscription on the server. */
+    suspend fun pushUnsubscribe(): Result<Unit> = runCatching {
+        client.delete(url("/api/push/subscriptions")) { bearer() }.ok()
+        Unit
+    }
+
     suspend fun getMe(): Result<AuthUser> = runCatching {
         client.get(url("/api/me")) { bearer() }.ok().body<AuthUser>().also {
             prefs.serverRole = it.serverRole.orEmpty()

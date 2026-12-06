@@ -134,6 +134,29 @@ type SessionStore struct {
 	// shared is nil unless other servers use the same database (see shared.go); revoked remembers what they ended.
 	shared  *sharing
 	revoked map[string]time.Time
+	// onRemove, when set, is told (userID, sessionID) of every session this store removes (logout, termination,
+	// expiry), so per-session data such as push subscriptions goes with it. Sessions that another server of a
+	// cluster ends are not reported; their owners clean up lazily (see the push dispatcher).
+	onRemove func(userID, sessionID string)
+}
+
+// SetRemoveHook registers fn to be called for each session this store removes. Call it before serving.
+func (ss *SessionStore) SetRemoveHook(fn func(userID, sessionID string)) {
+	ss.mu.Lock()
+	ss.onRemove = fn
+	ss.mu.Unlock()
+}
+
+func (ss *SessionStore) notifyRemoved(sessions ...Session) {
+	ss.mu.RLock()
+	fn := ss.onRemove
+	ss.mu.RUnlock()
+	if fn == nil {
+		return
+	}
+	for _, s := range sessions {
+		fn(s.UserID, s.ID)
+	}
 }
 
 // NewSessionStore creates a new SessionStore, hydrates valid sessions if a persister is provided,
@@ -325,9 +348,14 @@ func (ss *SessionStore) persist(rec *models.Session) {
 
 func (ss *SessionStore) deleteKey(key string) {
 	ss.mu.Lock()
+	var gone []Session
+	if cur, ok := ss.sessions[key]; ok {
+		gone = append(gone, *cur)
+	}
 	delete(ss.sessions, key)
 	delete(ss.persistAt, key)
 	ss.mu.Unlock()
+	ss.notifyRemoved(gone...)
 	if ss.persister != nil {
 		_ = ss.persister.DeleteSession(key)
 	}
@@ -361,9 +389,10 @@ func (ss *SessionStore) DeleteByID(userID, id string) bool {
 	ss.refreshAll()
 	ss.mu.Lock()
 	var key string
+	var gone Session
 	for k, s := range ss.sessions {
 		if s.ID == id && s.UserID == userID {
-			key = k
+			key, gone = k, *s
 			break
 		}
 	}
@@ -374,6 +403,7 @@ func (ss *SessionStore) DeleteByID(userID, id string) bool {
 	delete(ss.sessions, key)
 	delete(ss.persistAt, key)
 	ss.mu.Unlock()
+	ss.notifyRemoved(gone)
 	if ss.persister != nil {
 		_ = ss.persister.DeleteSession(key)
 	}
@@ -419,15 +449,18 @@ func (ss *SessionStore) DeleteOthers(userID, keepID string) []string {
 	ss.refreshAll()
 	ss.mu.Lock()
 	var keys, ids []string
+	var gone []Session
 	for k, s := range ss.sessions {
 		if s.UserID == userID && s.ID != keepID {
 			keys = append(keys, k)
 			ids = append(ids, s.ID)
+			gone = append(gone, *s)
 			delete(ss.sessions, k)
 			delete(ss.persistAt, k)
 		}
 	}
 	ss.mu.Unlock()
+	ss.notifyRemoved(gone...)
 	if ss.persister != nil {
 		for _, k := range keys {
 			_ = ss.persister.DeleteSession(k)
@@ -463,9 +496,11 @@ func (ss *SessionStore) sweepExpired() {
 	defer ticker.Stop()
 	for range ticker.C {
 		now := time.Now()
+		var gone []Session
 		ss.mu.Lock()
 		for key, s := range ss.sessions {
 			if now.After(s.ExpiresAt) {
+				gone = append(gone, *s)
 				delete(ss.sessions, key)
 				delete(ss.persistAt, key)
 				if ss.persister != nil {
@@ -474,6 +509,7 @@ func (ss *SessionStore) sweepExpired() {
 			}
 		}
 		ss.mu.Unlock()
+		ss.notifyRemoved(gone...)
 	}
 }
 
@@ -680,14 +716,17 @@ func (ss *SessionStore) DeleteExcept(userID string) {
 	ss.refreshAll()
 	ss.mu.Lock()
 	var drop []string
+	var gone []Session
 	for token, s := range ss.sessions {
 		if s.UserID != userID {
 			drop = append(drop, token)
+			gone = append(gone, *s)
 			delete(ss.sessions, token)
 			delete(ss.persistAt, token)
 		}
 	}
 	ss.mu.Unlock()
+	ss.notifyRemoved(gone...)
 	if ss.persister != nil {
 		for _, t := range drop {
 			_ = ss.persister.DeleteSession(t)
