@@ -15,6 +15,7 @@ import { useAppStore } from './app.slice';
 import { useVoiceStore } from './voiceStore';
 import { buildMessagePreview } from '@/utils/messagePreview';
 import { initWhisperListeners } from './whisperStore';
+import { useTypingStore } from './typingStore';
 import { isDirectMessage } from '@/utils/channel';
 import { isAdmin } from '@/utils/role';
 import { botKeys } from '@/domains/bots/api/bots.api';
@@ -92,7 +93,19 @@ export function initWebSocket() {
 		retryFailedMessages();
 	});
 
+	onWS('typing', (payload: unknown) => {
+		const p = payload as { channel_id?: string; user_id?: string };
+		if (p.channel_id && p.user_id && p.user_id !== useAuthStore.getState().user?.id) {
+			useTypingStore.getState().note(p.channel_id, p.user_id);
+		}
+	});
+	onWS('typing_stop', (payload: unknown) => {
+		const p = payload as { channel_id?: string; user_id?: string };
+		if (p.channel_id && p.user_id) useTypingStore.getState().clear(p.channel_id, p.user_id);
+	});
+
 	onWS('close', () => {
+		useTypingStore.getState().reset();
 		dropped = true;
 		useAppStore.getState().setWsState('disconnected');
 	});
@@ -138,6 +151,8 @@ export function initWebSocket() {
 		const msg = payload as Message;
 		const { activeChannel, incrementUnread, bumpLastMessage, channels } = useChannelStore.getState();
 		const currentUserId = useAuthStore.getState().user?.id;
+		// A message ends that person's typing.
+		useTypingStore.getState().clear(msg.channel_id, msg.sender_id);
 
 		// Bump conversation-list recency for every message, including our own
 		// (sent from another session/device), so ordering stays Telegram-like.

@@ -175,6 +175,7 @@ class ApiClient(private val prefs: PreferencesManager) {
         prefs.username = resp.username
         prefs.avatarId = resp.avatarId?.takeIf { it.isNotBlank() }
         prefs.serverRole = resp.serverRole.orEmpty()
+        resp.sendTypingIndicators?.let { prefs.sendTypingIndicators = it }
         resp
     }
 
@@ -191,7 +192,10 @@ class ApiClient(private val prefs: PreferencesManager) {
     }
 
     suspend fun getMe(): Result<AuthUser> = runCatching {
-        client.get(url("/api/me")) { bearer() }.ok().body<AuthUser>().also { prefs.serverRole = it.serverRole.orEmpty() }
+        client.get(url("/api/me")) { bearer() }.ok().body<AuthUser>().also {
+            prefs.serverRole = it.serverRole.orEmpty()
+            it.sendTypingIndicators?.let { v -> prefs.sendTypingIndicators = v }
+        }
     }
 
     /** The signed-in devices of this account, most recently active first. */

@@ -102,6 +102,10 @@ type Hub struct {
 	broadcast chan *envelope
 	closed    bool
 
+	// typingLast is when each (user, channel) last had a typing event relayed; see typing.go.
+	typingMu   sync.Mutex
+	typingLast map[typingKey]time.Time
+
 	// cluster is nil on a single server; see cluster.go.
 	cluster       *cluster.Node
 	stopHeartbeat chan struct{}

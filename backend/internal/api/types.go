@@ -45,6 +45,7 @@ type LoginResponse struct {
 	AllowChannelAdds        string   `json:"allow_channel_adds,omitempty"`
 	DMPermission            string   `json:"dm_permission,omitempty"`
 	FriendRequestPermission string   `json:"friend_request_permission,omitempty"`
+	SendTypingIndicators    *bool    `json:"send_typing_indicators,omitempty"`
 	Token                   string   `json:"token"`
 	// ServerRole is "owner" or "admin" for panel users, empty otherwise.
 	ServerRole string `json:"server_role,omitempty"`
@@ -131,6 +132,8 @@ type UserResponse struct {
 	AllowChannelAdds        string   `json:"allow_channel_adds,omitempty"`
 	DMPermission            string   `json:"dm_permission,omitempty"`
 	FriendRequestPermission string   `json:"friend_request_permission,omitempty"`
+	// SendTypingIndicators is only filled in for the caller's own account; false means typing indicators are off.
+	SendTypingIndicators *bool `json:"send_typing_indicators,omitempty"`
 	// ServerRole is only filled in for the caller's own account (/api/me), never for other users.
 	ServerRole string `json:"server_role,omitempty"`
 	// IsBot marks bot accounts; clients show a BOT badge next to the name.
@@ -151,6 +154,7 @@ type UpdateUserRequest struct {
 	AllowChannelAdds        *string   `json:"allow_channel_adds,omitempty"`
 	DMPermission            *string   `json:"dm_permission,omitempty"`
 	FriendRequestPermission *string   `json:"friend_request_permission,omitempty"`
+	SendTypingIndicators    *bool     `json:"send_typing_indicators,omitempty"`
 }
 
 // ErrorResponse is the standard error envelope (docs/api-standard.md section 4).

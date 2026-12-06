@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Shield, Users, MessageSquare, UserPlus, Check, Loader2, ChevronDown } from 'lucide-react';
 import { useAuthStore } from '@/store/store';
+import { SwitchRow } from '@/components/setting-row';
 import { DevicesSection } from '@/domains/users/components/devices-section';
 import { PasscodeSection } from '@/domains/security/components/passcode-section';
 import {
@@ -34,6 +35,7 @@ export const PrivacyTab = () => {
 		allow_channel_adds?: 'everyone' | 'friends' | 'nobody';
 		dm_permission?: 'everyone' | 'friends' | 'nobody';
 		friend_request_permission?: 'everyone' | 'nobody';
+		send_typing_indicators?: boolean;
 	}) => {
 		setIsSaving(true);
 		try {
@@ -244,6 +246,15 @@ export const PrivacyTab = () => {
 							</DropdownMenuContent>
 						</DropdownMenu>
 					</div>
+				</div>
+
+				<div className="bg-card/60 border border-border/70 rounded-2xl px-5 py-2 shadow-sm hover:border-border transition">
+					<SwitchRow
+						title={t('privacy.typing_title')}
+						description={t('privacy.typing_hint')}
+						checked={user?.send_typing_indicators !== false}
+						onCheckedChange={(on) => handleSave({ send_typing_indicators: on })}
+					/>
 				</div>
 
 				<PasscodeSection />

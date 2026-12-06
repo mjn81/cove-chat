@@ -2002,7 +2002,16 @@
 		"dm_friends": "Friends Only (Only friends can initiate DMs)",
 		"dm_nobody": "Nobody (Disable direct messages)",
 		"friend_everyone": "Everyone (Anyone can send friend requests)",
-		"friend_nobody": "Nobody (Disable incoming friend requests)"
+		"friend_nobody": "Nobody (Disable incoming friend requests)",
+		"typing_title": "Send typing indicators",
+		"typing_hint": "Let people in your chats see when you are typing. This only controls what you send."
+	},
+	"typing": {
+		"one": "{{name}} is typing",
+		"two": "{{first}} and {{second}} are typing",
+		"people_one": "{{count}} person is typing",
+		"people_other": "{{count}} people are typing",
+		"preview": "typing…"
 	},
 	"voice_settings": {
 		"silent": "Silent",

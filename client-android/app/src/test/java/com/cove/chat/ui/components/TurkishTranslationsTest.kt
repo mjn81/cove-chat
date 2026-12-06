@@ -73,6 +73,7 @@ class TurkishTranslationsTest {
             "On another server: b.fed.test", "Look this person up on b.fed.test", "Delivered to b.fed.test",
             "Waiting to be delivered to b.fed.test", "Not delivered to b.fed.test.",
             "Shared with 2 servers", "Shared with other servers: b.fed.test",
+            "bob is typing", "bob and amy are typing", "5 people are typing",
         )
         val used = mutableSetOf<Pattern>()
         for (sample in samples) {

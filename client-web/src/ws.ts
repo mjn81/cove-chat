@@ -50,6 +50,8 @@ export type WSEventType =
 	| 'message_delivery'
 	| 'message_error'
 	| 'presence'
+	| 'typing'
+	| 'typing_stop'
 	| 'channel_key'
 	| 'channel_update'
 	| 'keyboard_update'
@@ -372,6 +374,10 @@ function handleInbound(msg: { type: string; payload: unknown }) {
 		case 'presence':
 			emit('presence', msg.payload);
 			break;
+		case 'typing':
+		case 'typing_stop':
+			emit(msg.type as WSEventType, msg.payload);
+			break;
 		case 'channel_update':
 			emit('channel_update', msg.payload);
 			break;
@@ -510,6 +516,16 @@ export function wsSendWhisperClose(
 			reason: reason || 'closed',
 		},
 	});
+}
+
+/** Tells the other members this user is typing in the channel. Ephemeral: the server stores nothing. */
+export function wsSendTyping(channelId: string): boolean {
+	return wsSend({ type: 'typing', payload: { channel_id: channelId } });
+}
+
+/** Tells the other members this user stopped typing (cleared, sent or left the composer). */
+export function wsSendTypingStop(channelId: string): boolean {
+	return wsSend({ type: 'typing_stop', payload: { channel_id: channelId } });
 }
 
 export function wsSendReadReceipt(channelId: string) {

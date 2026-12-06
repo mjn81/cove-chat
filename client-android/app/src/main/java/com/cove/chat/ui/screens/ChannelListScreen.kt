@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cove.chat.CoveApp
 import com.cove.chat.crypto.CryptoManager
+import com.cove.chat.data.TypingLogic
 import com.cove.chat.data.model.Channel
 import com.cove.chat.ui.components.InitialsAvatar
 import com.cove.chat.ui.components.CoveTextField
@@ -108,6 +109,8 @@ fun ChannelListScreen(
     var showMyProfile by remember { mutableStateOf(false) }
     var version by remember { mutableStateOf("") }
     val connected by ws.connectionState.collectAsState(initial = false)
+    val typingState by ws.typingState.collectAsState()
+    val typingNow = rememberTypingNow(ws, typingState)
     val keyVersion by CryptoManager.keyVersion.collectAsState()
     var refreshTick by remember { mutableStateOf(0) }
 
@@ -223,7 +226,7 @@ fun ChannelListScreen(
                     val preview = remember(ch, keyVersion) { previewFor(ch, me) }
                     CoveListRow(
                         title = name,
-                        subtitle = preview,
+                        subtitle = if (TypingLogic.active(typingState, ch.id, typingNow).any { it != me }) "typing…" else preview,
                         titleColor = if (ch.unreadCount > 0) CoveTheme.extendedColors.textPrimary else CoveTheme.extendedColors.textMuted,
                         onClick = { onChannelSelected(ch.id, name) },
                         // A federated DM shows the remote server's domain; a DM with a bot shows the BOT badge.

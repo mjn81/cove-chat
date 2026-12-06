@@ -26,7 +26,7 @@ phases:
       - id: realtime
         area: chat
         title: "Real-time delivery and presence"
-        note: "WebSocket hub with typing and online status."
+        note: "WebSocket hub with online status and typing indicators (typing is not shared with federated servers)."
       - id: channels-dms
         area: chat
         title: "Channels, DMs and friends"

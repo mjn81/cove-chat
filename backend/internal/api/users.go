@@ -75,6 +75,7 @@ func (h *Handler) Me(w http.ResponseWriter, r *http.Request) {
 		AllowChannelAdds:        u.AllowChannelAdds,
 		DMPermission:            u.DMPermission,
 		FriendRequestPermission: u.FriendRequestPermission,
+		SendTypingIndicators:    sendTyping(u),
 		ServerRole:              u.ServerRole,
 	})
 }
@@ -302,6 +303,9 @@ func (h *Handler) UpdateProfile(w http.ResponseWriter, r *http.Request) {
 	if body.FriendRequestPermission != nil {
 		u.FriendRequestPermission = *body.FriendRequestPermission
 	}
+	if body.SendTypingIndicators != nil {
+		u.TypingIndicatorsOff = !*body.SendTypingIndicators
+	}
 	if body.StatusPreference != nil {
 		u.StatusPreference = *body.StatusPreference
 		// If preference is manual, update active status to match
@@ -343,7 +347,14 @@ func (h *Handler) UpdateProfile(w http.ResponseWriter, r *http.Request) {
 		AllowChannelAdds:        u.AllowChannelAdds,
 		DMPermission:            u.DMPermission,
 		FriendRequestPermission: u.FriendRequestPermission,
+		SendTypingIndicators:    sendTyping(u),
 	})
+}
+
+// sendTyping is the account's "Send typing indicators" setting as the API reports it (on unless switched off).
+func sendTyping(u *models.User) *bool {
+	on := !u.TypingIndicatorsOff
+	return &on
 }
 
 // validateProfileEnums returns a message for the first enumerated field holding a value outside its whitelist, or
@@ -465,6 +476,7 @@ func (h *Handler) GetUser(w http.ResponseWriter, r *http.Request) {
 		resp.AllowChannelAdds = u.AllowChannelAdds
 		resp.DMPermission = u.DMPermission
 		resp.FriendRequestPermission = u.FriendRequestPermission
+		resp.SendTypingIndicators = sendTyping(u)
 	}
 	writeJSON(w, http.StatusOK, resp)
 }
