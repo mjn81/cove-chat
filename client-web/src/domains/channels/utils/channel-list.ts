@@ -23,6 +23,20 @@ interface SelectVisibleChannelsArgs {
 	query: string;
 	/** Resolves what the user sees as the conversation name (DMs show the peer). */
 	displayName: (channel: Channel) => string;
+	/**
+	 * Which list: the main one (archived chats left out; the default) or the archived one. While searching, the main
+	 * list also matches archived chats so they can still be found.
+	 */
+	view?: 'main' | 'archived';
+}
+
+/** Pinned chats first in their chosen order, then everything else by recency. */
+export function comparePinnedThenRecent(a: Channel, b: Channel): number {
+	const pa = a.pinned ? 1 : 0;
+	const pb = b.pinned ? 1 : 0;
+	if (pa !== pb) return pb - pa;
+	if (pa === 1) return (a.pin_order ?? 0) - (b.pin_order ?? 0) || a.id.localeCompare(b.id);
+	return compareByRecency(a, b);
 }
 
 /**
@@ -34,10 +48,12 @@ export function selectVisibleChannels({
 	tab,
 	query,
 	displayName,
+	view = 'main',
 }: SelectVisibleChannelsArgs): Channel[] {
 	const needle = foldForSearch(query);
 	return channels
+		.filter((ch) => (view === 'archived' ? !!ch.archived : needle !== '' || !ch.archived))
 		.filter((ch) => foldForSearch(displayName(ch)).includes(needle))
 		.filter((ch) => (tab === 'all' ? true : tab === 'dms' ? isDirectMessage(ch) : !isDirectMessage(ch)))
-		.sort(compareByRecency);
+		.sort(comparePinnedThenRecent);
 }

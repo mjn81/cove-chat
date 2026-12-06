@@ -1,7 +1,20 @@
 import { memo } from 'react';
 import { EmojiText } from '@/domains/emoji/components/emoji';
 import { useTranslation } from 'react-i18next';
-import { MessageSquare, Trash2, User, Volume2 } from 'lucide-react';
+import {
+	Archive,
+	ArchiveRestore,
+	ArrowDown,
+	ArrowUp,
+	Bell,
+	BellOff,
+	MessageSquare,
+	Pin,
+	PinOff,
+	Trash2,
+	User,
+	Volume2,
+} from 'lucide-react';
 
 import { Avatar, ChannelInitialsAvatar } from '@/components/Avatar';
 import {
@@ -9,6 +22,9 @@ import {
 	ContextMenuContent,
 	ContextMenuItem,
 	ContextMenuSeparator,
+	ContextMenuSub,
+	ContextMenuSubContent,
+	ContextMenuSubTrigger,
 	ContextMenuTrigger,
 } from '@/components/ui/context-menu';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -21,6 +37,8 @@ import { useTypingStore } from '@/store/typingStore';
 import { activeTypers } from '@/lib/typing';
 import { getChannelDisplayName } from '@/store/store';
 import { cn } from '@/lib/utils';
+import { useChatPrefsActions } from '../hooks/use-chat-prefs-actions';
+import { isMuted, MUTE_DURATIONS } from '../utils/chat-prefs';
 import type { AuthUser, Channel } from '@/types/api';
 
 interface ChannelRowProps {
@@ -34,16 +52,20 @@ interface ChannelRowProps {
 	onSelect: (ch: Channel) => void;
 	onDeleteDM: (ch: Channel) => void;
 	onViewProfile: (userId: string) => void;
+	/** A pinned chat can move one step up / down among the pinned ones. */
+	canMoveUp?: boolean;
+	canMoveDown?: boolean;
 }
 
 interface RowBadgesProps {
 	hasVoice: boolean;
 	isCollapsed?: boolean;
 	unreadCount: number;
+	muted?: boolean;
 }
 
 /** Voice-active and (collapsed-only) unread badges pinned to an avatar corner. */
-const RowBadges = ({ hasVoice, isCollapsed, unreadCount }: RowBadgesProps) => (
+const RowBadges = ({ hasVoice, isCollapsed, unreadCount, muted }: RowBadgesProps) => (
 	<>
 		{hasVoice && (
 			<div
@@ -56,7 +78,12 @@ const RowBadges = ({ hasVoice, isCollapsed, unreadCount }: RowBadgesProps) => (
 			</div>
 		)}
 		{isCollapsed && unreadCount > 0 && (
-			<div className="absolute -top-1 -end-1 z-10 flex h-[16px] min-w-[16px] items-center justify-center rounded-full border-2 border-secondary bg-primary px-1 text-[10px] font-bold leading-none tabular-nums text-primary-foreground shadow-sm">
+			<div
+				className={cn(
+					'absolute -top-1 -end-1 z-10 flex h-[16px] min-w-[16px] items-center justify-center rounded-full border-2 border-secondary px-1 text-[10px] font-bold leading-none tabular-nums shadow-sm',
+					muted ? 'bg-muted-foreground/50 text-background' : 'bg-primary text-primary-foreground',
+				)}
+			>
 				{unreadCount > 9 ? '9+' : unreadCount}
 			</div>
 		)}
@@ -78,8 +105,14 @@ export const ChannelRow = memo(
 		onSelect,
 		onDeleteDM,
 		onViewProfile,
+		canMoveUp,
+		canMoveDown,
 	}: ChannelRowProps) => {
 		const { t } = useTranslation();
+		const prefs = useChatPrefsActions();
+		const muted = isMuted(ch);
+		// Radix menus default to left-to-right; follow the page so icons, text and submenus flip with Arabic (Farsi stays left-to-right by design).
+		const menuDir = document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr';
 		const display = getChannelDisplayName(ch, user?.id ?? '');
 		const voiceCount = useVoiceStore((state) => state.participants[ch.id]?.length ?? 0);
 		const hasVoice = voiceCount > 0;
@@ -125,7 +158,7 @@ export const ChannelRow = memo(
 						/>
 					</>
 				)}
-				<RowBadges hasVoice={hasVoice} isCollapsed={isCollapsed} unreadCount={unreadCount} />
+				<RowBadges hasVoice={hasVoice} isCollapsed={isCollapsed} unreadCount={unreadCount} muted={muted} />
 			</div>
 		);
 
@@ -150,7 +183,12 @@ export const ChannelRow = memo(
 					<TooltipContent side="right" className="flex items-center gap-1.5 font-bold">
 						<span><EmojiText text={display} em={1.25} /></span>
 						{unreadCount > 0 && (
-							<span className="rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-primary-foreground">
+							<span
+								className={cn(
+									'rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums',
+									muted ? 'bg-muted-foreground/50 text-background' : 'bg-primary text-primary-foreground',
+								)}
+							>
 								{unreadCount}
 							</span>
 						)}
@@ -163,6 +201,12 @@ export const ChannelRow = memo(
 				<div className="pointer-events-none flex min-w-0 flex-1 select-none flex-col justify-center">
 					<div className="flex items-center gap-2">
 						<span className="truncate text-[14px] font-medium leading-tight"><EmojiText text={display} em={1.25} /></span>
+						{muted && (
+							<BellOff
+								className="h-3 w-3 shrink-0 text-muted-foreground/70"
+								aria-label={t('sidebar.muted')}
+							/>
+						)}
 						{ch.federated_domain && <RemoteBadge domain={ch.federated_domain} />}
 						{isBlocked && (
 							<span className="shrink-0 rounded bg-destructive/10 px-1 text-[10px] font-semibold text-destructive">
@@ -181,8 +225,16 @@ export const ChannelRow = memo(
 					</span>
 				</div>
 
+				{ch.pinned && unreadCount === 0 && (
+					<Pin className="pointer-events-none h-3.5 w-3.5 shrink-0 text-muted-foreground/70" aria-label={t('sidebar.pinned')} />
+				)}
 				{unreadCount > 0 && (
-					<div className="pointer-events-none flex h-[19px] min-w-[19px] shrink-0 select-none items-center justify-center rounded-[5px] bg-primary px-1 text-[11.5px] font-bold leading-none tabular-nums text-primary-foreground shadow-sm">
+					<div
+						className={cn(
+							'pointer-events-none flex h-[19px] min-w-[19px] shrink-0 select-none items-center justify-center rounded-[5px] px-1 text-[11.5px] font-bold leading-none tabular-nums shadow-sm',
+							muted ? 'bg-muted-foreground/50 text-background' : 'bg-primary text-primary-foreground',
+						)}
+					>
 						<span className="flex -translate-y-[0.5px] items-center justify-center leading-none">
 							{unreadCount}
 						</span>
@@ -192,15 +244,69 @@ export const ChannelRow = memo(
 		);
 
 		return (
-			<ContextMenu>
+			<ContextMenu dir={menuDir}>
 				<ContextMenuTrigger asChild>{row}</ContextMenuTrigger>
 				<ContextMenuContent className="w-48 border-border bg-popover text-foreground">
 					<ContextMenuItem onClick={() => onSelect(ch)} className="cursor-pointer gap-2">
 						<MessageSquare className="h-4 w-4" />
 						<span>{isGroup ? t('sidebar.open_channel') : t('sidebar.open_chat')}</span>
 					</ContextMenuItem>
+					<ContextMenuSeparator className="bg-border" />
+					{!ch.archived && (
+						<ContextMenuItem
+							onClick={() => void prefs.pin(ch.id, !ch.pinned)}
+							className="cursor-pointer gap-2"
+						>
+							{ch.pinned ? <PinOff className="h-4 w-4" /> : <Pin className="h-4 w-4" />}
+							<span>{ch.pinned ? t('sidebar.unpin') : t('sidebar.pin')}</span>
+						</ContextMenuItem>
+					)}
+					{ch.pinned && canMoveUp && (
+						<ContextMenuItem onClick={() => void prefs.move(ch.id, -1)} className="cursor-pointer gap-2">
+							<ArrowUp className="h-4 w-4" />
+							<span>{t('sidebar.move_up')}</span>
+						</ContextMenuItem>
+					)}
+					{ch.pinned && canMoveDown && (
+						<ContextMenuItem onClick={() => void prefs.move(ch.id, 1)} className="cursor-pointer gap-2">
+							<ArrowDown className="h-4 w-4" />
+							<span>{t('sidebar.move_down')}</span>
+						</ContextMenuItem>
+					)}
+					{muted ? (
+						<ContextMenuItem onClick={() => void prefs.mute(ch.id, null)} className="cursor-pointer gap-2">
+							<Bell className="h-4 w-4" />
+							<span>{t('sidebar.unmute')}</span>
+						</ContextMenuItem>
+					) : (
+						<ContextMenuSub>
+							<ContextMenuSubTrigger className="cursor-pointer gap-2">
+								<BellOff className="h-4 w-4" />
+								<span>{t('sidebar.mute')}</span>
+							</ContextMenuSubTrigger>
+							<ContextMenuSubContent className="border-border bg-popover text-foreground">
+								{MUTE_DURATIONS.map((d) => (
+									<ContextMenuItem
+										key={d}
+										onClick={() => void prefs.mute(ch.id, d)}
+										className="cursor-pointer"
+									>
+										{t(`sidebar.mute_for.${d}`)}
+									</ContextMenuItem>
+								))}
+							</ContextMenuSubContent>
+						</ContextMenuSub>
+					)}
+					<ContextMenuItem
+						onClick={() => void prefs.archive(ch.id, !ch.archived)}
+						className="cursor-pointer gap-2"
+					>
+						{ch.archived ? <ArchiveRestore className="h-4 w-4" /> : <Archive className="h-4 w-4" />}
+						<span>{ch.archived ? t('sidebar.unarchive') : t('sidebar.archive')}</span>
+					</ContextMenuItem>
 					{!isGroup && (
 						<>
+							<ContextMenuSeparator className="bg-border" />
 							<ContextMenuItem
 								onClick={() => onViewProfile(otherMemberId)}
 								className="cursor-pointer gap-2"

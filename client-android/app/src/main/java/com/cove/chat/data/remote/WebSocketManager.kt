@@ -90,6 +90,10 @@ class WebSocketManager(private val prefs: PreferencesManager) {
     private val _channelsChangedFlow = MutableSharedFlow<Unit>(extraBufferCapacity = 8)
     val channelsChangedFlow: SharedFlow<Unit> = _channelsChangedFlow.asSharedFlow()
 
+    /** `channel_prefs`: your mute / pin / archive prefs of a chat changed (on this or another device). */
+    private val _channelPrefsFlow = MutableSharedFlow<com.cove.chat.data.model.ChannelPrefs>(extraBufferCapacity = 32)
+    val channelPrefsFlow: SharedFlow<com.cove.chat.data.model.ChannelPrefs> = _channelPrefsFlow.asSharedFlow()
+
     /** `invite_refused`: a remote server did not accept a federated invitation. */
     private val _inviteRefusedFlow = MutableSharedFlow<InviteRefused>(extraBufferCapacity = 8)
     val inviteRefusedFlow: SharedFlow<InviteRefused> = _inviteRefusedFlow.asSharedFlow()
@@ -210,6 +214,7 @@ class WebSocketManager(private val prefs: PreferencesManager) {
                 "message_delivery" -> _deliveryFlow.emit(json.decodeFromJsonElement<DeliveryUpdate>(payload))
                 "message_delete" -> _messageDeleteFlow.emit(json.decodeFromJsonElement<MessageDeletePayload>(payload))
                 "channel_update", "channel_delete" -> _channelsChangedFlow.emit(Unit)
+                "channel_prefs" -> _channelPrefsFlow.emit(json.decodeFromJsonElement<com.cove.chat.data.model.ChannelPrefs>(payload))
                 "invite_refused" -> {
                     parseInviteRefused(root)?.let { _inviteRefusedFlow.emit(it) }
                     // The server removed the member again: reload the channel and its member list.

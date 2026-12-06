@@ -639,8 +639,43 @@ definitions:
       next_cursor:
         type: string
     type: object
+  internal_api.ChannelPrefsRequest:
+    properties:
+      archived:
+        description: Archived moves the chat out of (or back into) the main list.
+          Archiving a pinned chat unpins it.
+        type: boolean
+      muted_until:
+        description: MutedUntil is when the mute ends (RFC 3339, in the future); null
+          unmutes. 9999-12-31T23:59:59Z mutes always.
+        format: date-time
+        type: string
+      pin_order:
+        description: PinOrder moves a pinned chat to this position (1 = top). Use
+          PUT /api/channels/pins/order to reorder several.
+        type: integer
+      pinned:
+        description: Pinned pins or unpins the chat. At most 10 chats can be pinned;
+          a new pin goes to the end.
+        type: boolean
+    type: object
+  internal_api.ChannelPrefsResponse:
+    properties:
+      archived:
+        type: boolean
+      channel_id:
+        type: string
+      muted_until:
+        type: string
+      pin_order:
+        type: integer
+      pinned:
+        type: boolean
+    type: object
   internal_api.ChannelResponse:
     properties:
+      archived:
+        type: boolean
       avatar_id:
         type: string
       created_at:
@@ -722,8 +757,17 @@ definitions:
         items:
           type: string
         type: array
+      muted_until:
+        description: |-
+          The caller's own organisation of this chat (see PATCH /api/channels/{id}/me): mute end (null = not muted,
+          9999-12-31 = always), pin and its position (1 = top), archive.
+        type: string
       name:
         type: string
+      pin_order:
+        type: integer
+      pinned:
+        type: boolean
       retention_days:
         description: |-
           RetentionDays is the channel's own setting (0 inherit, -1 forever, 30/90/180/365); EffectiveRetentionDays is
@@ -1522,6 +1566,20 @@ definitions:
     properties:
       password:
         type: string
+    type: object
+  internal_api.PinOrderRequest:
+    properties:
+      channel_ids:
+        items:
+          type: string
+        type: array
+    type: object
+  internal_api.PinOrderResponse:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/internal_api.ChannelPrefsResponse'
+        type: array
     type: object
   internal_api.PresenceResponse:
     properties:
@@ -5385,6 +5443,65 @@ paths:
       summary: List the action menus active in a channel
       tags:
       - bots
+  /api/channels/{id}/me:
+    patch:
+      consumes:
+      - application/json
+      description: |-
+        Changes the caller's own organisation of one chat: `muted_until` (null unmutes, 9999-12-31T23:59:59Z
+        mutes always), `pinned` (at most 10, 409 beyond that), `pin_order` and `archived`. All of it is private
+        to the account and works the same on a mirrored (federated) channel; it is never sent to another
+        server. Archiving unpins the chat, and a new message brings an archived chat back unless it is muted.
+        The answer carries the new state, and the account's other devices get a `channel_prefs` WebSocket event.
+        **Access:** Channel Member (own preferences only).
+      parameters:
+      - description: Channel ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Fields to change
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_api.ChannelPrefsRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_api.ChannelPrefsResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Mute, pin or archive a chat for yourself
+      tags:
+      - channels
   /api/channels/{id}/members:
     get:
       description: |-
@@ -5702,6 +5819,51 @@ paths:
       security:
       - BearerAuth: []
       summary: Search public channels
+      tags:
+      - channels
+  /api/channels/pins/order:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        Puts the listed pinned chats first, in the given order (position 1 is the top). Pinned chats that are
+        not listed follow in their old order. An id that is not one of the caller's pinned chats is a 400.
+        The answer lists the chats whose position changed, and the account's other devices get a
+        `channel_prefs` WebSocket event for each.
+        **Access:** Authenticated (own preferences only).
+      parameters:
+      - description: Pinned channel ids, top first
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_api.PinOrderRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_api.PinOrderResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Reorder your pinned chats
       tags:
       - channels
   /api/emoji/animated:

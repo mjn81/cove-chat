@@ -34,4 +34,20 @@
     <string name="federation_reason_unknown_recipient">Alıcı artık yok.</string>
     <string name="federation_reason_unsupported_username">Kullanıcı adınız diğer sunucularla kullanılamıyor.</string>
     <string name="federation_reason_other">Diğer sunucu bunu kabul etmedi.</string>
+    <string name="chat_mute_1h">1 saat sessize al</string>
+    <string name="chat_mute_8h">8 saat sessize al</string>
+    <string name="chat_mute_1d">1 gün sessize al</string>
+    <string name="chat_mute_always">Her zaman sessize al</string>
+    <string name="chat_unmute">Sesi aç</string>
+    <string name="chat_pin">Sabitle</string>
+    <string name="chat_unpin">Sabitlemeyi kaldır</string>
+    <string name="chat_pinned">Sabitlendi</string>
+    <string name="chat_move_up">Yukarı taşı</string>
+    <string name="chat_move_down">Aşağı taşı</string>
+    <string name="chat_archive">Arşivle</string>
+    <string name="chat_unarchive">Arşivden çıkar</string>
+    <string name="chat_archived">Arşivlenenler</string>
+    <string name="chat_archived_count">Arşivlenenler (%1$d)</string>
+    <string name="chat_no_archived">Arşivlenmiş sohbet yok</string>
+    <string name="chat_pin_limit">En fazla 10 sohbet sabitleyebilirsiniz</string>
 </resources>

@@ -34,4 +34,20 @@
     <string name="federation_reason_unknown_recipient">Получателя больше нет.</string>
     <string name="federation_reason_unsupported_username">Ваше имя пользователя нельзя использовать с другими серверами.</string>
     <string name="federation_reason_other">Другой сервер это не принял.</string>
+    <string name="chat_mute_1h">Отключить звук на 1 час</string>
+    <string name="chat_mute_8h">Отключить звук на 8 часов</string>
+    <string name="chat_mute_1d">Отключить звук на 1 день</string>
+    <string name="chat_mute_always">Отключить звук навсегда</string>
+    <string name="chat_unmute">Включить звук</string>
+    <string name="chat_pin">Закрепить</string>
+    <string name="chat_unpin">Открепить</string>
+    <string name="chat_pinned">Закреплён</string>
+    <string name="chat_move_up">Переместить выше</string>
+    <string name="chat_move_down">Переместить ниже</string>
+    <string name="chat_archive">В архив</string>
+    <string name="chat_unarchive">Из архива</string>
+    <string name="chat_archived">Архив</string>
+    <string name="chat_archived_count">Архив (%1$d)</string>
+    <string name="chat_no_archived">Нет архивных чатов</string>
+    <string name="chat_pin_limit">Можно закрепить не более 10 чатов</string>
 </resources>

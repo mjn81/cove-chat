@@ -31,6 +31,8 @@ type ChannelBroadcaster interface {
 	BroadcastRelationshipUpdate(targetUserID string, rel *models.Relationship)
 	BroadcastVideoReady(fileID string, channelID string)
 	BroadcastChannelDeleted(channelID string, targetUserIDs []string)
+	// BroadcastChannelPrefs tells the membership's user's devices their mute / pin / archive state changed.
+	BroadcastChannelPrefs(uc *models.UserChannel)
 	SendChannelKey(channelID, userID string)
 	// PublishMessage broadcasts a message created or changed over REST (by a bot) to the channel's members.
 	PublishMessage(eventType string, msg *models.Message)
@@ -231,6 +233,8 @@ func NewRouter(h *Handler, globalRPS, authRPS float64) http.Handler {
 	mux.Handle("PATCH /api/channels/{id}", protectMember(h.UpdateChannel))
 	mux.Handle("DELETE /api/channels/{id}", protectMember(h.DeleteChannel))
 	mux.Handle("POST /api/channels/{id}/clear", protectMember(h.ClearHistory))
+	mux.Handle("PATCH /api/channels/{id}/me", protectMember(h.UpdateChannelPrefs))
+	mux.Handle("PUT /api/channels/pins/order", protect(h.ReorderPinnedChats))
 	mux.Handle("GET /api/join/{link}", protect(h.PreviewInvite))
 	mux.Handle("POST /api/join/{link}", protect(h.JoinChannel))
 	mux.Handle("POST /api/channels/{id}/invite/regenerate", protectMember(h.RegenerateInvite))

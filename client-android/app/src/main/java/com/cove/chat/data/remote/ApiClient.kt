@@ -245,6 +245,24 @@ class ApiClient(private val prefs: PreferencesManager) {
         collectAllPages { c -> page<Channel>("/api/channels", c) }
     }
 
+    /** Changes your own prefs of one chat (mute, pin, archive); see [com.cove.chat.data.model.prefsPatchBody]. */
+    suspend fun updateChannelPrefs(channelId: String, body: kotlinx.serialization.json.JsonObject): Result<com.cove.chat.data.model.ChannelPrefs> = runCatching {
+        client.patch(url("/api/channels/$channelId/me")) {
+            contentType(ContentType.Application.Json)
+            bearer()
+            setBody(body)
+        }.ok().body()
+    }
+
+    /** Sets the order of your pinned chats (top first); answers with the chats whose position changed. */
+    suspend fun reorderPins(channelIds: List<String>): Result<List<com.cove.chat.data.model.ChannelPrefs>> = runCatching {
+        client.put(url("/api/channels/pins/order")) {
+            contentType(ContentType.Application.Json)
+            bearer()
+            setBody(com.cove.chat.data.model.PinOrderRequest(channelIds))
+        }.ok().body<com.cove.chat.data.model.PinOrderResponse>().items
+    }
+
     suspend fun createChannel(req: CreateChannelRequest): Result<Channel> = runCatching {
         client.post(url("/api/channels")) {
             contentType(ContentType.Application.Json)

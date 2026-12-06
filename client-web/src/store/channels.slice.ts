@@ -6,6 +6,7 @@ import { wsSendReadReceipt } from '@/ws';
 import { useAuthStore } from './auth.slice';
 import { buildMessagePreview } from '@/utils/messagePreview';
 import { saveChannelCache } from '@/lib/channel-cache';
+import { applyChannelPrefs, applyPinOrder, type ChannelPrefs } from '@/domains/channels/utils/chat-prefs';
 
 // Previews decrypt asynchronously after the list arrives, so the on-device copy is written a moment later to include them.
 let cacheTimer: ReturnType<typeof setTimeout> | undefined;
@@ -62,6 +63,10 @@ export interface ChannelSlice {
 	updateMemberAvatar: (userId: string, avatarId: string) => void;
 	updateChannelSettings: (id: string, settings: Partial<{ name: string; is_private: boolean; description: string; avatar_id: string }>) => void;
 	removeChannel: (channelId: string) => void;
+	/** Applies the account's mute / pin / archive state of one chat (from the server or optimistically). */
+	setChannelPrefs: (prefs: ChannelPrefs) => void;
+	/** Rewrites the positions of the pinned chats to the given order. */
+	setPinOrder: (ids: string[]) => void;
 	resetChannels: () => void;
 }
 
@@ -261,6 +266,23 @@ export const useChannelStore = create<ChannelSlice>((set) => ({
 			channels: state.channels.filter((c) => c.id !== channelId),
 			activeChannel: state.activeChannel?.id === channelId ? null : state.activeChannel,
 		}));
+	},
+
+	setChannelPrefs: (prefs) => {
+		set((state) => {
+			const channels = applyChannelPrefs(state.channels, prefs);
+			const active = state.activeChannel;
+			return {
+				channels,
+				activeChannel: active ? (channels.find((c) => c.id === active.id) ?? active) : null,
+			};
+		});
+		scheduleChannelCacheSave();
+	},
+
+	setPinOrder: (ids) => {
+		set((state) => ({ channels: applyPinOrder(state.channels, ids) }));
+		scheduleChannelCacheSave();
 	},
 
 	resetChannels: () => {

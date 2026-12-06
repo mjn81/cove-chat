@@ -236,6 +236,7 @@ const (
 	prefixUser              = "u:"
 	prefixChannel           = "c:"
 	prefixUserChannel       = "uc:"
+	prefixArchived          = "ar:" // ar:{channel}:{user} for every ARCHIVED membership (see members.go)
 	prefixMessage           = "m:"
 	prefixPresence          = "p:"
 	prefixFile              = "f:"

@@ -87,6 +87,12 @@ type ChannelResponse struct {
 	LastMessageType       string          `json:"last_message_type,omitempty"`
 	LastMessageSenderID   string          `json:"last_message_sender_id,omitempty"`
 	LastMessageID         string          `json:"last_message_id,omitempty"`
+	// The caller's own organisation of this chat (see PATCH /api/channels/{id}/me): mute end (null = not muted,
+	// 9999-12-31 = always), pin and its position (1 = top), archive.
+	MutedUntil *time.Time `json:"muted_until"`
+	Pinned     bool       `json:"pinned"`
+	PinOrder   int        `json:"pin_order"`
+	Archived   bool       `json:"archived"`
 }
 
 // InvitePreviewResponse is what an invite link resolves to before the caller decides to join.

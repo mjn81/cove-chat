@@ -40,6 +40,9 @@ type Store struct {
 	db *db.DB
 	// messagesSaved counts messages persisted by SaveMessage since the process started (for /metrics).
 	messagesSaved atomic.Uint64
+	// prefsNotifier tells the user's devices that their chat preferences changed without them asking (a new message
+	// brought an archived chat back). Set by the WebSocket hub.
+	prefsNotifier atomic.Pointer[func(uc *models.UserChannel)]
 }
 
 // New creates a Store backed by the given DB.
@@ -541,6 +544,7 @@ func (s *Store) SaveMessage(msg *models.Message) error {
 		return err
 	}
 	s.messagesSaved.Add(1)
+	s.unarchiveOnMessage(msg)
 	return nil
 }
 
@@ -846,4 +850,63 @@ func (s *Store) CanSendDM(senderID, recipientID string) (bool, string) {
 		}
 	}
 	return true, ""
+}
+
+// ============================================================
+//  Per-user chat preferences (mute, pin, archive)
+// ============================================================
+
+// SetChannelPrefsNotifier registers the function that is told when a user's chat preferences change on their own
+// (see SaveMessage). A nil fn removes it.
+func (s *Store) SetChannelPrefsNotifier(fn func(uc *models.UserChannel)) {
+	if fn == nil {
+		s.prefsNotifier.Store(nil)
+		return
+	}
+	s.prefsNotifier.Store(&fn)
+}
+
+// ChannelPrefsPatch is a partial change of one user's preferences for a channel (see db.PrefsPatch).
+type ChannelPrefsPatch = db.PrefsPatch
+
+// UpdateChannelPrefs applies a partial change of the user's mute, pin and archive state for a channel and returns
+// the resulting membership row. Errors: db.ErrNotFound (not an active member), db.ErrPinLimit, db.ErrPinInvalid.
+func (s *Store) UpdateChannelPrefs(userID, channelID string, p ChannelPrefsPatch) (*models.UserChannel, error) {
+	return s.db.ApplyChannelPrefs(userID, channelID, p)
+}
+
+// ReorderPinnedChats sets the order of the user's pinned chats and returns the rows that changed.
+func (s *Store) ReorderPinnedChats(userID string, channelIDs []string) ([]*models.UserChannel, error) {
+	return s.db.ReorderPins(userID, channelIDs)
+}
+
+// ShouldNotifyChannel reports whether a new message in the channel should raise a notification (desktop popup,
+// sound) for the member: not while the chat is muted. It is the single place the mute rule lives, so a later
+// "mentions still notify while muted" rule only has to change here: pass whether the message mentions the member.
+func ShouldNotifyChannel(uc *models.UserChannel, mentionsUser bool, now time.Time) bool {
+	if uc == nil {
+		return true
+	}
+	if mentionsUser { // reserved: mentions are not implemented yet, so this is always false today
+		return true
+	}
+	return !uc.IsMuted(now)
+}
+
+// unarchiveOnMessage brings archived chats back for the members who have not muted the channel (Telegram's
+// behaviour) and tells their devices. It never fails the save: the preference is best effort.
+func (s *Store) unarchiveOnMessage(msg *models.Message) {
+	users, err := s.db.UnarchiveOnMessage(msg.ChannelID, time.Now().UTC())
+	if err != nil {
+		logger.Warnf("store: unarchive on message in %s: %v", msg.ChannelID, err)
+	}
+	notify := s.prefsNotifier.Load()
+	if notify == nil {
+		return
+	}
+	for _, uid := range users {
+		if uc, gerr := s.db.GetUserChannel(uid, msg.ChannelID); gerr == nil {
+			(*notify)(uc)
+		}
+	}
 }

@@ -56,6 +56,7 @@ export type WSEventType =
 	| 'channel_update'
 	| 'keyboard_update'
 	| 'channel_delete'
+	| 'channel_prefs'
 	| 'voice_update'
 	| 'relationship_update'
 	| 'video_ready'
@@ -386,6 +387,9 @@ function handleInbound(msg: { type: string; payload: unknown }) {
 			break;
 		case 'channel_delete':
 			emit('channel_delete', msg.payload);
+			break;
+		case 'channel_prefs':
+			emit('channel_prefs', msg.payload);
 			break;
 		case 'voice_update':
 			emit('voice_update', msg.payload);

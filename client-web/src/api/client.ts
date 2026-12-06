@@ -9,6 +9,7 @@ import { AppVersion } from '../wailsjs/go/main/App';
 import axios, { AxiosError } from 'axios';
 import type { PublicServerInfo } from '@/domains/auth/types/auth.types';
 import type { AltchaChallenge } from '@/lib/altcha';
+import type { ChannelPrefs } from '@/domains/channels/utils/chat-prefs';
 import { fetchAllPages, MAX_PAGE_LIMIT, type Page } from '@/lib/paging';
 import {
 	CLIENT_HEADER,
@@ -450,6 +451,20 @@ export async function apiDeleteChannel(id: string, forBoth: boolean = false) {
 /** Clears a direct message's history for the caller only; the chat stays in their list. */
 export async function apiClearHistory(id: string) {
 	return apiClient.post(`/api/channels/${id}/clear`);
+}
+
+/** Mutes, pins or archives a chat for yourself; send only the fields that change (`muted_until: null` unmutes). */
+export async function apiUpdateChannelPrefs(
+	id: string,
+	body: { muted_until?: string | null; pinned?: boolean; pin_order?: number; archived?: boolean },
+) {
+	return request<ChannelPrefs>(apiClient.patch(`/api/channels/${id}/me`, body));
+}
+
+/** Puts your pinned chats in this order (top first). */
+export async function apiReorderPins(channelIds: string[]) {
+	const res = await request<{ items: ChannelPrefs[] }>(apiClient.put('/api/channels/pins/order', { channel_ids: channelIds }));
+	return res.items;
 }
 
 export async function apiLeaveChannel(channelId: string, userId: string) {
