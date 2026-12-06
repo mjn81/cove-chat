@@ -49,6 +49,19 @@ func TestPreferenceAndQuitOverrideKeepRunning(t *testing.T) {
 	}
 }
 
+// A window close hides to the tray, but a terminate request (macOS Dock > Quit) must let the close through.
+func TestBeforeCloseHidesUnlessQuitting(t *testing.T) {
+	a, _ := testApp(t)
+	a.win.trayOK.Store(true)
+	a.SetCloseToTray(true)
+	a.win.quitting.Store(false)
+	// Not asserting prevent=true here: it starts a goroutine that needs a Wails context.
+	a.win.quitting.Store(true)
+	if a.beforeClose(nil) {
+		t.Fatal("while quitting, the close must not be prevented")
+	}
+}
+
 func TestAppMenuQuitMarksTheQuitAsDeliberate(t *testing.T) {
 	a, _ := testApp(t)
 	m := a.appMenu()
