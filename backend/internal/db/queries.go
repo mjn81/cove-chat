@@ -263,7 +263,10 @@ func (d *DB) DeleteMessage(channelID string, messageID string) error {
 		if err := txn.Delete([]byte(messageKey(channelID, messageID))); err != nil {
 			return err
 		}
-		return txn.Delete([]byte(reactionKey(channelID, messageID)))
+		if err := txn.Delete([]byte(reactionKey(channelID, messageID))); err != nil {
+			return err
+		}
+		return removePinTxn(txn, channelID, messageID)
 	})
 }
 
@@ -286,6 +289,7 @@ func (d *DB) DeleteChannelMessages(channelID string) error {
 			return err
 		}
 	}
+	keys = append(keys, []byte(pinKey(channelID))) // the chat's pins go with its messages
 	for len(keys) > 0 {
 		batch := keys[:min(len(keys), deleteBatch)]
 		keys = keys[len(batch):]

@@ -43,6 +43,7 @@ import { useChannelStore } from '@/store/store';
 import { useRegenerateInvite } from '@/domains/channels/hooks/use-invite';
 import { useUserSearch } from '@/hooks/useUsers';
 import { useDebounce } from '@/hooks/use-debounce';
+import { Switch } from '@/components/ui/switch';
 import { isAdmin as checkAdmin, isOwner as checkOwner } from '@/utils/role';
 import { logger } from '@/utils/logger';
 import { apiFederationLookup } from '@/domains/federation/api/federation.api';
@@ -75,6 +76,7 @@ export const GroupSettingsModal: React.FC<GroupSettingsModalProps> = ({
 	const [avatarId, setAvatarId] = useState(channel.avatar_id || '');
 	const [isPrivate, setIsPrivate] = useState(channel.is_private);
 	const [retentionDays, setRetentionDays] = useState(channel.retention_days ?? 0);
+	const [membersCanPin, setMembersCanPin] = useState(channel.members_can_pin ?? false);
 	const [loading, setLoading] = useState(false);
 	const [copied, setCopied] = useState(false);
 	const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
@@ -212,6 +214,7 @@ export const GroupSettingsModal: React.FC<GroupSettingsModalProps> = ({
 				avatar_id: avatarId,
 				is_private: isPrivate,
 				retention_days: retentionDays,
+				members_can_pin: membersCanPin,
 			});
 			await refreshChannels();
 			onClose();
@@ -418,6 +421,22 @@ export const GroupSettingsModal: React.FC<GroupSettingsModalProps> = ({
 						</select>
 						<p className="text-xs text-muted-foreground">{t('channel.retention.hint')}</p>
 					</div>
+
+					{/* Pins are local to a server, so a channel shared with another one has none. */}
+					{sharedWith.length === 0 && (
+						<div className="flex items-center justify-between gap-4">
+							<div className="min-w-0 space-y-0.5">
+								<Label htmlFor="channel-members-can-pin">{t('channel.settings.members_can_pin')}</Label>
+								<p className="text-xs text-muted-foreground">{t('channel.settings.members_can_pin_hint')}</p>
+							</div>
+							<Switch
+								id="channel-members-can-pin"
+								checked={membersCanPin}
+								onCheckedChange={setMembersCanPin}
+								disabled={!isAdmin}
+							/>
+						</div>
+					)}
 
 					{/* Add members: admins only */}
 					{isAdmin && (

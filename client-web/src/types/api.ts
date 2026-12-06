@@ -47,6 +47,8 @@ export interface Channel {
 	retention_days?: number;
 	/** What actually applies once the server default is counted (0 = messages are kept forever). */
 	effective_retention_days?: number;
+	/** Channels only: plain members may pin and unpin messages (default: only admins and the owner). */
+	members_can_pin?: boolean;
 	members: string[];
 	member_names?: Record<string, string>;
 	member_avatars?: Record<string, string>;

@@ -93,7 +93,10 @@ internal fun ReactionSheet(
     current: List<Reaction>,
     onReact: (String) -> Unit,
     onSelect: () -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    /** Pin / Unpin the message; null where the chat does not let this user pin (or has no pins). */
+    onPin: (() -> Unit)? = null,
+    pinned: Boolean = false
 ) {
     val c = CoveTheme.extendedColors
     var picker by remember { mutableStateOf(false) }
@@ -117,6 +120,10 @@ internal fun ReactionSheet(
                 Icon(Icons.Outlined.Add, "More emoji", tint = c.textPrimary, modifier = Modifier.size(22.dp))
             }
         }
+        if (onPin != null) com.cove.chat.ui.components.Text(
+            if (pinned) "Unpin" else "Pin", color = c.textPrimary, fontSize = CoveType.body.fontSize,
+            modifier = Modifier.fillMaxWidth().clickable(onClick = onPin).padding(horizontal = 16.dp, vertical = 14.dp)
+        )
         Text(
             "Select", color = c.textPrimary, fontSize = CoveType.body.fontSize,
             modifier = Modifier.fillMaxWidth().clickable(onClick = onSelect).padding(horizontal = 16.dp, vertical = 14.dp)

@@ -36,6 +36,9 @@ import { ChatMessageFeed } from './Chat/ChatMessageFeed';
 import { NextMentionButton } from '@/domains/messages/components/next-mention-button';
 import { ChatInputArea } from '@/domains/messages/components/chat-input-area';
 import { VoicePlayer } from './Chat/VoicePlayer';
+import { PinnedBar } from '@/domains/pins/components/pinned-bar';
+import { usePins } from '@/domains/pins/hooks/use-pins';
+import { pinEvents } from '@/domains/pins/utils/pins';
 import { ForwardModal } from './Chat/ForwardModal';
 import { ChatBackgroundPattern } from './Chat/ChatBackgroundPattern';
 import { WhisperChatArea } from '@/domains/whisper/components/whisper-chat-area';
@@ -92,6 +95,10 @@ const ChatArea = memo(({ channel }: ChatAreaProps) => {
 		if (!data) return [];
 		return data.pages.flat();
 	}, [data]);
+
+	// The "X pinned a message" lines come from the pin list (the same query the pinned bar reads).
+	const { data: pins } = usePins(channel);
+	const events = useMemo(() => pinEvents(pins ?? []), [pins]);
 
 	// Voice notes and audio files in this chat become the player's playlist.
 	useAudioPlaylist(channel, messages);
@@ -327,6 +334,7 @@ const ChatArea = memo(({ channel }: ChatAreaProps) => {
 					</div>
 				)}
 				<VoicePlayer />
+					<PinnedBar key={channel.id} channel={channel} onJump={requestJump} />
 				<div className="relative flex min-h-0 flex-1 flex-col">
 				<ChatMessageFeed
 					messages={messages}
@@ -336,7 +344,9 @@ const ChatArea = memo(({ channel }: ChatAreaProps) => {
 						if (!found) toast.error(t('chat_search.not_found'));
 					}}
 					channel={channel}
-					onReply={handleReply}
+					pinEvents={events}
+						onJumpToMessage={requestJump}
+						onReply={handleReply}
 					onForward={handleForward}
 					fetchNextPage={fetchNextPage}
 					hasNextPage={hasNextPage}

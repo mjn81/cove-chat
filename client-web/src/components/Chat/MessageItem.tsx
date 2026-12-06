@@ -5,7 +5,8 @@ import { Avatar } from '../Avatar';
 import { type Message, type Channel } from '@/types/api';
 import { FileBubble } from './FileBubble';
 import { VideoMessageBubble } from './VideoMessageBubble';
-import { Reply, Pencil, Trash2, Bookmark, CornerUpLeft, Loader2, AlertCircle, Check, CheckCircle2 } from 'lucide-react';
+import { usePinActions, useIsPinned } from '@/domains/pins/hooks/use-pins';
+import { Pin, PinOff, Reply, Pencil, Trash2, Bookmark, CornerUpLeft, Loader2, AlertCircle, Check, CheckCircle2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { wsEditMessage, wsDeleteMessage, wsSetReaction } from '@/ws';
 import { toast } from 'sonner';
@@ -59,6 +60,9 @@ export const MessageItem = memo(
 	}: MessageItemProps) => {
 		const user = useAuthStore((state) => state.user);
 		const { canSave, save } = useSaveMessage(channel);
+		// Pin / Unpin for people the chat lets pin (hidden in a chat shared with another server).
+		const { allowed: pinAllowed, setPin } = usePinActions(channel);
+		const isPinned = useIsPinned(channel, msg.id);
 		// Multi-select mode (Telegram style): once anything is selected, clicking a row ticks it instead of opening menus.
 		const selected = useSelectionStore((s) => s.channelId === channel.id && s.ids.includes(msg.id));
 		const selecting = useSelectionStore((s) => s.channelId === channel.id && s.ids.length > 0);
@@ -388,6 +392,20 @@ export const MessageItem = memo(
 								title={t('savedMessages.save')}
 							>
 								<Bookmark size={14} />
+							</button>
+						)}
+						{pinAllowed && (
+							<button
+								onClick={(e) => {
+									e.stopPropagation();
+									void setPin(msg.id, !isPinned);
+									if (isMobile) setShowMobileMenu(false);
+								}}
+								className="p-1.5 hover:bg-accent text-muted-foreground hover:text-foreground transition-colors border-s border-border"
+								title={isPinned ? t('chat.pins.unpin') : t('chat.pins.pin')}
+								aria-label={isPinned ? t('chat.pins.unpin') : t('chat.pins.pin')}
+							>
+								{isPinned ? <PinOff size={14} /> : <Pin size={14} />}
 							</button>
 						)}
 						{isOwn && msg.type === 'text' && (

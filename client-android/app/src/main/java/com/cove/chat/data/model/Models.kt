@@ -119,6 +119,8 @@ data class Channel(
     @SerialName("retention_days") val retentionDays: Int = 0,
     /** What applies once the server default is counted; 0 = messages are kept forever. */
     @SerialName("effective_retention_days") val effectiveRetentionDays: Int = 0,
+    /** Channels only: plain members may pin and unpin messages (default: only admins and the owner). */
+    @SerialName("members_can_pin") val membersCanPin: Boolean = false,
     @SerialName("unread_count") val unreadCount: Int = 0,
     /** Messages that mention you since you last read; counted even in a muted chat. */
     @SerialName("unread_mentions") val unreadMentions: Int = 0,
@@ -330,7 +332,9 @@ data class UpdateChannelRequest(
     /** A file id to set the group photo, or "" to remove it. */
     @SerialName("avatar_id") val avatarId: String? = null,
     /** 0 = server default, -1 = forever, or 30/90/180/365 days (owners and admins only). */
-    @SerialName("retention_days") val retentionDays: Int? = null
+    @SerialName("retention_days") val retentionDays: Int? = null,
+    /** Lets plain members pin messages in a group channel (owners and admins only). */
+    @SerialName("members_can_pin") val membersCanPin: Boolean? = null
 )
 
 /** Result of adding members: who joined and who was refused, with the server's reason. */

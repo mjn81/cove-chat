@@ -14,6 +14,7 @@ import {
 	DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { apiClearHistory, apiDeleteChannel } from '@/api/client';
+import { pinsKey } from '@/domains/pins/hooks/use-pins';
 import { useAuthStore, useChannelStore } from '@/store/store';
 import type { Channel } from '@/types/api';
 import { errorText } from '../hooks/use-bot-interaction';
@@ -47,6 +48,7 @@ export function BotChatMenu({ channel, botId, botName }: BotChatMenuProps) {
 			if (action === 'clear') {
 				await apiClearHistory(channel.id);
 				await qc.invalidateQueries({ queryKey: ['messages', channel.id] });
+				void qc.invalidateQueries({ queryKey: pinsKey(channel.id) });
 				void refreshChannels();
 				toast.success(t('bots.chat.cleared'));
 			} else if (action === 'remove') {

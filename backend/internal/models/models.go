@@ -92,13 +92,13 @@ const (
 
 // Channel represents a chat channel across the platform (group or direct message).
 type Channel struct {
-	ID              string    `json:"id"`
-	Name            string    `json:"name"`
-	Description     string    `json:"description,omitempty"`
-	AvatarID        string    `json:"avatar_id,omitempty"`
-	IsPrivate       bool      `json:"is_private"`  // If true, hidden from public search
-	InviteLink      string    `json:"invite_link"` // Unique public/private join link
-	CreatorID       string    `json:"creator_id"`
+	ID          string `json:"id"`
+	Name        string `json:"name"`
+	Description string `json:"description,omitempty"`
+	AvatarID    string `json:"avatar_id,omitempty"`
+	IsPrivate   bool   `json:"is_private"`  // If true, hidden from public search
+	InviteLink  string `json:"invite_link"` // Unique public/private join link
+	CreatorID   string `json:"creator_id"`
 	// Kind is empty for an ordinary channel or direct message and ChannelKindSaved for a user's private "Saved
 	// Messages" chat. A saved chat has exactly one member (its owner), is never shared with another server, cannot
 	// be joined, invited to, explored or deleted, and never reaches bots.
@@ -109,6 +109,9 @@ type Channel struct {
 	// forever (only effective when the server default is also 0), otherwise 30, 90, 180 or 365. The stricter of
 	// this and the server default applies; see the retention package.
 	RetentionDays int `json:"retention_days,omitempty"`
+	// MembersCanPin lets plain members pin and unpin messages in a group channel (default: only admins and the
+	// owner). In a direct message and in Saved Messages everyone in the chat can pin regardless.
+	MembersCanPin bool `json:"members_can_pin,omitempty"`
 	// FedDomain is set on a direct message with a user of another server, and on a mirrored channel: that other
 	// server's domain (of the peer, or of the home server). FedConvID is the identifier both servers use for the
 	// conversation (the channel ID on the server that opened it).
@@ -378,6 +381,9 @@ const (
 	// ReactionUserIDsShown is how many reactor ids a listed message carries per emoji (the count is always complete).
 	ReactionUserIDsShown = 10
 )
+
+// MaxPinsPerChat is how many messages a chat can have pinned at once.
+const MaxPinsPerChat = 50
 
 // ReactionSummary is one emoji's reactions on a message, as listed for one viewer. Emoji is a unicode emoji or a
 // custom emoji written `:name:`.

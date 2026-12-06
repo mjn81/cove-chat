@@ -20,6 +20,10 @@ vi.mock('@/domains/emoji/components/emoji', () => ({
 	Emoji: ({ char }: { char: string }) => <>{char}</>,
 }));
 vi.mock('@/domains/messages/hooks/use-save-message', () => ({ useSaveMessage: () => ({ canSave: () => false, save: vi.fn() }) }));
+vi.mock('@/domains/pins/hooks/use-pins', () => ({
+	usePinActions: () => ({ allowed: false, setPin: vi.fn() }),
+	useIsPinned: () => false,
+}));
 vi.mock('@/domains/stickers/components/sticker-message', () => ({ StickerMessage: () => null }));
 vi.mock('@/domains/stickers/components/pack-share-card', () => ({ PackShareCard: () => null }));
 vi.mock('@/domains/emoji/components/big-emoji', () => ({ BigEmoji: () => null }));
