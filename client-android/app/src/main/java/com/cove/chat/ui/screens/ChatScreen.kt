@@ -38,6 +38,7 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.material.icons.automirrored.outlined.Forward
 import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.InsertDriveFile
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -253,6 +254,7 @@ fun ChatScreen(
     var pendingJump by remember { mutableStateOf<String?>(null) }
     var showMembers by remember { mutableStateOf(false) }
     var showProfile by remember { mutableStateOf(false) }
+    var showDmFiles by remember { mutableStateOf(false) }
     var forwardMsgs by remember { mutableStateOf<List<Message>>(emptyList()) }
     var showSettings by remember { mutableStateOf(false) }
     var profileMention by remember { mutableStateOf<MentionMember?>(null) }
@@ -906,6 +908,7 @@ fun ChatScreen(
                     if (!isDm && !isSaved) Text("${channel?.members?.size ?: 0} members", color = c.textMuted, fontSize = CoveType.caption.fontSize, lineHeight = 1.2.em, maxLines = 1)
                 }
                 }
+                if (isDm && channel != null) CoveIconButton(Icons.Outlined.InsertDriveFile, "Shared files and links", { showDmFiles = true }, iconSize = 21.dp)
                 CoveIconButton(Icons.Outlined.Search, "Search", { searching = !searching; if (!searching) { filters = com.cove.chat.data.model.SearchFilters(); filtersOpen = false } }, iconSize = 21.dp)
                 val botPeer = channel?.takeIf { it.isDirectMessage }?.members?.firstOrNull { it != me }?.takeIf { channel?.memberBots?.get(it) == true }
                 if (botPeer != null) Box {
@@ -1218,6 +1221,9 @@ fun ChatScreen(
         )
     }
 
+    if (showDmFiles) channel?.let { ch ->
+        ChannelFilesDialog(ch, onDismiss = { showDmFiles = false }, onJump = { id -> showDmFiles = false; pendingJump = id })
+    }
     if (showProfile) {
         val peer = channel?.members?.firstOrNull { it != me }
         if (isDm && peer != null) {

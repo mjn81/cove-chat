@@ -1,7 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { decodePreview, decryptPreviewImage, previewMatchesText, type LinkPreview } from '@/lib/link-preview';
+import { buildPreview, decodePreview, decryptPreviewImage, firstLink, hasContent, previewMatchesText, type LinkPreview } from '@/lib/link-preview';
+import { useGetServerInfo } from '@/domains/auth/api/use-get-server-info';
+import { fetchPageForReader } from '../hooks/use-link-preview';
+import { useLinkPreviewSettings } from '../store/link-preview-settings.store';
+import type { FetchedPage } from '../utils/link-preview-fetch';
 import { domainOf } from '@/lib/link-extract';
 import { safeHref } from '@/lib/markdown';
 import { useCryptoStore } from '@/store/crypto.slice';
@@ -49,7 +53,6 @@ function useThumbnail(preview: LinkPreview | null, key: Uint8Array | undefined):
  * preview. Nothing is fetched from the link itself. Clicking opens the link in a new tab, without referrer or opener.
  */
 export const LinkPreviewCard: React.FC<LinkPreviewCardProps> = ({ channelId, blob, text }) => {
-	const { t } = useTranslation();
 	const key = useCryptoStore((s) => s.channelKeys.get(channelId));
 	const [preview, setPreview] = useState<LinkPreview | null>(null);
 	useEffect(() => {
@@ -64,6 +67,12 @@ export const LinkPreviewCard: React.FC<LinkPreviewCardProps> = ({ channelId, blo
 	const thumb = useThumbnail(preview, key);
 
 	if (!preview || !previewMatchesText(preview, text)) return null;
+	return <PreviewCardView preview={preview} thumb={thumb} />;
+};
+
+/** The card itself: site name, title, description and an optional thumbnail, linking to the previewed page. */
+const PreviewCardView: React.FC<{ preview: LinkPreview; thumb: string | null }> = ({ preview, thumb }) => {
+	const { t } = useTranslation();
 	const href = safeHref(preview.url);
 	if (!href) return null;
 	const site = preview.site || domainOf(preview.url);
@@ -84,5 +93,56 @@ export const LinkPreviewCard: React.FC<LinkPreviewCardProps> = ({ channelId, blo
 			</span>
 			{thumb && <img src={thumb} alt="" loading="lazy" className="size-16 shrink-0 self-center rounded-md object-cover" />}
 		</a>
+	);
+};
+
+/**
+ * Card for a message that carries no preview of its own (history from before previews, or a sender that could not
+ * build one). The reader's app asks the SERVER for the page when the message scrolls into view, and only when the admin
+ * enabled that; it never fetches the link from the reader's own device (not even in the desktop app). Nothing is
+ * stored or sent back; the picture is shown straight from the response.
+ */
+export const FetchedLinkPreviewCard: React.FC<{ text: string | undefined }> = ({ text }) => {
+	const setting = useLinkPreviewSettings((s) => s.enabled);
+	const { data: serverInfo } = useGetServerInfo();
+	const serverFetch = serverInfo?.link_preview === true;
+	const url = useMemo(() => (text ? firstLink(text) : null), [text]);
+	const ref = useRef<HTMLDivElement>(null);
+	const [visible, setVisible] = useState(typeof IntersectionObserver === 'undefined');
+	const [page, setPage] = useState<FetchedPage | null>(null);
+	// Server route only, in the browser and the desktop app alike: fetching a received link on this device would
+	// reveal the reader's IP address and read time to whoever wrote the link.
+	const enabled = setting && serverFetch && !!url;
+
+	useEffect(() => {
+		if (!enabled || visible || !ref.current) return;
+		const io = new IntersectionObserver((entries) => {
+			if (entries.some((e) => e.isIntersecting)) {
+				setVisible(true);
+				io.disconnect();
+			}
+		});
+		io.observe(ref.current);
+		return () => io.disconnect();
+	}, [enabled, visible]);
+
+	useEffect(() => {
+		if (!enabled || !visible || !url) return;
+		let cancelled = false;
+		void fetchPageForReader(url).then((p) => {
+			if (!cancelled) setPage(p);
+		});
+		return () => {
+			cancelled = true;
+		};
+	}, [enabled, visible, url]);
+
+	if (!enabled || !url) return null;
+	const preview = page ? buildPreview(url, { site: page.site, title: page.title, desc: page.desc }) : null;
+	const thumb = page?.imageBase64 && page.imageMime ? `data:${page.imageMime};base64,${page.imageBase64}` : null;
+	return (
+		<div ref={ref} data-testid="fetched-link-preview">
+			{preview && hasContent(preview) && <PreviewCardView preview={preview} thumb={thumb} />}
+		</div>
 	);
 };

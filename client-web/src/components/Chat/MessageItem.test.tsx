@@ -24,6 +24,7 @@ vi.mock('@/domains/pins/hooks/use-pins', () => ({
 	usePinActions: () => ({ allowed: false, setPin: vi.fn() }),
 	useIsPinned: () => false,
 }));
+vi.mock('@/domains/messages/components/link-preview-card', () => ({ LinkPreviewCard: () => null, FetchedLinkPreviewCard: () => null }));
 vi.mock('@/domains/stickers/components/sticker-message', () => ({ StickerMessage: () => null }));
 vi.mock('@/domains/stickers/components/pack-share-card', () => ({ PackShareCard: () => null }));
 vi.mock('@/domains/emoji/components/big-emoji', () => ({ BigEmoji: () => null }));
