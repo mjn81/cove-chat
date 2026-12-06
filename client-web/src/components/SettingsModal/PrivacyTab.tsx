@@ -36,6 +36,7 @@ export const PrivacyTab = () => {
 		dm_permission?: 'everyone' | 'friends' | 'nobody';
 		friend_request_permission?: 'everyone' | 'nobody';
 		send_typing_indicators?: boolean;
+		send_read_receipts?: boolean;
 	}) => {
 		setIsSaving(true);
 		try {
@@ -254,6 +255,15 @@ export const PrivacyTab = () => {
 						description={t('privacy.typing_hint')}
 						checked={user?.send_typing_indicators !== false}
 						onCheckedChange={(on) => handleSave({ send_typing_indicators: on })}
+					/>
+				</div>
+
+				<div className="bg-card/60 border border-border/70 rounded-2xl px-5 py-2 shadow-sm hover:border-border transition">
+					<SwitchRow
+						title={t('privacy.read_receipts_title')}
+						description={t('privacy.read_receipts_hint')}
+						checked={user?.send_read_receipts !== false}
+						onCheckedChange={(on) => handleSave({ send_read_receipts: on })}
 					/>
 				</div>
 

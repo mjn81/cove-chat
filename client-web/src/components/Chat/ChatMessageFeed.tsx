@@ -3,16 +3,23 @@ import { formatClockTime } from '@/utils/datetime';
 import { useRef, useMemo, memo, useEffect, useState, useCallback } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { reverseElementScroll } from '@/lib/reverse-scroll';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, ArrowDown, ArrowUp } from 'lucide-react';
 import { type Message, type Channel } from '@/types/api';
 import { MessageItem } from './MessageItem';
 import { buildFeedItems } from '@/domains/messages/utils/feed-items';
+import { findFirstUnread, hasUnread } from '@/domains/messages/utils/unread-divider';
+import { computeSeen, seenEnabled, type SeenReads } from '@/domains/messages/utils/seen';
+import { useSeenStore } from '@/store/seenStore';
+import { useSeenReads } from '@/domains/messages/hooks/use-seen-reads';
 import { Avatar, SavedAvatar } from '../Avatar';
 import { isDirectMessage, isSavedChannel } from '@/utils/channel';
-import { getChannelDisplayName, useAuthStore } from '@/store/store';
+import { getChannelDisplayName, useAuthStore, useChannelStore } from '@/store/store';
 
 // In flex-col-reverse, scrollTop is 0 exactly at the bottom (newest message).
 const AT_BOTTOM_THRESHOLD = 100;
+
+/** Stable empty read map, so the store selector does not return a new object on every render. */
+const NO_READS: SeenReads = {};
 
 interface ChatMessageFeedProps {
 	messages: (Message & { text?: string })[];
@@ -24,6 +31,8 @@ interface ChatMessageFeedProps {
 	isFetchingNextPage?: boolean;
 	/** The first page of history has arrived, so an empty feed really is empty. */
 	historyLoaded?: boolean;
+	/** The history has been fetched from the server since the chat opened (not only read from the on-device cache). */
+	historyFresh?: boolean;
 	/** Scroll to this message (loading older pages until it is there); `n` lets the same message be asked for twice. */
 	jumpTo?: { id: string; n: number } | null;
 	/** The jump finished: `found` is false when the message is not in this chat's history any more. */
@@ -40,6 +49,7 @@ export const ChatMessageFeed = memo(
 		hasNextPage,
 		isFetchingNextPage,
 		historyLoaded,
+		historyFresh,
 		jumpTo,
 		onJumpDone,
 	}: ChatMessageFeedProps) => {
@@ -51,14 +61,37 @@ export const ChatMessageFeed = memo(
 		);
 
 		const isSaved = isSavedChannel(channel);
+		const user = useAuthStore((state) => state.user);
+
+		// "New messages" divider: placed from the read marker the chat had when it was opened.
+		const storedAnchor = useChannelStore((s) => s.unreadAnchor);
+		const anchor = hasUnread(storedAnchor, channel.id) ? storedAnchor : null;
+		const firstUnread = useMemo(
+			() => (anchor && user ? findFirstUnread(messages, anchor.lastReadAt, user.id, Boolean(hasNextPage)) : null),
+			[anchor, user, messages, hasNextPage],
+		);
+		const unreadDivider = useMemo(
+			() => (anchor && firstUnread?.id ? { beforeId: firstUnread.id, count: anchor.count } : null),
+			[anchor, firstUnread],
+		);
+
 		const renderedItems = useMemo(
-			() => buildFeedItems(messages, Boolean(hasNextPage), dayLabels, isSaved && Boolean(historyLoaded)),
-			[messages, hasNextPage, dayLabels, isSaved, historyLoaded],
+			() =>
+				buildFeedItems(messages, Boolean(hasNextPage), dayLabels, isSaved && Boolean(historyLoaded), unreadDivider),
+			[messages, hasNextPage, dayLabels, isSaved, historyLoaded, unreadDivider],
+		);
+
+		// "Sent" / "Seen" ticks on the user's own messages (direct messages and small groups only).
+		useSeenReads(channel);
+		const seenOn = seenEnabled(channel, user?.send_read_receipts);
+		const reads = useSeenStore((s) => s.reads[channel.id]) ?? NO_READS;
+		const seenByMessage = useMemo(
+			() => (seenOn && user ? computeSeen(messages, user.id, reads) : null),
+			[seenOn, user, messages, reads],
 		);
 		// Reply quotes are looked up by id instead of scanning the whole list once per visible row.
 		const messagesById = useMemo(() => new Map(messages.map((m) => [m.id, m])), [messages]);
 
-		const user = useAuthStore((state) => state.user);
 		const isDM = isDirectMessage(channel);
 		const displayName = getChannelDisplayName(channel, user?.id || '');
 
@@ -153,6 +186,62 @@ export const ChatMessageFeed = memo(
 			return () => window.clearTimeout(timer);
 		}, [highlightId]);
 
+		// The chat opens on the divider instead of the bottom: older pages are loaded until the first unread message is
+		// there, then the feed scrolls to it once. The next open starts again from the new read marker.
+		const [placed, setPlaced] = useState(false);
+		const placedFor = useRef<string | null>(null);
+		const placeAttempts = useRef(0);
+		const dividerIndex = useMemo(() => renderedItems.findIndex((i) => i.type === 'unread'), [renderedItems]);
+		const scrollToDivider = useCallback(
+			(behavior: ScrollBehavior) => {
+				if (dividerIndex < 0) return;
+				const go = () => {
+					// Aligned to the top edge of the view, so the unread messages follow below it.
+					const target = virtualizer.getOffsetForIndex(dividerIndex, 'end');
+					if (target && feedRef.current) feedRef.current.scrollTo({ top: -Math.max(0, target[0]), behavior });
+				};
+				go();
+				window.setTimeout(go, 60);
+				window.setTimeout(go, 300);
+			},
+			[dividerIndex, virtualizer],
+		);
+		// Declared before the placing effect: on a chat switch both run in one commit and the later one wins.
+		useEffect(() => {
+			setPlaced(false);
+			placedFor.current = null;
+			placeAttempts.current = 0;
+		}, [channel.id]);
+		useEffect(() => {
+			if (!anchor) {
+				setPlaced(true);
+				return;
+			}
+			const key = `${anchor.channelId}|${anchor.lastReadAt}|${anchor.count}`;
+			if (placedFor.current === key) return;
+			if (!historyFresh || !firstUnread) return;
+			if (!firstUnread.settled) {
+				if (!isFetchingNextPage && hasNextPage && placeAttempts.current < 200) {
+					placeAttempts.current += 1;
+					fetchNextPage?.();
+				}
+				return;
+			}
+			placedFor.current = key;
+			placeAttempts.current = 0;
+			if (dividerIndex >= 0) scrollToDivider('auto');
+			setPlaced(true);
+			// eslint-disable-next-line react-hooks/exhaustive-deps
+		}, [anchor, historyFresh, firstUnread, isFetchingNextPage, hasNextPage, dividerIndex]);
+
+		// The control for jumping to the first unread message shows while its divider is outside the view.
+		const dividerRow = dividerIndex >= 0 ? virtualizer.measurementsCache[dividerIndex] : undefined;
+		const viewOffset = virtualizer.scrollOffset ?? 0;
+		const viewHeight = virtualizer.scrollRect?.height ?? 0;
+		const dividerVisible = !!dividerRow && dividerRow.end > viewOffset && dividerRow.start < viewOffset + viewHeight;
+		const dividerAbove = !!dividerRow && dividerRow.start >= viewOffset + viewHeight;
+		const showUnreadPill = !!anchor && placed && !!dividerRow && !dividerVisible && !isFetchingNextPage;
+
 		const startSpacerHeight = virtualItems[0]?.start || 0;
 		const endSpacerHeight = totalSize - (virtualItems[virtualItems.length - 1]?.end || 0);
 
@@ -224,6 +313,27 @@ export const ChatMessageFeed = memo(
 						);
 					}
 
+					if (item.type === 'unread') {
+						return (
+							<div
+								key={virtualRow.key}
+								data-index={virtualRow.index}
+								ref={virtualizer.measureElement}
+								className="w-full shrink-0"
+							>
+								<div
+									role="separator"
+									data-testid="unread-divider"
+									className="flex items-center gap-3 my-4 select-none text-xs font-semibold text-primary"
+								>
+									<div className="flex-1 border-t border-primary/40" />
+									<span className="px-1">{t('seen.new_messages', { count: item.count })}</span>
+									<div className="flex-1 border-t border-primary/40" />
+								</div>
+							</div>
+						);
+					}
+
 					return (
 						<div
 							key={virtualRow.key}
@@ -255,6 +365,7 @@ export const ChatMessageFeed = memo(
 											? messagesById.get(item.msg.reply_to_id)
 											: undefined
 									}
+									seen={seenByMessage?.get(item.msg.id)}
 								/>
 							)}
 						</div>
@@ -282,6 +393,20 @@ export const ChatMessageFeed = memo(
 					{hasNextPage && <span className="spinner small" />}
 				</div>
 			</div>
+
+			{showUnreadPill && anchor && (
+				<button
+					type="button"
+					onClick={() => scrollToDivider('smooth')}
+					aria-label={t('seen.jump_unread')}
+					title={t('seen.jump_unread')}
+					data-testid="unread-pill"
+					className="absolute top-3 start-1/2 z-20 -translate-x-1/2 flex items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground shadow-md transition hover:opacity-90"
+				>
+					{dividerAbove ? <ArrowUp size={14} aria-hidden /> : <ArrowDown size={14} aria-hidden />}
+					{t('seen.new_short', { count: anchor.count })}
+				</button>
+			)}
 
 			<button
 				type="button"

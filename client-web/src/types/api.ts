@@ -15,6 +15,8 @@ export interface AuthUser {
 	friend_request_permission?: 'everyone' | 'nobody';
 	/** "Send typing indicators" privacy setting; absent or true means on. */
 	send_typing_indicators?: boolean;
+	/** "Send read receipts" privacy setting; absent or true means on. Off also hides others' "Seen" from you. */
+	send_read_receipts?: boolean;
 	token?: string;
 }
 
@@ -67,6 +69,8 @@ export interface Channel {
 	unread_count?: number;
 	/** Messages that mention you (by name, @everyone or @here) since you last read the chat; counted even when muted. */
 	unread_mentions?: number;
+	/** When you last read the chat (server value); places the "New messages" divider when the chat is opened. */
+	last_read_at?: string;
 	/** Your own organisation of this chat (synced across your devices). `muted_until` is null when not muted. */
 	muted_until?: string | null;
 	pinned?: boolean;
@@ -169,6 +173,10 @@ export interface User {
   friend_request_permission?: 'everyone' | 'nobody';
   /** "Send typing indicators" privacy setting; absent or true means on. */
   send_typing_indicators?: boolean;
+  /** "Send read receipts" (only for your own account); absent or true means on. */
+  send_read_receipts?: boolean;
+  /** On a direct message or small group's member list: when this member last read the chat (only if shared with you). */
+  last_read_at?: string;
   /** True for bot accounts. */
   is_bot?: boolean;
   /** True for people on another server; `domain` names it. */

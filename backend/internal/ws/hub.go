@@ -106,6 +106,11 @@ type Hub struct {
 	typingMu   sync.Mutex
 	typingLast map[typingKey]time.Time
 
+	// readSlots coalesces `read_update` events per (user, channel); see readupdate.go.
+	readMu     sync.Mutex
+	readSlots  map[typingKey]*readSlot
+	readClosed bool
+
 	// cluster is nil on a single server; see cluster.go.
 	cluster       *cluster.Node
 	stopHeartbeat chan struct{}
@@ -295,6 +300,7 @@ func (h *Hub) Close() {
 	}
 	h.clients = make(map[string][]*Client)
 	h.mu.Unlock()
+	h.stopReadUpdates()
 
 	for _, c := range allClients {
 		_ = c.conn.Close(websocket.StatusGoingAway, "server shutting down")

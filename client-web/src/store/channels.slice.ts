@@ -7,6 +7,7 @@ import { seedMentions } from './mentions.store';
 import { useAuthStore } from './auth.slice';
 import { buildMessagePreview } from '@/utils/messagePreview';
 import { saveChannelCache } from '@/lib/channel-cache';
+import { laterIso, makeAnchor, type UnreadAnchor } from '@/domains/messages/utils/unread-divider';
 import { applyChannelPrefs, applyPinOrder, type ChannelPrefs } from '@/domains/channels/utils/chat-prefs';
 
 // Previews decrypt asynchronously after the list arrives, so the on-device copy is written a moment later to include them.
@@ -46,6 +47,11 @@ export interface ChannelSlice {
 	channels: Channel[];
 	activeChannel: Channel | null;
 	isChannelsLoading: boolean;
+	/**
+	 * The open chat's read marker as it was when it was opened (null when nothing was unread). Frozen while the chat
+	 * stays open, replaced by the next open: the "New messages" divider is placed from it.
+	 */
+	unreadAnchor: UnreadAnchor | null;
 
 	refreshChannels: () => Promise<void>;
 	setActiveChannel: (ch: Channel | null) => void;
@@ -64,6 +70,8 @@ export interface ChannelSlice {
 	/** Same as ensureSavedChannel, then opens the chat. */
 	openSavedMessages: () => Promise<Channel>;
 	incrementUnread: (id: string) => void;
+	/** The user read the chat up to `at` (a message server time): moves the local read marker forward, never back. */
+	markChannelRead: (id: string, at?: string) => void;
 	bumpLastMessage: (id: string, timestamp: string, preview?: string, messageId?: string) => void;
 	setLastMessagePreview: (id: string, preview: string | undefined) => void;
 	clearLastMessageIfCurrent: (id: string, messageId: string) => void;
@@ -91,6 +99,7 @@ export const useChannelStore = create<ChannelSlice>((set, get) => ({
 	channels: [],
 	activeChannel: null,
 	isChannelsLoading: false,
+	unreadAnchor: null,
 
 	refreshChannels: async () => {
 		const seq = ++refreshSeq;
@@ -128,19 +137,33 @@ export const useChannelStore = create<ChannelSlice>((set, get) => ({
 		if (ch && unreadMentions > 0) void seedMentions(ch.id, unreadMentions);
 		if (ch) wsSendReadReceipt(ch.id);
 		set((state) => {
-			if (state.activeChannel?.id === ch?.id) {
+			const reopened = state.activeChannel?.id === ch?.id;
+			if (reopened) {
 				// If clicking already active channel, only update unread count if it's > 0
 				const target = state.channels.find(c => c.id === ch?.id);
 				if (!target || (target.unread_count || 0) === 0) return state;
 			}
 
+			// Read before the counters are reset below: the divider is placed from how things stood on opening.
+			const anchor = !ch ? null : reopened ? state.unreadAnchor : makeAnchor(state.channels.find((c) => c.id === ch.id) ?? ch);
+			const open = state.channels.find((c) => c.id === ch?.id);
+			// The marker follows the server clock (the newest message time), not this device clock.
+			const readNow = laterIso(open?.last_read_at, open?.last_message_at);
+
 			return {
 				activeChannel: ch,
+				unreadAnchor: anchor,
 				channels: ch 
-					? state.channels.map((c) => (c.id === ch.id && (c.unread_count || 0) > 0) ? { ...c, unread_count: 0 } : c)
+					? state.channels.map((c) => (c.id === ch.id ? { ...c, unread_count: 0, ...(readNow ? { last_read_at: readNow } : {}) } : c))
 					: state.channels,
 			};
 		});
+	},
+
+	markChannelRead: (id, at) => {
+		set((state) => ({
+			channels: state.channels.map((c) => (c.id === id ? { ...c, last_read_at: laterIso(c.last_read_at, at) ?? c.last_read_at } : c)),
+		}));
 	},
 
 	incrementUnread: (id) => {

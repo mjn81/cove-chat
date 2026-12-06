@@ -113,6 +113,18 @@ class WebSocketManager(private val prefs: PreferencesManager) {
     private val _signalingFlow =MutableSharedFlow<Pair<String, JsonElement>>(extraBufferCapacity = 64)
     val signalingFlow: SharedFlow<Pair<String, JsonElement>> = _signalingFlow.asSharedFlow()
 
+    /** Per chat, per member: when they last read it (`read_update` events). Only chats with "Seen" receipts appear. */
+    private val _readState = MutableStateFlow<Map<String, Map<String, String>>>(emptyMap())
+    val readState: StateFlow<Map<String, Map<String, String>>> = _readState.asStateFlow()
+
+    /** Loads what the member list says about a chat, keeping anything newer a live event delivered meanwhile. */
+    fun loadReads(channelId: String, reads: Map<String, String>) {
+        _readState.update { com.cove.chat.data.SeenLogic.loadReads(it, channelId, reads) }
+    }
+
+    /** Forgets every member's read time (the user turned read receipts off). */
+    fun clearReads() { _readState.value = emptyMap() }
+
     /** Who is typing where (`typing` / `typing_stop` events); readers apply [TypingLogic.active] for expiry. */
     private val _typingState = MutableStateFlow(TypingLogic.State())
     val typingState: StateFlow<TypingLogic.State> = _typingState.asStateFlow()
@@ -217,6 +229,14 @@ class WebSocketManager(private val prefs: PreferencesManager) {
                     val user = obj["user_id"]?.jsonPrimitive?.content ?: return
                     if (type == "typing") _typingState.update { TypingLogic.onTyping(it, ch, user, System.currentTimeMillis()) }
                     else _typingState.update { TypingLogic.onCleared(it, ch, user) }
+                }
+                "read_update" -> {
+                    // Another member read a direct message or small group (sent only when both of you share receipts).
+                    val obj = payload.jsonObject
+                    val ch = obj["channel_id"]?.jsonPrimitive?.content ?: return
+                    val user = obj["user_id"]?.jsonPrimitive?.content ?: return
+                    val at = obj["last_read_at"]?.jsonPrimitive?.content ?: return
+                    _readState.update { com.cove.chat.data.SeenLogic.noteRead(it, ch, user, at) }
                 }
                 "message_update" -> _messageUpdateFlow.emit(json.decodeFromJsonElement<Message>(payload))
                 "message_delivery" -> _deliveryFlow.emit(json.decodeFromJsonElement<DeliveryUpdate>(payload))

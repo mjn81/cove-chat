@@ -227,6 +227,7 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 		CustomMsg:            u.CustomMsg,
 		ServerRole:           u.ServerRole,
 		SendTypingIndicators: sendTyping(u),
+		SendReadReceipts:     sendReceipts(u),
 		Token:                token,
 	})
 }

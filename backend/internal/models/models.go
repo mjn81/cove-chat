@@ -25,7 +25,10 @@ type User struct {
 	DMPermission            string   `json:"dm_permission,omitempty"`             // "everyone" | "friends" | "nobody" (default: "everyone")
 	FriendRequestPermission string   `json:"friend_request_permission,omitempty"` // "everyone" | "nobody" (default: "everyone")
 	// TypingIndicatorsOff is true when the person switched "Send typing indicators" off (the default is on).
-	TypingIndicatorsOff bool   `json:"typing_indicators_off,omitempty"`
+	TypingIndicatorsOff bool `json:"typing_indicators_off,omitempty"`
+	// ReadReceiptsOff is true when the person switched "Send read receipts" off (the default is on). They then neither
+	// share when they read a chat nor see when others did.
+	ReadReceiptsOff bool   `json:"read_receipts_off,omitempty"`
 	PublicKey           []byte `json:"pub_key"` // Reserved for future E2EE key exchange
 	// ServerRole is the account's role on the server itself (not in a channel):
 	// "" (member), "admin" or "owner". It is only ever set by the server and is
@@ -136,6 +139,15 @@ const ChannelKindSaved = "saved"
 
 // IsSaved reports whether this is a user's private "Saved Messages" chat.
 func (ch *Channel) IsSaved() bool { return ch != nil && ch.Kind == ChannelKindSaved }
+
+// MaxSeenMembers is the largest chat in which "Seen" receipts are shared; above it they are off.
+const MaxSeenMembers = 20
+
+// SeenEligible reports whether "Seen" receipts exist in this chat: direct messages and small groups on this server.
+// Saved Messages and chats shared with other servers (federation is local-only for receipts) never have them.
+func (ch *Channel) SeenEligible(activeMembers int) bool {
+	return ch != nil && !ch.IsSaved() && !ch.IsFederated() && activeMembers >= 2 && activeMembers <= MaxSeenMembers
+}
 
 func (ch *Channel) IsDM(memberCount int) bool {
 	return strings.TrimSpace(ch.Name) == "" && memberCount == 2

@@ -76,6 +76,7 @@ func (h *Handler) Me(w http.ResponseWriter, r *http.Request) {
 		DMPermission:            u.DMPermission,
 		FriendRequestPermission: u.FriendRequestPermission,
 		SendTypingIndicators:    sendTyping(u),
+		SendReadReceipts:        sendReceipts(u),
 		ServerRole:              u.ServerRole,
 	})
 }
@@ -306,6 +307,9 @@ func (h *Handler) UpdateProfile(w http.ResponseWriter, r *http.Request) {
 	if body.SendTypingIndicators != nil {
 		u.TypingIndicatorsOff = !*body.SendTypingIndicators
 	}
+	if body.SendReadReceipts != nil {
+		u.ReadReceiptsOff = !*body.SendReadReceipts
+	}
 	if body.StatusPreference != nil {
 		u.StatusPreference = *body.StatusPreference
 		// If preference is manual, update active status to match
@@ -348,7 +352,14 @@ func (h *Handler) UpdateProfile(w http.ResponseWriter, r *http.Request) {
 		DMPermission:            u.DMPermission,
 		FriendRequestPermission: u.FriendRequestPermission,
 		SendTypingIndicators:    sendTyping(u),
+		SendReadReceipts:        sendReceipts(u),
 	})
+}
+
+// sendReceipts is the account's "Send read receipts" setting as the API reports it (on unless switched off).
+func sendReceipts(u *models.User) *bool {
+	on := !u.ReadReceiptsOff
+	return &on
 }
 
 // sendTyping is the account's "Send typing indicators" setting as the API reports it (on unless switched off).
@@ -477,6 +488,7 @@ func (h *Handler) GetUser(w http.ResponseWriter, r *http.Request) {
 		resp.DMPermission = u.DMPermission
 		resp.FriendRequestPermission = u.FriendRequestPermission
 		resp.SendTypingIndicators = sendTyping(u)
+		resp.SendReadReceipts = sendReceipts(u)
 	}
 	writeJSON(w, http.StatusOK, resp)
 }

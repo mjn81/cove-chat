@@ -2063,7 +2063,29 @@
     "friend_everyone": "الجميع (يمكن لأي شخص إرسال طلب صداقة)",
     "friend_nobody": "لا أحد (تعطيل طلبات الصداقة الواردة)",
     "typing_title": "إرسال مؤشر الكتابة",
-    "typing_hint": "دع أعضاء محادثاتك يرون متى تكتب. يتحكم هذا الخيار فيما ترسله أنت فقط."
+    "typing_hint": "دع أعضاء محادثاتك يرون متى تكتب. يتحكم هذا الخيار فيما ترسله أنت فقط.",
+    "read_receipts_title": "إرسال إشعارات القراءة",
+    "read_receipts_hint": "دع أعضاء المحادثات الخاصة والمجموعات الصغيرة يرون متى قرأت رسائلهم. إذا أوقفت هذا الخيار فلن ترى أنت أيضًا متى قرأ الآخرون رسائلك."
+  },
+  "seen": {
+    "sent": "تم الإرسال",
+    "seen": "تمت المشاهدة",
+    "row": "{{name}} · {{time}}",
+    "seen_by_names": "شاهدها {{names}}",
+    "seen_by_count_zero": "شاهدها {{count}} أشخاص",
+    "seen_by_count_one": "شاهدها شخص واحد",
+    "seen_by_count_two": "شاهدها شخصان",
+    "seen_by_count_few": "شاهدها {{count}} أشخاص",
+    "seen_by_count_many": "شاهدها {{count}} شخصًا",
+    "seen_by_count_other": "شاهدها {{count}} شخص",
+    "new_messages_zero": "لا رسائل جديدة",
+    "new_messages_one": "رسالة جديدة واحدة",
+    "new_messages_two": "رسالتان جديدتان",
+    "new_messages_few": "{{count}} رسائل جديدة",
+    "new_messages_many": "{{count}} رسالة جديدة",
+    "new_messages_other": "{{count}} رسالة جديدة",
+    "new_short": "{{count}} جديدة",
+    "jump_unread": "الانتقال إلى أول رسالة غير مقروءة"
   },
   "typing": {
     "one": "{{name}} يكتب",

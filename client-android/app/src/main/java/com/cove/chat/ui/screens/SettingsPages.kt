@@ -310,11 +310,13 @@ fun PrivacySettings() {
     var dm by remember { mutableStateOf("everyone") }
     var friendReq by remember { mutableStateOf("everyone") }
     var sendTyping by remember { mutableStateOf(CoveApp.instance.preferencesManager.sendTypingIndicators) }
+    var sendReceipts by remember { mutableStateOf(CoveApp.instance.preferencesManager.sendReadReceipts) }
     var loaded by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         api.getMe().onSuccess {
             sendTyping = it.sendTypingIndicators ?: true
+            sendReceipts = it.sendReadReceipts ?: true
             channelAdds = it.allowChannelAdds?.ifBlank { null } ?: "everyone"
             dm = it.dmPermission?.ifBlank { null } ?: "everyone"
             friendReq = it.friendRequestPermission?.ifBlank { null } ?: "everyone"
@@ -345,6 +347,16 @@ fun PrivacySettings() {
             sendTyping = v
             CoveApp.instance.preferencesManager.sendTypingIndicators = v
             save(UpdateProfileRequest(sendTypingIndicators = v)) { sendTyping = old; CoveApp.instance.preferencesManager.sendTypingIndicators = old }
+        }
+        CoveSwitchRow(
+            "Send read receipts", sendReceipts, enabled = loaded,
+            caption = "Let people in direct messages and small groups see when you have read their messages. If you turn this off, you will not see when others have read yours either."
+        ) { v ->
+            val old = sendReceipts
+            sendReceipts = v
+            CoveApp.instance.preferencesManager.sendReadReceipts = v
+            if (!v) CoveApp.instance.webSocketManager.clearReads()
+            save(UpdateProfileRequest(sendReadReceipts = v)) { sendReceipts = old; CoveApp.instance.preferencesManager.sendReadReceipts = old }
         }
         PasscodeSettings()
     }

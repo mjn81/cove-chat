@@ -21,6 +21,8 @@ data class AuthUser(
     @SerialName("friend_request_permission") val friendRequestPermission: String? = null,
     /** Whether others see "typing..." from this account; absent on servers that predate the setting (= on). */
     @SerialName("send_typing_indicators") val sendTypingIndicators: Boolean? = null,
+    /** Whether this account shares read receipts ("Seen"); absent on servers that predate the setting (= on). */
+    @SerialName("send_read_receipts") val sendReadReceipts: Boolean? = null,
     /** "owner" or "admin" for server administrators, empty for everyone else. UI gating only; the server enforces it. */
     @SerialName("server_role") val serverRole: String? = null,
     val token: String? = null
@@ -47,7 +49,9 @@ data class UserSummary(
     /** True for bot accounts (they get a BOT badge). */
     @SerialName("is_bot") val isBot: Boolean = false,
     /** True for an account of another server (federation); their address is `username@domain`. */
-    @SerialName("is_remote") val isRemote: Boolean = false
+    @SerialName("is_remote") val isRemote: Boolean = false,
+    /** On a direct message or small group's member list: when this member last read the chat (only if they share it with you). */
+    @SerialName("last_read_at") val lastReadAt: String? = null
 )
 
 @Serializable
@@ -122,6 +126,8 @@ data class Channel(
     @SerialName("unread_count") val unreadCount: Int = 0,
     /** Messages that mention you since you last read; counted even in a muted chat. */
     @SerialName("unread_mentions") val unreadMentions: Int = 0,
+    /** When you last read the chat (server value); places the "new messages" divider when the chat is opened. */
+    @SerialName("last_read_at") val lastReadAt: String? = null,
     /** Your own per-chat prefs: RFC3339 end of a mute (9999-12-31T23:59:59Z = always), null when not muted. */
     @SerialName("muted_until") val mutedUntil: String? = null,
     val pinned: Boolean = false,
@@ -390,7 +396,8 @@ data class UpdateProfileRequest(
     @SerialName("allow_channel_adds") val allowChannelAdds: String? = null,
     @SerialName("dm_permission") val dmPermission: String? = null,
     @SerialName("friend_request_permission") val friendRequestPermission: String? = null,
-    @SerialName("send_typing_indicators") val sendTypingIndicators: Boolean? = null
+    @SerialName("send_typing_indicators") val sendTypingIndicators: Boolean? = null,
+    @SerialName("send_read_receipts") val sendReadReceipts: Boolean? = null
 )
 
 /** One signed-in device from `GET /api/sessions` (mirrors `SessionResponse`). Never carries the bearer token. */

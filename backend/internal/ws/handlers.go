@@ -372,7 +372,13 @@ func (c *Client) handleReadReceipt(raw *models.WSMessage) error {
 		return fmt.Errorf("missing channel_id")
 	}
 	// Requires an existing active membership; the read path must never create one.
-	return c.hub.store.UpdateChannelRead(c.UserID, body.ChannelID)
+	at, err := c.hub.store.MarkChannelRead(c.UserID, body.ChannelID)
+	if err != nil {
+		return err
+	}
+	// Tell the other members of a direct message or small group (coalesced, privacy rules applied there).
+	c.hub.shareRead(c.UserID, body.ChannelID, at)
+	return nil
 }
 
 // ---- Whisper (Zero-Persistence E2EE Relay) -------------------------------- //

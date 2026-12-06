@@ -176,6 +176,7 @@ class ApiClient(private val prefs: PreferencesManager) {
         prefs.avatarId = resp.avatarId?.takeIf { it.isNotBlank() }
         prefs.serverRole = resp.serverRole.orEmpty()
         resp.sendTypingIndicators?.let { prefs.sendTypingIndicators = it }
+        resp.sendReadReceipts?.let { prefs.sendReadReceipts = it }
         resp
     }
 
@@ -195,6 +196,7 @@ class ApiClient(private val prefs: PreferencesManager) {
         client.get(url("/api/me")) { bearer() }.ok().body<AuthUser>().also {
             prefs.serverRole = it.serverRole.orEmpty()
             it.sendTypingIndicators?.let { v -> prefs.sendTypingIndicators = v }
+            it.sendReadReceipts?.let { v -> prefs.sendReadReceipts = v }
         }
     }
 
@@ -243,6 +245,14 @@ class ApiClient(private val prefs: PreferencesManager) {
 
     suspend fun getChannels(): Result<List<Channel>> = runCatching {
         collectAllPages { c -> page<Channel>("/api/channels", c) }
+    }
+
+    /**
+     * The members of a chat. In a direct message or small group (up to 20, this server only) each entry also carries
+     * `lastReadAt` for members who share read receipts with you; see [com.cove.chat.data.SeenLogic].
+     */
+    suspend fun getChannelMembers(channelId: String): Result<List<UserSummary>> = runCatching {
+        collectAllPages { c -> page<UserSummary>("/api/channels/$channelId/members", c) }
     }
 
     /** Ids of the newest [limit] messages (1..50) that mention you in a chat, newest first. */
