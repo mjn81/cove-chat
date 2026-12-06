@@ -3,11 +3,38 @@ import { act, render, screen } from '@testing-library/react';
 import { useDirection } from '@radix-ui/react-direction';
 
 import i18n from '@/i18n';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { AppDirection } from './app-direction';
 
 function Probe() {
 	return <span data-testid="dir">{useDirection()}</span>;
 }
+
+describe('AppDirection with real Radix primitives', () => {
+	afterEach(async () => {
+		await act(() => i18n.changeLanguage('en'));
+	});
+
+	// Guards the silent failure where package.json and Radix resolve two copies of @radix-ui/react-direction: the
+	// provider then writes to a context Tabs never reads, and Tabs stays "ltr" in Arabic.
+	it('makes Radix Tabs rtl in Arabic and ltr again in English', async () => {
+		await act(() => i18n.changeLanguage('ar'));
+		render(
+			<AppDirection>
+				<Tabs defaultValue="a">
+					<TabsList>
+						<TabsTrigger value="a">A</TabsTrigger>
+					</TabsList>
+					<TabsContent value="a">body</TabsContent>
+				</Tabs>
+			</AppDirection>,
+		);
+		const list = screen.getByRole('tablist');
+		expect(list.parentElement).toHaveAttribute('dir', 'rtl');
+		await act(() => i18n.changeLanguage('en'));
+		expect(list.parentElement).toHaveAttribute('dir', 'ltr');
+	});
+});
 
 describe('AppDirection', () => {
 	afterEach(async () => {
