@@ -115,6 +115,18 @@ export interface Message {
 	// failed to send (e.g. WS disconnected, or no server echo within the
 	// delivery timeout).
 	pending?: 'sending' | 'failed';
+	/** Only when listed by the server, and only if the message has reactions; kept up to date by reaction_update. */
+	reactions?: ReactionSummary[];
+}
+
+/** One emoji's reactions on a message: a unicode emoji or a custom emoji written :name:. */
+export interface ReactionSummary {
+	emoji: string;
+	count: number;
+	/** Whether the signed-in user reacted with it. */
+	me: boolean;
+	/** The first ten reactors; count is complete. */
+	user_ids: string[];
 }
 
 export interface Presence {

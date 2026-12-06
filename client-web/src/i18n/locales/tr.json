@@ -230,6 +230,17 @@
 		"accept": "Kabul et",
 		"connecting": "Bağlanılıyor…",
 		"action_reply": "Yanıtla",
+		"action_react": "Tepki ver",
+		"reactions": {
+			"title": "Tepkiler",
+			"more": "Daha fazla emoji",
+			"and_more": "ve {{count}} kişi daha",
+			"chip_label": "{{emoji}} {{count}}",
+			"limit_message": "Bu mesaj izin verilen en fazla farklı tepkiye ulaştı.",
+			"limit_user": "Bir mesaja en fazla 3 farklı tepki verebilirsiniz.",
+			"unsupported": "Ortak kanallarda tepkiler henüz kullanılamıyor.",
+			"failed": "Tepki eklenemedi."
+		},
 		"action_select": "Seç",
 		"action_edit": "Mesajı düzenle",
 		"action_delete": "Mesajı sil",

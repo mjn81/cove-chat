@@ -191,7 +191,9 @@ data class Message(
     /** On one of your own messages in a federated DM: "pending" | "delivered" | "failed" on the other server. */
     val delivery: String = "",
     /** Why the other server refused the message (a short code); set only when [delivery] = "failed". */
-    @SerialName("delivery_error") val deliveryError: String? = null
+    @SerialName("delivery_error") val deliveryError: String? = null,
+    /** Emoji reactions, aggregated per emoji; only history and live `reaction_update` events fill it. */
+    val reactions: List<Reaction> = emptyList()
 )
 
 /** Payload of the `message_delete` WebSocket event. */

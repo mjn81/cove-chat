@@ -35,7 +35,7 @@ bottom).
 | Passcode lock | yes | present (`AppLock.kt`, `PasscodeSettings.kt`) | none |
 | Language en, fa, ar and RTL | yes | present (`I18n.kt`, layout direction from language) | none; every new string has real fa and ar text |
 | Light and dark themes | yes | present (`Theme.kt`) | none |
-| Reactions | not on web either | not applicable | none |
+| Emoji reactions (quick bar of six, full picker with custom emoji, chips with counts, who reacted, live `reaction_update`) | yes | present (`Reactions.kt`, `data/model/Reactions.kt`, `I18nReactions.kt`) | none; long-press opens the React sheet, which also has Select for the old selection mode |
 | Typing indicators ("X is typing", chat-list "typing…", `send_typing_indicators` privacy switch) | yes | missing | **Added**: `TypingLogic.kt` (throttle, expiry, state, text; tested), `typing` / `typing_stop` in `WebSocketManager`, `TypingUi.kt` row above the composer (dots pause in the background), switch in Settings > Privacy & Safety |
 | Markdown rendering | in progress on web (links only today) | link rendering present (`Linkify.kt`) | none |
 | Replies, edit, delete, presence and status, mentions, file limits | yes | present | none |

@@ -209,6 +209,17 @@
     "accept": "پذیرفتن",
     "connecting": "در حال اتصال…",
     "action_reply": "پاسخ",
+    "action_react": "واکنش",
+    "reactions": {
+      "title": "واکنش‌ها",
+      "more": "ایموجی‌های بیشتر",
+      "and_more": "و {{count}} نفر دیگر",
+      "chip_label": "{{emoji}} {{count}}",
+      "limit_message": "این پیام به حداکثر تعداد واکنش‌های متفاوت رسیده است.",
+      "limit_user": "می‌توانید حداکثر ۳ واکنش متفاوت به یک پیام بدهید.",
+      "unsupported": "واکنش در کانال‌های مشترک هنوز در دسترس نیست.",
+      "failed": "افزودن واکنش ممکن نشد."
+    },
     "action_select": "انتخاب",
     "action_edit": "ویرایش پیام",
     "action_delete": "حذف پیام",
