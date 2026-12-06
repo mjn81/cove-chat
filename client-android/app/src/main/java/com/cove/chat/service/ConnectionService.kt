@@ -62,8 +62,10 @@ class ConnectionService : Service() {
 /** Starts or stops [ConnectionService] to match "signed in" and the user's background-connection preference. */
 object BackgroundConnection {
     fun sync(context: Context) {
-        val app = context.applicationContext as CoveApp
-        val prefs = app.preferencesManager
-        if (!prefs.authToken.isNullOrBlank() && prefs.keepConnected) ConnectionService.start(app) else ConnectionService.stop(app)
+        com.cove.chat.push.BackgroundMode.apply(context)
+        // The server's push support is checked at most every few hours; a change re-runs this.
+        if (!(context.applicationContext as CoveApp).preferencesManager.authToken.isNullOrBlank()) {
+            com.cove.chat.push.PushRegistration.refreshServerInfo()
+        }
     }
 }

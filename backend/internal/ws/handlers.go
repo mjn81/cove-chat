@@ -198,6 +198,7 @@ func (c *Client) handleChatMessage(raw *models.WSMessage) error {
 	// message itself so the new count never reaches a client before the message it is about. Federated messages do
 	// not carry mentions to the other servers (see docs/api.md), but local members still get them.
 	c.hub.store.RecordMentions(msg, c.hub.IsUserOnline)
+	c.hub.notifyPush(msg)
 	// After the broadcast, so a delivery update never arrives before the message it is about. Queueing only writes to
 	// the database: another server being down never holds up sending.
 	if federated {

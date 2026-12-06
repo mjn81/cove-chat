@@ -557,7 +557,14 @@
 		"microphone_n": "Microphone {{id}}",
 		"bots": "Bots",
 		"notifications_everyone_muted": "Notify for @everyone in muted chats",
-		"notifications_everyone_muted_desc": "Muted chats still alert you when someone mentions you by name. Turn this on to also hear about @everyone and @here."
+		"notifications_everyone_muted_desc": "Muted chats still alert you when someone mentions you by name. Turn this on to also hear about @everyone and @here.",
+		"notifications_push": "Push notifications",
+		"notifications_push_desc": "Get a notification when a message arrives while Cove is closed. The push carries no text, sender or chat name; your browser only learns that something new arrived.",
+		"notifications_push_denied": "Notifications are blocked for this site. Allow them in your browser settings first.",
+		"notifications_push_failed": "Couldn't turn on push notifications.",
+		"push_title": "New message",
+		"push_body": "Open Cove to read it.",
+		"push_body_many": "{{n}} new messages. Open Cove to read them."
 	},
 	"image_editor": {
 		"title": "Edit photo",
@@ -1535,6 +1542,10 @@
 	},
 	"apiErrors": {
 		"account_delete_failed": "Couldn't delete the account.",
+		"push_disabled": "Push notifications are turned off on this server.",
+		"push_invalid_endpoint": "That push address isn't allowed.",
+		"push_invalid_subscription": "That push registration isn't valid.",
+		"push_failed": "Couldn't save the push registration.",
 		"account_not_addable": "This account can't be added to chats.",
 		"cannot_add_members": "You don't have permission to add members.",
 		"saved_channel_restricted": "This isn't available in Saved Messages.",

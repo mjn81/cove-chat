@@ -573,7 +573,14 @@
 		"microphone_n": "Микрофон {{id}}",
 		"bots": "Боты",
 		"notifications_everyone_muted": "Уведомлять об @everyone в чатах без звука",
-		"notifications_everyone_muted_desc": "Чаты без звука всё равно уведомляют, когда вас упоминают по имени. Включите, чтобы получать и уведомления об @everyone и @here."
+		"notifications_everyone_muted_desc": "Чаты без звука всё равно уведомляют, когда вас упоминают по имени. Включите, чтобы получать и уведомления об @everyone и @here.",
+		"notifications_push": "Push-уведомления",
+		"notifications_push_desc": "Получайте уведомление о новом сообщении, когда Cove закрыт. В push нет ни текста, ни имени отправителя, ни названия чата: браузер узнаёт лишь о том, что пришло что-то новое.",
+		"notifications_push_denied": "Уведомления для этого сайта заблокированы. Сначала разрешите их в настройках браузера.",
+		"notifications_push_failed": "Не удалось включить push-уведомления.",
+		"push_title": "Новое сообщение",
+		"push_body": "Откройте Cove, чтобы прочитать.",
+		"push_body_many": "Новых сообщений: {{n}}. Откройте Cove, чтобы прочитать."
 	},
 	"image_editor": {
 		"title": "Редактирование фото",
@@ -1551,6 +1558,10 @@
 	},
 	"apiErrors": {
 		"account_delete_failed": "Не удалось удалить аккаунт.",
+		"push_disabled": "На этом сервере push-уведомления отключены.",
+		"push_invalid_endpoint": "Этот push-адрес не разрешён.",
+		"push_invalid_subscription": "Эта push-регистрация недействительна.",
+		"push_failed": "Не удалось сохранить push-регистрацию.",
 		"account_not_addable": "Этот аккаунт нельзя добавить в чаты.",
 		"cannot_add_members": "У вас нет права добавлять участников.",
 		"saved_channel_restricted": "Это недоступно в разделе «Избранное».",

@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { SwitchRow } from '@/components/setting-row';
 import { DesktopSection } from '@/domains/desktop/components/desktop-section';
 import { useAppStore } from '@/store/store';
+import { usePushToggle } from '@/domains/push/hooks/use-push-toggle';
 import { requestNotificationPermission } from '@/utils/notifications';
 import { isWails } from '@/utils/wails';
 import { CustomNotificationsAvailable, GetCustomNotifications, SetCustomNotifications } from '@/wailsjs/go/main/App';
@@ -20,6 +21,8 @@ export const NotificationsTab = () => {
 		notifyEveryoneInMuted,
 		setNotifyEveryoneInMuted,
 	} = useAppStore();
+
+	const push = usePushToggle();
 
 	// Desktop app only (Windows and Linux): Cove's own popups instead of the system's notifications.
 	const [popupsAvailable, setPopupsAvailable] = useState(false);
@@ -70,6 +73,15 @@ export const NotificationsTab = () => {
 							description={t('settings.notifications_custom_desc')}
 							checked={customPopups}
 							onCheckedChange={handleToggleCustomPopups}
+						/>
+					)}
+					{push.available && (
+						<SwitchRow
+							title={t('settings.notifications_push')}
+							description={t('settings.notifications_push_desc')}
+							checked={push.enabled}
+							disabled={push.busy}
+							onCheckedChange={push.toggle}
 						/>
 					)}
 					<SwitchRow

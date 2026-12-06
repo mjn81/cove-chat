@@ -557,7 +557,14 @@
     "microphone_n": "الميكروفون {{id}}",
     "bots": "الروبوتات",
     "notifications_everyone_muted": "إشعارات @everyone في المحادثات المكتومة",
-    "notifications_everyone_muted_desc": "تنبّهك المحادثات المكتومة عندما يشير إليك أحد باسمك. فعّل هذا الخيار لتصلك أيضًا إشعارات @everyone و@here."
+    "notifications_everyone_muted_desc": "تنبّهك المحادثات المكتومة عندما يشير إليك أحد باسمك. فعّل هذا الخيار لتصلك أيضًا إشعارات @everyone و@here.",
+    "notifications_push": "الإشعارات الفورية",
+    "notifications_push_desc": "احصل على إشعار عند وصول رسالة بينما Cove مغلق. لا يحمل الإشعار نصًا ولا اسم المرسل ولا اسم المحادثة؛ يعرف متصفحك فقط أن شيئًا جديدًا وصل.",
+    "notifications_push_denied": "الإشعارات محظورة لهذا الموقع. اسمح بها أولًا من إعدادات المتصفح.",
+    "notifications_push_failed": "تعذّر تفعيل الإشعارات الفورية.",
+    "push_title": "رسالة جديدة",
+    "push_body": "افتح Cove لقراءتها.",
+    "push_body_many": "{{n}} رسائل جديدة. افتح Cove لقراءتها."
   },
   "image_editor": {
     "title": "تعديل الصورة",
@@ -1535,6 +1542,10 @@
   },
   "apiErrors": {
     "account_delete_failed": "تعذر حذف الحساب.",
+    "push_disabled": "الإشعارات الفورية متوقفة على هذا الخادم.",
+    "push_invalid_endpoint": "عنوان الإشعارات الفورية هذا غير مسموح به.",
+    "push_invalid_subscription": "تسجيل الإشعارات الفورية هذا غير صالح.",
+    "push_failed": "تعذّر حفظ تسجيل الإشعارات الفورية.",
     "account_not_addable": "لا يمكن إضافة هذا الحساب إلى المحادثات.",
     "cannot_add_members": "ليس لديك صلاحية لإضافة أعضاء.",
     "saved_channel_restricted": "هذا غير متاح في الرسائل المحفوظة.",

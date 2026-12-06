@@ -7,8 +7,7 @@ import com.cove.chat.data.remote.ApiClient
 import com.cove.chat.data.remote.WebSocketManager
 import com.cove.chat.data.remote.inviteRefusedText
 import com.cove.chat.data.remote.shouldNotifyInviteRefused
-import com.cove.chat.data.model.previewText
-import com.cove.chat.notify.ActiveChat
+import com.cove.chat.notify.notifyIncoming
 import com.cove.chat.notify.CallCoordinator
 import com.cove.chat.notify.NotificationHelper
 import com.cove.chat.service.BackgroundConnection
@@ -58,6 +57,7 @@ class CoveApp : Application() {
     /** The local half of signing out: stop the socket, forget the session, wipe what this phone cached. */
     fun signOutLocally() {
         webSocketManager.disconnect()
+        com.cove.chat.push.PushRegistration.forget(this)
         whisperManager.reset()
         preferencesManager.clearAuth()
         LocalData.wipe(this)
@@ -103,28 +103,7 @@ class CoveApp : Application() {
             }
         }
         appScope.launch {
-            webSocketManager.messageFlow.collect { m ->
-                val me = preferencesManager.userId
-                val watching = ActiveChat.foreground && ActiveChat.channelId == m.channelId
-                if (m.senderId == me || watching) return@collect
-                // The channel list gives the display name (DM partner or channel name).
-                val channel = apiClient.getChannels().getOrNull()?.firstOrNull { it.id == m.channelId }
-                // Muted chats stay silent (no notification, no sound), except a direct @mention of me; @everyone / @here
-                // follow the mute unless the "Notify for @everyone in muted chats" setting is on.
-                val kind = com.cove.chat.ui.screens.MentionLogic.kindFor(m, me.orEmpty())
-                val allowed = com.cove.chat.ui.screens.MentionLogic.mentionNotifyDecision(
-                    channel, kind, preferencesManager.notifyEveryoneInMuted, System.currentTimeMillis()
-                )
-                if (!allowed) return@collect
-                val title = channel?.displayName(me) ?: "Cove"
-                val sender = channel?.memberNames?.get(m.senderId) ?: title
-                val photo = channel?.memberAvatars?.get(m.senderId)?.let { id -> kotlinx.coroutines.withTimeoutOrNull(3000) { com.cove.chat.data.remote.AvatarCache.load(id) } }
-                val headline = if (kind != com.cove.chat.ui.screens.MentionKind.NONE) {
-                    val chat = if (channel?.isDirectMessage == false) "#$title" else title
-                    com.cove.chat.ui.components.t("{sender} mentioned you in {chat}").replace("{sender}", sender).replace("{chat}", chat)
-                } else null
-                notificationHelper.showMessage(m.channelId, title, channel?.isDirectMessage == false, sender, m.previewText().let { if (m.type == "text") it else com.cove.chat.ui.components.t(it) }, avatar = photo, mentionHeadline = headline)
-            }
+            webSocketManager.messageFlow.collect { m -> notifyIncoming(m) }
         }
         appScope.launch {
             webSocketManager.authFailedFlow.collect {

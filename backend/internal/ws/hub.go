@@ -68,6 +68,12 @@ type Federation interface {
 	Queue(kind string, ch *models.Channel, msg *models.Message)
 }
 
+// PushSink is told about every new message so members who are offline can be woken by push (see internal/push). It
+// must not block: the hub calls it on the message path.
+type PushSink interface {
+	MessageCreated(msg *models.Message)
+}
+
 // Hub manages all active WebSocket connections and broadcasts messages.
 type Hub struct {
 	mu      sync.RWMutex
@@ -83,6 +89,8 @@ type Hub struct {
 	rtc RTCSignalHandler
 	// bots, when set, is told about messages and membership changes so bots receive them (set once before serving).
 	bots BotSink
+	// push, when set, wakes offline members' devices for new messages (set once before serving).
+	push PushSink
 	// federation, when set, is told about direct messages with users of other servers (set once before serving).
 	federation Federation
 	// voiceMode is the configured calling engine; "raw_udp" makes the hello event advertise the encrypted UDP media
@@ -207,6 +215,16 @@ func (h *Hub) SetVoiceMode(mode string) {
 // SetFederation wires the federation service in after construction. Call before serving.
 func (h *Hub) SetFederation(f Federation) { h.federation = f }
 
+// SetPushSink wires the push dispatcher in after construction. Call before serving.
+func (h *Hub) SetPushSink(p PushSink) { h.push = p }
+
+// notifyPush hands a new message to the push dispatcher, if there is one.
+func (h *Hub) notifyPush(msg *models.Message) {
+	if h.push != nil {
+		h.push.MessageCreated(msg)
+	}
+}
+
 // SetBotSink wires the bot event dispatcher in after construction. Call before serving.
 func (h *Hub) SetBotSink(b BotSink) { h.bots = b }
 
@@ -215,6 +233,9 @@ func (h *Hub) SetBotSink(b BotSink) { h.bots = b }
 func (h *Hub) PublishMessage(eventType string, msg *models.Message) {
 	payload, _ := json.Marshal(msg)
 	h.enqueue(&envelope{channelID: msg.ChannelID, senderID: msg.SenderID, msg: &models.WSMessage{Type: eventType, Payload: payload}})
+	if eventType == "message" {
+		h.notifyPush(msg)
+	}
 }
 
 // PublishChannelEvent broadcasts an arbitrary JSON event to every member of the channel.
