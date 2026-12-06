@@ -55,6 +55,7 @@ func setupWhisperTestServerHub(t *testing.T) (*httptest.Server, *store.Store, *w
 	srv := httptest.NewServer(rootMux)
 
 	cleanup := func() {
+		dropWSConns(t)
 		srv.Close()
 		hub.Close()
 		database.Close()

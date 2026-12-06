@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"sync"
 	"testing"
 	"time"
 
@@ -28,7 +29,34 @@ func wsDial(t *testing.T, ctx context.Context, srv *httptest.Server, token strin
 		t.Fatalf("ws dial: %v", err)
 	}
 	t.Cleanup(func() { _ = c.CloseNow() })
+	trackWSConn(t, c)
 	return c
+}
+
+// wsConns remembers the connections each test dialed, so the test server's cleanup can drop them before it shuts
+// the hub down. Tests run `defer cleanup()`, which runs before t.Cleanup, and the hub's graceful close waits for the
+// peer's close frame (up to 5 s per connection nobody is reading), so without this every test spent 5 s per open
+// socket in teardown.
+var (
+	wsConnsMu sync.Mutex
+	wsConns   = map[*testing.T][]*websocket.Conn{}
+)
+
+func trackWSConn(t *testing.T, c *websocket.Conn) {
+	wsConnsMu.Lock()
+	defer wsConnsMu.Unlock()
+	wsConns[t] = append(wsConns[t], c)
+}
+
+// dropWSConns closes every connection the test dialed, without a closing handshake.
+func dropWSConns(t *testing.T) {
+	wsConnsMu.Lock()
+	conns := wsConns[t]
+	delete(wsConns, t)
+	wsConnsMu.Unlock()
+	for _, c := range conns {
+		_ = c.CloseNow()
+	}
 }
 
 func wsSend(t *testing.T, ctx context.Context, c *websocket.Conn, typ string, payload any) {
