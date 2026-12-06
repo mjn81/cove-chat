@@ -10,6 +10,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"cove/backend/internal/api"
 	"cove/backend/internal/models"
@@ -323,5 +324,32 @@ func TestSavedMessages_PublishesShiftedPins(t *testing.T) {
 	}
 	if p := got[other]; !p.Pinned || p.PinOrder != 2 {
 		t.Errorf("shifted chat prefs event = %+v, want pinned at 2", p)
+	}
+}
+
+// Clearing the history empties the list's last-message preview too: the chat no longer holds that message.
+func TestSavedMessages_ClearDropsLastMessagePreview(t *testing.T) {
+	t.Parallel()
+	srv, st, cleanup := setupWhisperTestServer(t)
+	defer cleanup()
+	tok := registerAndLogin(t, srv, "clear_alice", "Password123!")
+	alice := getUser(t, srv, tok)
+	_, saved := savedChat(t, srv, tok)
+
+	nonce, ct := sealForChannel(t, st, saved.ID, "a note")
+	if err := st.SaveMessage(&models.Message{
+		ID: store.NewMessageID(), ChannelID: saved.ID, SenderID: alice.ID, Type: models.MessageTypeText,
+		Ciphertext: ct, Nonce: nonce, Compression: "none", SentAt: time.Now().UTC(),
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if listedChannel(t, srv, tok, saved.ID).LastMessageID == "" {
+		t.Fatal("the saved note is missing from the list preview")
+	}
+	if c := savedStatus(t, srv, http.MethodPost, "/api/channels/"+saved.ID+"/clear", tok, nil); c != http.StatusOK {
+		t.Fatalf("clear = %d, want 200", c)
+	}
+	if got := listedChannel(t, srv, tok, saved.ID); got.LastMessageID != "" || len(got.LastMessageCiphertext) != 0 {
+		t.Errorf("preview after clear = %+v, want none", got.LastMessageID)
 	}
 }

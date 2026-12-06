@@ -412,6 +412,7 @@ func (s *Store) ListUserChannels(userID string) ([]*models.Channel, error) {
 			ch.LastMessageSenderID = latest[0].SenderID
 			ch.LastMessageID = latest[0].ID
 		}
+		hideClearedLastMessage(ch, uc)
 
 		// If user cleared/deleted this channel (e.g. DM "delete for me"), hide it unless a message arrived after ClearedAt
 		if uc != nil && !uc.ClearedAt.IsZero() && !uc.KeepListed {
@@ -458,6 +459,20 @@ func (s *Store) ListUserChannelsPage(userID, after string, limit int) (page []*m
 	return page, false, nil
 }
 
+// hideClearedLastMessage drops the last-message summary when the user cleared the history after that message, so
+// the list does not keep showing a message the chat itself no longer holds. LastMessageAt stays (it decides whether
+// a cleared direct message reappears).
+func hideClearedLastMessage(ch *models.Channel, uc *models.UserChannel) {
+	if uc == nil || uc.ClearedAt.IsZero() || ch.LastMessageAt.After(uc.ClearedAt) {
+		return
+	}
+	ch.LastMessageCiphertext = nil
+	ch.LastMessageNonce = nil
+	ch.LastMessageType = ""
+	ch.LastMessageSenderID = ""
+	ch.LastMessageID = ""
+}
+
 // enrichChannelForUser fills the per-user derived fields (last message summary, unread count).
 func (s *Store) enrichChannelForUser(ch *models.Channel, uc *models.UserChannel) {
 	ch.LastMessageAt = ch.CreatedAt
@@ -469,6 +484,7 @@ func (s *Store) enrichChannelForUser(ch *models.Channel, uc *models.UserChannel)
 		ch.LastMessageSenderID = latest[0].SenderID
 		ch.LastMessageID = latest[0].ID
 	}
+	hideClearedLastMessage(ch, uc)
 	if uc.ClearedAt.IsZero() || ch.LastMessageAt.After(uc.ClearedAt) {
 		if count, err := s.db.CountUnreadMessages(uc.UserID, ch.ID); err == nil {
 			ch.UnreadCount = count

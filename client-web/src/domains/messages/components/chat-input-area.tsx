@@ -8,7 +8,7 @@ import { ComposerActionButton } from '@/domains/recording/components/composer-ac
 import { VideoMessageRecorderModal } from '@/domains/recording/components/video-message-recorder-modal';
 import { useAuthStore, getChannelDisplayName } from '@/store/store';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
-import { isDirectMessage } from '@/utils/channel';
+import { isDirectMessage, isSavedChannel } from '@/utils/channel';
 import { logger } from '@/utils/logger';
 import { cn } from '@/lib/utils';
 import type { Channel, Message } from '@/types/api';
@@ -123,7 +123,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 
 	const isDirect = isDirectMessage(channel);
 	const displayName = getChannelDisplayName(channel, user?.id || '');
-	const target = `${isDirect ? '@' : '#'}${displayName}`;
+	const target = isSavedChannel(channel) ? displayName : `${isDirect ? '@' : '#'}${displayName}`;
 	const iconSize = isTiny ? 17 : isSmall ? 18 : 22;
 
 	const handleSend = useCallback(async () => {

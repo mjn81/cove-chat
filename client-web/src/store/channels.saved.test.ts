@@ -36,7 +36,7 @@ describe('openSavedMessages', () => {
 
 	it('does not duplicate when the chat arrived in the list while the request was running', async () => {
 		apiGetOrCreateSavedChannel.mockImplementation(async () => {
-			// The channel_created / key refresh of the same chat lands first.
+			// A channel list refresh of the same chat lands first.
 			useChannelStore.setState({ channels: [{ ...saved, pinned: true }] });
 			return saved;
 		});

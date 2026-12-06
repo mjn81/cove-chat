@@ -23,8 +23,14 @@ const GROUP_WINDOW_MS = 300_000;
  * @param messages - Newest first; index `i + 1` is the next older message.
  * @param hasNextPage - Whether older history can still be loaded.
  * @param labels - Translated "today" / "yesterday".
+ * @param headerWhenEmpty - Show the header even with no messages (the empty Saved Messages chat's introduction).
  */
-export function buildFeedItems(messages: FeedMessage[], hasNextPage: boolean, labels: DayLabels): FeedItem[] {
+export function buildFeedItems(
+	messages: FeedMessage[],
+	hasNextPage: boolean,
+	labels: DayLabels,
+	headerWhenEmpty = false,
+): FeedItem[] {
 	const labelByDay = new Map<string, string>();
 	const times = new Array<number>(messages.length);
 	const dayLabels = new Array<string>(messages.length);
@@ -53,6 +59,6 @@ export function buildFeedItems(messages: FeedMessage[], hasNextPage: boolean, la
 		const olderLabel = older ? dayLabels[i + 1] : '';
 		if (dayLabels[i] !== olderLabel) items.push({ type: 'date', label: dayLabels[i], id: `date-${dayLabels[i]}` });
 	}
-	if (!hasNextPage && items.length > 0) items.push({ type: 'header', id: 'welcome-header' });
+	if (!hasNextPage && (items.length > 0 || headerWhenEmpty)) items.push({ type: 'header', id: 'welcome-header' });
 	return items;
 }

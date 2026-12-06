@@ -24,7 +24,6 @@ import type { BotKeyboard } from '@/domains/bots/types/bots.types';
 import { fetchMessagePage } from '@/hooks/useMessages';
 import { applyReactionToPages, reactionErrorKey, type ReactionUpdate } from '@/domains/reactions/utils/reactions';
 import { mergeLatestPage } from '@/domains/messages/utils/catch-up';
-import { handleChannelCreated } from './channel-created';
 
 let initialized = false;
 let refreshTimeout: ReturnType<typeof setTimeout> | null = null;
@@ -292,10 +291,6 @@ export function initWebSocket() {
 	// archived chat back): mirror it in the list.
 	onWS('channel_prefs', (payload: any) => {
 		if (payload?.channel_id) useChannelStore.getState().setChannelPrefs(payload);
-	});
-
-	onWS('channel_created', (payload: unknown) => {
-		void handleChannelCreated(payload);
 	});
 
 	onWS('channel_delete', (payload: any) => {

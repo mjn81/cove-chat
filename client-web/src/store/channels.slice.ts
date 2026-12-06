@@ -56,12 +56,10 @@ export interface ChannelSlice {
 		avatarId?: string,
 	) => Promise<Channel>;
 	/**
-	 * Gets or creates the Saved Messages chat, makes sure it is in the list exactly once (the channel_created
-	 * event for the same chat may arrive too) and returns it. Does not change the selection.
+	 * Gets or creates the Saved Messages chat, makes sure it is in the list exactly once (a channel_key refresh
+	 * of the same chat may arrive too) and returns it. Does not change the selection.
 	 */
 	ensureSavedChannel: () => Promise<Channel>;
-	/** Adds a chat to the top of the list unless one with that id is already there. */
-	addChannel: (ch: Channel) => void;
 	/** Same as ensureSavedChannel, then opens the chat. */
 	openSavedMessages: () => Promise<Channel>;
 	incrementUnread: (id: string) => void;
@@ -208,11 +206,6 @@ export const useChannelStore = create<ChannelSlice>((set, get) => ({
 			return { channels: [ch, ...s.channels] };
 		});
 		return result;
-	},
-
-	addChannel: (ch) => {
-		set((s) => (s.channels.some((c) => c.id === ch.id) ? s : { channels: [ch, ...s.channels] }));
-		scheduleChannelCacheSave();
 	},
 
 	openSavedMessages: async () => {

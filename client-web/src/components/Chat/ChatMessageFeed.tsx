@@ -22,6 +22,8 @@ interface ChatMessageFeedProps {
 	fetchNextPage?: () => void;
 	hasNextPage?: boolean;
 	isFetchingNextPage?: boolean;
+	/** The first page of history has arrived, so an empty feed really is empty. */
+	historyLoaded?: boolean;
 	/** Scroll to this message (loading older pages until it is there); `n` lets the same message be asked for twice. */
 	jumpTo?: { id: string; n: number } | null;
 	/** The jump finished: `found` is false when the message is not in this chat's history any more. */
@@ -37,6 +39,7 @@ export const ChatMessageFeed = memo(
 		fetchNextPage,
 		hasNextPage,
 		isFetchingNextPage,
+		historyLoaded,
 		jumpTo,
 		onJumpDone,
 	}: ChatMessageFeedProps) => {
@@ -47,16 +50,16 @@ export const ChatMessageFeed = memo(
 			[t],
 		);
 
+		const isSaved = isSavedChannel(channel);
 		const renderedItems = useMemo(
-			() => buildFeedItems(messages, Boolean(hasNextPage), dayLabels),
-			[messages, hasNextPage, dayLabels],
+			() => buildFeedItems(messages, Boolean(hasNextPage), dayLabels, isSaved && Boolean(historyLoaded)),
+			[messages, hasNextPage, dayLabels, isSaved, historyLoaded],
 		);
 		// Reply quotes are looked up by id instead of scanning the whole list once per visible row.
 		const messagesById = useMemo(() => new Map(messages.map((m) => [m.id, m])), [messages]);
 
 		const user = useAuthStore((state) => state.user);
 		const isDM = isDirectMessage(channel);
-		const isSaved = isSavedChannel(channel);
 		const displayName = getChannelDisplayName(channel, user?.id || '');
 
 		const [isAtBottom, setIsAtBottom] = useState(true);
