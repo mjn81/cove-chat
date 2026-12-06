@@ -16,7 +16,8 @@ import {
 	Volume2,
 } from 'lucide-react';
 
-import { Avatar, ChannelInitialsAvatar } from '@/components/Avatar';
+import { Avatar, ChannelInitialsAvatar, SavedAvatar } from '@/components/Avatar';
+import { isSavedChannel } from '@/utils/channel';
 import {
 	ContextMenu,
 	ContextMenuContent,
@@ -111,6 +112,7 @@ export const ChannelRow = memo(
 		const { t } = useTranslation();
 		const prefs = useChatPrefsActions();
 		const muted = isMuted(ch);
+		const saved = isSavedChannel(ch);
 		// Radix menus default to left-to-right; follow the page so icons, text and submenus flip with Arabic (Farsi stays left-to-right by design).
 		const menuDir = document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr';
 		const display = getChannelDisplayName(ch, user?.id ?? '');
@@ -126,13 +128,17 @@ export const ChannelRow = memo(
 			? t('sidebar.in_voice_call', { count: voiceCount })
 			: (someoneTyping ? t('typing.preview') : '') ||
 				ch.last_message_preview ||
-				(isGroup
+				(saved
+					? t('savedMessages.emptyTitle')
+					: isGroup
 					? ch.description || t('sidebar.members_count', { count: ch.members?.length ?? 0 })
 					: t(`status.${normalizeStatus(otherStatus)}`));
 
 		const avatarNode = (
 			<div className="pointer-events-none relative shrink-0">
-				{isGroup ? (
+				{saved ? (
+					<SavedAvatar size={40} />
+				) : isGroup ? (
 					ch.avatar_id ? (
 						<div className="h-10 w-10 shrink-0 overflow-hidden rounded-full border border-border/40 bg-secondary">
 							<img

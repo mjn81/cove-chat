@@ -99,6 +99,10 @@ type Channel struct {
 	IsPrivate       bool      `json:"is_private"`  // If true, hidden from public search
 	InviteLink      string    `json:"invite_link"` // Unique public/private join link
 	CreatorID       string    `json:"creator_id"`
+	// Kind is empty for an ordinary channel or direct message and ChannelKindSaved for a user's private "Saved
+	// Messages" chat. A saved chat has exactly one member (its owner), is never shared with another server, cannot
+	// be joined, invited to, explored or deleted, and never reaches bots.
+	Kind            string    `json:"kind,omitempty"`
 	AESKeyEncrypted []byte    `json:"aes_key_enc"` // Channel AES-256 key encrypted with server KEK
 	CreatedAt       time.Time `json:"created_at"`
 	// RetentionDays is the channel's own message retention: 0 inherits the server default, -1 keeps messages
@@ -127,6 +131,12 @@ type Channel struct {
 	LastMessageID         string      `json:"last_message_id,omitempty"`
 }
 
+// ChannelKindSaved is the Channel.Kind of a user's private "Saved Messages" chat.
+const ChannelKindSaved = "saved"
+
+// IsSaved reports whether this is a user's private "Saved Messages" chat.
+func (ch *Channel) IsSaved() bool { return ch != nil && ch.Kind == ChannelKindSaved }
+
 func (ch *Channel) IsDM(memberCount int) bool {
 	return strings.TrimSpace(ch.Name) == "" && memberCount == 2
 }
@@ -142,7 +152,7 @@ func (ch *Channel) IsFedMirror() bool {
 }
 
 // IsFederated reports whether anything in the channel crosses to another server.
-func (ch *Channel) IsFederated() bool { return ch.IsFedHome() || ch.FedDomain != "" }
+func (ch *Channel) IsFederated() bool { return !ch.IsSaved() && (ch.IsFedHome() || ch.FedDomain != "") }
 
 // FedTargets lists the other servers the channel talks to: the peers of a home channel, or the home of a mirror.
 func (ch *Channel) FedTargets() []string {

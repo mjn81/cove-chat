@@ -15,6 +15,7 @@ vi.mock('../UserProfileModal', () => ({
 }));
 // The emoji renderer needs React Query and the API client; these tests only cover message behaviour.
 vi.mock('@/domains/emoji/components/emoji', () => ({ EmojiText: ({ text }: { text: string }) => <>{text}</> }));
+vi.mock('@/domains/messages/hooks/use-save-message', () => ({ useSaveMessage: () => ({ canSave: () => false, save: vi.fn() }) }));
 vi.mock('@/domains/stickers/components/sticker-message', () => ({ StickerMessage: () => null }));
 vi.mock('@/domains/stickers/components/pack-share-card', () => ({ PackShareCard: () => null }));
 vi.mock('@/domains/emoji/components/big-emoji', () => ({ BigEmoji: () => null }));

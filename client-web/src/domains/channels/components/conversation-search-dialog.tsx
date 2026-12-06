@@ -2,7 +2,8 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Bot, Compass, Globe, Hash, Loader2, Plus, Search, User, X } from 'lucide-react';
 
-import { Avatar, ChannelAvatar } from '@/components/Avatar';
+import { Avatar, ChannelAvatar, SavedAvatar } from '@/components/Avatar';
+import { isSavedChannel } from '@/utils/channel';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { EmptyState } from '@/components/empty-state';
@@ -260,10 +261,24 @@ const SearchPanel = ({
 											selected={s.selectedIndex === index}
 											onClick={() => s.openChannel(ch)}
 											onHover={() => s.setSelectedIndex(index)}
-											leading={<ChannelAvatar id={ch.id} name={ch.name} avatarId={ch.avatar_id} size={36} />}
-											titleIcon={<Hash className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />}
-											title={ch.name}
-											subtitle={ch.description || t('sidebar.members_count', { count: ch.members?.length ?? 0 })}
+											leading={
+												isSavedChannel(ch) ? (
+													<SavedAvatar size={36} />
+												) : (
+													<ChannelAvatar id={ch.id} name={ch.name} avatarId={ch.avatar_id} size={36} />
+												)
+											}
+											titleIcon={
+												isSavedChannel(ch) ? undefined : (
+													<Hash className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+												)
+											}
+											title={isSavedChannel(ch) ? t('savedMessages.title') : ch.name}
+											subtitle={
+												isSavedChannel(ch)
+													? undefined
+													: ch.description || t('sidebar.members_count', { count: ch.members?.length ?? 0 })
+											}
 											trailing={(ch.unread_count ?? 0) > 0 && <UnreadBadge count={ch.unread_count ?? 0} />}
 										/>
 									);

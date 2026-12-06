@@ -3,7 +3,7 @@ import { EmojiText } from '@/domains/emoji/components/emoji';
 import { statusDotClass } from '@/domains/users/utils/status';
 import { logProfiler } from '@/utils/profiler';
 
-import { Avatar, ChannelInitialsAvatar } from '../Avatar';
+import { Avatar, ChannelInitialsAvatar, SavedAvatar } from '../Avatar';
 import {
 	Search,
 	SlidersHorizontal,
@@ -29,7 +29,7 @@ import {
 } from '@/store/store';
 const GroupSettingsModal = lazy(() => import('./GroupSettingsModal').then((m) => ({ default: m.GroupSettingsModal })));
 import { ChannelInfoModal } from './ChannelInfoModal';
-import { isDirectMessage, isSystemChannel } from '@/utils/channel';
+import { isDirectMessage, isSavedChannel, isSystemChannel } from '@/utils/channel';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { isAdmin } from '@/utils/role';
 import { useVoiceChat } from '@/hooks/useVoiceChat';
@@ -84,6 +84,7 @@ export const ChatTopbar: React.FC<ChatTopbarProps> = ({
 	) || channel;
 
 	const isDM = isDirectMessage(liveChannel);
+	const isSaved = isSavedChannel(liveChannel);
 	const otherMemberId =
 		liveChannel.members.find((m) => m !== currentUserId) ||
 		liveChannel.members[0] ||
@@ -92,7 +93,7 @@ export const ChatTopbar: React.FC<ChatTopbarProps> = ({
 	const otherStatus = liveChannel.member_statuses?.[otherMemberId] || 'offline';
 
 	// Only show settings icon for admins/owners of group channels
-	const canManage = !isDM && isAdmin(liveChannel.user_role);
+	const canManage = !isDM && !isSaved && isAdmin(liveChannel.user_role);
 	// A DM with a bot gets its own menu: clear history, remove the conversation, block.
 	const isBotDM = isDM && liveChannel.member_bots?.[otherMemberId] === true;
 
@@ -176,6 +177,13 @@ export const ChatTopbar: React.FC<ChatTopbarProps> = ({
 									</div>
 								</div>
 							</button>
+						) : isSaved ? (
+							<div className="pointer-events-none flex min-w-0 items-center gap-3">
+								<SavedAvatar size={30} />
+								<div className="truncate text-[15px] font-bold leading-tight text-foreground">
+									{t('savedMessages.title')}
+								</div>
+							</div>
 						) : (
 							<button
 								type="button"
@@ -410,7 +418,7 @@ export const ChatTopbar: React.FC<ChatTopbarProps> = ({
 						</button>
 					)}
 
-					{isMobile && !isDM && (
+					{isMobile && !isDM && !isSaved && (
 						<button
 							type="button"
 							onClick={() => setRightSidebarOpen(!isRightSidebarOpen)}
@@ -442,7 +450,7 @@ export const ChatTopbar: React.FC<ChatTopbarProps> = ({
 					)}
 
 					{/* Call Status / Action Button (Clean unboxed icon with color) */}
-					{isSystemChannel(liveChannel) || sharedWith.length > 0 ? null : isActive ? (
+					{isSaved || isSystemChannel(liveChannel) || sharedWith.length > 0 ? null : isActive ? (
 						<button
 							type="button"
 							onClick={() => stopVoice()}

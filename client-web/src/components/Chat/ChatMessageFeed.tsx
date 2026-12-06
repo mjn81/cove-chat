@@ -7,8 +7,8 @@ import { ChevronDown } from 'lucide-react';
 import { type Message, type Channel } from '@/types/api';
 import { MessageItem } from './MessageItem';
 import { buildFeedItems } from '@/domains/messages/utils/feed-items';
-import { Avatar } from '../Avatar';
-import { isDirectMessage } from '@/utils/channel';
+import { Avatar, SavedAvatar } from '../Avatar';
+import { isDirectMessage, isSavedChannel } from '@/utils/channel';
 import { getChannelDisplayName, useAuthStore } from '@/store/store';
 
 // In flex-col-reverse, scrollTop is 0 exactly at the bottom (newest message).
@@ -56,6 +56,7 @@ export const ChatMessageFeed = memo(
 
 		const user = useAuthStore((state) => state.user);
 		const isDM = isDirectMessage(channel);
+		const isSaved = isSavedChannel(channel);
 		const displayName = getChannelDisplayName(channel, user?.id || '');
 
 		const [isAtBottom, setIsAtBottom] = useState(true);
@@ -189,9 +190,13 @@ export const ChatMessageFeed = memo(
 								ref={virtualizer.measureElement}
 								className="py-12 px-4 mb-8 border-b border-border/50"
 							>
-								{isDM ? (
+								{isSaved ? (
 									<div className="mb-4">
-										<Avatar 
+										<SavedAvatar size={64} />
+									</div>
+								) : isDM ? (
+									<div className="mb-4">
+										<Avatar
 											userId={otherId} 
 											avatarId={channel.member_avatars?.[otherId]} 
 											size={80} 
@@ -203,13 +208,14 @@ export const ChatMessageFeed = memo(
 									</div>
 								)}
 								<h1 className="text-3xl font-bold mb-2">
-									{isDM ? displayName : t('chat.welcome_channel', { name: displayName })}
+									{isSaved ? t('savedMessages.emptyTitle') : isDM ? displayName : t('chat.welcome_channel', { name: displayName })}
 								</h1>
 								<p className="text-muted-foreground">
-									{isDM 
-										? t('chat.start_dm', { name: displayName })
-										: t('chat.start_channel', { name: displayName })
-									}
+									{isSaved
+										? t('savedMessages.emptyHint')
+										: isDM
+											? t('chat.start_dm', { name: displayName })
+											: t('chat.start_channel', { name: displayName })}
 								</p>
 							</div>
 						);

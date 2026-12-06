@@ -17,6 +17,9 @@ class SelectionActions internal constructor(
     /** Forward shows when every selected message can be re-sent (see [isForwardable]). */
     val canForward: Boolean get() = selected.isNotEmpty() && selected.all { isForwardable(it.type) }
 
+    /** Save to Saved Messages shows when every selected message can be saved (see [isSaveable]). */
+    val canSave: Boolean get() = selected.isNotEmpty() && selected.all { isSaveable(it.type) }
+
     /** Copy needs plain text from every message. */
     val canCopy: Boolean get() = selected.isNotEmpty() && selected.all { it.type == "text" }
     val canReply: Boolean get() = selected.size == 1
@@ -27,6 +30,9 @@ class SelectionActions internal constructor(
 
 /** Message types that can be forwarded: text, invitations, and every media message (re-encrypted for the target chat). */
 fun isForwardable(type: String): Boolean = type == "text" || type == "invite" || type == "file" || type == "voice" || type == "video"
+
+/** Message types that can be saved to Saved Messages: everything forwardable plus stickers (copied verbatim). */
+fun isSaveable(type: String): Boolean = isForwardable(type) || type == "sticker"
 
 /** Builds the [SelectionActions] for [selected]; [isAdmin] is true for channel admins and owners. */
 fun selectionActions(selected: List<SelectedMessage>, isAdmin: Boolean) = SelectionActions(selected, isAdmin)

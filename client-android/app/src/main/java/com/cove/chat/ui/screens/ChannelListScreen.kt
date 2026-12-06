@@ -26,7 +26,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import kotlinx.coroutines.launch
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Bookmark
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
@@ -143,6 +145,21 @@ fun ChannelListScreen(
     }
     // Prefs changed here or on another device (also a server-side un-archive after a new message).
     LaunchedEffect(Unit) { ws.channelPrefsFlow.collect { ctl.apply(it) } }
+
+    /** Gets or creates your Saved Messages chat, makes sure the list has it (no duplicate when the WS event follows) and opens it. */
+    fun openSavedMessages() {
+        scope.launch {
+            api.getOrCreateSavedChannel().fold(
+                onSuccess = { ch ->
+                    if (channels.none { it.id == ch.id }) channels = channels + ch
+                    com.cove.chat.data.local.ClientCache.writeChannels(channels)
+                    refreshTick++
+                    onChannelSelected(ch.id, ch.displayName(me))
+                },
+                onFailure = { com.cove.chat.ui.components.I18nToast.make(appContext, it.message ?: "Couldn't save the message.", android.widget.Toast.LENGTH_SHORT).show() }
+            )
+        }
+    }
 
     val archivedChats = remember(channels) { ChatListLogic.archivedList(channels) }
     val archivedCount = archivedChats.size
@@ -282,6 +299,9 @@ fun ChannelListScreen(
                     Text(prefs.username ?: "", color = c.textPrimary, fontSize = CoveType.label.fontSize, fontWeight = FontWeight.Bold, maxLines = 1)
                     Text(if (connected) "Online" else "Offline", color = c.textMuted, fontSize = CoveType.caption.fontSize)
                 }
+            }
+            Box(Modifier.size(40.dp).clickable(onClick = ::openSavedMessages), contentAlignment = Alignment.Center) {
+                Icon(Icons.Outlined.Bookmark, contentDescription = "Saved Messages", tint = c.textMuted)
             }
             Box(Modifier.size(40.dp).clickable(onClick = onOpenSettings), contentAlignment = Alignment.Center) {
                 Icon(Icons.Outlined.Settings, contentDescription = "Settings", tint = c.textMuted)

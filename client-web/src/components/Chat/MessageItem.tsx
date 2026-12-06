@@ -5,7 +5,7 @@ import { Avatar } from '../Avatar';
 import { type Message, type Channel } from '@/types/api';
 import { FileBubble } from './FileBubble';
 import { VideoMessageBubble } from './VideoMessageBubble';
-import { Reply, Pencil, Trash2, CornerUpLeft, Loader2, AlertCircle, Check, CheckCircle2 } from 'lucide-react';
+import { Reply, Pencil, Trash2, Bookmark, CornerUpLeft, Loader2, AlertCircle, Check, CheckCircle2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { wsEditMessage, wsDeleteMessage } from '@/ws';
 import { JoinPreview } from './JoinPreview';
@@ -30,6 +30,7 @@ import { otherServers } from '@/domains/federation/utils/federation';
 import { BotMessage } from '@/domains/bots/components/bot-message';
 import { parsePackShare } from '@/domains/stickers/utils/pack-share';
 import { useEmojiMessageClass } from '@/domains/emoji/hooks/use-emoji-message-class';
+import { useSaveMessage } from '@/domains/messages/hooks/use-save-message';
 
 interface MessageItemProps {
 	msg: Message & { text?: string };
@@ -52,6 +53,7 @@ export const MessageItem = memo(
 		replyTarget,
 	}: MessageItemProps) => {
 		const user = useAuthStore((state) => state.user);
+		const { canSave, save } = useSaveMessage(channel);
 		// Multi-select mode (Telegram style): once anything is selected, clicking a row ticks it instead of opening menus.
 		const selected = useSelectionStore((s) => s.channelId === channel.id && s.ids.includes(msg.id));
 		const selecting = useSelectionStore((s) => s.channelId === channel.id && s.ids.length > 0);
@@ -338,6 +340,19 @@ export const MessageItem = memo(
 						>
 							<CheckCircle2 size={14} />
 						</button>
+						{canSave(msg) && (
+							<button
+								onClick={(e) => {
+									e.stopPropagation();
+									void save(msg);
+									if (isMobile) setShowMobileMenu(false);
+								}}
+								className="p-1.5 hover:bg-accent text-muted-foreground hover:text-foreground transition-colors border-s border-border"
+								title={t('savedMessages.save')}
+							>
+								<Bookmark size={14} />
+							</button>
+						)}
 						{isOwn && msg.type === 'text' && (
 							<button
 								onClick={(e) => {

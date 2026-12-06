@@ -1,9 +1,9 @@
 import React, { useState, useMemo } from 'react';
 import { Search, Send, CheckCircle2, Circle, Loader2 } from 'lucide-react';
 import { useChannelStore, useAuthStore } from '@/store/store';
-import { Avatar } from '../Avatar';
+import { Avatar, SavedAvatar } from '../Avatar';
 import { type Message } from '@/types/api';
-import { decryptMessage, wsSendMessage, getChannelKey } from '@/ws';
+import { wsSendMessage, getChannelKey } from '@/ws';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -13,12 +13,9 @@ import { ListRow } from '@/components/list-row';
 import { ModalShell } from '@/components/modal-shell';
 import { logger } from '@/utils/logger';
 import { getChannelDisplayName } from '@/store/store';
-import { isDirectMessage } from '@/utils/channel';
-import { apiGetFile } from '@/api/client';
-import { base64ToBytes } from '@/ws';
-import { decryptAndDecompressFile } from '@/utils/file';
+import { isDirectMessage, isSavedChannel } from '@/utils/channel';
 import { encryptAndUploadFile } from '@/domains/files/utils/upload-encrypted-file';
-import { hasTextBody } from '@/domains/messages/utils/message-types';
+import { copyMessageToChannels } from '@/domains/messages/utils/forward-copy';
 import { foldForSearch } from '@/utils/search';
 
 interface ForwardModalProps {
@@ -59,69 +56,7 @@ export const ForwardModal: React.FC<ForwardModalProps> = ({ messages = [], outgo
 	};
 
 	/** Re-sends one message to every picked chat (files and voice notes are re-encrypted for each). */
-	const forwardOne = async (message: Message & { text?: string }) => {
-			const sourceKey = getChannelKey(message.channel_id);
-			if (!sourceKey) throw new Error('Source channel key not found');
-
-			// 1. Get the plain content (text or file metadata)
-			let contentText = message.text;
-			if (!contentText || contentText === '[encrypted]') {
-				contentText = await decryptMessage(message);
-			}
-
-			if (!contentText || contentText === '[decryption failed]') {
-				throw new Error('Could not decrypt message');
-			}
-
-			// 2. Handle different message types
-			if (hasTextBody(message.type)) {
-				// Text is easy: just re-send encrypted for each channel
-				for (const targetId of selectedIds) {
-					await wsSendMessage(targetId, contentText, message.type);
-				}
-			} else if (message.type === 'file' || message.type === 'voice' || message.type === 'video') {
-				// Files, voice notes and video messages: the bytes are decrypted once with the source key, then encrypted
-				// and uploaded again for every target chat (each chat has its own key).
-				const meta = JSON.parse(contentText) as {
-					file_id: string;
-					name?: string;
-					mime: string;
-					nonce: string;
-					duration?: number;
-					as_document?: boolean;
-				};
-				// Audio is stored uncompressed (voice notes and audio files alike); everything else is zstd-compressed.
-				const isAudio = meta.mime.startsWith('audio/') || message.type === 'voice';
-
-				const encryptedBuffer = await apiGetFile(meta.file_id, undefined);
-				const plain = await decryptAndDecompressFile(
-					new Uint8Array(encryptedBuffer),
-					base64ToBytes(meta.nonce),
-					sourceKey,
-					isAudio,
-				);
-				const copy = new File([plain as BlobPart], meta.name || 'file', { type: meta.mime });
-
-				for (const targetId of selectedIds) {
-					const targetKey = getChannelKey(targetId);
-					if (!targetKey) throw new Error(`No key for channel ${targetId}`);
-
-					// The same path normal sends take, so thumbnails, waveforms and the local cache come out the same.
-					const uploaded = await encryptAndUploadFile({
-						file: copy,
-						channelKey: targetKey,
-						channelId: targetId,
-						asDocument: meta.as_document,
-						isVideoMessage: message.type === 'video' ? true : undefined,
-					});
-					const payload = uploaded.metadata({
-						duration: meta.duration,
-						processingStatus: message.type === 'video' ? 'processing' : undefined,
-					});
-					await wsSendMessage(targetId, payload, message.type, isAudio ? 'none' : 'zstd');
-				}
-			}
-	};
+	const forwardOne = (message: Message & { text?: string }) => copyMessageToChannels(message, selectedIds);
 
 	/** Sends a plain file (a theme export, say) as an ordinary file message, encrypted per chat like any upload. */
 	const sendOutgoingFile = async (file: File) => {
@@ -221,17 +156,23 @@ export const ForwardModal: React.FC<ForwardModalProps> = ({ messages = [], outgo
 							selected={isSelected}
 							onClick={() => handleToggle(channel.id)}
 							leading={
-								<Avatar
-									userId={otherId}
-									avatarId={isDM ? channel.member_avatars?.[otherId] : undefined}
-									size={36}
-								/>
+								isSavedChannel(channel) ? (
+									<SavedAvatar size={36} />
+								) : (
+									<Avatar
+										userId={otherId}
+										avatarId={isDM ? channel.member_avatars?.[otherId] : undefined}
+										size={36}
+									/>
+								)
 							}
 							title={getChannelDisplayName(channel, user?.id || '')}
 							subtitle={
-								isDM
-									? t('chat.forward.direct_message')
-									: t('chat.forward.members', { count: channel.members.length })
+								isSavedChannel(channel)
+									? undefined
+									: isDM
+										? t('chat.forward.direct_message')
+										: t('chat.forward.members', { count: channel.members.length })
 							}
 							trailing={
 								isSelected ? (

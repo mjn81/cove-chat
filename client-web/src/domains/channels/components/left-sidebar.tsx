@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react
 import { Archive, ChevronLeft } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
+import { toast } from 'sonner';
 
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { NavStrip } from '@/components/Layout/NavStrip';
@@ -50,6 +51,7 @@ export default function LeftSidebar({ isCollapsed = false, onToggleCollapse }: L
 	const channels = useChannelStore((s) => s.channels);
 	const activeChannelId = useChannelStore((s) => s.activeChannel?.id);
 	const setActiveChannel = useChannelStore((s) => s.setActiveChannel);
+	const openSavedMessages = useChannelStore((s) => s.openSavedMessages);
 	const appVersion = useAppStore((s) => s.appVersion);
 	const fetchVersion = useAppStore((s) => s.fetchVersion);
 	const wsState = useAppStore((s) => s.wsState);
@@ -246,6 +248,12 @@ export default function LeftSidebar({ isCollapsed = false, onToggleCollapse }: L
 				onOpenSettings={() => {
 					setSettingsTab('account');
 					setShowSettings(true);
+				}}
+				onOpenSaved={() => {
+					openSavedMessages().catch((err) => {
+						console.error('Failed to open Saved Messages:', err);
+						toast.error(t('savedMessages.failed'));
+					});
 				}}
 				onLogout={logout}
 				collapsedExtra={

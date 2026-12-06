@@ -213,7 +213,7 @@ class WebSocketManager(private val prefs: PreferencesManager) {
                 "message_update" -> _messageUpdateFlow.emit(json.decodeFromJsonElement<Message>(payload))
                 "message_delivery" -> _deliveryFlow.emit(json.decodeFromJsonElement<DeliveryUpdate>(payload))
                 "message_delete" -> _messageDeleteFlow.emit(json.decodeFromJsonElement<MessageDeletePayload>(payload))
-                "channel_update", "channel_delete" -> _channelsChangedFlow.emit(Unit)
+                "channel_update", "channel_delete", "channel_created" -> _channelsChangedFlow.emit(Unit)
                 "channel_prefs" -> _channelPrefsFlow.emit(json.decodeFromJsonElement<com.cove.chat.data.model.ChannelPrefs>(payload))
                 "invite_refused" -> {
                     parseInviteRefused(root)?.let { _inviteRefusedFlow.emit(it) }

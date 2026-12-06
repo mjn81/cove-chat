@@ -172,7 +172,7 @@ fun ChatListItem(
                     val other = ch.members.firstOrNull { it != me } ?: ch.id
                     UserAvatar(other, size = 40.dp, avatarId = ch.memberAvatars[other])
                 } else {
-                    com.cove.chat.ui.components.ChannelAvatar(ch.id, name, ch.avatarId, size = 40.dp)
+                    com.cove.chat.ui.components.ChannelAvatar(ch.id, name, ch.avatarId, size = 40.dp, saved = ch.isSaved)
                 }
             },
             trailing = if (ch.unreadCount > 0 || ch.pinned) ({

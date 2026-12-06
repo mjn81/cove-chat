@@ -91,6 +91,9 @@ func (s *Service) conversation(domain, conv string) (*models.Channel, error) {
 		if err != nil {
 			return nil, err
 		}
+		if ch.IsSaved() {
+			continue // a private Saved Messages chat is never reachable from another server
+		}
 		if (ch.FedDomain == domain && ch.FedConvID == conv) || (ch.ID == conv && (ch.IsFedHome() || ch.SharesWithDomain(domain))) {
 			return ch, nil
 		}

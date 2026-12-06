@@ -147,7 +147,8 @@ object ApiErrors {
         "federation_unsupported" to "This is not available in a chat with another server.",
         "pin_limit" to "You can pin up to 10 chats.",
         "prefs_invalid" to "That change isn't valid.",
-        "prefs_save_failed" to "Couldn't save the change."
+        "prefs_save_failed" to "Couldn't save the change.",
+        "saved_channel_restricted" to "This isn't available in Saved Messages."
     )
 
     val fa: Map<String, String> = mapOf(
@@ -276,7 +277,8 @@ object ApiErrors {
         "This is not available in a chat with another server." to "این امکان در گفتگو با سرور دیگر در دسترس نیست.",
         "You can pin up to 10 chats." to "حداکثر ۱۰ گفتگو را می‌توان سنجاق کرد.",
         "That change isn't valid." to "این تغییر معتبر نیست.",
-        "Couldn't save the change." to "تغییر ذخیره نشد."
+        "Couldn't save the change." to "تغییر ذخیره نشد.",
+        "This isn't available in Saved Messages." to "این کار در پیام‌های ذخیره‌شده امکان‌پذیر نیست."
     )
 
     val ar: Map<String, String> = mapOf(
@@ -405,7 +407,8 @@ object ApiErrors {
         "This is not available in a chat with another server." to "هذا غير متاح في محادثة مع خادم آخر.",
         "You can pin up to 10 chats." to "يمكن تثبيت 10 محادثات كحد أقصى.",
         "That change isn't valid." to "هذا التغيير غير صالح.",
-        "Couldn't save the change." to "تعذّر حفظ التغيير."
+        "Couldn't save the change." to "تعذّر حفظ التغيير.",
+        "This isn't available in Saved Messages." to "هذا غير متاح في الرسائل المحفوظة."
     )
 
     val ru: Map<String, String> = mapOf(
@@ -534,7 +537,8 @@ object ApiErrors {
         "This is not available in a chat with another server." to "Это недоступно в чате с другим сервером.",
         "You can pin up to 10 chats." to "Можно закрепить не более 10 чатов.",
         "That change isn't valid." to "Это изменение недопустимо.",
-        "Couldn't save the change." to "Не удалось сохранить изменение."
+        "Couldn't save the change." to "Не удалось сохранить изменение.",
+        "This isn't available in Saved Messages." to "Это недоступно в разделе «Избранное»."
     )
 
     val tr: Map<String, String> = mapOf(
@@ -663,6 +667,7 @@ object ApiErrors {
         "This is not available in a chat with another server." to "Bu, başka bir sunucuyla olan sohbette kullanılamaz.",
         "You can pin up to 10 chats." to "En fazla 10 sohbet sabitlenebilir.",
         "That change isn't valid." to "Bu değişiklik geçerli değil.",
-        "Couldn't save the change." to "Değişiklik kaydedilemedi."
+        "Couldn't save the change." to "Değişiklik kaydedilemedi.",
+        "This isn't available in Saved Messages." to "Bu işlem Kayıtlı Mesajlar'da kullanılamaz."
     )
 }

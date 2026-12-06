@@ -563,7 +563,7 @@ func (h *Handler) InstallBot(w http.ResponseWriter, r *http.Request) {
 		writeInternal(w, "members of "+ch.ID, err, "apiErrors.bots_load_failed")
 		return
 	}
-	if ch.IsDM(len(members)) {
+	if ch.IsDM(len(members)) || ch.IsSaved() {
 		writeErrorCode(w, http.StatusBadRequest, apistd.CodeValidationFailed, "apiErrors.bot_install_dm")
 		return
 	}

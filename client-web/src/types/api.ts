@@ -35,6 +35,8 @@ export type MessageType = 'text' | 'file' | 'voice' | 'video' | 'invite' | 'stic
 export interface Channel {
 	id: string;
 	name: string;
+	/** `'saved'` for the user's private Saved Messages chat; empty or absent for ordinary channels and DMs. */
+	kind?: 'saved' | '';
 	description?: string;
 	avatar_id?: string;
 	is_private: boolean;
