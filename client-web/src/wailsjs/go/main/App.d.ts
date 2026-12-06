@@ -3,13 +3,21 @@
 import {popup} from '../models';
 import {main} from '../models';
 
+export function AbortExport(arg1:string):Promise<void>;
+
+export function AppendExport(arg1:string,arg2:string):Promise<void>;
+
 export function AppVersion():Promise<string>;
+
+export function BeginExport(arg1:string):Promise<string>;
 
 export function CheckForUpdate():Promise<void>;
 
 export function ClearSession():Promise<void>;
 
 export function CloseWindow():Promise<void>;
+
+export function EndExport(arg1:string):Promise<string>;
 
 export function FetchLinkPreview(arg1:string):Promise<main.LinkPreviewResult>;
 

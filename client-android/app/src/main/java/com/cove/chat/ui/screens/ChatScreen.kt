@@ -255,6 +255,8 @@ fun ChatScreen(
     var showMembers by remember { mutableStateOf(false) }
     var showProfile by remember { mutableStateOf(false) }
     var showDmFiles by remember { mutableStateOf(false) }
+    var showExport by remember { mutableStateOf(false) }
+    var exportMenuOpen by remember { mutableStateOf(false) }
     var forwardMsgs by remember { mutableStateOf<List<Message>>(emptyList()) }
     var showSettings by remember { mutableStateOf(false) }
     var profileMention by remember { mutableStateOf<MentionMember?>(null) }
@@ -959,9 +961,17 @@ fun ChatScreen(
                 if (botPeer != null) Box {
                     CoveIconButton(Icons.Outlined.MoreVert, "Bot chat options", { botMenuOpen = true }, size = 48.dp, iconSize = 21.dp)
                     DropdownMenu(expanded = botMenuOpen, onDismissRequest = { botMenuOpen = false }) {
+                        DropdownMenuItem(text = { Text("Export chat") }, onClick = { botMenuOpen = false; showExport = true })
                         DropdownMenuItem(text = { Text("Clear history") }, onClick = { botMenuOpen = false; botConfirm = "clear" })
                         DropdownMenuItem(text = { Text("Remove conversation") }, onClick = { botMenuOpen = false; botConfirm = "remove" })
                         DropdownMenuItem(text = { Text("Block bot", color = MaterialTheme.colorScheme.error) }, onClick = { botMenuOpen = false; botConfirm = "block" })
+                    }
+                }
+                // Every other chat (channel or direct message) has one overflow item: Export chat.
+                if (botPeer == null && !isSaved && channel != null) Box {
+                    CoveIconButton(Icons.Outlined.MoreVert, "Chat options", { exportMenuOpen = true }, size = 48.dp, iconSize = 21.dp)
+                    DropdownMenu(expanded = exportMenuOpen, onDismissRequest = { exportMenuOpen = false }) {
+                        DropdownMenuItem(text = { Text("Export chat") }, onClick = { exportMenuOpen = false; showExport = true })
                     }
                 }
                 // Saved Messages offers nothing but Clear history (no members, invite, rename, calls or delete).
@@ -1270,6 +1280,7 @@ fun ChatScreen(
         )
     }
 
+    if (showExport) channel?.let { ch -> com.cove.chat.ui.screens.ExportChatDialog(ch, me, onDismiss = { showExport = false }) }
     if (showDmFiles) channel?.let { ch ->
         ChannelFilesDialog(ch, onDismiss = { showDmFiles = false }, onJump = { id -> showDmFiles = false; pendingJump = id })
     }
