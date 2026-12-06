@@ -2098,7 +2098,21 @@
 		"friend_everyone": "Everyone (Anyone can send friend requests)",
 		"friend_nobody": "Nobody (Disable incoming friend requests)",
 		"typing_title": "Send typing indicators",
-		"typing_hint": "Let people in your chats see when you are typing. This only controls what you send."
+		"typing_hint": "Let people in your chats see when you are typing. This only controls what you send.",
+		"read_receipts_title": "Send read receipts",
+		"read_receipts_hint": "Let people in direct messages and small groups see when you have read their messages. If you turn this off, you will not see when others have read yours either."
+	},
+	"seen": {
+		"sent": "Sent",
+		"seen": "Seen",
+		"row": "{{name}} · {{time}}",
+		"seen_by_names": "Seen by {{names}}",
+		"seen_by_count_one": "Seen by {{count}} person",
+		"seen_by_count_other": "Seen by {{count}} people",
+		"new_messages_one": "{{count}} new message",
+		"new_messages_other": "{{count}} new messages",
+		"new_short": "{{count}} new",
+		"jump_unread": "Jump to first unread message"
 	},
 	"typing": {
 		"one": "{{name}} is typing",

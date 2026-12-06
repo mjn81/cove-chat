@@ -2098,7 +2098,21 @@
 		"friend_everyone": "Herkes (Herkes arkadaşlık isteği gönderebilir)",
 		"friend_nobody": "Hiç Kimse (Gelen arkadaşlık isteklerini devre dışı bırak)",
 		"typing_title": "Yazıyor göstergesini gönder",
-		"typing_hint": "Sohbetlerinizdeki kişilerin yazdığınızı görmesine izin verin. Bu yalnızca sizin gönderdiğiniz bilgiyi etkiler."
+		"typing_hint": "Sohbetlerinizdeki kişilerin yazdığınızı görmesine izin verin. Bu yalnızca sizin gönderdiğiniz bilgiyi etkiler.",
+		"read_receipts_title": "Okundu bilgisini gönder",
+		"read_receipts_hint": "Birebir sohbetlerdeki ve küçük gruplardaki kişilerin mesajlarını ne zaman okuduğunuzu görmesine izin verin. Bunu kapatırsanız, başkalarının sizin mesajlarınızı ne zaman okuduğunu da görmezsiniz."
+	},
+	"seen": {
+		"sent": "Gönderildi",
+		"seen": "Görüldü",
+		"row": "{{name}} · {{time}}",
+		"seen_by_names": "{{names}} gördü",
+		"seen_by_count_one": "{{count}} kişi gördü",
+		"seen_by_count_other": "{{count}} kişi gördü",
+		"new_messages_one": "{{count}} yeni mesaj",
+		"new_messages_other": "{{count}} yeni mesaj",
+		"new_short": "{{count}} yeni",
+		"jump_unread": "İlk okunmamış mesaja git"
 	},
 	"typing": {
 		"one": "{{name}} yazıyor",

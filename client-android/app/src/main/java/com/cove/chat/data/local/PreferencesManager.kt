@@ -156,6 +156,11 @@ class PreferencesManager(context: Context) {
         get() = prefs.getBoolean("generate_link_previews", true)
         set(value) = prefs.edit().putBoolean("generate_link_previews", value).apply()
 
+    /** Cached `send_read_receipts` privacy setting (default on). Off hides everyone's "Seen" from this device too. */
+    var sendReadReceipts: Boolean
+        get() = prefs.getBoolean("send_read_receipts", true)
+        set(value) = prefs.edit().putBoolean("send_read_receipts", value).apply()
+
     /** Cached `server_role` ("owner", "admin" or empty) that decides whether Settings shows the admin entry. */
     var serverRole: String
         get() = prefs.getString("server_role", "") ?: ""

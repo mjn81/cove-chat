@@ -46,6 +46,7 @@ type LoginResponse struct {
 	DMPermission            string   `json:"dm_permission,omitempty"`
 	FriendRequestPermission string   `json:"friend_request_permission,omitempty"`
 	SendTypingIndicators    *bool    `json:"send_typing_indicators,omitempty"`
+	SendReadReceipts        *bool    `json:"send_read_receipts,omitempty"`
 	Token                   string   `json:"token"`
 	// ServerRole is "owner" or "admin" for panel users, empty otherwise.
 	ServerRole string `json:"server_role,omitempty"`
@@ -91,6 +92,9 @@ type ChannelResponse struct {
 	// UnreadMentions counts the messages that mention the caller (by name, @everyone or @here) since they last read
 	// the chat. It is included even when the chat is muted, and kept in sync by `channel_prefs` WebSocket events.
 	UnreadMentions        int             `json:"unread_mentions,omitempty"`
+	// LastReadAt is when the caller last read the chat (their own read marker). Clients use it to place the "New
+	// messages" divider above the first unread message when the chat is opened.
+	LastReadAt *time.Time `json:"last_read_at,omitempty"`
 	LastMessageAt         time.Time       `json:"last_message_at"`
 	LastMessageCiphertext []byte          `json:"last_message_ciphertext,omitempty"`
 	LastMessageNonce      []byte          `json:"last_message_nonce,omitempty"`
@@ -152,6 +156,12 @@ type UserResponse struct {
 	FriendRequestPermission string   `json:"friend_request_permission,omitempty"`
 	// SendTypingIndicators is only filled in for the caller's own account; false means typing indicators are off.
 	SendTypingIndicators *bool `json:"send_typing_indicators,omitempty"`
+	// SendReadReceipts is only filled in for the caller's own account; false means read receipts ("Seen") are off.
+	SendReadReceipts *bool `json:"send_read_receipts,omitempty"`
+	// LastReadAt is only filled in on the member list of a direct message or small group (up to 20 members, this
+	// server only): when that member last read the chat. It is left out for the caller, for members who turned read
+	// receipts off or who have a block with the caller in either direction, and for everyone when the caller turned them off.
+	LastReadAt *time.Time `json:"last_read_at,omitempty"`
 	// ServerRole is only filled in for the caller's own account (/api/me), never for other users.
 	ServerRole string `json:"server_role,omitempty"`
 	// IsBot marks bot accounts; clients show a BOT badge next to the name.
@@ -173,6 +183,7 @@ type UpdateUserRequest struct {
 	DMPermission            *string   `json:"dm_permission,omitempty"`
 	FriendRequestPermission *string   `json:"friend_request_permission,omitempty"`
 	SendTypingIndicators    *bool     `json:"send_typing_indicators,omitempty"`
+	SendReadReceipts        *bool     `json:"send_read_receipts,omitempty"`
 }
 
 // ErrorResponse is the standard error envelope (docs/api-standard.md section 4).

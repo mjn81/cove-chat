@@ -25,7 +25,8 @@ const (
 	opAll               = "all"            // an event for every socket
 	opUsers             = "users"          // an event for the sockets of some users
 	opTyping            = "typing"         // a typing event for the other members of a channel
-	opChannelKey        = "channel_key"    // send a channel's key to some users
+	opReadUpdate        = "read_update"    // a member's new last_read_at for the other members of a small chat
+	opChannelKey        = "channel_key"   // send a channel's key to some users
 	opDisconnectSession = "end_session"    // close the sockets of one session
 	opDisconnectAll     = "end_all_except" // close every socket but one user's
 	opWhisperPut        = "whisper_put"
@@ -265,6 +266,10 @@ func (h *Hub) onClusterMessage(m cluster.Message) {
 	case opTyping:
 		if op.Msg != nil {
 			h.fanoutTyping(op.Channel, op.Sender, op.Msg)
+		}
+	case opReadUpdate:
+		if op.Msg != nil {
+			h.fanoutReadUpdate(op.Channel, op.Sender, op.Msg)
 		}
 	case opAll:
 		if op.Msg != nil {

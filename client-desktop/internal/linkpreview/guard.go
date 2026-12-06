@@ -1,3 +1,7 @@
+// KEEP backend/internal/linkpreview AND client-desktop/internal/linkpreview IDENTICAL. The desktop app is a separate
+// Go module and cannot import backend/internal, so it carries a verbatim copy; CI (scripts/check-linkpreview-sync.sh)
+// fails when the two differ, so an SSRF fix cannot reach only one of them. Edit one, then copy the files to the other.
+
 // Package linkpreview fetches a web page on someone's behalf and extracts its OpenGraph / Twitter card / title
 // metadata. It is deliberately self-contained (standard library plus golang.org/x/net/html) because the desktop
 // client carries a verbatim copy of it: keep client-desktop/internal/linkpreview in step.
