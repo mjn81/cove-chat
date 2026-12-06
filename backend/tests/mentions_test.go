@@ -45,8 +45,6 @@ func TestWS_Mentions_ValidateCountSyncAndReset(t *testing.T) {
 	t.Parallel()
 	srv, st, cleanup := setupWhisperTestServer(t)
 	defer cleanup()
-	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
-	defer cancel()
 
 	tokA := registerAndLogin(t, srv, "mn_alice", "Password123!")
 	tokB := registerAndLogin(t, srv, "mn_bob", "Password123!")
@@ -54,6 +52,11 @@ func TestWS_Mentions_ValidateCountSyncAndReset(t *testing.T) {
 	tokE := registerAndLogin(t, srv, "mn_eve", "Password123!")
 	alice, bob, carol, eve := getUser(t, srv, tokA), getUser(t, srv, tokB), getUser(t, srv, tokC), getUser(t, srv, tokE)
 	chID := createGroupChannel(t, srv, tokA, "room", bob.ID, carol.ID)
+
+	// Started after the setup: registering takes a few Argon2id hashes, which on a loaded CI runner used to eat most
+	// of the budget meant for the socket waits below.
+	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+	defer cancel()
 
 	ca, cb, cc := wsDial(t, ctx, srv, tokA), wsDial(t, ctx, srv, tokB), wsDial(t, ctx, srv, tokC)
 	for _, c := range []*websocket.Conn{ca, cb, cc} {
@@ -158,8 +161,6 @@ func TestWS_Mentions_EveryoneNeedsAdminInBigChats(t *testing.T) {
 	t.Parallel()
 	srv, st, cleanup := setupWhisperTestServer(t)
 	defer cleanup()
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
-	defer cancel()
 
 	tokA := registerAndLogin(t, srv, "mb_owner", "Password123!")
 	owner := getUser(t, srv, tokA)
@@ -176,6 +177,10 @@ func TestWS_Mentions_EveryoneNeedsAdminInBigChats(t *testing.T) {
 		ids = append(ids, u.ID)
 	}
 	chID := createGroupChannel(t, srv, tokA, "big", ids...)
+
+	// Started after the setup (11 Argon2id registrations): the deadline must only cover the socket waits.
+	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+	defer cancel()
 
 	member, owned := wsDial(t, ctx, srv, firstTok), wsDial(t, ctx, srv, tokA)
 	wsSync(t, ctx, member)

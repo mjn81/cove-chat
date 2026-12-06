@@ -208,11 +208,12 @@ func TestSessions_TerminateClosesLiveWebSocket(t *testing.T) {
 	srv, _, cleanup := setupWhisperTestServer(t)
 	defer cleanup()
 
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-	defer cancel()
-
 	keep := registerAndLogin(t, srv, "wsuser", "Password123!")
 	victim := loginAs(t, srv, "wsuser", "Password123!", nil)
+
+	// Started after the Argon2id logins above, which can be slow on a loaded runner.
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
 
 	conn, _, err := websocket.Dial(ctx, "ws"+srv.URL[4:]+"/ws", &websocket.DialOptions{
 		HTTPHeader: http.Header{"Authorization": []string{"Bearer " + victim}},

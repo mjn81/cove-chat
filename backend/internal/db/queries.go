@@ -123,17 +123,26 @@ func (d *DB) DeleteUserChannel(userID, channelID string) error {
 // existing ACTIVE membership: creating one here would let any authenticated user join any channel just by
 // sending a read receipt, so a missing or inactive membership is ErrNotFound.
 func (d *DB) UpdateUserChannelReadTime(userID, channelID string, t time.Time) error {
+	_, err := d.MarkUserChannelRead(userID, channelID, t)
+	return err
+}
+
+// MarkUserChannelRead is UpdateUserChannelReadTime that also returns how many unread mentions the same transaction
+// reset, so the caller knows (without racing a concurrent mention count) whether the member's devices need telling.
+func (d *DB) MarkUserChannelRead(userID, channelID string, t time.Time) (resetMentions int, err error) {
 	// One transaction, so a kick or a leave that lands in between is not undone by writing the old row back. Only
 	// LastReadAt changes, which the members index does not carry.
 	var uc models.UserChannel
-	return d.update(ucKey(userID, channelID), &uc, func() error {
+	err = d.update(ucKey(userID, channelID), &uc, func() error {
 		if uc.Status != models.StatusActive {
 			return ErrNotFound
 		}
+		resetMentions = uc.UnreadMentions
 		uc.LastReadAt = t
 		uc.UnreadMentions = 0 // reading the chat reads its mentions too
 		return nil
 	})
+	return resetMentions, err
 }
 
 // CountUnreadMessages counts how many messages in a channel are strictly newer than the user's LastReadAt.

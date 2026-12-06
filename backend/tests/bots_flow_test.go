@@ -348,7 +348,7 @@ func (h *hookServer) next(t *testing.T, want string) hookEvent {
 			if ev.Type == want {
 				return ev
 			}
-		case <-time.After(3 * time.Second):
+		case <-time.After(15 * time.Second):
 			t.Fatalf("no %q event arrived", want)
 		}
 	}
@@ -716,7 +716,7 @@ func (e *botEnv) gatewayServer(t *testing.T) string {
 
 func dialGateway(t *testing.T, url, token string) (*websocket.Conn, *http.Response, error) {
 	t.Helper()
-	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
 	return websocket.Dial(ctx, url, &websocket.DialOptions{HTTPHeader: http.Header{"Authorization": {"Bot " + token}}})
 }
@@ -724,7 +724,7 @@ func dialGateway(t *testing.T, url, token string) (*websocket.Conn, *http.Respon
 func readEvent(t *testing.T, c *websocket.Conn, want string) json.RawMessage {
 	t.Helper()
 	for {
-		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 		_, data, err := c.Read(ctx)
 		cancel()
 		if err != nil {
@@ -771,7 +771,7 @@ func TestBotGateway_AuthAndHello(t *testing.T) {
 	}
 	// Rotating the token closes the connection.
 	wantStatus(t, e.do(t, "POST", "/api/bots/"+b.ID+"/token", e.admin, nil), http.StatusOK)
-	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
 	for {
 		if _, _, err := c.Read(ctx); err != nil {

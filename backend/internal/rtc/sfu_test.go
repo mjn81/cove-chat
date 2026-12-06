@@ -304,7 +304,7 @@ func (c *testClient) publishTrack(t *testing.T, mimeType, trackID, streamID stri
 		if err := c.publishPC.SetRemoteDescription(p.SDP); err != nil {
 			t.Fatalf("set publish remote desc: %v", err)
 		}
-	case <-time.After(5 * time.Second):
+	case <-time.After(30 * time.Second):
 		t.Fatal("timed out waiting for publish answer")
 	}
 
@@ -345,7 +345,7 @@ func startWritingRTP(track *webrtc.TrackLocalStaticRTP, ssrc uint32, payloadType
 
 func waitConnected(t *testing.T, label string, pc *webrtc.PeerConnection) {
 	t.Helper()
-	deadline := time.After(10 * time.Second)
+	deadline := time.After(60 * time.Second)
 	for {
 		if pc.ConnectionState() == webrtc.PeerConnectionStateConnected {
 			return
@@ -1002,48 +1002,67 @@ func TestSFU_TenParticipantsFullMeshAudio(t *testing.T) {
 	}
 
 	// Each of the n clients should receive exactly n-1 forwarded tracks —
-	// one from every other participant.
+	// one from every other participant. A collector per client drains its
+	// tracks as they arrive (a full buffer can never stall a callback) and the
+	// test waits on the condition itself. The limit is generous on purpose:
+	// 20 PeerConnections doing ICE and DTLS on a loaded two-core runner under
+	// -race can take very long, and a slow run is not a bug; a track that
+	// never arrives still fails, just later.
+	var mu sync.Mutex
 	receivedFrom := make([]map[string]bool, n)
-	for i := range receivedFrom {
+	collectDone := make(chan struct{})
+	defer close(collectDone)
+	for i := range clients {
 		receivedFrom[i] = make(map[string]bool)
+		go func(i int) {
+			for {
+				select {
+				case remote := <-clients[i].receivedTrack:
+					// StreamID is the publisher's userID (see wireSubscriber in room.go).
+					mu.Lock()
+					receivedFrom[i][remote.StreamID()] = true
+					mu.Unlock()
+				case <-collectDone:
+					return
+				}
+			}
+		}(i)
 	}
 
-	deadline := time.After(30 * time.Second)
+	deadline := time.After(120 * time.Second)
 	for {
+		mu.Lock()
 		done := true
 		for i := range clients {
 			if len(receivedFrom[i]) < n-1 {
 				done = false
 			}
 		}
+		mu.Unlock()
 		if done {
 			break
 		}
-
 		select {
 		case <-deadline:
+			mu.Lock()
 			for i, c := range clients {
 				t.Logf("%s received from %d/%d peers", c.userID, len(receivedFrom[i]), n-1)
 			}
+			mu.Unlock()
 			t.Fatalf("timed out waiting for full mesh: not every participant received all %d peers' tracks", n-1)
-		default:
-		}
-
-		for i, c := range clients {
-			select {
-			case remote := <-c.receivedTrack:
-				// StreamID is the publisher's userID (see wireSubscriber in room.go).
-				receivedFrom[i][remote.StreamID()] = true
-			case <-time.After(50 * time.Millisecond):
-			}
+		case <-time.After(50 * time.Millisecond):
 		}
 	}
 
 	// Sanity-check the actual relay data path on one pair, not just
 	// signaling: user0 must be receiving real RTP forwarded from user1.
 	waitConnected(t, "user0-subscribe", clients[0].subscribePC)
-	if stats := mgr.Stats(); stats.PacketsRelayed == 0 {
-		t.Fatal("Stats().PacketsRelayed is 0 after a 10-participant full mesh call — forwarding isn't actually happening")
+	relayDeadline := time.Now().Add(60 * time.Second)
+	for mgr.Stats().PacketsRelayed == 0 {
+		if time.Now().After(relayDeadline) {
+			t.Fatal("Stats().PacketsRelayed is 0 after a 10-participant full mesh call — forwarding isn't actually happening")
+		}
+		time.Sleep(20 * time.Millisecond)
 	}
 	t.Logf("final stats: %+v", mgr.Stats())
 }
