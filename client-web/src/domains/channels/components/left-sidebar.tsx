@@ -1,4 +1,5 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { Archive, ChevronLeft } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 
@@ -22,6 +23,7 @@ import { isDirectMessage } from '@/utils/channel';
 import { cn } from '@/lib/utils';
 import type { Channel } from '@/types/api';
 import { useSidebarChannels } from '../hooks/use-sidebar-channels';
+import { archivedChats, archivedUnread, pinnedChats } from '../utils/chat-prefs';
 import { ChannelRow } from './channel-row';
 import { ExploreChannels } from './explore-channels';
 import { SidebarActions } from './sidebar-actions';
@@ -56,6 +58,10 @@ export default function LeftSidebar({ isCollapsed = false, onToggleCollapse }: L
 	const activeVoiceChannelId = useVoiceStore((s) => s.activeChannelId);
 	const ping = useVoiceStore((s) => s.ping);
 
+	// The "Archived" view replaces the main list until the user goes back (or the last archived chat leaves it).
+	const [archivedRequested, setShowArchived] = useState(false);
+	const archivedCount = useMemo(() => archivedChats(channels).length, [channels]);
+	const showArchived = archivedRequested && archivedCount > 0;
 	const {
 		search,
 		isLoading,
@@ -64,7 +70,9 @@ export default function LeftSidebar({ isCollapsed = false, onToggleCollapse }: L
 		isExploring,
 		isJoining,
 		joinChannel,
-	} = useSidebarChannels(activeTab);
+	} = useSidebarChannels(activeTab, showArchived ? 'archived' : 'main');
+	const archivedUnreadCount = useMemo(() => archivedUnread(channels), [channels]);
+	const pinnedIds = useMemo(() => pinnedChats(channels).map((c) => c.id), [channels]);
 
 	const [showNewChannel, setShowNewChannel] = useState(false);
 	// A link such as /?settings=admin (sent by the server's update notice) opens that Settings tab on load.
@@ -135,6 +143,44 @@ export default function LeftSidebar({ isCollapsed = false, onToggleCollapse }: L
 								isCollapsed ? 'items-center px-1' : 'px-2',
 							)}
 						>
+							{showArchived && !isCollapsed && (
+								<button
+									type="button"
+									onClick={() => setShowArchived(false)}
+									className="mb-1 flex w-full items-center gap-2 rounded-md px-2 py-2 text-start text-sm font-semibold text-foreground hover:bg-accent/50"
+								>
+									<ChevronLeft className="h-4 w-4 rtl:rotate-180" />
+									<span>{t('sidebar.archived')}</span>
+								</button>
+							)}
+							{!showArchived && !search && archivedCount > 0 && (
+								<button
+									type="button"
+									onClick={() => setShowArchived(true)}
+									title={t('sidebar.archived_count', { count: archivedCount })}
+									aria-label={t('sidebar.archived_count', { count: archivedCount })}
+									className={cn(
+										'flex w-full items-center rounded-md text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground',
+										isCollapsed ? 'justify-center p-1.5' : 'gap-3 px-2 py-2',
+									)}
+								>
+									<span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-secondary">
+										<Archive className="h-5 w-5" />
+									</span>
+									{!isCollapsed && (
+										<>
+											<span className="min-w-0 flex-1 truncate text-start text-[14px] font-medium">
+												{t('sidebar.archived_count', { count: archivedCount })}
+											</span>
+											{archivedUnreadCount > 0 && (
+												<span className="flex h-[19px] min-w-[19px] items-center justify-center rounded-[5px] bg-muted-foreground/50 px-1 text-[11.5px] font-bold tabular-nums text-background">
+													{archivedUnreadCount}
+												</span>
+											)}
+										</>
+									)}
+								</button>
+							)}
 							{visibleChannels.map((ch) => {
 								const isDM = isDirectMessage(ch);
 								const otherId = isDM ? ch.members.find((m) => m !== user?.id) || ch.id : null;
@@ -158,6 +204,10 @@ export default function LeftSidebar({ isCollapsed = false, onToggleCollapse }: L
 											onSelect={handleSelectChannel}
 											onDeleteDM={handleDeleteDM}
 											onViewProfile={handleViewProfile}
+											canMoveUp={pinnedIds.indexOf(ch.id) > 0}
+											canMoveDown={
+												pinnedIds.indexOf(ch.id) >= 0 && pinnedIds.indexOf(ch.id) < pinnedIds.length - 1
+											}
 										/>
 									</motion.div>
 								);

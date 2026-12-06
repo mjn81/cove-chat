@@ -2,6 +2,7 @@
 import { wsConnect, wsDisconnect, onWS, wsSendReadReceipt, decryptMessage } from '@/ws';
 import { useChannelStore, useAuthStore, getChannelDisplayName } from './store';
 import { planMessageNotification } from '@/domains/desktop/utils/notify-decision';
+import { shouldNotifyForChannel } from '@/domains/channels/utils/chat-prefs';
 import { useWindowVisibilityStore } from '@/domains/desktop/store/window-visibility.store';
 import { senderFrom } from '@/domains/desktop/utils/sender-avatar';
 import { CALL_RING_PATH, playNotificationSound, showBrowserNotification } from '@/utils/notifications';
@@ -184,11 +185,15 @@ export function initWebSocket() {
 		} else {
 			incrementUnread(msg.channel_id);
 			
+			// A muted chat makes no sound and no popup (its unread count still grows, shown in grey).
+			// Mentions are not implemented yet; when they are, pass whether this message mentions the user.
+			const notify = shouldNotifyForChannel(channels.find((c) => c.id === msg.channel_id), false);
+
 			// Play sound
-			playNotificationSound('message');
+			if (notify) playNotificationSound('message');
 			
 			// Show browser notification if tab is hidden/unfocused (or the window is hidden in the tray)
-			if (plan.showPopup) {
+			if (notify && plan.showPopup) {
 				const channel = channels.find(c => c.id === msg.channel_id);
 				if (channel && currentUserId) {
 					const senderName = channel.member_names?.[msg.sender_id] || 'Someone';
@@ -264,6 +269,12 @@ export function initWebSocket() {
 			}
 		}
 		debouncedRefresh();
+	});
+
+	// The account's mute / pin / archive state changed (on this or another device, or a new message brought an
+	// archived chat back): mirror it in the list.
+	onWS('channel_prefs', (payload: any) => {
+		if (payload?.channel_id) useChannelStore.getState().setChannelPrefs(payload);
 	});
 
 	onWS('channel_delete', (payload: any) => {

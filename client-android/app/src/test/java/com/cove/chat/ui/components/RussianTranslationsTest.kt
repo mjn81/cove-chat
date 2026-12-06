@@ -101,7 +101,7 @@ class RussianTranslationsTest {
             "Missing value for \"x\".", "\"x\" has an invalid value.", "Unexpected value \"x\".", "\"x\" must be one of its listed choices.", "Messages are deleted after 30 days", "12.5 KB/s", "30 ms",
             "On another server: b.fed.test", "Look this person up on b.fed.test", "Delivered to b.fed.test",
             "Waiting to be delivered to b.fed.test", "Not delivered to b.fed.test.",
-            "Shared with 2 servers", "Shared with other servers: b.fed.test",
+            "Shared with 2 servers", "Shared with other servers: b.fed.test", "Archived (3)",
         )
         val used = mutableSetOf<Pattern>()
         for (sample in samples) {

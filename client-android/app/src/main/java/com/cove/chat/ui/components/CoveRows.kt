@@ -3,6 +3,7 @@ package com.cove.chat.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -46,12 +47,15 @@ import com.cove.chat.ui.theme.Spacing
  * avatar / icon, [title] + optional [subtitle], [trailing] actions or badge. [compact] is the denser search-result look.
  * Pass [onClick] to make it tappable; [selected] fills it with the accent tone (settings menu).
  */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun CoveListRow(
     title: String,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     onClick: (() -> Unit)? = null,
+    /** Long-press action (the chat list's mute / pin / archive menu). */
+    onLongClick: (() -> Unit)? = null,
     selected: Boolean = false,
     compact: Boolean = false,
     titleColor: Color = Color.Unspecified,
@@ -70,7 +74,13 @@ fun CoveListRow(
             .fillMaxWidth()
             .clip(shape)
             .background(if (selected) c.accent else Color.Transparent)
-            .let { if (onClick != null) it.clickable(onClick = onClick) else it }
+            .let {
+                when {
+                    onLongClick != null -> it.combinedClickable(onClick = onClick ?: {}, onLongClick = onLongClick)
+                    onClick != null -> it.clickable(onClick = onClick)
+                    else -> it
+                }
+            }
             .padding(contentPadding),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -104,14 +114,16 @@ fun CoveListRow(
     }
 }
 
-/** Unread / count pill on the primary colour. */
+/** Unread / count pill on the primary colour; [muted] (a muted chat) swaps the accent for a neutral grey. */
 @Composable
-fun CoveBadge(count: Int, modifier: Modifier = Modifier) {
+fun CoveBadge(count: Int, modifier: Modifier = Modifier, muted: Boolean = false) {
     val scheme = MaterialTheme.colorScheme
+    val bg = if (muted) scheme.onSurfaceVariant.copy(alpha = 0.55f) else scheme.primary
+    val fg = if (muted) scheme.surface else scheme.onPrimary
     Box(
-        modifier.heightIn(min = 18.dp).widthIn(min = 18.dp).clip(CoveShapes.lg).background(scheme.primary).padding(horizontal = 6.dp),
+        modifier.heightIn(min = 18.dp).widthIn(min = 18.dp).clip(CoveShapes.lg).background(bg).padding(horizontal = 6.dp),
         contentAlignment = Alignment.Center
-    ) { Text(count.toString(), color = scheme.onPrimary, fontSize = 11.sp, fontWeight = FontWeight.Bold) }
+    ) { Text(count.toString(), color = fg, fontSize = 11.sp, fontWeight = FontWeight.Bold) }
 }
 
 /** Title + caption on the left, switch on the right (web `SettingRow` + `ui/switch`). */

@@ -35,4 +35,21 @@
     <string name="federation_reason_unknown_recipient">The recipient no longer exists.</string>
     <string name="federation_reason_unsupported_username">Your username cannot be used with other servers.</string>
     <string name="federation_reason_other">The other server did not accept it.</string>
+    <!-- Chat list prefs (mute, pin, archive). Compose reads these from ui/components/I18nChatPrefs.kt; same text here. -->
+    <string name="chat_mute_1h">Mute for 1 hour</string>
+    <string name="chat_mute_8h">Mute for 8 hours</string>
+    <string name="chat_mute_1d">Mute for 1 day</string>
+    <string name="chat_mute_always">Mute always</string>
+    <string name="chat_unmute">Unmute</string>
+    <string name="chat_pin">Pin</string>
+    <string name="chat_unpin">Unpin</string>
+    <string name="chat_pinned">Pinned</string>
+    <string name="chat_move_up">Move up</string>
+    <string name="chat_move_down">Move down</string>
+    <string name="chat_archive">Archive</string>
+    <string name="chat_unarchive">Unarchive</string>
+    <string name="chat_archived">Archived</string>
+    <string name="chat_archived_count">Archived (%1$d)</string>
+    <string name="chat_no_archived">No archived chats</string>
+    <string name="chat_pin_limit">You can pin up to 10 chats</string>
 </resources>

@@ -61,6 +61,12 @@ export interface Channel {
 	member_remote?: Record<string, boolean>;
 	created_at: string;
 	unread_count?: number;
+	/** Your own organisation of this chat (synced across your devices). `muted_until` is null when not muted. */
+	muted_until?: string | null;
+	pinned?: boolean;
+	/** Position among your pinned chats (1 = top); 0 when not pinned. */
+	pin_order?: number;
+	archived?: boolean;
 	last_message_at?: string;
 	// Still-encrypted preview of the channel's most recent message, from the
 	// backend's ListChannels response — decrypted client-side into

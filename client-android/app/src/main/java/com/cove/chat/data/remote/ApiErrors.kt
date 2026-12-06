@@ -144,7 +144,10 @@ object ApiErrors {
         "federation_failed" to "The other server could not be contacted.",
         "federation_delete_for_both" to "The other server keeps its own copy, so this chat can only be removed for you.",
         "federation_channel_has_bots" to "Remove the bots from this channel before inviting someone from another server.",
-        "federation_unsupported" to "This is not available in a chat with another server."
+        "federation_unsupported" to "This is not available in a chat with another server.",
+        "pin_limit" to "You can pin up to 10 chats.",
+        "prefs_invalid" to "That chat setting isn't valid.",
+        "prefs_save_failed" to "Couldn't save the chat setting."
     )
 
     val fa: Map<String, String> = mapOf(
@@ -270,7 +273,10 @@ object ApiErrors {
         "The other server could not be contacted." to "ارتباط با سرور دیگر برقرار نشد.",
         "The other server keeps its own copy, so this chat can only be removed for you." to "سرور دیگر نسخهٔ خودش را نگه می‌دارد؛ این گفتگو را فقط برای خودتان می‌توانید حذف کنید.",
         "Remove the bots from this channel before inviting someone from another server." to "پیش از دعوت کسی از سرور دیگر، ربات‌ها را از این کانال بردارید.",
-        "This is not available in a chat with another server." to "این امکان در گفتگو با سرور دیگر در دسترس نیست."
+        "This is not available in a chat with another server." to "این امکان در گفتگو با سرور دیگر در دسترس نیست.",
+        "You can pin up to 10 chats." to "حداکثر ۱۰ گفتگو را می‌توانید سنجاق کنید.",
+        "That chat setting isn't valid." to "این تنظیم گفتگو معتبر نیست.",
+        "Couldn't save the chat setting." to "ذخیرهٔ تنظیم گفتگو ممکن نشد."
     )
 
     val ar: Map<String, String> = mapOf(
@@ -396,7 +402,10 @@ object ApiErrors {
         "The other server could not be contacted." to "تعذر الاتصال بالخادم الآخر.",
         "The other server keeps its own copy, so this chat can only be removed for you." to "يحتفظ الخادم الآخر بنسخته، لذا يمكن حذف هذه المحادثة من جهتك فقط.",
         "Remove the bots from this channel before inviting someone from another server." to "أزل البوتات من هذه القناة قبل دعوة شخص من خادم آخر.",
-        "This is not available in a chat with another server." to "هذا غير متاح في محادثة مع خادم آخر."
+        "This is not available in a chat with another server." to "هذا غير متاح في محادثة مع خادم آخر.",
+        "You can pin up to 10 chats." to "يمكنك تثبيت 10 محادثات كحد أقصى.",
+        "That chat setting isn't valid." to "إعداد المحادثة هذا غير صالح.",
+        "Couldn't save the chat setting." to "تعذّر حفظ إعداد المحادثة."
     )
 
     val ru: Map<String, String> = mapOf(
@@ -522,7 +531,10 @@ object ApiErrors {
         "The other server could not be contacted." to "Не удалось связаться с другим сервером.",
         "The other server keeps its own copy, so this chat can only be removed for you." to "Другой сервер хранит свою копию, поэтому чат можно удалить только у себя.",
         "Remove the bots from this channel before inviting someone from another server." to "Прежде чем приглашать участника с другого сервера, удалите ботов из этого канала.",
-        "This is not available in a chat with another server." to "Это недоступно в чате с другим сервером."
+        "This is not available in a chat with another server." to "Это недоступно в чате с другим сервером.",
+        "You can pin up to 10 chats." to "Можно закрепить не более 10 чатов.",
+        "That chat setting isn't valid." to "Недопустимая настройка чата.",
+        "Couldn't save the chat setting." to "Не удалось сохранить настройку чата."
     )
 
     val tr: Map<String, String> = mapOf(
@@ -648,6 +660,9 @@ object ApiErrors {
         "The other server could not be contacted." to "Diğer sunucuyla iletişim kurulamadı.",
         "The other server keeps its own copy, so this chat can only be removed for you." to "Diğer sunucu kendi kopyasını sakladığı için bu sohbet yalnızca sizin için silinebilir.",
         "Remove the bots from this channel before inviting someone from another server." to "Başka bir sunucudan birini davet etmeden önce bu kanaldaki botları kaldırın.",
-        "This is not available in a chat with another server." to "Bu, başka bir sunucuyla olan sohbette kullanılamaz."
+        "This is not available in a chat with another server." to "Bu, başka bir sunucuyla olan sohbette kullanılamaz.",
+        "You can pin up to 10 chats." to "En fazla 10 sohbet sabitleyebilirsiniz.",
+        "That chat setting isn't valid." to "Bu sohbet ayarı geçerli değil.",
+        "Couldn't save the chat setting." to "Sohbet ayarı kaydedilemedi."
     )
 }
