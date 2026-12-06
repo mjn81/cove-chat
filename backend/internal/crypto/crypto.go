@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"sync"
+	"sync/atomic"
 )
 
 // Argon2id parameters — tuned for interactive logins on modest hardware.
@@ -45,6 +46,7 @@ func VerifyPassword(password string, stored []byte) (bool, error) {
 	if err := json.Unmarshal(stored, &sh); err != nil {
 		return false, fmt.Errorf("crypto: invalid stored hash format: %w", err)
 	}
+	passwordVerifies.Add(1)
 	candidate := IDKey([]byte(password), sh.Salt, argonTime, argonMemory, argonThreads)
 
 	// Constant-time comparison to prevent timing attacks.
@@ -57,6 +59,13 @@ func VerifyPassword(password string, stored []byte) (bool, error) {
 	}
 	return diff == 0, nil
 }
+
+// passwordVerifies counts the Argon2id password verifications this process has run.
+var passwordVerifies atomic.Int64
+
+// PasswordVerifyCount returns how many Argon2id password verifications (real or throwaway) have run in this process.
+// It exists so a test can assert structurally that two login paths cost the same, without measuring time.
+func PasswordVerifyCount() int64 { return passwordVerifies.Load() }
 
 var (
 	dummyHashOnce sync.Once

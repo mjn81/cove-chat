@@ -86,7 +86,7 @@ func (d *Dispatcher) GatewayHandler() http.Handler {
 			apistd.WriteError(w, http.StatusForbidden, apistd.CodeForbidden, "this bot is disabled", nil)
 			return
 		}
-		if d.openSessions(bot.ID) >= maxGatewaySessions {
+		if !d.reserveSession(bot.ID) {
 			apistd.WriteError(w, http.StatusConflict, apistd.CodeConflict, "too many open connections for this bot", nil)
 			return
 		}
@@ -96,12 +96,17 @@ func (d *Dispatcher) GatewayHandler() http.Handler {
 		}
 		conn, err := websocket.Accept(w, r, opts)
 		if err != nil {
+			d.releaseReservation(bot.ID)
 			logger.Warnf("bots: gateway upgrade failed for bot %s: %v", bot.ID, err)
 			return
 		}
 		conn.SetReadLimit(64 << 10)
 		s := &gwSession{id: uuid.New().String(), conn: conn, out: make(chan []byte, 256), done: make(chan struct{})}
 		d.mu.Lock()
+		d.connecting[bot.ID]-- // the reservation turns into the session in one step
+		if d.connecting[bot.ID] <= 0 {
+			delete(d.connecting, bot.ID)
+		}
 		d.sessions[bot.ID] = append(d.sessions[bot.ID], s)
 		d.mu.Unlock()
 		d.register(bot.ID)
@@ -137,6 +142,31 @@ func (d *Dispatcher) GatewayHandler() http.Handler {
 			}
 		}
 	})
+}
+
+// reserveSession claims a connection slot for the bot, or reports false when it already has maxGatewaySessions open
+// (on all nodes) or being opened. The check and the claim are one step under the lock: the slot is held from before
+// the upgrade is written, so a client that was answered 101 is always counted against the next one.
+func (d *Dispatcher) reserveSession(botID string) bool {
+	remote := 0
+	for _, count := range d.remoteSessions(botID) {
+		remote += count
+	}
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	if len(d.sessions[botID])+d.connecting[botID]+remote >= maxGatewaySessions {
+		return false
+	}
+	d.connecting[botID]++
+	return true
+}
+
+func (d *Dispatcher) releaseReservation(botID string) {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	if d.connecting[botID]--; d.connecting[botID] <= 0 {
+		delete(d.connecting, botID)
+	}
 }
 
 func mustJSON(v any) json.RawMessage {
