@@ -523,6 +523,8 @@ func main() {
 			})
 		})
 		run(func() { purger.Run(ctx, time.Hour) })
+		// Send scheduled messages when they are due (and those that came due while the server was down).
+		run(func() { hub.RunScheduledSender(ctx, 5*time.Second) })
 		// Tell the owner and admins (once per version) when a new release is out.
 		run(func() { apiHandler.RunUpdateNotifier(ctx, 2*time.Minute, 12*time.Hour) })
 		wg.Wait()

@@ -45,6 +45,12 @@ export const API_ERROR_CODES = [
 	// Pinned messages (docs/api-standard.md).
 	'pin_unsupported',
 	'pin_limit_reached',
+	// Scheduled messages (docs/api-standard.md).
+	'scheduled_time_invalid',
+	'scheduled_limit_reached',
+	'scheduled_unsupported',
+	'scheduled_busy',
+	'scheduled_dropped',
 ] as const;
 
 /** One of the registered error codes. */

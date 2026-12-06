@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Keyboard, Smile } from 'lucide-react';
+import { CalendarClock, Keyboard, Smile } from 'lucide-react';
 
 import VoiceRecorder from '@/domains/recording/components/voice-recorder';
 import { otherServers } from '@/domains/federation/utils/federation';
@@ -53,6 +53,10 @@ import { ActionMenu } from '@/domains/bots/components/action-menu';
 import { SlashPopup } from '@/domains/bots/components/slash-popup';
 import { useChannelKeyboard } from '@/domains/bots/hooks/use-channel-keyboard';
 import { useSlashCommands } from '@/domains/bots/hooks/use-slash-commands';
+import { ScheduleDialog } from '@/domains/scheduled/components/schedule-dialog';
+import { ScheduledList } from '@/domains/scheduled/components/scheduled-list';
+import { useChannelScheduled, useScheduledActions } from '@/domains/scheduled/hooks/use-scheduled';
+import { scheduleAvailable } from '@/domains/scheduled/utils/scheduled';
 
 interface ChatInputAreaProps {
 	channel: Channel;
@@ -274,6 +278,26 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 		});
 	};
 
+	// Scheduled messages: the text is frozen when the dialog opens, so typing on does not change what gets scheduled.
+	const scheduled = useChannelScheduled(channel.id);
+	const scheduledActions = useScheduledActions();
+	const [scheduleText, setScheduleText] = useState<string | null>(null);
+	const [scheduledListOpen, setScheduledListOpen] = useState(false);
+	const canSchedule = scheduleAvailable(channel) && inputText.trim() !== '' && attachments.files.length === 0 && !sending;
+	const confirmSchedule = async (at: Date, text: string): Promise<boolean> => {
+		const ok = await scheduledActions.schedule(channel.id, text, at, {
+			replyToId: replyTo?.id,
+			preview: await buildPreview(text, channelKey),
+		});
+		if (ok) {
+			resetPreview();
+			setInputText('');
+			if (replyTo) onCancelReply?.();
+			inputRef.current?.focus();
+		}
+		return ok;
+	};
+
 	const [pollOpen, setPollOpen] = useState(false);
 	const createPoll = async (body: string, settings: PollSettings): Promise<boolean> => {
 		if (useAppStore.getState().wsState !== 'connected') return false;
@@ -390,6 +414,24 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 								<Keyboard size={iconSize} />
 							</button>
 						)}
+						{scheduled.length > 0 && (
+							<button
+								type="button"
+								onMouseDown={(e) => e.preventDefault()}
+								onClick={() => setScheduledListOpen(true)}
+								className={cn(iconButtonClass, 'relative')}
+								title={t('scheduled.title')}
+								aria-label={`${t('scheduled.title')} (${scheduled.length})`}
+							>
+								<CalendarClock size={iconSize} className="transition-transform group-hover:scale-110" />
+								<span
+									aria-hidden="true"
+									className="pointer-events-none absolute -end-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold leading-none text-primary-foreground"
+								>
+									{scheduled.length}
+								</span>
+							</button>
+						)}
 						<button
 								type="button"
 								data-emoji-toggle
@@ -424,6 +466,9 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 										onRecordVoice={start}
 										onRecordVideo={() => setShowVideoRecorder(true)}
 										sendLabel={t('composer.send')}
+										onSchedule={canSchedule ? () => setScheduleText(inputText.trim()) : undefined}
+										scheduleLabel={t('scheduled.schedule')}
+										moreLabel={t('scheduled.send_options')}
 									/>
 								)}
 							/>
@@ -481,6 +526,14 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 			)}
 
 			<CreatePollDialog open={pollOpen} onOpenChange={setPollOpen} onCreate={createPoll} />
+
+			<ScheduleDialog
+				open={scheduleText !== null}
+				onOpenChange={(o) => !o && setScheduleText(null)}
+				text={scheduleText ?? ''}
+				onConfirm={confirmSchedule}
+			/>
+			<ScheduledList channelId={channel.id} open={scheduledListOpen} onOpenChange={setScheduledListOpen} />
 
 			<VideoMessageRecorderModal
 				open={showVideoRecorder}

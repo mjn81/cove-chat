@@ -30,6 +30,8 @@ import { applyReactionToPages, reactionErrorKey, type ReactionUpdate } from '@/d
 import { mergeLatestPage } from '@/domains/messages/utils/catch-up';
 import { applyPinUpdate, removePinOf, type DecryptedPin, type PinsUpdate } from '@/domains/pins/utils/pins';
 import { pinsKey } from '@/domains/pins/hooks/use-pins';
+import { useScheduledStore } from '@/domains/scheduled/store/scheduled.store';
+import { dropReasonKey, type ScheduledUpdate } from '@/domains/scheduled/utils/scheduled';
 
 let initialized = false;
 let refreshTimeout: ReturnType<typeof setTimeout> | null = null;
@@ -98,6 +100,8 @@ export function initWebSocket() {
 		useAppStore.getState().setWsState('connected');
 		if (dropped) catchUpMessages();
 		dropped = false;
+		// The pending scheduled messages (also after a reconnect, which catches up with changes made meanwhile).
+		void useScheduledStore.getState().load();
 		retryFailedMessages();
 	});
 
@@ -455,6 +459,15 @@ export function initWebSocket() {
 		);
 	});
 
+	// One of the user's scheduled messages changed on any of their devices. A message that could not be sent is
+	// reported once, on every device that is open.
+	onWS('scheduled_update', (payload: unknown) => {
+		const update = payload as ScheduledUpdate;
+		if (!update?.id || !update.action) return;
+		useScheduledStore.getState().apply(update);
+		if (update.action === 'dropped') toast.error(i18n.t(dropReasonKey(update.reason)));
+	});
+
 	onWS('relationship_update', () => {
 		useAuthStore.getState().fetchRelationships();
 		useAuthStore.getState().fetchIncomingRequests();
@@ -549,5 +562,6 @@ export function connectWS(token?: string) {
 
 export function disconnectWS() {
 	wsDisconnect();
+	useScheduledStore.getState().reset();
 	useAppStore.getState().setWsState('disconnected');
 }

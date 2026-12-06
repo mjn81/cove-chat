@@ -207,6 +207,11 @@ func (s *Store) DeleteUser(userID string) error {
 		}
 	}
 
+	// 1b. Messages they scheduled must not be sent from a deleted account
+	if err := s.db.DeleteUserScheduled(userID); err != nil {
+		logger.Warnf("store: DeleteUser(%s): failed to remove scheduled messages: %v", userID, err)
+	}
+
 	// 2. Clear presence
 	if err := s.db.DeletePresence(userID); err != nil {
 		logger.Warnf("store: DeleteUser(%s): failed to clear presence: %v", userID, err)

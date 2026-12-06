@@ -3,6 +3,7 @@ package ws
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"time"
 
@@ -64,77 +65,115 @@ func (c *Client) handleChatMessage(raw *models.WSMessage) error {
 	if err := json.Unmarshal(raw.Payload, &body); err != nil {
 		return fmt.Errorf("invalid message payload: %w", err)
 	}
+	_, err := c.hub.sendChat(chatSender{userID: c.UserID, client: c}, body, "")
+	return err
+}
+
+// chatSender is who a chat message is sent as. client is the connection it came in on, nil when the server sends it
+// itself (a scheduled message): refusals then come back as a *rejectionError instead of a message_error event.
+type chatSender struct {
+	userID string
+	client *Client
+}
+
+// rejectionError is a refusal of a message sent without a connection to tell.
+type rejectionError struct{ rej messageRejection }
+
+func (e *rejectionError) Error() string {
+	return fmt.Sprintf("message rejected (%s): %s", e.rej.Code, e.rej.Err)
+}
+
+// refuse is a refusal that has no message_error event of its own: a connection gets the plain error it always did,
+// the server's own sender a typed one it can tell apart from a failure worth retrying.
+func (s chatSender) refuse(code, text string) error {
+	if s.client != nil {
+		return errors.New(text)
+	}
+	return &rejectionError{rej: messageRejection{Code: code, Err: text}}
+}
+
+func (s chatSender) reject(channelID string, r *messageRejection) error {
+	if s.client != nil {
+		return s.client.rejectMessage(channelID, r)
+	}
+	return &rejectionError{rej: *r}
+}
+
+// sendChat checks, stores and fans out one chat message from sender s: the path of every message, whether typed
+// just now or scheduled earlier. presetID, when not empty, is the id the message gets (a scheduled message fixes it
+// when claimed, so sending it again after a crash cannot make a second message).
+func (h *Hub) sendChat(s chatSender, body chatMessageBody, presetID string) (*models.Message, error) {
 	if body.ChannelID == "" || body.Ciphertext == nil {
-		return fmt.Errorf("missing channel_id or ciphertext")
+		return nil, fmt.Errorf("missing channel_id or ciphertext")
 	}
 	if len(body.Ciphertext) > maxMessageCiphertextBytes || len(body.Nonce) > maxMessageNonceBytes {
-		return fmt.Errorf("message too large")
+		return nil, fmt.Errorf("message too large")
 	}
 	if body.Type == "" {
 		body.Type = models.MessageTypeText
 	}
 	if !body.Type.Valid() {
-		return fmt.Errorf("unknown message type: %q", body.Type)
+		return nil, fmt.Errorf("unknown message type: %q", body.Type)
 	}
 	if len(body.Preview) > models.MaxPreviewBytes {
-		return fmt.Errorf("message preview too large")
+		return nil, fmt.Errorf("message preview too large")
 	}
 	if body.Compression == "" {
 		body.Compression = "none"
 	}
 
 	// Membership check
-	uc, err := c.hub.store.GetUserChannel(c.UserID, body.ChannelID)
+	uc, err := h.store.GetUserChannel(s.userID, body.ChannelID)
 	if err != nil || uc.Status != models.StatusActive {
-		return fmt.Errorf("not an active member of channel: %s", body.ChannelID)
+		return nil, s.refuse("not_member", "not an active member of channel: "+body.ChannelID)
 	}
 
-	ch, chErr := c.hub.store.GetChannel(body.ChannelID)
+	ch, chErr := h.store.GetChannel(body.ChannelID)
 	federated := chErr == nil && ch.IsFederated()
 	var pollSettings *models.PollSettings
 	if body.Type == models.MessageTypePoll {
 		// Votes are not relayed to the other server, so a poll there would show different results on each side.
 		if federated {
-			return c.rejectMessage(body.ChannelID, &messageRejection{Code: pollErrUnsupportedFD, Err: "polls are not available in shared channels"})
+			return nil, s.reject(body.ChannelID, &messageRejection{Code: pollErrUnsupportedFD, Err: "polls are not available in shared channels"})
 		}
 		var perr error
 		if pollSettings, perr = store.ValidatePollSettings(body.Poll, time.Now().UTC()); perr != nil {
-			return c.rejectMessage(body.ChannelID, &messageRejection{Code: pollErrInvalid, Err: "poll needs 2 to 10 options and a close time in the future"})
+			return nil, s.reject(body.ChannelID, &messageRejection{Code: pollErrInvalid, Err: "poll needs 2 to 10 options and a close time in the future"})
 		}
 	}
 	if federated {
-		if rej := c.checkFederatedSend(ch, body.Type); rej != nil {
-			return c.rejectMessage(body.ChannelID, rej)
+		if rej := h.checkFederatedSend(ch, body.Type); rej != nil {
+			return nil, s.reject(body.ChannelID, rej)
 		}
 	}
 
-	if body.Type == models.MessageTypeInvite {
-		if rej := c.validateInviteMessage(body.ChannelID, body.Compression, body.Nonce, body.Ciphertext); rej != nil {
-			return c.rejectMessage(body.ChannelID, rej)
+	if body.Type == models.MessageTypeInvite && s.client != nil {
+		if rej := s.client.validateInviteMessage(body.ChannelID, body.Compression, body.Nonce, body.Ciphertext); rej != nil {
+			return nil, s.reject(body.ChannelID, rej)
 		}
 	}
 
-	if body.Type == models.MessageTypeSticker {
-		if rej := c.validateStickerMessage(body.ChannelID, body.Compression, body.Nonce, body.Ciphertext); rej != nil {
-			return c.rejectMessage(body.ChannelID, rej)
+	if body.Type == models.MessageTypeSticker && s.client != nil {
+		if rej := s.client.validateStickerMessage(body.ChannelID, body.Compression, body.Nonce, body.Ciphertext); rej != nil {
+			return nil, s.reject(body.ChannelID, rej)
 		}
 	}
 
 	// For DMs, check blocking and DM privacy permission
 	if chErr == nil {
-		members, merr := c.hub.store.GetChannelMembers(body.ChannelID)
+		members, merr := h.store.GetChannelMembers(body.ChannelID)
 		if merr == nil && ch.IsDM(len(members)) {
 			var otherUserID string
 			for _, m := range members {
-				if m.UserID != c.UserID {
+				if m.UserID != s.userID {
 					otherUserID = m.UserID
 					break
 				}
 			}
 			if otherUserID != "" {
-				canSend, reason := c.hub.store.CanSendDM(c.UserID, otherUserID)
+				canSend, reason := h.store.CanSendDM(s.userID, otherUserID)
 				if !canSend {
-					return fmt.Errorf("cannot send direct message: %s", reason)
+					return nil, s.refuse("dm_not_allowed", "cannot send direct message: "+reason)
 				}
 			}
 		}
@@ -145,14 +184,18 @@ func (c *Client) handleChatMessage(raw *models.WSMessage) error {
 	// file id inside the body), so a file, voice or video message is stored as plain "none" whatever the client
 	// sent. Text bodies are never read by the server and keep the client's label.
 	if store.IsFileMessage(body.Type) && body.Compression == "zstd" && chErr == nil {
-		if err := c.normalizeFileBody(ch, &body); err != nil {
-			return fmt.Errorf("file body: %w", err)
+		if err := h.normalizeFileBody(ch, &body); err != nil {
+			return nil, fmt.Errorf("file body: %w", err)
 		}
 	}
+	msgID := presetID
+	if msgID == "" {
+		msgID = store.NewMessageID()
+	}
 	msg := &models.Message{
-		ID:          store.NewMessageID(),
+		ID:          msgID,
 		ChannelID:   body.ChannelID,
-		SenderID:    c.UserID,
+		SenderID:    s.userID,
 		Type:        body.Type,
 		Ciphertext:  body.Ciphertext,
 		Nonce:       body.Nonce,
@@ -166,19 +209,19 @@ func (c *Client) handleChatMessage(raw *models.WSMessage) error {
 		msg.Preview = body.Preview
 	}
 	if mentionsAllowed(body.Type) {
-		meta := c.hub.store.SanitizeMessageMentions(body.ChannelID, c.UserID, body.Mentions, body.MentionEveryone, body.MentionHere)
+		meta := h.store.SanitizeMessageMentions(body.ChannelID, s.userID, body.Mentions, body.MentionEveryone, body.MentionHere)
 		msg.Mentions, msg.MentionEveryone, msg.MentionHere = meta.Mentions, meta.Everyone, meta.Here
 	}
 	if federated {
 		msg.Delivery = models.DeliveryPending
 	}
-	if err := c.hub.store.SaveMessage(msg); err != nil {
-		return fmt.Errorf("persist message: %w", err)
+	if err := h.store.SaveMessage(msg); err != nil {
+		return nil, fmt.Errorf("persist message: %w", err)
 	}
 	// A file, voice or video message tells its file which message carries it (the Files tab and retention use this).
 	if store.IsFileMessage(msg.Type) && chErr == nil {
-		if key, kerr := c.hub.store.DecryptChannelKey(ch, c.hub.kek); kerr == nil {
-			c.hub.store.LinkMessageFile(key, msg)
+		if key, kerr := h.store.DecryptChannelKey(ch, h.kek); kerr == nil {
+			h.store.LinkMessageFile(key, msg)
 		}
 	}
 
@@ -189,34 +232,34 @@ func (c *Client) handleChatMessage(raw *models.WSMessage) error {
 	// enter the broadcast channel in the order they were sent — a goroutine
 	// per send would let scheduling reorder them ahead of an edit/delete
 	// for the same channel.
-	c.hub.enqueue(&envelope{
+	h.enqueue(&envelope{
 		channelID: body.ChannelID,
-		senderID:  c.UserID,
+		senderID:  s.userID,
 		msg:       outMsg,
 	})
 	// Count the mention for each mentioned member (@here: those online now) and sync their devices, after the
 	// message is queued, but the two travel on different paths (the broadcast loop and a mention worker), so a client can
 	// see the new count before the message it is about and must not rely on the order. Federated messages do
 	// not carry mentions to the other servers (see docs/api.md), but local members still get them.
-	c.hub.store.RecordMentions(msg, c.hub.IsUserOnline)
-	c.hub.notifyPush(msg)
+	h.store.RecordMentions(msg, h.IsUserOnline)
+	h.notifyPush(msg)
 	// After the broadcast, so a delivery update never arrives before the message it is about. Queueing only writes to
 	// the database: another server being down never holds up sending.
 	if federated {
-		c.hub.federation.Queue(store.FedMessageCreate, ch, msg)
+		h.federation.Queue(store.FedMessageCreate, ch, msg)
 	}
-	if c.hub.bots != nil {
-		c.hub.bots.EmitMessage("message_create", msg)
+	if h.bots != nil {
+		h.bots.EmitMessage("message_create", msg)
 	}
-	return nil
+	return msg, nil
 }
 
 // normalizeFileBody makes a file, voice or video body labelled "zstd" readable. The web and Android clients put that
 // label on bodies they never compress, so those are only relabelled. A body that really is compressed is
 // decompressed and re-encrypted with a fresh nonce; it is file metadata (name, size, mime type, file id), so the
 // decompressed size is bounded tightly. A body the channel key does not open is left as sent.
-func (c *Client) normalizeFileBody(ch *models.Channel, body *chatMessageBody) error {
-	key, err := c.hub.store.DecryptChannelKey(ch, c.hub.kek)
+func (h *Hub) normalizeFileBody(ch *models.Channel, body *chatMessageBody) error {
+	key, err := h.store.DecryptChannelKey(ch, h.kek)
 	if err != nil {
 		return err
 	}
@@ -300,7 +343,7 @@ func (c *Client) handleEditMessage(raw *models.WSMessage) error {
 		return fmt.Errorf("channel not found")
 	}
 	if ch.IsFederated() {
-		if rej := c.checkFederatedSend(ch, msg.Type); rej != nil {
+		if rej := c.hub.checkFederatedSend(ch, msg.Type); rej != nil {
 			return c.rejectMessage(body.ChannelID, rej)
 		}
 		msg.Delivery, msg.DeliveryError = models.DeliveryPending, ""

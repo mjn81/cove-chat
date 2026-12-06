@@ -1,7 +1,8 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useState, type MouseEvent as ReactMouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Loader2, Mic, SendHorizontal, Video } from 'lucide-react';
+import { CalendarClock, ChevronDown, Loader2, Mic, SendHorizontal, Video } from 'lucide-react';
 
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useLongPress } from '@/hooks/use-long-press';
 import { cn } from '@/lib/utils';
 import { loadRecordMode, saveRecordMode, toggleRecordMode, type RecordMode } from '../utils/record-mode';
@@ -17,6 +18,14 @@ interface ComposerActionButtonProps {
 	onRecordVideo: () => void;
 	/** Label for the send state (chat and Whisper word it differently). */
 	sendLabel: string;
+	/**
+	 * Offers "Schedule message" next to send (right-click, long press, and a small menu button). Leave out where
+	 * scheduling is not possible (attachments, other servers, Whisper).
+	 */
+	onSchedule?: () => void;
+	scheduleLabel?: string;
+	/** Label of the menu button that opens the send options. */
+	moreLabel?: string;
 }
 
 /** How long the button must be held to switch voice / video. */
@@ -40,6 +49,9 @@ export function ComposerActionButton({
 	onRecordVoice,
 	onRecordVideo,
 	sendLabel,
+	onSchedule,
+	scheduleLabel,
+	moreLabel,
 }: ComposerActionButtonProps) {
 	const { t } = useTranslation();
 	const [mode, setMode] = useState<RecordMode>(loadRecordMode);
@@ -56,9 +68,11 @@ export function ComposerActionButton({
 	const [pressing, setPressing] = useState(false);
 	const longPress = useLongPress(flipMode, { delay: HOLD_MS });
 	const release = () => setPressing(false);
+	const [menuOpen, setMenuOpen] = useState(false);
+	const sendLongPress = useLongPress(() => setMenuOpen(true), { delay: 500 });
 
 	if (hasContent || sending) {
-		return (
+		const sendButton = (
 			<button
 				type="button"
 				onClick={onSend}
@@ -66,6 +80,15 @@ export function ComposerActionButton({
 				className={cn(buttonClass, 'text-primary hover:text-primary')}
 				title={sendLabel}
 				aria-label={sendLabel}
+				{...(onSchedule && !sending
+					? {
+							...sendLongPress,
+							onContextMenu: (e: ReactMouseEvent) => {
+								e.preventDefault();
+								setMenuOpen(true);
+							},
+						}
+					: {})}
 			>
 				{sending ? (
 					<Loader2 size={size} className="animate-spin text-primary" />
@@ -73,6 +96,33 @@ export function ComposerActionButton({
 					<SendHorizontal size={size} className="transition-transform group-hover:scale-110 rtl:-scale-x-100" />
 				)}
 			</button>
+		);
+		if (!onSchedule || sending) return sendButton;
+		return (
+			<div className="flex shrink-0 items-center">
+				{sendButton}
+				<DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
+					<DropdownMenuTrigger asChild>
+						<button
+							type="button"
+							// Keep the caret in the composer when the button is pressed.
+							onMouseDown={(e) => e.preventDefault()}
+							disabled={disabled}
+							className="-ms-0.5 flex h-6 w-4 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition hover:bg-secondary/80 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+							title={moreLabel}
+							aria-label={moreLabel}
+						>
+							<ChevronDown size={14} />
+						</button>
+					</DropdownMenuTrigger>
+					<DropdownMenuContent align="end" side="top" onCloseAutoFocus={(e) => e.preventDefault()}>
+						<DropdownMenuItem onSelect={onSchedule}>
+							<CalendarClock />
+							{scheduleLabel}
+						</DropdownMenuItem>
+					</DropdownMenuContent>
+				</DropdownMenu>
+			</div>
 		);
 	}
 

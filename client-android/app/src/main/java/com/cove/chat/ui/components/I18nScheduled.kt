@@ -1,0 +1,123 @@
+package com.cove.chat.ui.components
+
+/*
+ * Scheduled messages: the Schedule option on the send button, the Schedule dialog, the per-chat list of pending messages
+ * and the text shown when one is dropped, in Persian, Arabic, Russian and Turkish. Same shape as [PinsFa]: English source
+ * text maps to the translation. "Message scheduled for" is followed by the time, so it has no trailing punctuation.
+ */
+
+internal val ScheduledFa: Map<String, String> = mapOf(
+    "Schedule message" to "زمان‌بندی پیام",
+    "Schedule" to "زمان‌بندی",
+    "In 1 hour" to "یک ساعت دیگر",
+    "Tonight 20:00" to "امشب ۲۰:۰۰",
+    "Tomorrow 09:00" to "فردا ۰۹:۰۰",
+    "Pick date & time" to "انتخاب تاریخ و ساعت",
+    "Send at" to "ارسال در",
+    "Choose when to send this message." to "زمان ارسال این پیام را انتخاب کنید.",
+    "Pick a time at least 2 minutes from now." to "زمانی دست‌کم ۲ دقیقه بعد از اکنون انتخاب کنید.",
+    "Pick a time within the next year." to "زمانی در یک سال آینده انتخاب کنید.",
+    "Scheduled messages" to "پیام‌های زمان‌بندی‌شده",
+    "No scheduled messages" to "پیام زمان‌بندی‌شده‌ای وجود ندارد",
+    "Messages you schedule in this chat show up here until they are sent." to "پیام‌هایی که در این گفتگو زمان‌بندی می‌کنید تا زمان ارسال اینجا نمایش داده می‌شوند.",
+    "Send now" to "ارسال اکنون",
+    "Send this message now instead of at its scheduled time?" to "این پیام اکنون ارسال شود، نه در زمان تعیین‌شده؟",
+    "Delete scheduled message" to "حذف پیام زمان‌بندی‌شده",
+    "Delete this scheduled message? It will not be sent." to "این پیام زمان‌بندی‌شده حذف شود؟ ارسال نخواهد شد.",
+    "Edit scheduled message" to "ویرایش پیام زمان‌بندی‌شده",
+    "Message scheduled for" to "پیام زمان‌بندی شد برای",
+    "This message can't be shown." to "نمایش این پیام ممکن نیست.",
+    "A scheduled message wasn't sent: you are no longer in that chat." to "یک پیام زمان‌بندی‌شده ارسال نشد: دیگر عضو آن گفتگو نیستید.",
+    "A scheduled message wasn't sent: that chat was deleted." to "یک پیام زمان‌بندی‌شده ارسال نشد: آن گفتگو حذف شده است.",
+    "A scheduled message wasn't sent: the chat's encryption key changed." to "یک پیام زمان‌بندی‌شده ارسال نشد: کلید رمزگذاری گفتگو تغییر کرده است.",
+    "A scheduled message wasn't sent: that chat is now shared with another server." to "یک پیام زمان‌بندی‌شده ارسال نشد: آن گفتگو اکنون با سرور دیگری مشترک است.",
+    "A scheduled message wasn't sent: you are no longer allowed to post there." to "یک پیام زمان‌بندی‌شده ارسال نشد: دیگر اجازهٔ ارسال پیام در آنجا را ندارید.",
+    "A scheduled message couldn't be sent." to "ارسال یک پیام زمان‌بندی‌شده ممکن نشد."
+)
+
+internal val ScheduledAr: Map<String, String> = mapOf(
+    "Schedule message" to "جدولة الرسالة",
+    "Schedule" to "جدولة",
+    "In 1 hour" to "بعد ساعة",
+    "Tonight 20:00" to "الليلة 20:00",
+    "Tomorrow 09:00" to "غداً 09:00",
+    "Pick date & time" to "اختيار التاريخ والوقت",
+    "Send at" to "الإرسال في",
+    "Choose when to send this message." to "اختر وقت إرسال هذه الرسالة.",
+    "Pick a time at least 2 minutes from now." to "اختر وقتاً بعد دقيقتين على الأقل من الآن.",
+    "Pick a time within the next year." to "اختر وقتاً خلال السنة القادمة.",
+    "Scheduled messages" to "الرسائل المجدولة",
+    "No scheduled messages" to "لا توجد رسائل مجدولة",
+    "Messages you schedule in this chat show up here until they are sent." to "تظهر هنا الرسائل التي تجدولها في هذه المحادثة إلى أن تُرسل.",
+    "Send now" to "إرسال الآن",
+    "Send this message now instead of at its scheduled time?" to "هل تريد إرسال هذه الرسالة الآن بدلاً من وقتها المحدد؟",
+    "Delete scheduled message" to "حذف الرسالة المجدولة",
+    "Delete this scheduled message? It will not be sent." to "هل تريد حذف هذه الرسالة المجدولة؟ لن تُرسل.",
+    "Edit scheduled message" to "تعديل الرسالة المجدولة",
+    "Message scheduled for" to "تمت جدولة الرسالة في",
+    "This message can't be shown." to "لا يمكن عرض هذه الرسالة.",
+    "A scheduled message wasn't sent: you are no longer in that chat." to "لم تُرسل رسالة مجدولة: لم تعد في تلك المحادثة.",
+    "A scheduled message wasn't sent: that chat was deleted." to "لم تُرسل رسالة مجدولة: تم حذف تلك المحادثة.",
+    "A scheduled message wasn't sent: the chat's encryption key changed." to "لم تُرسل رسالة مجدولة: تغيّر مفتاح تشفير المحادثة.",
+    "A scheduled message wasn't sent: that chat is now shared with another server." to "لم تُرسل رسالة مجدولة: أصبحت تلك المحادثة مشتركة مع خادم آخر.",
+    "A scheduled message wasn't sent: you are no longer allowed to post there." to "لم تُرسل رسالة مجدولة: لم يعد مسموحاً لك بالنشر هناك.",
+    "A scheduled message couldn't be sent." to "تعذّر إرسال رسالة مجدولة."
+)
+
+internal val ScheduledRu: Map<String, String> = mapOf(
+    "Schedule message" to "Запланировать сообщение",
+    "Schedule" to "Запланировать",
+    "In 1 hour" to "Через 1 час",
+    "Tonight 20:00" to "Сегодня вечером 20:00",
+    "Tomorrow 09:00" to "Завтра 09:00",
+    "Pick date & time" to "Выбрать дату и время",
+    "Send at" to "Отправить",
+    "Choose when to send this message." to "Выберите, когда отправить это сообщение.",
+    "Pick a time at least 2 minutes from now." to "Выберите время минимум через 2 минуты.",
+    "Pick a time within the next year." to "Выберите время в пределах ближайшего года.",
+    "Scheduled messages" to "Запланированные сообщения",
+    "No scheduled messages" to "Нет запланированных сообщений",
+    "Messages you schedule in this chat show up here until they are sent." to "Сообщения, запланированные в этом чате, отображаются здесь до отправки.",
+    "Send now" to "Отправить сейчас",
+    "Send this message now instead of at its scheduled time?" to "Отправить это сообщение сейчас, а не в запланированное время?",
+    "Delete scheduled message" to "Удалить запланированное сообщение",
+    "Delete this scheduled message? It will not be sent." to "Удалить это запланированное сообщение? Оно не будет отправлено.",
+    "Edit scheduled message" to "Изменить запланированное сообщение",
+    "Message scheduled for" to "Сообщение запланировано на",
+    "This message can't be shown." to "Это сообщение нельзя показать.",
+    "A scheduled message wasn't sent: you are no longer in that chat." to "Запланированное сообщение не отправлено: вы больше не в этом чате.",
+    "A scheduled message wasn't sent: that chat was deleted." to "Запланированное сообщение не отправлено: чат удалён.",
+    "A scheduled message wasn't sent: the chat's encryption key changed." to "Запланированное сообщение не отправлено: ключ шифрования чата изменился.",
+    "A scheduled message wasn't sent: that chat is now shared with another server." to "Запланированное сообщение не отправлено: этот чат теперь общий с другим сервером.",
+    "A scheduled message wasn't sent: you are no longer allowed to post there." to "Запланированное сообщение не отправлено: вам больше нельзя писать там.",
+    "A scheduled message couldn't be sent." to "Не удалось отправить запланированное сообщение."
+)
+
+internal val ScheduledTr: Map<String, String> = mapOf(
+    "Schedule message" to "Mesajı zamanla",
+    "Schedule" to "Zamanla",
+    "In 1 hour" to "1 saat sonra",
+    "Tonight 20:00" to "Bu akşam 20:00",
+    "Tomorrow 09:00" to "Yarın 09:00",
+    "Pick date & time" to "Tarih ve saat seç",
+    "Send at" to "Gönderim zamanı",
+    "Choose when to send this message." to "Bu mesajın ne zaman gönderileceğini seçin.",
+    "Pick a time at least 2 minutes from now." to "Şu andan en az 2 dakika sonrası için bir zaman seçin.",
+    "Pick a time within the next year." to "Gelecek yıl içinde bir zaman seçin.",
+    "Scheduled messages" to "Zamanlanmış mesajlar",
+    "No scheduled messages" to "Zamanlanmış mesaj yok",
+    "Messages you schedule in this chat show up here until they are sent." to "Bu sohbette zamanladığınız mesajlar gönderilene kadar burada görünür.",
+    "Send now" to "Şimdi gönder",
+    "Send this message now instead of at its scheduled time?" to "Bu mesaj zamanlanan saat yerine şimdi gönderilsin mi?",
+    "Delete scheduled message" to "Zamanlanmış mesajı sil",
+    "Delete this scheduled message? It will not be sent." to "Bu zamanlanmış mesaj silinsin mi? Gönderilmeyecek.",
+    "Edit scheduled message" to "Zamanlanmış mesajı düzenle",
+    "Message scheduled for" to "Mesaj şu zamana zamanlandı:",
+    "This message can't be shown." to "Bu mesaj gösterilemiyor.",
+    "A scheduled message wasn't sent: you are no longer in that chat." to "Zamanlanmış bir mesaj gönderilmedi: artık o sohbette değilsiniz.",
+    "A scheduled message wasn't sent: that chat was deleted." to "Zamanlanmış bir mesaj gönderilmedi: o sohbet silindi.",
+    "A scheduled message wasn't sent: the chat's encryption key changed." to "Zamanlanmış bir mesaj gönderilmedi: sohbetin şifreleme anahtarı değişti.",
+    "A scheduled message wasn't sent: that chat is now shared with another server." to "Zamanlanmış bir mesaj gönderilmedi: o sohbet artık başka bir sunucuyla paylaşılıyor.",
+    "A scheduled message wasn't sent: you are no longer allowed to post there." to "Zamanlanmış bir mesaj gönderilmedi: artık orada mesaj gönderme izniniz yok.",
+    "A scheduled message couldn't be sent." to "Zamanlanmış bir mesaj gönderilemedi."
+)
