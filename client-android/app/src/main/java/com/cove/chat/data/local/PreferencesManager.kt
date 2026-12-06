@@ -83,6 +83,31 @@ class PreferencesManager(context: Context) {
         get() = prefs.getBoolean("keep_connected", true)
         set(value) = prefs.edit().putBoolean("keep_connected", value).apply()
 
+    /** "Background connection" (Settings > Notifications): `auto`, `unifiedpush` or `persistent` (see `push.BackgroundChoice`). */
+    var backgroundChoice: String
+        get() = com.cove.chat.push.BackgroundChoice.normalize(prefs.getString("background_choice", null))
+        set(value) = prefs.edit().putString("background_choice", value).apply()
+
+    /** The server's VAPID public key from /api/server-info, or blank when the server has push off (cached; refreshed in the background). */
+    var pushVapidKey: String
+        get() = prefs.getString("push_vapid_key", "") ?: ""
+        set(value) = prefs.edit().putString("push_vapid_key", value).apply()
+
+    /** When /api/server-info was last asked about push (epoch ms). */
+    var pushInfoCheckedMs: Long
+        get() = prefs.getLong("push_info_checked", 0L)
+        set(value) = prefs.edit().putLong("push_info_checked", value).apply()
+
+    /** The server holds this device's UnifiedPush endpoint, so the persistent connection can be stopped. */
+    var pushRegistered: Boolean
+        get() = prefs.getBoolean("push_registered", false)
+        set(value) = prefs.edit().putBoolean("push_registered", value).apply()
+
+    /** The server refused this device's push endpoint (not an allowed address), so UnifiedPush cannot be used for now. */
+    var pushEndpointRejected: Boolean
+        get() = prefs.getBoolean("push_endpoint_rejected", false)
+        set(value) = prefs.edit().putBoolean("push_endpoint_rejected", value).apply()
+
     /** Self-update (sideloaded builds): download new versions automatically on unmetered Wi-Fi. Off by default; installing always needs a tap. */
     var updateAutoDownload: Boolean
         get() = prefs.getBoolean("update_auto_download", false)
@@ -192,6 +217,8 @@ class PreferencesManager(context: Context) {
             .remove("user_id")
             .remove("username")
             .remove("avatar_id")
+            .remove("push_registered")
+            .remove("push_endpoint_rejected")
             // The passcode protects this account on this phone; it goes with the account.
             .remove("lock_hash")
             .remove("lock_salt")

@@ -36,6 +36,28 @@ type Config struct {
 	Cluster      ClusterConfig      `toml:"cluster"`
 	Federation   FederationConfig   `toml:"federation"`
 	LinkPreview  LinkPreviewConfig  `toml:"link_preview"`
+	Push         PushConfig         `toml:"push"`
+}
+
+// PushConfig switches on push notifications: content-free wake-ups for devices whose owner is offline (Web Push for
+// the browser app, UnifiedPush for Android). OFF by default because turning it on makes this server contact the
+// push services people's devices use (Mozilla, Google, Apple, their UnifiedPush distributor). Those services see
+// that a wake-up happened, when, and for which device, but never message text, sender or chat name: the payload is
+// only a chat id and a message id, and it is encrypted for the device (RFC 8291).
+type PushConfig struct {
+	Enabled bool `toml:"enabled"`
+	// VAPIDPublicKey and VAPIDPrivateKey (base64url) are the server's identity towards browser push services. Leave
+	// both empty to let the server generate a pair on first start and keep it in the database; set both to pin one
+	// (for instance to keep browser subscriptions valid when you rebuild the database).
+	VAPIDPublicKey  string `toml:"vapid_public_key"`
+	VAPIDPrivateKey string `toml:"vapid_private_key"`
+	// Subscriber is the contact put in the VAPID token ("mailto:you@example.com" or an https URL) so a push service
+	// can reach you if your server misbehaves. Default: https://<server.domain>.
+	Subscriber string `toml:"subscriber"`
+	// AllowPrivateEndpoints lets people register push endpoints on private, loopback or link-local addresses and
+	// over plain http. Needed only when your UnifiedPush distributor (ntfy, NextPush) runs on your own network.
+	// It disables the SSRF protection of the push client, so enable it only for such a setup.
+	AllowPrivateEndpoints bool `toml:"allow_private_endpoints"`
 }
 
 // LinkPreviewConfig switches on POST /api/link-preview, the server-side page fetch the browser client uses to build

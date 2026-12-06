@@ -127,6 +127,9 @@ dependencies {
     // Opus codec for the encrypted UDP call path (air-gapped servers)
     implementation(libs.concentus)
 
+    // UnifiedPush connector: content-free wake-ups from a push distributor so the app need not hold a connection open
+    implementation(libs.unifiedpush.connector)
+
     // Zstandard Compression (Matches Web Client WASM)
     // The Android AAR carries the per-ABI native libs; the plain JVM jar fails to load on devices.
     implementation("${libs.zstd.jni.get()}@aar")

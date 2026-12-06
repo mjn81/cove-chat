@@ -394,10 +394,11 @@ fun NotificationSettings() {
         CoveSwitchRow("Notify for @everyone in muted chats", notifyEveryone, caption = "Let @everyone and @here mentions notify you even when a chat is muted. A direct @mention of you always notifies.") {
             notifyEveryone = it; prefs.notifyEveryoneInMuted = it
         }
-        CoveSwitchRow("Stay connected in the background", keepConnected, caption = "Keeps a quiet notification so messages and incoming calls reach you even when Cove is closed.") {
+        CoveSwitchRow("Notify me when Cove is closed", keepConnected, caption = "Lets messages reach you even when Cove is closed. How is chosen below.") {
             keepConnected = it; prefs.keepConnected = it
             com.cove.chat.service.BackgroundConnection.sync(context)
         }
+        if (keepConnected) BackgroundConnectionSection()
         if (!systemAllowed) {
             Text("Android notification permission is off.", color = MaterialTheme.colorScheme.error, fontSize = CoveType.label.fontSize)
             Text(
@@ -405,8 +406,56 @@ fun NotificationSettings() {
                 modifier = Modifier.clickable { if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) ask.launch(Manifest.permission.POST_NOTIFICATIONS) }.padding(vertical = 8.dp)
             )
         } else {
-            Text("There is no push service on a self-hosted server, so Cove keeps its own connection open to notify you.", color = c.textMuted, fontSize = CoveType.caption.fontSize)
+            Text("Wake-ups never contain message text, names or chat titles; your phone fetches and decrypts the message itself.", color = c.textMuted, fontSize = CoveType.caption.fontSize)
         }
+    }
+}
+
+/** Settings > Notifications > Background connection: UnifiedPush (no persistent connection) or a persistent connection. */
+@Composable
+private fun BackgroundConnectionSection() {
+    val c = CoveTheme.extendedColors
+    val prefs = CoveApp.instance.preferencesManager
+    val context = LocalContext.current
+    var choice by remember { mutableStateOf(prefs.backgroundChoice) }
+    var tick by remember { mutableStateOf(0) }
+    val serverPush = prefs.pushVapidKey.isNotBlank()
+    val distributors = remember(tick) { com.cove.chat.push.PushRegistration.distributors(context) }
+    val selected = remember(tick) { com.cove.chat.push.PushRegistration.selectedDistributor(context) }
+    val plan = remember(tick, choice) { com.cove.chat.push.BackgroundMode.plan(CoveApp.instance) }
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text("Background connection", color = c.textPrimary, fontWeight = FontWeight.Bold, fontSize = CoveType.body.fontSize)
+        CoveChoiceList(
+            listOf(
+                com.cove.chat.push.BackgroundChoice.AUTO to "Automatic",
+                com.cove.chat.push.BackgroundChoice.UNIFIED_PUSH to "UnifiedPush",
+                com.cove.chat.push.BackgroundChoice.PERSISTENT to "Persistent connection",
+            ),
+            choice
+        ) { v ->
+            choice = v; prefs.backgroundChoice = v
+            com.cove.chat.service.BackgroundConnection.sync(context)
+            tick++
+        }
+        if (choice != com.cove.chat.push.BackgroundChoice.PERSISTENT) {
+            when {
+                !serverPush -> Text("This server has push notifications turned off, so Cove keeps its own connection open.", color = c.textMuted, fontSize = CoveType.caption.fontSize)
+                distributors.isEmpty() -> Text("Install a UnifiedPush distributor app (such as ntfy) to use push; until then Cove keeps its own connection open.", color = c.textMuted, fontSize = CoveType.caption.fontSize)
+                prefs.pushEndpointRejected -> Text("The server cannot reach your push service (its address is not allowed), so Cove keeps its own connection open.", color = MaterialTheme.colorScheme.error, fontSize = CoveType.caption.fontSize)
+                plan.usePush -> Text("Using UnifiedPush: no background connection is kept open.", color = c.textMuted, fontSize = CoveType.caption.fontSize)
+            }
+            if (serverPush && distributors.size > 1) {
+                Text("Push distributor", color = c.textPrimary, fontWeight = FontWeight.Bold, fontSize = CoveType.body.fontSize)
+                CoveChoiceList(distributors.map { it to it }, selected ?: "") { pkg ->
+                    com.cove.chat.push.PushRegistration.chooseDistributor(context, pkg)
+                    com.cove.chat.service.BackgroundConnection.sync(context)
+                    tick++
+                }
+            }
+        } else {
+            Text("Uses more battery, and a quiet notification stays visible.", color = c.textMuted, fontSize = CoveType.caption.fontSize)
+        }
+        Text("Incoming calls only ring while the persistent connection is on.", color = c.textMuted, fontSize = CoveType.caption.fontSize)
     }
 }
 

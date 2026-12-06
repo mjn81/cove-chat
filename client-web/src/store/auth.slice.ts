@@ -10,6 +10,7 @@ import { connectWS, disconnectWS } from './ws.manager';
 import { useChannelStore } from './channels.slice';
 import { clearDesktopSession, loadDesktopSession, saveDesktopSession } from '@/lib/desktop-session';
 import { wipeLocalData } from '@/lib/wipe';
+import { dropLocalSubscription } from '@/domains/push/lib/push-client';
 import { evictStaleAvatars, prewarmAvatars } from '@/lib/avatarCache';
 import { loadChannelCache } from '@/lib/channel-cache';
 import { getCacheKey } from '@/lib/cacheCrypto';
@@ -170,6 +171,8 @@ export const useAuthStore = create<AuthSlice>()(
 				disconnectWS();
 				useChannelStore.getState().resetChannels();
 				clearDesktopToken();
+				// The server dropped this session's push subscription with the session; drop the browser's own too.
+				await dropLocalSubscription();
 				// Nothing decrypted may outlive the session on this device.
 				await wipeLocalData();
 

@@ -556,7 +556,14 @@
     "microphone_n": "میکروفون {{id}}",
     "bots": "ربات‌ها",
     "notifications_everyone_muted": "اعلان @everyone در گفتگوهای بی‌صدا",
-    "notifications_everyone_muted_desc": "گفتگوهای بی‌صدا همچنان وقتی کسی شما را با نام منشن کند هشدار می‌دهند. این گزینه را روشن کنید تا از @everyone و @here هم باخبر شوید."
+    "notifications_everyone_muted_desc": "گفتگوهای بی‌صدا همچنان وقتی کسی شما را با نام منشن کند هشدار می‌دهند. این گزینه را روشن کنید تا از @everyone و @here هم باخبر شوید.",
+    "notifications_push": "اعلان‌های فوری (Push)",
+    "notifications_push_desc": "وقتی Cove بسته است، با رسیدن پیام اعلان بگیرید. اعلان متن، نام فرستنده یا نام گفتگو را در خود ندارد؛ مرورگر شما فقط می‌فهمد چیز تازه‌ای رسیده است.",
+    "notifications_push_denied": "اعلان‌ها برای این سایت مسدود شده‌اند. ابتدا در تنظیمات مرورگر اجازه دهید.",
+    "notifications_push_failed": "روشن کردن اعلان‌های فوری ممکن نشد.",
+    "push_title": "پیام جدید",
+    "push_body": "برای خواندن، Cove را باز کنید.",
+    "push_body_many": "{{n}} پیام جدید. برای خواندن، Cove را باز کنید."
   },
   "image_editor": {
     "title": "ویرایش عکس",
@@ -1534,6 +1541,10 @@
   },
   "apiErrors": {
     "account_delete_failed": "حذف حساب انجام نشد.",
+    "push_disabled": "اعلان‌های فوری روی این سرور خاموش است.",
+    "push_invalid_endpoint": "این نشانی اعلان فوری مجاز نیست.",
+    "push_invalid_subscription": "این ثبت اعلان فوری معتبر نیست.",
+    "push_failed": "ذخیرهٔ ثبت اعلان فوری ممکن نشد.",
     "account_not_addable": "این حساب را نمی‌توان به گفتگو اضافه کرد.",
     "cannot_add_members": "شما اجازه افزودن عضو را ندارید.",
     "saved_channel_restricted": "این کار در پیام‌های ذخیره‌شده امکان‌پذیر نیست.",

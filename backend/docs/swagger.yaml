@@ -1736,6 +1736,58 @@ definitions:
         example: 2026-01
         type: string
     type: object
+  internal_api.PushInfo:
+    properties:
+      unified_push:
+        description: UnifiedPush is true when the server accepts UnifiedPush endpoints
+          (Android).
+        example: true
+        type: boolean
+      vapid_public_key:
+        description: VAPIDPublicKey is the key a browser passes as applicationServerKey
+          when subscribing (base64url).
+        example: BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U
+        type: string
+    type: object
+  internal_api.PushKeys:
+    properties:
+      auth:
+        type: string
+      p256dh:
+        type: string
+    type: object
+  internal_api.PushSubscribeRequest:
+    properties:
+      endpoint:
+        description: Endpoint is the https URL of the push service; it is where the
+          server POSTs the wake-up.
+        example: https://push.example.net/wpush/v1/abc
+        type: string
+      keys:
+        allOf:
+        - $ref: '#/definitions/internal_api.PushKeys'
+        description: Keys are required for webpush. For unifiedpush they are optional,
+          but both or none.
+      notify_all_in_muted:
+        description: NotifyAllInMuted mirrors the device's "notify for @everyone in
+          muted chats" switch (default false).
+        type: boolean
+      provider:
+        description: Provider is "webpush" or "unifiedpush".
+        example: webpush
+        type: string
+    type: object
+  internal_api.PushSubscriptionStatus:
+    properties:
+      notify_all_in_muted:
+        type: boolean
+      provider:
+        example: webpush
+        type: string
+      subscribed:
+        example: true
+        type: boolean
+    type: object
   internal_api.RegisterRequest:
     properties:
       captcha:
@@ -1869,6 +1921,11 @@ definitions:
         - $ref: '#/definitions/internal_api.PrivacyNoticeInfo'
         description: PrivacyNotice is present when the server asks people to accept
           a privacy notice at sign-up.
+      push:
+        allOf:
+        - $ref: '#/definitions/internal_api.PushInfo'
+        description: 'Push is present when push notifications are enabled: the VAPID
+          public key browsers subscribe with. Additive.'
       registration_mode:
         description: RegistrationMode is "open", "invite_only" or "closed".
         example: invite_only
@@ -7472,6 +7529,111 @@ paths:
       summary: Credits for the built-in emoji and stickers
       tags:
       - emoji
+  /api/push/subscriptions:
+    delete:
+      description: |-
+        Removes the push subscription of the session making the request. Idempotent.
+        **Access:** Authenticated.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_api.StatusResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "404":
+          description: Push is switched off on this server
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Unregister this device from push notifications
+      tags:
+      - push
+    get:
+      description: |-
+        Reports whether the session making the request has a push subscription (the endpoint itself is never returned).
+        **Access:** Authenticated.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_api.PushSubscriptionStatus'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "404":
+          description: Push is switched off on this server
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Is this device registered for push?
+      tags:
+      - push
+    post:
+      consumes:
+      - application/json
+      description: |-
+        Optional, OFF by default (config `[push] enabled`; reported as `push` in /api/server-info). Stores where to send the
+        wake-up for the device making the request (one subscription per session; posting again replaces it). **Privacy:**
+        a push never contains message text, sender or chat name; it is `{type, channel_id, message_id, unread}` encrypted for
+        the device (RFC 8291), and the device fetches and decrypts the message itself. Only members who are offline (no live
+        socket on any node) are pushed, following the chat's mute and mention rules, at most once per chat per ~10 s.
+        The endpoint must be https and may not point at a loopback, private, link-local or metadata address (checked again
+        at connect time). It is never logged or returned. The subscription is removed on logout, session termination or
+        when the push service answers 404/410.
+        **Access:** Authenticated.
+      parameters:
+      - description: The subscription
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_api.PushSubscribeRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_api.PushSubscriptionStatus'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "404":
+          description: Push is switched off on this server
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Register this device for push notifications
+      tags:
+      - push
   /api/register:
     post:
       consumes:

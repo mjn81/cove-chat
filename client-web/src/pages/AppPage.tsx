@@ -10,6 +10,7 @@ import { MacDragStrip } from '@/domains/desktop/components/mac-drag-region';
 import { useAppShellChrome } from '@/domains/desktop/hooks/use-app-shell-chrome';
 import { useNotificationOpen } from '@/domains/desktop/hooks/use-notification-open';
 import { useWindowVisibility } from '@/domains/desktop/hooks/use-window-visibility';
+import { usePushSync } from '@/domains/push/hooks/use-push-sync';
 import RightSidebar from '@/components/Layout/RightSidebar';
 import { NavStrip } from '@/components/Layout/NavStrip';
 import ChatArea from '@/components/ChatArea';
@@ -49,6 +50,8 @@ export default function AppPage() {
 	useNotificationOpen();
 	// While the window is hidden in the tray the open chat no longer suppresses notifications.
 	useWindowVisibility();
+	// Browser push: keeps the subscription registered and opens the chat a notification click asked for.
+	usePushSync();
 	const {
 		isRightSidebarOpen,
 		setLeftSidebarOpen,
