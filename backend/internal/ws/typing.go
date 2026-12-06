@@ -98,34 +98,37 @@ func (c *Client) handleTyping(raw *models.WSMessage) error {
 
 // fanoutTyping delivers a typing event to this node's sockets of the channel's active members, leaving out the
 // sender and everyone who has blocked the sender. A full send queue skips the event: the next one supersedes it.
-// The store is only read outside the hub lock: the lock is held just long enough to copy the online recipients.
+// The store is never read under the hub lock, and a socket's send channel is never touched outside it: unregister
+// closes that channel under the lock, so delivery looks the sockets up again while holding it.
 func (h *Hub) fanoutTyping(channelID, senderID string, msg *models.WSMessage) {
 	members, err := h.store.GetChannelMembers(channelID)
 	if err != nil {
 		return
 	}
-	type recipient struct {
-		userID  string
-		clients []*Client
-	}
-	var online []recipient
+	var online []string
 	h.mu.RLock()
 	for _, m := range members {
-		if m.UserID == senderID || m.Status != models.StatusActive {
-			continue
-		}
-		if clients := h.clients[m.UserID]; len(clients) > 0 {
-			online = append(online, recipient{m.UserID, append([]*Client(nil), clients...)})
+		if m.UserID != senderID && m.Status == models.StatusActive && len(h.clients[m.UserID]) > 0 {
+			online = append(online, m.UserID)
 		}
 	}
 	h.mu.RUnlock()
 
-	env := &envelope{channelID: channelID, senderID: senderID, msg: msg}
-	for _, r := range online {
-		if h.store.IsBlocked(r.userID, senderID) {
-			continue
+	recipients := online[:0]
+	for _, uid := range online {
+		if !h.store.IsBlocked(uid, senderID) {
+			recipients = append(recipients, uid)
 		}
-		for _, c := range r.clients {
+	}
+	h.deliverTyping(recipients, &envelope{channelID: channelID, senderID: senderID, msg: msg})
+}
+
+// deliverTyping queues env on the sockets the users have now, skipping any whose queue is full.
+func (h *Hub) deliverTyping(userIDs []string, env *envelope) {
+	h.mu.RLock()
+	defer h.mu.RUnlock()
+	for _, uid := range userIDs {
+		for _, c := range h.clients[uid] {
 			select {
 			case c.send <- env:
 			default:
