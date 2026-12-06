@@ -33,7 +33,12 @@ interface FileMetadata {
 	thumb_ciphertext?: string;
 	thumb_nonce?: string;
 	as_document?: boolean;
+	/** A GIF from the GIF picker: opened automatically and shown as a looping animation. */
+	gif?: boolean;
 }
+
+/** A GIF sent from the picker: small, so it is opened without a tap (the server caps it at 4 MiB). */
+const isPickedGif = (m: FileMetadata) => m.gif === true && m.mime === 'image/gif' && m.size > 0 && m.size <= 8 * 1024 * 1024;
 
 export const FileBubble = memo(({ msg }: FileBubbleProps) => {
 	const { t } = useTranslation();
@@ -78,7 +83,7 @@ export const FileBubble = memo(({ msg }: FileBubbleProps) => {
 				const isOwn = currentUser?.id === msg.sender_id;
 				if (
 					!hasOpened &&
-					isOwn &&
+					(isOwn || isPickedGif(parsed)) &&
 					!parsed.as_document &&
 					(parsed.mime.startsWith('image/') || parsed.mime.startsWith('video/'))
 				) {

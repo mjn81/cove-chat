@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
-import { hasComposer, insertIntoComposer, registerComposer, sendStickerFromPanel } from './composer-bridge';
+import { hasComposer, insertIntoComposer, registerComposer, sendGifFromPanel, sendStickerFromPanel } from './composer-bridge';
 
-const make = () => ({ insert: vi.fn(), sticker: vi.fn() });
+const make = () => ({ insert: vi.fn(), sticker: vi.fn(), gif: vi.fn() });
 
 describe('composer bridge', () => {
 	it('does nothing without a composer', () => {
@@ -16,6 +16,8 @@ describe('composer bridge', () => {
 		sendStickerFromPanel('p', { id: 's' } as never);
 		expect(h.insert).toHaveBeenCalledWith('😀', { keyboard: true });
 		expect(h.sticker).toHaveBeenCalledWith('p', { id: 's' });
+		sendGifFromPanel({ id: 'g1', width: 1, height: 1 });
+		expect(h.gif).toHaveBeenCalledWith({ id: 'g1', width: 1, height: 1 });
 		off();
 		expect(hasComposer()).toBe(false);
 	});

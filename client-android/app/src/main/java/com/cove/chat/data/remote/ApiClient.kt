@@ -507,6 +507,16 @@ class ApiClient(private val prefs: PreferencesManager) {
         client.get(url("/api/files/$fileId")) { bearer() }.ok().body<ByteArray>()
     }
 
+    // ── GIF search (optional; the server proxies the provider, the app never contacts it) ───────────────────────────
+
+    /** Trending (blank [query]) or search results; fails with 404 when the admin has GIFs off. */
+    suspend fun getGifs(query: String, pos: String?): Result<com.cove.chat.data.model.GifPage> = runCatching {
+        client.get(url(com.cove.chat.emoji.GifLogic.listPath(query, pos))) { bearer() }.ok().body()
+    }
+
+    /** The bytes of one GIF through the proxy: the small preview rendition, or the full GIF to send. */
+    suspend fun getGifBytes(id: String, full: Boolean): Result<ByteArray> = getBytes(com.cove.chat.emoji.GifLogic.mediaPath(id, full))
+
     // ── Emoji, stickers and packs (docs/packs-api.md) ────────────────────────
 
     /** Raw bytes of a server-relative asset path (sprite sheets, sticker images, animated emoji); needs the session. */

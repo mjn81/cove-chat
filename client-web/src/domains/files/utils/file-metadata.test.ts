@@ -15,6 +15,11 @@ describe('buildFileMetadata', () => {
 		});
 	});
 
+	it('marks GIFs from the picker and leaves the flag out otherwise', () => {
+		expect(JSON.parse(buildFileMetadata({ ...base, gif: true })).gif).toBe(true);
+		expect('gif' in JSON.parse(buildFileMetadata(base))).toBe(false);
+	});
+
 	it('includes thumbnails, duration, document and processing flags only when given', () => {
 		const parsed = JSON.parse(
 			buildFileMetadata({

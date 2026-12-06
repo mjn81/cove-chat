@@ -28,6 +28,8 @@ type ServerInfoResponse struct {
 	// LinkPreview is true when POST /api/link-preview is enabled. Off by default: enabling it means the server sees the
 	// URLs people preview. Additive.
 	LinkPreview bool `json:"link_preview" example:"false"`
+	// Gifs is present when the GIF picker is enabled (config [gifs]): the picker button is shown only then. Additive.
+	Gifs *GifInfo `json:"gifs,omitempty"`
 	// Push is present when push notifications are enabled: the VAPID public key browsers subscribe with. Additive.
 	Push *PushInfo `json:"push,omitempty"`
 }
@@ -56,6 +58,9 @@ func (h *Handler) GetServerInfo(w http.ResponseWriter, r *http.Request) {
 		Demo:             h.Demo.Enabled,
 		FederationDomain: h.Federation.Domain(),
 		LinkPreview:      h.LinkPreviews != nil,
+	}
+	if h.Gifs != nil {
+		info.Gifs = &GifInfo{Provider: h.Gifs.Provider().Name(), Attribution: h.Gifs.Provider().Attribution()}
 	}
 	info.CaptchaRequired = h.captchaOn() && !info.NeedsOwner
 	emoji := h.emojiSettings()

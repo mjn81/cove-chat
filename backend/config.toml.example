@@ -262,6 +262,26 @@ mode = "open"
 # enabled = false
 # rate_per_minute = 20   # previews one account may request per minute
 
+# ── GIF search ────────────────────────────────────────────────────────────
+# Adds a GIF tab to the composer's emoji panel: trending plus search. Off by default. When on, THIS server talks to
+# the GIF provider for everyone: search words, trending and the GIF files all go through it, so members' devices
+# never contact the provider and the provider never sees their IP addresses (it sees only this server's). The server
+# never logs search words. Only GIPHY is supported (Google shut Tenor's API down on 30 June 2026). Get a key at
+# developers.giphy.com; GIPHY's terms ask for the "Powered by GIPHY" credit, which the picker shows. A picked GIF is
+# downloaded through the server and sent as a normal end-to-end encrypted attachment.
+# Limits: provider hosts only (giphy.com), never a private address, no redirects, 4 MiB per GIF, 8 s, results cached
+# for a few minutes, rate limited per account. Needs a restart. The key can also come from COVE_GIFS_API_KEY and is
+# never shown by the API or the admin panel.
+[gifs]
+# enabled = false
+# provider = "giphy"
+# api_key = ""
+# rating = "pg-13"        # g, pg, pg-13 or r
+# rate_per_minute = 60    # picker calls one account may make per minute
+# Development only: aim the proxy at a local fake of the API (go run ./cmd/gifmock). Needs both lines.
+# dev_base_url = "http://127.0.0.1:4690"
+# dev_allow_loopback = true
+
 # ── Push notifications ────────────────────────────────────────────────────
 # Wakes the devices of members who are offline when a message arrives: Web Push for the browser app, UnifiedPush for
 # the Android app. Off by default because enabling it makes this server contact the push services people's devices

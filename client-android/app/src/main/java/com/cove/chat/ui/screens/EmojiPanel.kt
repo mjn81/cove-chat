@@ -117,10 +117,20 @@ private val CategoryTitles = mapOf(
  * Tapping an emoji inserts it and the panel stays open. Stickers are offered only when [onSticker] is set.
  */
 @Composable
-fun EmojiStickerPanel(height: androidx.compose.ui.unit.Dp, onEmoji: (String) -> Unit, onSticker: ((String, PackItem) -> Unit)?, onDismiss: () -> Unit) {
+fun EmojiStickerPanel(
+    height: androidx.compose.ui.unit.Dp, onEmoji: (String) -> Unit, onSticker: ((String, PackItem) -> Unit)?, onDismiss: () -> Unit,
+    /** Sends a GIF; the GIFs tab appears only when this is set and the server has the GIF picker on. */
+    onGif: ((com.cove.chat.data.model.GifResult) -> Unit)? = null,
+) {
     val c = CoveTheme.extendedColors
     val prefs = CoveApp.instance.preferencesManager
     var tab by remember { mutableStateOf(if (onSticker != null && prefs.panelTab == "stickers") "stickers" else "emoji") }
+    // Off by default on the server: the tab is added once the server says so (asked at most every few minutes).
+    var gifInfo by remember { mutableStateOf<com.cove.chat.data.model.GifInfo?>(null) }
+    LaunchedEffect(onGif != null) { if (onGif != null) gifInfo = GifFeature.info() }
+    val tabIds = remember(onSticker != null, gifInfo != null && onGif != null) {
+        listOf("emoji") + listOfNotNull("stickers".takeIf { onSticker != null }, "gifs".takeIf { gifInfo != null && onGif != null })
+    }
     var searching by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
     var tone by remember { mutableStateOf(prefs.emojiSkinTone) }
@@ -148,17 +158,18 @@ fun EmojiStickerPanel(height: androidx.compose.ui.unit.Dp, onEmoji: (String) -> 
                 }
                 LaunchedEffect(Unit) { focus.requestFocus() }
             } else {
-                if (onSticker != null) {
-                    listOf("emoji" to "Emoji", "stickers" to "Stickers").forEach { (id, label) ->
+                if (tabIds.size > 1) {
+                    tabIds.map { it to when (it) { "stickers" -> "Stickers"; "gifs" -> "GIFs"; else -> "Emoji" } }.forEach { (id, label) ->
                         val on = tab == id
-                        Column(Modifier.weight(1f).fillMaxHeight().clickable { tab = id; prefs.panelTab = id }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                        Column(Modifier.weight(1f).fillMaxHeight().clickable { tab = id; if (id != "gifs") prefs.panelTab = id }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                             Text(label, color = if (on) c.textPrimary else c.textMuted, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                             Spacer(Modifier.height(4.dp))
                             Box(Modifier.width(36.dp).height(2.dp).clip(CircleShape).background(if (on) MaterialTheme.colorScheme.primary else androidx.compose.ui.graphics.Color.Transparent))
                         }
                     }
                 } else Spacer(Modifier.weight(1f))
-                Box(Modifier.size(44.dp).clickable { searching = true }, contentAlignment = Alignment.Center) {
+                // The GIFs tab has its own search box.
+                if (tab != "gifs") Box(Modifier.size(44.dp).clickable { searching = true }, contentAlignment = Alignment.Center) {
                     Icon(Icons.Outlined.Search, if (tab == "stickers") "Search stickers" else "Search emoji", tint = c.textMuted, modifier = Modifier.size(22.dp))
                 }
                 if (tab == "emoji") Box {
@@ -177,13 +188,20 @@ fun EmojiStickerPanel(height: androidx.compose.ui.unit.Dp, onEmoji: (String) -> 
                 }
             }
         }
-        if (onSticker != null) {
-            // Telegram-style: swipe sideways between Emoji and Stickers; the strip above follows the page.
-            val pager = androidx.compose.foundation.pager.rememberPagerState(initialPage = if (tab == "stickers") 1 else 0) { 2 }
-            LaunchedEffect(tab) { if (pager.currentPage != (if (tab == "stickers") 1 else 0)) pager.animateScrollToPage(if (tab == "stickers") 1 else 0) }
-            LaunchedEffect(pager.settledPage) { val t = if (pager.settledPage == 1) "stickers" else "emoji"; if (t != tab) { tab = t; prefs.panelTab = t } }
+        if (tabIds.size > 1) {
+            // Telegram-style: swipe sideways between Emoji, Stickers and GIFs; the strip above follows the page.
+            val pager = androidx.compose.foundation.pager.rememberPagerState(initialPage = tabIds.indexOf(tab).coerceAtLeast(0)) { tabIds.size }
+            LaunchedEffect(tab, tabIds) { val i = tabIds.indexOf(tab).coerceAtLeast(0); if (pager.currentPage != i) pager.animateScrollToPage(i) }
+            LaunchedEffect(pager.settledPage) {
+                val t = tabIds.getOrNull(pager.settledPage) ?: "emoji"
+                if (t != tab) { tab = t; if (t != "gifs") prefs.panelTab = t }
+            }
             androidx.compose.foundation.pager.HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth(), beyondViewportPageCount = 0, userScrollEnabled = !searching) { page ->
-                if (page == 1) StickerTab(onSticker, query) else EmojiTab(onEmoji, query, tone) { query = "" }
+                when (tabIds.getOrNull(page)) {
+                    "stickers" -> StickerTab(onSticker!!, query)
+                    "gifs" -> GifTab(gifInfo, onGif!!)
+                    else -> EmojiTab(onEmoji, query, tone) { query = "" }
+                }
             }
         } else Box(Modifier.weight(1f).fillMaxWidth()) { EmojiTab(onEmoji, query, tone) { query = "" } }
     }

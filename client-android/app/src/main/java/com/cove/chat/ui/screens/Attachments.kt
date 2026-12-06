@@ -161,7 +161,8 @@ suspend fun sendPrepared(
     asDocument: Boolean = false,
     durationSec: Int? = null,
     preview: ByteArray? = null,
-    replyToId: String? = null
+    replyToId: String? = null,
+    gif: Boolean = false
 ) {
     val app = CoveApp.instance
     val originalSize = bytes.size.toLong()
@@ -179,7 +180,8 @@ suspend fun sendPrepared(
         duration = durationSec,
         thumbCiphertext = thumbCipher,
         thumbNonce = thumbNonce,
-        processingStatus = if (type == "video") "processing" else null
+        processingStatus = if (type == "video") "processing" else null,
+        gif = if (gif) true else null
     )
     val ok = app.webSocketManager.sendChatMessage(channelId, metaJson.encodeToString(meta), type = type, compression = "zstd", replyToId = replyToId)
     if (!ok) error("Not connected. Try again.")

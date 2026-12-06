@@ -14,6 +14,7 @@ import (
 	"cove/backend/internal/config"
 	"cove/backend/internal/federation"
 	"cove/backend/internal/geoip"
+	"cove/backend/internal/gifs"
 	"cove/backend/internal/middleware"
 	"cove/backend/internal/models"
 	"cove/backend/internal/packs"
@@ -88,6 +89,8 @@ type Handler struct {
 
 	// LinkPreviews serves POST /api/link-preview. Nil (the default) means the feature is off and the route answers 404.
 	LinkPreviews *LinkPreviewService
+	// Gifs serves /api/gifs/*. Nil (the default) means the GIF picker is off and the routes answer 404.
+	Gifs *gifs.Service
 	// Push serves /api/push/subscriptions and fills the push block of /api/server-info. Nil (the default) means push is off and the routes answer 404.
 	Push *PushService
 
@@ -316,6 +319,9 @@ func NewRouter(h *Handler, globalRPS, authRPS float64) http.Handler {
 	mux.Handle("POST /api/interactions/{id}/{token}/callback", protectBot(h.InteractionCallback))
 
 	mux.Handle("POST /api/link-preview", protect(h.LinkPreview))
+	mux.Handle("GET /api/gifs/trending", protect(h.GifsTrending))
+	mux.Handle("GET /api/gifs/search", protect(h.GifsSearch))
+	mux.Handle("GET /api/gifs/{id}/media", protect(h.GifMedia))
 	mux.Handle("POST /api/push/subscriptions", protect(h.SubscribePush))
 	mux.Handle("GET /api/push/subscriptions", protect(h.GetPushSubscription))
 	mux.Handle("DELETE /api/push/subscriptions", protect(h.UnsubscribePush))

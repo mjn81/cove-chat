@@ -19,6 +19,8 @@ data class ServerInfo(
     @SerialName("privacy_notice") val privacyNotice: PrivacyNotice? = null,
     /** Present when the admin turned push notifications on; [PushInfo.vapidPublicKey] is the server's VAPID key. */
     val push: PushInfo? = null,
+    /** Present when the admin turned the GIF picker on (the Stickers panel then gets a GIFs tab). */
+    val gifs: GifInfo? = null,
 )
 
 /** The `push` block of `/api/server-info`. */

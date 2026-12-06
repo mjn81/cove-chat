@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { IconButton } from '@/components/icon-button';
 import { MediaViewer } from '@/components/media-viewer';
 import { CustomVideoPlayer } from './CustomVideoPlayer';
+import { GifImage } from '@/domains/gifs/components/gif-image';
 import { formatPercent } from '@/utils/locale';
 
 interface ImageVideoBubbleProps {
@@ -86,6 +87,8 @@ export const ImageVideoBubble: React.FC<ImageVideoBubbleProps> = ({
 									</div>
 								</div>
 							</div>
+						) : meta.gif && isImage && fullUrl ? (
+							<GifImage src={fullUrl} alt={meta.name || t('chat.media.image_alt')} />
 						) : (
 							<img
 								src={fullUrl && isOpened ? fullUrl : thumbUrl || ''}

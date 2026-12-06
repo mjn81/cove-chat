@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import type { EmojiPickInfo } from '@/domains/emoji/components/emoji-picker-body';
 import { placePanel, type Placement } from '@/domains/emoji/utils/panel-placement';
 import type { PackItem } from '@/domains/stickers/types/stickers.types';
+import type { GifResult } from '@/domains/gifs/api/gifs.api';
 import { loadPanel } from '../utils/emoji-panel-loader';
 
 // Picker, emoji dataset and sticker grid are one lazy chunk: nothing of it is in the first-load bundle.
@@ -20,6 +21,9 @@ interface ComposerEmojiPanelProps {
 	stickersEnabled: boolean;
 	onEmoji: (text: string, info: EmojiPickInfo) => void;
 	onSticker: (packId: string, item: PackItem) => void;
+	/** Whether the server has the GIF picker on; adds the GIF tab. */
+	gifsEnabled?: boolean;
+	onGif?: (gif: GifResult) => void;
 	onClose: () => void;
 	/** Dock controls shown in the panel header (undefined hides them, e.g. when the window is too narrow to dock). */
 	dock?: { docked: boolean; onToggle: () => void };
@@ -31,7 +35,7 @@ interface ComposerEmojiPanelProps {
  * absolutely positioned child could, inside a webview with its own scroll and height rules). It closes on a click
  * outside (the emoji button, marked `data-emoji-toggle`, handles its own clicks) or Escape, never after picking.
  */
-export function ComposerEmojiPanel({ open, anchor, stickersEnabled, onEmoji, onSticker, onClose, dock }: ComposerEmojiPanelProps) {
+export function ComposerEmojiPanel({ open, anchor, stickersEnabled, gifsEnabled, onEmoji, onSticker, onGif, onClose, dock }: ComposerEmojiPanelProps) {
 	const ref = useRef<HTMLDivElement>(null);
 	const [placement, setPlacement] = useState<Placement | null>(null);
 
@@ -80,7 +84,7 @@ export function ComposerEmojiPanel({ open, anchor, stickersEnabled, onEmoji, onS
 			style={placement ? { left: placement.left, top: placement.top, width: placement.width, height: placement.height } : undefined}
 		>
 			<Suspense fallback={<div className="h-full rounded-2xl border border-border bg-popover" aria-hidden="true" />}>
-				<EmojiStickerPanel stickersEnabled={stickersEnabled} onEmoji={onEmoji} onSticker={onSticker} dock={dock} fill />
+				<EmojiStickerPanel stickersEnabled={stickersEnabled} gifsEnabled={gifsEnabled} onEmoji={onEmoji} onSticker={onSticker} onGif={onGif} dock={dock} fill />
 			</Suspense>
 		</div>,
 		document.body,

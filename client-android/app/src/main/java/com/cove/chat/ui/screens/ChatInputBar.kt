@@ -203,6 +203,8 @@ fun ChatInputBar(
     onAttach: (() -> Unit)? = null,
     /** Sticker picking; null hides the Stickers tab (Whisper has no stickers). */
     onSendSticker: ((packId: String, item: com.cove.chat.data.model.PackItem) -> Unit)? = null,
+    /** Sends a picked GIF; the panel adds its GIFs tab only if the server has the picker on. */
+    onSendGif: ((com.cove.chat.data.model.GifResult) -> Unit)? = null,
     /** Opens the Create poll form; null hides the Poll entry (Whisper, and chats shared with another server). */
     onPoll: (() -> Unit)? = null,
     /** Opens the Schedule dialog for the typed text (long-press on Send); null hides the option (Whisper, edits, shared chats). */
@@ -400,7 +402,7 @@ fun ChatInputBar(
 
         if (emojiOpen && !recording) {
             Spacer(Modifier.height(6.dp))
-            EmojiStickerPanel(height = keyboardDp.dp, onEmoji = { insert(it) }, onSticker = onSendSticker?.let { send -> { p, i -> send(p, i) } }, onDismiss = { emojiOpen = false; keyboard?.show() })
+            EmojiStickerPanel(height = keyboardDp.dp, onEmoji = { insert(it) }, onSticker = onSendSticker?.let { send -> { p, i -> send(p, i) } }, onDismiss = { emojiOpen = false; keyboard?.show() }, onGif = onSendGif)
         }
     }
 }

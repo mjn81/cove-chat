@@ -842,6 +842,15 @@ fun ChatScreen(
         }
     }
 
+    fun sendGifMessage(gif: com.cove.chat.data.model.GifResult) {
+        val reply = replyTo
+        scope.launch {
+            sendGif(channelId, gif, reply?.id)
+                .onSuccess { replyTo = null; listState.scrollToItem(0) }
+                .onFailure { toast(com.cove.chat.ui.components.t("Couldn't send the GIF.")) }
+        }
+    }
+
     /** Encrypts the typed text exactly like [send] does and hands it to the server to send at [sendAtMillis]. */
     fun scheduleSend(sendAtMillis: Long) {
         val text = input.trim()
@@ -1236,6 +1245,7 @@ fun ChatScreen(
         } else ChatInputBar(
             // Sticker packs cannot be shared with someone on another server; null hides the Stickers tab.
             onSendSticker = if (sharedWith.isEmpty()) ({ p, i -> sendSticker(p, i) }) else null,
+            onSendGif = { g -> sendGifMessage(g) },
             input = input,
             onInputChange = { input = it },
             targetLabel = if (isDm) "@$title" else if (isSaved) title else "#$title",
@@ -1655,6 +1665,7 @@ private fun MessageRow(
                             fileMeta.mime.startsWith("video/") -> VideoBubble(m.channelId, fileMeta, keyVersion)
                             // Music and other audio files play inline like voice notes; "send as file" keeps the card.
                             isInlineAudio(fileMeta.mime) && fileMeta.asDocument != true -> VoiceBubble(m.channelId, fileMeta, keyVersion, fileMeta.name)
+                            com.cove.chat.emoji.GifLogic.isPickedGif(fileMeta.gif, fileMeta.mime, fileMeta.size) -> GifBubble(m.channelId, fileMeta, keyVersion)
                             isThemeFile(fileMeta) -> ThemeFileCard(m.channelId, fileMeta, keyVersion)
                             else -> FileBubble(m.channelId, fileMeta, keyVersion)
                         }

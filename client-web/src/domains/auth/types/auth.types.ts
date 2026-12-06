@@ -10,6 +10,8 @@ export interface PublicServerInfo {
 	privacy_notice?: { version: string; text: string };
 	/** True when the admin enabled `POST /api/link-preview` (the server then sees previewed URLs). Absent/false by default. */
 	link_preview?: boolean;
+	/** Present when the admin enabled the GIF picker (`[gifs]` in config); the composer shows the GIF tab only then. */
+	gifs?: { provider: string; attribution: string };
 	/** Present when the admin enabled push notifications: the VAPID public key browsers subscribe with. */
 	push?: { vapid_public_key: string; unified_push: boolean };
 }

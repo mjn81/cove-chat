@@ -2022,6 +2022,23 @@
     },
     "sample_channel": "عام"
   },
+  "gifs": {
+    "search_placeholder": "ابحث عن صور GIF",
+    "search_label": "البحث عن صور GIF",
+    "clear": "مسح البحث",
+    "trending": "الأكثر رواجًا",
+    "results_label": "نتائج صور GIF",
+    "empty": "لم يتم العثور على صور GIF. جرّب كلمات أخرى.",
+    "error": "تعذّر تحميل صور GIF.",
+    "retry": "حاول مرة أخرى",
+    "loading_more": "جارٍ تحميل المزيد من صور GIF",
+    "send_title": "إرسال GIF: {{title}}",
+    "send_untitled": "إرسال صورة GIF هذه",
+    "send_failed": "تعذّر إرسال صورة GIF.",
+    "badge": "GIF",
+    "play": "تشغيل GIF",
+    "pause": "إيقاف GIF مؤقتًا"
+  },
   "emoji": {
     "big": {
       "replay": "اضغط لإعادة التشغيل"
@@ -2041,7 +2058,8 @@
       "dock": "تثبيت على الجانب",
       "undock": "العودة إلى النافذة المنبثقة",
       "emoji": "إيموجي",
-      "stickers": "ملصقات"
+      "stickers": "ملصقات",
+      "gifs": "صور GIF"
     },
     "picker": {
       "clear": "مسح البحث",

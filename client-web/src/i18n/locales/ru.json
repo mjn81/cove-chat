@@ -2036,6 +2036,23 @@
 		},
 		"sample_channel": "общий"
 	},
+	"gifs": {
+		"search_placeholder": "Поиск GIF",
+		"search_label": "Поиск GIF",
+		"clear": "Очистить поиск",
+		"trending": "В тренде",
+		"results_label": "Результаты GIF",
+		"empty": "GIF не найдены. Попробуйте другие слова.",
+		"error": "Не удалось загрузить GIF.",
+		"retry": "Повторить",
+		"loading_more": "Загрузка других GIF",
+		"send_title": "Отправить GIF: {{title}}",
+		"send_untitled": "Отправить эту GIF",
+		"send_failed": "Не удалось отправить GIF.",
+		"badge": "GIF",
+		"play": "Воспроизвести GIF",
+		"pause": "Приостановить GIF"
+	},
 	"emoji": {
 		"big": {
 			"replay": "Нажмите, чтобы повторить"
@@ -2055,7 +2072,8 @@
 			"dock": "Закрепить сбоку",
 			"undock": "Вернуть во всплывающее окно",
 			"emoji": "Эмодзи",
-			"stickers": "Стикеры"
+			"stickers": "Стикеры",
+			"gifs": "GIF"
 		},
 		"picker": {
 			"clear": "Очистить поиск",

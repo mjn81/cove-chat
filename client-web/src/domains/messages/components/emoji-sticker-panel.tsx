@@ -6,12 +6,17 @@ import { cn } from '@/lib/utils';
 import EmojiPickerBody, { type EmojiPickInfo } from '@/domains/emoji/components/emoji-picker-body';
 import { StickerPanel } from '@/domains/stickers/components/sticker-panel';
 import type { PackItem } from '@/domains/stickers/types/stickers.types';
+import { GifPanel } from '@/domains/gifs/components/gif-panel';
+import type { GifResult } from '@/domains/gifs/api/gifs.api';
 
 interface EmojiStickerPanelProps {
 	/** Whether the server supports stickers; without it the panel is the emoji picker alone. */
 	stickersEnabled: boolean;
 	onEmoji: (text: string, info: EmojiPickInfo) => void;
 	onSticker: (packId: string, item: PackItem) => void;
+	/** Whether the server has the GIF picker on; adds the GIF tab (needs onGif). */
+	gifsEnabled?: boolean;
+	onGif?: (gif: GifResult) => void;
 	/** Fill the parent box (the docked side column) instead of using the popover size. */
 	fill?: boolean;
 	/** Dock controls: switch between popover and docked side panel, and close the docked panel. */
@@ -26,9 +31,9 @@ const PANEL_CLASS = 'h-[440px] w-full rounded-2xl';
  * underline under the active one, then the tab's content. Loaded lazily by the composer, so none of this is in the
  * first-load bundle.
  */
-export default function EmojiStickerPanel({ stickersEnabled, onEmoji, onSticker, fill, dock }: EmojiStickerPanelProps) {
+export default function EmojiStickerPanel({ stickersEnabled, gifsEnabled, onEmoji, onSticker, onGif, fill, dock }: EmojiStickerPanelProps) {
 	const { t } = useTranslation();
-	const [tab, setTab] = useState<'emoji' | 'stickers'>('emoji');
+	const [tab, setTab] = useState<'emoji' | 'stickers' | 'gifs'>('emoji');
 
 	// Docked: flat, borderless, fills the column. Popover (fixed-position box that sizes itself): rounded, fills the box.
 	const box = fill ? (dock?.docked ? 'h-full w-full rounded-none border-0' : 'h-full w-full rounded-2xl') : PANEL_CLASS;
@@ -59,7 +64,7 @@ export default function EmojiStickerPanel({ stickersEnabled, onEmoji, onSticker,
 		</div>
 	);
 
-	if (!stickersEnabled) {
+	if (!stickersEnabled && !(gifsEnabled && onGif)) {
 		return (
 			<div className={cn('flex flex-col overflow-hidden border border-border bg-popover text-popover-foreground', box)}>
 				{dock && <div className="flex justify-end pt-1">{dockButtons}</div>}
@@ -72,8 +77,19 @@ export default function EmojiStickerPanel({ stickersEnabled, onEmoji, onSticker,
 
 	const tabs = [
 		{ id: 'emoji' as const, label: t('emoji.panel.emoji') },
-		{ id: 'stickers' as const, label: t('emoji.panel.stickers') },
+		...(stickersEnabled ? [{ id: 'stickers' as const, label: t('emoji.panel.stickers') }] : []),
+		...(gifsEnabled && onGif ? [{ id: 'gifs' as const, label: t('emoji.panel.gifs') }] : []),
 	];
+	// Arrow keys move between tabs (reversed in right-to-left layouts), like a native tab list.
+	const onTabKey = (e: React.KeyboardEvent) => {
+		const rtl = getComputedStyle(document.documentElement).direction === 'rtl';
+		const delta = e.key === 'ArrowRight' ? (rtl ? -1 : 1) : e.key === 'ArrowLeft' ? (rtl ? 1 : -1) : 0;
+		if (!delta) return;
+		e.preventDefault();
+		const next = tabs[(tabs.findIndex((x) => x.id === tab) + delta + tabs.length) % tabs.length];
+		setTab(next.id);
+		requestAnimationFrame(() => document.getElementById(`emoji-panel-tab-${next.id}`)?.focus());
+	};
 	return (
 		<div className={cn('flex flex-col overflow-hidden border border-border bg-popover text-popover-foreground', box)}>
 			<div className="flex items-center">
@@ -86,6 +102,9 @@ export default function EmojiStickerPanel({ stickersEnabled, onEmoji, onSticker,
 						// Keep the caret in the composer when switching tabs.
 						onMouseDown={(e) => e.preventDefault()}
 						aria-selected={tab === x.id}
+						id={`emoji-panel-tab-${x.id}`}
+						tabIndex={tab === x.id ? 0 : -1}
+						onKeyDown={onTabKey}
 						className={cn(
 							'relative flex-1 py-3 text-sm font-medium transition-colors',
 							tab === x.id ? 'text-foreground' : 'text-muted-foreground hover:text-foreground',
@@ -102,6 +121,8 @@ export default function EmojiStickerPanel({ stickersEnabled, onEmoji, onSticker,
 			<div className="min-h-0 flex-1">
 				{tab === 'emoji' ? (
 					<EmojiPickerBody onSelect={onEmoji} className="h-full rounded-none border-0" />
+				) : tab === 'gifs' && onGif ? (
+					<GifPanel onSend={onGif} />
 				) : (
 					<StickerPanel onSend={onSticker} />
 				)}
