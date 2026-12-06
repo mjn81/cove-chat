@@ -39,7 +39,9 @@ else
 DEV_BACK_BIN := bin/cove-server-dev
 endif
 
-dev-back: ## Run standalone backend in dev mode (builds to backend/bin so the Windows firewall prompt appears only once)
+# Dev runs listen on loopback only (COVE_BIND_HOST also keeps WebRTC/TURN on 127.0.0.1), so Windows shows no firewall prompt at all.
+dev-back: export COVE_BIND_HOST := 127.0.0.1
+dev-back: ## Run standalone backend in dev mode (builds to backend/bin, binds 127.0.0.1)
 	cd backend && $(GO) build -o $(DEV_BACK_BIN) ./cmd/server && ./$(DEV_BACK_BIN)
 
 run: dev-back ## Run standalone backend (alias for dev-back)
@@ -50,8 +52,10 @@ dev-seed-bots: ## Seed the running local backend (make dev-back) with a sample b
 dev-bot: ## Run the sample bot against the local backend (token from examples/bot-go/.env.local, see dev-seed-bots)
 	cd examples/bot-go && $(GO) run .
 
-test: ## Run all tests with race detector
-	cd backend && $(GO) test ./... -race -cover -count=1
+# Test binaries are copied to backend/bin/test/<package>.test(.exe) before they run (scripts/go-test-exec.sh): `go test` links
+# each one into a new temp dir, and Windows Defender Firewall keys its allow/deny decision to the program path.
+test: ## Run all tests with race detector (binaries run from backend/bin/test so the Windows firewall never re-prompts)
+	cd backend && $(GO) test ./... -race -cover -count=1 -exec "sh $(CURDIR)/scripts/go-test-exec.sh"
 	cd backend/pkg/update && $(GO) vet ./...
 	cd backend/pkg/udpmedia && $(GO) vet ./...
 

@@ -147,7 +147,7 @@ type ServerConfig struct {
 	Domain string `toml:"domain"`
 	// BindHost is the interface the HTTP server listens on, as in "127.0.0.1". Empty (the default) listens on every
 	// interface, which Docker and real deployments need. A local dev server on Windows triggers the firewall prompt
-	// once per network for an all-interfaces bind, so dev setups set "127.0.0.1".
+	// once per network for an all-interfaces bind, so dev setups set "127.0.0.1" (or COVE_BIND_HOST, which wins).
 	BindHost            string `toml:"bind_host"`
 	HTTPPort            int    `toml:"http_port"`
 	// UDPPort is the encrypted UDP media router port; it is used only when voice.mode = "raw_udp" (otherwise nothing
@@ -349,6 +349,10 @@ func Load() (*Config, error) {
 	}
 	if v := os.Getenv("COVE_REDIS_URL"); v != "" {
 		cfg.Cluster.RedisURL = v
+	}
+	// `make dev-back` sets this to 127.0.0.1 so a local server opens no socket Windows Firewall would ask about.
+	if v := os.Getenv("COVE_BIND_HOST"); v != "" {
+		cfg.Server.BindHost = v
 	}
 
 	if err := cfg.Validate(); err != nil {
