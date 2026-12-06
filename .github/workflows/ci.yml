@@ -176,11 +176,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       - run: chmod +x client-android/gradlew
       - run: make android/compile ANDROID_JDK="$JAVA_HOME"
-      # compileDebugKotlin passes even when dependencies clash at dex time (duplicate tink classes did exactly that), so
-      # build both real APKs. Release needs no secrets: without a keystore it signs with the debug key, as in a release dry run.
-      - name: Assemble debug and release APKs
+      # compileDebugKotlin passes even when dependencies clash at dex time (duplicate tink classes did exactly that).
+      # These tasks run the same duplicate-class check as a full build, without dexing or R8 (an assemble costs ~8 minutes).
+      - name: Check for duplicate classes
         working-directory: client-android
-        run: ./gradlew :app:assembleDebug :app:assembleRelease
+        run: ./gradlew :app:checkDebugDuplicateClasses :app:checkReleaseDuplicateClasses
 
   version:
     needs: changes
