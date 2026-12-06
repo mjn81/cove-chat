@@ -409,6 +409,8 @@ func main() {
 			TURNPort:               cfg.Voice.EmbeddedTURNPort,
 			TURNRealm:              cfg.Voice.TURNRealm,
 			TURNSharedSecret:       cfg.Voice.TURNSharedSecret,
+			// A loopback bind_host (local dev) keeps ICE and the embedded TURN server off the LAN interfaces too.
+			LoopbackOnly: isLoopbackHost(cfg.Server.BindHost),
 		}, noCallsAcrossServers{Store: dataStore, fed: fed}, hub)
 		if err != nil {
 			logger.Warnf("WebRTC calling failed to start, disabling group calls: %v", err)
@@ -752,4 +754,13 @@ func firstNonEmpty(a, b string) string {
 		return a
 	}
 	return b
+}
+
+// isLoopbackHost reports whether host is a loopback address ("127.0.0.1", "::1", "localhost"); empty means every interface.
+func isLoopbackHost(host string) bool {
+	if host == "localhost" {
+		return true
+	}
+	ip := net.ParseIP(host)
+	return ip != nil && ip.IsLoopback()
 }

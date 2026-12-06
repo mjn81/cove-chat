@@ -23,7 +23,9 @@ make dev          # backend and web client together
 
 Or separately: `make dev-back` and `make dev-front`. The web client runs on `http://localhost:5173`, which matches the default `server.frontend_origin`.
 
-`make dev-back` builds the server to a fixed path (`backend/bin/cove-server-dev`, with `.exe` on Windows) and runs that file. `go run` would use a new temporary path on every start, and Windows Defender Firewall would ask for network access each time. With a fixed path it asks once and remembers your answer.
+`make dev-back` builds the server to a fixed path (`backend/bin/cove-server-dev`, with `.exe` on Windows) and runs that file. `go run` would use a new temporary path on every start, and Windows Defender Firewall would ask for network access each time. With a fixed path it asks once and remembers your answer. `make dev-back` also sets `COVE_BIND_HOST=127.0.0.1`, so the dev server listens on loopback only (HTTP, WebRTC and the embedded TURN server) and Windows shows no prompt at all.
+
+`make test` does the same for the test binaries: each one is copied to `backend/bin/test/<package>.test` (with `.exe` on Windows) before it runs, through `scripts/go-test-exec.sh`. Every test socket binds `127.0.0.1`.
 
 ## Conventions
 
