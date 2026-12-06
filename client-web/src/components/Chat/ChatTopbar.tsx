@@ -48,6 +48,15 @@ interface ChatTopbarProps {
 	currentUserId: string;
 	searchQuery: string;
 	onSearchChange: (query: string) => void;
+	/** The search filter panel (sender, dates, has) is open. */
+	filtersOpen?: boolean;
+	onToggleFilters?: () => void;
+	/** How many filters besides the text are set, shown on the filter button. */
+	activeFilterCount?: number;
+	/** The search box was closed: the owner resets the query and filters. */
+	onSearchClose?: () => void;
+	/** Scrolls the chat to a message (from the channel info Links tab). */
+	onJumpToMessage?: (messageId: string) => void;
 }
 
 export const ChatTopbar: React.FC<ChatTopbarProps> = ({
@@ -55,6 +64,11 @@ export const ChatTopbar: React.FC<ChatTopbarProps> = ({
 	currentUserId: propUserId,
 	searchQuery,
 	onSearchChange,
+	filtersOpen = false,
+	onToggleFilters,
+	activeFilterCount = 0,
+	onSearchClose,
+	onJumpToMessage,
 }) => {
 	const [showSettings, setShowSettings] = useState(false);
 	const [showUserProfile, setShowUserProfile] = useState(false);
@@ -266,12 +280,12 @@ export const ChatTopbar: React.FC<ChatTopbarProps> = ({
 					)}
 
 					{/* Search button / input */}
-					{isSearching || searchQuery ? (
+					{isSearching || searchQuery || filtersOpen ? (
 						<div className="flex items-center bg-secondary/60 rounded-lg px-2.5 h-9 w-44 sm:w-64 md:w-72 ring-1 ring-primary/20 transition-all duration-200">
 							<button
 								type="button"
 								onClick={() => {
-									if (!searchQuery) setIsSearching(false);
+									if (!searchQuery && !filtersOpen) setIsSearching(false);
 								}}
 								className="hover:text-foreground text-primary transition-colors p-1"
 								title={t('topbar.search')}
@@ -288,13 +302,33 @@ export const ChatTopbar: React.FC<ChatTopbarProps> = ({
 									if (e.key === 'Escape') {
 										onSearchChange('');
 										setIsSearching(false);
+										onSearchClose?.();
 									}
 								}}
 								className="bg-transparent border-none outline-none text-sm w-full ms-1 text-foreground placeholder:text-muted-foreground/50"
 								onBlur={() => {
-									if (!searchQuery) setIsSearching(false);
+									if (!searchQuery && !filtersOpen) setIsSearching(false);
 								}}
 							/>
+							{onToggleFilters && (
+								<button
+									type="button"
+									// Keeps the focus in the search box, so its blur does not close the box before the click lands.
+									onMouseDown={(e) => e.preventDefault()}
+									onClick={onToggleFilters}
+									aria-pressed={filtersOpen}
+									aria-label={t('chat_search.filters')}
+									title={t('chat_search.filters')}
+									className={`relative p-1 hover:text-foreground ${filtersOpen || activeFilterCount ? 'text-primary' : 'text-muted-foreground'}`}
+								>
+									<SlidersHorizontal size={15} />
+									{activeFilterCount > 0 && (
+										<span className="absolute -end-0.5 -top-0.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-primary px-0.5 text-[9px] font-bold leading-none text-primary-foreground">
+											{activeFilterCount}
+										</span>
+									)}
+								</button>
+							)}
 							<button
 								type="button"
 								onClick={() => {
@@ -302,8 +336,10 @@ export const ChatTopbar: React.FC<ChatTopbarProps> = ({
 										onSearchChange('');
 									} else {
 										setIsSearching(false);
+										onSearchClose?.();
 									}
 								}}
+								aria-label={t('common.close')}
 								className="p-1 hover:text-foreground text-muted-foreground"
 							>
 								<X size={14} />
@@ -465,6 +501,7 @@ export const ChatTopbar: React.FC<ChatTopbarProps> = ({
 						open={showChannelInfo}
 						onOpenChange={setShowChannelInfo}
 						onOpenSettings={() => setShowSettings(true)}
+						onJumpToMessage={onJumpToMessage}
 					/>
 				)}
 			</div>

@@ -3,6 +3,11 @@ package com.cove.chat.data.local
 import android.content.Context
 import com.cove.chat.crypto.CryptoManager
 import com.cove.chat.data.model.Channel
+import com.cove.chat.data.model.HistoryIndexState
+import com.cove.chat.data.model.HistoryStore
+import com.cove.chat.data.model.IndexedMessage
+import com.cove.chat.data.model.with
+import com.cove.chat.data.model.without
 import com.cove.chat.data.model.Message
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
@@ -66,6 +71,34 @@ object ClientCache {
         val f = messageFile(channelId) ?: return
         val page = newestFirst.take(MESSAGES_PER_CHAT)
         scope.launch { runCatching { f.writeText(json.encodeToString(ListSerializer(Message.serializer()), page)) } }
+    }
+
+    private fun historyFile(channelId: String): File? =
+        dir?.let { File(it, "hx-" + channelId.filter { c -> c.isLetterOrDigit() || c == '-' || c == '_' }.take(64) + ".json") }
+
+    /** The on-device history index of [channelId] (links and search; see HistoryIndex.kt), kept in `cacheDir`. */
+    fun historyStore(channelId: String): HistoryStore = object : HistoryStore {
+        override fun load(): HistoryIndexState? = readHistory(channelId)
+        override fun save(state: HistoryIndexState) { writeHistory(channelId, state) }
+    }
+
+    private fun readHistory(channelId: String): HistoryIndexState? = runCatching {
+        historyFile(channelId)?.takeIf { it.isFile }?.readText()?.let { json.decodeFromString(HistoryIndexState.serializer(), it) }
+    }.getOrNull()
+
+    private fun writeHistory(channelId: String, state: HistoryIndexState) {
+        val f = historyFile(channelId) ?: return
+        runCatching { f.writeText(json.encodeToString(HistoryIndexState.serializer(), state)) }
+    }
+
+    /** Drops a deleted message from the stored index so its links stop being listed. Best effort. */
+    fun forgetIndexedMessage(channelId: String, messageId: String) {
+        scope.launch { readHistory(channelId)?.let { writeHistory(channelId, it.without(messageId)) } }
+    }
+
+    /** Updates the stored index for an edited message. Best effort. */
+    fun updateIndexedMessage(channelId: String, entry: IndexedMessage) {
+        scope.launch { readHistory(channelId)?.let { writeHistory(channelId, it.with(entry)) } }
     }
 
     /** Forgets everything held in memory (sign-out; the files go with `cacheDir`). */

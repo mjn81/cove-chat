@@ -1,5 +1,8 @@
 package com.cove.chat.ui.screens
 
+import com.cove.chat.ui.components.ButtonSize
+import com.cove.chat.ui.components.ButtonVariant
+import com.cove.chat.ui.components.CoveButton
 import com.cove.chat.ui.theme.CoveShapes
 import com.cove.chat.ui.theme.CoveType
 import androidx.compose.material3.MaterialTheme
@@ -215,7 +218,11 @@ fun ChatScreen(
     // Messages that arrived while the list was scrolled away from the bottom; shown on the jump-to-latest button.
     var newCount by remember { mutableStateOf(0) }
     var searching by remember { mutableStateOf(false) }
-    var search by remember { mutableStateOf("") }
+    // In-chat search: the text, the filters (sender, dates, has link/file/media/voice) and whether their fields are shown.
+    var filters by remember { mutableStateOf(com.cove.chat.data.model.SearchFilters()) }
+    var filtersOpen by remember { mutableStateOf(false) }
+    // A message to scroll to once the search results (or settings dialog) it was picked from are gone.
+    var pendingJump by remember { mutableStateOf<String?>(null) }
     var showMembers by remember { mutableStateOf(false) }
     var showProfile by remember { mutableStateOf(false) }
     var forwardMsgs by remember { mutableStateOf<List<Message>>(emptyList()) }
@@ -330,12 +337,18 @@ fun ChatScreen(
     }
     LaunchedEffect(channelId) {
         ws.messageUpdateFlow.collect { u ->
-            if (u.channelId == channelId) messages = messages.map { if (it.id == u.id) u else it }
+            if (u.channelId == channelId) {
+                messages = messages.map { if (it.id == u.id) u else it }
+                if (u.type == "text") com.cove.chat.data.model.indexMessage(u.id, u.senderId, u.sentAt, u.type, u.previewText())?.let { com.cove.chat.data.local.ClientCache.updateIndexedMessage(channelId, it) }
+            }
         }
     }
     LaunchedEffect(channelId) {
         ws.messageDeleteFlow.collect { d ->
-            if (d.channelId == channelId) messages = messages.filterNot { it.id == d.messageId }
+            if (d.channelId == channelId) {
+                messages = messages.filterNot { it.id == d.messageId }
+                com.cove.chat.data.local.ClientCache.forgetIndexedMessage(channelId, d.messageId)
+            }
         }
     }
 
@@ -386,21 +399,40 @@ fun ChatScreen(
 
     val myRole = channel?.memberRoles?.get(me) ?: channel?.userRole ?: 0
 
-    val shown = remember(messages, search, keyVersion) {
-        if (search.isBlank()) messages
-        else messages.filter { m -> m.type == "text" && bodyOf(m).contains(search, ignoreCase = true) }
-    }
+    val shown = messages
+    val searchPanelOpen = searching && (filtersOpen || filters.isActive)
 
-    /** Scrolls to a message already in the list and flashes it; older, unloaded messages just say so. */
+    /** Scrolls to a message and flashes it, loading older pages first when it is further back than what is shown. */
     fun jumpTo(id: String) {
-        val index = shown.indexOfFirst { it.id == id }
-        if (index < 0) { toast("Original message isn't loaded."); return }
         scope.launch {
-            listState.animateScrollToItem(index)
+            var attempts = 0
+            var failed = false
+            while (messages.none { it.id == id } && hasMore && !failed && attempts < 200) {
+                attempts++
+                if (loadingMore) { delay(80); continue }
+                loadingMore = true
+                api.getMessages(channelId, pageSize, cursor = olderCursor).fold(
+                    onSuccess = { older ->
+                        messages = messages + older.items.filter { o -> messages.none { it.id == o.id } }
+                        olderCursor = older.nextCursor
+                        hasMore = older.hasMore
+                    },
+                    onFailure = { failed = true }
+                )
+                loadingMore = false
+            }
+            val index = messages.indexOfFirst { it.id == id }
+            if (index < 0) { toast("Original message isn't loaded."); return@launch }
+            if (index > 40) listState.scrollToItem(index) else listState.animateScrollToItem(index)
             highlightId = id
             delay(1600)
             if (highlightId == id) highlightId = null
         }
+    }
+    // Picking a search result closes the search first, so the list is on screen when it scrolls.
+    LaunchedEffect(pendingJump, searchPanelOpen) {
+        val id = pendingJump
+        if (id != null && !searchPanelOpen) { pendingJump = null; jumpTo(id) }
     }
 
     val showJump by remember { derivedStateOf { listState.firstVisibleItemIndex > 2 } }
@@ -583,7 +615,7 @@ fun ChatScreen(
                     if (!isDm) Text("${channel?.members?.size ?: 0} members", color = c.textMuted, fontSize = CoveType.caption.fontSize, lineHeight = 1.2.em, maxLines = 1)
                 }
                 }
-                CoveIconButton(Icons.Outlined.Search, "Search", { searching = !searching; if (!searching) search = "" }, iconSize = 21.dp)
+                CoveIconButton(Icons.Outlined.Search, "Search", { searching = !searching; if (!searching) { filters = com.cove.chat.data.model.SearchFilters(); filtersOpen = false } }, iconSize = 21.dp)
                 val botPeer = channel?.takeIf { it.isDirectMessage }?.members?.firstOrNull { it != me }?.takeIf { channel?.memberBots?.get(it) == true }
                 if (botPeer != null) Box {
                     CoveIconButton(Icons.Outlined.MoreVert, "Bot chat options", { botMenuOpen = true }, size = 48.dp, iconSize = 21.dp)
@@ -600,9 +632,14 @@ fun ChatScreen(
         }
 
         if (searching) {
-            Box(Modifier.fillMaxWidth().padding(8.dp)) {
-                CoveTextField(search, { search = it }, placeholder = "Search...", height = 36.dp)
+            Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                CoveTextField(filters.query, { filters = filters.copy(query = it) }, Modifier.weight(1f), placeholder = "Search...", height = 36.dp)
+                CoveButton(
+                    if (filters.count > 0) com.cove.chat.ui.components.t("Filters") + " (${filters.count})" else "Filters", { filtersOpen = !filtersOpen },
+                    variant = if (filtersOpen || filters.count > 0) ButtonVariant.Default else ButtonVariant.Secondary, size = ButtonSize.Sm
+                )
             }
+            if (filtersOpen) MessageSearchFilters(channel, me, ::nameOf, filters, onChange = { filters = it })
         }
 
         // Persistent voice-note player (shown while a voice note is loaded), like the web top player bar
@@ -677,6 +714,13 @@ fun ChatScreen(
                 ) { Icon(Icons.Outlined.KeyboardArrowDown, "Scroll to latest", tint = c.textPrimary, modifier = Modifier.size(26.dp)) }
                 if (newCount > 0) com.cove.chat.ui.components.CoveBadge(newCount)
             }
+        }
+        if (searchPanelOpen) {
+            MessageSearchResults(
+                channelId, filters, ::nameOf,
+                onJump = { id -> pendingJump = id; searching = false; filtersOpen = false; filters = com.cove.chat.data.model.SearchFilters() },
+                modifier = Modifier.fillMaxSize()
+            )
         }
         }
 
@@ -871,6 +915,7 @@ fun ChatScreen(
             onDismiss = { showSettings = false },
             onChanged = reloadChannel,
             onDeleted = { showSettings = false; onBack() },
+            onJumpToMessage = { id -> showSettings = false; pendingJump = id },
             onLeave = {
                 scope.launch {
                     api.leaveChannel(channelId, me).fold(
