@@ -12,9 +12,8 @@ import (
 var (
 	// ErrReactionEmoji means the reaction key is neither a unicode emoji nor a known custom emoji.
 	ErrReactionEmoji = errors.New("store: invalid reaction emoji")
-	// ErrReactionLimit and ErrReactionUserLimit are the database's limit errors, re-exported for callers.
-	ErrReactionLimit     = db.ErrReactionLimit
-	ErrReactionUserLimit = db.ErrReactionUserLimit
+	// ErrReactionLimit is the database's limit error, re-exported for callers.
+	ErrReactionLimit = db.ErrReactionLimit
 )
 
 const (
@@ -84,10 +83,14 @@ func CustomReactionName(emoji string) (string, bool) {
 	return m[1], true
 }
 
-// SetReaction adds or removes userID's reaction on a message with the standard limits and reports what changed.
+// MigrateReactionsOnePerUser reduces every user to one reaction per message, once (see db.MigrateReactionsOnePerUser).
+func (s *Store) MigrateReactionsOnePerUser() (int, error) { return s.db.MigrateReactionsOnePerUser() }
+
+// SetReaction sets or removes userID's reaction on a message (a user has one per message, so adding replaces) with the
+// standard limits and reports what changed.
 // The caller has already checked that the user may react in the channel and that the emoji is valid.
 func (s *Store) SetReaction(channelID, messageID, userID, emoji string, add bool) (db.ReactionResult, error) {
-	return s.db.SetReaction(channelID, messageID, userID, emoji, add, models.MaxReactionsPerMessage, models.MaxReactionsPerUser)
+	return s.db.SetReaction(channelID, messageID, userID, emoji, add, models.MaxReactionsPerMessage)
 }
 
 // AttachReactions fills in the reactions of msgs (all of one channel) as seen by viewerID.

@@ -363,10 +363,16 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 		'group flex cursor-pointer items-center justify-center rounded-full p-1 text-muted-foreground transition hover:bg-secondary/80 hover:text-foreground';
 
 	return (
-		<div className={cn(
-				'relative shrink-0 pb-[max(1rem,env(safe-area-inset-bottom))]',
-				isSmall ? 'px-2 pt-1' : 'px-4 pt-2',
-			)}>
+		// The composer is a bar that runs flush to the bottom of the chat column (Telegram style): same fill, hairline and
+		// 52px resting height as the footer rows of both sidebars, so the three bottom bands read as one line. Extra
+		// rows (reply, attachments, errors) and multi-line text grow the bar upwards from that resting height.
+		<div
+			data-testid="composer-bar"
+			className={cn(
+				'relative flex min-h-[52px] shrink-0 flex-col justify-center border-t border-border/50 bg-secondary pb-[max(7px,env(safe-area-inset-bottom))] pt-[7px]',
+				isSmall ? 'px-2' : 'px-3',
+			)}
+		>
 			<TypingIndicator channel={channel} />
 			{isDragging && <DropOverlay target={target} compact={isSmall} />}
 
@@ -388,13 +394,11 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 					channelId={channel.id}
 					onSwitchToTyping={botKeyboard.switchToTyping}
 					onPressed={botKeyboard.onPressed}
-					className={cn(replyTo && 'rounded-t-none border-t-0')}
 				/>
 			) : (
 			<div
 				className={cn(
-					'relative flex flex-col overflow-hidden rounded-lg border border-border bg-secondary text-flat transition-all',
-					replyTo && 'rounded-t-none border-t-0',
+					'relative flex min-h-[37px] flex-col justify-center overflow-hidden rounded-[18px] border border-border bg-background text-flat transition-all',
 				)}
 			>
 			{slash.hint && (
@@ -414,7 +418,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 					<LinkPreviewChip url={preview.url} status={preview.status} page={preview.page} onRemove={preview.dismiss} />
 				)}
 
-				<div className={cn('flex items-start', isTiny ? 'gap-1.5 px-1.5 py-2' : isSmall ? 'gap-2 px-2 py-2' : 'gap-3 px-4 py-2.5')}>
+				<div className={cn('flex items-end', isTiny ? 'gap-1.5 px-1.5 py-[2.5px]' : isSmall ? 'gap-2 px-2 py-[2.5px]' : 'gap-3 px-3 py-[2.5px]')}>
 					<AttachMenu compact={isSmall} onPick={filePicker.open} onPoll={otherServers(channel).length === 0 ? () => setPollOpen(true) : undefined} />
 					<input {...filePicker.inputProps} />
 

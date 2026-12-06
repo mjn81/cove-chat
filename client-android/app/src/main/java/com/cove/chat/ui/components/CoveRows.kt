@@ -12,11 +12,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Search
@@ -133,28 +135,52 @@ fun CoveListRow(
     }
 }
 
+/**
+ * Text style of every count badge: tabular lining numerals, line height equal to the font size and centred with the
+ * font padding trimmed, so digits sit optically in the middle of the circle / pill.
+ */
+fun badgeTextStyle(fontSize: androidx.compose.ui.unit.TextUnit = 11.sp, weight: FontWeight = FontWeight.Bold): androidx.compose.ui.text.TextStyle =
+    androidx.compose.ui.text.TextStyle(
+        fontSize = fontSize,
+        fontWeight = weight,
+        fontFeatureSettings = "tnum, lnum",
+        lineHeight = fontSize,
+        lineHeightStyle = androidx.compose.ui.text.style.LineHeightStyle(
+            alignment = androidx.compose.ui.text.style.LineHeightStyle.Alignment.Center,
+            trim = androidx.compose.ui.text.style.LineHeightStyle.Trim.Both
+        ),
+        platformStyle = androidx.compose.ui.text.PlatformTextStyle(includeFontPadding = false)
+    )
+
+/**
+ * The one badge: a circle for one character (size == height), a pill with equal horizontal padding for more.
+ * [CoveBadge], [CoveMentionBadge] and the jump-to-unread pill all use it.
+ */
+@Composable
+fun BadgeBox(text: String, background: Color, foreground: Color, modifier: Modifier = Modifier) {
+    val height = 18.dp
+    val box = if (BadgeLogic.isCircle(text)) modifier.size(height) else modifier.height(height).widthIn(min = height).padding(horizontal = 6.dp)
+    Box(box.clip(CircleShape).background(background), contentAlignment = Alignment.Center) {
+        androidx.compose.material3.Text(text, color = foreground, style = badgeTextStyle(), maxLines = 1, softWrap = false)
+    }
+}
+
 /** Unread / count pill on the primary colour; [muted] (a muted chat) swaps the accent for a neutral grey. */
 @Composable
 fun CoveBadge(count: Int, modifier: Modifier = Modifier, muted: Boolean = false) {
     val scheme = MaterialTheme.colorScheme
     val bg = if (muted) scheme.onSurfaceVariant.copy(alpha = 0.55f) else scheme.primary
     val fg = if (muted) scheme.surface else scheme.onPrimary
-    Box(
-        modifier.heightIn(min = 18.dp).widthIn(min = 18.dp).clip(CoveShapes.lg).background(bg).padding(horizontal = 6.dp),
-        contentAlignment = Alignment.Center
-    ) { Text(count.toString(), color = fg, fontSize = 11.sp, fontWeight = FontWeight.Bold) }
+    BadgeBox(BadgeLogic.text(count), bg, fg, modifier)
 }
 
 /**
- * "@" pill next to the unread count: an unread message mentions you. Always in the accent amber, also in a muted chat
+ * "@" badge next to the unread count: an unread message mentions you. Always in the accent amber, also in a muted chat
  * (the count itself turns grey there), so a mention is never missed.
  */
 @Composable
 fun CoveMentionBadge(modifier: Modifier = Modifier) {
-    Box(
-        modifier.heightIn(min = 18.dp).widthIn(min = 18.dp).clip(CoveShapes.lg).background(MENTION_BADGE_COLOR).padding(horizontal = 5.dp),
-        contentAlignment = Alignment.Center
-    ) { androidx.compose.material3.Text("@", color = androidx.compose.ui.graphics.Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold) }
+    BadgeBox("@", MENTION_BADGE_COLOR, Color.White, modifier)
 }
 
 private val MENTION_BADGE_COLOR = androidx.compose.ui.graphics.Color(0xFFD9822B)

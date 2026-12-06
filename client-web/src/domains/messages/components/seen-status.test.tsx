@@ -8,6 +8,8 @@ vi.mock('react-i18next', () => ({
 	}),
 }));
 
+vi.mock('@/components/Avatar', () => ({ Avatar: ({ userId }: { userId: string }) => <i data-testid="avatar">{userId}</i> }));
+
 const nameOf = (id: string) => ({ a: 'Alice', b: 'Bob', c: 'Carol', d: 'Dan', e: 'Eve' })[id] ?? id;
 const reader = (userId: string, at = 1_700_000_000_000) => ({ userId, at });
 
@@ -41,7 +43,10 @@ describe('SeenSummary', () => {
 				nameOf={nameOf}
 			/>,
 		);
-		expect(screen.getByRole('button').textContent).toBe('seen.seen_by_count:5');
+		expect(screen.getByRole('button').textContent).toContain('seen.seen_by_count:5');
+		// A stack of three tiny avatars and +2, not a sentence.
+		expect(screen.getAllByTestId('avatar')).toHaveLength(3);
+		expect(screen.getByText('+2')).toBeTruthy();
 		expect(screen.queryAllByRole('listitem')).toHaveLength(0);
 		fireEvent.click(screen.getByRole('button'));
 		expect(screen.getAllByRole('listitem')).toHaveLength(5);

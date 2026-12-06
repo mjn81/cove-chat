@@ -1,7 +1,7 @@
 package com.cove.chat.ui.components
 
 /*
- * Emoji reactions: the React sheet, the who-reacted list and the refusal messages. Same shape as the other tables:
+ * Emoji reactions: the message action sheet, the who-reacted list and the refusal messages. Same shape as the other tables:
  * English source text maps to the translation; "and 3 more" is the pattern at the bottom.
  */
 
@@ -10,8 +10,9 @@ internal val ReactionsFa: Map<String, String> = mapOf(
     "Reactions" to "واکنش‌ها",
     "More emoji" to "ایموجی‌های بیشتر",
     "Select" to "انتخاب",
+    "Message actions" to "اقدامات پیام",
+    "Quick reactions" to "واکنش‌های سریع",
     "This message already has the most different reactions." to "این پیام به حداکثر تعداد واکنش‌های متفاوت رسیده است.",
-    "You can add up to 3 different reactions to a message." to "می‌توانید حداکثر ۳ واکنش متفاوت به یک پیام بدهید.",
     "Couldn't add that reaction." to "افزودن واکنش ممکن نشد."
 )
 
@@ -20,8 +21,9 @@ internal val ReactionsAr: Map<String, String> = mapOf(
     "Reactions" to "التفاعلات",
     "More emoji" to "المزيد من الرموز التعبيرية",
     "Select" to "تحديد",
+    "Message actions" to "إجراءات الرسالة",
+    "Quick reactions" to "تفاعلات سريعة",
     "This message already has the most different reactions." to "بلغت هذه الرسالة الحد الأقصى من التفاعلات المختلفة.",
-    "You can add up to 3 different reactions to a message." to "يمكنك إضافة 3 تفاعلات مختلفة كحد أقصى على الرسالة.",
     "Couldn't add that reaction." to "تعذّرت إضافة التفاعل."
 )
 
@@ -30,8 +32,9 @@ internal val ReactionsRu: Map<String, String> = mapOf(
     "Reactions" to "Реакции",
     "More emoji" to "Больше эмодзи",
     "Select" to "Выбрать",
+    "Message actions" to "Действия с сообщением",
+    "Quick reactions" to "Быстрые реакции",
     "This message already has the most different reactions." to "У этого сообщения уже максимум разных реакций.",
-    "You can add up to 3 different reactions to a message." to "К сообщению можно добавить не больше 3 разных реакций.",
     "Couldn't add that reaction." to "Не удалось добавить реакцию."
 )
 
@@ -40,8 +43,9 @@ internal val ReactionsTr: Map<String, String> = mapOf(
     "Reactions" to "Tepkiler",
     "More emoji" to "Daha fazla emoji",
     "Select" to "Seç",
+    "Message actions" to "Mesaj eylemleri",
+    "Quick reactions" to "Hızlı tepkiler",
     "This message already has the most different reactions." to "Bu mesaj izin verilen en fazla farklı tepkiye ulaştı.",
-    "You can add up to 3 different reactions to a message." to "Bir mesaja en fazla 3 farklı tepki verebilirsiniz.",
     "Couldn't add that reaction." to "Tepki eklenemedi."
 )
 

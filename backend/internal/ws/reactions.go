@@ -16,7 +16,6 @@ const (
 	reactionErrNotFound      = "not_found"
 	reactionErrForbidden     = "forbidden"
 	reactionErrLimit         = "reaction_limit"
-	reactionErrUserLimit     = "reaction_user_limit"
 	reactionErrUnsupportedFD = "reaction_unsupported"
 )
 
@@ -84,8 +83,6 @@ func (c *Client) handleReaction(raw *models.WSMessage, add bool) error {
 		return refuse(reactionErrNotFound)
 	case errors.Is(err, store.ErrReactionLimit):
 		return refuse(reactionErrLimit)
-	case errors.Is(err, store.ErrReactionUserLimit):
-		return refuse(reactionErrUserLimit)
 	case err != nil:
 		return fmt.Errorf("set reaction: %w", err)
 	}
@@ -93,7 +90,19 @@ func (c *Client) handleReaction(raw *models.WSMessage, add bool) error {
 		return nil
 	}
 	// Through the broadcast queue like every channel event: delivered in order after the message it is about, and
-	// relayed to the other nodes of a cluster by the dispatcher.
+	// relayed to the other nodes of a cluster by the dispatcher. A user has one reaction per message, so an add that
+	// replaced another is announced as the removal of the old one followed by the addition of the new one: the same
+	// two events an old client already understands, in an order that never shows the user with both.
+	for _, old := range res.Replaced {
+		c.hub.PublishChannelEvent(body.ChannelID, "reaction_update", map[string]any{
+			"channel_id": body.ChannelID,
+			"message_id": body.MessageID,
+			"emoji":      old.Emoji,
+			"user_id":    c.UserID,
+			"added":      false,
+			"count":      old.Count,
+		})
+	}
 	c.hub.PublishChannelEvent(body.ChannelID, "reaction_update", map[string]any{
 		"channel_id": body.ChannelID,
 		"message_id": body.MessageID,
