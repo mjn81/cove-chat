@@ -131,6 +131,11 @@ phases:
         title: "Forward any message"
         note: "Voice notes, files, video messages and invites, several at a time."
         date: "2026-11-01"
+      - id: links-and-search
+        area: chat
+        title: "Links tab and message search filters"
+        note: "See every link shared in a chat, and search messages by sender, date and whether they have a link, file, media or voice note. It all runs on your device over the decrypted history, so the server never sees what you search for."
+        date: "2026-12-06"
       - id: alerts
         area: clients
         title: "Whisper and call alerts"

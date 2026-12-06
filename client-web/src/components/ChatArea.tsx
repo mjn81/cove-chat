@@ -42,7 +42,9 @@ import { VoiceCallStage } from './Voice/VoiceCallStage';
 import { useVoiceStore } from '@/store/voiceStore';
 import { hasTextBody } from '@/domains/messages/utils/message-types';
 import { EmojiDock } from '@/domains/messages/components/emoji-dock';
-import { foldForSearch } from '@/utils/search';
+import { ChatSearchPanel } from './Chat/ChatSearchPanel';
+import { NO_FILTERS, activeFilterCount, hasActiveFilters, type SearchFilters } from '@/lib/history-filter';
+import { forgetIndexedMessage, updateIndexedMessage } from '@/lib/history-index-store';
 import { deliveryNow, withLaterDelivery } from '@/domains/federation/utils/delivery';
 
 interface ChatAreaProps {
@@ -57,7 +59,13 @@ const ChatArea = memo(({ channel }: ChatAreaProps) => {
 	const { t } = useTranslation();
 	const user = useAuthStore((state) => state.user);
 	const queryClient = useQueryClient();
-	const [searchQuery, setSearchQuery] = useState('');
+	// In-chat search: the text, the filters and whether the filter fields are shown (see ChatSearchPanel).
+	const [filters, setFilters] = useState<SearchFilters>(NO_FILTERS);
+	const [filtersOpen, setFiltersOpen] = useState(false);
+	// The message the chat should scroll to (picked from a search result or a link); `n` re-triggers the same one.
+	const [jump, setJump] = useState<{ id: string; n: number } | null>(null);
+	const requestJump = useCallback((id: string) => setJump((j) => ({ id, n: (j?.n ?? 0) + 1 })), []);
+	const searchPanelOpen = filtersOpen || hasActiveFilters(filters);
 
 	const isWhisperModeActive = useWhisperStore((state) => state.isWhisperModeActive);
 	const whisperPeerId = useWhisperStore((state) => state.whisperPeerId);
@@ -92,16 +100,6 @@ const ChatArea = memo(({ channel }: ChatAreaProps) => {
 		wsSendReadReceipt(channel.id);
 	}, [channel.id]);
 
-
-	const filteredMessages = useMemo(
-		() =>
-			searchQuery
-				? messages.filter((m) =>
-						foldForSearch(m.text ?? '').includes(foldForSearch(searchQuery)),
-					)
-				: messages,
-		[messages, searchQuery],
-	);
 
 	// Pre-populate query data from IndexedDB when channel changes
 	useEffect(() => {
@@ -183,6 +181,7 @@ const ChatArea = memo(({ channel }: ChatAreaProps) => {
 				);
 
 				await db.cacheMessages([fullMsg]);
+				if (text !== undefined && msg.type === 'text' && user?.id) void updateIndexedMessage(user.id, msg, text);
 			}
 		});
 
@@ -190,6 +189,7 @@ const ChatArea = memo(({ channel }: ChatAreaProps) => {
 			const { channel_id, message_id } = payload;
 			if (channel_id === channel.id) {
 				db.deleteMessage(message_id);
+				if (user?.id) void forgetIndexedMessage(user.id, channel_id, message_id);
 				queryClient.setQueryData(
 					['messages', channel.id],
 					(old: any) => {
@@ -281,8 +281,16 @@ const ChatArea = memo(({ channel }: ChatAreaProps) => {
 				<ChatTopbar
 					channel={channel}
 					currentUserId={user?.id ?? ''}
-					searchQuery={searchQuery}
-					onSearchChange={setSearchQuery}
+					searchQuery={filters.query}
+					onSearchChange={(query) => setFilters((f) => ({ ...f, query }))}
+					filtersOpen={filtersOpen}
+					onToggleFilters={() => setFiltersOpen((o) => !o)}
+					activeFilterCount={activeFilterCount(filters)}
+					onSearchClose={() => {
+						setFilters(NO_FILTERS);
+						setFiltersOpen(false);
+					}}
+					onJumpToMessage={requestJump}
 				/>
 				{/* Integrated Discord Call Stage */}
 				{isCallActiveInThisChannel && (
@@ -317,8 +325,14 @@ const ChatArea = memo(({ channel }: ChatAreaProps) => {
 					</div>
 				)}
 				<VoicePlayer />
+				<div className="relative flex min-h-0 flex-1 flex-col">
 				<ChatMessageFeed
-					messages={filteredMessages}
+					messages={messages}
+					jumpTo={jump}
+					onJumpDone={(found) => {
+						setJump(null);
+						if (!found) toast.error(t('chat_search.not_found'));
+					}}
 					channel={channel}
 					onReply={handleReply}
 					onForward={handleForward}
@@ -326,6 +340,21 @@ const ChatArea = memo(({ channel }: ChatAreaProps) => {
 					hasNextPage={hasNextPage}
 					isFetchingNextPage={isFetchingNextPage}
 				/>
+				{searchPanelOpen && (
+					<ChatSearchPanel
+						channel={channel}
+						filters={filters}
+						onFiltersChange={setFilters}
+						showFilters={filtersOpen}
+						onJump={(id) => {
+							// Leaving the results shows the chat at the message; the search box closes with them.
+							setFilters(NO_FILTERS);
+							setFiltersOpen(false);
+							requestJump(id);
+						}}
+					/>
+				)}
+				</div>
 
 				{selectedMessages.length > 0 ? (
 					<SelectionBar

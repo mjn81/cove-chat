@@ -11,6 +11,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.platform.LocalUriHandler
+import com.cove.chat.data.model.filterLinkRows
+import com.cove.chat.data.model.linkRows
 import androidx.compose.foundation.layout.padding
 
 import androidx.compose.foundation.layout.RowScope
@@ -66,9 +72,12 @@ private class FileRow(val file: ChannelFile, val meta: FileMeta?) {
  * The channel's Files tab: filter chips (All, Media, Audio, Documents), a media grid, a document list, a search box
  * that filters the loaded items by name, and "Load more". Names and thumbnails are decrypted here from the message
  * each file belongs to; tapping an item opens it with the same bubble the chat uses.
+ *
+ * The Links chip lists every web link shared in the chat, found by scanning the decrypted history on this device
+ * (see HistoryIndex.kt; the server cannot read messages). [onJump] scrolls the chat to a link's message.
  */
 @Composable
-fun ChannelFilesDialog(channel: Channel, onDismiss: () -> Unit) {
+fun ChannelFilesDialog(channel: Channel, onDismiss: () -> Unit, onJump: ((String) -> Unit)? = null) {
     val c = CoveTheme.extendedColors
     val api = CoveApp.instance.apiClient
     val scope = rememberCoroutineScope()
@@ -79,6 +88,11 @@ fun ChannelFilesDialog(channel: Channel, onDismiss: () -> Unit) {
     var loading by remember { mutableStateOf(true) }
     var failed by remember { mutableStateOf(false) }
     var opened by remember { mutableStateOf<FileRow?>(null) }
+    var links by remember { mutableStateOf(false) }
+    var linkRun by remember { mutableStateOf(0) }
+    val index = rememberHistoryIndex(channel.id, linkRun, enabled = links)
+    val linkList = remember(index.entries, query) { filterLinkRows(linkRows(index.entries), query) }
+    val uriHandler = LocalUriHandler.current
 
     fun load(reset: Boolean) {
         scope.launch {
@@ -105,13 +119,41 @@ fun ChannelFilesDialog(channel: Channel, onDismiss: () -> Unit) {
 
     CoveDialog(onDismiss, title = "Files") {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), modifier = Modifier.horizontalScroll(rememberScrollState())) {
                 ChannelFileFilter.entries.forEach { f ->
-                    CoveButton(f.label, { filter = f }, variant = if (filter == f) ButtonVariant.Default else ButtonVariant.Secondary, size = ButtonSize.Sm)
+                    CoveButton(f.label, { links = false; filter = f }, variant = if (!links && filter == f) ButtonVariant.Default else ButtonVariant.Secondary, size = ButtonSize.Sm)
                 }
+                CoveButton("Links", { links = true }, variant = if (links) ButtonVariant.Default else ButtonVariant.Secondary, size = ButtonSize.Sm)
             }
-            CoveTextField(query, { query = it }, placeholder = "Search by name")
+            CoveTextField(query, { query = it }, placeholder = if (links) "Search links" else "Search by name")
             LazyColumn(Modifier.heightIn(max = 420.dp), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                if (links) {
+                    items(linkList, key = { it.message.id + it.url }) { r ->
+                        Column(
+                            Modifier.fillMaxWidth().clip(CoveShapes.md).background(c.popover).padding(Spacing.md),
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
+                            Column(Modifier.fillMaxWidth().clickable { runCatching { uriHandler.openUri(r.url) } }) {
+                                androidx.compose.material3.Text(r.domain, color = c.textPrimary, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                androidx.compose.material3.Text(r.url, color = MaterialTheme.colorScheme.primary, fontSize = CoveType.caption.fontSize, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                            androidx.compose.material3.Text(
+                                (channel.memberNames[r.message.senderId] ?: r.message.senderId) + "  ·  " + formatSentAt(r.message.sentAt, false),
+                                color = c.textMuted, fontSize = CoveType.caption.fontSize, maxLines = 1, overflow = TextOverflow.Ellipsis
+                            )
+                            snippet(r.message.text).takeIf { it.isNotEmpty() }?.let {
+                                androidx.compose.material3.Text(it, color = c.textMuted, fontSize = CoveType.caption.fontSize, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            }
+                            if (onJump != null) CoveButton("Jump to message", { onJump(r.message.id) }, variant = ButtonVariant.Ghost, size = ButtonSize.Sm)
+                        }
+                    }
+                    if (index.scanning) item { Text("Scanning messages…", color = c.textMuted, fontSize = CoveType.label.fontSize) }
+                    if (index.failed) item { Text("Couldn't load the files.", color = c.textMuted, fontSize = CoveType.label.fontSize) }
+                    if (!index.scanning && !index.failed && linkList.isEmpty()) item { Text("No links shared in this chat yet.", color = c.textMuted, fontSize = CoveType.label.fontSize) }
+                    if (!index.scanning && !index.complete && !index.failed) item {
+                        CoveButton("Scan older messages", { linkRun++ }, variant = ButtonVariant.Ghost, size = ButtonSize.Sm)
+                    }
+                } else {
                 items(media.chunked(3)) { chunk ->
                     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                         chunk.forEach { r -> Box(Modifier.weight(1f)) { MediaTile(channel.id, r) { opened = r } } }
@@ -130,6 +172,7 @@ fun ChannelFilesDialog(channel: Channel, onDismiss: () -> Unit) {
                 if (failed) item { Text("Couldn't load the files.", color = c.textMuted, fontSize = CoveType.label.fontSize) }
                 if (cursor != null) item {
                     CoveButton("Load more", { load(reset = false) }, variant = ButtonVariant.Ghost, size = ButtonSize.Sm, loading = loading)
+                }
                 }
             }
         }

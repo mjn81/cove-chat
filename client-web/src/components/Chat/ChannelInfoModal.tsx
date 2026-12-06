@@ -35,6 +35,8 @@ interface ChannelInfoModalProps {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 	onOpenSettings?: () => void;
+	/** Scrolls the chat to a message (from the Links tab); the dialog closes first. */
+	onJumpToMessage?: (messageId: string) => void;
 }
 
 interface InfoRowProps {
@@ -63,6 +65,7 @@ export const ChannelInfoModal: React.FC<ChannelInfoModalProps> = ({
 	open,
 	onOpenChange,
 	onOpenSettings,
+	onJumpToMessage,
 }) => {
 	const { t } = useTranslation();
 	const liveChannel = useChannelStore(
@@ -187,7 +190,19 @@ export const ChannelInfoModal: React.FC<ChannelInfoModalProps> = ({
 					))}
 				</div>
 
-				{tab === 'files' && <ChannelFilesTab channelId={liveChannel.id} />}
+				{tab === 'files' && (
+					<ChannelFilesTab
+						channelId={liveChannel.id}
+						memberNames={liveChannel.member_names}
+						onJumpToMessage={
+							onJumpToMessage &&
+							((id) => {
+								onOpenChange(false);
+								onJumpToMessage(id);
+							})
+						}
+					/>
+				)}
 
 				{/* Meta card */}
 				<div className={cn(tab !== 'info' && 'hidden', 'flex w-full min-w-0 flex-col gap-3 rounded-lg border border-border bg-muted p-4 sm:p-5')}>

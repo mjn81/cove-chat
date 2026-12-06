@@ -21,6 +21,10 @@ interface ChatMessageFeedProps {
 	fetchNextPage?: () => void;
 	hasNextPage?: boolean;
 	isFetchingNextPage?: boolean;
+	/** Scroll to this message (loading older pages until it is there); `n` lets the same message be asked for twice. */
+	jumpTo?: { id: string; n: number } | null;
+	/** The jump finished: `found` is false when the message is not in this chat's history any more. */
+	onJumpDone?: (found: boolean) => void;
 }
 
 export const ChatMessageFeed = memo(
@@ -32,6 +36,8 @@ export const ChatMessageFeed = memo(
 		fetchNextPage,
 		hasNextPage,
 		isFetchingNextPage,
+		jumpTo,
+		onJumpDone,
 	}: ChatMessageFeedProps) => {
 		const { t } = useTranslation();
 		const feedRef = useRef<HTMLDivElement>(null);
@@ -102,6 +108,43 @@ export const ChatMessageFeed = memo(
 			observer.observe(loaderRef.current);
 			return () => observer.disconnect();
 		}, [hasNextPage, isFetchingNextPage, fetchNextPage, renderedItems.length]);
+
+		// Jump to a message picked from a search result or the Links tab, fetching older pages until it is loaded.
+		const [highlightId, setHighlightId] = useState<string | null>(null);
+		const jumpAttempts = useRef(0);
+		useEffect(() => {
+			if (!jumpTo) {
+				jumpAttempts.current = 0;
+				return;
+			}
+			const index = renderedItems.findIndex((i) => i.type === 'msg' && i.msg.id === jumpTo.id);
+			if (index >= 0) {
+				// Rows far from the viewport are only estimated until measured, so the position is corrected twice.
+				const go = () => {
+					const target = virtualizer.getOffsetForIndex(index, 'center');
+					if (target && feedRef.current) feedRef.current.scrollTo({ top: -target[0], behavior: 'auto' });
+				};
+				go();
+				window.setTimeout(go, 60);
+				window.setTimeout(go, 300);
+				setHighlightId(jumpTo.id);
+				onJumpDone?.(true);
+				return;
+			}
+			if (isFetchingNextPage) return;
+			if (hasNextPage && jumpAttempts.current < 200) {
+				jumpAttempts.current += 1;
+				fetchNextPage?.();
+				return;
+			}
+			onJumpDone?.(false);
+			// eslint-disable-next-line react-hooks/exhaustive-deps
+		}, [jumpTo, renderedItems, hasNextPage, isFetchingNextPage]);
+		useEffect(() => {
+			if (!highlightId) return;
+			const timer = window.setTimeout(() => setHighlightId(null), 1800);
+			return () => window.clearTimeout(timer);
+		}, [highlightId]);
 
 		const startSpacerHeight = virtualItems[0]?.start || 0;
 		const endSpacerHeight = totalSize - (virtualItems[virtualItems.length - 1]?.end || 0);
@@ -174,7 +217,9 @@ export const ChatMessageFeed = memo(
 							key={virtualRow.key}
 							data-index={virtualRow.index}
 							ref={virtualizer.measureElement}
-							className="w-full shrink-0"
+							className={`w-full shrink-0 transition-colors duration-500 ${
+								item.type === 'msg' && item.msg.id === highlightId ? 'rounded-md bg-primary/15' : ''
+							}`}
 						>
 							{item.type === 'date' ? (
 								<div className="flex items-center justify-center my-6 relative select-none">

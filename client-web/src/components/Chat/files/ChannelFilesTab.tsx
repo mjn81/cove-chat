@@ -8,16 +8,21 @@ import { Input } from '@/components/ui/input';
 import { ModalShell } from '@/components/modal-shell';
 import { apiChannelFiles, type ChannelFileKind } from '@/api/client';
 import { cn } from '@/lib/utils';
+import { useHistoryIndex } from '@/hooks/useHistoryIndex';
+import { filterLinkRows, linkRows } from '@/lib/history-filter';
+import { domainOf } from '@/lib/link-extract';
+import { ChannelLinksList } from './ChannelLinksList';
 import { FileBubble } from '../FileBubble';
 import { describeEntry, filterByName, type FileItem } from './channel-files';
 
-type Filter = 'all' | 'media' | 'audio' | 'documents';
+type Filter = 'all' | 'media' | 'audio' | 'documents' | 'links';
 
 const FILTER_KIND: Record<Filter, ChannelFileKind | undefined> = {
 	all: undefined,
 	media: 'media',
 	audio: 'audio',
 	documents: 'document',
+	links: undefined, // links are found on this device, not asked of the server
 };
 
 function formatSize(bytes: number): string {
@@ -26,7 +31,17 @@ function formatSize(bytes: number): string {
 }
 
 /** Files, voice and video messages of a channel: filter chips, a media grid, a document list, search by name. */
-export function ChannelFilesTab({ channelId }: { channelId: string }) {
+export function ChannelFilesTab({
+	channelId,
+	memberNames,
+	onJumpToMessage,
+}: {
+	channelId: string;
+	/** User id to display name, for the sender shown on a link. */
+	memberNames?: Record<string, string>;
+	/** Scrolls the chat to a message (the Links tab offers it on every link). */
+	onJumpToMessage?: (messageId: string) => void;
+}) {
 	const { t } = useTranslation();
 	const [filter, setFilter] = useState<Filter>('all');
 	const [query, setQuery] = useState('');
@@ -38,7 +53,15 @@ export function ChannelFilesTab({ channelId }: { channelId: string }) {
 		queryFn: ({ pageParam }) => apiChannelFiles(channelId, FILTER_KIND[filter], pageParam),
 		initialPageParam: undefined as string | undefined,
 		getNextPageParam: (last) => last.next_cursor || undefined,
+		enabled: filter !== 'links',
 	});
+
+	// The Links tab: the decrypted history of the chat, scanned on this device (see lib/history-index.ts).
+	const history = useHistoryIndex(channelId, filter === 'links');
+	const links = useMemo(
+		() => filterLinkRows(linkRows(history.entries, domainOf), query),
+		[history.entries, query],
+	);
 
 	const entries = useMemo(() => files.data?.pages.flatMap((p) => p.items ?? []) ?? [], [files.data]);
 
@@ -55,7 +78,7 @@ export function ChannelFilesTab({ channelId }: { channelId: string }) {
 	const grid = shown.filter((i) => i.mime.startsWith('image/') || i.mime.startsWith('video/'));
 	const list = shown.filter((i) => !(i.mime.startsWith('image/') || i.mime.startsWith('video/')));
 
-	const chips: Filter[] = ['all', 'media', 'audio', 'documents'];
+	const chips: Filter[] = ['all', 'media', 'audio', 'documents', 'links'];
 
 	return (
 		<div className="flex min-w-0 flex-col gap-3" data-testid="channel-files">
@@ -80,19 +103,31 @@ export function ChannelFilesTab({ channelId }: { channelId: string }) {
 				<Input
 					value={query}
 					onChange={(e) => setQuery(e.target.value)}
-					placeholder={t('channel.files.search')}
-					aria-label={t('channel.files.search')}
+					placeholder={t(filter === 'links' ? 'channel.files.search_links' : 'channel.files.search')}
+					aria-label={t(filter === 'links' ? 'channel.files.search_links' : 'channel.files.search')}
 					className="ps-9"
 				/>
 			</div>
 
-			{files.isLoading && <Loader2 className="animate-spin text-muted-foreground" />}
-			{files.isError && <p className="text-sm text-destructive">{t('channel.files.load_failed')}</p>}
-			{!files.isLoading && !files.isError && shown.length === 0 && (
+			{filter === 'links' && (
+				<ChannelLinksList
+					rows={links}
+					memberNames={memberNames}
+					scanning={history.scanning}
+					complete={history.complete}
+					failed={history.failed}
+					onScanMore={history.scanMore}
+					onJump={onJumpToMessage}
+				/>
+			)}
+
+			{filter !== 'links' && files.isLoading && <Loader2 className="animate-spin text-muted-foreground" />}
+			{filter !== 'links' && files.isError && <p className="text-sm text-destructive">{t('channel.files.load_failed')}</p>}
+			{filter !== 'links' && !files.isLoading && !files.isError && shown.length === 0 && (
 				<p className="text-sm text-muted-foreground">{t('channel.files.empty')}</p>
 			)}
 
-			{grid.length > 0 && (
+			{filter !== 'links' && grid.length > 0 && (
 				<ul className="grid grid-cols-3 gap-2 sm:grid-cols-4" aria-label={t('channel.files.filter_media')}>
 					{grid.map((i) => (
 						<li key={i.entry.id}>
@@ -119,7 +154,7 @@ export function ChannelFilesTab({ channelId }: { channelId: string }) {
 				</ul>
 			)}
 
-			{list.length > 0 && (
+			{filter !== 'links' && list.length > 0 && (
 				<ul className="divide-y divide-border rounded-lg border border-border bg-card text-sm">
 					{list.map((i) => (
 						<li key={i.entry.id}>
@@ -142,7 +177,7 @@ export function ChannelFilesTab({ channelId }: { channelId: string }) {
 				</ul>
 			)}
 
-			{files.hasNextPage && (
+			{filter !== 'links' && files.hasNextPage && (
 				<Button
 					type="button"
 					variant="ghost"

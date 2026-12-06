@@ -196,7 +196,9 @@ fun ChannelSettingsDialog(
     onDismiss: () -> Unit,
     onLeave: () -> Unit,
     onChanged: () -> Unit = {},
-    onDeleted: () -> Unit = {}
+    onDeleted: () -> Unit = {},
+    /** Scrolls the chat to a message (from the Links list); the settings close first. */
+    onJumpToMessage: ((String) -> Unit)? = null
 ) {
     val c = CoveTheme.extendedColors
     val app = CoveApp.instance
@@ -350,7 +352,7 @@ fun ChannelSettingsDialog(
             }
 
             CoveButton("Files", { showFiles = true }, variant = ButtonVariant.Secondary, modifier = Modifier.fillMaxWidth())
-            if (showFiles) ChannelFilesDialog(channel) { showFiles = false }
+            if (showFiles) ChannelFilesDialog(channel, onDismiss = { showFiles = false }, onJump = onJumpToMessage?.let { jump -> { id -> showFiles = false; jump(id) } })
 
             if (inviteUrl != null) {
                 // The link itself is never shown: friends get an invite card, and the link is only for sharing outside Cove.
