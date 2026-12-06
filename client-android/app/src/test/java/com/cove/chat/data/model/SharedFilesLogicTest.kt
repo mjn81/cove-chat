@@ -13,6 +13,11 @@ import org.junit.Test
 class SharedFilesLogicTest {
     private val utc: ZoneId = ZoneOffset.UTC
 
+    @Test fun noTabAsksTheServerForAKind() {
+        // Encrypted files are opaque to the server (octet-stream), so any kind filter would hide every photo.
+        SharedTab.entries.forEach { assertNull(it.label, it.kind) }
+    }
+
     @Test fun tabsKeepTheRightItems() {
         assertTrue(SharedTab.Media.keeps(isMedia = true, animated = false))
         assertFalse(SharedTab.Media.keeps(isMedia = true, animated = true))

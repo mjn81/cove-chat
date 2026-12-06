@@ -159,8 +159,11 @@ fun badgeTextStyle(fontSize: androidx.compose.ui.unit.TextUnit = 11.sp, weight: 
 @Composable
 fun BadgeBox(text: String, background: Color, foreground: Color, modifier: Modifier = Modifier) {
     val height = 18.dp
-    val box = if (BadgeLogic.isCircle(text)) modifier.size(height) else modifier.height(height).widthIn(min = height).padding(horizontal = 6.dp)
-    Box(box.clip(CircleShape).background(background), contentAlignment = Alignment.Center) {
+    // Clip and background come BEFORE the horizontal padding: the other way round the pill only painted the padded-in
+    // content area, so a two-digit count was a narrow blob with the digits touching or spilling over its edges.
+    val box = if (BadgeLogic.isCircle(text)) modifier.size(height).clip(CircleShape).background(background)
+    else modifier.height(height).widthIn(min = height).clip(CircleShape).background(background).padding(horizontal = 6.dp)
+    Box(box, contentAlignment = Alignment.Center) {
         androidx.compose.material3.Text(text, color = foreground, style = badgeTextStyle(), maxLines = 1, softWrap = false)
     }
 }
