@@ -205,6 +205,7 @@ export const ChatMessageFeed = memo(
 		const [placed, setPlaced] = useState(false);
 		const placedFor = useRef<string | null>(null);
 		const placeAttempts = useRef(0);
+		const settleCancel = useRef<(() => void) | null>(null);
 		const dividerIndex = useMemo(() => renderedItems.findIndex((i) => i.type === 'unread'), [renderedItems]);
 		const scrollToDivider = useCallback(
 			(behavior: ScrollBehavior) => {
@@ -212,11 +213,43 @@ export const ChatMessageFeed = memo(
 				const go = () => {
 					// Aligned to the top edge of the view, so the unread messages follow below it.
 					const target = virtualizer.getOffsetForIndex(dividerIndex, 'end');
-					if (target && feedRef.current) feedRef.current.scrollTo({ top: -Math.max(0, target[0]), behavior });
+					if (target && feedRef.current) {
+						// The feed's own bottom padding (the visual start of a reversed list) offsets every row by that much.
+						const pad = parseFloat(getComputedStyle(feedRef.current).paddingBottom) || 0;
+						feedRef.current.scrollTo({ top: -Math.max(0, target[0] + pad), behavior });
+					}
 				};
 				go();
-				window.setTimeout(go, 60);
-				window.setTimeout(go, 300);
+				if (behavior !== 'auto') {
+					window.setTimeout(go, 60);
+					window.setTimeout(go, 300);
+					return;
+				}
+				// Rows are measured as they render, which keeps moving the target for a moment (a chat opened from cache
+				// re-measures its refetched pages): hold the divider in place until the user scrolls or about a second passed.
+				settleCancel.current?.();
+				const el = feedRef.current;
+				let frames = 0;
+				let frame = 0;
+				const stop = () => {
+					window.cancelAnimationFrame(frame);
+					el?.removeEventListener('wheel', stop);
+					el?.removeEventListener('touchstart', stop);
+					el?.removeEventListener('pointerdown', stop);
+					window.removeEventListener('keydown', stop);
+					settleCancel.current = null;
+				};
+				el?.addEventListener('wheel', stop, { passive: true });
+				el?.addEventListener('touchstart', stop, { passive: true });
+				el?.addEventListener('pointerdown', stop);
+				window.addEventListener('keydown', stop);
+				settleCancel.current = stop;
+				const tick = () => {
+					if (++frames > 60) return stop();
+					go();
+					frame = window.requestAnimationFrame(tick);
+				};
+				frame = window.requestAnimationFrame(tick);
 			},
 			[dividerIndex, virtualizer],
 		);
@@ -225,7 +258,9 @@ export const ChatMessageFeed = memo(
 			setPlaced(false);
 			placedFor.current = null;
 			placeAttempts.current = 0;
+			settleCancel.current?.();
 		}, [channel.id]);
+		useEffect(() => () => settleCancel.current?.(), []);
 		useEffect(() => {
 			if (!anchor) {
 				setPlaced(true);
@@ -241,9 +276,12 @@ export const ChatMessageFeed = memo(
 				}
 				return;
 			}
+			// The read marker says there are unread messages, but the divider row is not there yet: the refetched page is
+			// decoded a moment after the query reports it fresh. Wait for it instead of settling on the bottom.
+			if (dividerIndex < 0) return;
 			placedFor.current = key;
 			placeAttempts.current = 0;
-			if (dividerIndex >= 0) scrollToDivider('auto');
+			scrollToDivider('auto');
 			setPlaced(true);
 			// eslint-disable-next-line react-hooks/exhaustive-deps
 		}, [anchor, historyFresh, firstUnread, isFetchingNextPage, hasNextPage, dividerIndex]);
@@ -333,12 +371,12 @@ export const ChatMessageFeed = memo(
 								key={virtualRow.key}
 								data-index={virtualRow.index}
 								ref={virtualizer.measureElement}
-								className="w-full shrink-0"
+								className="w-full shrink-0 py-4"
 							>
 								<div
 									role="separator"
 									data-testid="unread-divider"
-									className="flex items-center gap-3 my-4 select-none text-xs font-semibold text-primary"
+									className="flex items-center gap-3 select-none text-xs font-semibold text-primary"
 								>
 									<div className="flex-1 border-t border-primary/40" />
 									<span className="px-1">{t('seen.new_messages', { count: item.count })}</span>

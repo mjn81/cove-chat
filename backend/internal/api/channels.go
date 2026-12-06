@@ -780,7 +780,7 @@ func (h *Handler) RegenerateInvite(w http.ResponseWriter, r *http.Request) {
 //
 //	@Summary     List members of a channel
 //	@Description Paged (`{items, next_cursor}`). Profiles are loaded only for the page that is served.
-//	@Description In a direct message or a group of up to 20 members on this server, each other member also carries `last_read_at` (their "Seen" receipt), left out for members who turned read receipts off or blocked the caller, and for everyone when the caller turned them off.
+//	@Description In a direct message or a group of up to 20 members on this server, each other member also carries `last_read_at` (their "Seen" receipt), left out for members who turned read receipts off or have a block with the caller in either direction, and for everyone when the caller turned them off.
 //	@Description **Access:** Channel Member.
 //	@Tags        channels
 //	@Produce     json
@@ -829,7 +829,7 @@ func (h *Handler) GetChannelMembers(w http.ResponseWriter, r *http.Request) {
 			continue
 		}
 		var lastRead *time.Time
-		if showSeen && m.UserID != session.UserID && !u.ReadReceiptsOff && !h.Store.IsBlocked(session.UserID, m.UserID) {
+		if showSeen && m.UserID != session.UserID && !u.ReadReceiptsOff && !h.Store.IsBlocked(session.UserID, m.UserID) && !h.Store.IsBlocked(m.UserID, session.UserID) {
 			if uc, err := h.Store.GetUserChannel(m.UserID, ch.ID); err == nil && !uc.LastReadAt.IsZero() {
 				t := uc.LastReadAt.UTC()
 				lastRead = &t

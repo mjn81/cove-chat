@@ -14,7 +14,7 @@ import (
 //
 // Rules the server holds, whatever a client does:
 //   - a reader who switched "Send read receipts" off shares nothing, and one who switched it off sees nothing;
-//   - members who blocked the reader are left out;
+//   - members with a block against the reader (either direction) are left out;
 //   - events are coalesced: at most one per user per channel per readUpdateInterval, and the latest read wins.
 const (
 	readUpdateInterval = 2 * time.Second
@@ -114,7 +114,7 @@ func (h *Hub) sendReadUpdate(userID, channelID string, at time.Time) {
 }
 
 // fanoutReadUpdate delivers a read_update to this node's sockets of the chat's other active members, leaving out the
-// reader, everyone who blocked the reader and everyone who turned read receipts off. Chats without "Seen" receipts
+// reader, everyone who blocked the reader or whom the reader blocked, and everyone who turned read receipts off. Chats without "Seen" receipts
 // get nothing. The store is never read under the hub lock; delivery looks the sockets up again while holding it.
 func (h *Hub) fanoutReadUpdate(channelID, readerID string, msg *models.WSMessage) {
 	members, ok := h.store.SeenAudience(channelID)
@@ -132,7 +132,7 @@ func (h *Hub) fanoutReadUpdate(channelID, readerID string, msg *models.WSMessage
 
 	recipients := online[:0]
 	for _, uid := range online {
-		if h.store.IsBlocked(uid, readerID) {
+		if h.store.IsBlocked(uid, readerID) || h.store.IsBlocked(readerID, uid) {
 			continue
 		}
 		if u, err := h.store.GetUser(uid); err != nil || u.ReadReceiptsOff {

@@ -5012,7 +5012,7 @@
                         "BearerAuth": []
                     }
                 ],
-                "description": "Paged (`{items, next_cursor}`). Profiles are loaded only for the page that is served.\nIn a direct message or a group of up to 20 members on this server, each other member also carries `last_read_at` (their \"Seen\" receipt), left out for members who turned read receipts off or blocked the caller, and for everyone when the caller turned them off.\n**Access:** Channel Member.",
+                "description": "Paged (`{items, next_cursor}`). Profiles are loaded only for the page that is served.\nIn a direct message or a group of up to 20 members on this server, each other member also carries `last_read_at` (their \"Seen\" receipt), left out for members who turned read receipts off or have a block with the caller in either direction, and for everyone when the caller turned them off.\n**Access:** Channel Member.",
                 "produces": [
                     "application/json"
                 ],
@@ -11530,7 +11530,7 @@
                     "type": "boolean"
                 },
                 "last_read_at": {
-                    "description": "LastReadAt is only filled in on the member list of a direct message or small group (up to 20 members, this\nserver only): when that member last read the chat. It is left out for the caller, for members who turned read\nreceipts off or who blocked the caller, and for everyone when the caller turned them off.",
+                    "description": "LastReadAt is only filled in on the member list of a direct message or small group (up to 20 members, this\nserver only): when that member last read the chat. It is left out for the caller, for members who turned read\nreceipts off or who have a block with the caller in either direction, and for everyone when the caller turned them off.",
                     "type": "string"
                 },
                 "send_read_receipts": {

@@ -160,7 +160,7 @@ type UserResponse struct {
 	SendReadReceipts *bool `json:"send_read_receipts,omitempty"`
 	// LastReadAt is only filled in on the member list of a direct message or small group (up to 20 members, this
 	// server only): when that member last read the chat. It is left out for the caller, for members who turned read
-	// receipts off or who blocked the caller, and for everyone when the caller turned them off.
+	// receipts off or who have a block with the caller in either direction, and for everyone when the caller turned them off.
 	LastReadAt *time.Time `json:"last_read_at,omitempty"`
 	// ServerRole is only filled in for the caller's own account (/api/me), never for other users.
 	ServerRole string `json:"server_role,omitempty"`

@@ -115,6 +115,18 @@ func TestReadUpdate_FansOutCoalescedAcrossNodesWithBlocksApplied(t *testing.T) {
 	if got := memberReads(t, c.a, carol, channel); !got[aliceID].IsZero() {
 		t.Errorf("a member who blocked alice is shown her read time: %v", got)
 	}
+
+	// The block works both ways: carol blocked alice, so carol's own reads are hidden from alice as well, while
+	// bob, who has no block with her, still gets them.
+	carolWS.send("read_receipt", map[string]any{"channel_id": channel})
+	bobWS.waitFor("read_update", carolID)
+	time.Sleep(300 * time.Millisecond)
+	if aliceA.count("read_update")+aliceB.count("read_update") != 0 {
+		t.Error("read_update about a member who blocked the reader reached the blocked user")
+	}
+	if got := memberReads(t, c.a, alice, channel); !got[carolID].IsZero() {
+		t.Errorf("alice is shown the read time of carol, who blocked her: %v", got)
+	}
 }
 
 // With read receipts off nothing is shared and nothing is seen, in both directions, on the socket and in the API.
