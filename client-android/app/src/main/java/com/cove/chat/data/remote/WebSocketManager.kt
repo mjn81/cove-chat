@@ -302,6 +302,8 @@ class WebSocketManager(private val prefs: PreferencesManager) {
         compression: String = "none",
         replyToId: String? = null,
         mentions: com.cove.chat.ui.screens.MentionExtractor.Result = com.cove.chat.ui.screens.MentionExtractor.Result.NONE,
+        /** Encrypted link preview (text messages only); see LinkPreviewPayload. */
+        preview: String? = null,
         poll: com.cove.chat.polls.PollSettings? = null
     ): Boolean {
         val (ciphertext, nonce) = CryptoManager.encryptMessage(channelId, text) ?: return false
@@ -315,6 +317,7 @@ class WebSocketManager(private val prefs: PreferencesManager) {
             mentions = mentions.userIds,
             mentionEveryone = mentions.everyone,
             mentionHere = mentions.here,
+            preview = if (type == "text") preview else null,
             poll = poll
         )
         return sendSignaling("message", json.encodeToJsonElement(payload))

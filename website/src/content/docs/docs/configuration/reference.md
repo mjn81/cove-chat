@@ -525,6 +525,26 @@ Default: `"2026-01"` (commented out in the example; optional)
 
 Default: `"privacy-notice.md"` (commented out in the example; optional)
 
+## `[link_preview]`
+
+The cards under a message that show a link's title, description and picture are built by the SENDER's app and
+sent inside the encrypted message, so other members never fetch the link and this server never sees it. The desktop
+and Android apps fetch the page on the device. A browser cannot fetch other sites' pages, so the web app can ask THIS
+server to do it (POST /api/link-preview). That is off by default: when you turn it on the server sees the URLs
+people preview (it never logs them). Limits: http/https only, 1 MiB, 5 s, 3 redirects, no private/loopback/
+link-local addresses (re-checked on every redirect, at connect time), results cached for a few minutes.
+Needs a restart. With it off, the web app simply sends messages without a preview.
+
+### `link_preview.enabled`
+
+Default: `false` (commented out in the example; optional)
+
+### `link_preview.rate_per_minute`
+
+Default: `20` (commented out in the example; optional)
+
+previews one account may request per minute
+
 ## `[emoji]`
 
 The emoji styles are built into the server binary (no internet needed). Users pick one of the enabled styles;

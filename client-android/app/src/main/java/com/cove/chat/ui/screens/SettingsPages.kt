@@ -348,6 +348,15 @@ fun PrivacySettings() {
             CoveApp.instance.preferencesManager.sendTypingIndicators = v
             save(UpdateProfileRequest(sendTypingIndicators = v)) { sendTyping = old; CoveApp.instance.preferencesManager.sendTypingIndicators = old }
         }
+        // On-device only: the preview is fetched here and travels encrypted inside the message, so there is nothing to save on the server.
+        var linkPreviews by remember { mutableStateOf(CoveApp.instance.preferencesManager.generateLinkPreviews) }
+        CoveSwitchRow(
+            "Generate link previews", linkPreviews,
+            caption = "Fetches the first link's title and image on this device and sends it encrypted with your message. Cove's server never sees the link."
+        ) { v ->
+            linkPreviews = v
+            CoveApp.instance.preferencesManager.generateLinkPreviews = v
+        }
         CoveSwitchRow(
             "Send read receipts", sendReceipts, enabled = loaded,
             caption = "Let people in direct messages and small groups see when you have read their messages. If you turn this off, you will not see when others have read yours either."

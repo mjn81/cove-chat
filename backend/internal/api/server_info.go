@@ -25,6 +25,9 @@ type ServerInfoResponse struct {
 	// FederationDomain is this server's name towards other servers (users' addresses are name@domain). Absent while
 	// federation is off.
 	FederationDomain string `json:"federation_domain,omitempty"`
+	// LinkPreview is true when POST /api/link-preview is enabled. Off by default: enabling it means the server sees the
+	// URLs people preview. Additive.
+	LinkPreview bool `json:"link_preview" example:"false"`
 }
 
 // PrivacyNoticeInfo is the privacy notice shown on the sign-up screen.
@@ -50,6 +53,7 @@ func (h *Handler) GetServerInfo(w http.ResponseWriter, r *http.Request) {
 		NeedsOwner:       !h.Store.HasOwner(),
 		Demo:             h.Demo.Enabled,
 		FederationDomain: h.Federation.Domain(),
+		LinkPreview:      h.LinkPreviews != nil,
 	}
 	info.CaptchaRequired = h.captchaOn() && !info.NeedsOwner
 	emoji := h.emojiSettings()

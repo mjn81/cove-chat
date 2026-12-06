@@ -55,7 +55,7 @@ items:
   udp-media: { title: "UDP üzerinden video ve ekran paylaşımı", note: "Masaüstü ve Android uygulamaları arasında UDP üzerinden ses, kamera ve ekran paylaşımı. Tarayıcılar ham UDP konuşamadığı için bu modda webde arama düğmeleri devre dışıdır." }
   secure-udp: { title: "Kapalı ağlar için şifreli UDP", note: "İnternet erişimi olmayan ağlardaki aramalar için tekrar saldırısı korumalı ve anahtar yenilemeli AES-256-GCM oturumları." }
   security-tab: { title: "Gizlilik ayarları", note: "Size kimlerin mesaj gönderebileceğini, kanallara ekleyebileceğini ve arkadaşlık isteği gönderebileceğini seçin: web, masaüstü ve Android'de." }
-  link-previews: { title: "Güvenli bağlantı önizlemeleri", note: "Web sitelerinin kullanıcı IP'lerini görmemesi için önbellekli proxy." }
+  link-previews: { title: "Güvenli bağlantı önizlemeleri", note: "Mesajdaki ilk bağlantının başlığını, açıklamasını ve görselini gösteren bir kart. Sayfayı gönderenin uygulaması alır (masaüstü ve Android uygulamalarında cihazda; yalnızca yönetici açarsa, varsayılan olarak kapalı, sunucunuz üzerinden) ve önizlemeyi şifreli mesajın içinde gönderir; böylece diğer üyeler siteyle hiç iletişime geçmez ve sunucu bağlantıyı asla öğrenmez. Kapatabilir veya tek bir mesaj için kaldırabilirsiniz." }
   voice-dsp: { title: "Gürültü bastırma ve AGC kontrolleri", note: "Uygulama içi ses işleme seçenekleri." }
   opus-vad: { title: "Opus ve ses etkinliği algılama", note: "İzole ağlarda ses ve UDP aramaları için daha düşük bant genişliği." }
   video-player: { title: "Satır içi video oynatıcı", note: "Videolar doğrudan sohbette oynatılır: web, masaüstü ve Android'de." }

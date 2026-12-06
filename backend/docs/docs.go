@@ -6406,6 +6406,75 @@ const docTemplate = `{
                 }
             }
         },
+        "/api/link-preview": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Optional, OFF by default (config ` + "`" + `[link_preview] enabled` + "`" + `; reported as ` + "`" + `link_preview` + "`" + ` in /api/server-info). Fetches the page\nat ` + "`" + `url` + "`" + ` and returns its title, description, site name, canonical URL and picture. **Privacy:** when this is enabled the\nserver sees every URL a user previews; message content itself stays encrypted, and the preview that goes to the other\nmembers is embedded in the encrypted message by the sender's client. The desktop and Android apps fetch on the device\nand never call this. Limits: http/https only, 1 MiB read, 5 s, 3 redirects (each hop re-checked), no cookies, generic\nUser-Agent, and no connection to loopback, private, link-local, multicast or metadata addresses (checked on the\nconnected IP, so DNS rebinding does not help). Rate limited per account; results are cached in memory for a few minutes;\nURLs are never logged. A page without usable metadata or a non-HTML target answers 422.\n**Access:** Authenticated.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "link-previews"
+                ],
+                "summary": "Fetch a link preview for the browser client",
+                "parameters": [
+                    {
+                        "description": "The link",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.LinkPreviewRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.LinkPreviewResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "The feature is switched off on this server",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "502": {
+                        "description": "Bad Gateway",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/api/login": {
             "post": {
                 "description": "Sets the httpOnly ` + "`" + `cove_session` + "`" + ` and ` + "`" + `cove_csrf` + "`" + ` cookies for browsers and also returns the token for Bearer clients.\n**Access:** Public.",
@@ -8663,6 +8732,13 @@ const docTemplate = `{
                 "poll_state": {
                     "$ref": "#/definitions/cove_backend_internal_models.PollState"
                 },
+                "preview": {
+                    "description": "Preview is an opaque blob only the sender's client and the readers' clients understand: nonce(12) followed by\nthe AES-256-GCM encryption, under the channel key, of a link preview (docs/api-standard.md, \"Link previews\").\nThe server stores and returns it untouched and never learns the URL. Text messages only; older clients ignore it.",
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
+                },
                 "reactions": {
                     "description": "Reactions is filled in only when messages are listed, for the one reading them; it is never stored on the\nmessage record (reactions live under their own keys, see internal/db/reactions.go).",
                     "type": "array",
@@ -8699,24 +8775,24 @@ const docTemplate = `{
         "cove_backend_internal_models.MessageType": {
             "type": "string",
             "enum": [
-                "bot",
                 "text",
                 "file",
                 "voice",
                 "video",
                 "invite",
                 "sticker",
-                "poll"
+                "poll",
+                "bot"
             ],
             "x-enum-varnames": [
-                "MessageTypeBot",
                 "MessageTypeText",
                 "MessageTypeFile",
                 "MessageTypeVoice",
                 "MessageTypeVideo",
                 "MessageTypeInvite",
                 "MessageTypeSticker",
-                "MessageTypePoll"
+                "MessageTypePoll",
+                "MessageTypeBot"
             ]
         },
         "cove_backend_internal_models.PollSettings": {
@@ -10467,6 +10543,43 @@ const docTemplate = `{
                 }
             }
         },
+        "internal_api.LinkPreviewRequest": {
+            "type": "object",
+            "properties": {
+                "url": {
+                    "description": "URL is the absolute http or https link to preview.",
+                    "type": "string",
+                    "example": "https://example.com/article"
+                }
+            }
+        },
+        "internal_api.LinkPreviewResponse": {
+            "type": "object",
+            "properties": {
+                "description": {
+                    "type": "string"
+                },
+                "image": {
+                    "description": "Image is standard base64.",
+                    "type": "string"
+                },
+                "image_mime": {
+                    "type": "string",
+                    "example": "image/png"
+                },
+                "site_name": {
+                    "type": "string",
+                    "example": "Example"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "url": {
+                    "type": "string",
+                    "example": "https://example.com/article"
+                }
+            }
+        },
         "internal_api.LoginRequest": {
             "type": "object",
             "properties": {
@@ -11008,6 +11121,11 @@ const docTemplate = `{
                 "federation_domain": {
                     "description": "FederationDomain is this server's name towards other servers (users' addresses are name@domain). Absent while\nfederation is off.",
                     "type": "string"
+                },
+                "link_preview": {
+                    "description": "LinkPreview is true when POST /api/link-preview is enabled. Off by default: enabling it means the server sees the\nURLs people preview. Additive.",
+                    "type": "boolean",
+                    "example": false
                 },
                 "needs_owner": {
                     "description": "NeedsOwner is true on a fresh server: the next account created becomes the owner.",

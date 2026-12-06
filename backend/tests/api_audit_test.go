@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"os"
 	"strings"
+	"sync"
 	"testing"
 
 	"cove/backend/internal/api"
@@ -167,11 +168,29 @@ func TestUploadFile_OversizeIs413AndOtherParseErrorsAre400(t *testing.T) {
 	}
 }
 
+// syncBuffer is a bytes.Buffer safe to read while other parallel tests are still logging into it.
+type syncBuffer struct {
+	mu  sync.Mutex
+	buf bytes.Buffer
+}
+
+func (b *syncBuffer) Write(p []byte) (int, error) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.buf.Write(p)
+}
+
+func (b *syncBuffer) String() string {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.buf.String()
+}
+
 // ---- #8 invite codes stay out of logs and the audit trail ---------------- //
 
 func TestInviteCodes_NotLoggedOrAuditedInPlaintext(t *testing.T) {
 	t.Parallel()
-	var logs bytes.Buffer
+	var logs syncBuffer
 	logger.SetOutput(&logs)
 	defer logger.SetOutput(os.Stdout)
 

@@ -2,6 +2,9 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Shield, Users, MessageSquare, UserPlus, Check, Loader2, ChevronDown } from 'lucide-react';
 import { useAuthStore } from '@/store/store';
+import { isWails } from '@/utils/wails';
+import { useGetServerInfo } from '@/domains/auth/api/use-get-server-info';
+import { useLinkPreviewSettings } from '@/domains/messages/store/link-preview-settings.store';
 import { SwitchRow } from '@/components/setting-row';
 import { DevicesSection } from '@/domains/users/components/devices-section';
 import { PasscodeSection } from '@/domains/security/components/passcode-section';
@@ -17,6 +20,10 @@ export const PrivacyTab = () => {
 	const { t } = useTranslation();
 	const user = useAuthStore((state) => state.user);
 	const updateUser = useAuthStore((state) => state.updateUser);
+	const { data: serverInfo } = useGetServerInfo();
+	const serverFetch = serverInfo?.link_preview === true;
+	const linkPreviews = useLinkPreviewSettings((s) => s.enabled);
+	const setLinkPreviews = useLinkPreviewSettings((s) => s.setEnabled);
 
 	const [allowChannelAdds, setAllowChannelAdds] = useState<'everyone' | 'friends' | 'nobody'>(
 		user?.allow_channel_adds || 'everyone',
@@ -257,6 +264,18 @@ export const PrivacyTab = () => {
 						onCheckedChange={(on) => handleSave({ send_typing_indicators: on })}
 					/>
 				</div>
+
+				{(isWails() || serverFetch) && (
+					<div className="bg-card/60 border border-border/70 rounded-2xl px-5 py-2 shadow-sm hover:border-border transition">
+						<SwitchRow
+							title={t('linkPreview.setting_title')}
+							// In a browser the page is fetched by the server, which therefore sees the link.
+							description={t(isWails() ? 'linkPreview.setting_hint' : 'linkPreview.setting_hint_server')}
+							checked={linkPreviews}
+							onCheckedChange={setLinkPreviews}
+						/>
+					</div>
+				)}
 
 				<div className="bg-card/60 border border-border/70 rounded-2xl px-5 py-2 shadow-sm hover:border-border transition">
 					<SwitchRow

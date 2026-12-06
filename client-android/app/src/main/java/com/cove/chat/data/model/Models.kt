@@ -214,6 +214,8 @@ data class Message(
     val mentions: List<String> = emptyList(),
     @SerialName("mention_everyone") val mentionEveryone: Boolean = false,
     @SerialName("mention_here") val mentionHere: Boolean = false,
+    /** Encrypted link preview (base64 of nonce || AES-GCM, see LinkPreviewPayload); only on text messages, null otherwise. */
+    val preview: String? = null,
     /** Settings of a `poll` message (plaintext; the question and options are in the ciphertext). */
     val poll: com.cove.chat.polls.PollSettings? = null,
     /** Vote tally of a poll as history lists it (live `poll_update` / `poll_me` events change it); null = no votes. */
@@ -271,6 +273,8 @@ data class OutboundChatMessagePayload(
     val mentions: List<String> = emptyList(),
     @SerialName("mention_everyone") val mentionEveryone: Boolean = false,
     @SerialName("mention_here") val mentionHere: Boolean = false,
+    /** Encrypted link preview for a text message (see LinkPreviewPayload); omitted when null. */
+    val preview: String? = null,
     /** Poll settings, set only for `type = "poll"`. */
     val poll: com.cove.chat.polls.PollSettings? = null
 )

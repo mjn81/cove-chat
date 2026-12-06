@@ -59,6 +59,7 @@ import (
 	badgerengine "cove/backend/internal/db/engine/badger"
 	"cove/backend/internal/federation"
 	"cove/backend/internal/geoip"
+	"cove/backend/internal/linkpreview"
 	"cove/backend/internal/logger"
 	"cove/backend/internal/mediarouter"
 	"cove/backend/internal/memory"
@@ -234,7 +235,13 @@ func main() {
 		logger.Fatalf("%v", err)
 	}
 
+	var linkPreviews *api.LinkPreviewService
+	if cfg.LinkPreview.Enabled {
+		linkPreviews = api.NewLinkPreviewService(linkpreview.New(linkpreview.Options{}), cfg.LinkPreview.RatePerMinute)
+	}
+
 	apiHandler := &api.Handler{
+		LinkPreviews:          linkPreviews,
 		Store:                 dataStore,
 		Sessions:              sessions,
 		KEK:                   kek,

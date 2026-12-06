@@ -47,6 +47,8 @@ type chatMessageBody struct {
 	Mentions        []string           `json:"mentions"`
 	MentionEveryone bool               `json:"mention_everyone"`
 	MentionHere     bool               `json:"mention_here"`
+	// Preview is the encrypted link preview (models.Message.Preview); accepted on text messages only.
+	Preview []byte `json:"preview"`
 	// Poll carries the settings of a `poll` message (plaintext; question and options are in the ciphertext).
 	Poll *models.PollSettings `json:"poll"`
 }
@@ -73,6 +75,9 @@ func (c *Client) handleChatMessage(raw *models.WSMessage) error {
 	}
 	if !body.Type.Valid() {
 		return fmt.Errorf("unknown message type: %q", body.Type)
+	}
+	if len(body.Preview) > models.MaxPreviewBytes {
+		return fmt.Errorf("message preview too large")
 	}
 	if body.Compression == "" {
 		body.Compression = "none"
@@ -155,6 +160,10 @@ func (c *Client) handleChatMessage(raw *models.WSMessage) error {
 		ReplyToID:   body.ReplyToID,
 		SentAt:      now,
 		Poll:        pollSettings,
+	}
+	// The preview rides along untouched (and unread) on a text message. It is not forwarded to other servers.
+	if body.Type == models.MessageTypeText && !federated {
+		msg.Preview = body.Preview
 	}
 	if mentionsAllowed(body.Type) {
 		meta := c.hub.store.SanitizeMessageMentions(body.ChannelID, c.UserID, body.Mentions, body.MentionEveryone, body.MentionHere)
