@@ -107,6 +107,36 @@ describe('MessageItem', () => {
 		// And it is inside the message text container, not a sibling row under it.
 		expect(container.querySelector('div[data-selectable] span.float-end')).toBeTruthy();
 	});
+	it('isolates the time as left-to-right, so "07:01 PM" is not reversed in an RTL page', () => {
+		const { container } = render(<MessageItem msg={msg('hi')} channel={channel} grouped={false} formatTime={() => '07:01 PM'} />);
+		const time = screen.getByText('07:01 PM');
+		expect(time.tagName).toBe('BDI');
+		expect(time).toHaveAttribute('dir', 'ltr');
+		expect(container.contains(time)).toBe(true);
+	});
+
+	it('isolates the hover time of a grouped message too', () => {
+		render(<MessageItem msg={msg('hi')} channel={channel} grouped formatTime={() => '07:01 PM'} />);
+		expect(screen.getByText('07:01 PM')).toHaveAttribute('dir', 'ltr');
+	});
+
+	describe('Saved Messages', () => {
+		const saved = { ...channel, kind: 'saved' } as unknown as Channel;
+		const attributed = '↪ Saved from #general · 2026-12-06\nDocs are at the link';
+
+		it('shows the attribution line as a quiet header and the saved text below it', () => {
+			render(<MessageItem msg={msg(attributed)} channel={saved} grouped={false} formatTime={() => '12:00'} />);
+			expect(screen.getByTestId('saved-attribution')).toHaveTextContent('Saved from #general · 2026-12-06');
+			expect(screen.getByTestId('saved-attribution')).not.toHaveTextContent('↪');
+			expect(screen.getByText('Docs are at the link')).toBeInTheDocument();
+		});
+
+		it('leaves the same text alone outside Saved Messages', () => {
+			render(<MessageItem msg={msg(attributed)} channel={channel} grouped={false} formatTime={() => '12:00'} />);
+			expect(screen.queryByTestId('saved-attribution')).toBeNull();
+		});
+	});
+
 	describe('reactions', () => {
 		const withReactions = (reactions: Message['reactions']) =>
 			render(<MessageItem msg={{ ...msg('hello'), reactions }} channel={channel} grouped={false} formatTime={() => '12:00'} />);

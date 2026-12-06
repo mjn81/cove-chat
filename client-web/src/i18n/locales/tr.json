@@ -451,6 +451,7 @@
 			"search": "Ada göre ara",
 			"empty": "Henüz dosya yok.",
 			"load_failed": "Dosyalar yüklenemedi.",
+			"empty_hint": "Bu sohbette paylaşılan dosyalar, sesli mesajlar ve medya burada görünür.",
 			"unnamed": "Adsız dosya"
 		}
 	},

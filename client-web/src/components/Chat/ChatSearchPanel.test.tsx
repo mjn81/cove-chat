@@ -12,6 +12,11 @@ const history = vi.hoisted(() => ({
 }));
 vi.mock('@/hooks/useHistoryIndex', () => ({ useHistoryIndex: () => history.view }));
 
+// jsdom lacks the pointer-capture and scroll APIs Radix Select calls while opening.
+Element.prototype.hasPointerCapture ??= () => false;
+Element.prototype.releasePointerCapture ??= () => {};
+Element.prototype.scrollIntoView ??= () => {};
+
 import { ChatSearchPanel } from './ChatSearchPanel';
 
 const entry = (id: string, sender: string, sent_at: string, text: string, kinds: IndexedMessage['kinds'] = []): IndexedMessage => ({
@@ -44,12 +49,18 @@ describe('ChatSearchPanel', () => {
 		expect(screen.queryAllByRole('listitem')).toHaveLength(0);
 	});
 
-	it('combines the text with sender and has filters and jumps to a result', () => {
+	it('combines the text with sender and has filters and jumps to a result', async () => {
 		const onJump = vi.fn();
 		render(<Harness initial={{ ...NO_FILTERS, query: 'budget' }} onJump={onJump} />);
 		expect(screen.getAllByRole('listitem')).toHaveLength(2);
 
-		fireEvent.change(screen.getByLabelText('Sender'), { target: { value: 'u1' } });
+		// The sender filter is the app's Select (a combobox), not a native <select>.
+		const sender = screen.getByRole('combobox', { name: 'Sender' });
+		expect(sender.tagName).toBe('BUTTON');
+		fireEvent.keyDown(sender, { key: 'ArrowDown' });
+		const option = await screen.findByRole('option', { name: 'Alice' });
+		fireEvent.keyDown(option, { key: 'Enter' });
+		await waitFor(() => expect(screen.getAllByRole('listitem')).toHaveLength(1));
 		expect(screen.getAllByRole('listitem')).toHaveLength(1);
 		expect(screen.getByText('budget sheet')).toBeInTheDocument();
 

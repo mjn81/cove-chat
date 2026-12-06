@@ -78,7 +78,15 @@ export const ModalShell: React.FC<ModalShellProps> = ({
 
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent className={cn(modalContentVariants({ size }), className)}>
+			<DialogContent
+				className={cn(modalContentVariants({ size }), className)}
+				// Chromeless dialogs put a banner under the close button: give it its own surface so it reads on any colour.
+				closeClassName={
+					chromeless
+						? 'z-30 flex h-8 w-8 items-center justify-center rounded-full bg-background/90 text-foreground opacity-100 shadow-sm hover:bg-background data-[state=open]:bg-background/90 data-[state=open]:text-foreground'
+						: undefined
+				}
+			>
 				<DialogHeader
 					className={cn(
 						'border-b border-border px-6 py-4 pe-12',

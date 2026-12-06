@@ -19,11 +19,12 @@ const entry = (id: string, mime: string, type: ChannelFileEntry['message_type'],
 	message_compression: 'none',
 });
 
-const pages = vi.hoisted(() => ({ calls: [] as Array<{ kind?: string; cursor?: string }> }));
+const pages = vi.hoisted(() => ({ calls: [] as Array<{ kind?: string; cursor?: string }>, empty: false }));
 
 vi.mock('@/api/client', () => ({
 	apiChannelFiles: vi.fn(async (_c: string, kind?: string, cursor?: string) => {
 		pages.calls.push({ kind, cursor });
+		if (pages.empty) return { items: [], next_cursor: undefined };
 		if (cursor === 'p2') {
 			return { items: [entry('4', 'application/pdf', 'file', 'Çağrı raporu.pdf')], next_cursor: undefined };
 		}
@@ -83,6 +84,7 @@ function renderTab(props: { onJumpToMessage?: (id: string) => void } = {}) {
 describe('ChannelFilesTab', () => {
 	beforeEach(() => {
 		pages.calls.length = 0;
+		pages.empty = false;
 		history.enabledCalls.length = 0;
 		history.view.entries = [];
 	});
@@ -113,6 +115,23 @@ describe('ChannelFilesTab', () => {
 		fireEvent.change(screen.getByLabelText(/channel.files.search/), { target: { value: 'BUDGET' } });
 		expect(screen.getByText('Budget.pdf')).toBeInTheDocument();
 		expect(screen.queryByText('voice-note')).not.toBeInTheDocument();
+	});
+
+	it('shows a titled empty state with a hint when the channel has no files', async () => {
+		pages.empty = true;
+		renderTab();
+		expect(await screen.findByText('channel.files.empty')).toBeInTheDocument();
+		expect(screen.getByText('channel.files.empty_hint')).toBeInTheDocument();
+		// Only elements inside the tab, never a stray text node between them.
+		const strayText = [...screen.getByTestId('channel-files').childNodes].filter((n) => n.nodeType === Node.TEXT_NODE);
+		expect(strayText).toHaveLength(0);
+	});
+
+	it('does not flash the empty state while the first page loads', async () => {
+		renderTab();
+		expect(screen.queryByText('channel.files.empty')).not.toBeInTheDocument();
+		await screen.findByText('Budget.pdf');
+		expect(screen.queryByText('channel.files.empty')).not.toBeInTheDocument();
 	});
 
 	describe('Links tab', () => {

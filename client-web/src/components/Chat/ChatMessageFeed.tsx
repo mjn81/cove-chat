@@ -1,3 +1,4 @@
+import { FeedSkeleton } from './FeedSkeleton';
 import { useTranslation } from 'react-i18next';
 import { formatClockTime } from '@/utils/datetime';
 import { useRef, useMemo, memo, useEffect, useState, useCallback } from 'react';
@@ -68,6 +69,8 @@ export const ChatMessageFeed = memo(
 		);
 
 		const isSaved = isSavedChannel(channel);
+		// Nothing to show yet: the first page is still on its way (not an empty chat).
+		const loadingHistory = historyLoaded === false && messages.length === 0;
 		const user = useAuthStore((state) => state.user);
 
 		// "New messages" divider: placed from the read marker the chat had when it was opened.
@@ -299,8 +302,9 @@ export const ChatMessageFeed = memo(
 
 		return (
 			<div className="flex-1 relative z-10 min-h-0">
+			{loadingHistory && <FeedSkeleton />}
 			<div
-				className="absolute inset-0 overflow-y-auto overflow-x-hidden px-4 py-6 flex flex-col-reverse"
+				className={`absolute inset-0 overflow-y-auto overflow-x-hidden px-4 py-6 flex flex-col-reverse ${loadingHistory ? 'invisible' : ''}`}
 				ref={feedRef}
 				id="messages-feed"
 				style={{
@@ -401,7 +405,7 @@ export const ChatMessageFeed = memo(
 										<div className="w-full border-t border-border/50"></div>
 									</div>
 									<div className="relative flex justify-center items-center text-xs font-semibold text-muted-foreground bg-background px-3 py-0.5 rounded-full border border-border/50">
-										{item.label}
+										<bdi>{item.label}</bdi>
 									</div>
 								</div>
 							) : item.type === 'event' ? (

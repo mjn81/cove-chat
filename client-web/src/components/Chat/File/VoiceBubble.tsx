@@ -103,13 +103,15 @@ export const VoiceBubble: React.FC<VoiceBubbleProps> = ({
 								);
 							})
 						) : (
-							<div className="w-full h-1 bg-muted-foreground/20 rounded-full animate-pulse" />
+							<div className="relative h-1.5 w-full self-center overflow-hidden rounded-full bg-muted-foreground/30" data-testid="voice-track">
+								<div className="absolute inset-y-0 start-0 rounded-full bg-primary" style={{ width: `${progress * 100}%` }} />
+							</div>
 						)}
 					</div>
 
 					{/* Time + download */}
 					<div className="flex justify-between items-center px-0.5">
-						<span className="text-[10px] font-medium text-muted-foreground tabular-nums">
+						<span className="text-[11px] font-medium text-muted-foreground tabular-nums">
 							{isActive && currentTime > 0
 								? formatTime(currentTime)
 								: formatTime(displayDuration)}

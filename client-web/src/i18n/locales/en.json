@@ -451,6 +451,7 @@
 			"search": "Search by name",
 			"empty": "No files here yet.",
 			"load_failed": "Couldn't load the files.",
+			"empty_hint": "Files, voice notes and media shared in this chat show up here.",
 			"unnamed": "Unnamed file"
 		}
 	},
