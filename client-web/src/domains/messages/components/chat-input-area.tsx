@@ -18,6 +18,7 @@ import { cn } from '@/lib/utils';
 import type { Channel, Message } from '@/types/api';
 import { useAttachments } from '../hooks/use-attachments';
 import { useComposerDrafts } from '../store/composer-drafts.store';
+import { useDraftSync } from '@/domains/drafts/hooks/use-draft-sync';
 import { useFileDrop } from '../hooks/use-file-drop';
 import { useMentions } from '../hooks/use-mentions';
 import { canMentionAll } from '../utils/mention-meta';
@@ -88,12 +89,16 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 	// which remounts this component.
 	const inputText = useComposerDrafts((s) => s.drafts[channel.id]?.text ?? '');
 	const setDraftText = useComposerDrafts((s) => s.setText);
+	// The draft also follows the user to their other devices: sent to the server a moment after typing stops.
+	const draftSync = useDraftSync(channel.id, replyTo?.id);
+	const draftTyped = draftSync.typed;
 	const setInputText = useCallback(
 		(next: string | ((prev: string) => string)) => {
 			const current = useComposerDrafts.getState().drafts[channel.id]?.text ?? '';
 			setDraftText(channel.id, typeof next === 'function' ? next(current) : next);
+			draftTyped();
 		},
-		[channel.id, setDraftText],
+		[channel.id, setDraftText, draftTyped],
 	);
 	const [sending, setSending] = useState(false);
 	const [showEmoji, setShowEmoji] = useState(false);
@@ -167,7 +172,9 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 			if (text) sendText(text, replyTo?.id, await buildPreview(text, channelKey));
 
 			resetPreview();
-			setInputText('');
+			// The message removes the draft on the server by itself; only a save still on its way needs a deletion.
+			setDraftText(channel.id, '');
+			draftSync.sent();
 			if (replyTo) onCancelReply?.();
 		} catch (err) {
 			logger.error('Failed to send messages', { error: String(err) });
@@ -176,7 +183,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 			setSending(false);
 			inputRef.current?.focus();
 		}
-	}, [inputText, attachments, sending, channel.id, channelKey, replyTo, onCancelReply, sendText, setInputText, t, slash, buildPreview, resetPreview]);
+	}, [inputText, attachments, sending, channel.id, channelKey, replyTo, onCancelReply, sendText, setInputText, setDraftText, draftSync, t, slash, buildPreview, resetPreview]);
 
 	const retryFile = useCallback(
 		(id: string) => {
@@ -291,7 +298,9 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 		});
 		if (ok) {
 			resetPreview();
+			// A scheduled message leaves the box without sending, so the server's draft is deleted explicitly.
 			setInputText('');
+			draftSync.flush();
 			if (replyTo) onCancelReply?.();
 			inputRef.current?.focus();
 		}

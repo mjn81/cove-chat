@@ -51,6 +51,7 @@ export const API_ERROR_CODES = [
 	'scheduled_unsupported',
 	'scheduled_busy',
 	'scheduled_dropped',
+	'draft_limit_reached',
 ] as const;
 
 /** One of the registered error codes. */

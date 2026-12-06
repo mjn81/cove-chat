@@ -1693,7 +1693,13 @@
     "scheduled_not_found": "هذه الرسالة المجدولة لم تعد موجودة. ربما أُرسلت بالفعل.",
     "scheduled_invalid": "الرسالة المجدولة غير صالحة.",
     "scheduled_type_unsupported": "يمكن جدولة الرسائل النصية فقط.",
-    "scheduled_failed": "تعذّر تحديث الرسالة المجدولة."
+    "scheduled_failed": "تعذّر تحديث الرسالة المجدولة.",
+    "draft_invalid": "المسودة غير صالحة.",
+    "draft_limit_reached": "لديك بالفعل مسودات في 200 محادثة. أرسل بعضها أو احذفها.",
+    "drafts_failed": "تعذّر حفظ المسودة."
+  },
+  "drafts": {
+    "prefix": "مسودة:"
   },
   "scheduled": {
     "title": "الرسائل المجدولة",

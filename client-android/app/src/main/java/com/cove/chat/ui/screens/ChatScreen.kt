@@ -84,6 +84,7 @@ import com.cove.chat.ui.components.MessageText
 import com.cove.chat.ui.components.mirrorInRtl
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
@@ -215,9 +216,27 @@ fun ChatScreen(
     // Opaque cursor to the next older page, from the previous answer.
     var olderCursor by remember { mutableStateOf<String?>(null) }
     var loadingMore by remember { mutableStateOf(false) }
-    var input by remember { mutableStateOf("") }
+    // The unsent text comes back when the chat is reopened, and follows the user across their devices (see DraftSync).
+    val drafts = app.draftSync
+    var input by remember(channelId) { mutableStateOf(drafts.text(channelId)) }
     var replyTo by remember { mutableStateOf<Message?>(null) }
     var editing by remember { mutableStateOf<Message?>(null) }
+    var composerFocused by remember { mutableStateOf(false) }
+    // The text is kept locally at once and sent to the server a moment after typing stops. An edit of a sent message
+    // is not a draft.
+    LaunchedEffect(input, editing) { if (editing == null) drafts.typed(channelId, input, replyTo?.id) }
+    // While the composer is focused or a message is being edited a draft from another device must not replace the text.
+    LaunchedEffect(composerFocused, editing != null) {
+        drafts.setBusy(channelId, composerFocused || editing != null)
+        if (!composerFocused) drafts.flush(channelId)
+    }
+    val editingNow = rememberUpdatedState(editing)
+    LaunchedEffect(channelId) {
+        drafts.applied.collect { (id, text) -> if (id == channelId && editingNow.value == null) input = text }
+    }
+    DisposableEffect(channelId) {
+        onDispose { drafts.setBusy(channelId, false); drafts.flush(channelId) }
+    }
     // Link preview of the first link in the input (built on this device, sent encrypted); off for edits and when the setting is off.
     val composerPreview = rememberComposerPreview(input, active = app.preferencesManager.generateLinkPreviews && editing == null && channel?.isSystemChat != true)
     // Messages ticked in selection mode (long-press one to start); the top bar then offers the bulk actions.
@@ -575,6 +594,7 @@ fun ChatScreen(
     val typerIds = TypingLogic.active(typingState, channelId, typingNow).filter { it != me }
     val typingText = TypingLogic.summary(typerIds.map { names[it] })
     val appStarted = rememberIsStarted()
+    LaunchedEffect(appStarted) { if (!appStarted) drafts.flushAll() }
     val composerShown = channel?.isSystemChat != true && editing == null
     val typingSender = remember(channelId) { TypingLogic.Sender({ System.currentTimeMillis() }, { app.preferencesManager.sendTypingIndicators }) }
     LaunchedEffect(input, appStarted, composerShown) {
@@ -844,6 +864,8 @@ fun ChatScreen(
                 )
             ).onSuccess {
                 ws.noteScheduled(it)
+                // The text left the box without being sent, so the server's draft is deleted explicitly.
+                drafts.cleared(channelId)
                 input = ""
                 replyTo = null
                 scheduleOpen = false
@@ -894,6 +916,8 @@ fun ChatScreen(
             val ok = if (edit != null) ws.editMessage(channelId, edit.id, text, mentions)
             else ws.sendChatMessage(channelId, text, replyToId = reply?.id, mentions = mentions, preview = preview)
             if (ok) {
+                // The server removes the draft with the message; this only settles a save still on its way.
+                if (edit == null) drafts.sent(channelId)
                 input = ""
                 editing = null
                 replyTo = null
@@ -1233,7 +1257,8 @@ fun ChatScreen(
             // Only plain text can be scheduled, never an edit, and not in a chat shared with another server.
             onSchedule = if (com.cove.chat.data.model.ScheduledLogic.available(channel, editing != null, input.isNotBlank())) ({ scheduleOpen = true }) else null,
             scheduledCount = scheduledHere.size,
-            onOpenScheduled = { scheduledListOpen = true }
+            onOpenScheduled = { scheduledListOpen = true },
+            onFocusChange = { composerFocused = it }
         )
     }
 

@@ -212,6 +212,11 @@ func (s *Store) DeleteUser(userID string) error {
 		logger.Warnf("store: DeleteUser(%s): failed to remove scheduled messages: %v", userID, err)
 	}
 
+	// 1c. Their saved drafts
+	if err := s.db.DeleteUserDrafts(userID); err != nil {
+		logger.Warnf("store: DeleteUser(%s): failed to remove drafts: %v", userID, err)
+	}
+
 	// 2. Clear presence
 	if err := s.db.DeletePresence(userID); err != nil {
 		logger.Warnf("store: DeleteUser(%s): failed to clear presence: %v", userID, err)
@@ -604,6 +609,9 @@ func (s *Store) DeleteChannel(id string) error {
 			if derr := s.db.DeleteUserChannel(m.UserID, id); derr != nil {
 				logger.Warnf("store: DeleteChannel(%s): failed to remove membership for user %s: %v", id, m.UserID, derr)
 			}
+			if _, derr := s.db.DeleteDraft(m.UserID, id); derr != nil {
+				logger.Warnf("store: DeleteChannel(%s): failed to remove draft of user %s: %v", id, m.UserID, derr)
+			}
 		}
 	}
 
@@ -632,7 +640,14 @@ func (s *Store) RemoveMemberFromChannel(channelID, userID, status string) error 
 		return err
 	}
 	uc.Status = status
-	return s.db.SetUserChannel(uc)
+	if err := s.db.SetUserChannel(uc); err != nil {
+		return err
+	}
+	// A draft is for a chat the user can write in: it goes with their membership.
+	if _, err := s.db.DeleteDraft(userID, channelID); err != nil {
+		logger.Warnf("store: RemoveMemberFromChannel(%s, %s): failed to remove draft: %v", channelID, userID, err)
+	}
+	return nil
 }
 
 // UpdateMemberRole changes a user's role in a channel.

@@ -393,6 +393,21 @@ class ApiClient(private val prefs: PreferencesManager) {
         client.post(url("/api/me/scheduled/${id.encodeURLPath()}/send")) { bearer() }.ok().body()
     }
 
+    /** Saves my draft of a chat (encrypted). `applied` is false when the server already holds a newer one. */
+    suspend fun putDraft(channelId: String, req: com.cove.chat.data.model.PutDraftRequest): Result<com.cove.chat.data.model.PutDraftResult> = runCatching {
+        client.put(url("/api/channels/${channelId.encodeURLPath()}/draft")) { contentType(ContentType.Application.Json); bearer(); setBody(req) }.ok().body()
+    }
+
+    /** Removes my draft of a chat. */
+    suspend fun deleteDraft(channelId: String): Result<Unit> = runCatching {
+        client.delete(url("/api/channels/${channelId.encodeURLPath()}/draft")) { bearer() }.ok(); Unit
+    }
+
+    /** My saved drafts, every chat. */
+    suspend fun getMyDrafts(): Result<List<com.cove.chat.data.model.DraftItem>> = runCatching {
+        client.get(url("/api/me/drafts")) { bearer() }.ok().body<com.cove.chat.data.model.DraftList>().items
+    }
+
     /** Pins ([pin] = true) or unpins a message. The chat changes when the server's `pins_update` arrives. */
     suspend fun setPin(channelId: String, messageId: String, pin: Boolean): Result<Unit> = runCatching {
         val u = url("/api/channels/$channelId/pins/$messageId")

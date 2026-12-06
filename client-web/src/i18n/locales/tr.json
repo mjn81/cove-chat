@@ -1693,7 +1693,13 @@
 		"scheduled_not_found": "Bu zamanlanmış mesaj artık yok. Zaten gönderilmiş olabilir.",
 		"scheduled_invalid": "Zamanlanmış mesaj geçerli değil.",
 		"scheduled_type_unsupported": "Yalnızca metin mesajları zamanlanabilir.",
-		"scheduled_failed": "Zamanlanmış mesaj güncellenemedi."
+		"scheduled_failed": "Zamanlanmış mesaj güncellenemedi.",
+		"draft_invalid": "Taslak geçerli değil.",
+		"draft_limit_reached": "Zaten 200 sohbette taslağınız var. Birkaçını gönderin veya silin.",
+		"drafts_failed": "Taslak kaydedilemedi."
+	},
+	"drafts": {
+		"prefix": "Taslak:"
 	},
 	"scheduled": {
 		"title": "Zamanlanmış mesajlar",

@@ -27,6 +27,8 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -148,15 +150,22 @@ fun ChatListItem(
     now: Long,
     pinnedIds: List<String>,
     ctl: ChatPrefsController,
-    onOpen: (String, String) -> Unit
+    onOpen: (String, String) -> Unit,
+    /** Someone is typing in the chat: the row shows that instead of a draft. */
+    typing: Boolean = false
 ) {
     val name = ch.displayName(me)
     val muted = ChatListLogic.isMuted(ch, now)
     var menu by remember { mutableStateOf(false) }
+    // An unsent draft replaces the last message ("Draft: ..."), in the theme's danger colour like the web client.
+    val drafts by com.cove.chat.CoveApp.instance.draftSync.drafts.collectAsState()
+    val draft = com.cove.chat.data.model.DraftLogic.rowPreview(drafts[ch.id]?.text, typing)
     Box {
         CoveListRow(
             title = name,
-            subtitle = preview,
+            subtitle = draft ?: preview,
+            subtitlePrefix = if (draft != null) com.cove.chat.ui.components.t("Draft:") else null,
+            subtitlePrefixColor = MaterialTheme.colorScheme.error,
             titleColor = if (ch.unreadCount > 0) CoveTheme.extendedColors.textPrimary else CoveTheme.extendedColors.textMuted,
             onClick = { onOpen(ch.id, name) },
             onLongClick = { menu = true },

@@ -165,7 +165,10 @@ object ApiErrors {
         "scheduled_busy" to "This message is being sent right now.",
         "scheduled_dropped" to "This scheduled message could no longer be sent.",
         "scheduled_not_found" to "This scheduled message no longer exists. It may already have been sent.",
-        "scheduled_failed" to "Couldn't update the scheduled message."
+        "scheduled_failed" to "Couldn't update the scheduled message.",
+        "draft_invalid" to "The draft isn't valid.",
+        "draft_limit_reached" to "You already have drafts in 200 chats. Send or delete some.",
+        "drafts_failed" to "Couldn't save the draft."
     )
 
     val fa: Map<String, String> = mapOf(
@@ -312,7 +315,10 @@ object ApiErrors {
         "This message is being sent right now." to "این پیام همین حالا در حال ارسال است.",
         "This scheduled message could no longer be sent." to "این پیام زمان‌بندی‌شده دیگر قابل ارسال نبود.",
         "This scheduled message no longer exists. It may already have been sent." to "این پیام زمان‌بندی‌شده دیگر وجود ندارد. شاید قبلاً ارسال شده باشد.",
-        "Couldn't update the scheduled message." to "به‌روزرسانی پیام زمان‌بندی‌شده انجام نشد."
+        "Couldn't update the scheduled message." to "به‌روزرسانی پیام زمان‌بندی‌شده انجام نشد.",
+        "The draft isn't valid." to "پیش‌نویس معتبر نیست.",
+        "You already have drafts in 200 chats. Send or delete some." to "شما از قبل در ۲۰۰ گفتگو پیش‌نویس دارید. چند مورد را بفرستید یا حذف کنید.",
+        "Couldn't save the draft." to "پیش‌نویس ذخیره نشد."
     )
 
     val ar: Map<String, String> = mapOf(
@@ -459,7 +465,10 @@ object ApiErrors {
         "This message is being sent right now." to "هذه الرسالة قيد الإرسال الآن.",
         "This scheduled message could no longer be sent." to "تعذّر إرسال هذه الرسالة المجدولة.",
         "This scheduled message no longer exists. It may already have been sent." to "هذه الرسالة المجدولة لم تعد موجودة. ربما أُرسلت بالفعل.",
-        "Couldn't update the scheduled message." to "تعذّر تحديث الرسالة المجدولة."
+        "Couldn't update the scheduled message." to "تعذّر تحديث الرسالة المجدولة.",
+        "The draft isn't valid." to "المسودة غير صالحة.",
+        "You already have drafts in 200 chats. Send or delete some." to "لديك بالفعل مسودات في 200 محادثة. أرسل بعضها أو احذفها.",
+        "Couldn't save the draft." to "تعذّر حفظ المسودة."
     )
 
     val ru: Map<String, String> = mapOf(
@@ -606,7 +615,10 @@ object ApiErrors {
         "This message is being sent right now." to "Это сообщение отправляется прямо сейчас.",
         "This scheduled message could no longer be sent." to "Это отложенное сообщение больше нельзя отправить.",
         "This scheduled message no longer exists. It may already have been sent." to "Этого отложенного сообщения больше нет. Возможно, оно уже отправлено.",
-        "Couldn't update the scheduled message." to "Не удалось изменить отложенное сообщение."
+        "Couldn't update the scheduled message." to "Не удалось изменить отложенное сообщение.",
+        "The draft isn't valid." to "Черновик недействителен.",
+        "You already have drafts in 200 chats. Send or delete some." to "Черновики уже есть в 200 чатах. Отправьте или удалите часть.",
+        "Couldn't save the draft." to "Не удалось сохранить черновик."
     )
 
     val tr: Map<String, String> = mapOf(
@@ -753,6 +765,9 @@ object ApiErrors {
         "This message is being sent right now." to "Bu mesaj şu anda gönderiliyor.",
         "This scheduled message could no longer be sent." to "Bu zamanlanmış mesaj artık gönderilemedi.",
         "This scheduled message no longer exists. It may already have been sent." to "Bu zamanlanmış mesaj artık yok. Zaten gönderilmiş olabilir.",
-        "Couldn't update the scheduled message." to "Zamanlanmış mesaj güncellenemedi."
+        "Couldn't update the scheduled message." to "Zamanlanmış mesaj güncellenemedi.",
+        "The draft isn't valid." to "Taslak geçerli değil.",
+        "You already have drafts in 200 chats. Send or delete some." to "Zaten 200 sohbette taslağınız var. Birkaçını gönderin veya silin.",
+        "Couldn't save the draft." to "Taslak kaydedilemedi."
     )
 }

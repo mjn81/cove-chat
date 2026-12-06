@@ -62,6 +62,7 @@ export default {
           DEFAULT: "hsl(var(--overlay))",
           foreground: "hsl(var(--overlay-foreground))",
         },
+        draft: "hsl(var(--draft))",
         mention: {
           DEFAULT: "hsl(var(--mention-background))",
           foreground: "hsl(var(--mention-foreground))",

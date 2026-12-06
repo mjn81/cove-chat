@@ -42,6 +42,10 @@ class CoveApp : Application() {
         private set
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
+    /** Unsent text per chat, kept on this phone at once and synced (encrypted) with the user's other devices. */
+    lateinit var draftSync: com.cove.chat.data.DraftSync
+        private set
+
     private val _sessionEnded = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
     /** Emits when the server ended this device's session; the navigation graph then returns to the login screen. */
@@ -57,6 +61,7 @@ class CoveApp : Application() {
     /** The local half of signing out: stop the socket, forget the session, wipe what this phone cached. */
     fun signOutLocally() {
         webSocketManager.disconnect()
+        draftSync.reset()
         com.cove.chat.push.PushRegistration.forget(this)
         whisperManager.reset()
         preferencesManager.clearAuth()
@@ -140,6 +145,33 @@ class CoveApp : Application() {
                 }
             }
         }
+        // Synced drafts: encrypted with the chat key like a message; loaded whenever the socket (re)connects and
+        // kept current by `draft_update`. Drafts that arrived before their chat key are retried when keys arrive.
+        draftSync = com.cove.chat.data.DraftSync(
+            transport = object : com.cove.chat.data.DraftTransport {
+                override suspend fun put(channelId: String, req: com.cove.chat.data.model.PutDraftRequest) = apiClient.putDraft(channelId, req).getOrNull()
+                override suspend fun delete(channelId: String) = apiClient.deleteDraft(channelId).isSuccess
+                override suspend fun list() = apiClient.getMyDrafts().getOrNull()
+            },
+            crypto = object : com.cove.chat.data.DraftCrypto {
+                override fun encrypt(channelId: String, text: String) = com.cove.chat.crypto.CryptoManager.encryptMessage(channelId, text)
+                // decryptBytes, not decryptMessage: the message body cache must never hold a draft.
+                override fun decrypt(channelId: String, base64Ciphertext: String, base64Nonce: String): String? = runCatching {
+                    com.cove.chat.crypto.CryptoManager.decryptBytes(
+                        channelId,
+                        android.util.Base64.decode(base64Ciphertext, android.util.Base64.NO_WRAP),
+                        android.util.Base64.decode(base64Nonce, android.util.Base64.NO_WRAP)
+                    )?.toString(Charsets.UTF_8)
+                }.getOrNull()
+            },
+            scheduler = com.cove.chat.data.CoroutineDraftScheduler(appScope),
+            scope = appScope
+        )
+        appScope.launch {
+            webSocketManager.connectionState.collect { up -> if (up) draftSync.load() }
+        }
+        appScope.launch { webSocketManager.draftUpdateFlow.collect { draftSync.onUpdate(it) } }
+        appScope.launch { com.cove.chat.crypto.CryptoManager.keyVersion.collect { draftSync.retryWaiting() } }
         CallCoordinator.start(this)
 
         // Auto-connect WebSocket if auth token exists

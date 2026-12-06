@@ -31,6 +31,7 @@ import { mergeLatestPage } from '@/domains/messages/utils/catch-up';
 import { applyPinUpdate, removePinOf, type DecryptedPin, type PinsUpdate } from '@/domains/pins/utils/pins';
 import { pinsKey } from '@/domains/pins/hooks/use-pins';
 import { useScheduledStore } from '@/domains/scheduled/store/scheduled.store';
+import { handleDraftUpdate, loadDrafts, resetDrafts, type DraftUpdate } from '@/domains/drafts/draft-sync';
 import { dropReasonKey, type ScheduledUpdate } from '@/domains/scheduled/utils/scheduled';
 
 let initialized = false;
@@ -102,6 +103,8 @@ export function initWebSocket() {
 		dropped = false;
 		// The pending scheduled messages (also after a reconnect, which catches up with changes made meanwhile).
 		void useScheduledStore.getState().load();
+		// The user's saved drafts (also after a reconnect, which catches up with changes made meanwhile).
+		void loadDrafts();
 		retryFailedMessages();
 	});
 
@@ -468,6 +471,9 @@ export function initWebSocket() {
 		if (update.action === 'dropped') toast.error(i18n.t(dropReasonKey(update.reason)));
 	});
 
+	// The user's draft of a chat changed on one of their devices (or here: the event is echoed to every connection).
+	onWS('draft_update', (payload: unknown) => handleDraftUpdate(payload as DraftUpdate));
+
 	onWS('relationship_update', () => {
 		useAuthStore.getState().fetchRelationships();
 		useAuthStore.getState().fetchIncomingRequests();
@@ -563,5 +569,6 @@ export function connectWS(token?: string) {
 export function disconnectWS() {
 	wsDisconnect();
 	useScheduledStore.getState().reset();
+	resetDrafts();
 	useAppStore.getState().setWsState('disconnected');
 }

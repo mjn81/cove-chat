@@ -275,8 +275,9 @@ fun ChannelListScreen(
                     items(visible, key = { it.id }) { ch ->
                         // keyVersion in the key re-computes previews once a channel key arrives
                         val chatPreview = remember(ch, keyVersion) { previewFor(ch, me) }
-                        val preview = if (TypingLogic.active(typingState, ch.id, typingNow).any { it != me }) "typing…" else chatPreview
-                        ChatListItem(ch, me, preview, now, pinnedIds, ctl, onChannelSelected)
+                        val someoneTyping = TypingLogic.active(typingState, ch.id, typingNow).any { it != me }
+                        val preview = if (someoneTyping) "typing…" else chatPreview
+                        ChatListItem(ch, me, preview, now, pinnedIds, ctl, onChannelSelected, typing = someoneTyping)
                     }
                 }
             }

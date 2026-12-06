@@ -36,6 +36,7 @@
     --accent-foreground: 25 10% 90%; /* #E8E5E3 */
 
     --destructive: 355 83% 66%; /* #F0616D */
+    --draft: var(--destructive); /* "Draft:" prefix in the chat list; follows the theme danger colour so it keeps its contrast */
     --destructive-foreground: 0 0% 100%;
 
     --border: 20 6% 26%; /* #46413E */
@@ -80,6 +81,7 @@
     --accent-foreground: 24 19% 11%;
 
     --destructive: 0 66% 53%; /* #D63A3A */
+    --draft: var(--destructive); /* "Draft:" prefix in the chat list; follows the theme danger colour so it keeps its contrast */
     --destructive-foreground: 0 0% 100%;
 
     --border: 30 28% 87%; /* #E8DFD6 */
@@ -114,6 +116,7 @@
     --accent: 0 0% 16%; /* #292929 hover */
     --accent-foreground: 0 0% 93%;
     --destructive: 359 83% 66%;
+    --draft: var(--destructive); /* "Draft:" prefix in the chat list; follows the theme danger colour so it keeps its contrast */
     --destructive-foreground: 0 0% 100%;
     --border: 0 0% 20%; /* #333333 */
     --input: 0 0% 20%;
@@ -136,6 +139,7 @@
     --accent: 0 0% 18%;
     --accent-foreground: 0 0% 93%;
     --destructive: 359 83% 66%;
+    --draft: var(--destructive); /* "Draft:" prefix in the chat list; follows the theme danger colour so it keeps its contrast */
     --destructive-foreground: 0 0% 100%;
     --border: 0 0% 22%;
     --input: 0 0% 22%;
