@@ -49,15 +49,33 @@ vi.mock('@/ws', () => ({
 	onWS: () => () => {},
 }));
 
+const history = vi.hoisted(() => ({
+	view: {
+		entries: [] as unknown[],
+		scanning: false,
+		complete: true,
+		failed: false,
+		scanMore: () => {},
+	},
+	enabledCalls: [] as boolean[],
+}));
+
+vi.mock('@/hooks/useHistoryIndex', () => ({
+	useHistoryIndex: (_c: string, enabled: boolean) => {
+		history.enabledCalls.push(enabled);
+		return history.view;
+	},
+}));
+
 vi.mock('../FileBubble', () => ({ FileBubble: () => <div>bubble</div> }));
 
 import { ChannelFilesTab } from './ChannelFilesTab';
 
-function renderTab() {
+function renderTab(props: { onJumpToMessage?: (id: string) => void } = {}) {
 	const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 	return render(
 		<QueryClientProvider client={qc}>
-			<ChannelFilesTab channelId="c1" />
+			<ChannelFilesTab channelId="c1" memberNames={{ u1: 'Alice' }} {...props} />
 		</QueryClientProvider>,
 	);
 }
@@ -65,6 +83,8 @@ function renderTab() {
 describe('ChannelFilesTab', () => {
 	beforeEach(() => {
 		pages.calls.length = 0;
+		history.enabledCalls.length = 0;
+		history.view.entries = [];
 	});
 
 	it('lists decrypted names, splits media from documents and pages with Load more', async () => {
@@ -93,5 +113,63 @@ describe('ChannelFilesTab', () => {
 		fireEvent.change(screen.getByLabelText(/channel.files.search/), { target: { value: 'BUDGET' } });
 		expect(screen.getByText('Budget.pdf')).toBeInTheDocument();
 		expect(screen.queryByText('voice-note')).not.toBeInTheDocument();
+	});
+
+	describe('Links tab', () => {
+		const link = (id: string, sent_at: string, text: string, links: string[]) => ({
+			id,
+			sender_id: 'u1',
+			sent_at,
+			type: 'text',
+			text,
+			links,
+			kinds: ['link'],
+		});
+
+		it('lists the links newest first with domain, url, sender and snippet, and does not ask the server for files', async () => {
+			history.view.entries = [
+				link('m2', '2026-02-02T10:00:00Z', 'newer https://docs.example.com/guide', ['https://docs.example.com/guide']),
+				link('m1', '2026-02-01T10:00:00Z', 'older one', ['https://www.other.org/x']),
+			];
+			renderTab();
+			await screen.findByText('Budget.pdf');
+			const calls = pages.calls.length;
+			fireEvent.click(screen.getByRole('tab', { name: /filter_links/ }));
+			expect(history.enabledCalls.at(-1)).toBe(true);
+
+			const rows = await screen.findAllByRole('listitem');
+			expect(rows).toHaveLength(2);
+			expect(rows[0]).toHaveTextContent('docs.example.com');
+			expect(rows[0]).toHaveTextContent('https://docs.example.com/guide');
+			expect(rows[0]).toHaveTextContent('Alice');
+			expect(rows[0]).toHaveTextContent('newer https://docs.example.com/guide');
+			expect(rows[1]).toHaveTextContent('other.org');
+			// Links never go through the files endpoint.
+			expect(pages.calls.length).toBe(calls);
+			// A link opens in a new tab without leaking the opener.
+			const a = rows[0].querySelector('a[href="https://docs.example.com/guide"]');
+			expect(a).toHaveAttribute('target', '_blank');
+			expect(a?.getAttribute('rel')).toContain('noopener');
+		});
+
+		it('filters by the search box and jumps to the message', async () => {
+			history.view.entries = [
+				link('m2', '2026-02-02T10:00:00Z', 'newer', ['https://docs.example.com/guide']),
+				link('m1', '2026-02-01T10:00:00Z', 'older', ['https://other.org/x']),
+			];
+			const jump = vi.fn();
+			renderTab({ onJumpToMessage: jump });
+			fireEvent.click(screen.getByRole('tab', { name: /filter_links/ }));
+			fireEvent.change(screen.getByLabelText(/search_links/), { target: { value: 'OTHER' } });
+			expect(screen.getAllByRole('listitem')).toHaveLength(1);
+			fireEvent.click(screen.getByRole('button', { name: /links_jump/ }));
+			expect(jump).toHaveBeenCalledWith('m1');
+		});
+
+		it('shows the empty state once the scan found nothing', async () => {
+			renderTab();
+			fireEvent.click(screen.getByRole('tab', { name: /filter_links/ }));
+			expect(await screen.findByText('channel.files.links_empty')).toBeInTheDocument();
+		});
 	});
 });

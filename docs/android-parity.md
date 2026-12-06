@@ -37,7 +37,9 @@ bottom).
 | Light and dark themes | yes | present (`Theme.kt`) | none |
 | Reactions, typing indicator | not on web either | not applicable | none |
 | Markdown rendering | in progress on web (links only today) | link rendering present (`Linkify.kt`) | none |
-| Replies, edit, delete, presence and status, mentions, search, file limits | yes | present | none |
+| Replies, edit, delete, presence and status, mentions, file limits | yes | present | none |
+| In-chat message search with filters (sender, date range, has link / file / media / voice) and results that jump to the message | yes (`ChatSearchPanel`) | text-only filter over the loaded messages | **Added**: `MessageSearch.kt` over the on-device history index (`HistoryIndex.kt`, tested), same filters and rules as web |
+| Links tab in the channel's Files (every shared link, newest first, open and jump to message) | yes (`ChannelLinksList`) | missing | **Added**: Links chip in `ChannelFilesDialog`, shared URL extraction (`LinkExtract.kt`, tested against the same cases as web) |
 | Desktop-only: notification popups, window chrome, desktop update dialog | desktop only | not applicable (system notifications and the Android updater cover it) | none |
 | Encrypted UDP calls (`raw_udp`) | desktop and web gating | in progress in another session | out of scope; only the message above |
 

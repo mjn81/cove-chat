@@ -31,6 +31,7 @@ items:
   invite-cards: { title: "Davet kartları", note: "Bir kanalı düz bağlantı yerine Katıl düğmeli bir kart olarak paylaşın." }
   profile-photos: { title: "Profil fotoğrafı galerisi", note: "En fazla beş fotoğraf, Telegram tarzı kırpma ve tam ekran görüntüleyici." }
   audio-playlist: { title: "Ses çalma listesi", note: "Sohbetteki sesli notlar ve ses dosyaları arasında geçin; sıradaki otomatik başlar." }
+  links-and-search: { title: "Bağlantılar sekmesi ve mesaj arama filtreleri", note: "Bir sohbette paylaşılan tüm bağlantıları görün; mesajları gönderene, tarihe ve bağlantı, dosya, medya ya da sesli not içerip içermediğine göre arayın. Her şey cihazınızda, çözülmüş geçmiş üzerinde çalışır; bu yüzden sunucu neyi aradığınızı asla görmez." }
   forward-all: { title: "Herhangi bir mesajı iletme", note: "Ses, dosya, video mesaj ve davetler, aynı anda birden fazla." }
   alerts: { title: "Whisper ve arama uyarıları", note: "Whisper istekleri ve gelen aramalar için farklı seslere sahip sistem bildirimleri." }
   android-trust: { title: "Güvenilir Android derlemeleri", note: "Kurulumların temiz doğrulanması için imza düzeltmeleri." }
