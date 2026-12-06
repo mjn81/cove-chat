@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 
 import { buildPreview, decodePreview, decryptPreviewImage, firstLink, hasContent, previewMatchesText, type LinkPreview } from '@/lib/link-preview';
 import { useGetServerInfo } from '@/domains/auth/api/use-get-server-info';
-import { isWails } from '@/utils/wails';
 import { fetchPageForReader } from '../hooks/use-link-preview';
 import { useLinkPreviewSettings } from '../store/link-preview-settings.store';
 import type { FetchedPage } from '../utils/link-preview-fetch';
@@ -99,8 +98,9 @@ const PreviewCardView: React.FC<{ preview: LinkPreview; thumb: string | null }> 
 
 /**
  * Card for a message that carries no preview of its own (history from before previews, or a sender that could not
- * build one). The reader's app asks for the page when the message scrolls into view, through the server when the admin
- * enabled that. Nothing is stored or sent back; the picture is shown straight from the response.
+ * build one). The reader's app asks the SERVER for the page when the message scrolls into view, and only when the admin
+ * enabled that; it never fetches the link from the reader's own device (not even in the desktop app). Nothing is
+ * stored or sent back; the picture is shown straight from the response.
  */
 export const FetchedLinkPreviewCard: React.FC<{ text: string | undefined }> = ({ text }) => {
 	const setting = useLinkPreviewSettings((s) => s.enabled);
@@ -110,7 +110,9 @@ export const FetchedLinkPreviewCard: React.FC<{ text: string | undefined }> = ({
 	const ref = useRef<HTMLDivElement>(null);
 	const [visible, setVisible] = useState(typeof IntersectionObserver === 'undefined');
 	const [page, setPage] = useState<FetchedPage | null>(null);
-	const enabled = setting && (isWails() || serverFetch) && !!url;
+	// Server route only, in the browser and the desktop app alike: fetching a received link on this device would
+	// reveal the reader's IP address and read time to whoever wrote the link.
+	const enabled = setting && serverFetch && !!url;
 
 	useEffect(() => {
 		if (!enabled || visible || !ref.current) return;
@@ -127,13 +129,13 @@ export const FetchedLinkPreviewCard: React.FC<{ text: string | undefined }> = ({
 	useEffect(() => {
 		if (!enabled || !visible || !url) return;
 		let cancelled = false;
-		void fetchPageForReader(url, serverFetch).then((p) => {
+		void fetchPageForReader(url).then((p) => {
 			if (!cancelled) setPage(p);
 		});
 		return () => {
 			cancelled = true;
 		};
-	}, [enabled, visible, url, serverFetch]);
+	}, [enabled, visible, url]);
 
 	if (!enabled || !url) return null;
 	const preview = page ? buildPreview(url, { site: page.site, title: page.title, desc: page.desc }) : null;

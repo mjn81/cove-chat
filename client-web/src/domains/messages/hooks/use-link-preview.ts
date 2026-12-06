@@ -59,17 +59,19 @@ async function readerSlot<T>(job: () => Promise<T>): Promise<T> {
 
 /**
  * Page data for a link of a message that arrived WITHOUT a preview (history, or a sender that could not build one).
- * Shares the composer's cache, merges identical concurrent requests and runs at most two fetches at a time, so a
- * screenful of old messages does not burst through the server's per-account rate limit.
+ * ONLY ever goes through the server's `POST /api/link-preview`, never directly from this device (not even in the
+ * desktop app): a direct fetch of a received link would let its sender learn the reader's IP address and read time.
+ * Reading the shared cache never causes a request; merges identical concurrent requests and runs at most two fetches
+ * at a time, so a screenful of old messages does not burst through the server's per-account rate limit.
  *
  * @returns The page, or `null` when there is definitively nothing to show or the fetch failed transiently.
  */
-export function fetchPageForReader(url: string, serverFetch: boolean): Promise<FetchedPage | null> {
+export function fetchPageForReader(url: string): Promise<FetchedPage | null> {
 	const cached = pageCache.get(url);
 	if (cached !== undefined) return Promise.resolve(cached);
 	const running = readerInflight.get(url);
 	if (running) return running;
-	const p = readerSlot(() => fetchPage(url, serverFetch)).then(
+	const p = readerSlot(() => fetchPage(url, true, true)).then(
 		(res) => {
 			pageCache.set(url, res);
 			return res;

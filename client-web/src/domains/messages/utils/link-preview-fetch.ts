@@ -27,12 +27,14 @@ const DEFINITIVE_STATUSES = new Set([400, 404, 422]);
  * Fetches a page for a preview. On the desktop app the Go side fetches it on this device; in a browser the server
  * does, but only when the admin enabled that (`serverFetch`); otherwise there is simply no preview.
  *
+ * @param serverOnly - Never fetch on this device, not even in the desktop app. Used for received messages: a direct
+ *   fetch would tell the link's owner the reader's IP address and when the message was read.
  * @returns The page data, or `null` when there is definitively nothing to show for this link.
  * @throws TransientPreviewError when the fetch failed in a way that may succeed later (429, 5xx, network).
  */
-export async function fetchPage(url: string, serverFetch: boolean): Promise<FetchedPage | null> {
+export async function fetchPage(url: string, serverFetch: boolean, serverOnly = false): Promise<FetchedPage | null> {
 	try {
-		if (isWails()) {
+		if (isWails() && !serverOnly) {
 			const { FetchLinkPreview } = await import('@/wailsjs/go/main/App');
 			const r = await FetchLinkPreview(url);
 			return { title: r.title, desc: r.description, site: r.site_name, imageBase64: r.image || undefined, imageMime: r.image_mime || undefined };

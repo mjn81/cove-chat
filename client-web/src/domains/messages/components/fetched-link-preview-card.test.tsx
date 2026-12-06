@@ -27,7 +27,7 @@ describe('FetchedLinkPreviewCard (messages without an attached preview)', () => 
 		expect(card.getAttribute('href')).toBe('https://example.com/x');
 		expect(card.textContent).toContain('Example Domain');
 		expect(container.querySelector('img')?.getAttribute('src')).toBe('data:image/png;base64,AAAA');
-		expect(fetchPage).toHaveBeenCalledWith('https://example.com/x', true);
+		expect(fetchPage).toHaveBeenCalledWith('https://example.com/x', true, true);
 	});
 
 	it('does nothing without a link, when the server has previews off, or when the user switched them off', async () => {
