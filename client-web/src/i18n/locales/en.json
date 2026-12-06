@@ -1527,6 +1527,7 @@
 	"linkPreview": {
 		"setting_title": "Generate link previews",
 		"setting_hint": "Fetches the title and picture of the first link on this device and sends them encrypted with your message. Cove's server never sees the link.",
+		"setting_hint_server": "Fetches the title and picture of the first link through this server, which therefore sees the link, and sends the result encrypted with your message.",
 		"loading": "Loading preview…",
 		"remove": "Remove link preview",
 		"card_label": "Link preview: {{title}}"

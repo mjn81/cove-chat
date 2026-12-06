@@ -1527,6 +1527,7 @@
 	"linkPreview": {
 		"setting_title": "Bağlantı önizlemeleri oluştur",
 		"setting_hint": "İlk bağlantının başlığını ve görselini bu cihazda alır ve mesajınızla birlikte şifreli olarak gönderir. Cove sunucusu bağlantıyı asla görmez.",
+		"setting_hint_server": "İlk bağlantının başlığı ve görseli bu sunucu üzerinden alınır, bu yüzden sunucu bağlantıyı görür; sonuç mesajınızla birlikte şifreli gönderilir.",
 		"loading": "Önizleme yükleniyor…",
 		"remove": "Bağlantı önizlemesini kaldır",
 		"card_label": "Bağlantı önizlemesi: {{title}}"

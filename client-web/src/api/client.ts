@@ -180,7 +180,13 @@ apiClient.interceptors.response.use(
 			throw new AuthError(message, data);
 		}
 
-		logger.error('API error', { status, url, data });
+		// A link preview that cannot be made (blocked or non-HTML target, rate limit, feature off) is routine: the
+		// composer just shows no chip, so it must not read as an error in the console.
+		if (url.includes('/api/link-preview') && [400, 404, 422, 429, 502].includes(status ?? 0)) {
+			logger.debug('Link preview unavailable', { status, url });
+		} else {
+			logger.error('API error', { status, url, data });
+		}
 		throw new APIError(status, message, data);
 	},
 );
