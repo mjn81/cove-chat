@@ -98,23 +98,34 @@ func (c *Client) handleTyping(raw *models.WSMessage) error {
 
 // fanoutTyping delivers a typing event to this node's sockets of the channel's active members, leaving out the
 // sender and everyone who has blocked the sender. A full send queue skips the event: the next one supersedes it.
+// The store is only read outside the hub lock: the lock is held just long enough to copy the online recipients.
 func (h *Hub) fanoutTyping(channelID, senderID string, msg *models.WSMessage) {
 	members, err := h.store.GetChannelMembers(channelID)
 	if err != nil {
 		return
 	}
-	env := &envelope{channelID: channelID, senderID: senderID, msg: msg}
+	type recipient struct {
+		userID  string
+		clients []*Client
+	}
+	var online []recipient
 	h.mu.RLock()
-	defer h.mu.RUnlock()
 	for _, m := range members {
 		if m.UserID == senderID || m.Status != models.StatusActive {
 			continue
 		}
-		clients := h.clients[m.UserID]
-		if len(clients) == 0 || h.store.IsBlocked(m.UserID, senderID) {
+		if clients := h.clients[m.UserID]; len(clients) > 0 {
+			online = append(online, recipient{m.UserID, append([]*Client(nil), clients...)})
+		}
+	}
+	h.mu.RUnlock()
+
+	env := &envelope{channelID: channelID, senderID: senderID, msg: msg}
+	for _, r := range online {
+		if h.store.IsBlocked(r.userID, senderID) {
 			continue
 		}
-		for _, c := range clients {
+		for _, c := range r.clients {
 			select {
 			case c.send <- env:
 			default:
