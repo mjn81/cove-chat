@@ -11,9 +11,13 @@ import java.util.Locale
  * icon of a file type, and the text of the rows. Kept out of the composables so it can be unit tested.
  */
 
-/** The four tabs of the panel and the `kind` the server is asked for (null: everything; Files is filtered on the device). */
-enum class SharedTab(val label: String, val kind: String?) {
-    Media("Media", "media"), Files("Files", null), Links("Links", null), Gifs("GIFs", "media");
+/**
+ * The four tabs of the panel and the `kind` the server is asked for. Always null (everything): an end-to-end encrypted
+ * file is stored as opaque data, so the server's `kind` filter cannot tell a photo from a document (a "media" request
+ * returns nothing) and every tab is filtered on the device after the message is decrypted.
+ */
+enum class SharedTab(val label: String, val kind: String? = null) {
+    Media("Media"), Files("Files"), Links("Links"), Gifs("GIFs");
 
     /** Whether the tab lists files from the server (Links is built from the decrypted history instead). */
     val loadsFiles: Boolean get() = this != Links

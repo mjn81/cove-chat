@@ -153,3 +153,11 @@ dependencies {
 
     debugImplementation(libs.androidx.compose.ui.tooling)
 }
+
+// security-crypto ships tink-android 1.8 while the UnifiedPush connector ships the full tink 1.24; both define the same
+// classes, so dexing fails with "Duplicate class com.google.crypto.tink...". Resolve both to the Android artifact, which also holds the keystore integration security-crypto needs.
+configurations.configureEach {
+    resolutionStrategy.dependencySubstitution {
+        substitute(module("com.google.crypto.tink:tink")).using(module("com.google.crypto.tink:tink-android:1.24.0"))
+    }
+}
