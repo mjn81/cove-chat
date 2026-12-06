@@ -406,8 +406,6 @@ func (m *Message) MentionsUser(userID string) bool {
 const (
 	// MaxReactionsPerMessage is how many distinct emoji one message can carry.
 	MaxReactionsPerMessage = 20
-	// MaxReactionsPerUser is how many different emoji one user can put on one message.
-	MaxReactionsPerUser = 3
 	// ReactionUserIDsShown is how many reactor ids a listed message carries per emoji (the count is always complete).
 	ReactionUserIDsShown = 10
 )

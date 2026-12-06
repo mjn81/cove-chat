@@ -6,6 +6,7 @@ import {
 	applyReactionToPages,
 	applyReactionUpdate,
 	reactionBlock,
+	myReaction,
 	reactionToggle,
 	reactorNames,
 	type ReactionUpdate,
@@ -66,10 +67,25 @@ describe('reactionToggle and reactionBlock', () => {
 		expect(reactionToggle(undefined, '👍')).toBe('add');
 	});
 
-	it('refuses a fourth emoji of mine but lets me remove', () => {
-		const list = [r('a', 1, true), r('b', 1, true), r('c', 1, true), r('d', 5, false)];
-		expect(reactionBlock(list, 'd')).toBe('reaction_user_limit');
-		expect(reactionBlock(list, 'a')).toBeNull();
+	it('a second emoji of mine is never blocked: it replaces the first', () => {
+		const list = [r('a', 1, true), r('d', 5, false)];
+		expect(reactionBlock(list, 'd')).toBeNull();
+		expect(myReaction(list)).toBe('a');
+		expect(myReaction([r('d', 5, false)])).toBeUndefined();
+	});
+
+	it('replacing my sole reaction frees a slot on a full message', () => {
+		const list = [r('mine', 1, true), ...Array.from({ length: MAX_REACTIONS_PER_MESSAGE - 1 }, (_, i) => r(`e${i}`, 1, false))];
+		expect(reactionBlock(list, 'new')).toBeNull();
+		const shared = [r('mine', 2, true), ...list.slice(1)];
+		expect(reactionBlock(shared, 'new')).toBe('reaction_limit');
+	});
+
+	it('applies the replace as the removal of the old emoji then the addition of the new one', () => {
+		let list: ReactionSummary[] | undefined = [r('👍', 1, true, ['me']), r('🔥', 1, false, ['a'])];
+		list = applyReactionUpdate(list, upd({ emoji: '👍', user_id: 'me', added: false, count: 0 }), 'me');
+		list = applyReactionUpdate(list, upd({ emoji: '🔥', user_id: 'me', added: true, count: 2 }), 'me');
+		expect(list?.map((x) => [x.emoji, x.count, x.me])).toEqual([['🔥', 2, true]]);
 	});
 
 	it('refuses a 21st distinct emoji', () => {

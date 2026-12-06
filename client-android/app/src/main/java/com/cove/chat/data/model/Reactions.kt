@@ -44,7 +44,6 @@ data class OutboundReactionPayload(
 /** Pure reaction state handling, kept free of Android types so it is unit-tested directly. */
 object ReactionLogic {
     const val MAX_REACTIONS_PER_MESSAGE = 20
-    const val MAX_REACTIONS_PER_USER = 3
 
     /** How many reactor ids the server lists per emoji (and the most the client keeps). */
     const val MAX_LISTED_USERS = 10
@@ -66,13 +65,18 @@ object ReactionLogic {
         return if (existing == null) current + next else current.map { if (it.emoji == u.emoji) next else it }
     }
 
-    /** True when tapping [emoji] should remove my reaction (I already have it), false when it should add one. */
+    /** My one reaction on the message (the server keeps one per user and message), or null. */
+    fun mine(current: List<Reaction>): String? = current.firstOrNull { it.me }?.emoji
+
+    /**
+     * True when tapping [emoji] should remove my reaction (it is the one I already have), false when it should send
+     * `reaction_add`, which makes the server replace whatever I had with [emoji].
+     */
     fun shouldRemove(current: List<Reaction>, emoji: String): Boolean = current.any { it.emoji == emoji && it.me }
 
-    /** The refusal a client can detect before sending, or null: my 4th emoji, or a 21st distinct emoji. */
+    /** The refusal a client can detect before sending, or null: a 21st distinct emoji on the message. */
     fun blockedCode(current: List<Reaction>, emoji: String): String? {
         if (shouldRemove(current, emoji)) return null
-        if (current.count { it.me } >= MAX_REACTIONS_PER_USER) return "reaction_user_limit"
         if (current.none { it.emoji == emoji } && current.size >= MAX_REACTIONS_PER_MESSAGE) return "reaction_limit"
         return null
     }

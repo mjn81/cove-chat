@@ -1,5 +1,18 @@
 package com.cove.chat.ui.screens
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -14,17 +27,23 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -32,6 +51,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -41,6 +69,8 @@ import com.cove.chat.emoji.CustomEmojiView
 import com.cove.chat.emoji.EmojiView
 import com.cove.chat.ui.components.CoveDialog
 import com.cove.chat.ui.components.DialogSize
+import com.cove.chat.ui.components.Text
+import com.cove.chat.ui.components.t
 import com.cove.chat.ui.theme.CoveTheme
 import com.cove.chat.ui.theme.CoveType
 
@@ -52,7 +82,11 @@ internal fun ReactionEmoji(emoji: String, size: androidx.compose.ui.unit.Dp) {
     if (custom != null) CustomEmojiView(custom, size) else EmojiView(emoji, size)
 }
 
-/** The chips under a bubble: emoji and count, highlighted when I reacted; tap toggles, long-press lists who reacted. */
+/**
+ * The pills under a bubble (Telegram style): emoji and count in a 28dp full-round pill, 6dp apart. My reaction is
+ * tinted with the primary colour and outlined; the others are neutral. Tap sets / removes mine (one per message),
+ * long-press lists who reacted. A new pill grows in, the count slides, and the row animates its size.
+ */
 @OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
 internal fun ReactionChips(
@@ -64,77 +98,130 @@ internal fun ReactionChips(
     if (reactions.isEmpty()) return
     val c = CoveTheme.extendedColors
     val primary = MaterialTheme.colorScheme.primary
-    FlowRow(modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    FlowRow(
+        modifier.padding(top = 6.dp).animateContentSize(),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
         reactions.forEach { r ->
-            val shape = RoundedCornerShape(14.dp)
-            Row(
-                Modifier
-                    .clip(shape)
-                    .background(if (r.me) primary.copy(alpha = 0.18f) else c.card)
-                    .border(1.dp, if (r.me) primary else c.border, shape)
-                    .combinedClickable(onClick = { onToggle(r.emoji) }, onLongClick = { onWho(r) })
-                    .padding(horizontal = 8.dp, vertical = 3.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                ReactionEmoji(r.emoji, 16.dp)
-                Spacer(Modifier.width(4.dp))
-                Text(r.count.toString(), color = if (r.me) primary else c.textPrimary, fontSize = CoveType.caption.fontSize, fontWeight = FontWeight.Bold)
+            androidx.compose.runtime.key(r.emoji) {
+                // Starts hidden and turns visible on the first composition, so only new pills animate in.
+                val enter = remember { MutableTransitionState(false).apply { targetState = true } }
+                AnimatedVisibility(
+                    visibleState = enter,
+                    enter = fadeIn(tween(160)) + scaleIn(initialScale = 0.7f, animationSpec = tween(180)) + expandHorizontally(tween(180)),
+                    exit = fadeOut(tween(120))
+                ) {
+                    val bg by animateColorAsState(if (r.me) primary.copy(alpha = 0.16f) else c.card, tween(180), label = "pillBg")
+                    val line by animateColorAsState(if (r.me) primary.copy(alpha = 0.5f) else c.border.copy(alpha = 0.6f), tween(180), label = "pillLine")
+                    val label = "${r.emoji} ${r.count}"
+                    Row(
+                        Modifier
+                            .height(28.dp)
+                            .clip(CircleShape)
+                            .background(bg)
+                            .border(1.dp, line, CircleShape)
+                            .semantics(mergeDescendants = true) { contentDescription = label; selected = r.me }
+                            .combinedClickable(role = Role.Button, onClick = { onToggle(r.emoji) }, onLongClick = { onWho(r) })
+                            .padding(horizontal = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        ReactionEmoji(r.emoji, 16.dp)
+                        Spacer(Modifier.width(4.dp))
+                        AnimatedContent(
+                            targetState = r.count,
+                            transitionSpec = {
+                                val up = targetState > initialState
+                                (slideInVertically(tween(160)) { if (up) it else -it } + fadeIn(tween(160))) togetherWith
+                                    (slideOutVertically(tween(160)) { if (up) -it else it } + fadeOut(tween(100)))
+                            },
+                            label = "pillCount"
+                        ) { n ->
+                            androidx.compose.material3.Text(
+                                n.toString(), color = if (r.me) primary else c.textPrimary, fontSize = CoveType.caption.fontSize,
+                                fontWeight = if (r.me) FontWeight.Bold else FontWeight.SemiBold,
+                                style = com.cove.chat.ui.components.badgeTextStyle(CoveType.caption.fontSize, if (r.me) FontWeight.Bold else FontWeight.SemiBold)
+                            )
+                        }
+                    }
+                }
             }
         }
     }
 }
 
+/** One row of the message action sheet. [destructive] draws it in the error colour. */
+internal class MessageSheetAction(val icon: ImageVector, val label: String, val destructive: Boolean = false, val run: () -> Unit)
+
 /**
- * Opened by a long press on a message: the quick bar of six emoji, a button for the full picker (custom emoji
- * included) and "Select" to start selecting messages like before.
+ * Opened by a long press on a message (Telegram style): a strip of six quick reactions and a "+" for the full picker
+ * (custom emoji included), my current reaction highlighted, then every action of the message as an icon row.
+ * [actions] run after the sheet has closed.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun ReactionSheet(
+internal fun MessageActionSheet(
     current: List<Reaction>,
+    actions: List<MessageSheetAction>,
     onReact: (String) -> Unit,
-    onSelect: () -> Unit,
-    onDismiss: () -> Unit,
-    /** Pin / Unpin the message; null where the chat does not let this user pin (or has no pins). */
-    onPin: (() -> Unit)? = null,
-    pinned: Boolean = false,
-    /** Opens the report dialog for the message; null on your own messages and on the Cove system account's. */
-    onReport: (() -> Unit)? = null
+    onDismiss: () -> Unit
 ) {
     val c = CoveTheme.extendedColors
+    val haptic = LocalHapticFeedback.current
     var picker by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { haptic.performHapticFeedback(HapticFeedbackType.LongPress) }
     if (picker) {
         CoveDialog(onDismiss = onDismiss, size = DialogSize.Sm, title = "React") {
-            com.cove.chat.ui.screens.EmojiStickerPanel(height = 320.dp, onEmoji = { onReact(it) }, onSticker = null, onDismiss = onDismiss)
+            EmojiStickerPanel(height = 320.dp, onEmoji = { onReact(it) }, onSticker = null, onDismiss = onDismiss)
         }
         return
     }
-    CoveDialog(onDismiss = onDismiss, size = DialogSize.Sm, title = "React") {
-        Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-            ReactionLogic.QUICK_EMOJI.forEach { e ->
-                val mine = current.any { it.emoji == e && it.me }
+    val mine = ReactionLogic.mine(current)
+    val sheetTitle = t("Message actions")
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surface,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        modifier = Modifier.semantics { contentDescription = sheetTitle }
+    ) {
+        Column(Modifier.fillMaxWidth().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(bottom = 12.dp)) {
+            val quick = t("Quick reactions")
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).semantics { contentDescription = quick },
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                ReactionLogic.QUICK_EMOJI.forEach { e ->
+                    val isMine = e == mine
+                    Box(
+                        Modifier.size(44.dp).clip(CircleShape)
+                            .background(if (isMine) MaterialTheme.colorScheme.primary.copy(alpha = 0.2f) else Color.Transparent)
+                            .semantics { contentDescription = e; selected = isMine }
+                            .clickable(role = Role.Button) { onReact(e) },
+                        contentAlignment = Alignment.Center
+                    ) { EmojiView(e, 28.dp) }
+                }
+                val more = t("More emoji")
                 Box(
-                    Modifier.size(44.dp).clip(CircleShape).background(if (mine) MaterialTheme.colorScheme.primary.copy(alpha = 0.2f) else androidx.compose.ui.graphics.Color.Transparent)
-                        .clickable { onReact(e) },
+                    Modifier.size(44.dp).clip(CircleShape).background(c.card).clickable(role = Role.Button) { picker = true },
                     contentAlignment = Alignment.Center
-                ) { EmojiView(e, 28.dp) }
+                ) { Icon(Icons.Outlined.Add, more, tint = c.textPrimary, modifier = Modifier.size(22.dp)) }
             }
-            Box(Modifier.size(44.dp).clip(CircleShape).background(c.card).clickable { picker = true }, contentAlignment = Alignment.Center) {
-                Icon(Icons.Outlined.Add, "More emoji", tint = c.textPrimary, modifier = Modifier.size(22.dp))
+            Box(Modifier.padding(horizontal = 16.dp, vertical = 6.dp).fillMaxWidth().height(1.dp).background(c.border.copy(alpha = 0.6f)))
+            actions.forEach { a ->
+                val tint = if (a.destructive) MaterialTheme.colorScheme.error else c.textPrimary
+                val label = t(a.label)
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                        .clickable(role = Role.Button) { onDismiss(); a.run() }
+                        .padding(horizontal = 20.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(a.icon, null, tint = tint, modifier = Modifier.size(22.dp))
+                    Spacer(Modifier.width(18.dp))
+                    Text(a.label, color = tint, fontSize = CoveType.body.fontSize, modifier = Modifier.semantics { contentDescription = label })
+                }
             }
         }
-        if (onPin != null) com.cove.chat.ui.components.Text(
-            if (pinned) "Unpin" else "Pin", color = c.textPrimary, fontSize = CoveType.body.fontSize,
-            modifier = Modifier.fillMaxWidth().clickable(onClick = onPin).padding(horizontal = 16.dp, vertical = 14.dp)
-        )
-        Text(
-            "Select", color = c.textPrimary, fontSize = CoveType.body.fontSize,
-            modifier = Modifier.fillMaxWidth().clickable(onClick = onSelect).padding(horizontal = 16.dp, vertical = 14.dp)
-        )
-        if (onReport != null) Text(
-            "Report", color = MaterialTheme.colorScheme.error, fontSize = CoveType.body.fontSize,
-            modifier = Modifier.fillMaxWidth().clickable(onClick = onReport).padding(horizontal = 16.dp, vertical = 14.dp)
-        )
-        Spacer(Modifier.height(4.dp))
     }
 }
 

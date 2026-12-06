@@ -72,7 +72,7 @@ internal val SeenPatterns: List<Pattern> = listOf(
         { m -> "${m.groupValues[1]} yeni mesaj" }
     ),
     localizedPattern(
-        Regex("(\\d+) new"),
+        Regex("(\\d+\\+?) new"),
         { m -> "${m.groupValues[1]} جدید" },
         { m -> "${m.groupValues[1]} جديدة" },
         { m -> "${m.groupValues[1]} новых" },
