@@ -175,7 +175,7 @@ export default function LeftSidebar({ isCollapsed = false, onToggleCollapse }: L
 												{t('sidebar.archived_count', { count: archivedCount })}
 											</span>
 											{archivedUnreadCount > 0 && (
-												<span className="flex h-[19px] min-w-[19px] items-center justify-center rounded-[5px] bg-muted-foreground/50 px-1 text-[11.5px] font-bold tabular-nums text-background">
+												<span className="flex h-[19px] min-w-[19px] items-center justify-center rounded-[5px] bg-muted-foreground px-1 text-[11.5px] font-bold tabular-nums text-background">
 													{archivedUnreadCount}
 												</span>
 											)}
