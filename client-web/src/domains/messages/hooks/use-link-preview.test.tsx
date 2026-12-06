@@ -8,7 +8,7 @@ vi.mock('../utils/link-preview-fetch', async (orig) => ({
 }));
 vi.mock('react-i18next', async (orig) => ({ ...(await orig<typeof import('react-i18next')>()), useTranslation: () => ({ t: (k: string) => k }) }));
 
-import { clearLinkPreviewCache, PREVIEW_DEBOUNCE_MS, useLinkPreview } from './use-link-preview';
+import { clearLinkPreviewCache, PREVIEW_CACHE_TTL_MS, PREVIEW_DEBOUNCE_MS, useLinkPreview } from './use-link-preview';
 import { LinkPreviewChip } from '../components/link-preview-chip';
 import { decodePreview } from '@/lib/link-preview';
 
@@ -68,6 +68,37 @@ describe('useLinkPreview', () => {
 		await settle();
 		expect(result.current.status).toBe('idle');
 		expect(await result.current.buildForSend('https://dead.example', key)).toBeUndefined();
+	});
+
+	it('does not remember a transient failure: retyping the link fetches again', async () => {
+		const { TransientPreviewError } = await import('../utils/link-preview-fetch');
+		fetchPage.mockRejectedValueOnce(new TransientPreviewError('429'));
+		const { result, rerender } = renderHook(({ text }) => useLinkPreview('c1', text, true, true), { initialProps: { text: 'https://a.com' } });
+		await settle();
+		expect(result.current.status).toBe('idle');
+		rerender({ text: 'plain' });
+		rerender({ text: 'https://a.com' });
+		await settle();
+		expect(fetchPage).toHaveBeenCalledTimes(2);
+		expect(result.current.status).toBe('ready');
+	});
+
+	it('remembers a definitive "no preview" until the cache entry expires', async () => {
+		fetchPage.mockResolvedValue(null);
+		const { rerender } = renderHook(({ text }) => useLinkPreview('c1', text, true, true), { initialProps: { text: 'https://dead.example' } });
+		await settle();
+		rerender({ text: 'plain' });
+		rerender({ text: 'https://dead.example' });
+		await settle();
+		expect(fetchPage).toHaveBeenCalledTimes(1);
+
+		await act(async () => {
+			await vi.advanceTimersByTimeAsync(PREVIEW_CACHE_TTL_MS + 1);
+		});
+		rerender({ text: 'plain' });
+		rerender({ text: 'https://dead.example' });
+		await settle();
+		expect(fetchPage).toHaveBeenCalledTimes(2);
 	});
 });
 

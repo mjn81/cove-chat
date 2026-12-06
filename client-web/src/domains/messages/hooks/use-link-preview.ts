@@ -7,13 +7,38 @@ import { buildPreviewPayload, fetchPage, type FetchedPage } from '../utils/link-
 export const PREVIEW_DEBOUNCE_MS = 600;
 export const PREVIEW_SEND_WAIT_MS = 1500;
 
-/** Session cache of fetched pages (including "nothing to show"), so retyping a link does not refetch it. */
-const pageCache = new Map<string, FetchedPage | null>();
+/**
+ * Cache of fetched pages, so retyping a link does not refetch it. It holds definitive answers only: a page, or "nothing
+ * to show" (not HTML, blocked, empty). A transient failure (rate limit, network, 5xx) is never stored, and entries
+ * expire after PREVIEW_CACHE_TTL_MS so a changed page is eventually fetched again.
+ */
+export const PREVIEW_CACHE_TTL_MS = 10 * 60 * 1000;
 const CACHE_MAX = 50;
+const cacheStore = new Map<string, { page: FetchedPage | null; at: number }>();
 
-/** Clears the session cache (tests). */
+const pageCache = {
+	has(url: string): boolean {
+		return this.get(url) !== undefined;
+	},
+	/** The cached page, `null` for a cached "nothing to show", `undefined` when unknown or expired. */
+	get(url: string): FetchedPage | null | undefined {
+		const e = cacheStore.get(url);
+		if (!e) return undefined;
+		if (Date.now() - e.at > PREVIEW_CACHE_TTL_MS) {
+			cacheStore.delete(url);
+			return undefined;
+		}
+		return e.page;
+	},
+	set(url: string, page: FetchedPage | null): void {
+		if (cacheStore.size >= CACHE_MAX) cacheStore.clear();
+		cacheStore.set(url, { page, at: Date.now() });
+	},
+};
+
+/** Clears the cache (tests). */
 export function clearLinkPreviewCache(): void {
-	pageCache.clear();
+	cacheStore.clear();
 }
 
 export interface LinkPreviewChip {
@@ -60,11 +85,13 @@ export function useLinkPreview(channelId: string, text: string, active: boolean,
 		if (!url || pageCache.has(url)) return;
 		let cancelled = false;
 		const timer = setTimeout(() => {
-			const p = fetchPage(url, serverFetch).then((res) => {
-				if (pageCache.size >= CACHE_MAX) pageCache.clear();
-				pageCache.set(url, res);
-				return res;
-			});
+			const p = fetchPage(url, serverFetch).then(
+				(res) => {
+					pageCache.set(url, res);
+					return res;
+				},
+				() => null, // transient failure: no chip now, but not remembered, so the next try fetches again
+			);
 			inflight.current = p;
 			void p.then((res) => {
 				if (!cancelled && current.current === url) setResult({ url, page: res });

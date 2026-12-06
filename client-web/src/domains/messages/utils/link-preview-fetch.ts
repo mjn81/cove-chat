@@ -17,11 +17,18 @@ export interface FetchedPage {
 export const THUMB_MAX_EDGE = 320;
 export const THUMB_MAX_BYTES = 100 * 1024;
 
+/** A fetch that failed for a reason that may pass (rate limit, network, 5xx): the caller must not remember it. */
+export class TransientPreviewError extends Error {}
+
+/** Server answers that are final for a link: feature off, blocked or invalid target, nothing to show / not HTML. */
+const DEFINITIVE_STATUSES = new Set([400, 404, 422]);
+
 /**
  * Fetches a page for a preview. On the desktop app the Go side fetches it on this device; in a browser the server
  * does, but only when the admin enabled that (`serverFetch`); otherwise there is simply no preview.
  *
- * @returns The page data, or `null` when there is nothing to show or fetching is not available / failed.
+ * @returns The page data, or `null` when there is definitively nothing to show for this link.
+ * @throws TransientPreviewError when the fetch failed in a way that may succeed later (429, 5xx, network).
  */
 export async function fetchPage(url: string, serverFetch: boolean): Promise<FetchedPage | null> {
 	try {
@@ -35,7 +42,9 @@ export async function fetchPage(url: string, serverFetch: boolean): Promise<Fetc
 		return { title: r.title, desc: r.description, site: r.site_name, imageBase64: r.image, imageMime: r.image_mime };
 	} catch (err) {
 		logger.debug('link preview fetch failed', { error: String(err) });
-		return null;
+		const status = (err as { status?: unknown } | null)?.status;
+		if (typeof status === 'number' && DEFINITIVE_STATUSES.has(status)) return null;
+		throw new TransientPreviewError(String(err));
 	}
 }
 

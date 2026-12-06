@@ -19,6 +19,7 @@ import { useMentions } from '../hooks/use-mentions';
 import { canMentionAll } from '../utils/mention-meta';
 import { useSendMedia } from '../hooks/use-send-media';
 import { useSendText } from '../hooks/use-send-text';
+import { findLastEditableMessage } from '../utils/last-own-message';
 import { useLinkPreview } from '../hooks/use-link-preview';
 import { useLinkPreviewSettings } from '../store/link-preview-settings.store';
 import { LinkPreviewChip } from './link-preview-chip';
@@ -236,9 +237,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 		// ArrowUp in an empty box edits the last own text message.
 		if (e.key === 'ArrowUp' && inputText === '' && !mentions.isOpen) {
 			e.preventDefault();
-			const lastOwn = [...messages]
-				.reverse()
-				.find((m) => m.sender_id === user?.id && m.type === 'text');
+			const lastOwn = findLastEditableMessage(messages, user?.id);
 			if (lastOwn) {
 				window.dispatchEvent(new CustomEvent('edit-message', { detail: { messageId: lastOwn.id } }));
 			}
