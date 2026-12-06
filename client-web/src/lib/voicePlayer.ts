@@ -8,6 +8,7 @@ import { apiGetFile } from '@/api/client';
 import { decryptAndDecompressFile } from '@/utils/file';
 import { base64ToBytes, getChannelKey } from '@/ws';
 import { neighbour } from '@/lib/playlist';
+import { closeDecodeContext, createDecodeContext } from '@/utils/audio';
 
 export interface VoiceTrack {
 	fileId: string;
@@ -170,8 +171,8 @@ class VoicePlayerStore {
 	}
 
 	// ─── AudioContext helpers ────────────────────────────────────────────────
-	private getCtx(): AudioContext {
-		return new AudioContext();
+	private getCtx(): BaseAudioContext {
+		return createDecodeContext();
 	}
 
 	private startRaf() {
@@ -213,8 +214,12 @@ class VoicePlayerStore {
 
 		// Use AudioContext ONLY for decoding (fixes WebM duration/metadata bugs)
 		const ctx = this.getCtx();
-		const buffer = await ctx.decodeAudioData(data.slice(0).buffer);
-		ctx.close();
+		let buffer: AudioBuffer;
+		try {
+			buffer = await ctx.decodeAudioData(data.slice(0).buffer);
+		} finally {
+			closeDecodeContext(ctx);
+		}
 
 		// Convert to WAV for perfect seeking + native pitch preservation
 		const wavBlob = audioBufferToWav(buffer);

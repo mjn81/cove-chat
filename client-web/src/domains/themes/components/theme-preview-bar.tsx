@@ -1,4 +1,5 @@
 import { useEffect, useState, useSyncExternalStore, type CSSProperties } from 'react';
+import { useVisibleInterval } from '@/lib/page-activity';
 import { Eye } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
@@ -12,10 +13,7 @@ import { localizedThemeName } from '../utils/theme-name';
 /** Seconds left until a preview reverts by itself, ticking once a second. Mounted only while a preview runs. */
 function useSecondsLeft(expiresAt: number): number {
 	const [now, setNow] = useState(() => Date.now());
-	useEffect(() => {
-		const timer = setInterval(() => setNow(Date.now()), 1000);
-		return () => clearInterval(timer);
-	}, [expiresAt]);
+	useVisibleInterval(() => setNow(Date.now()), 1000);
 	return Math.max(0, Math.ceil((expiresAt - now) / 1000));
 }
 

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown, Loader2 } from 'lucide-react';
 
@@ -9,6 +9,7 @@ import { useAuthStore, useChannelStore, getChannelDisplayName } from '@/store/st
 import { useWhisperStore } from '@/store/whisperStore';
 import { formatCountdown, formatDayLabel } from '@/utils/datetime';
 import { cn } from '@/lib/utils';
+import { useVisibleInterval } from '@/lib/page-activity';
 import type { Channel } from '@/types/api';
 import { isSameSenderBurst } from '../utils/message-grouping';
 import { WhisperComposer } from './whisper-composer';
@@ -43,10 +44,7 @@ export const WhisperChatArea: React.FC<WhisperChatAreaProps> = ({ channel }) => 
 	const { feedRef, endRef, isAtBottom, onScroll, scrollToBottom } = useFeedScroll(messages.length);
 
 	// Countdown labels are derived from `now`, so ticking it re-renders them.
-	useEffect(() => {
-		const interval = setInterval(() => setNow(Date.now()), COUNTDOWN_TICK_MS);
-		return () => clearInterval(interval);
-	}, []);
+	useVisibleInterval(() => setNow(Date.now()), COUNTDOWN_TICK_MS);
 
 	const queueFiles = useCallback((files: File[]) => setQueuedFiles((prev) => [...prev, ...files]), []);
 

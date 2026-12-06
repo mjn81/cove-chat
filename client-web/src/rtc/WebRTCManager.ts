@@ -29,6 +29,7 @@ import { useAppStore } from '@/store/app.slice';
 import { useAuthStore } from '@/store/store';
 import { toast } from 'sonner';
 import i18n from '@/i18n';
+import { isPageHidden } from '@/lib/page-activity';
 
 /** How long to wait for the server's call_joined before giving up. */
 const CONNECT_TIMEOUT_MS = 12_000;
@@ -1182,6 +1183,8 @@ export class WebRTCManager {
 		const DECAY_HANGTIME_MS = 250;
 
 		this.vadInterval = setInterval(() => {
+			// Speaking halos are only drawn on screen; skip the analyser reads while the window is hidden.
+			if (isPageHidden()) return;
 			const now = Date.now();
 			const store = useVoiceStore.getState();
 			const currentUserId = useAuthStore.getState().user?.id;
@@ -1246,6 +1249,8 @@ export class WebRTCManager {
 		if (this.pingInterval) return;
 
 		const queryStats = async () => {
+			// The ping readout is only shown on screen; do not poll getStats() while hidden.
+			if (isPageHidden()) return;
 			const pc = this.publishPC || this.subscribePC;
 			if (!pc) return;
 

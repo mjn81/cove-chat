@@ -397,3 +397,14 @@ input::-ms-clear {
     background-color: hsl(var(--muted));
   }
 }
+
+/*
+ * Looping decoration (spinners, pulses) stops while the app is hidden or in the background, so an idle window does
+ * not keep the compositor busy. `data-app-idle` is set on <html> by lib/page-activity.ts. One-shot enter animations
+ * are left alone so a dialog opened while unfocused still appears.
+ */
+html[data-app-idle] :is(.animate-spin, .animate-pulse, .animate-bounce, .animate-ping, .spinner),
+html[data-app-idle] :is(.animate-spin, .animate-pulse, .animate-bounce, .animate-ping, .spinner)::before,
+html[data-app-idle] :is(.animate-spin, .animate-pulse, .animate-bounce, .animate-ping, .spinner)::after {
+  animation-play-state: paused !important;
+}

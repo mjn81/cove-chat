@@ -23,14 +23,29 @@ const SOUND_PATHS: Record<SoundType, string> = {
   whisper: '/whisper-request.wav',
 };
 
+const soundElements = new Map<SoundType, HTMLAudioElement>();
+
 /** Plays a notification sound. Safely handles browser restrictions. */
 export function playNotificationSound(type: SoundType) {
   const { enableNotificationSounds } = useAppStore.getState();
   if (!enableNotificationSounds) return;
 
   try {
-    const audio = new Audio(SOUND_PATHS[type]);
-    audio.volume = 0.3; // Subtle volume
+    // One element per sound, reused. It is paused and rewound as soon as it ends, so no media element keeps the OS
+    // audio session open between messages.
+    let audio = soundElements.get(type);
+    if (!audio) {
+      audio = new Audio(SOUND_PATHS[type]);
+      audio.volume = 0.3; // Subtle volume
+      audio.preload = 'none';
+      audio.addEventListener('ended', () => {
+        audio!.pause();
+        audio!.currentTime = 0;
+      });
+      soundElements.set(type, audio);
+    } else {
+      audio.currentTime = 0;
+    }
     audio.play().catch(err => {
       // Browsers often block autoplay sounds until the user interacts with the page.
       // We log this as debug only to avoid cluttering the console.

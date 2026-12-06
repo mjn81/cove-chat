@@ -21,8 +21,10 @@ import { Toaster } from './components/ui/sonner';
 import { DemoBanner } from './domains/demo/components/demo-banner';
 import { VersionGate } from './domains/system/components/version-gate';
 import { syncTrayLabels } from './domains/desktop/utils/tray-labels';
+import { installPageActivity } from './lib/page-activity';
 
 syncTrayLabels(i18n);
+installPageActivity();
 
 const queryClient = new QueryClient({
 	defaultOptions: {

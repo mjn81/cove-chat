@@ -3,18 +3,41 @@
  */
 
 /**
+ * A Web Audio context for decoding and buffer work only. An OfflineAudioContext never opens an output device, so it
+ * does not wake the OS audio daemon (coreaudiod on macOS) the way a realtime `AudioContext` does. Falls back to a
+ * realtime context only where OfflineAudioContext is missing; callers must `closeDecodeContext` it.
+ */
+export function createDecodeContext(): BaseAudioContext {
+	const w = window as unknown as {
+		OfflineAudioContext?: typeof OfflineAudioContext;
+		webkitOfflineAudioContext?: typeof OfflineAudioContext;
+		AudioContext?: typeof AudioContext;
+		webkitAudioContext?: typeof AudioContext;
+	};
+	const Offline = w.OfflineAudioContext || w.webkitOfflineAudioContext;
+	if (Offline) return new Offline(1, 1, 44100);
+	const Realtime = (w.AudioContext || w.webkitAudioContext)!;
+	return new Realtime();
+}
+
+/** Releases a context from `createDecodeContext` (a no-op for offline contexts). */
+export function closeDecodeContext(ctx: BaseAudioContext): void {
+	const c = ctx as Partial<AudioContext>;
+	if (typeof c.close === 'function' && ctx.state !== 'closed') {
+		c.close().catch(() => {});
+	}
+}
+
+/**
  * Decodes an audio Blob into an AudioBuffer using the browser's Web Audio API.
  */
 export async function decodeAudioBlob(blob: Blob): Promise<AudioBuffer> {
 	const arrayBuffer = await blob.arrayBuffer();
-	const AudioCtxClass = window.AudioContext || (window as any).webkitAudioContext;
-	const audioCtx = new AudioCtxClass();
+	const audioCtx = createDecodeContext();
 	try {
 		return await audioCtx.decodeAudioData(arrayBuffer);
 	} finally {
-		if (audioCtx.state !== 'closed') {
-			audioCtx.close().catch(() => {});
-		}
+		closeDecodeContext(audioCtx);
 	}
 }
 
@@ -54,14 +77,13 @@ export function sliceAudioBuffer(
 	const endOffset = Math.min(buffer.length, Math.floor(endTime * sampleRate));
 	const frameCount = Math.max(1, endOffset - startOffset);
 
-	const AudioCtxClass = window.AudioContext || (window as any).webkitAudioContext;
-	const audioCtx = new AudioCtxClass();
+	const audioCtx = createDecodeContext();
 	const trimmed = audioCtx.createBuffer(
 		buffer.numberOfChannels,
 		frameCount,
 		sampleRate,
 	);
-	audioCtx.close().catch(() => {});
+	closeDecodeContext(audioCtx);
 
 	for (let c = 0; c < buffer.numberOfChannels; c++) {
 		const sourceData = buffer.getChannelData(c);

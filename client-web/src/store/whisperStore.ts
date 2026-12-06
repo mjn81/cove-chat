@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { setVisibleInterval } from '@/lib/page-activity';
 import {
 	generateWhisperKeypair,
 	exportPublicKey,
@@ -122,7 +123,8 @@ let expiryInterval: any = null;
 export const useWhisperStore = create<WhisperState>((set, get) => {
 	// Setup periodic expiry sweep (every 3 seconds)
 	if (typeof window !== 'undefined' && !expiryInterval) {
-		expiryInterval = setInterval(async () => {
+		// Runs only while the page is visible (and once when it returns), so a hidden app does not hit IndexedDB.
+		expiryInterval = setVisibleInterval(async () => {
 			const { activeSession } = get();
 			const now = Date.now();
 

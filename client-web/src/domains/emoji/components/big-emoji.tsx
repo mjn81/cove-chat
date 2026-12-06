@@ -2,6 +2,7 @@ import { memo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useAssetUrl } from '@/lib/asset-cache';
+import { useAppIdle } from '@/lib/page-activity';
 import type { EmojiMessageClass } from '../utils/classify-emoji-message';
 import { tokenizeEmojiText } from '../utils/emoji-text';
 import { useAnimatedEmoji, useCustomEmoji } from '../hooks/use-emoji';
@@ -31,10 +32,13 @@ export const BigEmoji = memo(function BigEmoji({
 	const { urlFor } = useAnimatedEmoji();
 	const { t } = useTranslation();
 	const [replay, setReplay] = useState(0);
+	const idle = useAppIdle();
 	const animUrl = classification.kind === 'animated' ? urlFor(classification.key) : undefined;
 	const src = useAssetUrl(animUrl);
 
-	if (classification.kind === 'animated' && src) {
+	// While the app is hidden or in the background the animated image is dropped for the static one, so the webview
+	// stops decoding and compositing animation frames nobody can see. It plays again (from frame one) on focus.
+	if (classification.kind === 'animated' && src && !idle) {
 		return (
 			<button
 				type="button"
