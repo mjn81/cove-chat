@@ -109,6 +109,8 @@ export const ChannelRow = memo(
 		const { t } = useTranslation();
 		const prefs = useChatPrefsActions();
 		const muted = isMuted(ch);
+		// Radix menus default to left-to-right; follow the page so icons, text and submenus flip with Arabic (Farsi stays left-to-right by design).
+		const menuDir = document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr';
 		const display = getChannelDisplayName(ch, user?.id ?? '');
 		const voiceCount = useVoiceStore((state) => state.participants[ch.id]?.length ?? 0);
 		const hasVoice = voiceCount > 0;
@@ -237,7 +239,7 @@ export const ChannelRow = memo(
 		);
 
 		return (
-			<ContextMenu>
+			<ContextMenu dir={menuDir}>
 				<ContextMenuTrigger asChild>{row}</ContextMenuTrigger>
 				<ContextMenuContent className="w-48 border-border bg-popover text-foreground">
 					<ContextMenuItem onClick={() => onSelect(ch)} className="cursor-pointer gap-2">

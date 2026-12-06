@@ -22,6 +22,7 @@ import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { isDirectMessage } from '@/utils/channel';
 import { cn } from '@/lib/utils';
 import type { Channel } from '@/types/api';
+import { useArchivedView } from '../hooks/use-archived-view';
 import { useSidebarChannels } from '../hooks/use-sidebar-channels';
 import { archivedChats, archivedUnread, pinnedChats } from '../utils/chat-prefs';
 import { ChannelRow } from './channel-row';
@@ -59,9 +60,8 @@ export default function LeftSidebar({ isCollapsed = false, onToggleCollapse }: L
 	const ping = useVoiceStore((s) => s.ping);
 
 	// The "Archived" view replaces the main list until the user goes back (or the last archived chat leaves it).
-	const [archivedRequested, setShowArchived] = useState(false);
 	const archivedCount = useMemo(() => archivedChats(channels).length, [channels]);
-	const showArchived = archivedRequested && archivedCount > 0;
+	const { showArchived, setShowArchived } = useArchivedView(archivedCount);
 	const {
 		search,
 		isLoading,

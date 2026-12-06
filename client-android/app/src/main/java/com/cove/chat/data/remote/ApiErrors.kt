@@ -146,8 +146,8 @@ object ApiErrors {
         "federation_channel_has_bots" to "Remove the bots from this channel before inviting someone from another server.",
         "federation_unsupported" to "This is not available in a chat with another server.",
         "pin_limit" to "You can pin up to 10 chats.",
-        "prefs_invalid" to "That chat setting isn't valid.",
-        "prefs_save_failed" to "Couldn't save the chat setting."
+        "prefs_invalid" to "That change isn't valid.",
+        "prefs_save_failed" to "Couldn't save the change."
     )
 
     val fa: Map<String, String> = mapOf(
@@ -274,9 +274,9 @@ object ApiErrors {
         "The other server keeps its own copy, so this chat can only be removed for you." to "سرور دیگر نسخهٔ خودش را نگه می‌دارد؛ این گفتگو را فقط برای خودتان می‌توانید حذف کنید.",
         "Remove the bots from this channel before inviting someone from another server." to "پیش از دعوت کسی از سرور دیگر، ربات‌ها را از این کانال بردارید.",
         "This is not available in a chat with another server." to "این امکان در گفتگو با سرور دیگر در دسترس نیست.",
-        "You can pin up to 10 chats." to "حداکثر ۱۰ گفتگو را می‌توانید سنجاق کنید.",
-        "That chat setting isn't valid." to "این تنظیم گفتگو معتبر نیست.",
-        "Couldn't save the chat setting." to "ذخیرهٔ تنظیم گفتگو ممکن نشد."
+        "You can pin up to 10 chats." to "حداکثر ۱۰ گفتگو را می‌توان سنجاق کرد.",
+        "That change isn't valid." to "این تغییر معتبر نیست.",
+        "Couldn't save the change." to "تغییر ذخیره نشد."
     )
 
     val ar: Map<String, String> = mapOf(
@@ -403,9 +403,9 @@ object ApiErrors {
         "The other server keeps its own copy, so this chat can only be removed for you." to "يحتفظ الخادم الآخر بنسخته، لذا يمكن حذف هذه المحادثة من جهتك فقط.",
         "Remove the bots from this channel before inviting someone from another server." to "أزل البوتات من هذه القناة قبل دعوة شخص من خادم آخر.",
         "This is not available in a chat with another server." to "هذا غير متاح في محادثة مع خادم آخر.",
-        "You can pin up to 10 chats." to "يمكنك تثبيت 10 محادثات كحد أقصى.",
-        "That chat setting isn't valid." to "إعداد المحادثة هذا غير صالح.",
-        "Couldn't save the chat setting." to "تعذّر حفظ إعداد المحادثة."
+        "You can pin up to 10 chats." to "يمكن تثبيت 10 محادثات كحد أقصى.",
+        "That change isn't valid." to "هذا التغيير غير صالح.",
+        "Couldn't save the change." to "تعذّر حفظ التغيير."
     )
 
     val ru: Map<String, String> = mapOf(
@@ -533,8 +533,8 @@ object ApiErrors {
         "Remove the bots from this channel before inviting someone from another server." to "Прежде чем приглашать участника с другого сервера, удалите ботов из этого канала.",
         "This is not available in a chat with another server." to "Это недоступно в чате с другим сервером.",
         "You can pin up to 10 chats." to "Можно закрепить не более 10 чатов.",
-        "That chat setting isn't valid." to "Недопустимая настройка чата.",
-        "Couldn't save the chat setting." to "Не удалось сохранить настройку чата."
+        "That change isn't valid." to "Это изменение недопустимо.",
+        "Couldn't save the change." to "Не удалось сохранить изменение."
     )
 
     val tr: Map<String, String> = mapOf(
@@ -661,8 +661,8 @@ object ApiErrors {
         "The other server keeps its own copy, so this chat can only be removed for you." to "Diğer sunucu kendi kopyasını sakladığı için bu sohbet yalnızca sizin için silinebilir.",
         "Remove the bots from this channel before inviting someone from another server." to "Başka bir sunucudan birini davet etmeden önce bu kanaldaki botları kaldırın.",
         "This is not available in a chat with another server." to "Bu, başka bir sunucuyla olan sohbette kullanılamaz.",
-        "You can pin up to 10 chats." to "En fazla 10 sohbet sabitleyebilirsiniz.",
-        "That chat setting isn't valid." to "Bu sohbet ayarı geçerli değil.",
-        "Couldn't save the chat setting." to "Sohbet ayarı kaydedilemedi."
+        "You can pin up to 10 chats." to "En fazla 10 sohbet sabitlenebilir.",
+        "That change isn't valid." to "Bu değişiklik geçerli değil.",
+        "Couldn't save the change." to "Değişiklik kaydedilemedi."
     )
 }
