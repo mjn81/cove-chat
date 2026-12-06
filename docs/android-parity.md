@@ -35,7 +35,8 @@ bottom).
 | Passcode lock | yes | present (`AppLock.kt`, `PasscodeSettings.kt`) | none |
 | Language en, fa, ar and RTL | yes | present (`I18n.kt`, layout direction from language) | none; every new string has real fa and ar text |
 | Light and dark themes | yes | present (`Theme.kt`) | none |
-| Reactions, typing indicator | not on web either | not applicable | none |
+| Emoji reactions (quick bar of six, full picker with custom emoji, chips with counts, who reacted, live `reaction_update`) | yes | present (`Reactions.kt`, `data/model/Reactions.kt`, `I18nReactions.kt`) | none; long-press opens the React sheet, which also has Select for the old selection mode |
+| Typing indicator | not on web either | not applicable | none |
 | Markdown rendering | in progress on web (links only today) | link rendering present (`Linkify.kt`) | none |
 | Replies, edit, delete, presence and status, mentions, file limits | yes | present | none |
 | In-chat message search with filters (sender, date range, has link / file / media / voice) and results that jump to the message | yes (`ChatSearchPanel`) | text-only filter over the loaded messages | **Added**: `MessageSearch.kt` over the on-device history index (`HistoryIndex.kt`, tested), same filters and rules as web |

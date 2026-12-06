@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 
-vi.mock('@/ws', () => ({ wsEditMessage: vi.fn(), wsDeleteMessage: vi.fn() }));
+const wsSetReaction = vi.hoisted(() => vi.fn());
+vi.mock('@/ws', () => ({ wsEditMessage: vi.fn(), wsDeleteMessage: vi.fn(), wsSetReaction }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string) => k }) }));
 vi.mock('@/hooks/useMediaQuery', () => ({ useMediaQuery: () => false }));
 vi.mock('../Avatar', () => ({ Avatar: () => null }));
@@ -14,7 +15,10 @@ vi.mock('../UserProfileModal', () => ({
 	UserProfileModal: ({ userId }: { userId: string }) => <div data-testid="profile-modal">{userId}</div>,
 }));
 // The emoji renderer needs React Query and the API client; these tests only cover message behaviour.
-vi.mock('@/domains/emoji/components/emoji', () => ({ EmojiText: ({ text }: { text: string }) => <>{text}</> }));
+vi.mock('@/domains/emoji/components/emoji', () => ({
+	EmojiText: ({ text }: { text: string }) => <>{text}</>,
+	Emoji: ({ char }: { char: string }) => <>{char}</>,
+}));
 vi.mock('@/domains/stickers/components/sticker-message', () => ({ StickerMessage: () => null }));
 vi.mock('@/domains/stickers/components/pack-share-card', () => ({ PackShareCard: () => null }));
 vi.mock('@/domains/emoji/components/big-emoji', () => ({ BigEmoji: () => null }));
@@ -24,6 +28,7 @@ vi.mock('@/store/store', () => ({
 }));
 
 import { MessageItem } from './MessageItem';
+import { MAX_REACTIONS_PER_USER } from '@/domains/reactions/utils/reactions';
 import type { Channel, Message } from '@/types/api';
 
 const channel = {
@@ -95,5 +100,48 @@ describe('MessageItem', () => {
 		expect(container.querySelector('span.float-end svg')).toBeTruthy();
 		// And it is inside the message text container, not a sibling row under it.
 		expect(container.querySelector('div[data-selectable] span.float-end')).toBeTruthy();
+	});
+	describe('reactions', () => {
+		const withReactions = (reactions: Message['reactions']) =>
+			render(<MessageItem msg={{ ...msg('hello'), reactions }} channel={channel} grouped={false} formatTime={() => '12:00'} />);
+
+		beforeEach(() => wsSetReaction.mockClear());
+
+		it('shows a chip per emoji with its count, highlighted when I reacted', () => {
+			withReactions([
+				{ emoji: '👍', count: 2, me: true, user_ids: ['me', 'u2'] },
+				{ emoji: '🔥', count: 1, me: false, user_ids: ['u2'] },
+			]);
+			const mine = screen.getByRole('button', { name: 'chat.reactions.chip_label' , pressed: true });
+			expect(mine).toHaveTextContent('2');
+			expect(screen.getAllByRole('button', { name: 'chat.reactions.chip_label', pressed: false })).toHaveLength(1);
+		});
+
+		it('clicking a chip I reacted with removes it, and one I did not adds it', () => {
+			withReactions([
+				{ emoji: '👍', count: 2, me: true, user_ids: ['me', 'u2'] },
+				{ emoji: '🔥', count: 1, me: false, user_ids: ['u2'] },
+			]);
+			const [mine, other] = [
+				screen.getByRole('button', { name: 'chat.reactions.chip_label', pressed: true }),
+				screen.getByRole('button', { name: 'chat.reactions.chip_label', pressed: false }),
+			];
+			fireEvent.click(mine);
+			expect(wsSetReaction).toHaveBeenLastCalledWith('c1', 'm1', '👍', false);
+			fireEvent.click(other);
+			expect(wsSetReaction).toHaveBeenLastCalledWith('c1', 'm1', '🔥', true);
+		});
+
+		it('does not send an add that the per-user limit would refuse', () => {
+			const mine = Array.from({ length: MAX_REACTIONS_PER_USER }, (_, i) => ({ emoji: `e${i}`, count: 1, me: true, user_ids: ['me'] }));
+			withReactions([...mine, { emoji: '🔥', count: 3, me: false, user_ids: ['u2'] }]);
+			fireEvent.click(screen.getByText('3').closest('button')!);
+			expect(wsSetReaction).not.toHaveBeenCalled();
+		});
+
+		it('shows no chips for a message without reactions', () => {
+			withReactions(undefined);
+			expect(screen.queryByRole('group', { name: 'chat.reactions.title' })).toBeNull();
+		});
 	});
 });

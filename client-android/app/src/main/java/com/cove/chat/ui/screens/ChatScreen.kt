@@ -209,6 +209,9 @@ fun ChatScreen(
     var editing by remember { mutableStateOf<Message?>(null) }
     // Messages ticked in selection mode (long-press one to start); the top bar then offers the bulk actions.
     var selectedIds by remember { mutableStateOf<Set<String>>(emptySet()) }
+    // Reactions: the message whose React sheet is open, and the chip whose reactors are listed.
+    var reactTarget by remember { mutableStateOf<Message?>(null) }
+    var whoTarget by remember { mutableStateOf<Pair<String, com.cove.chat.data.model.Reaction>?>(null) }
     val selecting = selectedIds.isNotEmpty()
     var confirmDelete by remember { mutableStateOf(false) }
     // Message briefly highlighted after a jump from a quote or the reply strip.
@@ -234,6 +237,18 @@ fun ChatScreen(
     val pageSize = 50
 
     fun toast(msg: String) = I18nToast.make(context, msg, Toast.LENGTH_SHORT).show()
+
+    /** Adds my [emoji] to [m], or takes it back when I already reacted with it. The chip changes on the server's echo. */
+    fun reactTo(m: Message, emoji: String) {
+        val live = messages.firstOrNull { it.id == m.id } ?: m
+        val blocked = com.cove.chat.data.model.ReactionLogic.blockedCode(live.reactions, emoji)
+        if (blocked != null) {
+            toast(if (blocked == "reaction_limit") "This message already has the most different reactions." else "You can add up to 3 different reactions to a message.")
+            return
+        }
+        val add = !com.cove.chat.data.model.ReactionLogic.shouldRemove(live.reactions, emoji)
+        scope.launch { if (!ws.setReaction(channelId, live.id, emoji, add)) toast("Couldn't add that reaction.") }
+    }
 
     // ── Bots (docs/bots-api.md): slash commands, the action menu and button presses ──
     // Menu of a DM with a bot (clear history / remove conversation / block) and the action awaiting confirmation.
@@ -338,9 +353,26 @@ fun ChatScreen(
     LaunchedEffect(channelId) {
         ws.messageUpdateFlow.collect { u ->
             if (u.channelId == channelId) {
-                messages = messages.map { if (it.id == u.id) u else it }
+                messages = messages.map { if (it.id == u.id) com.cove.chat.data.model.ReactionLogic.keepReactions(it, u) else it }
                 if (u.type == "text") com.cove.chat.data.model.indexMessage(u.id, u.senderId, u.sentAt, u.type, u.previewText())?.let { com.cove.chat.data.local.ClientCache.updateIndexedMessage(channelId, it) }
             }
+        }
+    }
+    // Emoji reactions: each `reaction_update` changes one chip; a refusal (limits...) is told to the user.
+    LaunchedEffect(channelId) {
+        ws.reactionFlow.collect { u ->
+            if (u.channelId == channelId) {
+                messages = messages.map { if (it.id == u.messageId) it.copy(reactions = com.cove.chat.data.model.ReactionLogic.apply(it.reactions, u, me)) else it }
+            }
+        }
+    }
+    LaunchedEffect(channelId) {
+        ws.reactionErrorFlow.collect { e ->
+            if (e.channelId == channelId) toast(when (e.code) {
+                "reaction_limit" -> "This message already has the most different reactions."
+                "reaction_user_limit" -> "You can add up to 3 different reactions to a message."
+                else -> "Couldn't add that reaction."
+            })
         }
     }
     LaunchedEffect(channelId) {
@@ -691,7 +723,9 @@ fun ChatScreen(
                         onMention = { u -> mentionMembers.firstOrNull { it.username.equals(u, ignoreCase = true) }?.let { profileMention = it } },
                         // A tap only matters once selecting; starting a selection is a long press, like Telegram.
                         onTap = { if (selecting) selectedIds = toggleSelected(selectedIds, m.id) },
-                        onLongPress = { selectedIds = toggleSelected(selectedIds, m.id) },
+                        onLongPress = { if (selecting) selectedIds = toggleSelected(selectedIds, m.id) else reactTarget = m },
+                        onToggleReaction = { emoji -> reactTo(m, emoji) },
+                        onShowWho = { r -> whoTarget = m.id to r },
                         onReply = { replyTo = m; editing = null; selectedIds = emptySet() },
                         onForward = { if (isForwardable(m.type)) forwardMsgs = listOf(m) else toast("This message cannot be forwarded.") }
                     )
@@ -714,6 +748,20 @@ fun ChatScreen(
                 ) { Icon(Icons.Outlined.KeyboardArrowDown, "Scroll to latest", tint = c.textPrimary, modifier = Modifier.size(26.dp)) }
                 if (newCount > 0) com.cove.chat.ui.components.CoveBadge(newCount)
             }
+        }
+        reactTarget?.let { t ->
+            ReactionSheet(
+                current = messages.firstOrNull { it.id == t.id }?.reactions ?: t.reactions,
+                onReact = { e -> reactTarget = null; reactTo(t, e) },
+                onSelect = { reactTarget = null; selectedIds = toggleSelected(selectedIds, t.id) },
+                onDismiss = { reactTarget = null }
+            )
+        }
+        whoTarget?.let { (mid, r) ->
+            // Read the live chip, so the list follows reactions that arrive while it is open.
+            val live = messages.firstOrNull { it.id == mid }?.reactions?.firstOrNull { it.emoji == r.emoji }
+            if (live == null) whoTarget = null
+            else ReactionWhoDialog(live, ::nameOf) { whoTarget = null }
         }
         if (searchPanelOpen) {
             MessageSearchResults(
@@ -999,6 +1047,8 @@ private fun MessageRow(
     onMention: (username: String) -> Unit,
     onTap: () -> Unit,
     onLongPress: () -> Unit,
+    onToggleReaction: (String) -> Unit,
+    onShowWho: (com.cove.chat.data.model.Reaction) -> Unit,
     onReply: () -> Unit,
     onForward: () -> Unit,
     // The Cove account's notices (release notes) are curated Markdown and render as documents.
@@ -1158,6 +1208,7 @@ private fun MessageRow(
                         modifier = Modifier.padding(top = 2.dp)
                     )
                 }
+                ReactionChips(m.reactions, onToggleReaction, onShowWho)
             }
         }
     }

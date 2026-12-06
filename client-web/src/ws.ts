@@ -49,6 +49,8 @@ export type WSEventType =
 	| 'message_delete'
 	| 'message_delivery'
 	| 'message_error'
+	| 'reaction_update'
+	| 'reaction_error'
 	| 'presence'
 	| 'channel_key'
 	| 'channel_update'
@@ -368,6 +370,8 @@ function handleInbound(msg: { type: string; payload: unknown }) {
 			break;
 		case 'message_delivery':
 		case 'message_error':
+		case 'reaction_update':
+		case 'reaction_error':
 			emit(msg.type as WSEventType, msg.payload);
 			break;
 		case 'presence':
@@ -607,6 +611,14 @@ export function wsDeleteMessage(channelId: string, messageId: string): boolean {
 			channel_id: channelId,
 			message_id: messageId,
 		},
+	});
+}
+
+/** Adds (or, with add false, removes) the user's reaction to a message. The chip changes when the server's reaction_update arrives. */
+export function wsSetReaction(channelId: string, messageId: string, emoji: string, add: boolean): boolean {
+	return wsSend({
+		type: add ? 'reaction_add' : 'reaction_remove',
+		payload: { channel_id: channelId, message_id: messageId, emoji },
 	});
 }
 

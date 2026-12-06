@@ -21,6 +21,7 @@ import { isAdmin } from '@/utils/role';
 import { botKeys } from '@/domains/bots/api/bots.api';
 import type { BotKeyboard } from '@/domains/bots/types/bots.types';
 import { fetchMessagePage } from '@/hooks/useMessages';
+import { applyReactionToPages, reactionErrorKey, type ReactionUpdate } from '@/domains/reactions/utils/reactions';
 import { mergeLatestPage } from '@/domains/messages/utils/catch-up';
 
 let initialized = false;
@@ -328,6 +329,21 @@ export function initWebSocket() {
 	onWS('message_error', (payload: unknown) => {
 		const key = federationSendErrorKey((payload as { code?: string } | null)?.code);
 		if (key) toast.error(i18n.t(key));
+	});
+
+	// Someone reacted to a message, or took a reaction back. Every loaded chat is updated, not just the open one.
+	onWS('reaction_update', (payload: unknown) => {
+		const update = payload as ReactionUpdate;
+		const queryClient = (window as any).queryClient;
+		if (!queryClient || !update?.channel_id) return;
+		const myId = useAuthStore.getState().user?.id;
+		queryClient.setQueryData(['messages', update.channel_id], (old: any) => applyReactionToPages(old, update, myId));
+	});
+
+	// The server refused a reaction (a limit, an emoji it does not know, a chat that cannot take reactions).
+	onWS('reaction_error', (payload: unknown) => {
+		const code = (payload as { code?: string } | null)?.code;
+		toast.error(i18n.t(reactionErrorKey(code)));
 	});
 
 	onWS('message_delete', (payload: any) => {

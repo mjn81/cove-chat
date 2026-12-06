@@ -168,6 +168,13 @@ definitions:
         items:
           type: integer
         type: array
+      reactions:
+        description: |-
+          Reactions is filled in only when messages are listed, for the one reading them; it is never stored on the
+          message record (reactions live under their own keys, see internal/db/reactions.go).
+        items:
+          $ref: '#/definitions/cove_backend_internal_models.ReactionSummary'
+        type: array
       reply_to_id:
         type: string
       sender_id:
@@ -202,6 +209,19 @@ definitions:
     - MessageTypeInvite
     - MessageTypeSticker
     - MessageTypeBot
+  cove_backend_internal_models.ReactionSummary:
+    properties:
+      count:
+        type: integer
+      emoji:
+        type: string
+      me:
+        type: boolean
+      user_ids:
+        items:
+          type: string
+        type: array
+    type: object
   internal_api.AddMembersRequest:
     properties:
       user_ids:
@@ -5718,6 +5738,9 @@ paths:
         `next_cursor` points at the next older page (it encodes the position of the oldest message returned).
         `next_cursor` is empty when the start of the conversation was reached. A malformed `cursor` or an
         out-of-range `limit` is rejected with 400 `validation_failed`.
+        Each message that has emoji reactions carries `reactions`: `[{emoji, count, me, user_ids}]` (emoji in the order
+        first used, `me` for the caller, `user_ids` the first 10 reactors; `count` is complete). Reactions are added and
+        removed over the WebSocket (`reaction_add` / `reaction_remove`, announced as `reaction_update`).
         **Access:** Channel Member.
       parameters:
       - description: Channel ID

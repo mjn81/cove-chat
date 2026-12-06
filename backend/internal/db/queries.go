@@ -256,9 +256,14 @@ func (d *DB) GetMessage(channelID string, messageID string) (*models.Message, er
 }
 
 // DeleteMessage removes a single message record.
+// Its reactions go with it, in the same transaction.
 func (d *DB) DeleteMessage(channelID string, messageID string) error {
-	key := fmt.Sprintf("%s%s:%s", prefixMessage, channelID, messageID)
-	return d.delete(key)
+	return d.eng.Update(func(txn engine.Txn) error {
+		if err := txn.Delete([]byte(messageKey(channelID, messageID))); err != nil {
+			return err
+		}
+		return txn.Delete([]byte(reactionKey(channelID, messageID)))
+	})
 }
 
 // SetMessage writes a message record to BadgerDB using a time-ordered key.
@@ -270,13 +275,15 @@ func (d *DB) SetMessage(msg *models.Message) error {
 // DeleteChannelMessages removes all messages for a specific channel. It deletes in batches: one transaction holding
 // every message of a busy channel is more than the database accepts.
 func (d *DB) DeleteChannelMessages(channelID string) error {
-	prefix := []byte(fmt.Sprintf("%s%s:", prefixMessage, channelID))
 	var keys [][]byte
-	if err := d.eng.Scan(prefix, engine.ScanOpts{KeysOnly: true}, func(k, _ []byte) error {
-		keys = append(keys, k)
-		return nil
-	}); err != nil {
-		return err
+	// The messages and their reactions.
+	for _, p := range []string{fmt.Sprintf("%s%s:", prefixMessage, channelID), reactionKey(channelID, "")} {
+		if err := d.eng.Scan([]byte(p), engine.ScanOpts{KeysOnly: true}, func(k, _ []byte) error {
+			keys = append(keys, k)
+			return nil
+		}); err != nil {
+			return err
+		}
 	}
 	for len(keys) > 0 {
 		batch := keys[:min(len(keys), deleteBatch)]

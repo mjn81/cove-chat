@@ -73,6 +73,14 @@ class WebSocketManager(private val prefs: PreferencesManager) {
     private val _messageDeleteFlow = MutableSharedFlow<MessageDeletePayload>(extraBufferCapacity = 64)
     val messageDeleteFlow: SharedFlow<MessageDeletePayload> = _messageDeleteFlow.asSharedFlow()
 
+    /** `reaction_update`: someone added or removed an emoji reaction. */
+    private val _reactionFlow = MutableSharedFlow<com.cove.chat.data.model.ReactionUpdate>(extraBufferCapacity = 64)
+    val reactionFlow: SharedFlow<com.cove.chat.data.model.ReactionUpdate> = _reactionFlow.asSharedFlow()
+
+    /** `reaction_error`: the server refused your reaction (limits, unknown message...). */
+    private val _reactionErrorFlow = MutableSharedFlow<com.cove.chat.data.model.ReactionError>(extraBufferCapacity = 16)
+    val reactionErrorFlow: SharedFlow<com.cove.chat.data.model.ReactionError> = _reactionErrorFlow.asSharedFlow()
+
     /** Whisper (ephemeral E2EE) relay events, handled by WhisperManager. */
     private val _whisperFlow = MutableSharedFlow<Pair<String, JsonElement>>(extraBufferCapacity = 64)
     val whisperFlow: SharedFlow<Pair<String, JsonElement>> = _whisperFlow.asSharedFlow()
@@ -188,6 +196,8 @@ class WebSocketManager(private val prefs: PreferencesManager) {
                 "message_update" -> _messageUpdateFlow.emit(json.decodeFromJsonElement<Message>(payload))
                 "message_delivery" -> _deliveryFlow.emit(json.decodeFromJsonElement<DeliveryUpdate>(payload))
                 "message_delete" -> _messageDeleteFlow.emit(json.decodeFromJsonElement<MessageDeletePayload>(payload))
+                "reaction_update" -> _reactionFlow.emit(json.decodeFromJsonElement<com.cove.chat.data.model.ReactionUpdate>(payload))
+                "reaction_error" -> _reactionErrorFlow.emit(json.decodeFromJsonElement<com.cove.chat.data.model.ReactionError>(payload))
                 "channel_update", "channel_delete" -> _channelsChangedFlow.emit(Unit)
                 "channel_prefs" -> _channelPrefsFlow.emit(json.decodeFromJsonElement<com.cove.chat.data.model.ChannelPrefs>(payload))
                 "invite_refused" -> {
@@ -248,6 +258,13 @@ class WebSocketManager(private val prefs: PreferencesManager) {
 
     suspend fun deleteMessage(channelId: String, messageId: String): Boolean =
         sendSignaling("message_delete", json.encodeToJsonElement(OutboundDeletePayload(channelId, messageId)))
+
+    /** Adds ([add] = true) or removes my [emoji] reaction; the change shows when the server's `reaction_update` arrives. */
+    suspend fun setReaction(channelId: String, messageId: String, emoji: String, add: Boolean): Boolean =
+        sendSignaling(
+            if (add) "reaction_add" else "reaction_remove",
+            json.encodeToJsonElement(com.cove.chat.data.model.OutboundReactionPayload(channelId, messageId, emoji))
+        )
 
     suspend fun sendSignaling(type: String, payload: JsonElement): Boolean {
         val outMsg = OutboundWSMessage(type = type, payload = payload)

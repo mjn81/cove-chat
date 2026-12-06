@@ -34,7 +34,7 @@ phases:
       - id: voice-notes
         area: chat
         title: "Voice notes and emoji picker"
-        note: "Record and send audio, react and pick emoji."
+        note: "Record and send audio and pick emoji."
       - id: files
         area: files
         title: "Files, images and video messages"
@@ -172,6 +172,11 @@ phases:
         title: "Stickers and animated emoji"
         note: "Two default sticker packs, packs you make yourself (with admin limits) and big animated emoji when a message is a single emoji, on web, desktop and Android."
         date: "2026-11-09"
+      - id: reactions
+        area: chat
+        title: "Emoji reactions"
+        note: "React to any message with a quick bar of six emoji or the full picker, custom emoji included. Chips under the message show who reacted and update live, up to 20 different emoji per message and 3 per person. Local to your server for now: shared (federated) channels do not relay reactions yet."
+        date: "2026-12-06"
       - id: markdown
         area: chat
         title: "Markdown and link rendering"

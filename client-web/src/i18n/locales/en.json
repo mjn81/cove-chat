@@ -230,6 +230,17 @@
 		"accept": "Accept",
 		"connecting": "Connecting…",
 		"action_reply": "Reply",
+		"action_react": "React",
+		"reactions": {
+			"title": "Reactions",
+			"more": "More emoji",
+			"and_more": "and {{count}} more",
+			"chip_label": "{{emoji}} {{count}}",
+			"limit_message": "This message already has the most different reactions.",
+			"limit_user": "You can add up to 3 different reactions to a message.",
+			"unsupported": "Reactions aren't available in shared channels yet.",
+			"failed": "Couldn't add that reaction."
+		},
 		"action_select": "Select",
 		"action_edit": "Edit message",
 		"action_delete": "Delete message",
