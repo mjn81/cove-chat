@@ -77,7 +77,7 @@ export default function SettingsModal({ onClose, initialTab = 'account' }: Setti
 					)}
 
 					{(!isMobile || isViewingContent) && (
-						<div className="flex-1 flex flex-col bg-background relative animate-in slide-in-from-right-4 duration-200">
+						<div className="flex min-w-0 flex-1 flex-col bg-background relative animate-in slide-in-from-right-4 duration-200">
 							{isMobile && (
 								<div className="flex items-center gap-2 p-2 border-b border-border bg-secondary/30 pt-safe">
 									<button
@@ -88,6 +88,7 @@ export default function SettingsModal({ onClose, initialTab = 'account' }: Setti
 									</button>
 									<span className="font-bold uppercase text-xs tracking-wider text-muted-foreground">
 										{activeTab === 'account' && t('settings.my_account')}
+										{activeTab === 'friends' && t('settings_nav.friends')}
 										{activeTab === 'privacy' && t('settings.privacy')}
 										{activeTab === 'emoji' && t('emoji.settings.tab')}
 										{activeTab === 'bots' && t('settings.bots')}

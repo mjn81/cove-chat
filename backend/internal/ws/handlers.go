@@ -195,7 +195,8 @@ func (c *Client) handleChatMessage(raw *models.WSMessage) error {
 		msg:       outMsg,
 	})
 	// Count the mention for each mentioned member (@here: those online now) and sync their devices, after the
-	// message itself so the new count never reaches a client before the message it is about. Federated messages do
+	// message is queued, but the two travel on different paths (the broadcast loop and a mention worker), so a client can
+	// see the new count before the message it is about and must not rely on the order. Federated messages do
 	// not carry mentions to the other servers (see docs/api.md), but local members still get them.
 	c.hub.store.RecordMentions(msg, c.hub.IsUserOnline)
 	c.hub.notifyPush(msg)

@@ -37,6 +37,8 @@ interface ChannelInfoModalProps {
 	onOpenSettings?: () => void;
 	/** Scrolls the chat to a message (from the Links tab); the dialog closes first. */
 	onJumpToMessage?: (messageId: string) => void;
+	/** Tab shown first; a direct message opens on its shared files. */
+	initialTab?: 'info' | 'files';
 }
 
 interface InfoRowProps {
@@ -66,6 +68,7 @@ export const ChannelInfoModal: React.FC<ChannelInfoModalProps> = ({
 	onOpenChange,
 	onOpenSettings,
 	onJumpToMessage,
+	initialTab = 'info',
 }) => {
 	const { t } = useTranslation();
 	const liveChannel = useChannelStore(
@@ -82,7 +85,7 @@ export const ChannelInfoModal: React.FC<ChannelInfoModalProps> = ({
 
 	const [copied, setCopied] = useState(false);
 	const [showFriendPicker, setShowFriendPicker] = useState(false);
-	const [tab, setTab] = useState<'info' | 'files'>('info');
+	const [tab, setTab] = useState<'info' | 'files'>(initialTab);
 
 	const canManage = isAdmin(liveChannel.user_role);
 
@@ -135,7 +138,7 @@ export const ChannelInfoModal: React.FC<ChannelInfoModalProps> = ({
 						)}
 					</div>
 
-					<Badge
+					{!isDM && <Badge
 						variant="outline"
 						className={cn(
 							'mb-2 shrink-0 gap-1.5 px-3 py-1.5',
@@ -155,7 +158,7 @@ export const ChannelInfoModal: React.FC<ChannelInfoModalProps> = ({
 								<span>{t('channel.info.public')}</span>
 							</>
 						)}
-					</Badge>
+					</Badge>}
 				</div>
 
 				{/* Name & description */}
@@ -205,7 +208,7 @@ export const ChannelInfoModal: React.FC<ChannelInfoModalProps> = ({
 				)}
 
 				{/* Meta card */}
-				<div className={cn(tab !== 'info' && 'hidden', 'flex w-full min-w-0 flex-col gap-3 rounded-lg border border-border bg-muted p-4 sm:p-5')}>
+				<div className={cn('flex w-full min-w-0 flex-col gap-3 rounded-lg border border-border bg-muted p-4 sm:p-5', tab !== 'info' && 'hidden')}>
 					<InfoRow icon={<Users size={16} />} label={t('channel.info.members')}>
 						{memberCount}
 					</InfoRow>

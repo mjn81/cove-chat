@@ -233,6 +233,19 @@ export function wsConnect(token?: string): void {
 				};
 				console.info('[ws] using SharedWorker');
 
+				// A worker script that cannot be fetched or started fails asynchronously, after the
+				// constructor returned, so the try/catch never sees it. Without this the socket never
+				// opens: no channel keys arrive and every message stays "[encrypted]".
+				sw.onerror = () => {
+					if (worker?.release == null) return;
+					console.warn('[ws] SharedWorker script failed to load, falling back to direct connection');
+					sw.port.close();
+					worker = null;
+					setupDirectConnection();
+					const { url, protocols } = getFullWsUrl(token);
+					sendToWorker('CONNECT', { url, protocols });
+				};
+
 				// Without LEAVE the worker (which outlives any single tab) keeps a
 				// permanent reference to every tab ever opened, and keeps trying to
 				// message the dead ones.

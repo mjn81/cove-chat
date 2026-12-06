@@ -14,6 +14,12 @@
 		"apply": "Apply",
 		"confirm": "Confirm",
 		"pick_date_time": "Pick date and time",
+		"pick_date": "Pick a date",
+		"prev_month": "Previous month",
+		"next_month": "Next month",
+		"prev_year": "Previous year",
+		"next_year": "Next year",
+		"choose_month_year": "Choose month and year",
 		"hour": "Hour",
 		"minute": "Minute",
 		"done": "Done",
@@ -41,6 +47,7 @@
 		"sign_in": "Sign in",
 		"errors": {
 			"required": "Username and password are required",
+			"username_length": "Username must be at least 3 characters",
 			"password_length": "Password must be at least 8 characters",
 			"passwords_mismatch": "Passwords do not match",
 			"invalid_credentials": "The username or password you entered is incorrect",
@@ -466,7 +473,7 @@
 	},
 	"empty_state": {
 		"title": "Welcome to Cove",
-		"description": "Select a conversation on the left, or click ✏️ to start a new one."
+		"description": "Select a conversation, or use + to start a new one."
 	},
 	"errors": {
 		"upload_failed": "Upload failed",
@@ -2059,6 +2066,7 @@
 	"topbar": {
 		"view_profile": "View profile",
 		"view_channel_info": "View channel info",
+		"shared_files": "Shared files and links",
 		"friend_pending": "Friend request pending",
 		"accept_friend": "Accept friend request",
 		"add_friend": "Add friend",

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CornerUpLeft, Loader2 } from 'lucide-react';
 
+import { DatePicker } from '@/components/date-picker';
 import { Button } from '@/components/ui/button';
 import { useHistoryIndex } from '@/hooks/useHistoryIndex';
 import { NO_FILTERS, filterIndexed, hasActiveFilters, type SearchFilters } from '@/lib/history-filter';
@@ -49,7 +50,7 @@ export function ChatSearchPanel({ channel, filters, onFiltersChange, onJump, sho
 		<div className="absolute inset-0 z-30 flex min-h-0 flex-col bg-background" data-testid="chat-search-panel">
 			{showFilters && (
 				<div className="flex flex-col gap-3 border-b border-border p-3">
-					<div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+					<div className="grid grid-cols-[repeat(auto-fit,minmax(10.5rem,1fr))] gap-2">
 						<label className="flex min-w-0 flex-col gap-1 text-xs text-muted-foreground">
 							{t('chat_search.sender')}
 							<select className={FIELD} value={filters.senderId} onChange={(e) => set({ senderId: e.target.value })}>
@@ -63,11 +64,11 @@ export function ChatSearchPanel({ channel, filters, onFiltersChange, onJump, sho
 						</label>
 						<label className="flex min-w-0 flex-col gap-1 text-xs text-muted-foreground">
 							{t('chat_search.from')}
-							<input type="date" className={FIELD} value={filters.from} max={filters.to || undefined} onChange={(e) => set({ from: e.target.value })} />
+							<DatePicker value={filters.from} max={filters.to || undefined} onChange={(from) => set({ from })} aria-label={t('chat_search.from')} className="w-full" />
 						</label>
 						<label className="flex min-w-0 flex-col gap-1 text-xs text-muted-foreground">
 							{t('chat_search.to')}
-							<input type="date" className={FIELD} value={filters.to} min={filters.from || undefined} onChange={(e) => set({ to: e.target.value })} />
+							<DatePicker value={filters.to} min={filters.from || undefined} onChange={(to) => set({ to })} aria-label={t('chat_search.to')} className="w-full" />
 						</label>
 					</div>
 					<div className="flex flex-wrap items-center gap-2" role="group" aria-label={t('chat_search.has')}>

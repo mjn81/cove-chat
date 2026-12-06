@@ -3,6 +3,7 @@ package db
 import (
 	"encoding/json"
 	"errors"
+	"time"
 
 	"cove/backend/internal/db/engine"
 	"cove/backend/internal/models"
@@ -20,7 +21,12 @@ const mentionChunk = 100
 // and returns the updated rows. Users without an active membership are skipped. The rows are updated in chunks of
 // mentionChunk per transaction. A chunk that conflicts with a concurrent write (a read receipt resetting a counter,
 // a preference change) is retried by the engine and re-reads its rows, so no concurrent change is overwritten.
-func (d *DB) AddUnreadMentions(channelID string, userIDs []string) ([]*models.UserChannel, error) {
+//
+// sentAt is when the mentioning message was sent. Counting is asynchronous, so a member can read the chat before the
+// count of an earlier message runs; that message is already read (sentAt is not after LastReadAt) and is skipped,
+// inside the same transaction that reads LastReadAt, so a late count never resurrects the badge. A zero sentAt
+// counts unconditionally.
+func (d *DB) AddUnreadMentions(channelID string, userIDs []string, sentAt time.Time) ([]*models.UserChannel, error) {
 	out := make([]*models.UserChannel, 0, len(userIDs))
 	for from := 0; from < len(userIDs); from += mentionChunk {
 		chunk := userIDs[from:min(from+mentionChunk, len(userIDs))]
@@ -42,6 +48,9 @@ func (d *DB) AddUnreadMentions(channelID string, userIDs []string) ([]*models.Us
 				}
 				if uc.Status != models.StatusActive {
 					continue
+				}
+				if !sentAt.IsZero() && !sentAt.After(uc.LastReadAt) {
+					continue // read already
 				}
 				uc.UnreadMentions++
 				data, err := json.Marshal(&uc)

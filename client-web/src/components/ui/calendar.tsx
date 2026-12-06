@@ -1,212 +1,232 @@
-import { formatLocale } from '@/utils/locale';
-import * as React from "react"
+import * as React from 'react';
+import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+
 import {
-  ChevronDownIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
-} from "lucide-react"
-import { DayButton, DayPicker, getDefaultClassNames } from "react-day-picker"
+	addDays,
+	addMonths,
+	clampDay,
+	compareDays,
+	formatFullDate,
+	formatMonthYear,
+	formatNumber,
+	isDayDisabled,
+	isSameDay,
+	monthGrid,
+	monthLabels,
+	startOfDay,
+	weekStartFor,
+	weekdayLabels,
+} from '@/lib/calendar';
+import { cn } from '@/lib/utils';
 
-import { cn } from "@/lib/utils"
-import { Button, buttonVariants } from "@/components/ui/button"
-
-function Calendar({
-  className,
-  classNames,
-  showOutsideDays = true,
-  captionLayout = "label",
-  buttonVariant = "ghost",
-  formatters,
-  components,
-  ...props
-}: React.ComponentProps<typeof DayPicker> & {
-  buttonVariant?: React.ComponentProps<typeof Button>["variant"]
-}) {
-  const defaultClassNames = getDefaultClassNames()
-
-  return (
-    <DayPicker
-      showOutsideDays={showOutsideDays}
-      className={cn(
-        "bg-background group/calendar p-3 [--cell-size:2rem] [[data-slot=card-content]_&]:bg-transparent [[data-slot=popover-content]_&]:bg-transparent",
-        String.raw`rtl:**:[.rdp-button\_next>svg]:rotate-180`,
-        String.raw`rtl:**:[.rdp-button\_previous>svg]:rotate-180`,
-        className
-      )}
-      captionLayout={captionLayout}
-      formatters={{
-        formatMonthDropdown: (date) =>
-          date.toLocaleString(formatLocale() ?? "default", { month: "short" }),
-        ...formatters,
-      }}
-      classNames={{
-        root: cn("w-fit", defaultClassNames.root),
-        months: cn(
-          "relative flex flex-col gap-4 md:flex-row",
-          defaultClassNames.months
-        ),
-        month: cn("flex w-full flex-col gap-4", defaultClassNames.month),
-        nav: cn(
-          "absolute inset-x-0 top-0 flex w-full items-center justify-between gap-1",
-          defaultClassNames.nav
-        ),
-        button_previous: cn(
-          buttonVariants({ variant: buttonVariant }),
-          "h-[--cell-size] w-[--cell-size] select-none p-0 aria-disabled:opacity-50",
-          defaultClassNames.button_previous
-        ),
-        button_next: cn(
-          buttonVariants({ variant: buttonVariant }),
-          "h-[--cell-size] w-[--cell-size] select-none p-0 aria-disabled:opacity-50",
-          defaultClassNames.button_next
-        ),
-        month_caption: cn(
-          "flex h-[--cell-size] w-full items-center justify-center px-[--cell-size]",
-          defaultClassNames.month_caption
-        ),
-        dropdowns: cn(
-          "flex h-[--cell-size] w-full items-center justify-center gap-1.5 text-sm font-medium",
-          defaultClassNames.dropdowns
-        ),
-        dropdown_root: cn(
-          "has-focus:border-ring border-input shadow-xs has-focus:ring-ring/50 has-focus:ring-[3px] relative rounded-md border",
-          defaultClassNames.dropdown_root
-        ),
-        dropdown: cn(
-          "bg-popover absolute inset-0 opacity-0",
-          defaultClassNames.dropdown
-        ),
-        caption_label: cn(
-          "select-none font-medium",
-          captionLayout === "label"
-            ? "text-sm"
-            : "[&>svg]:text-muted-foreground flex h-8 items-center gap-1 rounded-md ps-2 pe-1 text-sm [&>svg]:size-3.5",
-          defaultClassNames.caption_label
-        ),
-        month_grid: cn("w-full border-collapse", defaultClassNames.month_grid),
-        weekdays: cn("flex", defaultClassNames.weekdays),
-        weekday: cn(
-          "text-muted-foreground flex-1 select-none rounded-md text-[0.8rem] font-normal",
-          defaultClassNames.weekday
-        ),
-        week: cn("mt-2 flex w-full", defaultClassNames.week),
-        week_number_header: cn(
-          "w-[--cell-size] select-none",
-          defaultClassNames.week_number_header
-        ),
-        week_number: cn(
-          "text-muted-foreground select-none text-[0.8rem]",
-          defaultClassNames.week_number
-        ),
-        day: cn(
-          "group/day relative aspect-square h-full w-full select-none p-0 text-center [&:first-child[data-selected=true]_button]:rounded-s-md [&:last-child[data-selected=true]_button]:rounded-e-md",
-          defaultClassNames.day
-        ),
-        range_start: cn(
-          "bg-accent rounded-s-md",
-          defaultClassNames.range_start
-        ),
-        range_middle: cn("rounded-none", defaultClassNames.range_middle),
-        range_end: cn("bg-accent rounded-e-md", defaultClassNames.range_end),
-        today: cn(
-          "bg-accent text-accent-foreground rounded-md data-[selected=true]:rounded-none",
-          defaultClassNames.today
-        ),
-        outside: cn(
-          "text-muted-foreground aria-selected:text-muted-foreground",
-          defaultClassNames.outside
-        ),
-        disabled: cn(
-          "text-muted-foreground opacity-50",
-          defaultClassNames.disabled
-        ),
-        hidden: cn("invisible", defaultClassNames.hidden),
-        ...classNames,
-      }}
-      components={{
-        Root: ({ className, rootRef, ...props }) => {
-          return (
-            <div
-              data-slot="calendar"
-              ref={rootRef}
-              className={cn(className)}
-              {...props}
-            />
-          )
-        },
-        Chevron: ({ className, orientation, ...props }) => {
-          if (orientation === "left") {
-            return (
-              <ChevronLeftIcon className={cn("size-4", className)} {...props} />
-            )
-          }
-
-          if (orientation === "right") {
-            return (
-              <ChevronRightIcon
-                className={cn("size-4", className)}
-                {...props}
-              />
-            )
-          }
-
-          return (
-            <ChevronDownIcon className={cn("size-4", className)} {...props} />
-          )
-        },
-        DayButton: CalendarDayButton,
-        WeekNumber: ({ children, ...props }) => {
-          return (
-            <td {...props}>
-              <div className="flex size-[--cell-size] items-center justify-center text-center">
-                {children}
-              </div>
-            </td>
-          )
-        },
-        ...components,
-      }}
-      {...props}
-    />
-  )
+export interface CalendarProps {
+	/** Selected day (its time of day is ignored). */
+	value?: Date;
+	/** Called when a day is chosen with the mouse, Enter or Space. */
+	onSelect: (day: Date) => void;
+	/** Days before this one are disabled. */
+	min?: Date;
+	/** Days after this one are disabled. */
+	max?: Date;
+	/** Month shown first when nothing is selected. Defaults to the current month. */
+	defaultMonth?: Date;
+	/** Focus the active day on mount. */
+	autoFocus?: boolean;
+	className?: string;
 }
 
-function CalendarDayButton({
-  className,
-  day,
-  modifiers,
-  ...props
-}: React.ComponentProps<typeof DayButton>) {
-  const defaultClassNames = getDefaultClassNames()
+const NAV_BTN =
+	'inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40 cursor-pointer [&_svg]:size-4 rtl:[&_svg]:rotate-180';
 
-  const ref = React.useRef<HTMLButtonElement>(null)
-  React.useEffect(() => {
-    if (modifiers.focused) ref.current?.focus()
-  }, [modifiers.focused])
+/**
+ * The app's own month calendar: a keyboard-navigable ARIA grid with a month/year jump view, optional min/max days,
+ * a highlighted today and selection, localised names with the locale's first weekday, and RTL layout.
+ *
+ * Keys on a day: arrows move by a day or week (left and right swap in RTL), PageUp/PageDown change month (with Shift,
+ * year), Home/End go to the start/end of the week, Enter or Space picks the day.
+ *
+ * @example
+ * <Calendar value={day} onSelect={setDay} min={new Date()} />
+ */
+export function Calendar({ value, onSelect, min, max, defaultMonth, autoFocus, className }: CalendarProps) {
+	const { t, i18n } = useTranslation();
+	const locale = i18n.language || 'en';
+	const rtl = i18n.dir() === 'rtl';
+	const today = React.useMemo(() => startOfDay(new Date()), []);
 
-  return (
-    <Button
-      ref={ref}
-      variant="ghost"
-      size="icon"
-      data-day={day.date.toLocaleDateString()}
-      data-selected-single={
-        modifiers.selected &&
-        !modifiers.range_start &&
-        !modifiers.range_end &&
-        !modifiers.range_middle
-      }
-      data-range-start={modifiers.range_start}
-      data-range-end={modifiers.range_end}
-      data-range-middle={modifiers.range_middle}
-      className={cn(
-        "data-[selected-single=true]:bg-primary data-[selected-single=true]:text-primary-foreground data-[range-middle=true]:bg-accent data-[range-middle=true]:text-accent-foreground data-[range-start=true]:bg-primary data-[range-start=true]:text-primary-foreground data-[range-end=true]:bg-primary data-[range-end=true]:text-primary-foreground group-data-[focused=true]/day:border-ring group-data-[focused=true]/day:ring-ring/50 flex aspect-square h-auto w-full min-w-[--cell-size] flex-col gap-1 font-normal leading-none data-[range-end=true]:rounded-md data-[range-middle=true]:rounded-none data-[range-start=true]:rounded-md group-data-[focused=true]/day:relative group-data-[focused=true]/day:z-10 group-data-[focused=true]/day:ring-[3px] [&>span]:text-xs [&>span]:opacity-70",
-        defaultClassNames.day,
-        className
-      )}
-      {...props}
-    />
-  )
+	const [active, setActive] = React.useState(() => clampDay(value ?? defaultMonth ?? today, min, max));
+	const [view, setView] = React.useState<'days' | 'months'>('days');
+	const [pickerYear, setPickerYear] = React.useState(active.getFullYear());
+	const gridRef = React.useRef<HTMLDivElement>(null);
+	const wantFocus = React.useRef(!!autoFocus);
+
+	const weekStart = weekStartFor(locale);
+	const weeks = React.useMemo(() => monthGrid(active.getFullYear(), active.getMonth(), weekStart), [active, weekStart]);
+	const weekdays = React.useMemo(() => weekdayLabels(locale, weekStart), [locale, weekStart]);
+	const months = React.useMemo(() => monthLabels(locale), [locale]);
+
+	React.useEffect(() => {
+		if (!wantFocus.current || view !== 'days') return;
+		wantFocus.current = false;
+		gridRef.current?.querySelector<HTMLElement>('[tabindex="0"]')?.focus();
+	}, [active, view]);
+
+	const moveTo = (next: Date) => {
+		wantFocus.current = true;
+		setActive(clampDay(next, min, max));
+	};
+
+	const monthDisabled = (year: number, month: number) =>
+		(!!min && compareDays(new Date(year, month + 1, 0), min) < 0) || (!!max && compareDays(new Date(year, month, 1), max) > 0);
+	const prevDisabled = monthDisabled(active.getFullYear(), active.getMonth() - 1);
+	const nextDisabled = monthDisabled(active.getFullYear(), active.getMonth() + 1);
+
+	const onGridKeyDown = (e: React.KeyboardEvent) => {
+		const horizontal = rtl ? -1 : 1;
+		const offset = (weekStart + 6) % 7; // weekday index of the last day of a week
+		let next: Date | undefined;
+		switch (e.key) {
+			case 'ArrowRight': next = addDays(active, horizontal); break;
+			case 'ArrowLeft': next = addDays(active, -horizontal); break;
+			case 'ArrowDown': next = addDays(active, 7); break;
+			case 'ArrowUp': next = addDays(active, -7); break;
+			case 'PageDown': next = addMonths(active, e.shiftKey ? 12 : 1); break;
+			case 'PageUp': next = addMonths(active, e.shiftKey ? -12 : -1); break;
+			case 'Home': next = addDays(active, -((active.getDay() - weekStart + 7) % 7)); break;
+			case 'End': next = addDays(active, (offset - active.getDay() + 7) % 7); break;
+			default: return;
+		}
+		e.preventDefault();
+		moveTo(next);
+	};
+
+	const openMonthView = () => {
+		setPickerYear(active.getFullYear());
+		setView('months');
+	};
+
+	const pickMonth = (m: number) => {
+		wantFocus.current = true;
+		const lastDay = new Date(pickerYear, m + 1, 0).getDate();
+		setActive(clampDay(new Date(pickerYear, m, Math.min(active.getDate(), lastDay)), min, max));
+		setView('days');
+	};
+
+	return (
+		<div
+			data-slot="calendar"
+			dir={rtl ? 'rtl' : 'ltr'}
+			className={cn('w-[17.5rem] select-none p-3 text-sm text-foreground', className)}
+			onKeyDown={(e) => {
+				if (e.key === 'Escape' && view === 'months') {
+					e.stopPropagation();
+					wantFocus.current = true;
+					setView('days');
+				}
+			}}
+		>
+			{view === 'days' ? (
+				<>
+					<div className="mb-2 flex items-center justify-between gap-1">
+						<button type="button" className={NAV_BTN} aria-label={t('common.prev_month')} disabled={prevDisabled} onClick={() => setActive(clampDay(addMonths(active, -1), min, max))}>
+							<ChevronLeft aria-hidden="true" />
+						</button>
+						<button
+							type="button"
+							className="inline-flex h-8 items-center gap-1 rounded-md px-2 font-medium transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+							aria-label={`${formatMonthYear(locale, active)}. ${t('common.choose_month_year')}`}
+							aria-live="polite"
+							onClick={openMonthView}
+						>
+							<span>{formatMonthYear(locale, active)}</span>
+							<ChevronDown className="size-3.5 text-muted-foreground" aria-hidden="true" />
+						</button>
+						<button type="button" className={NAV_BTN} aria-label={t('common.next_month')} disabled={nextDisabled} onClick={() => setActive(clampDay(addMonths(active, 1), min, max))}>
+							<ChevronRight aria-hidden="true" />
+						</button>
+					</div>
+					<div ref={gridRef} role="grid" aria-label={formatMonthYear(locale, active)} onKeyDown={onGridKeyDown}>
+						<div role="row" className="grid grid-cols-7">
+							{weekdays.map((w) => (
+								<div key={w.long} role="columnheader" aria-label={w.long} className="flex h-8 items-center justify-center text-xs text-muted-foreground">
+									{w.narrow}
+								</div>
+							))}
+						</div>
+						{weeks.map((week, wi) => (
+							<div key={wi} role="row" className="grid grid-cols-7">
+								{week.map((day) => {
+									const outside = day.getMonth() !== active.getMonth();
+									const selected = isSameDay(day, value);
+									const isToday = isSameDay(day, today);
+									const disabled = isDayDisabled(day, min, max);
+									const isActive = isSameDay(day, active);
+									return (
+										<button
+											key={day.getTime()}
+											type="button"
+											role="gridcell"
+											aria-selected={selected}
+											aria-current={isToday ? 'date' : undefined}
+											aria-disabled={disabled || undefined}
+											aria-label={formatFullDate(locale, day)}
+											tabIndex={isActive ? 0 : -1}
+											data-today={isToday || undefined}
+											data-outside={outside || undefined}
+											disabled={disabled}
+											onClick={() => onSelect(startOfDay(day))}
+											onFocus={() => !isActive && setActive(day)}
+											className={cn(
+												'mx-auto flex h-9 w-9 items-center justify-center rounded-md text-sm transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+												'hover:bg-accent hover:text-accent-foreground',
+												outside && 'text-muted-foreground',
+												isToday && !selected && 'border border-primary font-semibold text-primary',
+												selected && 'bg-primary font-semibold text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground',
+												disabled && 'pointer-events-none opacity-40',
+											)}
+										>
+											{formatNumber(locale, day.getDate())}
+										</button>
+									);
+								})}
+							</div>
+						))}
+					</div>
+				</>
+			) : (
+				<>
+					<div className="mb-2 flex items-center justify-between gap-1">
+						<button type="button" className={NAV_BTN} aria-label={t('common.prev_year')} disabled={monthDisabled(pickerYear - 1, 11) && monthDisabled(pickerYear - 1, 0)} onClick={() => setPickerYear((y) => y - 1)}>
+							<ChevronLeft aria-hidden="true" />
+						</button>
+						<span className="font-medium" aria-live="polite">{formatNumber(locale, pickerYear)}</span>
+						<button type="button" className={NAV_BTN} aria-label={t('common.next_year')} disabled={monthDisabled(pickerYear + 1, 0) && monthDisabled(pickerYear + 1, 11)} onClick={() => setPickerYear((y) => y + 1)}>
+							<ChevronRight aria-hidden="true" />
+						</button>
+					</div>
+					<div role="group" aria-label={t('common.choose_month_year')} className="grid grid-cols-3 gap-1">
+						{months.map((name, m) => {
+							const current = pickerYear === active.getFullYear() && m === active.getMonth();
+							return (
+								<button
+									key={m}
+									type="button"
+									disabled={monthDisabled(pickerYear, m)}
+									aria-pressed={current}
+									onClick={() => pickMonth(m)}
+									className={cn(
+										'h-10 rounded-md px-1 text-sm transition-colors cursor-pointer hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40',
+										current && 'bg-primary font-semibold text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground',
+									)}
+								>
+									{name}
+								</button>
+							);
+						})}
+					</div>
+				</>
+			)}
+		</div>
+	);
 }
-
-export { Calendar, CalendarDayButton }

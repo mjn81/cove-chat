@@ -44,6 +44,9 @@ type Dispatcher struct {
 	mu       sync.RWMutex
 	sessions map[string][]*gwSession // bot id -> open connections
 	pending  map[string]int          // bot id -> webhook deliveries in flight or waiting to retry
+	// connecting counts gateway handshakes that passed the connection limit but have not joined sessions yet, so
+	// two simultaneous connects (or a connect right behind another one) cannot both slip under the limit.
+	connecting map[string]int
 
 	// cluster is nil on a single server; see cluster.go.
 	cluster *cluster.Node
@@ -68,7 +71,7 @@ func NewDispatcher(cfg Config) *Dispatcher {
 	ctx, cancel := context.WithCancel(context.Background())
 	d := &Dispatcher{
 		cfg: cfg, client: newHTTPClient(cfg.AllowPrivate),
-		sessions: map[string][]*gwSession{}, pending: map[string]int{},
+		sessions: map[string][]*gwSession{}, pending: map[string]int{}, connecting: map[string]int{},
 		events: make(chan func(), eventQueueSize), ctx: ctx, cancel: cancel,
 	}
 	d.wg.Add(1)

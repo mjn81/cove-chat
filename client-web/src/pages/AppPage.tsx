@@ -15,6 +15,8 @@ import RightSidebar from '@/components/Layout/RightSidebar';
 import { NavStrip } from '@/components/Layout/NavStrip';
 import ChatArea from '@/components/ChatArea';
 import { ChatBackgroundPattern } from '@/components/Chat/ChatBackgroundPattern';
+import { EmptyState } from '@/components/empty-state';
+import { MessageSquare } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useTranslation } from 'react-i18next';
 
@@ -156,7 +158,13 @@ export default function AppPage() {
 				<>
 					<MacDragStrip />
 					<ChatBackgroundPattern variant="plain" />
-					<div className="flex flex-col flex-1" />
+					<div className="relative flex flex-1 items-center justify-center">
+						<EmptyState
+							icon={<MessageSquare />}
+							title={t('empty_state.title')}
+							description={t('empty_state.description')}
+						/>
+					</div>
 				</>
 			)}
 		</div>
@@ -184,7 +192,7 @@ export default function AppPage() {
 					{/* Right Sidebar Drawer (Members) - Only accessible from Chat View */}
 					<div
 						className={`fixed bottom-0 top-[var(--titlebar-h,0px)] end-0 w-full sm:w-[320px] z-50 transform transition-transform duration-300 ease-in-out shadow-2xl ${
-							isRightSidebarOpen && activeChannel ? 'translate-x-0' : 'translate-x-full'
+							isRightSidebarOpen && activeChannel ? 'translate-x-0' : 'translate-x-full rtl:-translate-x-full'
 						}`}
 					>
 						{renderRightSidebar()}
