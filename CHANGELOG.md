@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.11.12](https://github.com/mjn81/cove-chat/compare/v0.11.11...v0.11.12) (2026-12-06)
+
+
+### Features
+
+* **clients:** links tab and in-chat search filters ([1218f92](https://github.com/mjn81/cove-chat/commit/1218f92e7d469feab3b88b371b3ecbde3cad8875))
+* **clients:** links tab and in-chat search filters ([103e677](https://github.com/mjn81/cove-chat/commit/103e677c95cbef049732cb67414707be761a94fc))
+
+
+### Bug Fixes
+
+* **clients:** stop idle CPU and audio-daemon load in the background ([af0c316](https://github.com/mjn81/cove-chat/commit/af0c316a63836f864f7b51a6baaf9dcd5b01b18b))
+* **clients:** stop idle CPU and audio-daemon load in the background ([c1eea37](https://github.com/mjn81/cove-chat/commit/c1eea37c4aaf0ac0f0f163132c07124b789cc172))
+* **desktop:** Dock &gt; Quit on macOS now quits instead of hiding ([b28ef31](https://github.com/mjn81/cove-chat/commit/b28ef3166f12ecc115f78d4406878178879f1e9a))
+* **desktop:** macOS Dock &gt; Quit quits the app ([6c04e86](https://github.com/mjn81/cove-chat/commit/6c04e86df1fa58dc6b59b333b142e2abb58f5652))
+* **web:** keep the chat feed where a jump put it ([e9094a0](https://github.com/mjn81/cove-chat/commit/e9094a0a9c4a73178966b06f2b16debc0ac5b2ac))
+
 ## [0.11.11](https://github.com/mjn81/cove-chat/compare/v0.11.10...v0.11.11) (2026-12-05)
 
 
