@@ -399,7 +399,9 @@ data class FileMeta(
     @SerialName("thumb_nonce") val thumbNonce: String? = null,
     @SerialName("as_document") val asDocument: Boolean? = null,
     val duration: Int? = null,
-    @SerialName("processing_status") val processingStatus: String? = null
+    @SerialName("processing_status") val processingStatus: String? = null,
+    /** A GIF picked from the GIF picker: shown as a looping animation (a first frame behind a tap under reduced motion). */
+    val gif: Boolean? = null
 )
 
 /** Body of `PATCH /api/users/me`; only non-null fields are sent (backend treats them as optional). */

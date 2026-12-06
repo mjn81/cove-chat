@@ -49,6 +49,8 @@ import { useEmojiSettings } from '@/domains/emoji/store/emoji.store';
 import { DOCK_MIN_WIDTH_QUERY, emojiButtonTarget } from '../utils/emoji-dock';
 import type { EmojiPickInfo } from '@/domains/emoji/components/emoji-picker-body';
 import { useSendSticker } from '../hooks/use-send-sticker';
+import { useSendGif } from '@/domains/gifs/hooks/use-send-gif';
+import type { GifResult } from '@/domains/gifs/api/gifs.api';
 import { useServerCapabilities } from '@/domains/system/api/use-server-capabilities';
 import { useShortcodeAutocomplete } from '@/domains/emoji/hooks/use-shortcode-autocomplete';
 import { ShortcodePopup } from '@/domains/emoji/components/shortcode-popup';
@@ -138,6 +140,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 	const resetPreview = preview.reset;
 	useTypingSender(channel.id, inputText, user?.send_typing_indicators !== false);
 	const sendSticker = useSendSticker(channel.id);
+	const sendGif = useSendGif(channel.id, channelKey);
 	const shortcodes = useShortcodeAutocomplete();
 	const slash = useSlashCommands(channel, inputText);
 	const botKeyboard = useChannelKeyboard(channel.id);
@@ -330,13 +333,24 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 		inputRef.current?.focus();
 	};
 
+	const handleGifSelect = async (gif: GifResult) => {
+		openEmoji(false);
+		const ok = await sendGif(gif, replyTo?.id);
+		if (!ok) {
+			setSendError(t('gifs.send_failed'));
+			return;
+		}
+		if (replyTo) onCancelReply?.();
+		inputRef.current?.focus();
+	};
+
 	// The docked panel (outside this component) inserts and sends through the bridge; the latest handlers are kept in a ref.
-	const panelHandlers = useRef({ insert: handleEmojiSelect, sticker: handleStickerSelect });
+	const panelHandlers = useRef({ insert: handleEmojiSelect, sticker: handleStickerSelect, gif: handleGifSelect });
 	useEffect(() => {
-		panelHandlers.current = { insert: handleEmojiSelect, sticker: handleStickerSelect };
+		panelHandlers.current = { insert: handleEmojiSelect, sticker: handleStickerSelect, gif: handleGifSelect };
 	});
 	useEffect(
-		() => registerComposer({ insert: (t, i) => panelHandlers.current.insert(t, i), sticker: (p, item) => panelHandlers.current.sticker(p, item) }),
+		() => registerComposer({ insert: (t, i) => panelHandlers.current.insert(t, i), sticker: (p, item) => panelHandlers.current.sticker(p, item), gif: (g) => panelHandlers.current.gif(g) }),
 		[],
 	);
 
@@ -523,6 +537,8 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 					stickersEnabled={supports('stickers') && otherServers(channel).length === 0}
 					onEmoji={handleEmojiSelect}
 					onSticker={handleStickerSelect}
+					gifsEnabled={Boolean(serverInfo?.gifs)}
+					onGif={handleGifSelect}
 					onClose={() => openEmoji(false)}
 					dock={
 						wide

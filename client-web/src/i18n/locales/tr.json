@@ -490,6 +490,7 @@
 			"title": "Dosyalar",
 			"filter_all": "Tümü",
 			"filter_media": "Medya",
+			"filter_gifs": "GIF'ler",
 			"filter_audio": "Ses",
 			"filter_documents": "Belgeler",
 			"filter_links": "Bağlantılar",
@@ -2030,6 +2031,23 @@
 		},
 		"sample_channel": "genel"
 	},
+	"gifs": {
+		"search_placeholder": "GIF ara",
+		"search_label": "GIF ara",
+		"clear": "Aramayı temizle",
+		"trending": "Trend olanlar",
+		"results_label": "GIF sonuçları",
+		"empty": "GIF bulunamadı. Başka kelimeler deneyin.",
+		"error": "GIF'ler yüklenemedi.",
+		"retry": "Tekrar dene",
+		"loading_more": "Daha fazla GIF yükleniyor",
+		"send_title": "GIF gönder: {{title}}",
+		"send_untitled": "Bu GIF'i gönder",
+		"send_failed": "GIF gönderilemedi.",
+		"badge": "GIF",
+		"play": "GIF'i oynat",
+		"pause": "GIF'i duraklat"
+	},
 	"emoji": {
 		"big": {
 			"replay": "Tekrar oynatmak için dokunun"
@@ -2049,7 +2067,8 @@
 			"dock": "Kenara sabitle",
 			"undock": "Açılır pencereye dön",
 			"emoji": "Emoji",
-			"stickers": "Çıkartmalar"
+			"stickers": "Çıkartmalar",
+			"gifs": "GIF"
 		},
 		"picker": {
 			"clear": "Aramayı temizle",

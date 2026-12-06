@@ -1,4 +1,5 @@
 import { decryptMessage, getChannelKey, base64ToBytes } from '@/ws';
+import { isAnimatedMime } from '@/domains/gifs/utils/animated';
 import { foldForSearch } from '@/utils/search';
 import type { ChannelFileEntry } from '@/api/client';
 import type { Message } from '@/types/api';
@@ -14,6 +15,8 @@ export interface FileItem {
 	size: number;
 	/** A decrypted thumbnail as an object URL (images and videos only). */
 	thumbUrl?: string;
+	/** A GIF or other animated image: counted as a GIF, not as an ordinary photo. */
+	animated: boolean;
 }
 
 interface FileBody {
@@ -25,6 +28,7 @@ interface FileBody {
 	thumb_ciphertext?: string;
 	thumb_nonce?: string;
 	as_document?: boolean;
+	gif?: boolean;
 }
 
 /** The entry's message as the chat code sees it, so the existing decryption and bubbles can be reused. */
@@ -47,7 +51,7 @@ export function entryMessage(e: ChannelFileEntry): Message {
  */
 export async function describeEntry(e: ChannelFileEntry, withThumb: boolean): Promise<FileItem> {
 	const message = entryMessage(e);
-	const item: FileItem = { entry: e, message, name: '', mime: e.mime, size: e.size };
+	const item: FileItem = { entry: e, message, name: '', mime: e.mime, size: e.size, animated: isAnimatedMime(e.mime) };
 	try {
 		const plain = await decryptMessage(message);
 		if (plain === '[encrypted]' || plain === '[decryption failed]') return item;
@@ -56,6 +60,7 @@ export async function describeEntry(e: ChannelFileEntry, withThumb: boolean): Pr
 		item.caption = body.caption ?? body.text;
 		item.mime = body.mime ?? e.mime;
 		item.size = body.size ?? e.size;
+		item.animated = !body.as_document && (body.gif === true || isAnimatedMime(item.mime));
 		if (withThumb && !body.as_document && body.thumb_ciphertext && body.thumb_nonce) {
 			item.thumbUrl = await decryptThumb(e.channel_id, body.thumb_ciphertext, body.thumb_nonce);
 		}

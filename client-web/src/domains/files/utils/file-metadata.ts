@@ -16,6 +16,8 @@ export interface FileMetadataInput {
 	asDocument?: boolean;
 	/** Set to `processing` while the server transcodes a video message. */
 	processingStatus?: string;
+	/** Set for a GIF picked from the GIF picker: receivers show it as a looping animation (paused for reduced motion). */
+	gif?: boolean;
 }
 
 /**
@@ -37,5 +39,6 @@ export function buildFileMetadata(input: FileMetadataInput): string {
 		thumb_nonce: input.thumbNonce,
 		as_document: input.asDocument ? true : undefined,
 		processing_status: input.processingStatus,
+		gif: input.gif ? true : undefined,
 	});
 }

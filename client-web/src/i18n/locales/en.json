@@ -490,6 +490,7 @@
 			"title": "Files",
 			"filter_all": "All",
 			"filter_media": "Media",
+			"filter_gifs": "GIFs",
 			"filter_audio": "Audio",
 			"filter_documents": "Documents",
 			"filter_links": "Links",
@@ -2030,6 +2031,23 @@
 		},
 		"sample_channel": "general"
 	},
+	"gifs": {
+		"search_placeholder": "Search GIFs",
+		"search_label": "Search GIFs",
+		"clear": "Clear search",
+		"trending": "Trending",
+		"results_label": "GIF results",
+		"empty": "No GIFs found. Try other words.",
+		"error": "GIFs could not be loaded.",
+		"retry": "Try again",
+		"loading_more": "Loading more GIFs",
+		"send_title": "Send GIF: {{title}}",
+		"send_untitled": "Send this GIF",
+		"send_failed": "The GIF could not be sent.",
+		"badge": "GIF",
+		"play": "Play GIF",
+		"pause": "Pause GIF"
+	},
 	"emoji": {
 		"big": {
 			"replay": "Tap to replay"
@@ -2049,7 +2067,8 @@
 			"dock": "Dock to the side",
 			"undock": "Back to popup",
 			"emoji": "Emoji",
-			"stickers": "Stickers"
+			"stickers": "Stickers",
+			"gifs": "GIFs"
 		},
 		"picker": {
 			"clear": "Clear search",

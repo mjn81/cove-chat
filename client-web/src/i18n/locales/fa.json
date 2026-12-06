@@ -463,6 +463,7 @@
       "title": "فایل‌ها",
       "filter_all": "همه",
       "filter_media": "رسانه",
+      "filter_gifs": "گیف‌ها",
       "filter_audio": "صوت",
       "filter_documents": "اسناد",
       "filter_links": "پیوندها",
@@ -2030,6 +2031,23 @@
     },
     "sample_channel": "عمومی"
   },
+  "gifs": {
+    "search_placeholder": "جستجوی گیف",
+    "search_label": "جستجوی گیف",
+    "clear": "پاک کردن جستجو",
+    "trending": "پرطرفدار",
+    "results_label": "نتایج گیف",
+    "empty": "گیفی پیدا نشد. کلمات دیگری را امتحان کنید.",
+    "error": "بارگذاری گیف‌ها ممکن نشد.",
+    "retry": "تلاش دوباره",
+    "loading_more": "در حال بارگذاری گیف‌های بیشتر",
+    "send_title": "ارسال گیف: {{title}}",
+    "send_untitled": "ارسال این گیف",
+    "send_failed": "ارسال گیف ممکن نشد.",
+    "badge": "GIF",
+    "play": "پخش گیف",
+    "pause": "توقف گیف"
+  },
   "emoji": {
     "big": {
       "replay": "برای پخش دوباره بزنید"
@@ -2049,7 +2067,8 @@
       "dock": "چسباندن به کنار",
       "undock": "بازگشت به پنجره شناور",
       "emoji": "ایموجی",
-      "stickers": "استیکر"
+      "stickers": "استیکر",
+      "gifs": "گیف"
     },
     "picker": {
       "clear": "پاک کردن جستجو",

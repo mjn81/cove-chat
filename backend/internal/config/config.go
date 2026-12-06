@@ -5,6 +5,8 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
+	"net"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -36,6 +38,7 @@ type Config struct {
 	Cluster      ClusterConfig      `toml:"cluster"`
 	Federation   FederationConfig   `toml:"federation"`
 	LinkPreview  LinkPreviewConfig  `toml:"link_preview"`
+	Gifs         GifsConfig         `toml:"gifs"`
 	Push         PushConfig         `toml:"push"`
 }
 
@@ -68,6 +71,56 @@ type LinkPreviewConfig struct {
 	Enabled bool `toml:"enabled"`
 	// RatePerMinute caps the previews one account may request per minute; 0 means the default of 20.
 	RatePerMinute int `toml:"rate_per_minute"`
+}
+
+// GifsConfig switches on the GIF picker: search and trending through this server, which proxies the provider's API
+// and media so clients never contact the provider and the provider never sees a user's IP address. OFF by default
+// because the server (not the clients) talks to a third party and sees the search words; it never logs them.
+type GifsConfig struct {
+	Enabled bool `toml:"enabled"`
+	// Provider is the GIF source; only "giphy" exists (Google shut Tenor's API down on 30 June 2026).
+	Provider string `toml:"provider"`
+	// APIKey is the provider's key. COVE_GIFS_API_KEY overrides it. Never exposed through the API or the admin panel.
+	APIKey string `toml:"api_key"`
+	// Rating caps the content rating (g, pg, pg-13, r); default pg-13.
+	Rating string `toml:"rating"`
+	// RatePerMinute caps the picker calls one account may make per minute; 0 means the default of 60.
+	RatePerMinute int `toml:"rate_per_minute"`
+	// DevBaseURL replaces the provider's API address with a local mock (http://127.0.0.1:PORT). It only works
+	// together with DevAllowLoopback and must name a loopback host; the media host allow-list still applies.
+	DevBaseURL string `toml:"dev_base_url"`
+	// DevAllowLoopback lets the proxy connect to loopback addresses. For local development against a mock only.
+	DevAllowLoopback bool `toml:"dev_allow_loopback"`
+}
+
+func (g GifsConfig) validate() error {
+	if g.Provider != "giphy" {
+		return fmt.Errorf("config: gifs.provider must be \"giphy\", got %q", g.Provider)
+	}
+	switch g.Rating {
+	case "g", "pg", "pg-13", "r":
+	default:
+		return fmt.Errorf("config: gifs.rating must be g, pg, pg-13 or r, got %q", g.Rating)
+	}
+	if g.RatePerMinute < 0 || g.RatePerMinute > 10000 {
+		return fmt.Errorf("config: gifs.rate_per_minute must be between 0 and 10000, got %d", g.RatePerMinute)
+	}
+	if g.DevBaseURL != "" {
+		if !g.DevAllowLoopback {
+			return errors.New("config: gifs.dev_base_url needs gifs.dev_allow_loopback = true")
+		}
+		u, err := url.Parse(g.DevBaseURL)
+		if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.User != nil {
+			return errors.New("config: gifs.dev_base_url is not a valid http(s) URL")
+		}
+		if ip := net.ParseIP(u.Hostname()); (ip == nil || !ip.IsLoopback()) && u.Hostname() != "localhost" {
+			return errors.New("config: gifs.dev_base_url must be a loopback address (127.0.0.1, ::1 or localhost)")
+		}
+	}
+	if g.Enabled && g.APIKey == "" && g.DevBaseURL == "" {
+		return errors.New("config: gifs.enabled needs gifs.api_key (or COVE_GIFS_API_KEY)")
+	}
+	return nil
 }
 
 // ClusterConfig makes several servers behind one address work as one (see the clustering docs). With an empty
@@ -283,6 +336,7 @@ const configPath = "config.toml"
 func defaults() *Config {
 	return &Config{
 		Captcha: CaptchaConfig{Difficulty: "medium"},
+		Gifs:    GifsConfig{Provider: "giphy", Rating: "pg-13"},
 		Cluster: ClusterConfig{Media: true},
 		Federation: DefaultFederation(),
 		Emoji:   EmojiConfig{EnabledStyles: append([]string(nil), EmojiStyleIDs...), DefaultStyle: DefaultEmojiStyle},
@@ -379,6 +433,9 @@ func Load() (*Config, error) {
 	}
 	if v := os.Getenv("COVE_S3_SECRET_KEY"); v != "" {
 		cfg.Storage.S3.SecretKey = v
+	}
+	if v := os.Getenv("COVE_GIFS_API_KEY"); v != "" {
+		cfg.Gifs.APIKey = v
 	}
 	if v := os.Getenv("COVE_REDIS_URL"); v != "" {
 		cfg.Cluster.RedisURL = v
@@ -491,6 +548,9 @@ func (c *Config) Validate() error {
 	case RegistrationOpen, RegistrationInviteOnly, RegistrationClosed:
 	default:
 		return fmt.Errorf("config: registration.mode must be %q, %q or %q, got %q", RegistrationOpen, RegistrationInviteOnly, RegistrationClosed, c.Registration.Mode)
+	}
+	if err := c.Gifs.validate(); err != nil {
+		return err
 	}
 	switch c.Captcha.Difficulty {
 	case "low", "medium", "high":

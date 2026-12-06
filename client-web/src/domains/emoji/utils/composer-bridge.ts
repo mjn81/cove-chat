@@ -1,4 +1,5 @@
 import type { PackItem } from '@/domains/stickers/types/stickers.types';
+import type { GifResult } from '@/domains/gifs/api/gifs.api';
 
 /**
  * Connects an emoji/sticker panel that lives outside the composer (the docked side panel) to the composer that is
@@ -10,6 +11,8 @@ export interface ComposerHandlers {
 	insert: (text: string, info: { keyboard: boolean }) => void;
 	/** Send a sticker as a message. */
 	sticker: (packId: string, item: PackItem) => void;
+	/** Send a GIF from the GIF picker as an attachment message. */
+	gif: (gif: GifResult) => void;
 }
 
 let current: ComposerHandlers | null = null;
@@ -39,4 +42,9 @@ export function insertIntoComposer(text: string, info: { keyboard: boolean }): v
 /** Sends a sticker through the active composer, if any. */
 export function sendStickerFromPanel(packId: string, item: PackItem): void {
 	current?.sticker(packId, item);
+}
+
+/** Sends a picked GIF through the active composer, if any. */
+export function sendGifFromPanel(gif: GifResult): void {
+	current?.gif(gif);
 }

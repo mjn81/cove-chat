@@ -2,8 +2,9 @@ import { Suspense, lazy } from 'react';
 
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useEmojiSettings } from '@/domains/emoji/store/emoji.store';
-import { insertIntoComposer, sendStickerFromPanel } from '@/domains/emoji/utils/composer-bridge';
+import { insertIntoComposer, sendGifFromPanel, sendStickerFromPanel } from '@/domains/emoji/utils/composer-bridge';
 import { useServerCapabilities } from '@/domains/system/api/use-server-capabilities';
+import { useGetServerInfo } from '@/domains/auth/api/use-get-server-info';
 import { loadPanel } from '../utils/emoji-panel-loader';
 import { DOCK_MIN_WIDTH_QUERY, DOCK_WIDTH } from '../utils/emoji-dock';
 import i18n from '@/i18n';
@@ -23,6 +24,7 @@ export function EmojiDock() {
 	const setOpen = useEmojiSettings((s) => s.setDockOpen);
 	const wide = useMediaQuery(DOCK_MIN_WIDTH_QUERY);
 	const { supports } = useServerCapabilities();
+	const { data: serverInfo } = useGetServerInfo();
 
 	if (mode !== 'dock' || !open || !wide) return null;
 	return (
@@ -33,6 +35,8 @@ export function EmojiDock() {
 					stickersEnabled={supports('stickers')}
 					onEmoji={insertIntoComposer}
 					onSticker={sendStickerFromPanel}
+					gifsEnabled={Boolean(serverInfo?.gifs)}
+					onGif={sendGifFromPanel}
 					dock={{
 						docked: true,
 						onToggle: () => {

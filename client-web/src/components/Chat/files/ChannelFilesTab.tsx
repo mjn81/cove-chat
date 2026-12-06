@@ -16,11 +16,12 @@ import { ChannelLinksList } from './ChannelLinksList';
 import { FileBubble } from '../FileBubble';
 import { describeEntry, filterByName, type FileItem } from './channel-files';
 
-type Filter = 'all' | 'media' | 'audio' | 'documents' | 'links';
+type Filter = 'all' | 'media' | 'gifs' | 'audio' | 'documents' | 'links';
 
 const FILTER_KIND: Record<Filter, ChannelFileKind | undefined> = {
 	all: undefined,
 	media: 'media',
+	gifs: 'media', // animated images are told apart on the client, from the decrypted metadata
 	audio: 'audio',
 	documents: 'document',
 	links: undefined, // links are found on this device, not asked of the server
@@ -50,7 +51,7 @@ export function ChannelFilesTab({
 	const [open, setOpen] = useState<FileItem | null>(null);
 
 	const files = useInfiniteQuery({
-		queryKey: ['channel-files', channelId, filter],
+		queryKey: ['channel-files', channelId, FILTER_KIND[filter] ?? 'all'],
 		queryFn: ({ pageParam }) => apiChannelFiles(channelId, FILTER_KIND[filter], pageParam),
 		initialPageParam: undefined as string | undefined,
 		getNextPageParam: (last) => last.next_cursor || undefined,
@@ -75,11 +76,15 @@ export function ChannelFilesTab({
 		};
 	}, [entries]);
 
-	const shown = useMemo(() => filterByName(items, query), [items, query]);
+	const shown = useMemo(() => {
+		const named = filterByName(items, query);
+		if (filter === 'gifs') return named.filter((i) => i.animated);
+		return filter === 'media' ? named.filter((i) => !i.animated) : named;
+	}, [items, query, filter]);
 	const grid = shown.filter((i) => i.mime.startsWith('image/') || i.mime.startsWith('video/'));
 	const list = shown.filter((i) => !(i.mime.startsWith('image/') || i.mime.startsWith('video/')));
 
-	const chips: Filter[] = ['all', 'media', 'audio', 'documents', 'links'];
+	const chips: Filter[] = ['all', 'media', 'gifs', 'audio', 'documents', 'links'];
 
 	return (
 		<div className="flex min-w-0 flex-col gap-3" data-testid="channel-files">
@@ -150,6 +155,11 @@ export function ChannelFilesTab({
 									<img src={i.thumbUrl} alt={i.name} className="h-full w-full object-cover" draggable={false} />
 								) : (
 									<FileIcon size={22} className="text-muted-foreground" />
+								)}
+								{i.animated && (
+									<span className="absolute start-1 top-1 rounded bg-overlay/60 px-1 py-0.5 text-[10px] font-semibold leading-none text-overlay-foreground">
+										{t('gifs.badge')}
+									</span>
 								)}
 								{i.mime.startsWith('video/') && (
 									<Play size={18} className="absolute bottom-1 end-1 rounded-full bg-overlay/70 p-0.5 text-overlay-foreground" />

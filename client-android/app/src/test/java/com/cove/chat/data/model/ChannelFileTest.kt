@@ -31,7 +31,16 @@ class ChannelFileTest {
     }
 
     @Test fun filtersAskTheServerForOneKind() {
-        assertEquals(listOf(null, "media", "audio", "document"), ChannelFileFilter.entries.map { it.kind })
+        assertEquals(listOf(null, "media", "media", "audio", "document"), ChannelFileFilter.entries.map { it.kind })
+    }
+
+    @Test fun gifsHaveTheirOwnChipAndLeaveTheOrdinaryMedia() {
+        assertTrue(ChannelFileFilter.Gifs.keeps(true))
+        assertFalse(ChannelFileFilter.Gifs.keeps(false))
+        assertFalse(ChannelFileFilter.Media.keeps(true))
+        assertTrue(ChannelFileFilter.Media.keeps(false))
+        assertTrue(ChannelFileFilter.All.keeps(true) && ChannelFileFilter.All.keeps(false))
+        assertTrue(ChannelFileFilter.Documents.keeps(false))
     }
 
     @Test fun searchIgnoresAccentsAndCase() {

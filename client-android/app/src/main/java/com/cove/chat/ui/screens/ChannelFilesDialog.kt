@@ -32,7 +32,9 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -66,6 +68,8 @@ private class FileRow(val file: ChannelFile, val meta: FileMeta?) {
     val name: String get() = meta?.name?.takeIf { it.isNotBlank() } ?: ""
     val mime: String get() = meta?.mime ?: file.mime
     val isMedia: Boolean get() = mime.startsWith("image/") || mime.startsWith("video/")
+    /** A GIF or other animated image, told by its type or the sender's flag. */
+    val animated: Boolean get() = meta?.asDocument != true && (meta?.gif == true || com.cove.chat.emoji.GifLogic.isAnimatedMime(mime))
 }
 
 /**
@@ -113,7 +117,7 @@ fun ChannelFilesDialog(channel: Channel, onDismiss: () -> Unit, onJump: ((String
     }
     LaunchedEffect(filter) { load(reset = true) }
 
-    val shown = rows.filter { matchesFileSearch(it.name, null, query) }
+    val shown = rows.filter { matchesFileSearch(it.name, null, query) && filter.keeps(it.animated) }
     val media = shown.filter { it.isMedia }
     val documents = shown.filter { !it.isMedia }
 
@@ -208,6 +212,9 @@ private fun MediaTile(channelId: String, row: FileRow, onClick: () -> Unit) {
     Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(CoveShapes.md).background(c.popover).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
         thumb?.let { Image(it, row.name, Modifier.fillMaxWidth().aspectRatio(1f), contentScale = ContentScale.Crop) }
             ?: Text(row.name.ifBlank { "…" }, color = c.textMuted, fontSize = CoveType.caption.fontSize, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(4.dp))
+        if (row.animated) Text("GIF", color = androidx.compose.ui.graphics.Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold,
+            modifier = Modifier.align(Alignment.TopStart).padding(4.dp).clip(RoundedCornerShape(4.dp))
+                .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.55f)).padding(horizontal = 5.dp, vertical = 2.dp))
     }
 }
 

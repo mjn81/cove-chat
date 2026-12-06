@@ -59,6 +59,7 @@ import (
 	badgerengine "cove/backend/internal/db/engine/badger"
 	"cove/backend/internal/federation"
 	"cove/backend/internal/geoip"
+	"cove/backend/internal/gifs"
 	"cove/backend/internal/linkpreview"
 	"cove/backend/internal/logger"
 	"cove/backend/internal/mediarouter"
@@ -241,7 +242,16 @@ func main() {
 		linkPreviews = api.NewLinkPreviewService(linkpreview.New(linkpreview.Options{}), cfg.LinkPreview.RatePerMinute)
 	}
 
+	var gifService *gifs.Service
+	if cfg.Gifs.Enabled {
+		gifService = gifs.NewConfiguredService(gifs.Config{
+			APIKey: cfg.Gifs.APIKey, Rating: cfg.Gifs.Rating, RatePerMinute: cfg.Gifs.RatePerMinute,
+			DevBaseURL: cfg.Gifs.DevBaseURL, AllowLoopback: cfg.Gifs.DevAllowLoopback,
+		})
+	}
+
 	apiHandler := &api.Handler{
+		Gifs:                  gifService,
 		LinkPreviews:          linkPreviews,
 		Store:                 dataStore,
 		Sessions:              sessions,

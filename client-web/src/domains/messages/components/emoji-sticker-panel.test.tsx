@@ -5,6 +5,8 @@ vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string) => k }
 vi.mock('@/domains/emoji/components/emoji-picker-body', () => ({ default: ({ className }: { className?: string }) => <div data-testid="emoji" className={className} /> }));
 vi.mock('@/domains/stickers/components/sticker-panel', () => ({ StickerPanel: () => <div data-testid="stickers" /> }));
 
+vi.mock('@/domains/gifs/components/gif-panel', () => ({ GifPanel: () => <div data-testid="gifs" /> }));
+
 import EmojiStickerPanel from './emoji-sticker-panel';
 
 const noop = () => {};
@@ -36,6 +38,30 @@ describe('EmojiStickerPanel layout', () => {
 	it('uses the same box for the emoji-only panel of servers without stickers', () => {
 		const { container } = render(<EmojiStickerPanel stickersEnabled={false} onEmoji={noop} onSticker={noop} />);
 		expect((container.firstElementChild as HTMLElement).className).toContain('h-[440px]');
+	});
+});
+
+describe('EmojiStickerPanel GIF tab', () => {
+	it('has no GIF tab unless the server enabled GIFs and a handler exists', () => {
+		render(<EmojiStickerPanel stickersEnabled onEmoji={noop} onSticker={noop} />);
+		expect(screen.queryByRole('tab', { name: 'emoji.panel.gifs' })).toBeNull();
+	});
+
+	it('adds a GIF tab after Emoji and Stickers, even on servers without stickers', () => {
+		const { unmount } = render(<EmojiStickerPanel stickersEnabled gifsEnabled onEmoji={noop} onSticker={noop} onGif={noop} />);
+		expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['emoji.panel.emoji', 'emoji.panel.stickers', 'emoji.panel.gifs']);
+		fireEvent.click(screen.getByRole('tab', { name: 'emoji.panel.gifs' }));
+		expect(screen.getByTestId('gifs')).toBeInTheDocument();
+		unmount();
+		render(<EmojiStickerPanel stickersEnabled={false} gifsEnabled onEmoji={noop} onSticker={noop} onGif={noop} />);
+		expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['emoji.panel.emoji', 'emoji.panel.gifs']);
+	});
+
+	it('moves between tabs with the arrow keys', () => {
+		render(<EmojiStickerPanel stickersEnabled gifsEnabled onEmoji={noop} onSticker={noop} onGif={noop} />);
+		const [emoji] = screen.getAllByRole('tab');
+		fireEvent.keyDown(emoji, { key: 'ArrowRight' });
+		expect(screen.getByRole('tab', { name: 'emoji.panel.stickers' })).toHaveAttribute('aria-selected', 'true');
 	});
 });
 
