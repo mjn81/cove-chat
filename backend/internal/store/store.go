@@ -541,9 +541,16 @@ func (s *Store) RelistChannel(userID, channelID string) error {
 // UpdateChannelRead sets the LastReadAt timestamp to now for this user/channel.
 // It also resets the member's unread mention counter and, when that changed it, tells their devices.
 func (s *Store) UpdateChannelRead(userID, channelID string) error {
+	_, err := s.MarkChannelRead(userID, channelID)
+	return err
+}
+
+// MarkChannelRead is UpdateChannelRead that also returns the new LastReadAt.
+func (s *Store) MarkChannelRead(userID, channelID string) (time.Time, error) {
 	before, _ := s.db.GetUserChannel(userID, channelID)
-	if err := s.db.UpdateUserChannelReadTime(userID, channelID, time.Now().UTC()); err != nil {
-		return err
+	at := time.Now().UTC()
+	if err := s.db.UpdateUserChannelReadTime(userID, channelID, at); err != nil {
+		return time.Time{}, err
 	}
 	if before != nil && before.UnreadMentions > 0 {
 		if notify := s.prefsNotifier.Load(); notify != nil {
@@ -552,7 +559,21 @@ func (s *Store) UpdateChannelRead(userID, channelID string) error {
 			}
 		}
 	}
-	return nil
+	return at, nil
+}
+
+// SeenAudience returns the active members of a chat in which "Seen" receipts are shared (a direct message or a small
+// group on this server), or ok=false when the chat has none.
+func (s *Store) SeenAudience(channelID string) (members []*models.UserChannel, ok bool) {
+	ch, err := s.db.GetChannel(channelID)
+	if err != nil {
+		return nil, false
+	}
+	members, err = s.db.ListChannelMembers(channelID)
+	if err != nil || !ch.SeenEligible(len(members)) {
+		return nil, false
+	}
+	return members, true
 }
 
 // ListAllChannels scans and returns all channels in the DB.

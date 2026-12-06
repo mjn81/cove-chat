@@ -191,6 +191,11 @@ phases:
         title: "Mention notifications"
         note: "Mention people with @name, or everyone with @everyone and @here where allowed. Mentions notify you even in a muted chat, show an @ badge on the chat and a button that jumps to the next unread mention. Local to your server for now: shared (federated) channels do not carry mentions yet."
         date: "2026-12-06"
+      - id: unread-seen
+        area: chat
+        title: "New messages divider and Seen receipts"
+        note: "Opening a chat with unread messages scrolls to a \"N new messages\" divider above the first unread one, with a button to jump back to it. In direct messages and groups of up to 20 people your messages show one tick (sent) and two (seen), and \"Seen by\" names who read the latest one. The Send read receipts switch in Privacy turns it off both ways: you share nothing and see nothing. Local to your server for now: shared (federated) channels have no Seen receipts."
+        date: "2026-12-06"
       - id: markdown
         area: chat
         title: "Markdown and link rendering"

@@ -56,6 +56,7 @@ export type WSEventType =
 	| 'presence'
 	| 'typing'
 	| 'typing_stop'
+	| 'read_update'
 	| 'channel_key'
 	| 'channel_update'
 	| 'keyboard_update'
@@ -384,6 +385,7 @@ function handleInbound(msg: { type: string; payload: unknown }) {
 			break;
 		case 'typing':
 		case 'typing_stop':
+		case 'read_update':
 			emit(msg.type as WSEventType, msg.payload);
 			break;
 		case 'channel_update':

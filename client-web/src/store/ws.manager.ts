@@ -19,6 +19,7 @@ import { useVoiceStore } from './voiceStore';
 import { buildMessagePreview } from '@/utils/messagePreview';
 import { initWhisperListeners } from './whisperStore';
 import { useTypingStore } from './typingStore';
+import { useSeenStore } from './seenStore';
 import { isDirectMessage } from '@/utils/channel';
 import { isAdmin } from '@/utils/role';
 import { botKeys } from '@/domains/bots/api/bots.api';
@@ -108,6 +109,14 @@ export function initWebSocket() {
 	onWS('typing_stop', (payload: unknown) => {
 		const p = payload as { channel_id?: string; user_id?: string };
 		if (p.channel_id && p.user_id) useTypingStore.getState().clear(p.channel_id, p.user_id);
+	});
+
+	// Another member read a direct message or small group (shared only when both of you send read receipts).
+	onWS('read_update', (payload: unknown) => {
+		const p = payload as { channel_id?: string; user_id?: string; last_read_at?: string };
+		if (p.channel_id && p.user_id && p.last_read_at && p.user_id !== useAuthStore.getState().user?.id) {
+			useSeenStore.getState().note(p.channel_id, p.user_id, p.last_read_at);
+		}
 	});
 
 	onWS('close', () => {
@@ -205,6 +214,7 @@ export function initWebSocket() {
 			// A mention that arrives in the open chat joins the "jump to next mention" list.
 			if (mention !== 'none') useMentionStore.getState().add(msg.channel_id, [msg.id]);
 			wsSendReadReceipt(msg.channel_id);
+			useChannelStore.getState().markChannelRead(msg.channel_id, msg.sent_at);
 		} else {
 			incrementUnread(msg.channel_id);
 			

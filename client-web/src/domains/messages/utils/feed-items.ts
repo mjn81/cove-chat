@@ -8,8 +8,13 @@ type FeedMessage = Message & { text?: string };
 export type FeedItem =
 	| { type: 'date'; label: string; id: string }
 	| { type: 'header'; id: string }
+	/** The "N new messages" divider; it sits directly above the first unread message. */
+	| { type: 'unread'; count: number; id: string }
 	| { type: 'event'; event: PinEvent; id: string }
 	| { type: 'msg'; msg: FeedMessage; grouped: boolean; id: string };
+
+/** Row id of the "N new messages" divider. */
+export const UNREAD_DIVIDER_ID = 'unread-divider';
 
 /** Messages from one sender closer together than this share a header. */
 const GROUP_WINDOW_MS = 300_000;
@@ -34,6 +39,7 @@ export function buildFeedItems(
 	hasNextPage: boolean,
 	labels: DayLabels,
 	headerWhenEmpty = false,
+	unreadDivider?: { beforeId: string; count: number } | null,
 	events: PinEvent[] = [],
 ): FeedItem[] {
 	const labelByDay = new Map<string, string>();
@@ -55,12 +61,18 @@ export function buildFeedItems(
 	for (let i = 0; i < messages.length; i++) {
 		const msg = messages[i];
 		const older = messages[i + 1];
+		const startsUnread = unreadDivider?.beforeId === msg.id;
+		// The divider interrupts a sender's block, so the first unread message shows its header again.
 		const grouped =
+			!startsUnread &&
 			!!older &&
 			!msg.reply_to_id &&
 			older.sender_id === msg.sender_id &&
 			Math.abs(times[i] - times[i + 1]) < GROUP_WINDOW_MS;
 		items.push({ type: 'msg', msg, grouped, id: msg.id });
+		// Newest-first order: the divider follows its message here, which puts it above the message on screen, and
+		// below the day heading when the first unread message also starts a day.
+		if (startsUnread) items.push({ type: 'unread', count: unreadDivider.count, id: UNREAD_DIVIDER_ID });
 		const olderLabel = older ? dayLabels[i + 1] : '';
 		if (dayLabels[i] !== olderLabel) items.push({ type: 'date', label: dayLabels[i], id: `date-${dayLabels[i]}` });
 	}

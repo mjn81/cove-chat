@@ -31,6 +31,8 @@ import { StickerMessage } from '@/domains/stickers/components/sticker-message';
 import { PackShareCard } from '@/domains/stickers/components/pack-share-card';
 import { BotBadge } from '@/domains/bots/components/bot-badge';
 import { DeliveryStatus } from '@/domains/federation/components/delivery-status';
+import { SeenSummary, SeenTicks } from '@/domains/messages/components/seen-status';
+import type { SeenInfo } from '@/domains/messages/utils/seen';
 import { RemoteBadge } from '@/domains/federation/components/remote-badge';
 import { otherServers } from '@/domains/federation/utils/federation';
 import { BotMessage } from '@/domains/bots/components/bot-message';
@@ -46,6 +48,8 @@ interface MessageItemProps {
 	onReply?: (msg: Message & { text?: string }) => void;
 	onForward?: (msg: Message & { text?: string }) => void;
 	replyTarget?: Message & { text?: string };
+	/** Sent / seen state of this message when it is the user's own in a chat with "Seen" receipts. */
+	seen?: SeenInfo;
 }
 
 export const MessageItem = memo(
@@ -57,8 +61,10 @@ export const MessageItem = memo(
 		onReply,
 		onForward,
 		replyTarget,
+		seen,
 	}: MessageItemProps) => {
 		const user = useAuthStore((state) => state.user);
+		const seenName = useCallback((id: string) => channel.member_names?.[id] ?? id, [channel.member_names]);
 		const { canSave, save } = useSaveMessage(channel);
 		// Pin / Unpin for people the chat lets pin (hidden in a chat shared with another server).
 		const { allowed: pinAllowed, setPin } = usePinActions(channel);
@@ -600,6 +606,7 @@ export const MessageItem = memo(
 									{isOwn && otherServers(channel).length > 0 && !msg.pending && (
 										<DeliveryStatus msg={msg} domain={otherServers(channel).join(', ')} />
 									)}
+									{isOwn && seen && !msg.pending && <SeenTicks info={seen} nameOf={seenName} />}
 								</div>
 							)}
 							{msg.pending === 'sending' && (
@@ -650,6 +657,8 @@ export const MessageItem = memo(
 					{isOwn && otherServers(channel).length > 0 && !msg.pending && msg.type !== 'text' && (
 						<DeliveryStatus msg={msg} domain={otherServers(channel).join(', ')} inline={false} />
 					)}
+					{isOwn && seen && !msg.pending && msg.type !== 'text' && <SeenTicks info={seen} nameOf={seenName} inline={false} />}
+					{isOwn && seen?.summary && !msg.pending && <SeenSummary info={seen} nameOf={seenName} />}
 				</div>
 			</div>
 			{profileUserId && (

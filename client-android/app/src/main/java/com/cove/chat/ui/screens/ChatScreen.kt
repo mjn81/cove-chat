@@ -110,6 +110,7 @@ import androidx.compose.ui.unit.sp
 import com.cove.chat.CoveApp
 import com.cove.chat.crypto.CryptoManager
 import com.cove.chat.data.SavedMessages
+import com.cove.chat.data.SeenLogic
 import com.cove.chat.data.TypingLogic
 import com.cove.chat.data.model.Channel
 import com.cove.chat.data.model.Message
@@ -233,6 +234,15 @@ fun ChatScreen(
     var inviteDialog by remember { mutableStateOf<String?>(null) }
     // Messages that arrived while the list was scrolled away from the bottom; shown on the jump-to-latest button.
     var newCount by remember { mutableStateOf(0) }
+    // "New messages" divider: the read marker the chat had when it was opened (frozen while it stays open), whether
+    // that has been looked up yet, whether the newest page came from the server (not only the on-device cache), and
+    // whether the list has been placed on the divider.
+    var unreadAnchor by remember(channelId) { mutableStateOf<SeenLogic.Anchor?>(null) }
+    var anchorResolved by remember(channelId) { mutableStateOf(false) }
+    var historyFresh by remember(channelId) { mutableStateOf(false) }
+    var placed by remember(channelId) { mutableStateOf(false) }
+    // The message whose "seen by" list is open.
+    var seenOpenId by remember(channelId) { mutableStateOf<String?>(null) }
     var searching by remember { mutableStateOf(false) }
     // In-chat search: the text, the filters (sender, dates, has link/file/media/voice) and whether their fields are shown.
     var filters by remember { mutableStateOf(com.cove.chat.data.model.SearchFilters()) }
@@ -325,6 +335,9 @@ fun ChatScreen(
 
     LaunchedEffect(channelId) {
         api.getChannels().onSuccess { list -> channel = list.firstOrNull { it.id == channelId } }
+        // Before the read receipt below moves the marker: the divider is placed from how things stood on opening.
+        unreadAnchor = SeenLogic.anchor(channel)
+        anchorResolved = true
         val unreadMentions = channel?.unreadMentions ?: 0
         if (unreadMentions > 0) {
             api.getMentionIds(channelId, unreadMentions).onSuccess { mentionCycler.seed(it); mentionCount = mentionCycler.count }
@@ -335,6 +348,7 @@ fun ChatScreen(
             com.cove.chat.data.local.ClientCache.writeMessages(channelId, it.items)
             olderCursor = it.nextCursor
             hasMore = it.hasMore
+            historyFresh = true
         }
     }
     // What was sent, edited or deleted while the socket was down is not sent again (the server also disconnects a
@@ -561,6 +575,77 @@ fun ChatScreen(
             val label = com.cove.chat.ui.components.t("Saved from")
             val ok = batch.all { forwardMessage(it, savedChannel.id, SavedMessages.header(label, source, it.sentAt)) }
             toast(if (ok) "Saved to Saved Messages" else "Couldn't save the message.")
+        }
+    }
+
+    // First unread message and where the divider goes (the message's own row carries it above its content).
+    val firstUnread = remember(messages, unreadAnchor, hasMore) {
+        unreadAnchor?.let { SeenLogic.findFirstUnread(messages, it.lastReadAt, me, hasMore) }
+    }
+    val dividerIndex = remember(messages, firstUnread) { SeenLogic.dividerIndex(messages, firstUnread?.id) }
+
+    /** Scrolls so the divider row sits at the top edge of the list, the unread messages following below it. */
+    suspend fun scrollToDivider(animated: Boolean) {
+        val idx = dividerIndex
+        if (idx < 0) return
+        listState.scrollToItem(idx)
+        delay(32)
+        val size = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == idx }?.size ?: return
+        val room = (listState.layoutInfo.viewportSize.height - size).coerceAtLeast(0)
+        if (animated) listState.animateScrollToItem(idx, -room) else listState.scrollToItem(idx, -room)
+    }
+
+    // The chat opens on the divider instead of the bottom: older pages are loaded until the first unread message is
+    // there, then the list scrolls to it once. The next open starts again from the new read marker.
+    LaunchedEffect(anchorResolved, unreadAnchor, historyFresh, firstUnread, messages.size, hasMore, loadingMore) {
+        if (!anchorResolved || placed) return@LaunchedEffect
+        if (unreadAnchor == null) { placed = true; return@LaunchedEffect }
+        val fu = firstUnread
+        if (!historyFresh || fu == null) return@LaunchedEffect
+        if (!fu.settled) {
+            if (!loadingMore && hasMore) {
+                loadingMore = true
+                api.getMessages(channelId, pageSize, cursor = olderCursor).onSuccess { older ->
+                    messages = messages + older.items.filter { o -> messages.none { it.id == o.id } }
+                    olderCursor = older.nextCursor
+                    hasMore = older.hasMore
+                }.onFailure { hasMore = false }
+                loadingMore = false
+            }
+            return@LaunchedEffect
+        }
+        placed = true
+        scrollToDivider(animated = false)
+    }
+
+    // The jump control: 0 = divider on screen (or none), 1 = it is further up (older), 2 = it is further down.
+    val unreadPill by remember(dividerIndex, placed) {
+        derivedStateOf {
+            if (!placed || dividerIndex < 0) 0
+            else {
+                val visible = listState.layoutInfo.visibleItemsInfo
+                when {
+                    visible.isEmpty() || visible.any { it.index == dividerIndex } -> 0
+                    dividerIndex > visible.last().index -> 1
+                    else -> 2
+                }
+            }
+        }
+    }
+
+    // "Seen" receipts: when each member last read this chat (direct messages and small groups only).
+    val readState by ws.readState.collectAsState()
+    val seenOn = SeenLogic.enabled(channel, app.preferencesManager.sendReadReceipts)
+    val seenInfo = remember(seenOn, messages, readState[channelId]) {
+        if (seenOn) SeenLogic.compute(messages, me, readState[channelId].orEmpty()) else emptyMap()
+    }
+    // Loaded when the chat opens and after every reconnect (read_update events are not replayed).
+    LaunchedEffect(channelId, seenOn) {
+        if (!seenOn) return@LaunchedEffect
+        ws.connectionState.collect { up ->
+            if (up) api.getChannelMembers(channelId).onSuccess { list ->
+                ws.loadReads(channelId, list.filter { it.id != me && it.lastReadAt != null }.associate { it.id to it.lastReadAt!! })
+            }
         }
     }
 
@@ -815,6 +900,8 @@ fun ChatScreen(
                     ((parseInstant(m.sentAt)?.epochSecond ?: 0) - (parseInstant(older.sentAt)?.epochSecond ?: 0)) < 300
                 Column(Modifier.fillMaxWidth()) {
                     if (newDay) m.localDate()?.let { DaySeparator(dayLabel(it)) }
+                    val startsUnread = firstUnread?.id == m.id
+                    if (startsUnread) unreadAnchor?.let { UnreadDivider(it.count) }
                     MessageRow(
                         m = m,
                         author = nameOf(m.senderId),
@@ -832,7 +919,11 @@ fun ChatScreen(
                             }
                         },
                         avatarId = channel?.memberAvatars?.get(m.senderId),
-                        showHeader = !sameBlock,
+                        showHeader = !sameBlock || startsUnread,
+                        seen = seenInfo[m.id],
+                        seenName = { id -> nameOf(id) },
+                        seenExpanded = seenOpenId == m.id,
+                        onToggleSeen = { seenOpenId = if (seenOpenId == m.id) null else m.id },
                         selected = m.id in selectedIds,
                         selecting = selecting,
                         highlighted = highlightId == m.id,
@@ -859,6 +950,16 @@ fun ChatScreen(
                 }
             }
             item(key = "welcome") { if (isSaved) SavedEmptyState() else WelcomeHeader(title, isDm) }
+        }
+
+        // Jump to the first unread message while its divider is outside the view.
+        androidx.compose.animation.AnimatedVisibility(
+            visible = unreadPill != 0,
+            modifier = Modifier.align(Alignment.TopCenter).padding(top = 10.dp),
+            enter = androidx.compose.animation.scaleIn() + androidx.compose.animation.fadeIn(),
+            exit = androidx.compose.animation.scaleOut() + androidx.compose.animation.fadeOut()
+        ) {
+            UnreadPill(unreadAnchor?.count ?: 0, above = unreadPill == 1, onClick = { scope.launch { scrollToDivider(animated = true) } })
         }
 
         androidx.compose.animation.AnimatedVisibility(
@@ -1201,6 +1302,11 @@ private fun MessageRow(
     remoteDomain: String?,
     /** The other server of this federated DM when the message is your own; null otherwise (no delivery UI). */
     deliveryDomain: String?,
+    /** Sent / seen state of this message when it is your own in a chat with "Seen" receipts; null otherwise. */
+    seen: SeenLogic.Info?,
+    seenName: (String) -> String,
+    seenExpanded: Boolean,
+    onToggleSeen: () -> Unit,
     botPendingId: String?,
     botDoneId: String?,
     onBotPress: (customId: String) -> Unit,
@@ -1376,7 +1482,11 @@ private fun MessageRow(
                         modifier = Modifier.weight(1f, fill = false), onMention = onMention, onInvite = onInvite, onLongPress = onLongPress,
                         document = document,
                         strongMentions = if (mentionsMe) strongMentions else emptySet(),
-                        endBadge = if (delivery?.second == "delivered") ({ com.cove.chat.ui.components.DeliveryTick(delivery!!.first) }) else null
+                        endBadge = when {
+                            delivery?.second == "delivered" -> ({ com.cove.chat.ui.components.DeliveryTick(delivery!!.first) })
+                            seen != null -> ({ SeenTicks(seen, onToggleSeen) })
+                            else -> null
+                        }
                     )
                     if (m.editedAt != null) {
                         Spacer(Modifier.width(6.dp))
@@ -1391,6 +1501,9 @@ private fun MessageRow(
                         modifier = Modifier.padding(top = 2.dp)
                     )
                 }
+                // Files, voice notes and the like have no text line to carry the ticks: they get a row of their own.
+                if (seen != null && !plainTextFlow) SeenTicks(seen, onToggleSeen, Modifier.padding(top = 2.dp))
+                if (seen != null) SeenFooter(seen, seenName, seenExpanded, onToggleSeen)
                 ReactionChips(m.reactions, onToggleReaction, onShowWho)
             }
         }

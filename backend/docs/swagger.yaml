@@ -761,6 +761,11 @@ definitions:
         type: string
       last_message_type:
         type: string
+      last_read_at:
+        description: |-
+          LastReadAt is when the caller last read the chat (their own read marker). Clients use it to place the "New
+          messages" divider above the first unread message when the chat is opened.
+        type: string
       member_avatars:
         additionalProperties:
           type: string
@@ -1458,6 +1463,8 @@ definitions:
       id:
         example: a3f4...
         type: string
+      send_read_receipts:
+        type: boolean
       send_typing_indicators:
         type: boolean
       server_role:
@@ -2155,6 +2162,8 @@ definitions:
         type: string
       password:
         type: string
+      send_read_receipts:
+        type: boolean
       send_typing_indicators:
         type: boolean
       status_preference:
@@ -2237,6 +2246,16 @@ definitions:
         type: boolean
       is_remote:
         description: 'IsRemote marks a user of another server: their address is name@domain.'
+        type: boolean
+      last_read_at:
+        description: |-
+          LastReadAt is only filled in on the member list of a direct message or small group (up to 20 members, this
+          server only): when that member last read the chat. It is left out for the caller, for members who turned read
+          receipts off or who have a block with the caller in either direction, and for everyone when the caller turned them off.
+        type: string
+      send_read_receipts:
+        description: SendReadReceipts is only filled in for the caller's own account;
+          false means read receipts ("Seen") are off.
         type: boolean
       send_typing_indicators:
         description: SendTypingIndicators is only filled in for the caller's own account;
@@ -5600,6 +5619,7 @@ paths:
     get:
       description: |-
         Paged (`{items, next_cursor}`). Profiles are loaded only for the page that is served.
+        In a direct message or a group of up to 20 members on this server, each other member also carries `last_read_at` (their "Seen" receipt), left out for members who turned read receipts off or have a block with the caller in either direction, and for everyone when the caller turned them off.
         **Access:** Channel Member.
       parameters:
       - description: Channel ID
