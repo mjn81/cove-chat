@@ -50,7 +50,7 @@ export function AdminsPanel() {
 		<div className="space-y-6">
 			<p className="text-sm text-muted-foreground">{t('admin.admins.description')}</p>
 
-			<ul className="divide-y divide-border rounded-lg border border-border bg-card">
+			<ul className="divide-y divide-border/60 overflow-hidden rounded-xl bg-card">
 				{accounts.data?.admins.map((a) => (
 					<li key={a.id} className="flex items-center gap-3 px-4 py-3">
 						<ShieldCheck size={16} className="text-muted-foreground" />

@@ -24,7 +24,7 @@ export const RelationshipCard = ({
 	status,
 	actions,
 }: RelationshipCardProps) => (
-	<div className="group flex items-center justify-between rounded-xl border border-border/60 bg-card/60 p-3 transition hover:border-border">
+	<div className="group flex items-center justify-between rounded-xl bg-card p-3 transition hover:bg-accent/50">
 		<div className="flex min-w-0 items-center gap-3">
 			<div className="relative shrink-0">
 				<Avatar userId={userId} avatarId={avatarId} size={40} />

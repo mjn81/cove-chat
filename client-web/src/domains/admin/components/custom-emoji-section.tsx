@@ -71,7 +71,7 @@ export function CustomEmojiSection() {
 			) : (
 				<ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
 					{items.map((item) => (
-						<li key={item.name} className="flex items-center gap-3 rounded-md border border-border bg-card p-2">
+						<li key={item.name} className="flex items-center gap-3 rounded-xl bg-card p-2">
 							<CustomEmojiImage name={item.name} url={item.url} size={32} />
 							<span className="min-w-0 flex-1 truncate text-sm text-foreground">:{item.name}:</span>
 							<Button

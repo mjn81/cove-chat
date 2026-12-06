@@ -48,12 +48,12 @@ describe('built-in registry', () => {
 });
 
 /**
- * Cove is the shipped look and must stay byte-for-byte what it was, so its two known sub-AA pairs (white on the
- * light terracotta primary at 4.0:1, white on the dark destructive red) are grandfathered at the hard minimum of 3:1.
+ * Cove is the shipped look and must stay byte-for-byte what it was, so its one known sub-AA pair (the destructive red; was also white on the
+ * old light primary at 4.0:1, now fixed) is grandfathered at the hard minimum of 3:1.
  * Every other built-in is held to full AA.
  */
 const GRANDFATHERED = (name: string) => name.startsWith('cove/');
-const AA = (name: string) => (GRANDFATHERED(name) ? 3 : 4.5);
+const AA = () => 4.5;
 
 describe.each(VARIANTS)('%s', (name, tokens) => {
 	it('defines every token with a canonical value and nothing else', () => {
@@ -75,14 +75,14 @@ describe.each(VARIANTS)('%s', (name, tokens) => {
 		expect(contrastRatio(t.foreground, t.background)).toBeGreaterThanOrEqual(4.5);
 		expect(contrastRatio(t['card-foreground'], t.card)).toBeGreaterThanOrEqual(4.5);
 		expect(contrastRatio(t['popover-foreground'], t.popover)).toBeGreaterThanOrEqual(4.5);
-		expect(contrastRatio(t['primary-foreground'], t.primary)).toBeGreaterThanOrEqual(AA(name));
+		expect(contrastRatio(t['primary-foreground'], t.primary)).toBeGreaterThanOrEqual(AA());
 	});
 
 	it('keeps secondary text and the accent state readable', () => {
 		const t = tokens as Record<string, string>;
 		expect(contrastRatio(t['muted-foreground'], t.background)).toBeGreaterThanOrEqual(3);
 		expect(contrastRatio(t['muted-foreground'], t.muted)).toBeGreaterThanOrEqual(3);
-		expect(contrastRatio(t['accent-foreground'], t.accent)).toBeGreaterThanOrEqual(AA(name));
+		expect(contrastRatio(t['accent-foreground'], t.accent)).toBeGreaterThanOrEqual(AA());
 		expect(contrastRatio(t['destructive-foreground'], t.destructive)).toBeGreaterThanOrEqual(3);
 	});
 });

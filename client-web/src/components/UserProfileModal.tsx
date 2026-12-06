@@ -8,14 +8,30 @@ import { IconButton } from '@/components/icon-button';
 import { ModalShell } from '@/components/modal-shell';
 import { cn } from '@/lib/utils';
 import { logger } from '@/utils/logger';
-import { Button } from '@/components/ui/button';
 import { useAuthStore } from '@/store/store';
 import { apiGetUser, getFileUrl } from '@/api/client';
 import { Avatar as MinidenticonAvatar } from '@/components/Avatar';
 import { ProfilePhotoViewerModal } from '@/components/ProfilePhotoViewerModal';
 import { evictStaleAvatars, prewarmAvatars } from '@/lib/avatarCache';
-import type { User } from '@/types/api';
+import type { Channel, User } from '@/types/api';
+import { normalizeStatus } from '@/domains/users/utils/status';
+import { GroupedSection } from '@/components/grouped-list';
+import { ChannelFilesTab } from '@/components/Chat/files/ChannelFilesTab';
+import { DeleteChatModal } from '@/components/Chat/DeleteChatModal';
+import { ExportChatDialog } from '@/domains/export/components/export-chat-dialog';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { useChatPrefsActions } from '@/domains/channels/hooks/use-chat-prefs-actions';
+import { isMuted, MUTE_DURATIONS } from '@/domains/channels/utils/chat-prefs';
+import { useVoiceChat } from '@/hooks/useVoiceChat';
+import { isSystemChannel } from '@/utils/channel';
 import {
+	Bell,
+	BellOff,
+	Download,
+	MoreHorizontal,
+	Phone,
+	Search,
+	Trash2,
 	MessageSquare,
 	UserPlus,
 	UserCheck,
@@ -39,13 +55,54 @@ interface UserProfileModalProps {
 	channelId?: string;
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
+	/** The direct chat with this user, when the profile is opened from it: adds call, mute, search, shared content, export and delete. */
+	dmChannel?: Channel;
+	/** Opens the search box of the chat (the "search in chat" action). */
+	onSearchInChat?: () => void;
+	/** Scrolls the chat to a message (from the shared Links tab). */
+	onJumpToMessage?: (messageId: string) => void;
 }
+
+/** One label over value line of the info group. */
+const InfoLine: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
+	<div className="flex flex-col gap-0.5 py-2.5">
+		<span className="text-xs text-muted-foreground">{label}</span>
+		<span className="text-sm text-foreground">{children}</span>
+	</div>
+);
+
+/** One tappable line of the actions group: icon, label, no box of its own. */
+const ActionLine: React.FC<{
+	icon: React.ReactNode;
+	onClick: () => void;
+	children: React.ReactNode;
+	destructive?: boolean;
+	disabled?: boolean;
+	testId?: string;
+}> = ({ icon, onClick, children, destructive, disabled, testId }) => (
+	<button
+		type="button"
+		onClick={onClick}
+		disabled={disabled}
+		data-testid={testId}
+		className={cn(
+			'flex w-full items-center gap-3 py-3 text-start text-sm transition-colors hover:bg-accent/50 disabled:opacity-50',
+			destructive ? 'text-destructive' : 'text-foreground',
+		)}
+	>
+		<span className="shrink-0">{icon}</span>
+		<span className="min-w-0 flex-1 truncate">{children}</span>
+	</button>
+);
 
 export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 	userId,
 	channelId,
 	open,
 	onOpenChange,
+	dmChannel,
+	onSearchInChat,
+	onJumpToMessage,
 }) => {
 	const { t } = useTranslation();
 	const currentUser = useAuthStore((state) => state.user);
@@ -53,6 +110,9 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 	const incomingRequests = useAuthStore((state) => state.incomingRequests);
 	const relationshipAction = useAuthStore((state) => state.relationshipAction);
 	const openDirectMessage = useOpenDirectMessage();
+	const prefs = useChatPrefsActions();
+	const { startVoice, callsBlocked } = useVoiceChat();
+	const liveDm = useChannelStore((state) => (dmChannel ? state.channels.find((c) => c.id === dmChannel.id) ?? dmChannel : undefined));
 
 	const [targetUser, setTargetUser] = useState<User | null>(null);
 	const [isLoading, setIsLoading] = useState(false);
@@ -60,6 +120,8 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 	const [actionLoading, setActionLoading] = useState(false);
 	const [isFullscreenOpen, setIsFullscreenOpen] = useState(false);
 	const [showReport, setShowReport] = useState(false);
+	const [showExport, setShowExport] = useState(false);
+	const [showDelete, setShowDelete] = useState(false);
 
 	const isMe = currentUser?.id === userId;
 
@@ -145,7 +207,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 	const handleStartDM = async () => {
 		if (!userId) return;
 		try {
-			await openDirectMessage(userId);
+			if (!liveDm) await openDirectMessage(userId);
 			onOpenChange(false);
 		} catch (err) {
 			logger.error('Failed to start DM', { error: String(err) });
@@ -156,6 +218,13 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 	if (!open || !userId) return null;
 
 	const currentPhotoId = photos[activePhotoIndex];
+	const canFriend = !isMe && !targetUser?.is_remote;
+	const username = targetUser?.username || t('profile.user_fallback');
+	const statusKey = normalizeStatus(targetUser?.status);
+	const muted = liveDm ? isMuted(liveDm) : false;
+	const canCall = Boolean(liveDm) && !isMe && !targetUser?.is_remote && !isSystemChannel(liveDm as Channel);
+
+	const tile = 'flex min-w-0 flex-1 flex-col items-center justify-start gap-1 rounded-xl bg-background px-1 py-2.5 text-xs font-medium text-primary transition-colors hover:bg-accent disabled:opacity-50';
 
 	return (
 		<>
@@ -163,23 +232,23 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 				open={open}
 				onOpenChange={onOpenChange}
 				title={t('profile.title')}
-				size="sm"
+				size="md"
 				chromeless
 			>
 				{/* Profile Banner: user-chosen colour, falls back to the theme primary */}
 				<div
 					style={{ backgroundColor: targetUser?.banner_color || 'hsl(var(--primary))' }}
-					className="relative h-28 w-full transition-colors"
+					className="relative h-24 w-full transition-colors"
 				/>
 
-				<div className="-mt-14 flex flex-col gap-4 px-6 pb-6">
-					{/* Avatar carousel */}
-					<div className="flex items-end justify-between">
+				<div className="-mt-12 flex flex-col gap-5 px-5 pb-6 sm:px-6">
+					{/* Header: avatar, name, @username, status, bio */}
+					<div className="flex flex-col items-center gap-1 text-center">
 						<div className="group/avatar relative">
 							<div
 								onClick={() => currentPhotoId && setIsFullscreenOpen(true)}
 								className={cn(
-									'relative flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border-[5px] border-card bg-muted',
+									'relative flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border-4 border-card bg-muted',
 									currentPhotoId && 'cursor-pointer',
 								)}
 								title={currentPhotoId ? t('profile.view_fullscreen') : undefined}
@@ -238,7 +307,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 
 						{/* Photo dots indicator */}
 						{photos.length > 1 && (
-							<div className="flex items-center gap-1.5 pb-2">
+							<div className="flex items-center gap-1.5 pt-1">
 								{photos.map((_, idx) => (
 									<button
 										key={idx}
@@ -255,129 +324,193 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 								))}
 							</div>
 						)}
-					</div>
 
-					{/* Username & domain */}
-					<div className="flex flex-col gap-0.5">
-						<div className="flex items-center gap-2 text-xl font-bold text-foreground">
-							{targetUser?.username || t('profile.user_fallback')}
-							<span className="text-xs font-medium text-muted-foreground">
-								{targetUser?.is_remote ? `@${targetUser.domain}` : `~${targetUser?.domain || 'localhost'}`}
-							</span>
-						</div>
+						<h2 className="mt-2 max-w-full truncate text-xl font-semibold text-foreground">{username}</h2>
+						<p className={cn('text-sm', statusKey === 'online' ? 'text-success' : 'text-muted-foreground')} data-testid="profile-status">
+							{t(`status.${statusKey}`)}
+						</p>
 						{targetUser?.custom_msg && (
-							<p className="mt-1 text-sm italic text-muted-foreground">
-								"{targetUser.custom_msg}"
+							<p dir="auto" className="mt-1 max-w-full whitespace-pre-wrap break-words text-sm text-muted-foreground">
+								{targetUser.custom_msg}
 							</p>
 						)}
 					</div>
 
-					{/* Actions */}
+					{/* Action row: message, call, mute, search in chat, more */}
 					{!isMe && (
-						<div className="flex flex-col gap-2 border-t border-border pt-3">
-							<div className="flex items-center gap-2">
-								<Button type="button" onClick={handleStartDM} className="flex-1">
-									<MessageSquare size={16} />
-									<span>{t('profile.message')}</span>
-								</Button>
-
-								{!targetUser?.is_remote && relStatus === 'friend' && (
-									<Button
-										type="button"
-										variant="secondary"
-										disabled={actionLoading}
-										onClick={() => handleAction('remove')}
-										className="hover:bg-destructive/10 hover:text-destructive"
-										title={t('profile.remove_friend')}
-									>
-										<UserCheck size={16} className="text-success" />
-										<span>{t('profile.friends')}</span>
-									</Button>
-								)}
-
-								{!targetUser?.is_remote && relStatus === 'requested' && (
-									<Button
-										type="button"
-										variant="secondary"
-										disabled={actionLoading}
-										onClick={() => handleAction('cancel')}
-										title={t('profile.cancel_request')}
-									>
-										<Clock size={16} className="text-warning" />
-										<span>{t('profile.requested')}</span>
-									</Button>
-								)}
-
-								{!targetUser?.is_remote && relStatus === 'incoming' && (
-									<Button
-										type="button"
-										disabled={actionLoading}
-										onClick={() => handleAction('accept')}
-										className="bg-success text-success-foreground hover:bg-success/90"
-									>
-										<Check size={16} />
-										<span>{t('profile.accept_request')}</span>
-									</Button>
-								)}
-
-								{!targetUser?.is_remote && relStatus === 'none' && (
-									<Button
-										type="button"
-										variant="secondary"
-										disabled={actionLoading}
-										onClick={() => handleAction('request')}
-									>
-										<UserPlus size={16} />
-										<span>{t('profile.add_friend')}</span>
-									</Button>
-								)}
-							</div>
-
-							{/* Report / Block / Unblock */}
-							<div className="flex justify-end gap-1">
-								{userId && canReportUser(userId, currentUser?.id, userId.startsWith('system:')) && (
-									<Button
-										type="button"
-										variant="ghost"
-										size="sm"
-										onClick={() => setShowReport(true)}
-										className="h-7 gap-1 px-2 text-xs text-muted-foreground hover:text-destructive"
-										data-testid="report-user"
-									>
-										<Flag size={13} />
-										<span>{t('reports.report_user')}</span>
-									</Button>
-								)}
-								{relStatus === 'blocked' ? (
-									<Button
-										type="button"
-										variant="ghost"
-										size="sm"
-										disabled={actionLoading}
-										onClick={() => handleAction('unblock')}
-										className="h-7 gap-1 px-2 text-xs text-primary"
-									>
-										<ShieldCheck size={13} />
-										<span>{t('profile.unblock')}</span>
-									</Button>
+						<div className="flex gap-2" data-testid="profile-actions">
+							<button type="button" onClick={handleStartDM} className={tile}>
+								<MessageSquare size={20} />
+								<span className="max-w-full break-words text-center leading-tight">{t('profile.message')}</span>
+							</button>
+							{canCall && liveDm && (
+								<button
+									type="button"
+									onClick={() => {
+										startVoice(liveDm.id);
+										onOpenChange(false);
+									}}
+									aria-disabled={callsBlocked}
+									className={cn(tile, callsBlocked && 'opacity-50')}
+								>
+									<Phone size={20} />
+									<span className="max-w-full break-words text-center leading-tight">{t('profile.call')}</span>
+								</button>
+							)}
+							{liveDm &&
+								(muted ? (
+									<button type="button" onClick={() => void prefs.mute(liveDm.id, null)} className={tile}>
+										<Bell size={20} />
+										<span className="max-w-full break-words text-center leading-tight">{t('sidebar.unmute')}</span>
+									</button>
 								) : (
-									<Button
-										type="button"
-										variant="ghost"
-										size="sm"
-										disabled={actionLoading}
-										onClick={() => handleAction('block')}
-										className="h-7 gap-1 px-2 text-xs text-muted-foreground hover:text-destructive"
-									>
-										<ShieldAlert size={13} />
-										<span>{t('profile.block')}</span>
-									</Button>
-								)}
-							</div>
+									<DropdownMenu>
+										<DropdownMenuTrigger asChild>
+											<button type="button" className={tile}>
+												<BellOff size={20} />
+												<span className="max-w-full break-words text-center leading-tight">{t('sidebar.mute')}</span>
+											</button>
+										</DropdownMenuTrigger>
+										<DropdownMenuContent align="center">
+											{MUTE_DURATIONS.map((d) => (
+												<DropdownMenuItem key={d} onClick={() => void prefs.mute(liveDm.id, d)}>
+													{t(`sidebar.mute_for.${d}`)}
+												</DropdownMenuItem>
+											))}
+										</DropdownMenuContent>
+									</DropdownMenu>
+								))}
+							{liveDm && onSearchInChat && (
+								<button
+									type="button"
+									onClick={() => {
+										onOpenChange(false);
+										onSearchInChat();
+									}}
+									className={tile}
+								>
+									<Search size={20} />
+									<span className="max-w-full break-words text-center leading-tight">{t('profile.search_in_chat')}</span>
+								</button>
+							)}
+							{canFriend && (
+								<DropdownMenu>
+									<DropdownMenuTrigger asChild>
+										<button type="button" className={tile} aria-label={t('profile.more')}>
+											<MoreHorizontal size={20} />
+											<span className="max-w-full break-words text-center leading-tight">{t('profile.more')}</span>
+										</button>
+									</DropdownMenuTrigger>
+									<DropdownMenuContent align="end">
+										{relStatus === 'friend' && (
+											<DropdownMenuItem disabled={actionLoading} onClick={() => handleAction('remove')}>
+												<UserCheck size={16} className="me-2 text-success" />
+												{t('profile.remove_friend')}
+											</DropdownMenuItem>
+										)}
+										{relStatus === 'requested' && (
+											<DropdownMenuItem disabled={actionLoading} onClick={() => handleAction('cancel')}>
+												<Clock size={16} className="me-2 text-warning" />
+												{t('profile.cancel_request')}
+											</DropdownMenuItem>
+										)}
+										{relStatus === 'incoming' && (
+											<DropdownMenuItem disabled={actionLoading} onClick={() => handleAction('accept')}>
+												<Check size={16} className="me-2 text-success" />
+												{t('profile.accept_request')}
+											</DropdownMenuItem>
+										)}
+										{relStatus === 'none' && (
+											<DropdownMenuItem disabled={actionLoading} onClick={() => handleAction('request')}>
+												<UserPlus size={16} className="me-2" />
+												{t('profile.add_friend')}
+											</DropdownMenuItem>
+										)}
+										{relStatus === 'blocked' && (
+											<DropdownMenuItem disabled={actionLoading} onClick={() => handleAction('unblock')}>
+												<ShieldCheck size={16} className="me-2" />
+												{t('profile.unblock')}
+											</DropdownMenuItem>
+										)}
+									</DropdownMenuContent>
+								</DropdownMenu>
+							)}
 						</div>
+					)}
+
+					{/* Info rows */}
+					<GroupedSection title={t('profile.info')} tone="background">
+						<InfoLine label={t('profile.username')}>
+							<span dir="ltr">
+								@{targetUser?.username || '…'}
+								<span className="text-muted-foreground">
+									{targetUser?.is_remote ? `@${targetUser.domain}` : ` ~${targetUser?.domain || 'localhost'}`}
+								</span>
+							</span>
+						</InfoLine>
+						<InfoLine label={t('profile.status')}>{t(`status.${statusKey}`)}</InfoLine>
+					</GroupedSection>
+
+					{/* Shared content of the direct chat, inline */}
+					{liveDm && (
+						<section className="flex min-w-0 flex-col gap-1.5" data-testid="profile-shared">
+							<h3 className="px-4 text-xs font-medium uppercase tracking-wide text-muted-foreground">{t('profile.shared')}</h3>
+							<ChannelFilesTab
+								channelId={liveDm.id}
+								memberNames={liveDm.member_names}
+								filters={['media', 'files', 'links', 'gifs']}
+								onJumpToMessage={
+									onJumpToMessage &&
+									((id) => {
+										onOpenChange(false);
+										onJumpToMessage(id);
+									})
+								}
+							/>
+						</section>
+					)}
+
+					{/* Further actions: export chat, report, block, delete chat */}
+					{!isMe && (
+						<GroupedSection title={t('profile.actions')} tone="background">
+							{liveDm && (
+								<ActionLine icon={<Download size={18} />} onClick={() => setShowExport(true)} testId="export-chat-item">
+									{t('export.menu_item')}
+								</ActionLine>
+							)}
+							{canReportUser(userId, currentUser?.id, userId.startsWith('system:')) && (
+								<ActionLine icon={<Flag size={18} />} onClick={() => setShowReport(true)} testId="report-user" destructive>
+									{t('reports.report_user')}
+								</ActionLine>
+							)}
+							{relStatus === 'blocked' ? (
+								<ActionLine icon={<ShieldCheck size={18} />} disabled={actionLoading} onClick={() => handleAction('unblock')}>
+									{t('profile.unblock')}
+								</ActionLine>
+							) : (
+								<ActionLine icon={<ShieldAlert size={18} />} disabled={actionLoading} onClick={() => handleAction('block')} destructive>
+									{t('profile.block')}
+								</ActionLine>
+							)}
+							{liveDm && (
+								<ActionLine icon={<Trash2 size={18} />} onClick={() => setShowDelete(true)} testId="delete-chat-item" destructive>
+									{t('profile.delete_chat')}
+								</ActionLine>
+							)}
+						</GroupedSection>
 					)}
 				</div>
 			</ModalShell>
+
+			{showExport && liveDm && <ExportChatDialog channel={liveDm} open onOpenChange={setShowExport} />}
+			{showDelete && liveDm && (
+				<DeleteChatModal
+					channel={liveDm}
+					isOpen
+					onClose={() => setShowDelete(false)}
+					onDeleted={() => onOpenChange(false)}
+				/>
+			)}
 
 			{showReport && userId && (
 				<ReportDialog target={{ kind: 'user', userId, channel: channelId ? useChannelStore.getState().channels.find((c) => c.id === channelId) : undefined }} onOpenChange={setShowReport} />

@@ -14,34 +14,34 @@
   :root,
   .dark {
     color-scheme: dark;
-    --background: 20 6% 13%; /* #23201F */
-    --foreground: 25 10% 90%; /* #E8E5E3 */
+    --background: 20 5% 12%; /* #201E1D */
+    --foreground: 25 10% 92%; /* #EDEAE8 */
 
-    --card: 20 6% 17%; /* #2E2A29 */
-    --card-foreground: 25 10% 90%; /* #E8E5E3 */
+    --card: 20 5% 16%; /* #2B2827 */
+    --card-foreground: 25 10% 92%; /* #EDEAE8 */
 
-    --popover: 20 6% 10%; /* #1B1918 */
-    --popover-foreground: 25 10% 90%; /* #E8E5E3 */
+    --popover: 20 5% 9%; /* #181716 */
+    --popover-foreground: 25 10% 92%; /* #EDEAE8 */
 
-    --primary: 13 59% 63%; /* #D9826A terracotta */
+    --primary: 13 62% 66%; /* #DE8A73 terracotta, 6.6:1 with --primary-foreground */
     --primary-foreground: 14 53% 11%; /* #2A140D */
 
-    --secondary: 20 6% 17%; /* #2E2A29 */
-    --secondary-foreground: 25 10% 90%; /* #E8E5E3 */
+    --secondary: 20 5% 16%; /* #2B2827 */
+    --secondary-foreground: 25 10% 92%; /* #EDEAE8 */
 
-    --muted: 20 6% 17%; /* #2E2A29 */
-    --muted-foreground: 22 6% 66%; /* #AEA7A3 */
+    --muted: 20 5% 16%; /* #2B2827 */
+    --muted-foreground: 22 6% 68%; /* #B2ACA9 */
 
-    --accent: 20 6% 22%; /* #3B3735 */
-    --accent-foreground: 25 10% 90%; /* #E8E5E3 */
+    --accent: 20 5% 21%; /* #383533 */
+    --accent-foreground: 25 10% 92%; /* #EDEAE8 */
 
     --destructive: 355 83% 66%; /* #F0616D */
     --draft: var(--destructive); /* "Draft:" prefix in the chat list; follows the theme danger colour so it keeps its contrast */
     --destructive-foreground: 0 0% 100%;
 
-    --border: 20 6% 26%; /* #46413E */
-    --input: 20 6% 26%; /* #46413E */
-    --ring: 13 59% 63%;
+    --border: 20 4% 25%; /* #434140 */
+    --input: 20 4% 25%; /* #434140 */
+    --ring: 13 62% 66%;
 
     --mention-background: 38 44% 16%; /* #3B2E17 */
     --mention-foreground: 39 88% 68%; /* #F5C265 */
@@ -54,39 +54,39 @@
     --overlay: 0 0% 0%; /* scrim / controls drawn over video and images; use with an opacity suffix, e.g. bg-overlay/60 */
     --overlay-foreground: 0 0% 100%;
 
-    --radius: 0.5rem;
+    --radius: 0.625rem;
   }
 
   .light {
     color-scheme: light;
     --background: 0 0% 100%; /* #FFFFFF */
-    --foreground: 24 19% 11%; /* #201A16 */
+    --foreground: 24 16% 11%; /* #201B17 */
 
-    --card: 30 36% 96%; /* #F8F4F0 sidebar / panels */
-    --card-foreground: 24 19% 11%;
+    --card: 30 20% 96%; /* #F7F5F3 sidebar / panels */
+    --card-foreground: 24 16% 11%;
 
     --popover: 0 0% 100%; /* #FFFFFF */
-    --popover-foreground: 24 19% 11%;
+    --popover-foreground: 24 16% 11%;
 
-    --primary: 12 51% 53%; /* #C4624A terracotta */
+    --primary: 12 58% 45%; /* #B54B30 terracotta, 4.8:1 with white; also readable as link text on --background and --card */
     --primary-foreground: 0 0% 100%; /* #FFFFFF */
 
-    --secondary: 30 36% 96%; /* #F8F4F0 */
-    --secondary-foreground: 24 19% 11%;
+    --secondary: 30 20% 96%; /* #F7F5F3 */
+    --secondary-foreground: 24 16% 11%;
 
-    --muted: 30 36% 96%; /* #F8F4F0 */
-    --muted-foreground: 26 9% 44%; /* #7A6E65 */
+    --muted: 30 20% 96%; /* #F7F5F3 */
+    --muted-foreground: 26 9% 40%; /* #6F655D */
 
-    --accent: 30 30% 91%; /* #EFE8E1 hover */
-    --accent-foreground: 24 19% 11%;
+    --accent: 30 18% 92%; /* #EEEBE7 hover */
+    --accent-foreground: 24 16% 11%;
 
-    --destructive: 0 66% 53%; /* #D63A3A */
+    --destructive: 0 68% 48%; /* #CE2727 */
     --draft: var(--destructive); /* "Draft:" prefix in the chat list; follows the theme danger colour so it keeps its contrast */
     --destructive-foreground: 0 0% 100%;
 
-    --border: 30 28% 87%; /* #E8DFD6 */
-    --input: 30 28% 87%;
-    --ring: 12 51% 53%;
+    --border: 30 16% 88%; /* #E5E1DC */
+    --input: 30 16% 88%;
+    --ring: 12 58% 45%;
 
     --mention-background: 45 100% 88%; /* #FFF0C2 */
     --mention-foreground: 39 100% 27%; /* #8A5A00 */

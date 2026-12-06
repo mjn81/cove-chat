@@ -512,7 +512,8 @@
 			"empty": "No files here yet.",
 			"load_failed": "Couldn't load the files.",
 			"empty_hint": "Files, voice notes and media shared in this chat show up here.",
-			"unnamed": "Unnamed file"
+			"unnamed": "Unnamed file",
+			"filter_files": "Files"
 		}
 	},
 	"savedMessages": {
@@ -664,7 +665,17 @@
 		"photo_title_user": "Photo of {{name}}",
 		"photo_counter": "{{current}} of {{total}}",
 		"download_photo": "Download photo",
-		"photo_unavailable": "Image not available"
+		"photo_unavailable": "Image not available",
+		"call": "Call",
+		"search_in_chat": "Search in chat",
+		"more": "More",
+		"info": "Info",
+		"username": "Username",
+		"about": "About",
+		"status": "Status",
+		"shared": "Shared content",
+		"delete_chat": "Delete chat",
+		"actions": "Actions"
 	},
 	"window": {
 		"minimize": "Minimize",

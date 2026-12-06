@@ -25,7 +25,7 @@ function SecretRow({ label, value }: SecretRowProps) {
 	return (
 		<div className="space-y-1.5">
 			<p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{label}</p>
-			<div className="flex items-center gap-2 rounded-md border border-border bg-muted p-2">
+			<div className="flex items-center gap-2 rounded-lg bg-background p-2">
 				<code className="min-w-0 flex-1 select-all break-all font-mono text-xs" dir="ltr">
 					{value}
 				</code>

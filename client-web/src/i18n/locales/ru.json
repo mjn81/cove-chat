@@ -528,7 +528,8 @@
 			"empty": "Файлов пока нет.",
 			"load_failed": "Не удалось загрузить файлы.",
 			"empty_hint": "Файлы, голосовые сообщения и медиа из этого чата появятся здесь.",
-			"unnamed": "Файл без названия"
+			"unnamed": "Файл без названия",
+			"filter_files": "Файлы"
 		}
 	},
 	"savedMessages": {
@@ -680,7 +681,17 @@
 		"photo_title_user": "Фото пользователя {{name}}",
 		"photo_counter": "{{current}} из {{total}}",
 		"download_photo": "Скачать фото",
-		"photo_unavailable": "Изображение недоступно"
+		"photo_unavailable": "Изображение недоступно",
+		"call": "Позвонить",
+		"search_in_chat": "Поиск в чате",
+		"more": "Ещё",
+		"info": "Информация",
+		"username": "Имя пользователя",
+		"about": "О себе",
+		"status": "Статус",
+		"shared": "Общий контент",
+		"delete_chat": "Удалить чат",
+		"actions": "Действия"
 	},
 	"window": {
 		"minimize": "Свернуть",

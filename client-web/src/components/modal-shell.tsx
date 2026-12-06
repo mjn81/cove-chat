@@ -16,13 +16,13 @@ import { cn } from '@/lib/utils';
  * `md` forms, `lg` settings/lists, `media` full-bleed viewers and recorders.
  */
 const modalContentVariants = cva(
-	'gap-0 overflow-hidden border-border p-0 shadow-none',
+	'gap-0 overflow-hidden border-border/60 p-0 shadow-xl',
 	{
 		variants: {
 			size: {
-				sm: 'max-w-sm rounded-lg bg-card',
-				md: 'max-w-md rounded-lg bg-card',
-				lg: 'max-w-2xl rounded-lg bg-card',
+				sm: 'max-w-sm rounded-2xl bg-card',
+				md: 'max-w-md rounded-2xl bg-card',
+				lg: 'max-w-2xl rounded-2xl bg-card',
 				media: 'max-w-5xl rounded-lg border-0 bg-overlay/95 text-overlay-foreground',
 			},
 		},

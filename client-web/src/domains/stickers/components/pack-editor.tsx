@@ -117,7 +117,7 @@ export function PackEditor({ packId, onBack }: { packId: string; onBack: () => v
 			) : (
 				<ul className="grid grid-cols-3 gap-3 sm:grid-cols-4">
 					{items.map((item, i) => (
-						<li key={item.id} className="flex flex-col items-center gap-1 rounded-md border border-border bg-card p-2">
+						<li key={item.id} className="flex flex-col items-center gap-1 rounded-xl bg-background p-2">
 							<StickerImage path={item.url} alt={item.emoji ?? ''} size={80} />
 							<span className="h-5 text-sm">{item.emoji}</span>
 							<div className="flex items-center gap-0.5">

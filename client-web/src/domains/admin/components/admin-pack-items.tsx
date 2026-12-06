@@ -39,7 +39,7 @@ export function AdminPackItems({ packId, onOpenChange }: { packId: string | null
 					{!editable && <p className="text-xs text-muted-foreground">{t('admin.packs.builtin_readonly')}</p>}
 					<ul className="grid grid-cols-3 gap-3 sm:grid-cols-4">
 						{items.map((item, i) => (
-							<li key={item.id} className="flex flex-col items-center gap-1 rounded-md border border-border bg-card p-2">
+							<li key={item.id} className="flex flex-col items-center gap-1 rounded-xl bg-card p-2">
 								<StickerImage path={item.url} alt={item.emoji ?? ''} size={72} />
 								<span className="h-5 text-sm">{item.emoji}</span>
 								{editable && (

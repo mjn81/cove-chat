@@ -12,7 +12,7 @@ export const AppearanceTab = () => {
 
 	return (
 		<div className="w-full max-w-[500px] mx-auto animate-in fade-in slide-in-from-right-4 duration-300">
-			<h2 className="text-xl font-bold text-foreground mb-5">
+			<h2 className="text-2xl font-semibold tracking-tight text-foreground mb-5">
 				{t('settings.appearance')}
 			</h2>
 
@@ -33,7 +33,7 @@ export const AppearanceTab = () => {
 					<h3 className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider mb-3">
 						{t('settings.language')}
 					</h3>
-					<div className="space-y-1 bg-secondary/50 rounded-md overflow-hidden p-1 shadow-inner border border-border/50">
+					<div className="divide-y divide-border/60 bg-card rounded-xl overflow-hidden">
 						{[
 							{ id: 'en', name: 'English', local: 'English' },
 							{ id: 'fa', name: 'Persian', local: 'فارسی' },
@@ -44,7 +44,7 @@ export const AppearanceTab = () => {
 							<button
 								key={lang.id}
 								onClick={() => changeLanguage(lang.id)}
-								className={`w-full flex items-center justify-between px-3 py-2 rounded transition-colors text-sm font-medium cursor-pointer select-none ${
+								className={`w-full flex items-center justify-between px-4 py-2.5 transition-colors text-sm font-medium cursor-pointer select-none ${
 									i18n.language.startsWith(lang.id)
 										? 'bg-accent text-accent-foreground'
 										: 'text-foreground hover:bg-accent/50'

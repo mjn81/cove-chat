@@ -59,7 +59,7 @@ import com.cove.chat.ui.theme.CoveTheme
 import kotlinx.coroutines.launch
 
 /** A `#RRGGBB` banner colour from the profile, or null when it is missing or malformed. */
-private fun parseBanner(hex: String?): Color? {
+internal fun parseBanner(hex: String?): Color? {
     val h = hex?.removePrefix("#") ?: return null
     if (h.length != 6) return null
     val rgb = h.toLongOrNull(16) ?: return null
@@ -68,7 +68,7 @@ private fun parseBanner(hex: String?): Color? {
 
 /** One quick action: a round icon over a short label, like the row under a Telegram profile photo. */
 @Composable
-private fun ActionTile(icon: ImageVector, label: String, enabled: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+internal fun ActionTile(icon: ImageVector, label: String, enabled: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val c = CoveTheme.extendedColors
     val tint = if (enabled) MaterialTheme.colorScheme.primary else c.textMuted.copy(alpha = 0.5f)
     Column(

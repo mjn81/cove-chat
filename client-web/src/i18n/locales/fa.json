@@ -485,7 +485,8 @@
       "empty": "هنوز فایلی وجود ندارد.",
       "load_failed": "بارگذاری فایل‌ها ممکن نشد.",
       "empty_hint": "فایل‌ها، پیام‌های صوتی و رسانه‌هایی که در این گفتگو ارسال شوند اینجا نمایش داده می‌شوند.",
-      "unnamed": "فایل بدون نام"
+      "unnamed": "فایل بدون نام",
+      "filter_files": "فایل‌ها"
     }
   },
   "savedMessages": {
@@ -664,7 +665,17 @@
     "photo_title_user": "عکس {{name}}",
     "photo_counter": "{{current}} از {{total}}",
     "download_photo": "دانلود عکس",
-    "photo_unavailable": "تصویر در دسترس نیست"
+    "photo_unavailable": "تصویر در دسترس نیست",
+    "call": "تماس",
+    "search_in_chat": "جستجو در گفتگو",
+    "more": "بیشتر",
+    "info": "اطلاعات",
+    "username": "نام کاربری",
+    "about": "درباره",
+    "status": "وضعیت",
+    "shared": "محتوای مشترک",
+    "delete_chat": "حذف گفتگو",
+    "actions": "اقدامات"
   },
   "window": {
     "minimize": "کوچک کردن",

@@ -55,7 +55,7 @@ export function MyStickers() {
 	};
 
 	const row = (pack: Pack, actions: React.ReactNode, onOpen: () => void) => (
-		<li key={pack.id} className="flex items-center gap-3 rounded-md border border-border bg-card p-3">
+		<li key={pack.id} className="flex items-center gap-3 rounded-xl bg-card p-3">
 			<button type="button" onClick={onOpen} className="flex min-w-0 flex-1 items-center gap-3 text-start">
 				<span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-muted/40">
 					{pack.cover_url ? <StickerImage path={pack.cover_url} alt="" size={40} /> : <Sticker className="h-5 w-5 text-muted-foreground" />}
@@ -94,7 +94,7 @@ export function MyStickers() {
 				</Button>
 			</div>
 			{can !== 'ok' && (
-				<p role="status" className="rounded-md border border-border bg-muted/40 p-3 text-sm text-muted-foreground">
+				<p role="status" className="rounded-xl bg-muted/40 p-3 text-sm text-muted-foreground">
 					{t(can === 'uploads_disabled' ? 'stickers.problems.uploads_disabled' : 'stickers.problems.pack_limit')}
 				</p>
 			)}

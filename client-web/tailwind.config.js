@@ -84,7 +84,7 @@ export default {
         "copy-pop": "copy-pop 1400ms ease-out forwards",
       },
       fontFamily: {
-        sans: ["Vazirmatn", "var(--emoji-font)", "ui-sans-serif", "system-ui", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "Helvetica Neue", "Arial", "Noto Sans", "sans-serif"],
+        sans: ["-apple-system", "BlinkMacSystemFont", "SF Pro Text", "Vazirmatn", "var(--emoji-font)", "ui-sans-serif", "system-ui", "Segoe UI", "Roboto", "Helvetica Neue", "Arial", "Noto Sans", "sans-serif"],
       },
     },
   },

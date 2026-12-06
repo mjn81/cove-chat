@@ -1,15 +1,13 @@
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowUpRight, CornerUpLeft, Link2, Loader2 } from 'lucide-react';
-import { EmptyState } from '@/components/empty-state';
+import { CornerUpLeft, Link2, Loader2 } from 'lucide-react';
 
+import { EmptyState } from '@/components/empty-state';
+import { GroupedSection } from '@/components/grouped-list';
 import { Button } from '@/components/ui/button';
 import type { LinkRow } from '@/lib/history-filter';
-
-/** First characters of a message, for the one-line snippet under a link. */
-function snippet(text: string): string {
-	const flat = text.replace(/\s+/g, ' ').trim();
-	return flat.length > 160 ? `${flat.slice(0, 160)}…` : flat;
-}
+import { formatLocale } from '@/utils/locale';
+import { groupByMonth, linkInitial, linkTitle, monthLabel } from './channel-files';
 
 interface Props {
 	rows: LinkRow[];
@@ -22,60 +20,57 @@ interface Props {
 }
 
 /**
- * The Links tab: every web link shared in the chat, newest first, found by scanning the decrypted history on this
- * device. Each row shows the domain, the link, who sent it and when, a snippet of the message, and a jump action.
+ * The Links tab: every web link shared in the chat, newest first and grouped by month, found by scanning the
+ * decrypted history on this device. A row is a favicon-style tile, the title, the domain and who sent it.
  */
 export function ChannelLinksList({ rows, memberNames, scanning, complete, failed, onScanMore, onJump }: Props) {
 	const { t } = useTranslation();
+	const locale = formatLocale();
+	const groups = useMemo(() => groupByMonth(rows, (r) => r.message.sent_at), [rows]);
 	return (
-		<div className="flex min-w-0 flex-col gap-3" data-testid="channel-links">
-			{rows.length > 0 && (
-				<ul className="divide-y divide-border rounded-lg border border-border bg-card text-sm">
-					{rows.map((r) => (
-						<li key={`${r.message.id}:${r.url}`} className="flex min-w-0 flex-col gap-1 px-3 py-2">
+		<div className="flex min-w-0 flex-col gap-4" data-testid="channel-links">
+			{groups.map((g) => (
+				<GroupedSection key={g.key} title={monthLabel(g.date, locale)} tone="background">
+					{g.items.map((r) => (
+						<div key={`${r.message.id}:${r.url}`} data-testid="link-row" className="flex min-w-0 items-center gap-3 py-2.5">
+							<span
+								aria-hidden
+								className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-base font-semibold text-primary"
+							>
+								{linkInitial(r.domain)}
+							</span>
 							<a
 								href={r.url}
 								target="_blank"
 								rel="noopener noreferrer nofollow"
 								title={t('channel.files.links_open')}
-								className="flex min-w-0 items-center gap-1 font-medium text-foreground hover:underline"
+								className="min-w-0 flex-1 text-start"
 							>
-								<span className="truncate">{r.domain}</span>
-								<ArrowUpRight size={14} className="shrink-0 rtl:-scale-x-100" />
+								<span dir="auto" className="block truncate text-sm font-medium text-foreground hover:underline">{linkTitle(r)}</span>
+								<span dir="ltr" className="block truncate text-start text-xs text-primary">{r.domain}</span>
+								<span className="block truncate text-xs text-muted-foreground">
+									{memberNames?.[r.message.sender_id] || r.message.sender_id}
+									{' · '}
+									<bdi dir="ltr">{new Date(r.message.sent_at).toLocaleDateString(locale, { dateStyle: 'medium' })}</bdi>
+								</span>
 							</a>
-							<a
-								href={r.url}
-								target="_blank"
-								rel="noopener noreferrer nofollow"
-								dir="ltr"
-								className="truncate text-start text-xs text-primary hover:underline"
-							>
-								{r.url}
-							</a>
-							<span className="text-xs text-muted-foreground">
-								{memberNames?.[r.message.sender_id] || r.message.sender_id}
-								{' · '}
-								<bdi dir="ltr">{new Date(r.message.sent_at).toLocaleDateString(undefined, { dateStyle: 'medium' })}</bdi>
-							</span>
-							{snippet(r.message.text) && (
-								<span className="line-clamp-2 break-words text-xs text-muted-foreground">{snippet(r.message.text)}</span>
-							)}
 							{onJump && (
 								<Button
 									type="button"
 									variant="ghost"
-									size="sm"
-									className="h-7 w-fit gap-1 px-2 text-xs"
+									size="icon"
+									className="h-8 w-8 shrink-0 text-muted-foreground"
+									aria-label={t('channel.files.links_jump')}
+									title={t('channel.files.links_jump')}
 									onClick={() => onJump(r.message.id)}
 								>
-									<CornerUpLeft size={13} className="rtl:-scale-x-100" />
-									{t('channel.files.links_jump')}
+									<CornerUpLeft size={15} className="rtl:-scale-x-100" />
 								</Button>
 							)}
-						</li>
+						</div>
 					))}
-				</ul>
-			)}
+				</GroupedSection>
+			))}
 
 			{scanning && (
 				<p className="flex items-center gap-2 text-sm text-muted-foreground">

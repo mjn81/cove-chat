@@ -86,7 +86,7 @@ export function RegistrationPanel() {
 
 				{invites.data?.length ? (
 					<>
-					<ul className="divide-y divide-border rounded-lg border border-border bg-card">
+					<ul className="divide-y divide-border/60 overflow-hidden rounded-xl bg-card">
 						{invites.data.map((inv) => {
 							const status = liveInviteStatus(inv);
 							return (

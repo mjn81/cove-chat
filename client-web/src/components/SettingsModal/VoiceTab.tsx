@@ -107,7 +107,7 @@ export const VoiceTab = () => {
 
 	return (
 		<div className="w-full max-w-[500px] mx-auto animate-in fade-in slide-in-from-right-4 duration-300">
-			<h2 className="text-xl font-bold text-foreground mb-5">
+			<h2 className="text-2xl font-semibold tracking-tight text-foreground mb-5">
 				{t('settings.voice_video')}
 			</h2>
 
@@ -193,7 +193,7 @@ export const VoiceTab = () => {
 				</section>
 
 				{/* Additional Info */}
-				<section className="bg-primary/5 border border-primary/10 rounded-lg p-4">
+				<section className="bg-primary/5 rounded-xl p-4">
 					<div className="flex gap-3">
 						<div className="mt-0.5">
 							<Mic className="text-primary" size={20} />

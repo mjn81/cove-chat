@@ -485,7 +485,8 @@
       "empty": "لا توجد ملفات بعد.",
       "load_failed": "تعذّر تحميل الملفات.",
       "empty_hint": "الملفات والرسائل الصوتية والوسائط المشاركة في هذه المحادثة تظهر هنا.",
-      "unnamed": "ملف بلا اسم"
+      "unnamed": "ملف بلا اسم",
+      "filter_files": "الملفات"
     }
   },
   "savedMessages": {
@@ -664,7 +665,17 @@
     "photo_title_user": "صورة {{name}}",
     "photo_counter": "{{current}} من {{total}}",
     "download_photo": "تنزيل الصورة",
-    "photo_unavailable": "الصورة غير متاحة"
+    "photo_unavailable": "الصورة غير متاحة",
+    "call": "اتصال",
+    "search_in_chat": "بحث في المحادثة",
+    "more": "المزيد",
+    "info": "معلومات",
+    "username": "اسم المستخدم",
+    "about": "نبذة",
+    "status": "الحالة",
+    "shared": "المحتوى المشترك",
+    "delete_chat": "حذف المحادثة",
+    "actions": "إجراءات"
   },
   "window": {
     "minimize": "تصغير",

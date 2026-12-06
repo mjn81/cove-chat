@@ -141,7 +141,7 @@ function InstallDialog({ channelId, onClose }: { channelId: string; onClose: () 
 							}
 						/>
 						<ScopePicker value={scopes} onChange={setScopes} />
-						<p className="rounded-md border border-border bg-muted p-3 text-xs text-muted-foreground">{t('bots.channel.consent')}</p>
+						<p className="rounded-xl bg-background p-3 text-xs text-muted-foreground">{t('bots.channel.consent')}</p>
 					</>
 				)}
 			</div>

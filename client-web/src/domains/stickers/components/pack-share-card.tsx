@@ -47,7 +47,7 @@ export function PackShareCard({ packId }: { packId: string }) {
 
 	return (
 		<>
-			<div className="flex w-72 max-w-full items-center gap-3 rounded-lg border border-border bg-card p-3">
+			<div className="flex w-72 max-w-full items-center gap-3 rounded-xl bg-background p-3">
 				<button
 					type="button"
 					onClick={() => setPreview(true)}

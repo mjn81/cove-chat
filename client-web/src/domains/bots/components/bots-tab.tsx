@@ -39,12 +39,12 @@ export function BotsTab() {
 	return (
 		<div className="space-y-6">
 			<div>
-				<h2 className="text-xl font-bold text-foreground">{t('bots.list.title')}</h2>
+				<h2 className="text-2xl font-semibold tracking-tight text-foreground">{t('bots.list.title')}</h2>
 				<p className="mt-1 text-sm text-muted-foreground">{t('bots.list.subtitle')}</p>
 			</div>
 
 			{data && !data.enabled && (
-				<p className="rounded-md border border-border bg-muted p-3 text-sm">{t('bots.list.disabled_server')}</p>
+				<p className="rounded-xl bg-muted p-3 text-sm">{t('bots.list.disabled_server')}</p>
 			)}
 
 			<div className="space-y-2">

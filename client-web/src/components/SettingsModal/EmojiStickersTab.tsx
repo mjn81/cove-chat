@@ -21,7 +21,7 @@ export const EmojiStickersTab = () => {
 
 	return (
 		<div className="space-y-8">
-			<h2 className="text-xl font-bold text-foreground">{t('emoji.settings.tab')}</h2>
+			<h2 className="text-2xl font-semibold tracking-tight text-foreground">{t('emoji.settings.tab')}</h2>
 			<EmojiSettings />
 			{supports('stickers') && (
 				<>

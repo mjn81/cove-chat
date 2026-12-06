@@ -80,10 +80,10 @@ export const AccountTab = () => {
 
 	return (
 		<div className="mx-auto w-full max-w-[500px] pb-8 animate-in fade-in slide-in-from-right-4 duration-300">
-			<h2 className="mb-5 text-xl font-bold text-foreground">{t('settings.my_account')}</h2>
+			<h2 className="mb-6 text-2xl font-semibold tracking-tight text-foreground">{t('settings.my_account')}</h2>
 
 			{/* Profile card */}
-			<div className="mb-6 overflow-hidden rounded-lg border border-border/50 bg-secondary/50">
+			<div className="mb-8 overflow-hidden rounded-xl bg-card">
 				<div
 					onClick={() => setShowColorPicker((v) => !v)}
 					style={{ backgroundColor: profile.bannerColor || 'hsl(var(--primary))' }}
@@ -156,7 +156,7 @@ export const AccountTab = () => {
 
 					<StatusPicker />
 
-					<div className="space-y-1.5 border-t border-border/40 pt-3">
+					<div className="space-y-1.5 border-t border-border/60 pt-4">
 						<div className="flex items-center justify-between">
 							<label
 								htmlFor="account-bio"
@@ -183,7 +183,7 @@ export const AccountTab = () => {
 				</div>
 
 				{profile.isDirty && (
-					<div className="flex items-center justify-between border-t border-border/60 bg-secondary/80 px-5 py-3 animate-in fade-in slide-in-from-top-1 duration-150">
+					<div className="flex items-center justify-between border-t border-border/60 bg-accent/40 px-5 py-3 animate-in fade-in slide-in-from-top-1 duration-150">
 						<span className="text-xs font-semibold text-foreground">{t('settings.unsaved_changes')}</span>
 						<div className="flex items-center gap-2">
 							<Button variant="ghost" size="sm" onClick={handleReset} disabled={profile.isSaving} className="h-8 px-3 text-xs font-semibold">
@@ -205,11 +205,11 @@ export const AccountTab = () => {
 			</div>
 
 			{/* Password */}
-			<div className="mb-6 rounded-lg border border-border/50 bg-secondary/30 p-4">
-				<h3 className="mb-4 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+			<div className="mb-8 flex flex-col gap-1.5">
+				<h3 className="px-4 text-xs font-medium uppercase tracking-wide text-muted-foreground">
 					{t('settings.password_change')}
 				</h3>
-				<div className="grid gap-4">
+				<div className="grid gap-4 rounded-xl bg-card p-4">
 					<FormField label={t('account.current_password')}>
 						{(c) => (
 							<Input
@@ -249,14 +249,16 @@ export const AccountTab = () => {
 			</div>
 
 			{/* Account removal */}
-			<div className="border-t border-border pt-6">
-				<h3 className="mb-3 text-[11px] font-bold uppercase tracking-wider text-destructive">
+			<div className="flex flex-col gap-1.5">
+				<h3 className="px-4 text-xs font-medium uppercase tracking-wide text-destructive">
 					{t('settings.account_removal')}
 				</h3>
-				<p className="mb-4 text-xs leading-relaxed text-muted-foreground">{t('settings.delete_description')}</p>
-				<Button variant="destructive" className="h-9 px-6 font-bold" onClick={() => setShowDeleteConfirm(true)}>
-					{t('settings.delete_account')}
-				</Button>
+				<div className="flex flex-col items-start gap-3 rounded-xl bg-card p-4">
+					<p className="text-xs leading-relaxed text-muted-foreground">{t('settings.delete_description')}</p>
+					<Button variant="destructive" className="h-9 px-6 font-semibold" onClick={() => setShowDeleteConfirm(true)}>
+						{t('settings.delete_account')}
+					</Button>
+				</div>
 				<StepUpDialog
 					open={showDeleteConfirm}
 					onOpenChange={setShowDeleteConfirm}

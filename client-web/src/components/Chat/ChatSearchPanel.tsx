@@ -112,7 +112,7 @@ export function ChatSearchPanel({ channel, filters, onFiltersChange, onJump, sho
 					<p className="text-sm text-muted-foreground">{t('chat_search.no_results')}</p>
 				)}
 				{results.length > 0 && (
-					<ul className="divide-y divide-border rounded-lg border border-border bg-card text-sm">
+					<ul className="divide-y divide-border/60 overflow-hidden rounded-xl bg-background text-sm">
 						{results.slice(0, limit).map((m) => (
 							<li key={m.id}>
 								<button

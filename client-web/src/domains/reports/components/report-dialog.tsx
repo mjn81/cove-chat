@@ -104,7 +104,7 @@ export function ReportDialog({ target, onOpenChange }: ReportDialogProps) {
 					/>
 				</div>
 				{isMessage && (
-					<div className="flex items-start gap-2 rounded-md border border-border bg-muted p-3">
+					<div className="flex items-start gap-2 rounded-xl bg-background p-3">
 						<Checkbox id="report-share" checked={share} onCheckedChange={(v) => setShare(v === true)} className="mt-0.5" />
 						<div className="space-y-1">
 							<Label htmlFor="report-share" className="cursor-pointer">

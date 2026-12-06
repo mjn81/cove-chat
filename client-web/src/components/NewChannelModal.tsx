@@ -212,7 +212,7 @@ export default function NewChannelModal({ onClose }: NewChannelModalProps) {
 								)}
 							</FormField>
 
-							<div className="rounded-md border border-border bg-muted px-3">
+							<div className="rounded-lg bg-background px-3">
 								<SettingRow
 									title={
 										isPrivate ? t('channel.new.private_title') : t('channel.new.public_title')

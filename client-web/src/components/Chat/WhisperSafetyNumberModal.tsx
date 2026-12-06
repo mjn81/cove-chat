@@ -42,7 +42,7 @@ export const WhisperSafetyNumberModal: React.FC = () => {
 			}
 		>
 			<div className="space-y-4">
-				<div className="space-y-1.5 rounded-md border border-border bg-muted p-3.5 text-xs text-muted-foreground">
+				<div className="space-y-1.5 rounded-xl bg-background p-3.5 text-xs text-muted-foreground">
 					<div className="flex items-center gap-1.5 font-medium text-foreground">
 						<Info className="h-3.5 w-3.5 text-primary" />
 						<span>{t('whisper.safety.mitm_title')}</span>
@@ -92,7 +92,7 @@ export const WhisperSafetyNumberModal: React.FC = () => {
 				</div>
 
 				<SettingRow
-					className="rounded-md border border-border bg-muted px-3.5"
+					className="rounded-lg bg-background px-3.5"
 					title={t('whisper.safety.mark_verified')}
 					description={t('whisper.safety.mark_verified_desc')}
 				>
