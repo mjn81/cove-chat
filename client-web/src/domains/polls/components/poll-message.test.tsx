@@ -46,11 +46,19 @@ describe('PollMessage', () => {
 	});
 
 	it('votes with the whole new selection and retracts on a second tap', () => {
-		view(make({ poll_state: { counts: [0, 0], total_voters: 0, closed: false, my_votes: [1], voters: [[], []] } }));
-		fireEvent.click(screen.getByRole('radio', { name: /Pizza/ }));
-		expect(ws.vote).toHaveBeenLastCalledWith('c1', 'm1', [0]);
+		view(make({ poll_state: { counts: [0, 1], total_voters: 1, closed: false, my_votes: [1], voters: [[], []] } }));
 		fireEvent.click(screen.getByRole('radio', { name: /Sushi/ }));
 		expect(ws.vote).toHaveBeenLastCalledWith('c1', 'm1', []);
+		fireEvent.click(screen.getByRole('radio', { name: /Pizza/ }));
+		expect(ws.vote).toHaveBeenLastCalledWith('c1', 'm1', [0]);
+	});
+
+	it('quick taps on a multiple-choice poll build on each other before the first one re-renders', () => {
+		view(make({}, { options: 2, multiple: true, anonymous: false }));
+		fireEvent.click(screen.getByRole('checkbox', { name: /Pizza/ }));
+		fireEvent.click(screen.getByRole('checkbox', { name: /Sushi/ }));
+		expect(ws.vote).toHaveBeenNthCalledWith(1, 'c1', 'm1', [0]);
+		expect(ws.vote).toHaveBeenNthCalledWith(2, 'c1', 'm1', [0, 1]);
 	});
 
 	it('does not take votes on a closed poll', () => {

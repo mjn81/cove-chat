@@ -88,6 +88,12 @@ describe('pinSnippet', () => {
 		expect(long.endsWith('…')).toBe(true);
 	});
 
+	it('reads a poll as its question, and falls back to the kind name when the body is unreadable', () => {
+		expect(pinSnippet({ type: 'poll', text: '{"q":"Lunch\\nspot?","o":["a","b"]}' })).toBe('📊 Lunch spot?');
+		expect(pinSnippet({ type: 'poll', text: 'not json' })).toBeNull();
+		expect(pinSnippet({ type: 'poll' })).toBeNull();
+	});
+
 	it('has no text for media and empty messages, so the caller names the kind', () => {
 		expect(pinSnippet({ type: 'file', text: '{"name":"a.png"}' })).toBeNull();
 		expect(pinSnippet({ type: 'text', text: '  ' })).toBeNull();

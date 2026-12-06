@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { enUS, faIR, arSA, ru, tr } from 'date-fns/locale';
@@ -56,9 +56,17 @@ export function PollMessage({ msg, channel }: PollMessageProps) {
 	const settings = msg.poll;
 	const sending = !!msg.pending;
 
+	// The selection as of the last tap, so two quick taps (before the first one re-renders) build on each other
+	// instead of the second one starting from the stale render.
+	const mineRef = useRef(state.my_votes);
+	useEffect(() => {
+		mineRef.current = state.my_votes;
+	}, [state.my_votes]);
+
 	const vote = useCallback(
 		(selection: number[]) => {
 			if (!settings || closed || sending) return;
+			mineRef.current = selection;
 			queryClient.setQueryData(['messages', channel.id], (old: any) =>
 				mapPollMessage(old, msg.id, (m) => applyLocalVote(m, myId, selection)),
 			);
@@ -138,7 +146,7 @@ export function PollMessage({ msg, channel }: PollMessageProps) {
 								disabled={closed || sending}
 								role={settings.multiple ? 'checkbox' : 'radio'}
 								aria-checked={mine}
-								onClick={() => vote(nextSelection(state.my_votes, i, settings.multiple))}
+								onClick={() => vote(nextSelection(mineRef.current, i, settings.multiple))}
 								className={cn(
 									'relative flex w-full items-center gap-2 overflow-hidden rounded-lg border px-2.5 py-2 text-start text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
 									mine ? 'border-primary/60' : 'border-border',

@@ -59,6 +59,10 @@ describe('canSaveMessage', () => {
 		expect(canSaveMessage(msg('text', 'hi', 's1'), saved)).toBe(false);
 		expect(canSaveMessage(msg('text', '[decryption failed]'), group)).toBe(false);
 	});
+
+	it('hides Save for polls (a copy would lose the settings and votes)', () => {
+		expect(canSaveMessage(msg('poll', '{"q":"a","o":["b","c"]}'), group)).toBe(false);
+	});
 });
 
 describe('saveMessageToSaved', () => {
