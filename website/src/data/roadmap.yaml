@@ -140,6 +140,11 @@ phases:
         title: "Links tab and message search filters"
         note: "See every link shared in a chat, and search messages by sender, date and whether they have a link, file, media or voice note. It all runs on your device over the decrypted history, so the server never sees what you search for."
         date: "2026-12-06"
+      - id: link-previews
+        area: privacy
+        title: "Secure link previews"
+        note: "A card with the title, description and picture of the first link in a message. The sender's app fetches the page (on the device in the desktop and Android apps; through your server only if the admin turns that on, off by default) and sends the preview inside the encrypted message, so other members never contact the site and the server never learns the link. You can switch it off, or drop it for one message."
+        date: "2026-12-06"
       - id: alerts
         area: clients
         title: "Whisper and call alerts"
@@ -258,10 +263,6 @@ phases:
     subtitle: Polish, privacy and media
     status: planned
     items:
-      - id: link-previews
-        area: privacy
-        title: "Secure link previews"
-        note: "Caching proxy so sites never see user IPs."
       - id: voice-dsp
         area: calls
         title: "Noise suppression and AGC controls"

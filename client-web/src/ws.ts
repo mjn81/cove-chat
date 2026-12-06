@@ -566,6 +566,8 @@ export async function wsSendMessage(
 	compression: string = 'none',
 	replyToId?: string,
 	mentions?: MentionMeta,
+	/** Encrypted link preview (lib/link-preview.ts `encodePreview`); text messages only. */
+	preview?: string,
 ): Promise<boolean> {
 	const key = useCryptoStore.getState().channelKeys.get(channelId);
 
@@ -601,6 +603,7 @@ export async function wsSendMessage(
 			compression,
 			reply_to_id: replyToId,
 			...mentionFields(mentions),
+			...(preview && type === 'text' ? { preview } : {}),
 		},
 	});
 }

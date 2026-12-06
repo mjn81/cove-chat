@@ -19,6 +19,12 @@ import { useMentions } from '../hooks/use-mentions';
 import { canMentionAll } from '../utils/mention-meta';
 import { useSendMedia } from '../hooks/use-send-media';
 import { useSendText } from '../hooks/use-send-text';
+import { findLastEditableMessage } from '../utils/last-own-message';
+import { useLinkPreview } from '../hooks/use-link-preview';
+import { useLinkPreviewSettings } from '../store/link-preview-settings.store';
+import { LinkPreviewChip } from './link-preview-chip';
+import { useGetServerInfo } from '@/domains/auth/api/use-get-server-info';
+import { isWails } from '@/utils/wails';
 import { useTypingSender } from '../hooks/use-typing-sender';
 import { TypingIndicator } from './typing-indicator';
 import { AttachMenu } from '@/components/attach-menu';
@@ -106,6 +112,14 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 	const filePicker = useFilePicker(attachments.add);
 	const mentions = useMentions(channel.id, inputRef, canMentionAll(channel.user_role, channel.members?.length ?? 0));
 	const sendText = useSendText(channel.id);
+	// Link preview: built on this device (desktop) or through the server when the admin enabled that. Never in
+	// Whisper rooms (they have their own composer) and never when the user switched previews off.
+	const previewSetting = useLinkPreviewSettings((s) => s.enabled);
+	const { data: serverInfo } = useGetServerInfo();
+	const serverFetch = serverInfo?.link_preview === true;
+	const preview = useLinkPreview(channel.id, inputText, previewSetting && (isWails() || serverFetch), serverFetch);
+	const buildPreview = preview.buildForSend;
+	const resetPreview = preview.reset;
 	useTypingSender(channel.id, inputText, user?.send_typing_indicators !== false);
 	const sendSticker = useSendSticker(channel.id);
 	const shortcodes = useShortcodeAutocomplete();
@@ -142,8 +156,9 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 				return;
 			}
 			await attachments.sendAll(channel.id, channelKey);
-			if (text) sendText(text, replyTo?.id);
+			if (text) sendText(text, replyTo?.id, await buildPreview(text, channelKey));
 
+			resetPreview();
 			setInputText('');
 			if (replyTo) onCancelReply?.();
 		} catch (err) {
@@ -153,7 +168,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 			setSending(false);
 			inputRef.current?.focus();
 		}
-	}, [inputText, attachments, sending, channel.id, channelKey, replyTo, onCancelReply, sendText, setInputText, t, slash]);
+	}, [inputText, attachments, sending, channel.id, channelKey, replyTo, onCancelReply, sendText, setInputText, t, slash, buildPreview, resetPreview]);
 
 	const retryFile = useCallback(
 		(id: string) => {
@@ -222,9 +237,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 		// ArrowUp in an empty box edits the last own text message.
 		if (e.key === 'ArrowUp' && inputText === '' && !mentions.isOpen) {
 			e.preventDefault();
-			const lastOwn = [...messages]
-				.reverse()
-				.find((m) => m.sender_id === user?.id && m.type === 'text');
+			const lastOwn = findLastEditableMessage(messages, user?.id);
 			if (lastOwn) {
 				window.dispatchEvent(new CustomEvent('edit-message', { detail: { messageId: lastOwn.id } }));
 			}
@@ -331,6 +344,10 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 						onRemove={attachments.remove}
 						onRetry={retryFile}
 					/>
+				)}
+
+				{preview.url && preview.status !== 'idle' && (
+					<LinkPreviewChip url={preview.url} status={preview.status} page={preview.page} onRemove={preview.dismiss} />
 				)}
 
 				<div className={cn('flex items-start', isTiny ? 'gap-1.5 px-1.5 py-2' : isSmall ? 'gap-2 px-2 py-2' : 'gap-3 px-4 py-2.5')}>

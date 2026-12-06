@@ -27,6 +27,7 @@ jobs:
       cluster: ${{ steps.f.outputs.cluster }}
       federation: ${{ steps.f.outputs.federation }}
       desktop: ${{ steps.f.outputs.desktop }}
+      linkpreview: ${{ steps.f.outputs.linkpreview }}
     steps:
       - uses: actions/checkout@v4
       - uses: dorny/paths-filter@v4
@@ -60,6 +61,11 @@ jobs:
               - '.github/workflows/ci.yml'
             desktop:
               - 'client-desktop/**'
+              - '.github/workflows/ci.yml'
+            linkpreview:
+              - 'backend/internal/linkpreview/**'
+              - 'client-desktop/internal/linkpreview/**'
+              - 'scripts/check-linkpreview-sync.sh'
               - '.github/workflows/ci.yml'
             version:
               - 'VERSION'
@@ -260,9 +266,18 @@ jobs:
       - run: go vet ./...
       - run: go test ./...
 
+  linkpreview-sync:
+    needs: changes
+    if: needs.changes.outputs.linkpreview == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: backend and desktop link preview packages are identical
+        run: bash scripts/check-linkpreview-sync.sh
+
   ci-gate:
     if: always()
-    needs: [changes, backend, backend-cross, backend-postgres, web, android, version, ops, cluster, federation, desktop]
+    needs: [changes, backend, backend-cross, backend-postgres, web, android, version, ops, cluster, federation, desktop, linkpreview-sync]
     runs-on: ubuntu-latest
     steps:
       - name: Fail if any job failed or was cancelled

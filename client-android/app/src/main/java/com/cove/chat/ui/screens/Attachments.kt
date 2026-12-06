@@ -76,7 +76,7 @@ private const val MAX_ATTACHMENT_BYTES = 25 * 1024 * 1024
 private val metaJson = Json { ignoreUnknownKeys = true; explicitNulls = false }
 
 /** Decoded-image cache keyed by file id so scrolling doesn't re-download and re-decrypt. */
-private val imageCache = object : LruCache<String, Bitmap>(24 * 1024 * 1024) {
+internal val imageCache = object : LruCache<String, Bitmap>(24 * 1024 * 1024) {
     override fun sizeOf(key: String, value: Bitmap) = value.byteCount
 }
 

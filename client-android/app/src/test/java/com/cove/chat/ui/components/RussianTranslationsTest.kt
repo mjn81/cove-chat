@@ -102,7 +102,7 @@ class RussianTranslationsTest {
             "On another server: b.fed.test", "Look this person up on b.fed.test", "Delivered to b.fed.test",
             "Waiting to be delivered to b.fed.test", "Not delivered to b.fed.test.",
             "Shared with 2 servers", "Shared with other servers: b.fed.test", "Archived (3)", "and 3 more",
-            "bob is typing", "bob and amy are typing", "5 people are typing", "Pinned 2/5", "bob pinned a message",
+            "bob is typing", "bob and amy are typing", "5 people are typing", "Pinned 2/5", "bob pinned a message", "Link preview: Example",
             "3 new messages", "3 new", "Seen by 5 people", "Seen by bob",
         )
         val used = mutableSetOf<Pattern>()

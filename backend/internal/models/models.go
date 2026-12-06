@@ -359,7 +359,14 @@ type Message struct {
 	Mentions        []string `json:"mentions,omitempty"`
 	MentionEveryone bool     `json:"mention_everyone,omitempty"`
 	MentionHere     bool     `json:"mention_here,omitempty"`
+	// Preview is an opaque blob only the sender's client and the readers' clients understand: nonce(12) followed by
+	// the AES-256-GCM encryption, under the channel key, of a link preview (docs/api-standard.md, "Link previews").
+	// The server stores and returns it untouched and never learns the URL. Text messages only; older clients ignore it.
+	Preview []byte `json:"preview,omitempty"`
 }
+
+// MaxPreviewBytes caps Message.Preview (the encrypted preview JSON; the thumbnail is a separate file).
+const MaxPreviewBytes = 16 << 10
 
 // Mention limits, enforced by the server.
 const (

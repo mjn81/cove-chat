@@ -8,4 +8,6 @@ export interface PublicServerInfo {
 	captcha_required?: boolean;
 	/** Present when the server asks people to accept a privacy notice at sign-up. `text` is Markdown. */
 	privacy_notice?: { version: string; text: string };
+	/** True when the admin enabled `POST /api/link-preview` (the server then sees previewed URLs). Absent/false by default. */
+	link_preview?: boolean;
 }

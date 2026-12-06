@@ -250,6 +250,18 @@ mode = "open"
 # notice_version = "2026-01"
 # notice_file = "privacy-notice.md"
 
+# ── Link previews ─────────────────────────────────────────────────────────
+# The cards under a message that show a link's title, description and picture are built by the SENDER's app and
+# sent inside the encrypted message, so other members never fetch the link and this server never sees it. The desktop
+# and Android apps fetch the page on the device. A browser cannot fetch other sites' pages, so the web app can ask THIS
+# server to do it (POST /api/link-preview). That is off by default: when you turn it on the server sees the URLs
+# people preview (it never logs them). Limits: http/https only, 1 MiB, 5 s, 3 redirects, no private/loopback/
+# link-local addresses (re-checked on every redirect, at connect time), results cached for a few minutes.
+# Needs a restart. With it off, the web app simply sends messages without a preview.
+[link_preview]
+# enabled = false
+# rate_per_minute = 20   # previews one account may request per minute
+
 # ── Emoji styles and stickers ─────────────────────────────────────────────
 # The emoji styles are built into the server binary (no internet needed). Users pick one of the enabled styles;
 # "native" is the device's own emoji font. default_style must be one of enabled_styles. Both keys can also be

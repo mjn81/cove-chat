@@ -180,7 +180,13 @@ apiClient.interceptors.response.use(
 			throw new AuthError(message, data);
 		}
 
-		logger.error('API error', { status, url, data });
+		// A link preview that cannot be made (blocked or non-HTML target, rate limit, feature off) is routine: the
+		// composer just shows no chip, so it must not read as an error in the console.
+		if (url.includes('/api/link-preview') && [400, 404, 422, 429, 502].includes(status ?? 0)) {
+			logger.debug('Link preview unavailable', { status, url });
+		} else {
+			logger.error('API error', { status, url, data });
+		}
 		throw new APIError(status, message, data);
 	},
 );
@@ -609,4 +615,24 @@ export interface VersionInfo {
 	api_version?: number;
 	min_client_version?: string;
 	capabilities?: string[];
+}
+
+/** The page data `POST /api/link-preview` returns (only when the admin enabled it; 404 otherwise). */
+export interface LinkPreviewResponse {
+	url: string;
+	site_name?: string;
+	title?: string;
+	description?: string;
+	image_mime?: string;
+	/** Base64 of the original picture. */
+	image?: string;
+}
+
+/**
+ * Asks the server to fetch a page for a link preview. The server sees the URL, which is why it is off by default.
+ *
+ * @throws The request error (404 when the feature is off, 422 when the page has nothing to show, 429 when rate limited).
+ */
+export async function apiLinkPreview(url: string): Promise<LinkPreviewResponse> {
+	return request<LinkPreviewResponse>(apiClient.post('/api/link-preview', { url }));
 }

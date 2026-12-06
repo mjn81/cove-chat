@@ -35,6 +35,17 @@ type Config struct {
 	Privacy      PrivacyConfig      `toml:"privacy"`
 	Cluster      ClusterConfig      `toml:"cluster"`
 	Federation   FederationConfig   `toml:"federation"`
+	LinkPreview  LinkPreviewConfig  `toml:"link_preview"`
+}
+
+// LinkPreviewConfig switches on POST /api/link-preview, the server-side page fetch the browser client uses to build
+// link previews (browsers cannot fetch other sites' pages themselves). It is OFF by default because turning it on
+// means this server sees every URL its users preview. The desktop and Android apps fetch on the device and never
+// use it. Messages carry the finished preview inside their encrypted payload either way.
+type LinkPreviewConfig struct {
+	Enabled bool `toml:"enabled"`
+	// RatePerMinute caps the previews one account may request per minute; 0 means the default of 20.
+	RatePerMinute int `toml:"rate_per_minute"`
 }
 
 // ClusterConfig makes several servers behind one address work as one (see the clustering docs). With an empty

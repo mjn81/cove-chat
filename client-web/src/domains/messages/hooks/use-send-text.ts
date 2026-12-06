@@ -28,10 +28,10 @@ export function useSendText(channelId: string) {
 	const queryClient = useQueryClient();
 	const userId = useAuthStore((s) => s.user?.id || '');
 	// The retry button must call the latest sendText; a ref avoids referencing it before it is declared.
-	const sendRef = useRef<(text: string, replyToId?: string) => void>(() => {});
+	const sendRef = useRef<(text: string, replyToId?: string, preview?: string) => void>(() => {});
 
 	const sendText = useCallback(
-		(text: string, replyToId?: string) => {
+		(text: string, replyToId?: string, preview?: string) => {
 			const localId = `local-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 			addPendingMessage(queryClient, channelId, {
 				id: localId,
@@ -47,7 +47,7 @@ export function useSendText(channelId: string) {
 				pending: 'sending',
 				_retry: () => {
 					removePendingMessage(queryClient, channelId, localId);
-					sendRef.current(text, replyToId);
+					sendRef.current(text, replyToId, preview);
 				},
 			});
 
@@ -57,7 +57,7 @@ export function useSendText(channelId: string) {
 			}
 
 			const channel = useChannelStore.getState().channels.find((c) => c.id === channelId);
-			wsSendMessage(channelId, text, 'text', 'none', replyToId, channel ? mentionMetaFor(channel, userId, text) : undefined);
+			wsSendMessage(channelId, text, 'text', 'none', replyToId, channel ? mentionMetaFor(channel, userId, text) : undefined, preview);
 
 			setTimeout(() => {
 				if (isPendingStillSending(queryClient, channelId, localId)) {
