@@ -125,6 +125,21 @@ class CoveApp : Application() {
                 }
             }
         }
+        // Scheduled messages: load the pending list whenever the socket (re)connects, and say why one was dropped.
+        appScope.launch {
+            webSocketManager.connectionState.collect { up ->
+                if (up) apiClient.getMyScheduled().onSuccess { webSocketManager.setScheduled(it) }
+            }
+        }
+        appScope.launch {
+            webSocketManager.scheduledDroppedFlow.collect { u ->
+                withContext(Dispatchers.Main) {
+                    com.cove.chat.ui.components.I18nToast.make(
+                        this@CoveApp, com.cove.chat.data.model.ScheduledLogic.dropText(u.reason), android.widget.Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
+        }
         CallCoordinator.start(this)
 
         // Auto-connect WebSocket if auth token exists

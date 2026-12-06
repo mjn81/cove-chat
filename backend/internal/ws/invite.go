@@ -96,11 +96,11 @@ func (c *Client) validateInviteMessage(transportID, compression string, nonce, c
 }
 
 // checkFederatedSend refuses a message that cannot go to the other server of a direct message, saying why.
-func (c *Client) checkFederatedSend(ch *models.Channel, t models.MessageType) *messageRejection {
-	if c.hub.federation == nil {
+func (h *Hub) checkFederatedSend(ch *models.Channel, t models.MessageType) *messageRejection {
+	if h.federation == nil {
 		return &messageRejection{Code: "federation_disabled", Err: "federation is not available"}
 	}
-	err := c.hub.federation.CheckSend(ch, t)
+	err := h.federation.CheckSend(ch, t)
 	if err == nil {
 		return nil
 	}

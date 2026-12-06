@@ -134,6 +134,25 @@ class WebSocketManager(private val prefs: PreferencesManager) {
     val signalingFlow: SharedFlow<Pair<String, JsonElement>> = _signalingFlow.asSharedFlow()
 
     /** Per chat, per member: when they last read it (`read_update` events). Only chats with "Seen" receipts appear. */
+    /** My pending scheduled messages (every chat), kept in step by `scheduled_update` and [setScheduled]. */
+    private val _scheduled = MutableStateFlow<List<com.cove.chat.data.model.ScheduledItem>>(emptyList())
+    val scheduled: StateFlow<List<com.cove.chat.data.model.ScheduledItem>> = _scheduled.asStateFlow()
+
+    /** `scheduled_update` with action "dropped": a scheduled message could not be sent (the reason says why). */
+    private val _scheduledDroppedFlow = MutableSharedFlow<com.cove.chat.data.model.ScheduledUpdate>(extraBufferCapacity = 16)
+    val scheduledDroppedFlow: SharedFlow<com.cove.chat.data.model.ScheduledUpdate> = _scheduledDroppedFlow.asSharedFlow()
+
+    /** Replaces the list with what `GET /api/me/scheduled` answered. */
+    fun setScheduled(items: List<com.cove.chat.data.model.ScheduledItem>) { _scheduled.value = com.cove.chat.data.model.ScheduledLogic.sorted(items) }
+
+    /** Adds or replaces one item (the answer of a create or edit; the same event also arrives over the socket). */
+    fun noteScheduled(item: com.cove.chat.data.model.ScheduledItem) {
+        _scheduled.update { com.cove.chat.data.model.ScheduledLogic.sorted(com.cove.chat.data.model.ScheduledLogic.upsert(it, item)) }
+    }
+
+    /** Drops one item (after a delete or send-now answered). */
+    fun forgetScheduled(id: String) { _scheduled.update { l -> l.filterNot { it.id == id } } }
+
     private val _readState = MutableStateFlow<Map<String, Map<String, String>>>(emptyMap())
     val readState: StateFlow<Map<String, Map<String, String>>> = _readState.asStateFlow()
 
@@ -268,6 +287,11 @@ class WebSocketManager(private val prefs: PreferencesManager) {
                 "poll_error" -> _pollErrorFlow.emit(json.decodeFromJsonElement<com.cove.chat.polls.PollError>(payload))
                 "message_error" -> _messageErrorFlow.emit(json.decodeFromJsonElement<com.cove.chat.polls.MessageError>(payload))
                 "pins_update" -> _pinsFlow.emit(json.decodeFromJsonElement<com.cove.chat.data.model.PinsUpdate>(payload))
+                "scheduled_update" -> {
+                    val u = json.decodeFromJsonElement<com.cove.chat.data.model.ScheduledUpdate>(payload)
+                    _scheduled.update { com.cove.chat.data.model.ScheduledLogic.sorted(com.cove.chat.data.model.ScheduledLogic.apply(it, u)) }
+                    if (u.action == "dropped") _scheduledDroppedFlow.emit(u)
+                }
                 "channel_update", "channel_delete" -> _channelsChangedFlow.emit(Unit)
                 "channel_prefs" -> _channelPrefsFlow.emit(json.decodeFromJsonElement<com.cove.chat.data.model.ChannelPrefs>(payload))
                 "invite_refused" -> {

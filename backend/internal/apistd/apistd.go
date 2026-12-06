@@ -72,6 +72,16 @@ const (
 	CodePinUnsupported = "pin_unsupported"
 	// CodePinLimitReached means the chat already has the most pinned messages it can hold.
 	CodePinLimitReached = "pin_limit_reached"
+	// CodeScheduledUnsupported means the chat is shared with another server, where messages cannot be scheduled.
+	CodeScheduledUnsupported = "scheduled_unsupported"
+	// CodeScheduledLimitReached means the user already has the most scheduled messages pending.
+	CodeScheduledLimitReached = "scheduled_limit_reached"
+	// CodeScheduledTimeInvalid means the send time is not between 1 minute and 365 days from now.
+	CodeScheduledTimeInvalid = "scheduled_time_invalid"
+	// CodeScheduledBusy means the server is sending the scheduled message right now, so it cannot be changed.
+	CodeScheduledBusy = "scheduled_busy"
+	// CodeScheduledDropped means a scheduled message could no longer be sent and was removed; details.reason says why.
+	CodeScheduledDropped = "scheduled_dropped"
 )
 
 // Capability names advertised in GET /api/version and the WebSocket hello event.

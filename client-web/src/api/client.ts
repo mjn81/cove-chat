@@ -11,6 +11,7 @@ import type { PublicServerInfo } from '@/domains/auth/types/auth.types';
 import type { AltchaChallenge } from '@/lib/altcha';
 import type { ChannelPrefs } from '@/domains/channels/utils/chat-prefs';
 import type { PinnedMessage } from '@/domains/pins/utils/pins';
+import type { ScheduledItem } from '@/domains/scheduled/utils/scheduled';
 import { fetchAllPages, MAX_PAGE_LIMIT, type Page } from '@/lib/paging';
 import {
 	CLIENT_HEADER,
@@ -533,6 +534,64 @@ export async function apiListPins(channelId: string) {
 export async function apiSetPin(channelId: string, messageId: string, pin: boolean) {
 	const url = `/api/channels/${channelId}/pins/${messageId}`;
 	return request<{ status: string; changed: boolean }>(pin ? apiClient.post(url) : apiClient.delete(url));
+}
+
+/** Body of `POST /api/channels/{id}/scheduled`: an encrypted text message and when to send it (RFC 3339). */
+export interface ScheduleMessageBody {
+	type: 'text';
+	ciphertext: string;
+	nonce: string;
+	compression: string;
+	reply_to_id?: string;
+	mentions?: string[];
+	mention_everyone?: boolean;
+	mention_here?: boolean;
+	preview?: string;
+	send_at: string;
+}
+
+/** Body of `PATCH /api/me/scheduled/{id}`: a new body (ciphertext and nonce together, with its mentions and preview) and/or a new time. */
+export interface EditScheduledBody {
+	ciphertext?: string;
+	nonce?: string;
+	compression?: string;
+	mentions?: string[];
+	mention_everyone?: boolean;
+	mention_here?: boolean;
+	preview?: string;
+	send_at?: string;
+}
+
+/** Schedules a message in a chat. */
+export async function apiScheduleMessage(channelId: string, body: ScheduleMessageBody) {
+	return request<ScheduledItem>(apiClient.post(`/api/channels/${channelId}/scheduled`, body));
+}
+
+/** Your pending scheduled messages in one chat, soonest first. */
+export async function apiListChannelScheduled(channelId: string) {
+	const res = await request<{ items: ScheduledItem[] }>(apiClient.get(`/api/channels/${channelId}/scheduled`));
+	return res.items ?? [];
+}
+
+/** Your pending scheduled messages in every chat. */
+export async function apiListScheduled() {
+	const res = await request<{ items: ScheduledItem[] }>(apiClient.get('/api/me/scheduled'));
+	return res.items ?? [];
+}
+
+/** Changes the text and/or the time of a pending scheduled message. */
+export async function apiEditScheduled(id: string, body: EditScheduledBody) {
+	return request<ScheduledItem>(apiClient.patch(`/api/me/scheduled/${id}`, body));
+}
+
+/** Cancels a pending scheduled message. */
+export async function apiDeleteScheduled(id: string) {
+	return request<{ status: string }>(apiClient.delete(`/api/me/scheduled/${id}`));
+}
+
+/** Sends a pending scheduled message right now. */
+export async function apiSendScheduledNow(id: string) {
+	return request<{ status: string; message_id: string }>(apiClient.post(`/api/me/scheduled/${id}/send`));
 }
 
 // ─────────────────────────────────────────────

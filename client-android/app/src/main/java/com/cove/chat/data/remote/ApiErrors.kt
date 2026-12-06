@@ -156,7 +156,16 @@ object ApiErrors {
         "push_disabled" to "Push notifications are turned off on this server.",
         "push_invalid_endpoint" to "That push address isn't allowed.",
         "push_invalid_subscription" to "That push registration isn't valid.",
-        "push_failed" to "Couldn't save the push registration."
+        "push_failed" to "Couldn't save the push registration.",
+        "scheduled_time_invalid" to "Pick a time between 1 minute and 1 year from now.",
+        "scheduled_invalid" to "The scheduled message is not valid.",
+        "scheduled_type_unsupported" to "Only text messages can be scheduled.",
+        "scheduled_limit_reached" to "You already have 100 scheduled messages.",
+        "scheduled_unsupported" to "Messages can't be scheduled in chats shared with other servers.",
+        "scheduled_busy" to "This message is being sent right now.",
+        "scheduled_dropped" to "This scheduled message could no longer be sent.",
+        "scheduled_not_found" to "This scheduled message no longer exists. It may already have been sent.",
+        "scheduled_failed" to "Couldn't update the scheduled message."
     )
 
     val fa: Map<String, String> = mapOf(
@@ -294,7 +303,16 @@ object ApiErrors {
         "Push notifications are turned off on this server." to "اعلان‌های فوری روی این سرور خاموش است.",
         "That push address isn't allowed." to "این نشانی اعلان فوری مجاز نیست.",
         "That push registration isn't valid." to "این ثبت اعلان فوری معتبر نیست.",
-        "Couldn't save the push registration." to "ذخیرهٔ ثبت اعلان فوری ممکن نشد."
+        "Couldn't save the push registration." to "ذخیرهٔ ثبت اعلان فوری ممکن نشد.",
+        "Pick a time between 1 minute and 1 year from now." to "زمانی بین ۱ دقیقه تا ۱ سال بعد از اکنون انتخاب کنید.",
+        "The scheduled message is not valid." to "پیام زمان‌بندی‌شده معتبر نیست.",
+        "Only text messages can be scheduled." to "فقط پیام‌های متنی را می‌توان زمان‌بندی کرد.",
+        "You already have 100 scheduled messages." to "هم‌اکنون ۱۰۰ پیام زمان‌بندی‌شده دارید.",
+        "Messages can't be scheduled in chats shared with other servers." to "در گفتگوهای مشترک با سرورهای دیگر نمی‌توان پیام را زمان‌بندی کرد.",
+        "This message is being sent right now." to "این پیام همین حالا در حال ارسال است.",
+        "This scheduled message could no longer be sent." to "این پیام زمان‌بندی‌شده دیگر قابل ارسال نبود.",
+        "This scheduled message no longer exists. It may already have been sent." to "این پیام زمان‌بندی‌شده دیگر وجود ندارد. شاید قبلاً ارسال شده باشد.",
+        "Couldn't update the scheduled message." to "به‌روزرسانی پیام زمان‌بندی‌شده انجام نشد."
     )
 
     val ar: Map<String, String> = mapOf(
@@ -432,7 +450,16 @@ object ApiErrors {
         "Push notifications are turned off on this server." to "الإشعارات الفورية متوقفة على هذا الخادم.",
         "That push address isn't allowed." to "عنوان الإشعارات الفورية هذا غير مسموح به.",
         "That push registration isn't valid." to "تسجيل الإشعارات الفورية هذا غير صالح.",
-        "Couldn't save the push registration." to "تعذّر حفظ تسجيل الإشعارات الفورية."
+        "Couldn't save the push registration." to "تعذّر حفظ تسجيل الإشعارات الفورية.",
+        "Pick a time between 1 minute and 1 year from now." to "اختر وقتًا بين دقيقة واحدة وسنة واحدة من الآن.",
+        "The scheduled message is not valid." to "الرسالة المجدولة غير صالحة.",
+        "Only text messages can be scheduled." to "يمكن جدولة الرسائل النصية فقط.",
+        "You already have 100 scheduled messages." to "لديك بالفعل 100 رسالة مجدولة.",
+        "Messages can't be scheduled in chats shared with other servers." to "لا يمكن جدولة الرسائل في المحادثات المشتركة مع خوادم أخرى.",
+        "This message is being sent right now." to "هذه الرسالة قيد الإرسال الآن.",
+        "This scheduled message could no longer be sent." to "تعذّر إرسال هذه الرسالة المجدولة.",
+        "This scheduled message no longer exists. It may already have been sent." to "هذه الرسالة المجدولة لم تعد موجودة. ربما أُرسلت بالفعل.",
+        "Couldn't update the scheduled message." to "تعذّر تحديث الرسالة المجدولة."
     )
 
     val ru: Map<String, String> = mapOf(
@@ -570,7 +597,16 @@ object ApiErrors {
         "Push notifications are turned off on this server." to "На этом сервере push-уведомления отключены.",
         "That push address isn't allowed." to "Этот push-адрес не разрешён.",
         "That push registration isn't valid." to "Эта push-регистрация недействительна.",
-        "Couldn't save the push registration." to "Не удалось сохранить push-регистрацию."
+        "Couldn't save the push registration." to "Не удалось сохранить push-регистрацию.",
+        "Pick a time between 1 minute and 1 year from now." to "Выберите время от 1 минуты до 1 года с этого момента.",
+        "The scheduled message is not valid." to "Отложенное сообщение недействительно.",
+        "Only text messages can be scheduled." to "Отложить можно только текстовые сообщения.",
+        "You already have 100 scheduled messages." to "У вас уже 100 отложенных сообщений.",
+        "Messages can't be scheduled in chats shared with other servers." to "В чатах, общих с другими серверами, нельзя откладывать сообщения.",
+        "This message is being sent right now." to "Это сообщение отправляется прямо сейчас.",
+        "This scheduled message could no longer be sent." to "Это отложенное сообщение больше нельзя отправить.",
+        "This scheduled message no longer exists. It may already have been sent." to "Этого отложенного сообщения больше нет. Возможно, оно уже отправлено.",
+        "Couldn't update the scheduled message." to "Не удалось изменить отложенное сообщение."
     )
 
     val tr: Map<String, String> = mapOf(
@@ -708,6 +744,15 @@ object ApiErrors {
         "Push notifications are turned off on this server." to "Bu sunucuda anlık bildirimler kapalı.",
         "That push address isn't allowed." to "Bu anlık bildirim adresine izin verilmiyor.",
         "That push registration isn't valid." to "Bu anlık bildirim kaydı geçerli değil.",
-        "Couldn't save the push registration." to "Anlık bildirim kaydı kaydedilemedi."
+        "Couldn't save the push registration." to "Anlık bildirim kaydı kaydedilemedi.",
+        "Pick a time between 1 minute and 1 year from now." to "Şu andan 1 dakika ile 1 yıl arasında bir zaman seçin.",
+        "The scheduled message is not valid." to "Zamanlanmış mesaj geçerli değil.",
+        "Only text messages can be scheduled." to "Yalnızca metin mesajları zamanlanabilir.",
+        "You already have 100 scheduled messages." to "Zaten 100 zamanlanmış mesajınız var.",
+        "Messages can't be scheduled in chats shared with other servers." to "Başka sunucularla paylaşılan sohbetlerde mesaj zamanlanamaz.",
+        "This message is being sent right now." to "Bu mesaj şu anda gönderiliyor.",
+        "This scheduled message could no longer be sent." to "Bu zamanlanmış mesaj artık gönderilemedi.",
+        "This scheduled message no longer exists. It may already have been sent." to "Bu zamanlanmış mesaj artık yok. Zaten gönderilmiş olabilir.",
+        "Couldn't update the scheduled message." to "Zamanlanmış mesaj güncellenemedi."
     )
 }

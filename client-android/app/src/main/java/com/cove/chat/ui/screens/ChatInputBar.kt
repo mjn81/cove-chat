@@ -63,6 +63,11 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import com.cove.chat.ui.components.t
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -168,7 +173,7 @@ private val FieldShape = RoundedCornerShape(24.dp)
  * @param placeholder hint text; defaults to "Message <targetLabel>".
  * @param onAttach when set, the paperclip calls it instead of opening the built-in attachment sheet (Whisper has its own).
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun ChatInputBar(
     input: String,
@@ -199,7 +204,12 @@ fun ChatInputBar(
     /** Sticker picking; null hides the Stickers tab (Whisper has no stickers). */
     onSendSticker: ((packId: String, item: com.cove.chat.data.model.PackItem) -> Unit)? = null,
     /** Opens the Create poll form; null hides the Poll entry (Whisper, and chats shared with another server). */
-    onPoll: (() -> Unit)? = null
+    onPoll: (() -> Unit)? = null,
+    /** Opens the Schedule dialog for the typed text (long-press on Send); null hides the option (Whisper, edits, shared chats). */
+    onSchedule: (() -> Unit)? = null,
+    /** How many scheduled messages of this chat are pending; above 0 a button with a badge opens their list. */
+    scheduledCount: Int = 0,
+    onOpenScheduled: () -> Unit = {}
 ) {
     val c = CoveTheme.extendedColors
     val density = LocalDensity.current
@@ -213,6 +223,7 @@ fun ChatInputBar(
     var focused by remember { mutableStateOf(false) }
     var lockHint by remember { mutableStateOf(0f) } // 0..1: how far the mic has been slid up towards locking
     var discarding by remember { mutableStateOf(false) }
+    var scheduleMenu by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val discardT by animateFloatAsState(if (discarding) 1f else 0f, tween(280), label = "discard")
     // The field keeps its own selection so emoji land at the cursor; the parent still owns the plain text.
@@ -316,6 +327,10 @@ fun ChatInputBar(
                                 modifier = Modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused }
                             )
                         }
+                        if (scheduledCount > 0) Box(Modifier.size(48.dp).clip(CircleShape).clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = t("Scheduled messages")) { onOpenScheduled() }, contentAlignment = Alignment.Center) {
+                            Icon(Icons.Outlined.Schedule, t("Scheduled messages"), tint = palette.accent, modifier = Modifier.size(24.dp))
+                            com.cove.chat.ui.components.CoveBadge(scheduledCount, Modifier.align(Alignment.TopEnd).padding(top = 6.dp, end = 4.dp))
+                        }
                         Box(Modifier.size(48.dp).clip(CircleShape).clickable(enabled = !uploading) {
                             emojiOpen = false
                             if (onAttach != null) onAttach() else sheetOpen = true
@@ -348,14 +363,29 @@ fun ChatInputBar(
                     Box(
                         Modifier.graphicsLayer { alpha = sendT; scaleX = 0.5f + 0.5f * sendT; scaleY = 0.5f + 0.5f * sendT }
                             .size(48.dp).clip(CircleShape).background(if (canSend || recording) palette.accent else palette.muted.copy(alpha = 0.2f))
-                            .clickable(enabled = showSend && (canSend || recording)) {
-                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                if (recording) onFinishRecording() else onSend()
-                            },
+                            .combinedClickable(
+                                enabled = showSend && (canSend || recording),
+                                onClick = {
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    if (recording) onFinishRecording() else onSend()
+                                },
+                                onLongClick = if (!recording && onSchedule != null) ({
+                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    scheduleMenu = true
+                                }) else null
+                            ),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(Icons.AutoMirrored.Outlined.Send, if (recording) "Send voice message" else "Send message", tint = palette.onAccent, modifier = Modifier.size(24.dp).mirrorInRtl())
                     }
+                }
+                if (onSchedule != null) DropdownMenu(expanded = scheduleMenu, onDismissRequest = { scheduleMenu = false }, containerColor = palette.popover) {
+                    DropdownMenuItem(
+                        text = { Text("Schedule message", color = palette.text) },
+                        leadingIcon = { Icon(Icons.Outlined.Schedule, null, tint = palette.accent) },
+                        enabled = canSend,
+                        onClick = { scheduleMenu = false; onSchedule() }
+                    )
                 }
                 // The capsule floats above the mic. As a plain child it is taller than the mic's 48dp slot, which made the
                 // slot (and with it the whole input row) grow while recording and pushed the chat up. A fixed 48dp holder
