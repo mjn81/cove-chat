@@ -150,4 +150,10 @@ class ScheduledLogicTest {
             for (k in keys) assertTrue("$lang: $k", table[k]?.isNotBlank() == true)
         }
     }
+
+    @Test fun sheetClosesOnlyAfterTheLastMessageIsGone() {
+        assertTrue(ScheduledLogic.shouldCloseSheet(hadItems = true, remaining = 0))
+        assertFalse(ScheduledLogic.shouldCloseSheet(hadItems = true, remaining = 2))
+        assertFalse(ScheduledLogic.shouldCloseSheet(hadItems = false, remaining = 0))
+    }
 }

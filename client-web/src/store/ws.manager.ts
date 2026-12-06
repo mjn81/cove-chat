@@ -17,6 +17,7 @@ import type { Message } from '@/types/api';
 import { useAppStore } from './app.slice';
 import { useVoiceStore } from './voiceStore';
 import { buildMessagePreview } from '@/utils/messagePreview';
+import { markNewestSendingFailed } from '@/utils/pendingMessages';
 import { initWhisperListeners } from './whisperStore';
 import { useTypingStore } from './typingStore';
 import { useSeenStore } from './seenStore';
@@ -62,7 +63,7 @@ function retryFailedMessages() {
 		if (!data?.pages) continue;
 		for (const page of data.pages) {
 			for (const msg of page) {
-				if (msg.pending === 'failed' && typeof msg._retry === 'function') {
+				if (msg.pending === 'failed' && typeof msg._retry === 'function' && !(msg.retry_not_before && msg.retry_not_before > performance.now())) {
 					msg._retry();
 				}
 			}
@@ -399,6 +400,9 @@ export function initWebSocket() {
 			const p = payload as { channel_id?: string; retry_after_ms?: number };
 			const deadline = deadlineAfterRefusal(performance.now(), p.retry_after_ms);
 			if (p.channel_id) useSlowModeStore.getState().set(p.channel_id, deadline);
+			// The optimistic copy would otherwise sit at "Sending…" until the timeout: fail it now, retry opens with the countdown.
+			const queryClient = (window as any).queryClient;
+			if (p.channel_id && queryClient) markNewestSendingFailed(queryClient, p.channel_id, deadline);
 			toast.error(i18n.t('slowMode.refused', { time: formatCountdown((deadline - performance.now()) / 1000) }));
 			return;
 		}

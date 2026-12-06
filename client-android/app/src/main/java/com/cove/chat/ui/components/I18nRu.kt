@@ -45,7 +45,7 @@ internal val CoreRu: Map<String, String> = mapOf(
     "Failed to connect to server. Check the address and try again." to "Не удалось подключиться к серверу. Проверьте адрес и повторите попытку.",
     "File is too large for mobile (max 25 MB)." to "Файл слишком большой для телефона (не более 25 МБ).", "File" to "Файл",
     "Filter background noise from your microphone." to "Отфильтровывать фоновый шум микрофона.", "Find a user" to "Найти пользователя",
-    "Friends only" to "Только друзья", "Friends" to "Друзья", "GROUPS" to "ГРУППЫ", "Hidden from Explore." to "Не показывается в Обзоре.",
+    "Friends only" to "Только друзья", "Friends" to "Друзья", "APP SETTINGS" to "НАСТРОЙКИ ПРИЛОЖЕНИЯ", "Hidden from Explore." to "Не показывается в Обзоре.",
     "Hide password" to "Скрыть пароль", "Messages" to "Сообщения", "Incoming calls" to "Входящие звонки",
     "Background connection" to "Фоновое подключение", "Reply" to "Ответить", "Mark as read" to "Отметить как прочитанное",
     "Incoming call" to "Входящий звонок", "is calling you…" to "звонит вам…", "Answer" to "Ответить",

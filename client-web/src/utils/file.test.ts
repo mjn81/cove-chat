@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { compressImageFile, encryptAndCompressFile, formatFileSize } from './file';
+import { compressImageFile, decryptAndDecompressFile, encryptAndCompressFile, formatFileSize, isZstdFrame } from './file';
 
 describe('file compression utilities', () => {
 	it('skips non-image files and returns them unchanged', async () => {
@@ -42,3 +42,33 @@ describe('file compression utilities', () => {
 });
 
 
+
+describe('decryptAndDecompressFile', () => {
+	const seal = async (key: Uint8Array, plain: Uint8Array) => {
+		const iv = crypto.getRandomValues(new Uint8Array(12));
+		const k = await crypto.subtle.importKey('raw', key.buffer as ArrayBuffer, 'AES-GCM', false, ['encrypt']);
+		return { iv, ct: new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, plain as BufferSource)) };
+	};
+
+	it('round-trips a file that this client compressed', async () => {
+		const key = new Uint8Array(32).fill(7);
+		const file = new File(['compressed round trip '.repeat(20)], 'a.txt', { type: 'text/plain' });
+		const sent = await encryptAndCompressFile(file, key);
+		const out = await decryptAndDecompressFile(sent.ciphertext, sent.nonce, key);
+		expect(new TextDecoder().decode(out)).toBe('compressed round trip '.repeat(20));
+	});
+
+	it('opens a file that a bot or the API uploaded without zstd (AES-GCM only)', async () => {
+		const key = new Uint8Array(32).fill(9);
+		const raw = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2, 3, 4, 5]);
+		const { iv, ct } = await seal(key, raw);
+		const out = await decryptAndDecompressFile(ct, iv, key);
+		expect(Array.from(out)).toEqual(Array.from(raw));
+	});
+
+	it('detects the zstd frame magic', () => {
+		expect(isZstdFrame(new Uint8Array([0x28, 0xb5, 0x2f, 0xfd, 0]))).toBe(true);
+		expect(isZstdFrame(new Uint8Array([0x89, 0x50, 0x4e, 0x47]))).toBe(false);
+		expect(isZstdFrame(new Uint8Array([0x28, 0xb5]))).toBe(false);
+	});
+});

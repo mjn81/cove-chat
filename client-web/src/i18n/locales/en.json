@@ -280,6 +280,7 @@
 		"sending": "Sending…",
 		"send_failed": "Failed to send",
 		"retry": "Retry",
+		"retry_in": "Retry in {{time}}",
 		"edited": "(edited)",
 		"unknown_user": "Unknown user",
 		"reply_missing": "Original message not found",

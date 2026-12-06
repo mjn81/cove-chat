@@ -159,7 +159,7 @@ fun SettingsScreen(onClose: () -> Unit, onLogout: () -> Unit, onOpenChat: (Strin
                         leading = { Icon(item.icon, null, tint = if (item == SettingsPage.Account) c.textPrimary else c.textMuted, modifier = Modifier.size(22.dp)) }
                     )
                 }
-                Text("GROUPS", color = c.textMuted, fontSize = CoveType.caption.fontSize, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 12.dp, top = 24.dp, bottom = 8.dp))
+                Text("APP SETTINGS", color = c.textMuted, fontSize = CoveType.caption.fontSize, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 12.dp, top = 24.dp, bottom = 8.dp))
                 listOf(SettingsPage.Appearance, SettingsPage.Notifications, SettingsPage.Voice, SettingsPage.Storage).plus(if (botsSupported) listOf(SettingsPage.Bots) else emptyList()).plus(if (app.updateManager.enabled) listOf(SettingsPage.Updates) else emptyList()).forEach { item ->
                     CoveListRow(
                         title = item.title,

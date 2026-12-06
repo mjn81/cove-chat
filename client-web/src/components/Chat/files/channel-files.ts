@@ -1,6 +1,8 @@
 import { decryptMessage, getChannelKey, base64ToBytes } from '@/ws';
 import { isAnimatedMime } from '@/domains/gifs/utils/animated';
 import { foldForSearch } from '@/utils/search';
+import { formatMonthYear } from '@/lib/calendar';
+import i18n from '@/i18n';
 import type { ChannelFileEntry } from '@/api/client';
 import type { Message } from '@/types/api';
 import type { LinkRow } from '@/lib/history-filter';
@@ -153,9 +155,9 @@ export function groupByMonth<T>(items: T[], sentAt: (item: T) => string): MonthG
 	return groups;
 }
 
-/** "December 2026" in the app language. */
+/** "December 2026" in the app language (the Gregorian calendar, also in Persian and Arabic); `locale` overrides the UI language. */
 export function monthLabel(date: Date, locale?: string): string {
-	return new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(date);
+	return formatMonthYear(locale || i18n.language || 'en', date);
 }
 
 /** The row title: the first line of the message when it says more than the bare link, otherwise the domain. */

@@ -4,7 +4,7 @@ import i18n from '@/i18n';
 import type { Channel } from '@/types/api';
 
 vi.mock('@/ws', () => ({
-	decryptText: vi.fn(async (_channelId: string, ciphertext: string) => `decrypted:${ciphertext}`),
+	decryptText: vi.fn(async (_channelId: string, ciphertext: string) => (ciphertext.startsWith('{') ? ciphertext : `decrypted:${ciphertext}`)),
 }));
 
 describe('buildMessagePreview', () => {
@@ -85,6 +85,13 @@ describe('buildMessagePreview', () => {
 			currentUserId,
 		);
 		expect(preview).toBe('Alice: [file]');
+	});
+
+	it('says "GIF" for a GIF from the picker and keeps [file] for other files', async () => {
+		const gif = await buildMessagePreview(dmChannel, 'user-other', 'file', '{"file_id":"f","gif":true}', 'n', currentUserId);
+		expect(gif).toBe('Alice: GIF');
+		const doc = await buildMessagePreview(dmChannel, 'user-other', 'file', '{"file_id":"f","name":"a.pdf"}', 'n', currentUserId);
+		expect(doc).toBe('Alice: [file]');
 	});
 
 	it('returns "You: <text>" for group messages sent by the current user', async () => {

@@ -31,6 +31,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -203,6 +204,13 @@ fun ScheduledMessagesSheet(channel: Channel, mentionMembers: List<MentionMember>
     fun failed(id: String, e: Throwable) {
         if (e is ApiException && (e.status == 404 || e.code == "scheduled_dropped")) ws.forgetScheduled(id)
         toast(e.message ?: "Couldn't change the scheduled message.")
+    }
+
+    // Sending or deleting the last message leaves nothing to manage: close the sheet instead of leaving it open and empty.
+    var hadItems by remember { mutableStateOf(false) }
+    LaunchedEffect(items.isEmpty()) {
+        if (!items.isEmpty()) hadItems = true
+        else if (ScheduledLogic.shouldCloseSheet(hadItems, 0)) onDismiss()
     }
 
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = c.popover, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {

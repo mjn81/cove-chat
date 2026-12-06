@@ -198,8 +198,10 @@ suspend fun loadAttachment(channelId: String, meta: FileMeta): ByteArray? = with
     val plain = CryptoManager.decryptBytes(channelId, blob, nonce) ?: run { android.util.Log.e("Attach", "decrypt failed blob=${blob.size} key=${CryptoManager.getChannelKey(channelId) != null}"); return@withContext null }
     if (meta.mime.startsWith("audio/")) return@withContext plain
     runCatching {
-        val size = Zstd.decompressedSize(plain).takeIf { it > 0 } ?: meta.size
-        Zstd.decompress(plain, size.toInt())
+        com.cove.chat.crypto.ZstdFrame.inflateIfCompressed(plain) { framed ->
+            val size = Zstd.decompressedSize(framed).takeIf { it > 0 } ?: meta.size
+            Zstd.decompress(framed, size.toInt())
+        }
     }.onFailure { android.util.Log.e("Attach", "zstd failed", it) }.getOrNull()
 }
 

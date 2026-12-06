@@ -81,8 +81,13 @@ fun monthOf(sentAt: String, zone: ZoneId = ZoneId.systemDefault()): YearMonth? =
     runCatching { YearMonth.from(OffsetDateTime.parse(sentAt).atZoneSameInstant(zone)) }.getOrNull()
 
 /** Month and year in the user's language, such as "December 2026". */
-fun monthLabel(month: YearMonth, locale: Locale = Locale.getDefault()): String =
-    month.format(DateTimeFormatter.ofPattern("LLLL yyyy", locale)).replaceFirstChar { it.titlecase(locale) }
+fun monthLabel(month: YearMonth, locale: Locale = Locale.getDefault()): String {
+    // Same lookup as the date picker (Month names of the ISO/Gregorian chronology, digits of the language), so Persian and
+    // Arabic show their own month names and never fall back to English.
+    val year = java.text.NumberFormat.getIntegerInstance(locale).apply { isGroupingUsed = false }.format(month.year)
+    val name = month.month.getDisplayName(java.time.format.TextStyle.FULL_STANDALONE, locale)
+    return "${name.replaceFirstChar { it.titlecase(locale) }} $year"
+}
 
 /** One month section of a list; [month] is null for items whose time cannot be read. */
 data class MonthGroup<T>(val month: YearMonth?, val items: List<T>)

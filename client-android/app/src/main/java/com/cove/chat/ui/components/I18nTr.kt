@@ -45,7 +45,7 @@ internal val CoreTr: Map<String, String> = mapOf(
     "Failed to connect to server. Check the address and try again." to "Sunucuya bağlanılamadı. Adresi kontrol edip tekrar deneyin.",
     "File is too large for mobile (max 25 MB)." to "Dosya mobil için çok büyük (en fazla 25 MB).", "File" to "Dosya",
     "Filter background noise from your microphone." to "Mikrofonunuzdaki arka plan gürültüsünü filtreleyin.", "Find a user" to "Kullanıcı bul",
-    "Friends only" to "Yalnızca arkadaşlar", "Friends" to "Arkadaşlar", "GROUPS" to "GRUPLAR", "Hidden from Explore." to "Keşfet'ten gizlendi.",
+    "Friends only" to "Yalnızca arkadaşlar", "Friends" to "Arkadaşlar", "APP SETTINGS" to "UYGULAMA AYARLARI", "Hidden from Explore." to "Keşfet'ten gizlendi.",
     "Hide password" to "Şifreyi gizle", "Messages" to "Mesajlar", "Incoming calls" to "Gelen aramalar",
     "Background connection" to "Arka plan bağlantısı", "Reply" to "Yanıtla", "Mark as read" to "Okundu olarak işaretle",
     "Incoming call" to "Gelen arama", "is calling you…" to "sizi arıyor…", "Answer" to "Yanıtla",

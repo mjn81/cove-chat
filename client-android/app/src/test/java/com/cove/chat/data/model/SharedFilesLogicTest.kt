@@ -73,6 +73,10 @@ class SharedFilesLogicTest {
     @Test fun monthLabelUsesMonthAndYear() {
         assertEquals("December 2026", monthLabel(YearMonth.of(2026, 12), Locale.ENGLISH))
         assertEquals("Aralık 2026", monthLabel(YearMonth.of(2026, 12), Locale.forLanguageTag("tr")))
+        for (tag in listOf("fa", "ar", "ru")) {
+            val label = monthLabel(YearMonth.of(2026, 12), Locale.forLanguageTag(tag))
+            assertFalse("$tag: $label", label.contains("December", ignoreCase = true))
+        }
     }
 
     @Test fun itemsAreGroupedByMonthInOrder() {

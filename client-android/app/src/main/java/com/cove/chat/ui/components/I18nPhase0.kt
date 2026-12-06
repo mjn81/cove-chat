@@ -10,7 +10,7 @@ internal val Phase0Fa: Map<String, String> = mapOf(
     "30 days" to "۳۰ روز", "90 days" to "۹۰ روز", "180 days" to "۱۸۰ روز", "365 days" to "۳۶۵ روز",
     "Messages and their files are deleted after this time. If the server also sets a limit, the shorter of the two applies, so a channel can never keep messages longer than the server allows." to
         "پیام‌ها و فایل‌هایشان پس از این مدت حذف می‌شوند. اگر سرور هم محدودیتی تعیین کرده باشد، مدت کوتاه‌تر اعمال می‌شود؛ پس یک کانال هرگز نمی‌تواند پیام‌ها را بیشتر از حد مجاز سرور نگه دارد.",
-    "Files" to "فایل‌ها", "Media" to "رسانه", "Documents" to "اسناد", "Search by name" to "جستجو بر اساس نام",
+    "Shared media and files" to "رسانه‌ها و فایل‌های مشترک", "Files" to "فایل‌ها", "Media" to "رسانه", "Documents" to "اسناد", "Search by name" to "جستجو بر اساس نام",
     "No files here yet." to "هنوز فایلی وجود ندارد.", "Couldn't load the files." to "بارگذاری فایل‌ها ممکن نشد.",
     "Unnamed file" to "فایل بدون نام", "Load more" to "بارگذاری بیشتر",
     "Call statistics" to "آمار تماس",
@@ -38,7 +38,7 @@ internal val Phase0Ar: Map<String, String> = mapOf(
     "30 days" to "30 يوماً", "90 days" to "90 يوماً", "180 days" to "180 يوماً", "365 days" to "365 يوماً",
     "Messages and their files are deleted after this time. If the server also sets a limit, the shorter of the two applies, so a channel can never keep messages longer than the server allows." to
         "تُحذف الرسائل وملفاتها بعد هذه المدة. إذا حدّد الخادم حداً أيضاً فتُطبَّق المدة الأقصر من الاثنتين، ولذلك لا تستطيع القناة الاحتفاظ بالرسائل لمدة أطول مما يسمح به الخادم.",
-    "Files" to "الملفات", "Media" to "الوسائط", "Documents" to "المستندات", "Search by name" to "البحث بالاسم",
+    "Shared media and files" to "الوسائط والملفات المشتركة", "Files" to "الملفات", "Media" to "الوسائط", "Documents" to "المستندات", "Search by name" to "البحث بالاسم",
     "No files here yet." to "لا توجد ملفات بعد.", "Couldn't load the files." to "تعذّر تحميل الملفات.",
     "Unnamed file" to "ملف بلا اسم", "Load more" to "تحميل المزيد",
     "Call statistics" to "إحصاءات المكالمة",
@@ -66,7 +66,7 @@ internal val Phase0Ru: Map<String, String> = mapOf(
     "30 days" to "30 дн.", "90 days" to "90 дн.", "180 days" to "180 дн.", "365 days" to "365 дн.",
     "Messages and their files are deleted after this time. If the server also sets a limit, the shorter of the two applies, so a channel can never keep messages longer than the server allows." to
         "Сообщения и их файлы удаляются по истечении этого срока. Если срок задан и на сервере, действует меньший из двух, поэтому канал не может хранить сообщения дольше, чем разрешает сервер.",
-    "Files" to "Файлы", "Media" to "Медиа", "Documents" to "Документы", "Search by name" to "Поиск по названию",
+    "Shared media and files" to "Общие медиа и файлы", "Files" to "Файлы", "Media" to "Медиа", "Documents" to "Документы", "Search by name" to "Поиск по названию",
     "No files here yet." to "Файлов пока нет.", "Couldn't load the files." to "Не удалось загрузить файлы.",
     "Unnamed file" to "Файл без названия", "Load more" to "Показать ещё",
     "Call statistics" to "Статистика звонка",
@@ -94,7 +94,7 @@ internal val Phase0Tr: Map<String, String> = mapOf(
     "30 days" to "30 gün", "90 days" to "90 gün", "180 days" to "180 gün", "365 days" to "365 gün",
     "Messages and their files are deleted after this time. If the server also sets a limit, the shorter of the two applies, so a channel can never keep messages longer than the server allows." to
         "İletiler ve dosyaları bu süre sonunda silinir. Sunucu da bir sınır belirlediyse ikisinden kısa olanı geçerli olur; yani bir kanal iletileri sunucunun izin verdiğinden uzun süre saklayamaz.",
-    "Files" to "Dosyalar", "Media" to "Medya", "Documents" to "Belgeler", "Search by name" to "Ada göre ara",
+    "Shared media and files" to "Paylaşılan medya ve dosyalar", "Files" to "Dosyalar", "Media" to "Medya", "Documents" to "Belgeler", "Search by name" to "Ada göre ara",
     "No files here yet." to "Henüz dosya yok.", "Couldn't load the files." to "Dosyalar yüklenemedi.",
     "Unnamed file" to "Adsız dosya", "Load more" to "Daha fazla yükle",
     "Call statistics" to "Çağrı istatistikleri",
