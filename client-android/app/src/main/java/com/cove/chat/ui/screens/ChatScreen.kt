@@ -1665,7 +1665,7 @@ private fun MessageRow(
                             fileMeta.mime.startsWith("video/") -> VideoBubble(m.channelId, fileMeta, keyVersion)
                             // Music and other audio files play inline like voice notes; "send as file" keeps the card.
                             isInlineAudio(fileMeta.mime) && fileMeta.asDocument != true -> VoiceBubble(m.channelId, fileMeta, keyVersion, fileMeta.name)
-                            com.cove.chat.emoji.GifLogic.isPickedGif(fileMeta.gif, fileMeta.mime, fileMeta.size) -> GifBubble(m.channelId, fileMeta, keyVersion)
+                            com.cove.chat.emoji.GifLogic.opensAsGif(fileMeta.gif, fileMeta.mime, fileMeta.size, fileMeta.asDocument) -> GifBubble(m.channelId, fileMeta, keyVersion)
                             isThemeFile(fileMeta) -> ThemeFileCard(m.channelId, fileMeta, keyVersion)
                             else -> FileBubble(m.channelId, fileMeta, keyVersion)
                         }

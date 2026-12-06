@@ -1,5 +1,6 @@
 import { init, compress, decompress } from '@bokuweb/zstd-wasm';
 import { resolveMime } from '@/domains/files/utils/audio-mime';
+import { isAmbiguousImageMime, sniffAnimated, SNIFF_BYTES } from '@/domains/gifs/utils/animated';
 import { closeDecodeContext, createDecodeContext } from '@/utils/audio';
 
 let isZstdReady = false;
@@ -12,6 +13,14 @@ export async function ensureZstdReady() {
 		// Vite will bundle the .wasm file and provide the correct path/buffer
 		await init();
 		isZstdReady = true;
+	}
+}
+
+async function looksAnimated(file: File): Promise<boolean> {
+	try {
+		return sniffAnimated(new Uint8Array(await file.slice(0, SNIFF_BYTES).arrayBuffer()));
+	} catch {
+		return false;
 	}
 }
 
@@ -34,6 +43,9 @@ export async function compressImageFile(
 	) {
 		return file;
 	}
+
+	// Re-encoding through a canvas would flatten an animated WebP or APNG to its first frame.
+	if (isAmbiguousImageMime(file.type) && (await looksAnimated(file))) return file;
 
 	return new Promise((resolve) => {
 		const reader = new FileReader();

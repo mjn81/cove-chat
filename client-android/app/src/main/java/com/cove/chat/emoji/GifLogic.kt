@@ -57,9 +57,55 @@ object GifLogic {
      */
     fun animationsAllowed(animatorDurationScale: Float): Boolean = animatorDurationScale != 0f
 
-    /** A GIF from the picker: marked by the sender and a real GIF, small enough to open without a tap. */
-    fun isPickedGif(gifFlag: Boolean?, mime: String, size: Long): Boolean =
-        gifFlag == true && mime == "image/gif" && size in 1..MAX_AUTO_OPEN_BYTES
+    /**
+     * An animated image (a GIF from the picker or from a file, an animated WebP, an APNG), small enough to open
+     * without a tap: it is shown as a looping, silent GIF with a badge instead of a still photo.
+     */
+    fun opensAsGif(gifFlag: Boolean?, mime: String, size: Long, asDocument: Boolean? = null): Boolean =
+        asDocument != true && mime.startsWith("image/") && (gifFlag == true || isAnimatedMime(mime)) && size in 1..MAX_AUTO_OPEN_BYTES
 
     const val MAX_AUTO_OPEN_BYTES = 8L * 1024 * 1024
+
+    /** How many leading bytes [sniffAnimated] needs: the APNG animation chunk comes before the pixel data. */
+    const val SNIFF_BYTES = 64 * 1024
+
+    private fun baseMime(mime: String) = mime.substringBefore(';').trim().lowercase()
+
+    /** MIME types that are animations by definition. */
+    fun isAnimatedMime(mime: String): Boolean = baseMime(mime).let { it == "image/gif" || it == "image/apng" }
+
+    /** MIME types too generic to decide: the bytes have to be looked at. */
+    fun isAmbiguousImageMime(mime: String): Boolean =
+        baseMime(mime).let { it == "image/webp" || it == "image/png" || it == "image/octet-stream" || it == "application/octet-stream" || it.isEmpty() }
+
+    private fun ByteArray.startsWithAscii(s: String, at: Int = 0): Boolean =
+        size >= at + s.length && s.indices.all { this[at + it] == s[it].code.toByte() }
+
+    fun isGifBytes(b: ByteArray): Boolean = b.startsWithAscii("GIF87a") || b.startsWithAscii("GIF89a")
+
+    /** WebP with the animation flag (bit 1 of the VP8X flags byte). */
+    fun isAnimatedWebpBytes(b: ByteArray): Boolean =
+        b.startsWithAscii("RIFF") && b.startsWithAscii("WEBP", 8) && b.startsWithAscii("VP8X", 12) && b.size > 20 && (b[20].toInt() and 0x02) != 0
+
+    /** PNG with an acTL (animation control) chunk before its first IDAT. */
+    fun isApngBytes(b: ByteArray): Boolean {
+        val sig = byteArrayOf(0x89.toByte(), 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a)
+        if (b.size < 8 || !sig.indices.all { b[it] == sig[it] }) return false
+        var at = 8
+        while (at + 8 <= b.size) {
+            val len = ((b[at].toLong() and 0xff) shl 24) or ((b[at + 1].toLong() and 0xff) shl 16) or ((b[at + 2].toLong() and 0xff) shl 8) or (b[at + 3].toLong() and 0xff)
+            if (b.startsWithAscii("acTL", at + 4)) return true
+            if (b.startsWithAscii("IDAT", at + 4) || b.startsWithAscii("IEND", at + 4)) return false
+            at += (12 + len).toInt()
+            if (at < 0) return false
+        }
+        return false
+    }
+
+    /** True when the leading bytes of a file are a GIF, an animated WebP or an APNG. */
+    fun sniffAnimated(b: ByteArray): Boolean = isGifBytes(b) || isAnimatedWebpBytes(b) || isApngBytes(b)
+
+    /** Decides from the MIME type, or from the bytes when the type is generic and bytes are at hand. */
+    fun isAnimatedImage(mime: String, bytes: ByteArray? = null): Boolean =
+        isAnimatedMime(mime) || (bytes != null && isAmbiguousImageMime(mime) && sniffAnimated(bytes))
 }

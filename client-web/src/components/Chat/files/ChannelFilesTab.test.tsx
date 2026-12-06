@@ -33,6 +33,7 @@ vi.mock('@/api/client', () => ({
 				entry('1', 'image/png', 'file', 'holiday.png'),
 				entry('2', 'application/pdf', 'file', 'Budget.pdf'),
 				entry('3', 'audio/webm', 'voice', 'voice-note'),
+				entry('5', 'image/gif', 'file', 'dance.gif'),
 			],
 			next_cursor: 'p2',
 		};
@@ -107,6 +108,23 @@ describe('ChannelFilesTab', () => {
 		await waitFor(() => expect(pages.calls.at(-1)?.kind).toBe('document'));
 		fireEvent.click(screen.getByRole('tab', { name: /filter_media/ }));
 		await waitFor(() => expect(pages.calls.at(-1)?.kind).toBe('media'));
+	});
+
+	it('counts GIFs as GIFs: badge in the grid, own chip, and not among ordinary media', async () => {
+		renderTab();
+		await screen.findByText('Budget.pdf');
+		const tile = screen.getByTitle('dance.gif');
+		expect(tile).toHaveTextContent('gifs.badge');
+		expect(screen.getByTitle('holiday.png')).not.toHaveTextContent('gifs.badge');
+
+		fireEvent.click(screen.getByRole('tab', { name: /filter_gifs/ }));
+		await waitFor(() => expect(pages.calls.at(-1)?.kind).toBe('media'));
+		await waitFor(() => expect(screen.queryByTitle('holiday.png')).not.toBeInTheDocument());
+		expect(screen.getByTitle('dance.gif')).toBeInTheDocument();
+
+		fireEvent.click(screen.getByRole('tab', { name: /filter_media/ }));
+		await waitFor(() => expect(screen.queryByTitle('dance.gif')).not.toBeInTheDocument());
+		expect(screen.getByTitle('holiday.png')).toBeInTheDocument();
 	});
 
 	it('filters loaded items by name without accents or case', async () => {

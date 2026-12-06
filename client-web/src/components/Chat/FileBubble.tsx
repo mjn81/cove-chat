@@ -18,6 +18,13 @@ import { ImageVideoBubble } from './File/ImageVideoBubble';
 import { GenericFileBubble } from './File/GenericFileBubble';
 import { ThemeFileCard } from '@/domains/themes/components/theme-file-card';
 import { isThemeFile } from '@/domains/themes/utils/is-theme-file';
+import {
+	isAmbiguousImageMime,
+	isAnimatedMime,
+	MAX_AUTO_OPEN_BYTES,
+	SNIFF_BYTES,
+	sniffAnimated,
+} from '@/domains/gifs/utils/animated';
 
 interface FileBubbleProps {
 	msg: Message;
@@ -38,7 +45,16 @@ interface FileMetadata {
 }
 
 /** A GIF sent from the picker: small, so it is opened without a tap (the server caps it at 4 MiB). */
-const isPickedGif = (m: FileMetadata) => m.gif === true && m.mime === 'image/gif' && m.size > 0 && m.size <= 8 * 1024 * 1024;
+/**
+ * An animated image (GIF from the picker or from a file, animated WebP, APNG) is small enough to open by itself, so
+ * it plays in the feed like a GIF instead of waiting behind a tap as a blurred still.
+ */
+const isAutoOpenAnimated = (m: FileMetadata) =>
+	!m.as_document &&
+	(m.gif === true || isAnimatedMime(m.mime)) &&
+	m.mime.startsWith('image/') &&
+	m.size > 0 &&
+	m.size <= MAX_AUTO_OPEN_BYTES;
 
 export const FileBubble = memo(({ msg }: FileBubbleProps) => {
 	const { t } = useTranslation();
@@ -49,6 +65,11 @@ export const FileBubble = memo(({ msg }: FileBubbleProps) => {
 	const [fullUrl, setFullUrl] = useState<string | null>(null);
 	const [waveform, setWaveform] = useState<number[] | null>(null);
 	const [error, setError] = useState<string | null>(null);
+	// Set once the bytes of a generically typed image (image/webp, image/png) turn out to be animated.
+	const [sniffedAnimated, setSniffedAnimated] = useState(false);
+	const noteBytes = (mime: string, bytes: Uint8Array) => {
+		if (isAmbiguousImageMime(mime) && sniffAnimated(bytes.subarray(0, SNIFF_BYTES))) setSniffedAnimated(true);
+	};
 
 	useEffect(() => {
 		let currentThumbUrl: string | null = null;
@@ -72,6 +93,7 @@ export const FileBubble = memo(({ msg }: FileBubbleProps) => {
 					if (cached) {
 						const blob = new Blob([cached.data as any], { type: cached.mime });
 						setFullUrl(URL.createObjectURL(blob));
+						noteBytes(parsed.mime, cached.data);
 						hasOpened = true;
 					}
 				} catch (cacheErr) {
@@ -83,7 +105,7 @@ export const FileBubble = memo(({ msg }: FileBubbleProps) => {
 				const isOwn = currentUser?.id === msg.sender_id;
 				if (
 					!hasOpened &&
-					(isOwn || isPickedGif(parsed)) &&
+					(isOwn || isAutoOpenAnimated(parsed)) &&
 					!parsed.as_document &&
 					(parsed.mime.startsWith('image/') || parsed.mime.startsWith('video/'))
 				) {
@@ -98,6 +120,7 @@ export const FileBubble = memo(({ msg }: FileBubbleProps) => {
 						await db.cacheFile(parsed.file_id, decrypted, parsed.mime);
 						const blob = new Blob([decrypted as any], { type: parsed.mime });
 						setFullUrl(URL.createObjectURL(blob));
+						noteBytes(parsed.mime, decrypted);
 					} catch (autoErr) {
 						console.warn('Auto-opening sender media failed:', autoErr);
 					}
@@ -191,6 +214,7 @@ export const FileBubble = memo(({ msg }: FileBubbleProps) => {
 				if (!fullUrl) {
 					const blob = new Blob([decrypted as any], { type: meta.mime });
 					setFullUrl(URL.createObjectURL(blob));
+					noteBytes(meta.mime, decrypted);
 				}
 			}
 
@@ -275,6 +299,7 @@ export const FileBubble = memo(({ msg }: FileBubbleProps) => {
 			const blob = new Blob([decrypted as any], { type: meta.mime });
 			const url = URL.createObjectURL(blob);
 			setFullUrl(url);
+			noteBytes(meta.mime, decrypted);
 		} catch (err) {
 			console.error('Fullscreen error:', err);
 			setError(t('files_ui.load_failed'));
@@ -310,6 +335,7 @@ export const FileBubble = memo(({ msg }: FileBubbleProps) => {
 			) : isImage || isVideo ? (
 				<ImageVideoBubble
 					meta={meta}
+					animated={isImage && (meta.gif === true || isAnimatedMime(meta.mime) || sniffedAnimated)}
 					thumbUrl={thumbUrl}
 					fullUrl={fullUrl}
 					isDecrypting={isDecrypting}

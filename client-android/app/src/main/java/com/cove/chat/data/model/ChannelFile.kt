@@ -34,7 +34,14 @@ data class ChannelFile(
 
 /** The chips of the Files tab and the `kind` the server is asked for. */
 enum class ChannelFileFilter(val label: String, val kind: String?) {
-    All("All", null), Media("Media", "media"), Audio("Audio", "audio"), Documents("Documents", "document")
+    All("All", null), Media("Media", "media"), Gifs("GIFs", "media"), Audio("Audio", "audio"), Documents("Documents", "document");
+
+    /** GIFs and other animations count as GIFs: they have their own chip and are not among the ordinary media. */
+    fun keeps(animated: Boolean): Boolean = when (this) {
+        Gifs -> animated
+        Media -> !animated
+        else -> true
+    }
 }
 
 /** Whether a file called [name] (with an optional [caption]) matches [query]; accent- and case-insensitive. */

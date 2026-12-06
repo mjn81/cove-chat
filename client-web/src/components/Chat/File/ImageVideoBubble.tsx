@@ -17,6 +17,8 @@ import { formatPercent } from '@/utils/locale';
 
 interface ImageVideoBubbleProps {
 	meta: any;
+	/** An animated image (GIF, animated WebP, APNG): plays inline like a GIF. */
+	animated?: boolean;
 	thumbUrl: string | null;
 	fullUrl: string | null;
 	isDecrypting: boolean;
@@ -27,6 +29,7 @@ interface ImageVideoBubbleProps {
 
 export const ImageVideoBubble: React.FC<ImageVideoBubbleProps> = ({
 	meta,
+	animated,
 	thumbUrl,
 	fullUrl,
 	isDecrypting,
@@ -66,7 +69,7 @@ export const ImageVideoBubble: React.FC<ImageVideoBubbleProps> = ({
 				{/* Top-left compact size badge when unopened */}
 				{meta.size > 0 && !isOpened && (
 					<span className="absolute top-2 start-2 z-20 pointer-events-none inline-flex items-center justify-center h-5 px-1.5 rounded text-[10px] font-medium leading-none text-overlay-foreground/90 bg-overlay/60 backdrop-blur-sm shadow-sm tabular-nums">
-						<bdi dir="ltr">{(meta.size / 1024).toFixed(0)} KB</bdi>
+						<bdi dir="ltr">{animated ? `${t('gifs.badge')} · ` : ''}{(meta.size / 1024).toFixed(0)} KB</bdi>
 					</span>
 				)}
 
@@ -87,7 +90,7 @@ export const ImageVideoBubble: React.FC<ImageVideoBubbleProps> = ({
 									</div>
 								</div>
 							</div>
-						) : meta.gif && isImage && fullUrl ? (
+						) : (animated || meta.gif) && isImage && fullUrl ? (
 							<GifImage src={fullUrl} alt={meta.name || t('chat.media.image_alt')} />
 						) : (
 							<img

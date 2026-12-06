@@ -3,6 +3,7 @@ import { db } from '@/lib/db';
 import { encryptAndCompressFile } from '@/utils/file';
 import { logger } from '@/utils/logger';
 import { bytesToBase64 } from '@/ws';
+import { isAnimatedImage } from '@/domains/gifs/utils/animated';
 import { buildFileMetadata, type FileMetadataInput } from './file-metadata';
 
 type Processed = Awaited<ReturnType<typeof encryptAndCompressFile>>;
@@ -80,6 +81,8 @@ export async function encryptAndUploadFile({
 				thumbCiphertext: processed.thumbnailCipher ? bytesToBase64(processed.thumbnailCipher) : undefined,
 				thumbNonce: processed.thumbnailNonce ? bytesToBase64(processed.thumbnailNonce) : undefined,
 				asDocument,
+				// An animated image (GIF, animated WebP, APNG) is shown as a GIF; the flag lets receivers open it by itself.
+				gif: !asDocument && processed.mimeType.startsWith('image/') && isAnimatedImage(processed.mimeType, processed.rawBytes.subarray(0, 65536)) ? true : undefined,
 				...extra,
 			}),
 	};

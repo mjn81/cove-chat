@@ -136,15 +136,18 @@ suspend fun sendAttachment(context: Context, uri: Uri, channelId: String, asPhot
         if (bytes.size > MAX_ATTACHMENT_BYTES) error("File is too large for mobile (max 25 MB).")
         var name = displayName(context, uri)
         var mime = resolveMime(resolver.getType(uri), name)
-        if (asPhoto && mime.startsWith("image/") && mime != "image/gif") {
+        // GIF, animated WebP and APNG keep their frames: no re-encoding, and the message is flagged so it plays inline.
+        val animated = asPhoto && mime.startsWith("image/") &&
+            com.cove.chat.emoji.GifLogic.isAnimatedImage(mime, bytes.copyOf(minOf(bytes.size, com.cove.chat.emoji.GifLogic.SNIFF_BYTES)))
+        if (asPhoto && mime.startsWith("image/") && !animated && mime != "image/gif") {
             compressImage(bytes)?.let {
                 bytes = it
                 mime = "image/webp"
                 name = name.substringBeforeLast('.') + ".webp"
             }
         }
-        val preview = if (mime.startsWith("image/") && mime != "image/gif") thumbnailWebp(bytes) else null
-        sendPrepared(channelId, bytes, mime, name, "file", asDocument = !asPhoto && !isInlineAudio(mime), preview = preview, replyToId = replyToId)
+        val preview = if (mime.startsWith("image/") && (animated || mime != "image/gif")) thumbnailWebp(bytes) else null
+        sendPrepared(channelId, bytes, mime, name, "file", asDocument = !asPhoto && !isInlineAudio(mime), preview = preview, replyToId = replyToId, gif = animated)
     }
 }
 
@@ -218,10 +221,20 @@ fun FileBubble(channelId: String, meta: FileMeta, keyVersion: Int) {
     var viewer by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
 
-    if (isImage) {
+    // A generically typed image (WebP, PNG) whose bytes turn out to be animated is shown as a GIF.
+    var sniffedGif by remember(meta.fileId) { mutableStateOf(false) }
+    if (isImage && sniffedGif) {
+        GifBubble(channelId, meta, keyVersion)
+    } else if (isImage) {
         LaunchedEffect(meta.fileId, keyVersion) {
             if (bitmap == null) {
                 val data = loadAttachment(channelId, meta)
+                if (data != null && meta.asDocument != true && data.size <= com.cove.chat.emoji.GifLogic.MAX_AUTO_OPEN_BYTES &&
+                    com.cove.chat.emoji.GifLogic.isAnimatedImage(meta.mime, data.copyOf(minOf(data.size, com.cove.chat.emoji.GifLogic.SNIFF_BYTES)))) {
+                    putGifBytes(meta.fileId, data)
+                    sniffedGif = true
+                    return@LaunchedEffect
+                }
                 val bmp = data?.let { BitmapFactory.decodeByteArray(it, 0, it.size) }
                 if (bmp != null) { imageCache.put(meta.fileId, bmp); bitmap = bmp } else failed = true
             }

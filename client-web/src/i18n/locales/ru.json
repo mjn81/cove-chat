@@ -506,6 +506,7 @@
 			"title": "Файлы",
 			"filter_all": "Все",
 			"filter_media": "Медиа",
+			"filter_gifs": "GIF-анимации",
 			"filter_audio": "Аудио",
 			"filter_documents": "Документы",
 			"filter_links": "Ссылки",

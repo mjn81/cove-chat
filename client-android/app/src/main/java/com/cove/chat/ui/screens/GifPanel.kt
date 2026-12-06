@@ -111,6 +111,9 @@ private val gifMessageCache = object : LruCache<String, ByteArray>(16 * 1024 * 1
 }
 
 /** Clears the in-memory GIF caches (Settings > Data & Storage). */
+/** Hands already decrypted bytes of an animated image to [GifBubble], which reads them from its cache. */
+internal fun putGifBytes(fileId: String, bytes: ByteArray) { gifMessageCache.put(fileId, bytes) }
+
 fun clearGifCaches() { previewCache.evictAll(); gifMessageCache.evictAll() }
 
 @Composable

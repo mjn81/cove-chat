@@ -490,6 +490,7 @@
 			"title": "Files",
 			"filter_all": "All",
 			"filter_media": "Media",
+			"filter_gifs": "GIFs",
 			"filter_audio": "Audio",
 			"filter_documents": "Documents",
 			"filter_links": "Links",
