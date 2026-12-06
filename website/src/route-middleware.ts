@@ -20,10 +20,18 @@ export const onRequest = defineRouteMiddleware((context) => {
     { tag: 'meta', attrs: { property: 'og:image', content: image } },
     { tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
     { tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
-    { tag: 'meta', attrs: { property: 'og:site_name', content: 'Cove' } },
+    { tag: 'meta', attrs: { property: 'og:image:type', content: 'image/png' } },
+    { tag: 'meta', attrs: { property: 'og:image:alt', content: 'Cove: self-hosted encrypted chat' } },
+    { tag: 'meta', attrs: { name: 'twitter:image:alt', content: 'Cove: self-hosted encrypted chat' } },
     { tag: 'meta', attrs: { name: 'twitter:image', content: image } },
     { tag: 'meta', attrs: { name: 'author', content: 'mjn' } },
   );
+
+  // Starlight writes the bare language code (`tr`); Open Graph wants a territory (`tr_TR`).
+  const ogLocale: Record<string, string> = { en: 'en_US', fa: 'fa_IR', ar: 'ar_AR', ru: 'ru_RU', tr: 'tr_TR' };
+  for (const tag of head) {
+    if (tag.tag === 'meta' && tag.attrs?.property === 'og:locale') tag.attrs.content = ogLocale[starlightRoute.lang] ?? tag.attrs.content;
+  }
 
   if (isFallback) {
     const pathname = context.url.pathname;
