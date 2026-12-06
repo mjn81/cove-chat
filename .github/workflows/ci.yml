@@ -26,6 +26,7 @@ jobs:
       ops: ${{ steps.f.outputs.ops }}
       cluster: ${{ steps.f.outputs.cluster }}
       federation: ${{ steps.f.outputs.federation }}
+      desktop: ${{ steps.f.outputs.desktop }}
     steps:
       - uses: actions/checkout@v4
       - uses: dorny/paths-filter@v4
@@ -56,6 +57,9 @@ jobs:
             federation:
               - 'backend/**'
               - 'examples/docker-compose/federation/**'
+              - '.github/workflows/ci.yml'
+            desktop:
+              - 'client-desktop/**'
               - '.github/workflows/ci.yml'
             version:
               - 'VERSION'
@@ -233,9 +237,32 @@ jobs:
       - run: docker build -t cove-server:local backend
       - run: bash examples/docker-compose/federation/smoke.sh
 
+  desktop:
+    # The desktop shell on macOS with cgo on, as release.yml builds it: the Objective-C hook for Dock > Quit
+    # (terminate_darwin.go) cannot be compiled anywhere else. The embedded web build is a placeholder here.
+    needs: changes
+    if: needs.changes.outputs.desktop == 'true'
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: client-desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: client-desktop/go.mod
+          cache-dependency-path: client-desktop/go.sum
+      - name: Placeholder for the embedded web build
+        run: |
+          mkdir -p frontend/dist
+          echo '<!doctype html>' > frontend/dist/index.html
+      - run: go build ./...
+      - run: go vet ./...
+      - run: go test ./...
+
   ci-gate:
     if: always()
-    needs: [changes, backend, backend-cross, backend-postgres, web, android, version, ops, cluster, federation]
+    needs: [changes, backend, backend-cross, backend-postgres, web, android, version, ops, cluster, federation, desktop]
     runs-on: ubuntu-latest
     steps:
       - name: Fail if any job failed or was cancelled

@@ -116,6 +116,14 @@ func (a *App) CloseWindow() {
 	a.QuitApp()
 }
 
+// requestQuit is the OS asking the whole app to terminate (macOS Dock > Quit, log out). It marks the quit as
+// deliberate right away, so a close that arrives meanwhile is not turned into "hide", then quits off the calling
+// thread: that thread is AppKit's, and waiting on it from there would deadlock.
+func (a *App) requestQuit() {
+	a.win.quitting.Store(true)
+	go a.QuitApp()
+}
+
 // QuitApp really exits, bypassing close-to-tray (tray menu "Quit Cove").
 func (a *App) QuitApp() {
 	a.win.quitting.Store(true)

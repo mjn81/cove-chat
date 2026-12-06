@@ -60,7 +60,11 @@ func main() {
 		},
 
 		// Lifecycle hooks
-		OnStartup:  func(ctx context.Context) { mediaCtx = ctx; app.Startup(ctx) },
+		OnStartup: func(ctx context.Context) {
+			mediaCtx = ctx
+			app.Startup(ctx)
+			installTerminateHook(app) // macOS: Dock > Quit must quit, not hide (see terminate_darwin.go)
+		},
 		OnShutdown: app.Shutdown,
 
 		// Closing hides to the tray (see window.go); only the tray's Quit really exits.
