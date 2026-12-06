@@ -363,6 +363,36 @@ class ApiClient(private val prefs: PreferencesManager) {
         client.get(url("/api/channels/$channelId/pins")) { bearer() }.ok().body<com.cove.chat.data.model.PinList>().items
     }
 
+    /** Schedules an (already encrypted) text message; the server sends it at [ScheduleRequest.sendAt]. */
+    suspend fun scheduleMessage(channelId: String, req: com.cove.chat.data.model.ScheduleRequest): Result<com.cove.chat.data.model.ScheduledItem> = runCatching {
+        client.post(url("/api/channels/$channelId/scheduled")) { contentType(ContentType.Application.Json); bearer(); setBody(req) }.ok().body()
+    }
+
+    /** My pending scheduled messages of one chat, soonest first. */
+    suspend fun getChannelScheduled(channelId: String): Result<List<com.cove.chat.data.model.ScheduledItem>> = runCatching {
+        client.get(url("/api/channels/$channelId/scheduled")) { bearer() }.ok().body<com.cove.chat.data.model.ScheduledList>().items
+    }
+
+    /** All my pending scheduled messages, every chat. */
+    suspend fun getMyScheduled(): Result<List<com.cove.chat.data.model.ScheduledItem>> = runCatching {
+        client.get(url("/api/me/scheduled")) { bearer() }.ok().body<com.cove.chat.data.model.ScheduledList>().items
+    }
+
+    /** Changes the text (ciphertext and nonce together) and/or the time of a pending scheduled message. */
+    suspend fun updateScheduled(id: String, patch: com.cove.chat.data.model.ScheduledPatch): Result<com.cove.chat.data.model.ScheduledItem> = runCatching {
+        client.patch(url("/api/me/scheduled/${id.encodeURLPath()}")) { contentType(ContentType.Application.Json); bearer(); setBody(patch) }.ok().body()
+    }
+
+    /** Cancels a pending scheduled message. */
+    suspend fun deleteScheduled(id: String): Result<Unit> = runCatching {
+        client.delete(url("/api/me/scheduled/${id.encodeURLPath()}")) { bearer() }.ok(); Unit
+    }
+
+    /** Sends a pending scheduled message right now. */
+    suspend fun sendScheduledNow(id: String): Result<com.cove.chat.data.model.ScheduledSendResult> = runCatching {
+        client.post(url("/api/me/scheduled/${id.encodeURLPath()}/send")) { bearer() }.ok().body()
+    }
+
     /** Pins ([pin] = true) or unpins a message. The chat changes when the server's `pins_update` arrives. */
     suspend fun setPin(channelId: String, messageId: String, pin: Boolean): Result<Unit> = runCatching {
         val u = url("/api/channels/$channelId/pins/$messageId")

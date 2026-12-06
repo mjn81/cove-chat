@@ -56,6 +56,7 @@ export type WSEventType =
 	| 'poll_me'
 	| 'poll_error'
 	| 'pins_update'
+	| 'scheduled_update'
 	| 'presence'
 	| 'typing'
 	| 'typing_stop'
@@ -397,6 +398,7 @@ function handleInbound(msg: { type: string; payload: unknown }) {
 		case 'poll_me':
 		case 'poll_error':
 		case 'pins_update':
+		case 'scheduled_update':
 			emit(msg.type as WSEventType, msg.payload);
 			break;
 		case 'presence':
@@ -567,8 +569,26 @@ export function wsSendReadReceipt(channelId: string) {
 	});
 }
 
+/**
+ * Encrypts a text body with the chat's AES-256-GCM key (a fresh 12-byte nonce each time). Used for messages sent at
+ * once and for scheduled ones, so both are built the same way. Without a key (development fallback) the bytes are
+ * the plain text.
+ */
+export async function encryptBody(channelId: string, text: string): Promise<{ ciphertext: Uint8Array; nonce: Uint8Array }> {
+	const key = useCryptoStore.getState().channelKeys.get(channelId);
+	if (key) {
+		const iv = crypto.getRandomValues(new Uint8Array(12));
+		const cryptoKey = await getChannelCryptoKey(key);
+		const encrypted = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, cryptoKey, new TextEncoder().encode(text));
+		return { ciphertext: new Uint8Array(encrypted), nonce: iv };
+	}
+	// No key yet: encode as plaintext bytes (development fallback)
+	console.warn('[ws] no channel key for', channelId, '- sending unencrypted');
+	return { ciphertext: new TextEncoder().encode(text), nonce: new Uint8Array(12) };
+}
+
 /** The plaintext mention metadata of a message (sent next to the ciphertext); nothing when it mentions nobody. */
-function mentionFields(m?: MentionMeta) {
+export function mentionFields(m?: MentionMeta) {
 	if (!m || (m.mentions.length === 0 && !m.mention_everyone && !m.mention_here)) return {};
 	return { mentions: m.mentions, mention_everyone: m.mention_everyone, mention_here: m.mention_here };
 }
@@ -590,29 +610,7 @@ export async function wsSendMessage(
 	/** Settings of a `poll` message (plaintext; the question and options are in the encrypted body). */
 	poll?: PollSettings,
 ): Promise<boolean> {
-	const key = useCryptoStore.getState().channelKeys.get(channelId);
-
-	let ciphertext: Uint8Array;
-	let nonce: Uint8Array;
-
-	if (key) {
-		// Full AES-256-GCM encryption using the Web Crypto API
-		const iv = crypto.getRandomValues(new Uint8Array(12));
-		const cryptoKey = await getChannelCryptoKey(key);
-		const encoded = new TextEncoder().encode(text);
-		const encrypted = await crypto.subtle.encrypt(
-			{ name: 'AES-GCM', iv },
-			cryptoKey,
-			encoded,
-		);
-		nonce = iv;
-		ciphertext = new Uint8Array(encrypted);
-	} else {
-		// No key yet — encode as plaintext bytes (development fallback)
-		console.warn('[ws] no channel key for', channelId, '— sending unencrypted');
-		ciphertext = new TextEncoder().encode(text);
-		nonce = new Uint8Array(12);
-	}
+	const { ciphertext, nonce } = await encryptBody(channelId, text);
 
 	return wsSend({
 		type: 'message',

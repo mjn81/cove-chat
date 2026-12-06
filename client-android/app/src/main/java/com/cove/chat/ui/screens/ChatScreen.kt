@@ -290,6 +290,12 @@ fun ChatScreen(
 
     // Polls: the Create poll form, the message whose votes are listed, and the one awaiting "Close poll?".
     var pollCreateOpen by remember { mutableStateOf(false) }
+    // Scheduled messages: my pending ones in this chat (the socket keeps the list in step), the Schedule dialog and the list sheet.
+    val allScheduled by ws.scheduled.collectAsState()
+    val scheduledHere = remember(allScheduled, channelId) { com.cove.chat.data.model.ScheduledLogic.forChannel(allScheduled, channelId) }
+    var scheduleOpen by remember { mutableStateOf(false) }
+    var scheduleBusy by remember { mutableStateOf(false) }
+    var scheduledListOpen by remember { mutableStateOf(false) }
     var pollVotesFor by remember { mutableStateOf<String?>(null) }
     var pollCloseFor by remember { mutableStateOf<String?>(null) }
 
@@ -423,6 +429,12 @@ fun ChatScreen(
         if (pinsAvailable) api.getPins(channelId).onSuccess { pins = it }
     }
     LaunchedEffect(channelId, pinsAvailable) { loadPins() }
+    // My pending scheduled messages of this chat (a refresh of what the app loaded at start).
+    LaunchedEffect(channelId) {
+        api.getChannelScheduled(channelId).onSuccess { mine ->
+            ws.setScheduled(ws.scheduled.value.filterNot { it.channelId == channelId } + mine)
+        }
+    }
     LaunchedEffect(channelId, pinsAvailable) {
         var dropped = false
         ws.connectionState.collect { up -> if (!up) dropped = true else if (dropped) { dropped = false; loadPins() } }
@@ -808,6 +820,39 @@ fun ChatScreen(
         }
     }
 
+    /** Encrypts the typed text exactly like [send] does and hands it to the server to send at [sendAtMillis]. */
+    fun scheduleSend(sendAtMillis: Long) {
+        val text = input.trim()
+        if (text.isEmpty() || scheduleBusy) return
+        val reply = replyTo
+        val mentions = MentionExtractor.extract(text, mentionMembers, me, MentionLogic.canMentionAll(channel))
+        scheduleBusy = true
+        scope.launch {
+            val enc = CryptoManager.encryptMessage(channelId, text)
+            if (enc == null) {
+                toast("Couldn't send. Check your connection and try again.")
+                scheduleBusy = false
+                return@launch
+            }
+            val preview = composerPreview.payloadFor(channelId, text)
+            api.scheduleMessage(
+                channelId,
+                com.cove.chat.data.model.ScheduleRequest(
+                    ciphertext = enc.first, nonce = enc.second, replyToId = reply?.id, mentions = mentions.userIds,
+                    mentionEveryone = mentions.everyone, mentionHere = mentions.here, preview = preview,
+                    sendAt = com.cove.chat.data.model.ScheduledLogic.toRfc3339(sendAtMillis)
+                )
+            ).onSuccess {
+                ws.noteScheduled(it)
+                input = ""
+                replyTo = null
+                scheduleOpen = false
+                toast(com.cove.chat.ui.components.t("Message scheduled for") + " " + formatScheduleTime(sendAtMillis))
+            }.onFailure { toast(it.message ?: "Couldn't change the scheduled message.") }
+            scheduleBusy = false
+        }
+    }
+
     fun send() {
         val text = input.trim()
         if (text.isEmpty()) return
@@ -1184,7 +1229,11 @@ fun ChatScreen(
             onDiscardPendingVoice = { pendingVoice?.file?.delete(); pendingVoice = null },
             onVideo = { if (!uploading) showVideoRecorder = true },
             // A poll's votes are not relayed to another server, so polls are not offered in a shared chat.
-            onPoll = if (sharedWith.isEmpty()) ({ pollCreateOpen = true }) else null
+            onPoll = if (sharedWith.isEmpty()) ({ pollCreateOpen = true }) else null,
+            // Only plain text can be scheduled, never an edit, and not in a chat shared with another server.
+            onSchedule = if (com.cove.chat.data.model.ScheduledLogic.available(channel, editing != null, input.isNotBlank())) ({ scheduleOpen = true }) else null,
+            scheduledCount = scheduledHere.size,
+            onOpenScheduled = { scheduledListOpen = true }
         )
     }
 
@@ -1275,6 +1324,8 @@ fun ChatScreen(
         )
     }
 
+    if (scheduleOpen) ScheduleMessageDialog(onDismiss = { scheduleOpen = false }, onConfirm = { scheduleSend(it) }, busy = scheduleBusy)
+    if (scheduledListOpen) channel?.let { ch -> ScheduledMessagesSheet(ch, mentionMembers, onDismiss = { scheduledListOpen = false }) }
     if (pollCreateOpen) CreatePollDialog(onDismiss = { pollCreateOpen = false }, onCreate = { body, settings -> createPoll(body, settings) })
     pollVotesFor?.let { id ->
         // The live message, so the list follows votes that arrive while it is open.
