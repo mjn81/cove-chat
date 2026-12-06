@@ -1,5 +1,43 @@
 # Changelog
 
+## [0.11.13](https://github.com/mjn81/cove-chat/compare/v0.11.12...v0.11.13) (2026-12-06)
+
+
+### Features
+
+* **chat:** emoji reactions on messages ([74ecb14](https://github.com/mjn81/cove-chat/commit/74ecb14dc79ee8a66bdcfdce5c3a23682a4ee728))
+* **chat:** emoji reactions on messages ([f6c11f6](https://github.com/mjn81/cove-chat/commit/f6c11f6e6ca28d54ac2360f3cee8bd18b3eb98c4))
+* **chat:** mention notifications with [@everyone](https://github.com/everyone) and [@here](https://github.com/here) ([4c78f49](https://github.com/mjn81/cove-chat/commit/4c78f4942ad4d5d8e43c5dad4caa08de6f219c5d))
+* **chat:** mention notifications with [@everyone](https://github.com/everyone) and [@here](https://github.com/here) ([378d02e](https://github.com/mjn81/cove-chat/commit/378d02e5ed09d5657b8aef32da9449fb4f8c5bac))
+* **chat:** new-messages divider with jump to first unread, and Seen receipts ([36e466c](https://github.com/mjn81/cove-chat/commit/36e466c35dd4d3c29abfe69595d8d629eac06457))
+* **chat:** new-messages divider with jump to first unread, and Seen receipts ([1ac2f78](https://github.com/mjn81/cove-chat/commit/1ac2f78e0fcd879bf6ce6f97ef6dc8a22ae2c11a))
+* **chat:** publish shifted pins, clear history for Saved Messages, translate labels ([230be48](https://github.com/mjn81/cove-chat/commit/230be48e8cda8db7de2fa483725d6d6ac56f37d8))
+* **chat:** Saved Messages ([f8e8eea](https://github.com/mjn81/cove-chat/commit/f8e8eeae59af46b50600a4628e8f9162b79bb37c))
+* **chat:** Saved Messages, a private self-chat with a Save action on every message ([71cb659](https://github.com/mjn81/cove-chat/commit/71cb659181ec4f96805e29d745a84a3d91e529f0))
+* **chats:** per-chat mute, pinned and archived chats synced across devices ([3527ff1](https://github.com/mjn81/cove-chat/commit/3527ff14aa2bcd35c05d08fcedc8692c6e4f2358))
+* **chat:** typing indicators on web and Android ([338fb6d](https://github.com/mjn81/cove-chat/commit/338fb6dd87a32b7862491b649aeae7aadf7b1f8a))
+* **link-previews:** secure link previews ([1f2a7f7](https://github.com/mjn81/cove-chat/commit/1f2a7f791aa384011600a907c8bc0e82079c5ed7))
+* **link-previews:** secure link previews built by the sender and sent inside the encrypted message ([c555f53](https://github.com/mjn81/cove-chat/commit/c555f53fb80fba380d545d324781731aacb503f1))
+* **pins:** pinned messages per chat ([221a98f](https://github.com/mjn81/cove-chat/commit/221a98f77f9b1a01179d986ead69dfb743ac556d))
+* **pins:** pinned messages per chat on server, web and Android ([3ec90f7](https://github.com/mjn81/cove-chat/commit/3ec90f75d15c7636b15d380fcc7ca93770534a0d))
+* **polls:** polls with encrypted options, per-index votes and anonymous mode ([5987d03](https://github.com/mjn81/cove-chat/commit/5987d03d3443da5107b07cc10f9eb97899daf2a3))
+* **polls:** polls with encrypted question and options, per-option-index votes, anonymous mode ([aa8ba29](https://github.com/mjn81/cove-chat/commit/aa8ba29f179cc1e574c139998d247168082d089f))
+
+
+### Bug Fixes
+
+* **chat:** count mentions off the WebSocket read loop, in batches ([f59f953](https://github.com/mjn81/cove-chat/commit/f59f9535346287e809f53475325e4a0dbf18bc3e))
+* **link-preview:** do not cache transient preview failures, expire cache entries after 10 min ([6a70216](https://github.com/mjn81/cove-chat/commit/6a702161476bc98b2597a2eb03b7185851d95b1b))
+* **link-preview:** web setting hint says the server sees the link, hide it when no fetch path, quiet routine preview errors ([e8a239f](https://github.com/mjn81/cove-chat/commit/e8a239f0b47664fbc66e9dc8e48c4ef04bd8726a))
+* **pins:** refresh pinned bar after edit and history clear, no pin action in the system chat ([ab13976](https://github.com/mjn81/cove-chat/commit/ab1397614efa8974f4d4cebbea4059758a315f35))
+* **polls:** no Save for polls, pinned bar shows the question, quick taps on a multiple-choice poll accumulate ([5e3495a](https://github.com/mjn81/cove-chat/commit/5e3495a0cb4c5bf6a0c6333498d06962c70e39df))
+* **saved:** drop dead channel_created handler, show empty state, clear preview after Clear history ([2afdf84](https://github.com/mjn81/cove-chat/commit/2afdf841fe3d522607adac89bcdfa5acc2f5f3a6))
+* **seen:** divider placement waits for the divider row, sits below the edge; blocks hide read receipts both ways ([50b674f](https://github.com/mjn81/cove-chat/commit/50b674f7abe9c5dfbeda39c34625381bff1a184b))
+* **tests:** make the log capture in the invite-code test safe to read while parallel tests log ([26dfa5a](https://github.com/mjn81/cove-chat/commit/26dfa5a69e2e89af725724ba6e5ad840cfaedede))
+* **tests:** stop WS tests spending 5 s per open socket in teardown ([ed2af58](https://github.com/mjn81/cove-chat/commit/ed2af586e33dd3f6d7f23df7f4e393621c99ef91))
+* **tests:** stop WS tests spending 5 s per open socket in teardown ([91c0b21](https://github.com/mjn81/cove-chat/commit/91c0b21a0974b2c98856a73429bb8e70384e76f1))
+* **ws:** never touch a socket's send channel outside the hub lock in typing fan-out ([622867a](https://github.com/mjn81/cove-chat/commit/622867a4ada166bdc8dad9280d18dc839aa8e9de))
+
 ## [0.11.12](https://github.com/mjn81/cove-chat/compare/v0.11.11...v0.11.12) (2026-12-06)
 
 
