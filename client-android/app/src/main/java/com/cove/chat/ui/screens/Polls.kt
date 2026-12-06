@@ -29,18 +29,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.MoreVert
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TimePicker
-import androidx.compose.material3.rememberDatePickerState
-import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -61,6 +55,8 @@ import com.cove.chat.polls.PollLogic
 import com.cove.chat.polls.PollSettings
 import com.cove.chat.polls.PollState
 import com.cove.chat.ui.components.AppLanguage
+import com.cove.chat.ui.components.CoveDatePickerDialog
+import com.cove.chat.ui.components.CoveTimePickerDialog
 import com.cove.chat.ui.components.ButtonSize
 import com.cove.chat.ui.components.ButtonVariant
 import com.cove.chat.ui.components.CoveButton
@@ -271,7 +267,7 @@ internal fun CreatePollDialog(onDismiss: () -> Unit, onCreate: (body: String, se
     var anonymous by remember { mutableStateOf(false) }
     var closesAt by remember { mutableStateOf<Long?>(null) }
     var pickDate by remember { mutableStateOf(false) }
-    var pickedDay by remember { mutableStateOf<Long?>(null) }
+    var pickedDay by remember { mutableStateOf<java.time.LocalDate?>(null) }
     var error by remember { mutableStateOf<PollLogic.DraftError?>(null) }
     val closeError = closesAt?.let { PollLogic.closeTimeError(it, System.currentTimeMillis()) }
 
@@ -327,38 +323,25 @@ internal fun CreatePollDialog(onDismiss: () -> Unit, onCreate: (body: String, se
     }
 
     if (pickDate) {
-        val nowMs = System.currentTimeMillis()
-        val today = PollLogic.dayPickerMillis(nowMs, zone)
-        val lastDay = PollLogic.dayPickerMillis(nowMs + PollLogic.MAX_CLOSE_DAYS * 86_400_000L, zone)
-        val dateState = rememberDatePickerState(
-            initialSelectedDateMillis = PollLogic.dayPickerMillis(closesAt ?: (nowMs + 86_400_000L), zone),
-            selectableDates = object : SelectableDates {
-                override fun isSelectableDate(utcTimeMillis: Long) = utcTimeMillis in today..lastDay
-            }
+        val today = java.time.LocalDate.now(zone)
+        CoveDatePickerDialog(
+            title = t("Pick a date"),
+            value = closesAt?.let { java.time.Instant.ofEpochMilli(it).atZone(zone).toLocalDate() },
+            onDismiss = { pickDate = false },
+            onPick = { pickedDay = it; pickDate = false },
+            min = today, max = today.plusDays(PollLogic.MAX_CLOSE_DAYS)
         )
-        DatePickerDialog(
-            onDismissRequest = { pickDate = false },
-            confirmButton = {
-                TextButton(onClick = { dateState.selectedDateMillis?.let { pickedDay = it; pickDate = false } }) { Text("OK") }
-            },
-            dismissButton = { TextButton(onClick = { pickDate = false }) { Text("Cancel") } }
-        ) { DatePicker(state = dateState) }
     }
     pickedDay?.let { day ->
         val initial = (closesAt ?: (System.currentTimeMillis() + 3_600_000L)).let { java.time.Instant.ofEpochMilli(it).atZone(zone) }
-        val timeState = rememberTimePickerState(initial.hour, initial.minute, android.text.format.DateFormat.is24HourFormat(context))
-        CoveDialog(
-            onDismiss = { pickedDay = null }, size = DialogSize.Sm, title = "Pick a time",
-            footer = {
-                CoveButton("Cancel", { pickedDay = null }, variant = ButtonVariant.Ghost, size = ButtonSize.Sm)
-                CoveButton("OK", {
-                    closesAt = PollLogic.combineDateTime(day, timeState.hour, timeState.minute, zone)
-                    error = null
-                    pickedDay = null
-                }, size = ButtonSize.Sm)
+        CoveTimePickerDialog(
+            title = t("Pick a time"), hour = initial.hour, minute = initial.minute,
+            onDismiss = { pickedDay = null },
+            onConfirm = { h, m ->
+                closesAt = PollLogic.combineDateTime(day, h, m, zone)
+                error = null
+                pickedDay = null
             }
-        ) {
-            Box(Modifier.fillMaxWidth().padding(vertical = 16.dp), contentAlignment = Alignment.Center) { TimePicker(state = timeState) }
-        }
+        )
     }
 }
