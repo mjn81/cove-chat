@@ -11,6 +11,7 @@ import {
 	Share2,
 	Shield,
 	Timer,
+	Download,
 } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
@@ -29,6 +30,7 @@ import { currentInviteUrl } from '@/domains/channels/utils/invite-link';
 import { FriendPickerModal } from '../FriendPickerModal';
 import { ChannelFilesTab } from './files/ChannelFilesTab';
 import { formatLocale } from '@/utils/locale';
+import { ExportChatDialog } from '@/domains/export/components/export-chat-dialog';
 
 interface ChannelInfoModalProps {
 	channel: Channel;
@@ -85,6 +87,7 @@ export const ChannelInfoModal: React.FC<ChannelInfoModalProps> = ({
 
 	const [copied, setCopied] = useState(false);
 	const [showFriendPicker, setShowFriendPicker] = useState(false);
+	const [showExport, setShowExport] = useState(false);
 	const [tab, setTab] = useState<'info' | 'files'>(initialTab);
 
 	const canManage = isAdmin(liveChannel.user_role);
@@ -303,6 +306,20 @@ export const ChannelInfoModal: React.FC<ChannelInfoModalProps> = ({
 						)}
 				</div>
 
+				{/* Export: every member of a channel or direct message may keep a copy of what they can read. */}
+				{tab === 'info' && (
+					<Button
+						type="button"
+						variant="secondary"
+						onClick={() => setShowExport(true)}
+						className="h-11 w-full gap-2"
+						data-testid="export-chat-item"
+					>
+						<Download size={16} />
+						<span>{t('export.menu_item')}</span>
+					</Button>
+				)}
+
 				{/* Admin actions */}
 				{tab === 'info' && canManage && onOpenSettings && (
 					<Button
@@ -319,6 +336,7 @@ export const ChannelInfoModal: React.FC<ChannelInfoModalProps> = ({
 					</Button>
 				)}
 			</div>
+			{showExport && <ExportChatDialog channel={liveChannel} open onOpenChange={setShowExport} />}
 			{showFriendPicker && (
 				<FriendPickerModal
 					open

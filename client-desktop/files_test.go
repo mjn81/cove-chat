@@ -69,3 +69,42 @@ func TestSaveFileGoesToDownloadsFolder(t *testing.T) {
 		t.Fatalf("second save = %q", again)
 	}
 }
+
+func TestChunkedExportWritesOneFileAndAbortLeavesNothing(t *testing.T) {
+	dl := t.TempDir()
+	t.Setenv("COVE_DOWNLOADS_DIR", dl)
+	a := NewApp()
+	id, err := a.BeginExport("../chat.zip")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := a.AppendExport(id, "aGk="); err != nil { // "hi"
+		t.Fatal(err)
+	}
+	if err := a.AppendExport(id, "IHlv"); err != nil { // " yo"
+		t.Fatal(err)
+	}
+	path, err := a.EndExport(id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if path != filepath.Join(dl, "Cove", "chat.zip") {
+		t.Fatalf("path = %q", path)
+	}
+	if b, _ := os.ReadFile(path); string(b) != "hi yo" {
+		t.Fatalf("content = %q", b)
+	}
+	if err := a.AppendExport(id, "aGk="); err == nil {
+		t.Fatal("append after end must fail")
+	}
+
+	id2, _ := a.BeginExport("cancelled.zip")
+	_ = a.AppendExport(id2, "aGk=")
+	if err := a.AbortExport(id2); err != nil {
+		t.Fatal(err)
+	}
+	entries, _ := os.ReadDir(filepath.Join(dl, "Cove"))
+	if len(entries) != 1 {
+		t.Fatalf("expected only the finished export, got %d entries", len(entries))
+	}
+}
