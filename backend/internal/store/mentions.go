@@ -1,6 +1,7 @@
 package store
 
 import (
+	"hash/fnv"
 	"sort"
 	"sync"
 	"time"
@@ -113,7 +114,9 @@ type mentionJob struct {
 
 type mentionQueue struct {
 	once sync.Once
-	jobs chan mentionJob
+	// jobs has one queue per worker; a channel's jobs always go to the same one, so its counts and the
+	// notifications that carry them are applied in the order the messages were sent (a badge never goes backwards).
+	jobs []chan mentionJob
 	wg   sync.WaitGroup
 	// gate, when set (tests only), is called by a worker before it runs a job.
 	gate func()
@@ -121,10 +124,12 @@ type mentionQueue struct {
 
 func (s *Store) startMentionWorkers() {
 	s.mentions.once.Do(func() {
-		s.mentions.jobs = make(chan mentionJob, mentionQueueDepth)
-		for i := 0; i < mentionWorkers; i++ {
+		s.mentions.jobs = make([]chan mentionJob, mentionWorkers)
+		for i := range s.mentions.jobs {
+			jobs := make(chan mentionJob, mentionQueueDepth/mentionWorkers)
+			s.mentions.jobs[i] = jobs
 			go func() {
-				for j := range s.mentions.jobs {
+				for j := range jobs {
 					if g := s.mentions.gate; g != nil {
 						g()
 					}
@@ -149,8 +154,10 @@ func (s *Store) RecordMentions(msg *models.Message, online func(userID string) b
 	}
 	s.startMentionWorkers()
 	s.mentions.wg.Add(1)
+	h := fnv.New32a()
+	_, _ = h.Write([]byte(msg.ChannelID))
 	select {
-	case s.mentions.jobs <- mentionJob{msg: msg, online: online}:
+	case s.mentions.jobs[h.Sum32()%mentionWorkers] <- mentionJob{msg: msg, online: online}:
 	default:
 		logger.Warnf("store: mention queue full, counting mentions in %s inline", msg.ChannelID)
 		s.recordMentionsNow(msg, online)
@@ -164,7 +171,7 @@ func (s *Store) recordMentionsNow(msg *models.Message, online func(userID string
 		logger.Warnf("store: mentions in %s: list members: %v", msg.ChannelID, err)
 		return
 	}
-	rows, err := s.db.AddUnreadMentions(msg.ChannelID, MentionRecipients(members, msg, online))
+	rows, err := s.db.AddUnreadMentions(msg.ChannelID, MentionRecipients(members, msg, online), msg.SentAt)
 	if err != nil {
 		logger.Warnf("store: mentions in %s: count: %v", msg.ChannelID, err)
 	}

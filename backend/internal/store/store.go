@@ -547,12 +547,14 @@ func (s *Store) UpdateChannelRead(userID, channelID string) error {
 
 // MarkChannelRead is UpdateChannelRead that also returns the new LastReadAt.
 func (s *Store) MarkChannelRead(userID, channelID string) (time.Time, error) {
-	before, _ := s.db.GetUserChannel(userID, channelID)
 	at := time.Now().UTC()
-	if err := s.db.UpdateUserChannelReadTime(userID, channelID, at); err != nil {
+	// The reset count comes from the same transaction as the reset: a mention counted between a separate read and
+	// the reset would otherwise be wiped without the other devices ever hearing the badge went to zero.
+	reset, err := s.db.MarkUserChannelRead(userID, channelID, at)
+	if err != nil {
 		return time.Time{}, err
 	}
-	if before != nil && before.UnreadMentions > 0 {
+	if reset > 0 {
 		if notify := s.prefsNotifier.Load(); notify != nil {
 			if uc, err := s.db.GetUserChannel(userID, channelID); err == nil {
 				(*notify)(uc)
