@@ -111,12 +111,14 @@ When the server runs with `server.dev = true`, an interactive Swagger UI is serv
 | `GET` | `/api/channels` | List channels for the current user | Authenticated. |
 | `POST` | `/api/channels` | Create a channel or direct message | Authenticated. |
 | `GET` | `/api/channels/explore` | Search public channels | Authenticated. |
+| `PUT` | `/api/channels/pins/order` | Reorder your pinned chats | Authenticated (own preferences only). |
 | `GET` | `/api/channels/{id}` | Get a channel by ID | Channel Member. |
 | `PATCH` | `/api/channels/{id}` | Update channel settings | Channel Admin. |
 | `DELETE` | `/api/channels/{id}` | Delete or clear a channel/direct message | Channel Member (group channels: Channel Owner). |
 | `POST` | `/api/channels/{id}/clear` | Clear a direct message's history for yourself | Channel Member (own side only). |
 | `GET` | `/api/channels/{id}/files` | List a channel's files | Channel Member. |
 | `POST` | `/api/channels/{id}/invite/regenerate` | Replace a channel's invite link | Channel Admin. |
+| `PATCH` | `/api/channels/{id}/me` | Mute, pin or archive a chat for yourself | Channel Member (own preferences only). |
 | `GET` | `/api/channels/{id}/members` | List members of a channel | Channel Member. |
 | `POST` | `/api/channels/{id}/members` | Add multiple members to a channel by user id | Channel Admin. |
 | `PATCH` | `/api/channels/{id}/members/{uid}` | Update a channel member's role | Channel Owner. |

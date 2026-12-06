@@ -67,7 +67,7 @@ private enum class ListTab(val icon: ImageVector) {
 }
 
 /** Last-message preview text, decrypted client-side (same wording rules as the web sidebar). */
-private fun previewFor(ch: Channel, me: String?): String {
+internal fun previewFor(ch: Channel, me: String?): String {
     val cipher = ch.lastMessageCiphertext ?: return ""
     val nonce = ch.lastMessageNonce ?: return ""
     val type = ch.lastMessageType ?: "text"
@@ -122,16 +122,38 @@ fun ChannelListScreen(
     LaunchedEffect(Unit) { ws.messageFlow.collect { refreshTick++ } }
     LaunchedEffect(Unit) { ws.channelsChangedFlow.collect { refreshTick++ } }
 
+    // Mute expiry is time based, so the clock ticks to refresh grey badges / mute marks while the list stays open.
+    var now by remember { mutableStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(30_000); now = System.currentTimeMillis() } }
+
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val appContext = androidx.compose.ui.platform.LocalContext.current.applicationContext
+    var showArchived by remember { mutableStateOf(false) }
+    val latestChannels by androidx.compose.runtime.rememberUpdatedState(channels)
+    val ctl = remember {
+        ChatPrefsController(
+            scope = scope, api = api, channels = { latestChannels },
+            update = { f -> channels = f(channels); com.cove.chat.data.local.ClientCache.writeChannels(channels) },
+            refresh = { refreshTick++ },
+            toast = { msg -> com.cove.chat.ui.components.I18nToast.make(appContext, msg, android.widget.Toast.LENGTH_SHORT).show() }
+        )
+    }
+    // Prefs changed here or on another device (also a server-side un-archive after a new message).
+    LaunchedEffect(Unit) { ws.channelPrefsFlow.collect { ctl.apply(it) } }
+
+    val archivedChats = remember(channels) { ChatListLogic.archivedList(channels) }
+    val archivedCount = archivedChats.size
+    LaunchedEffect(archivedCount) { if (archivedCount == 0) showArchived = false }
+    val pinnedIds = remember(channels) { ChatListLogic.pinnedIds(channels) }
+
     val visible = remember(channels, tab) {
-        channels
-            .filter {
-                when (tab) {
-                    ListTab.All -> true
-                    ListTab.Direct -> it.isDirectMessage
-                    ListTab.Channels -> !it.isDirectMessage
-                }
+        ChatListLogic.mainList(channels).filter {
+            when (tab) {
+                ListTab.All -> true
+                ListTab.Direct -> it.isDirectMessage
+                ListTab.Channels -> !it.isDirectMessage
             }
-            .sortedByDescending { it.lastMessageAt.ifBlank { it.createdAt } }
+        }
     }
 
     Column(
@@ -208,40 +230,33 @@ fun ChannelListScreen(
 
         // List
         Box(Modifier.weight(1f).fillMaxWidth()) {
-            if (visible.isEmpty() && loaded) {
-                Text(
-                    "No conversations. Click + to start!",
-                    color = c.textMuted,
-                    fontSize = CoveType.label.fontSize,
-                    modifier = Modifier.align(Alignment.TopCenter).padding(top = 24.dp)
+            if (showArchived) {
+                // keyVersion read here so previews re-compute once a channel key arrives
+                ArchivedListView(
+                    archived = archivedChats, me = me, now = now,
+                    previewOf = { ch -> keyVersion.let { previewFor(ch, me) } },
+                    ctl = ctl, onOpen = onChannelSelected, onBack = { showArchived = false }
                 )
-            }
-            LazyColumn(Modifier.fillMaxSize()) {
-                items(visible, key = { it.id }) { ch ->
-                    val name = ch.displayName(me)
-                    // keyVersion in the key re-computes previews once a channel key arrives
-                    val preview = remember(ch, keyVersion) { previewFor(ch, me) }
-                    CoveListRow(
-                        title = name,
-                        subtitle = preview,
-                        titleColor = if (ch.unreadCount > 0) CoveTheme.extendedColors.textPrimary else CoveTheme.extendedColors.textMuted,
-                        onClick = { onChannelSelected(ch.id, name) },
-                        // A federated DM shows the remote server's domain; a DM with a bot shows the BOT badge.
-                        titleBadge = when {
-                            ch.isFederated -> ({ com.cove.chat.ui.components.RemoteBadge(ch.federatedDomain) })
-                            ch.isDirectMessage && ch.members.any { it != me && ch.memberBots[it] == true } -> ({ com.cove.chat.ui.components.BotBadge() })
-                            else -> null
-                        },
-                        leading = {
-                            if (ch.isDirectMessage) {
-                                val other = ch.members.firstOrNull { it != CoveApp.instance.preferencesManager.userId } ?: ch.id
-                                UserAvatar(other, size = 40.dp, avatarId = ch.memberAvatars[other])
-                            } else {
-                                com.cove.chat.ui.components.ChannelAvatar(ch.id, name, ch.avatarId, size = 40.dp)
-                            }
-                        },
-                        trailing = if (ch.unreadCount > 0) ({ CoveBadge(ch.unreadCount) }) else null
+            } else {
+                if (visible.isEmpty() && archivedCount == 0 && loaded) {
+                    Text(
+                        "No conversations. Click + to start!",
+                        color = c.textMuted,
+                        fontSize = CoveType.label.fontSize,
+                        modifier = Modifier.align(Alignment.TopCenter).padding(top = 24.dp)
                     )
+                }
+                LazyColumn(Modifier.fillMaxSize()) {
+                    if (archivedCount > 0) {
+                        item(key = "archived-row") {
+                            ArchivedRow(archivedCount, ChatListLogic.archivedUnread(channels, now)) { showArchived = true }
+                        }
+                    }
+                    items(visible, key = { it.id }) { ch ->
+                        // keyVersion in the key re-computes previews once a channel key arrives
+                        val preview = remember(ch, keyVersion) { previewFor(ch, me) }
+                        ChatListItem(ch, me, preview, now, pinnedIds, ctl, onChannelSelected)
+                    }
                 }
             }
         }

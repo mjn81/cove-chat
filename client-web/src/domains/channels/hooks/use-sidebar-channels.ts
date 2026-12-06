@@ -14,7 +14,7 @@ import { selectVisibleChannels, type ChannelListTab } from '../utils/channel-lis
  *
  * @param tab - Active sidebar tab.
  */
-export function useSidebarChannels(tab: ChannelListTab) {
+export function useSidebarChannels(tab: ChannelListTab, view: 'main' | 'archived' = 'main') {
 	const userId = useAuthStore((s) => s.user?.id ?? '');
 	const channels = useChannelStore((s) => s.channels);
 	const isLoading = useChannelStore((s) => s.isChannelsLoading);
@@ -32,8 +32,9 @@ export function useSidebarChannels(tab: ChannelListTab) {
 				tab,
 				query: search,
 				displayName: (ch) => getChannelDisplayName(ch, userId),
+				view,
 			}),
-		[channels, tab, search, userId],
+		[channels, tab, search, userId, view],
 	);
 
 	/** Public channels from the explore list that the user has not joined yet. */

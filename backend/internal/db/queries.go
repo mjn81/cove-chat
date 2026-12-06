@@ -83,7 +83,10 @@ func (d *DB) SetUserChannel(uc *models.UserChannel) error {
 		if err := txn.Set([]byte(ucKey(uc.UserID, uc.ChannelID)), data); err != nil {
 			return err
 		}
-		return indexMember(txn, uc)
+		if err := indexMember(txn, uc); err != nil {
+			return err
+		}
+		return indexArchived(txn, uc)
 	})
 }
 
@@ -107,6 +110,9 @@ func (d *DB) GetUserChannel(userID, channelID string) (*models.UserChannel, erro
 func (d *DB) DeleteUserChannel(userID, channelID string) error {
 	return d.eng.Update(func(txn engine.Txn) error {
 		if err := txn.Delete([]byte(ucKey(userID, channelID))); err != nil {
+			return err
+		}
+		if err := txn.Delete([]byte(archivedKey(channelID, userID))); err != nil {
 			return err
 		}
 		return txn.Delete([]byte(memberKey(channelID, userID)))

@@ -118,6 +118,12 @@ data class Channel(
     /** What applies once the server default is counted; 0 = messages are kept forever. */
     @SerialName("effective_retention_days") val effectiveRetentionDays: Int = 0,
     @SerialName("unread_count") val unreadCount: Int = 0,
+    /** Your own per-chat prefs: RFC3339 end of a mute (9999-12-31T23:59:59Z = always), null when not muted. */
+    @SerialName("muted_until") val mutedUntil: String? = null,
+    val pinned: Boolean = false,
+    /** Position among your pinned chats, 1 = top; 0 when not pinned. */
+    @SerialName("pin_order") val pinOrder: Int = 0,
+    val archived: Boolean = false,
     @SerialName("last_message_at") val lastMessageAt: String = "",
     @SerialName("last_message_ciphertext") val lastMessageCiphertext: String? = null,
     @SerialName("last_message_nonce") val lastMessageNonce: String? = null,

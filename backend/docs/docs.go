@@ -4024,6 +4024,69 @@ const docTemplate = `{
                 }
             }
         },
+        "/api/channels/pins/order": {
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Puts the listed pinned chats first, in the given order (position 1 is the top). Pinned chats that are\nnot listed follow in their old order. An id that is not one of the caller's pinned chats is a 400.\nThe answer lists the chats whose position changed, and the account's other devices get a\n` + "`" + `channel_prefs` + "`" + ` WebSocket event for each.\n**Access:** Authenticated (own preferences only).",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "channels"
+                ],
+                "summary": "Reorder your pinned chats",
+                "parameters": [
+                    {
+                        "description": "Pinned channel ids, top first",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.PinOrderRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.PinOrderResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/api/channels/{id}": {
             "get": {
                 "security": [
@@ -4847,6 +4910,88 @@ const docTemplate = `{
                     },
                     "404": {
                         "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/channels/{id}/me": {
+            "patch": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Changes the caller's own organisation of one chat: ` + "`" + `muted_until` + "`" + ` (null unmutes, 9999-12-31T23:59:59Z\nmutes always), ` + "`" + `pinned` + "`" + ` (at most 10, 409 beyond that), ` + "`" + `pin_order` + "`" + ` and ` + "`" + `archived` + "`" + `. All of it is private\nto the account and works the same on a mirrored (federated) channel; it is never sent to another\nserver. Archiving unpins the chat, and a new message brings an archived chat back unless it is muted.\nThe answer carries the new state, and the account's other devices get a ` + "`" + `channel_prefs` + "`" + ` WebSocket event.\n**Access:** Channel Member (own preferences only).",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "channels"
+                ],
+                "summary": "Mute, pin or archive a chat for yourself",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Channel ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Fields to change",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ChannelPrefsRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ChannelPrefsResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
                         "schema": {
                             "$ref": "#/definitions/internal_api.ErrorResponse"
                         }
@@ -8194,22 +8339,22 @@ const docTemplate = `{
         "cove_backend_internal_models.MessageType": {
             "type": "string",
             "enum": [
-                "bot",
                 "text",
                 "file",
                 "voice",
                 "video",
                 "invite",
-                "sticker"
+                "sticker",
+                "bot"
             ],
             "x-enum-varnames": [
-                "MessageTypeBot",
                 "MessageTypeText",
                 "MessageTypeFile",
                 "MessageTypeVoice",
                 "MessageTypeVideo",
                 "MessageTypeInvite",
-                "MessageTypeSticker"
+                "MessageTypeSticker",
+                "MessageTypeBot"
             ]
         },
         "internal_api.AddMembersRequest": {
@@ -8840,9 +8985,54 @@ const docTemplate = `{
                 }
             }
         },
+        "internal_api.ChannelPrefsRequest": {
+            "type": "object",
+            "properties": {
+                "archived": {
+                    "description": "Archived moves the chat out of (or back into) the main list. Archiving a pinned chat unpins it.",
+                    "type": "boolean"
+                },
+                "muted_until": {
+                    "description": "MutedUntil is when the mute ends (RFC 3339, in the future); null unmutes. 9999-12-31T23:59:59Z mutes always.",
+                    "type": "string",
+                    "format": "date-time"
+                },
+                "pin_order": {
+                    "description": "PinOrder moves a pinned chat to this position (1 = top). Use PUT /api/channels/pins/order to reorder several.",
+                    "type": "integer"
+                },
+                "pinned": {
+                    "description": "Pinned pins or unpins the chat. At most 10 chats can be pinned; a new pin goes to the end.",
+                    "type": "boolean"
+                }
+            }
+        },
+        "internal_api.ChannelPrefsResponse": {
+            "type": "object",
+            "properties": {
+                "archived": {
+                    "type": "boolean"
+                },
+                "channel_id": {
+                    "type": "string"
+                },
+                "muted_until": {
+                    "type": "string"
+                },
+                "pin_order": {
+                    "type": "integer"
+                },
+                "pinned": {
+                    "type": "boolean"
+                }
+            }
+        },
         "internal_api.ChannelResponse": {
             "type": "object",
             "properties": {
+                "archived": {
+                    "type": "boolean"
+                },
                 "avatar_id": {
                     "type": "string"
                 },
@@ -8957,8 +9147,18 @@ const docTemplate = `{
                         "type": "string"
                     }
                 },
+                "muted_until": {
+                    "description": "The caller's own organisation of this chat (see PATCH /api/channels/{id}/me): mute end (null = not muted,\n9999-12-31 = always), pin and its position (1 = top), archive.",
+                    "type": "string"
+                },
                 "name": {
                     "type": "string"
+                },
+                "pin_order": {
+                    "type": "integer"
+                },
+                "pinned": {
+                    "type": "boolean"
                 },
                 "retention_days": {
                     "description": "RetentionDays is the channel's own setting (0 inherit, -1 forever, 30/90/180/365); EffectiveRetentionDays is\nwhat applies after the server default is taken into account (0 = messages are kept for ever).",
@@ -10087,6 +10287,28 @@ const docTemplate = `{
             "properties": {
                 "password": {
                     "type": "string"
+                }
+            }
+        },
+        "internal_api.PinOrderRequest": {
+            "type": "object",
+            "properties": {
+                "channel_ids": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "internal_api.PinOrderResponse": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_api.ChannelPrefsResponse"
+                    }
                 }
             }
         },

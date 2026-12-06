@@ -55,7 +55,7 @@ func indexMember(txn engine.Txn, uc *models.UserChannel) error {
 
 // ListChannelMembers returns the ACTIVE members of a channel from the members index: one prefix scan of that channel
 // only. The returned rows carry the user, channel, role, status and join time; the per-user fields that change on
-// their own (LastReadAt, ClearedAt, KeepListed) are not part of the index, read them with GetUserChannel.
+// their own (LastReadAt, ClearedAt, KeepListed, mute, pin, archive) are not part of the index, read them with GetUserChannel.
 func (d *DB) ListChannelMembers(channelID string) ([]*models.UserChannel, error) {
 	var members []*models.UserChannel
 	err := scanAs(d.eng, memberPrefix(channelID), engine.ScanOpts{}, func(_ string, e *memberEntry) (bool, error) {
@@ -112,6 +112,15 @@ func (d *DB) RebuildMemberIndex() error {
 		return fmt.Errorf("db: index members: %w", err)
 	}
 
+	if err := d.eng.Scan([]byte(prefixArchived), keys, func(k, _ []byte) error {
+		if cid, uid, ok := strings.Cut(strings.TrimPrefix(string(k), prefixArchived), ":"); ok {
+			add(uid, cid)
+		}
+		return nil
+	}); err != nil {
+		return fmt.Errorf("db: index members: %w", err)
+	}
+
 	const batch = 200
 	for start := 0; start < len(pairs); start += batch {
 		part := pairs[start:min(start+batch, len(pairs))]
@@ -120,6 +129,9 @@ func (d *DB) RebuildMemberIndex() error {
 				val, err := txn.Get([]byte(ucKey(p.uid, p.cid)))
 				if errors.Is(err, engine.ErrNotFound) {
 					if err := txn.Delete([]byte(memberKey(p.cid, p.uid))); err != nil {
+						return err
+					}
+					if err := txn.Delete([]byte(archivedKey(p.cid, p.uid))); err != nil {
 						return err
 					}
 					continue
@@ -133,6 +145,9 @@ func (d *DB) RebuildMemberIndex() error {
 				}
 				uc.UserID, uc.ChannelID = p.uid, p.cid
 				if err := indexMember(txn, &uc); err != nil {
+					return err
+				}
+				if err := indexArchived(txn, &uc); err != nil {
 					return err
 				}
 			}

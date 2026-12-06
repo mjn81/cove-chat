@@ -150,6 +150,8 @@ func NewHub(s *store.Store, sessions *auth.SessionStore, kek []byte, isDev bool,
 		originPatterns:  append(originPatternsFrom(frontendOrigin), desktop.Origins...),
 		broadcast:       make(chan *envelope, 256),
 	}
+	// A new message can bring an archived chat back for some of its members: tell their devices.
+	s.SetChannelPrefsNotifier(func(uc *models.UserChannel) { h.BroadcastChannelPrefs(uc) })
 	go h.run()
 	return h
 }
@@ -832,6 +834,13 @@ func (h *Hub) BroadcastChannelUpdated(ch *models.Channel) {
 	})
 	msg := &models.WSMessage{Type: "channel_update", Payload: payload}
 	h.enqueue(&envelope{channelID: ch.ID, msg: msg})
+}
+
+// BroadcastChannelPrefs tells every device of the membership's user (and only them: the preferences are private to the
+// account) the new mute, pin and archive state of the chat, as a `channel_prefs` event.
+func (h *Hub) BroadcastChannelPrefs(uc *models.UserChannel) {
+	payload, _ := json.Marshal(uc.Prefs(time.Now()))
+	h.sendUsers([]string{uc.UserID}, &models.WSMessage{Type: "channel_prefs", Payload: payload})
 }
 
 // BroadcastChannelDeleted notifies specified users (or channel members) that a channel has been deleted or cleared.

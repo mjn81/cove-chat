@@ -1153,8 +1153,10 @@ func (h *Handler) toChannelResponse(ch *models.Channel, userID string) ChannelRe
 	members, err := h.Store.GetChannelMembers(ch.ID)
 
 	userRole := models.RoleMember
+	var prefs models.ChannelPrefs
 	if uc, err := h.Store.GetUserChannel(userID, ch.ID); err == nil {
 		userRole = uc.Role
+		prefs = uc.Prefs(time.Now())
 	}
 
 	var memberIDs []string
@@ -1219,5 +1221,9 @@ func (h *Handler) toChannelResponse(ch *models.Channel, userID string) ChannelRe
 		LastMessageType:        string(ch.LastMessageType),
 		LastMessageSenderID:    ch.LastMessageSenderID,
 		LastMessageID:          ch.LastMessageID,
+		MutedUntil:             prefs.MutedUntil,
+		Pinned:                 prefs.Pinned,
+		PinOrder:               prefs.PinOrder,
+		Archived:               prefs.Archived,
 	}
 }

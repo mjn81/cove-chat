@@ -229,6 +229,47 @@ type UserChannel struct {
 	ClearedAt  time.Time `json:"cleared_at,omitempty"`
 	// KeepListed keeps a cleared DM in the list ("Clear history"), unlike "delete for me" which hides it until a newer message arrives.
 	KeepListed bool `json:"keep_listed,omitempty"`
+
+	// Per-user chat organisation, local to this account and synced across its devices. They live on the membership
+	// row, so a mirrored (federated) channel carries them too: they are never sent to another server.
+	//
+	// MutedUntil is the end of the mute (zero = not muted); MutedForever is stored as MuteForever.
+	MutedUntil time.Time `json:"muted_until,omitempty"`
+	// Pinned chats sort first, in PinOrder (1 = top). PinOrder is 0 for a chat that is not pinned.
+	Pinned   bool `json:"pinned,omitempty"`
+	PinOrder int  `json:"pin_order,omitempty"`
+	// Archived chats leave the main list. A new message brings an archived chat back unless it is muted.
+	Archived bool `json:"archived,omitempty"`
+}
+
+// MaxPinnedChats is how many chats one user can pin.
+const MaxPinnedChats = 10
+
+// MuteForever is the MutedUntil value of a chat muted "always".
+var MuteForever = time.Date(9999, 12, 31, 23, 59, 59, 0, time.UTC)
+
+// IsMuted reports whether the chat is muted at the given time.
+func (uc *UserChannel) IsMuted(now time.Time) bool { return uc.MutedUntil.After(now) }
+
+// ChannelPrefs is one user's mute / pin / archive state for one channel as clients see it: the body of the
+// PATCH /api/channels/{id}/me answer and of the `channel_prefs` WebSocket event. MutedUntil is null when the chat is
+// not muted; "always" is MuteForever.
+type ChannelPrefs struct {
+	ChannelID  string     `json:"channel_id"`
+	MutedUntil *time.Time `json:"muted_until"`
+	Pinned     bool       `json:"pinned"`
+	PinOrder   int        `json:"pin_order"`
+	Archived   bool       `json:"archived"`
+}
+
+// Prefs returns the preferences of the membership at the given time; a mute that has run out reads as not muted.
+func (uc *UserChannel) Prefs(now time.Time) ChannelPrefs {
+	p := ChannelPrefs{ChannelID: uc.ChannelID, Pinned: uc.Pinned, PinOrder: uc.PinOrder, Archived: uc.Archived}
+	if uc.IsMuted(now) {
+		t := uc.MutedUntil.UTC()
+		p.MutedUntil = &t
+	}
+	return p
 }
 
 // ---- Message --------------------------------------------------------------- //
