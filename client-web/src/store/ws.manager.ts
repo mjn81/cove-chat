@@ -24,6 +24,8 @@ import type { BotKeyboard } from '@/domains/bots/types/bots.types';
 import { fetchMessagePage } from '@/hooks/useMessages';
 import { applyReactionToPages, reactionErrorKey, type ReactionUpdate } from '@/domains/reactions/utils/reactions';
 import { mergeLatestPage } from '@/domains/messages/utils/catch-up';
+import { applyPinUpdate, removePinOf, type DecryptedPin, type PinsUpdate } from '@/domains/pins/utils/pins';
+import { pinsKey } from '@/domains/pins/hooks/use-pins';
 
 let initialized = false;
 let refreshTimeout: ReturnType<typeof setTimeout> | null = null;
@@ -262,7 +264,7 @@ export function initWebSocket() {
 	});
 
 	onWS('channel_update', (payload: any) => {
-		const { type, channel_id, name, description, avatar_id, is_private } = payload;
+		const { type, channel_id, name, description, avatar_id, is_private, members_can_pin } = payload;
 		// A bot was installed or removed: its commands and keyboard come or go with it.
 		if (channel_id && (type === 'member_joined' || type === 'member_left')) {
 			const qc = (window as any).queryClient;
@@ -276,6 +278,8 @@ export function initWebSocket() {
 				description,
 				avatar_id,
 				is_private,
+				// Older servers do not send it: leave the setting alone then.
+				...(typeof members_can_pin === 'boolean' ? { members_can_pin } : {}),
 			});
 		}
 		if (type === 'invite_refused' && channel_id) {
@@ -365,7 +369,25 @@ export function initWebSocket() {
 		const { channel_id, message_id } = payload || {};
 		if (channel_id && message_id) {
 			useChannelStore.getState().clearLastMessageIfCurrent(channel_id, message_id);
+			// A deleted message is no longer pinned (the server dropped the pin with it).
+			const queryClient = (window as any).queryClient;
+			queryClient?.setQueryData(pinsKey(channel_id), (old?: DecryptedPin[]) => (old ? removePinOf(old, message_id) : old));
 		}
+	});
+
+	// A message was pinned or unpinned. An unpin is applied to the cached list; a new pin refetches it, which also
+	// brings the message body (decrypted) that the event does not carry.
+	onWS('pins_update', (payload: unknown) => {
+		const update = payload as PinsUpdate;
+		const queryClient = (window as any).queryClient;
+		if (!queryClient || !update?.channel_id || !update.message_id) return;
+		if (update.pinned) {
+			void queryClient.invalidateQueries({ queryKey: pinsKey(update.channel_id) });
+			return;
+		}
+		queryClient.setQueryData(pinsKey(update.channel_id), (old?: DecryptedPin[]) =>
+			old ? applyPinUpdate(old, update, () => null) : old,
+		);
 	});
 
 	onWS('relationship_update', () => {

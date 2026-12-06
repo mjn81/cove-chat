@@ -324,6 +324,18 @@ class ApiClient(private val prefs: PreferencesManager) {
         page<Message>("/api/channels/$channelId/messages", cursor, limit)
     }
 
+    /** The pinned messages of a chat, newest pinned first (bodies still encrypted). */
+    suspend fun getPins(channelId: String): Result<List<com.cove.chat.data.model.PinnedMessage>> = runCatching {
+        client.get(url("/api/channels/$channelId/pins")) { bearer() }.ok().body<com.cove.chat.data.model.PinList>().items
+    }
+
+    /** Pins ([pin] = true) or unpins a message. The chat changes when the server's `pins_update` arrives. */
+    suspend fun setPin(channelId: String, messageId: String, pin: Boolean): Result<Unit> = runCatching {
+        val u = url("/api/channels/$channelId/pins/$messageId")
+        if (pin) client.post(u) { bearer() }.ok() else client.delete(u) { bearer() }.ok()
+        Unit
+    }
+
     /** One page of a channel's files (newest first). [kind] is "media", "audio", "document" or null for all. */
     suspend fun getChannelFiles(channelId: String, kind: String?, cursor: String? = null): Result<PageResponse<ChannelFile>> = runCatching {
         page<ChannelFile>("/api/channels/$channelId/files", cursor, 50) { kind?.let { parameter("kind", it) } }

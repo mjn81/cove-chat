@@ -268,7 +268,29 @@
 		"repeat_loop": "Tekrar: Döngü",
 		"repeat_off": "Tekrar: Kapalı",
 		"avatar_of": "{{id}} avatarı",
-		"someone": "Biri"
+		"someone": "Biri",
+		"pins": {
+			"pin": "Sabitle",
+			"unpin": "Sabitlemeyi kaldır",
+			"counter": "Sabitlenen {{current}}/{{total}}",
+			"all": "Tüm sabitlenmiş mesajlar",
+			"jump": "Sabitlenmiş mesaja git",
+			"empty": "Sabitlenmiş mesaj yok",
+			"event": "{{name}} bir mesajı sabitledi",
+			"limit": "Bu sohbette zaten 50 sabitlenmiş mesaj var. Önce birinin sabitlemesini kaldırın.",
+			"unsupported": "Sabitlenmiş mesajlar, diğer sunucularla paylaşılan sohbetlerde kullanılamaz.",
+			"forbidden": "Burada mesaj sabitleme izniniz yok.",
+			"failed": "Sabitleme değiştirilemedi. Tekrar deneyin.",
+			"kind": {
+				"file": "Dosya",
+				"voice": "Sesli mesaj",
+				"video": "Video",
+				"invite": "Davet",
+				"sticker": "Çıkartma",
+				"bot": "Bot mesajı",
+				"other": "Mesaj"
+			}
+		}
 	},
 	"channel": {
 		"new_conversation": "Yeni sohbet",
@@ -391,7 +413,9 @@
 			"delete_message": "\"{{name}}\" kanalını silmek istediğinizden emin misiniz? Bu kanala ait tüm mesajlar ve veriler kalıcı olarak kaldırılacaktır. Bu geri alınamaz.",
 			"add_failed": "Üyeler eklenemedi",
 			"save_failed": "Kanal güncellenemedi",
-			"delete_failed": "Kanal silinemedi"
+			"delete_failed": "Kanal silinemedi",
+			"members_can_pin": "Üyeler mesaj sabitleyebilir",
+			"members_can_pin_hint": "Tüm üyelerin mesaj sabitlemesine ve kaldırmasına izin verin. Yöneticiler her zaman sabitleyebilir."
 		},
 		"retention": {
 			"label": "İleti saklama süresi",
@@ -1621,7 +1645,11 @@
 		"federation_failed": "Diğer sunucuyla iletişim kurulamadı.",
 		"federation_delete_for_both": "Diğer sunucu kendi kopyasını sakladığı için bu sohbet yalnızca sizin için silinebilir.",
 		"federation_channel_has_bots": "Başka bir sunucudan birini davet etmeden önce bu kanaldaki botları kaldırın.",
-		"federation_unsupported": "Bu, başka bir sunucuyla olan sohbette kullanılamaz."
+		"federation_unsupported": "Bu, başka bir sunucuyla olan sohbette kullanılamaz.",
+		"pin_forbidden": "Burada mesaj sabitleyemezsiniz.",
+		"pin_limit_reached": "Bu sohbette zaten 50 sabitlenmiş mesaj var.",
+		"pin_unsupported": "Sabitlenmiş mesajlar, diğer sunucularla paylaşılan sohbetlerde kullanılamaz.",
+		"pin_failed": "Sabitleme değiştirilemedi."
 	},
 	"themes": {
 		"title": "Temalar",

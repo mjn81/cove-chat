@@ -181,6 +181,11 @@ phases:
         title: "Emoji reactions"
         note: "React to any message with a quick bar of six emoji or the full picker, custom emoji included. Chips under the message show who reacted and update live, up to 20 different emoji per message and 3 per person. Local to your server for now: shared (federated) channels do not relay reactions yet."
         date: "2026-12-06"
+      - id: pinned-messages
+        area: chat
+        title: "Pinned messages"
+        note: "Pin up to 50 messages per chat. A bar at the top shows the latest pin as Pinned 2/5, tap it to jump and cycle, and the list shows them all. In channels admins pin, with a setting to let every member pin; both people pin in a direct message. Local to your server for now: shared (federated) channels do not support pins."
+        date: "2026-12-06"
       - id: markdown
         area: chat
         title: "Markdown and link rendering"

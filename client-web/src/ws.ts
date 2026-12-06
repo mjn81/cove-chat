@@ -51,6 +51,7 @@ export type WSEventType =
 	| 'message_error'
 	| 'reaction_update'
 	| 'reaction_error'
+	| 'pins_update'
 	| 'presence'
 	| 'typing'
 	| 'typing_stop'
@@ -374,6 +375,7 @@ function handleInbound(msg: { type: string; payload: unknown }) {
 		case 'message_error':
 		case 'reaction_update':
 		case 'reaction_error':
+		case 'pins_update':
 			emit(msg.type as WSEventType, msg.payload);
 			break;
 		case 'presence':

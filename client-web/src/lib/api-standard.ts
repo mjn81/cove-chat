@@ -42,6 +42,9 @@ export const API_ERROR_CODES = [
 	'command_invalid',
 	'webhook_url_invalid',
 	'interaction_expired',
+	// Pinned messages (docs/api-standard.md).
+	'pin_unsupported',
+	'pin_limit_reached',
 ] as const;
 
 /** One of the registered error codes. */

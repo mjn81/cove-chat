@@ -11,8 +11,8 @@ import (
 	"cove/backend/internal/auth"
 	"cove/backend/internal/captcha"
 	"cove/backend/internal/cluster"
-	"cove/backend/internal/federation"
 	"cove/backend/internal/config"
+	"cove/backend/internal/federation"
 	"cove/backend/internal/geoip"
 	"cove/backend/internal/middleware"
 	"cove/backend/internal/models"
@@ -48,9 +48,9 @@ type Handler struct {
 	// config ([privacy]). An empty version means the feature is off.
 	PrivacyNoticeVersion string
 	PrivacyNoticeText    string
-	Store    *store.Store
-	Sessions *auth.SessionStore
-	Hub      ChannelBroadcaster
+	Store                *store.Store
+	Sessions             *auth.SessionStore
+	Hub                  ChannelBroadcaster
 	// Geo resolves login IPs to a city/country for the active-devices list. Optional: nil means IP only.
 	Geo geoip.Resolver
 	// LoginNotifications makes the Cove account message a user when they sign in from a new device.
@@ -64,9 +64,9 @@ type Handler struct {
 	FFmpegPath          string
 	// PresignDownloads redirects file downloads to short-lived presigned URLs when the storage backend supports it.
 	PresignDownloads bool
-	UDPPort             int
-	IsDev               bool
-	FrontendOrigin      string
+	UDPPort          int
+	IsDev            bool
+	FrontendOrigin   string
 
 	// API standard (docs/api-standard.md): the oldest client the admin supports, whether that is a hard 426 or only
 	// a warning, and the calling engine ("webrtc" | "raw_udp") that decides the advertised capabilities.
@@ -244,6 +244,9 @@ func NewRouter(h *Handler, globalRPS, authRPS float64) http.Handler {
 	mux.Handle("PATCH /api/channels/{id}/members/{uid}", protectMember(h.UpdateMember))
 	mux.Handle("DELETE /api/channels/{id}/members/{uid}", protectMember(h.RemoveMember))
 	mux.Handle("GET /api/channels/{id}/messages", protectMember(h.ListMessages))
+	mux.Handle("GET /api/channels/{id}/pins", protectMember(h.ListPins))
+	mux.Handle("POST /api/channels/{id}/pins/{messageId}", protectMember(h.PinMessage))
+	mux.Handle("DELETE /api/channels/{id}/pins/{messageId}", protectMember(h.UnpinMessage))
 	mux.Handle("GET /api/channels/{id}/files", protectMember(h.ListChannelFiles))
 
 	// Emoji styles, custom emoji, animated emoji and stickers. Asset URLs carry a content version and are immutable.

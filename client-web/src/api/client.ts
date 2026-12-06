@@ -10,6 +10,7 @@ import axios, { AxiosError } from 'axios';
 import type { PublicServerInfo } from '@/domains/auth/types/auth.types';
 import type { AltchaChallenge } from '@/lib/altcha';
 import type { ChannelPrefs } from '@/domains/channels/utils/chat-prefs';
+import type { PinnedMessage } from '@/domains/pins/utils/pins';
 import { fetchAllPages, MAX_PAGE_LIMIT, type Page } from '@/lib/paging';
 import {
 	CLIENT_HEADER,
@@ -412,6 +413,7 @@ export async function apiUpdateChannel(
 		avatar_id?: string;
 		is_private?: boolean;
 		retention_days?: number;
+		members_can_pin?: boolean;
 	},
 ) {
 	return request<Channel>(apiClient.patch(`/api/channels/${id}`, data));
@@ -507,6 +509,18 @@ export async function apiSearchUsers(query: string) {
  */
 export async function apiListMessages(id: string, limit = 50, cursor?: string) {
 	return apiGetPage<Message>(`/api/channels/${id}/messages`, cursor, {}, limit);
+}
+
+/** The pinned messages of a chat, newest pinned first (bodies still encrypted). */
+export async function apiListPins(channelId: string) {
+	const res = await request<{ items: PinnedMessage[] }>(apiClient.get(`/api/channels/${channelId}/pins`));
+	return res.items ?? [];
+}
+
+/** Pins (or, with pin false, unpins) a message. The chat changes when the server's pins_update arrives. */
+export async function apiSetPin(channelId: string, messageId: string, pin: boolean) {
+	const url = `/api/channels/${channelId}/pins/${messageId}`;
+	return request<{ status: string; changed: boolean }>(pin ? apiClient.post(url) : apiClient.delete(url));
 }
 
 // ─────────────────────────────────────────────
