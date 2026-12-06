@@ -107,3 +107,28 @@ export function resolveOldestPending(queryClient: QueryClient, channelId: string
 		return { ...old, pages };
 	});
 }
+
+/**
+ * Marks the newest message that is still "sending" as failed, because the server refused it (slow mode). The newest, not
+ * the oldest: an earlier one was most likely accepted and its echo is still on the way (which then resolves it), while
+ * the refusal always concerns the message sent last. `retryNotBefore` (a `performance.now()` value) keeps the retry
+ * button waiting until the countdown is over. Pure over the cache data.
+ */
+export function failNewestSending(old: any, retryNotBefore?: number) {
+	if (!old || !old.pages) return old;
+	for (let p = 0; p < old.pages.length; p++) {
+		const m = old.pages[p].findIndex((msg: any) => msg.pending === 'sending');
+		if (m === -1) continue;
+		return {
+			...old,
+			pages: old.pages.map((page: any[], pi: number) =>
+				pi === p ? page.map((msg, mi) => (mi === m ? { ...msg, pending: 'failed', retry_not_before: retryNotBefore } : msg)) : page,
+			),
+		};
+	}
+	return old;
+}
+
+export function markNewestSendingFailed(queryClient: QueryClient, channelId: string, retryNotBefore?: number) {
+	queryClient.setQueryData(messagesKey(channelId), (old: any) => failNewestSending(old, retryNotBefore));
+}

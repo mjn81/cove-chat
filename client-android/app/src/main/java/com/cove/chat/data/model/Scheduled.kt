@@ -133,6 +133,9 @@ object ScheduledLogic {
     fun forChannel(items: List<ScheduledItem>, channelId: String): List<ScheduledItem> =
         sorted(items.filter { it.channelId == channelId })
 
+    /** The management sheet closes once it has shown at least one message and none is left (sent now, deleted, or sent on time). */
+    fun shouldCloseSheet(hadItems: Boolean, remaining: Int): Boolean = hadItems && remaining == 0
+
     /** [items] soonest first; ties and unparseable times fall back to the id so the order is stable. */
     fun sorted(items: List<ScheduledItem>): List<ScheduledItem> =
         items.sortedWith(compareBy<ScheduledItem> { sendAtMillis(it) ?: Long.MAX_VALUE }.thenBy { it.id })

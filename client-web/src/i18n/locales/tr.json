@@ -280,6 +280,7 @@
 		"sending": "Gönderiliyor…",
 		"send_failed": "Gönderilemedi",
 		"retry": "Tekrar dene",
+		"retry_in": "{{time}} sonra tekrar dene",
 		"edited": "(düzenlendi)",
 		"unknown_user": "Bilinmeyen kullanıcı",
 		"reply_missing": "Orijinal mesaj bulunamadı",

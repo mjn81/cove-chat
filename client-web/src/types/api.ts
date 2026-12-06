@@ -135,6 +135,8 @@ export interface Message {
 	// failed to send (e.g. WS disconnected, or no server echo within the
 	// delivery timeout).
 	pending?: 'sending' | 'failed';
+	/** Client-only: a message the server refused for slow mode can be retried once `performance.now()` reaches this. */
+	retry_not_before?: number;
 	/** Only when listed by the server, and only if the message has reactions; kept up to date by reaction_update. */
 	reactions?: ReactionSummary[];
 	/** `poll` messages: the plaintext settings the server validates votes against (the question and options are in the encrypted body). */

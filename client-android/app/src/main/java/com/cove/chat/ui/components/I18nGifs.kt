@@ -17,7 +17,8 @@ internal val GifsFa: Map<String, String> = mapOf(
     "Send this GIF" to "ارسال این گیف",
     "Play GIF" to "پخش گیف",
     "Pause GIF" to "توقف گیف",
-    "Couldn't send the GIF." to "ارسال گیف ممکن نشد."
+    "Couldn't send the GIF." to "ارسال گیف ممکن نشد.",
+    "GIF" to "GIF"
 )
 
 internal val GifsAr: Map<String, String> = mapOf(
@@ -31,7 +32,8 @@ internal val GifsAr: Map<String, String> = mapOf(
     "Send this GIF" to "إرسال صورة GIF هذه",
     "Play GIF" to "تشغيل GIF",
     "Pause GIF" to "إيقاف GIF مؤقتًا",
-    "Couldn't send the GIF." to "تعذّر إرسال صورة GIF."
+    "Couldn't send the GIF." to "تعذّر إرسال صورة GIF.",
+    "GIF" to "GIF"
 )
 
 internal val GifsRu: Map<String, String> = mapOf(
@@ -45,7 +47,8 @@ internal val GifsRu: Map<String, String> = mapOf(
     "Send this GIF" to "Отправить эту GIF",
     "Play GIF" to "Воспроизвести GIF",
     "Pause GIF" to "Приостановить GIF",
-    "Couldn't send the GIF." to "Не удалось отправить GIF."
+    "Couldn't send the GIF." to "Не удалось отправить GIF.",
+    "GIF" to "GIF"
 )
 
 internal val GifsTr: Map<String, String> = mapOf(
@@ -59,7 +62,8 @@ internal val GifsTr: Map<String, String> = mapOf(
     "Send this GIF" to "Bu GIF'i gönder",
     "Play GIF" to "GIF'i oynat",
     "Pause GIF" to "GIF'i duraklat",
-    "Couldn't send the GIF." to "GIF gönderilemedi."
+    "Couldn't send the GIF." to "GIF gönderilemedi.",
+    "GIF" to "GIF"
 )
 
 /** "Send GIF: happy cat" (the tile's accessibility description). */

@@ -31,7 +31,7 @@ class RussianTranslationsTest {
 
     @Test fun valuesAreRussianRatherThanEnglishCopies() {
         // Product names, file names and endonyms that are written the same way in Russian.
-        val unchanged = setOf("Cove Client", "config.toml", "English", "Bluetooth", "Whisper")
+        val unchanged = setOf("Cove Client", "config.toml", "English", "Bluetooth", "Whisper", "GIF")
         val copies = Translations.ru.filter { (k, v) -> k !in unchanged && !cyrillic.containsMatchIn(v) }
         assertTrue("not translated: $copies", copies.isEmpty())
     }

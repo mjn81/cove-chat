@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
-import { fileKind, formatDuration, formatFileSize, groupByMonth, linkInitial, linkTitle } from './channel-files';
+import { afterEach, describe, expect, it } from 'vitest';
+import i18n from '@/i18n';
+import { fileKind, formatDuration, formatFileSize, groupByMonth, linkInitial, linkTitle, monthLabel } from './channel-files';
 
 describe('formatDuration', () => {
 	it('writes m:ss and h:mm:ss', () => {
@@ -60,5 +61,24 @@ describe('link rows', () => {
 	it('draws the first letter of the domain, ignoring www', () => {
 		expect(linkInitial('www.example.com')).toBe('E');
 		expect(linkInitial('')).toBe('?');
+	});
+});
+
+describe('monthLabel', () => {
+	const dec = new Date(2026, 11, 1);
+	afterEach(async () => {
+		await i18n.changeLanguage('en');
+	});
+
+	it('follows the app language, in the Gregorian calendar', async () => {
+		expect(monthLabel(dec, 'en')).toBe('December 2026');
+		for (const lang of ['fa', 'ar', 'ru', 'tr']) {
+			await i18n.changeLanguage(lang);
+			const label = monthLabel(dec);
+			expect(label, lang).not.toMatch(/December/);
+			expect(label, lang).toMatch(/2026|۲۰۲۶|٢٠٢٦/);
+		}
+		await i18n.changeLanguage('fa');
+		expect(monthLabel(dec)).toContain('دسامبر');
 	});
 });

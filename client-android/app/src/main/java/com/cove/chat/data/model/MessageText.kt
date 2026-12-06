@@ -8,8 +8,17 @@ private val metaJson = Json { ignoreUnknownKeys = true }
 /** Parses the decrypted JSON body of a `file` message; null when it isn't valid file metadata. */
 fun Message.fileMeta(): FileMeta? {
     if (type != "file" && type != "voice" && type != "video") return null
-    val raw = CryptoManager.decryptMessage(channelId, ciphertext, nonce)
-    return runCatching { metaJson.decodeFromString<FileMeta>(raw) }.getOrNull()
+    return parseFileMeta(CryptoManager.decryptMessage(channelId, ciphertext, nonce))
+}
+
+fun parseFileMeta(raw: String): FileMeta? = runCatching { metaJson.decodeFromString<FileMeta>(raw) }.getOrNull()
+
+/** Preview wording of a `file` message: a GIF says "GIF", other images "Sent a photo", anything else names the file. */
+fun filePreviewText(meta: FileMeta?): String = when {
+    meta == null -> "Sent a file"
+    meta.gif == true -> "GIF"
+    meta.mime.startsWith("image/") -> "Sent a photo"
+    else -> "Sent a file: ${meta.name}"
 }
 
 /** One-line description of a message for notifications and list previews (decrypts client-side). */
@@ -17,7 +26,7 @@ fun Message.previewText(): String = when (type) {
     "text" -> CryptoManager.decryptMessage(channelId, ciphertext, nonce)
     // A bot message is JSON ({text, buttons}); previews show its text.
     "bot" -> com.cove.chat.bots.BotLogic.preview(CryptoManager.decryptMessage(channelId, ciphertext, nonce)).ifBlank { "Sent a bot message" }
-    "file" -> fileMeta()?.let { if (it.mime.startsWith("image/")) "Sent a photo" else "Sent a file: ${it.name}" } ?: "Sent a file"
+    "file" -> filePreviewText(fileMeta())
     "voice" -> "Sent a voice message"
     "video" -> "Sent a video message"
     "invite" -> "Sent an invitation"

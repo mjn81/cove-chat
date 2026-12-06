@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { QueryClient } from '@tanstack/react-query';
-import { addPendingMessage, resolveOldestPending } from './pendingMessages';
+import { addPendingMessage, markNewestSendingFailed, resolveOldestPending } from './pendingMessages';
 
 const CHANNEL_ID = 'channel-1';
 
@@ -58,5 +58,26 @@ describe('resolveOldestPending', () => {
 
 		const after: any = queryClient.getQueryData(messagesKey(CHANNEL_ID));
 		expect(after.pages[0].map((m: any) => m.id)).toEqual(['C']);
+	});
+});
+
+describe('markNewestSendingFailed (slow mode refusal)', () => {
+	it('fails the refused message at once, keeps the earlier one sending and records when retrying can work', () => {
+		const queryClient = new QueryClient();
+		addPendingMessage(queryClient, CHANNEL_ID, pendingMsg('A'));
+		addPendingMessage(queryClient, CHANNEL_ID, pendingMsg('B'));
+
+		markNewestSendingFailed(queryClient, CHANNEL_ID, 12345);
+
+		const data: any = queryClient.getQueryData(messagesKey(CHANNEL_ID));
+		const [b, a] = data.pages[0];
+		expect(b).toMatchObject({ id: 'B', pending: 'failed', retry_not_before: 12345 });
+		expect(a).toMatchObject({ id: 'A', pending: 'sending' });
+	});
+
+	it('does nothing when no message is sending', () => {
+		const queryClient = new QueryClient();
+		markNewestSendingFailed(queryClient, CHANNEL_ID, 1);
+		expect(queryClient.getQueryData(messagesKey(CHANNEL_ID))).toBeUndefined();
 	});
 });

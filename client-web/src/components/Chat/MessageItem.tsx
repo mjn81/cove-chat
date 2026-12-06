@@ -17,6 +17,7 @@ import { SwipeIndicator } from '@/domains/messages/components/swipe-indicator';
 import { swipeAction, swipeOffset } from '@/domains/messages/utils/swipe-reply';
 import { ReactionChips } from '@/domains/reactions/components/reaction-chips';
 import { myReaction, reactionBlock, reactionErrorKey, reactionToggle } from '@/domains/reactions/utils/reactions';
+import { RetryButton } from '@/domains/messages/components/retry-button';
 import { JoinPreview } from './JoinPreview';
 import { InviteMessage } from './InviteMessage';
 import { UnknownMessage } from '@/domains/messages/components/unknown-message';
@@ -601,13 +602,7 @@ export const MessageItem = memo(
 								<div className="flex items-center gap-1.5 text-[10px] text-destructive mt-0.5">
 									<AlertCircle size={10} />
 									<span>{t('chat.send_failed')}</span>
-									<button
-										type="button"
-										onClick={() => (msg as any)._retry?.()}
-										className="underline hover:no-underline font-semibold"
-									>
-										{t('chat.retry')}
-									</button>
+									<RetryButton onRetry={(msg as any)._retry} notBefore={msg.retry_not_before} />
 								</div>
 							)}
 							{joinCode && !isEditing && <JoinPreview inviteCode={joinCode} />}

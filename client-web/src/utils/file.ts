@@ -396,8 +396,17 @@ export async function decryptAndDecompressFile(
 	const decryptedBytes = new Uint8Array(decrypted);
 	if (isAudio) return decryptedBytes;
 
+	// The metadata carries no compression flag (and the message-level label is unreliable), so look at the bytes:
+	// a body that is not a zstd frame was uploaded raw by a bot, the API or another client and is the file as-is.
+	if (!isZstdFrame(decryptedBytes)) return decryptedBytes;
+
 	const decompressed = decompress(decryptedBytes);
 	return decompressed;
+}
+
+/** True when the bytes start with the zstd frame magic number (0xFD2FB528, little endian). */
+export function isZstdFrame(bytes: Uint8Array): boolean {
+	return bytes.length >= 4 && bytes[0] === 0x28 && bytes[1] === 0xb5 && bytes[2] === 0x2f && bytes[3] === 0xfd;
 }
 
 /**

@@ -48,10 +48,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.outlined.ChevronRight
+import com.cove.chat.ui.components.mirrorInRtl
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.Switch
@@ -321,6 +324,15 @@ fun ChannelSettingsDialog(
                     }
                 }
             }
+            // Same entry as the direct-message profile has: the shared Media / Files / Links / GIFs lists of this chat.
+            CoveListRow(
+                title = "Shared media and files",
+                onClick = { showFiles = true },
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = Spacing.md, vertical = Spacing.md),
+                leading = { Icon(Icons.Outlined.Folder, null, tint = c.textMuted, modifier = Modifier.size(22.dp)) },
+                trailing = { Icon(Icons.Outlined.ChevronRight, null, tint = c.textMuted, modifier = Modifier.size(20.dp).mirrorInRtl()) }
+            )
+            if (showFiles) ChannelFilesDialog(channel, onDismiss = { showFiles = false }, onJump = onJumpToMessage?.let { jump -> { id -> showFiles = false; jump(id) } })
             if (isAdmin) {
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                     CoveButton("Change photo", { pickAvatar.launch("image/*") }, variant = ButtonVariant.Secondary, size = ButtonSize.Sm, enabled = !avatarBusy)
@@ -368,9 +380,6 @@ fun ChannelSettingsDialog(
             } else if (channel.description.isNotBlank()) {
                 Text(channel.description, color = c.textMuted, fontSize = CoveType.label.fontSize)
             }
-
-            CoveButton("Files", { showFiles = true }, variant = ButtonVariant.Secondary, modifier = Modifier.fillMaxWidth())
-            if (showFiles) ChannelFilesDialog(channel, onDismiss = { showFiles = false }, onJump = onJumpToMessage?.let { jump -> { id -> showFiles = false; jump(id) } })
 
             if (inviteUrl != null) {
                 // The link itself is never shown: friends get an invite card, and the link is only for sharing outside Cove.
