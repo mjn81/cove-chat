@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { formatClockTime } from '@/utils/datetime';
 import { useRef, useMemo, memo, useEffect, useState, useCallback } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
+import { reverseElementScroll } from '@/lib/reverse-scroll';
 import { ChevronDown } from 'lucide-react';
 import { type Message, type Channel } from '@/types/api';
 import { MessageItem } from './MessageItem';
@@ -69,6 +70,8 @@ export const ChatMessageFeed = memo(
 			estimateSize: () => 80,
 			getItemKey: (index) => renderedItems[index]?.id || `item-${index}`,
 			overscan: 40,
+			// The feed is flex-col-reverse: the default writer would clamp every scroll correction to the bottom.
+			scrollToFn: reverseElementScroll,
 			observeElementOffset: (instance, cb) => {
 				const element = instance.scrollElement;
 				if (!element) return;
