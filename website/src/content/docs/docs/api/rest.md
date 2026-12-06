@@ -151,11 +151,21 @@ When the server runs with `server.dev = true`, an interactive Swagger UI is serv
 | `POST` | `/api/files` | Upload an encrypted file or video message | Authenticated (channel uploads: Channel Member). |
 | `GET` | `/api/files/{id}` | Download a stored file | Authenticated (files of private channels: Channel Member). |
 
+## link-previews
+
+| Method | Path | Summary | Access |
+| --- | --- | --- | --- |
+| `POST` | `/api/link-preview` | Fetch a link preview for the browser client | Authenticated. |
+
 ## messages
 
 | Method | Path | Summary | Access |
 | --- | --- | --- | --- |
+| `GET` | `/api/channels/{id}/mentions` | List the newest messages that mention you | Channel Member. |
 | `GET` | `/api/channels/{id}/messages` | List messages of a channel | Channel Member. |
+| `GET` | `/api/channels/{id}/pins` | List the pinned messages of a chat | Channel Member. |
+| `POST` | `/api/channels/{id}/pins/{messageId}` | Pin a message | Channel Member (see above). |
+| `DELETE` | `/api/channels/{id}/pins/{messageId}` | Unpin a message | Channel Member (see `POST /api/channels/{id}/pins/{messageId}`). |
 
 ## packs
 

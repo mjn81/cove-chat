@@ -207,7 +207,9 @@ data class Message(
     /** Ids of the members this message mentions by name. */
     val mentions: List<String> = emptyList(),
     @SerialName("mention_everyone") val mentionEveryone: Boolean = false,
-    @SerialName("mention_here") val mentionHere: Boolean = false
+    @SerialName("mention_here") val mentionHere: Boolean = false,
+    /** Encrypted link preview (base64 of nonce || AES-GCM, see LinkPreviewPayload); only on text messages, null otherwise. */
+    val preview: String? = null
 )
 
 /** Payload of the `message_delete` WebSocket event. */
@@ -260,7 +262,9 @@ data class OutboundChatMessagePayload(
     @SerialName("reply_to_id") val replyToId: String? = null,
     val mentions: List<String> = emptyList(),
     @SerialName("mention_everyone") val mentionEveryone: Boolean = false,
-    @SerialName("mention_here") val mentionHere: Boolean = false
+    @SerialName("mention_here") val mentionHere: Boolean = false,
+    /** Encrypted link preview for a text message (see LinkPreviewPayload); omitted when null. */
+    val preview: String? = null
 )
 
 // ── WebRTC SFU Signaling Models ──────────────────────────────────────────────

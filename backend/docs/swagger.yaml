@@ -181,6 +181,14 @@ definitions:
         items:
           type: integer
         type: array
+      preview:
+        description: |-
+          Preview is an opaque blob only the sender's client and the readers' clients understand: nonce(12) followed by
+          the AES-256-GCM encryption, under the channel key, of a link preview (docs/api-standard.md, "Link previews").
+          The server stores and returns it untouched and never learns the URL. Text messages only; older clients ignore it.
+        items:
+          type: integer
+        type: array
       reactions:
         description: |-
           Reactions is filled in only when messages are listed, for the one reading them; it is never stored on the
@@ -206,22 +214,22 @@ definitions:
     type: object
   cove_backend_internal_models.MessageType:
     enum:
-    - bot
     - text
     - file
     - voice
     - video
     - invite
     - sticker
+    - bot
     type: string
     x-enum-varnames:
-    - MessageTypeBot
     - MessageTypeText
     - MessageTypeFile
     - MessageTypeVoice
     - MessageTypeVideo
     - MessageTypeInvite
     - MessageTypeSticker
+    - MessageTypeBot
   cove_backend_internal_models.ReactionSummary:
     properties:
       count:
@@ -1425,6 +1433,32 @@ definitions:
           $ref: '#/definitions/internal_api.KeyboardResponse'
         type: array
     type: object
+  internal_api.LinkPreviewRequest:
+    properties:
+      url:
+        description: URL is the absolute http or https link to preview.
+        example: https://example.com/article
+        type: string
+    type: object
+  internal_api.LinkPreviewResponse:
+    properties:
+      description:
+        type: string
+      image:
+        description: Image is standard base64.
+        type: string
+      image_mime:
+        example: image/png
+        type: string
+      site_name:
+        example: Example
+        type: string
+      title:
+        type: string
+      url:
+        example: https://example.com/article
+        type: string
+    type: object
   internal_api.LoginRequest:
     properties:
       password:
@@ -1812,6 +1846,12 @@ definitions:
           FederationDomain is this server's name towards other servers (users' addresses are name@domain). Absent while
           federation is off.
         type: string
+      link_preview:
+        description: |-
+          LinkPreview is true when POST /api/link-preview is enabled. Off by default: enabling it means the server sees the
+          URLs people preview. Additive.
+        example: false
+        type: boolean
       needs_owner:
         description: 'NeedsOwner is true on a fresh server: the next account created
           becomes the owner.'
@@ -6664,6 +6704,59 @@ paths:
       summary: Join a channel via a unique invite link or a public channel's id
       tags:
       - channels
+  /api/link-preview:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        Optional, OFF by default (config `[link_preview] enabled`; reported as `link_preview` in /api/server-info). Fetches the page
+        at `url` and returns its title, description, site name, canonical URL and picture. **Privacy:** when this is enabled the
+        server sees every URL a user previews; message content itself stays encrypted, and the preview that goes to the other
+        members is embedded in the encrypted message by the sender's client. The desktop and Android apps fetch on the device
+        and never call this. Limits: http/https only, 1 MiB read, 5 s, 3 redirects (each hop re-checked), no cookies, generic
+        User-Agent, and no connection to loopback, private, link-local, multicast or metadata addresses (checked on the
+        connected IP, so DNS rebinding does not help). Rate limited per account; results are cached in memory for a few minutes;
+        URLs are never logged. A page without usable metadata or a non-HTML target answers 422.
+        **Access:** Authenticated.
+      parameters:
+      - description: The link
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_api.LinkPreviewRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_api.LinkPreviewResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "404":
+          description: The feature is switched off on this server
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "502":
+          description: Bad Gateway
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Fetch a link preview for the browser client
+      tags:
+      - link-previews
   /api/login:
     post:
       consumes:

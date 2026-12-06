@@ -22,6 +22,7 @@ import { ConfirmModal } from '../ConfirmModal';
 import { useSelectionStore } from '@/domains/messages/store/selection.store';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { MarkdownText } from '@/components/markdown-text';
+import { LinkPreviewCard } from '@/domains/messages/components/link-preview-card';
 import { stripMarkdown } from '@/lib/markdown';
 import { useLongPress } from '@/hooks/use-long-press';
 import { UserProfileModal } from '../UserProfileModal';
@@ -601,6 +602,9 @@ export const MessageItem = memo(
 										<DeliveryStatus msg={msg} domain={otherServers(channel).join(', ')} />
 									)}
 								</div>
+							)}
+							{msg.type === 'text' && msg.preview && !isEditing && (
+								<LinkPreviewCard channelId={channel.id} blob={msg.preview} text={msg.text} />
 							)}
 							{msg.pending === 'sending' && (
 								<div className="flex items-center gap-1 text-[10px] text-muted-foreground mt-0.5">

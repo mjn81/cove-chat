@@ -37,3 +37,15 @@ export namespace popup {
 		ttl_ms: number;
 	}
 }
+
+export namespace main {
+	export interface LinkPreviewResult {
+		url: string;
+		site_name: string;
+		title: string;
+		description: string;
+		image_mime: string;
+		/** Base64 of the picture, empty when there is none. */
+		image: string;
+	}
+}

@@ -216,6 +216,8 @@ fun ChatScreen(
     var input by remember { mutableStateOf("") }
     var replyTo by remember { mutableStateOf<Message?>(null) }
     var editing by remember { mutableStateOf<Message?>(null) }
+    // Link preview of the first link in the input (built on this device, sent encrypted); off for edits and when the setting is off.
+    val composerPreview = rememberComposerPreview(input, active = app.preferencesManager.generateLinkPreviews && editing == null && channel?.isSystemChat != true)
     // Messages ticked in selection mode (long-press one to start); the top bar then offers the bulk actions.
     var selectedIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     // Reactions: the message whose React sheet is open, and the chip whose reactors are listed.
@@ -684,8 +686,9 @@ fun ChatScreen(
         }
         val mentions = MentionExtractor.extract(text, mentionMembers, me, MentionLogic.canMentionAll(channel))
         scope.launch {
+            val preview = if (edit == null) composerPreview.payloadFor(channelId, text) else null
             val ok = if (edit != null) ws.editMessage(channelId, edit.id, text, mentions)
-            else ws.sendChatMessage(channelId, text, replyToId = reply?.id, mentions = mentions)
+            else ws.sendChatMessage(channelId, text, replyToId = reply?.id, mentions = mentions, preview = preview)
             if (ok) {
                 input = ""
                 editing = null
@@ -947,6 +950,7 @@ fun ChatScreen(
         }
 
         if (typingText.isNotEmpty()) TypingIndicatorRow(typingText)
+        LinkPreviewChip(composerPreview.state, onDismiss = { composerPreview.dismiss() })
 
         if (channel?.isSystemChat == true) {
             androidx.compose.foundation.layout.Box(
@@ -1385,6 +1389,8 @@ private fun MessageRow(
                 }
                 // A channel invite in the text gets a card with the channel's details and a Join / Open button.
                 if (fileMeta == null) InviteLinks.code(text)?.let { InviteCard(it, onOpenChat, Modifier.padding(top = 6.dp)) }
+                // Link preview card: decrypted from the message's own `preview` field, never fetched by the reader.
+                if (m.type == "text" && m.preview != null) MessageLinkPreview(m.channelId, text, m.preview, keyVersion, Modifier.padding(top = 6.dp))
                 if (delivery != null && !(delivery.second == "delivered" && plainTextFlow)) {
                     com.cove.chat.ui.components.DeliveryStatusLine(
                         domain = delivery.first, state = delivery.second, error = m.deliveryError,

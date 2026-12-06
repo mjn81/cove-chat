@@ -14,6 +14,10 @@ export function ClearSession() {
   return window['go']['main']['App']['ClearSession']();
 }
 
+export function FetchLinkPreview(arg1) {
+  return window['go']['main']['App']['FetchLinkPreview'](arg1);
+}
+
 export function CloseWindow() {
   return window['go']['main']['App']['CloseWindow']();
 }

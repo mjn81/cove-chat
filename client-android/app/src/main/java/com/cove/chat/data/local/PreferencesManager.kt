@@ -151,6 +151,11 @@ class PreferencesManager(context: Context) {
         get() = prefs.getBoolean("send_typing_indicators", true)
         set(value) = prefs.edit().putBoolean("send_typing_indicators", value).apply()
 
+    /** "Generate link previews" (default on): build a preview card for the first link of a message you send, on this device. */
+    var generateLinkPreviews: Boolean
+        get() = prefs.getBoolean("generate_link_previews", true)
+        set(value) = prefs.edit().putBoolean("generate_link_previews", value).apply()
+
     /** Cached `server_role` ("owner", "admin" or empty) that decides whether Settings shows the admin entry. */
     var serverRole: String
         get() = prefs.getString("server_role", "") ?: ""

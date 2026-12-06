@@ -1524,6 +1524,13 @@
 			"notes": "What's new"
 		}
 	},
+	"linkPreview": {
+		"setting_title": "Generate link previews",
+		"setting_hint": "Fetches the title and picture of the first link on this device and sends them encrypted with your message. Cove's server never sees the link.",
+		"loading": "Loading preview…",
+		"remove": "Remove link preview",
+		"card_label": "Link preview: {{title}}"
+	},
 	"apiErrors": {
 		"account_delete_failed": "Couldn't delete the account.",
 		"account_not_addable": "This account can't be added to chats.",

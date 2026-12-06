@@ -86,6 +86,9 @@ type Handler struct {
 	// Demo holds the opt-in public-demo limits (config [demo]); the zero value is a normal server.
 	Demo config.DemoConfig
 
+	// LinkPreviews serves POST /api/link-preview. Nil (the default) means the feature is off and the route answers 404.
+	LinkPreviews *LinkPreviewService
+
 	// Captcha issues and verifies the sign-up proof-of-work challenges. Whether it is enforced is a live
 	// setting (Settings), so the admin panel can switch it on and off without a restart.
 	Captcha *captcha.Service
@@ -301,6 +304,7 @@ func NewRouter(h *Handler, globalRPS, authRPS float64) http.Handler {
 	mux.Handle("POST /api/bots/me/dm", protectBot(h.OpenBotDM))
 	mux.Handle("POST /api/interactions/{id}/{token}/callback", protectBot(h.InteractionCallback))
 
+	mux.Handle("POST /api/link-preview", protect(h.LinkPreview))
 	mux.Handle("POST /api/files", protect(h.UploadFile))
 	mux.Handle("GET /api/files/{id}", protect(h.DownloadFile))
 

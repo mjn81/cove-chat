@@ -116,6 +116,8 @@ export interface Message {
 	mentions?: string[];
 	mention_everyone?: boolean;
 	mention_here?: boolean;
+	/** Encrypted link preview (base64 nonce || ciphertext); decode with `decodePreview` in lib/link-preview.ts. */
+	preview?: string;
 	/** Only on messages sent to another server: how far they got. */
 	delivery?: 'pending' | 'delivered' | 'failed';
 	/** Why delivery failed (a short code). */
