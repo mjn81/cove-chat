@@ -10088,6 +10088,9 @@ const docTemplate = `{
                     "type": "string",
                     "example": "a3f4..."
                 },
+                "send_typing_indicators": {
+                    "type": "boolean"
+                },
                 "server_role": {
                     "description": "ServerRole is \"owner\" or \"admin\" for panel users, empty otherwise.",
                     "type": "string"
@@ -10982,6 +10985,9 @@ const docTemplate = `{
                 "password": {
                     "type": "string"
                 },
+                "send_typing_indicators": {
+                    "type": "boolean"
+                },
                 "status_preference": {
                     "type": "string"
                 },
@@ -11096,6 +11102,10 @@ const docTemplate = `{
                 },
                 "is_remote": {
                     "description": "IsRemote marks a user of another server: their address is name@domain.",
+                    "type": "boolean"
+                },
+                "send_typing_indicators": {
+                    "description": "SendTypingIndicators is only filled in for the caller's own account; false means typing indicators are off.",
                     "type": "boolean"
                 },
                 "server_role": {

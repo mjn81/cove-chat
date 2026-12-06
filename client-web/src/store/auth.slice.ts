@@ -55,6 +55,7 @@ export interface AuthSlice {
 		allow_channel_adds?: string;
 		dm_permission?: string;
 		friend_request_permission?: string;
+		send_typing_indicators?: boolean;
 	}) => Promise<void>;
 	updateStatus: (status: string) => void;
 	/** Deletes the account after the server re-checks `password` (step-up). Rejects when it is wrong. */

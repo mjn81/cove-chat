@@ -141,6 +141,11 @@ class PreferencesManager(context: Context) {
         get() = prefs.getString("username", null)
         set(value) = prefs.edit().putString("username", value).apply()
 
+    /** Cached `send_typing_indicators` privacy setting (default on); the server also enforces it. */
+    var sendTypingIndicators: Boolean
+        get() = prefs.getBoolean("send_typing_indicators", true)
+        set(value) = prefs.edit().putBoolean("send_typing_indicators", value).apply()
+
     /** Cached `server_role` ("owner", "admin" or empty) that decides whether Settings shows the admin entry. */
     var serverRole: String
         get() = prefs.getString("server_role", "") ?: ""

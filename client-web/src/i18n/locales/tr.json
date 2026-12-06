@@ -2036,7 +2036,16 @@
 		"dm_friends": "Yalnızca Arkadaşlar (Yalnızca arkadaşlar DM başlatabilir)",
 		"dm_nobody": "Hiç Kimse (Doğrudan mesajları devre dışı bırak)",
 		"friend_everyone": "Herkes (Herkes arkadaşlık isteği gönderebilir)",
-		"friend_nobody": "Hiç Kimse (Gelen arkadaşlık isteklerini devre dışı bırak)"
+		"friend_nobody": "Hiç Kimse (Gelen arkadaşlık isteklerini devre dışı bırak)",
+		"typing_title": "Yazıyor göstergesini gönder",
+		"typing_hint": "Sohbetlerinizdeki kişilerin yazdığınızı görmesine izin verin. Bu yalnızca sizin gönderdiğiniz bilgiyi etkiler."
+	},
+	"typing": {
+		"one": "{{name}} yazıyor",
+		"two": "{{first}} ve {{second}} yazıyor",
+		"people_one": "{{count}} kişi yazıyor",
+		"people_other": "{{count}} kişi yazıyor",
+		"preview": "yazıyor…"
 	},
 	"voice_settings": {
 		"silent": "Sessiz",

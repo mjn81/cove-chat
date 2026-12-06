@@ -30,7 +30,7 @@ const trKeys = new Set(flattenKeys(tr));
 const RU_PLURAL_SUFFIX = /_(one|few|many|other)$/;
 
 /** Keys whose `{{count}}` is followed by a noun, so Russian needs all four forms. */
-const RU_PLURAL_KEYS = ['sidebar.members_count', 'chat.members', 'chat.forward.members', 'channel.invite.preview.members', 'chat.selection.delete_title'];
+const RU_PLURAL_KEYS = ['sidebar.members_count', 'chat.members', 'chat.forward.members', 'channel.invite.preview.members', 'chat.selection.delete_title', 'typing.people'];
 
 describe('translation completeness', () => {
 	it('fa.json has every key that en.json has', () => {
@@ -43,9 +43,12 @@ describe('translation completeness', () => {
 		expect(missing).toEqual([]);
 	});
 
-	it('fa.json and ar.json have no stray keys beyond en.json', () => {
+	it('fa.json and ar.json have no stray keys beyond en.json (Arabic may add plural variants of existing keys)', () => {
 		expect([...faKeys].filter((k) => !enKeys.has(k))).toEqual([]);
-		expect([...arKeys].filter((k) => !enKeys.has(k))).toEqual([]);
+		const AR_PLURAL_SUFFIX = /_(zero|one|two|few|many|other)$/;
+		expect(
+			[...arKeys].filter((k) => !enKeys.has(k) && !(AR_PLURAL_SUFFIX.test(k) && (enKeys.has(k.replace(AR_PLURAL_SUFFIX, '')) || enKeys.has(k.replace(AR_PLURAL_SUFFIX, '_other'))))),
+		).toEqual([]);
 	});
 
 	it('tr.json has every key that en.json has and no stray keys', () => {
@@ -60,7 +63,7 @@ describe('Russian translation', () => {
 	});
 
 	it('only adds plural variants of existing keys', () => {
-		const stray = [...ruKeys].filter((k) => !enKeys.has(k) && !(RU_PLURAL_SUFFIX.test(k) && enKeys.has(k.replace(RU_PLURAL_SUFFIX, ''))));
+		const stray = [...ruKeys].filter((k) => !enKeys.has(k) && !(RU_PLURAL_SUFFIX.test(k) && (enKeys.has(k.replace(RU_PLURAL_SUFFIX, '')) || enKeys.has(k.replace(RU_PLURAL_SUFFIX, '_other')))));
 		expect(stray).toEqual([]);
 	});
 

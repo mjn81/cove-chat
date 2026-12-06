@@ -143,6 +143,8 @@ Reactions are metadata kept next to a message (never inside its encrypted body).
 
 When the server refuses a chat message it tells the sender with a `message_error` event (`channel_id`, `code`, `error`); older clients ignore it. An `invite` message must carry a `code` for a group channel in which the sender is an active member, and an invite link can only be shared by an admin or the owner. A malformed or unknown invite is `validation_failed`, a channel the sender may not invite to is `invite_not_allowed`, and nothing is stored.
 
+Typing indicators are ephemeral. A client sends `typing` (`{channel_id}`) while the user types, at most once every 3 s, and `typing_stop` when the composer is cleared, sent or left. The server checks that the sender is an active member, then sends `typing` / `typing_stop` (`{channel_id, user_id}`) to the other members' sockets on every node, never to the sender's own sockets and never to a member who blocked the sender. Nothing is stored or replayed, a `typing` from the same user in the same channel within 2 s of the last relayed one is dropped, and a `typing_stop` is only relayed after a relayed `typing`. Clients expire an entry 6 s after the last event. The account setting `send_typing_indicators` (default true, `PATCH /api/users/me`) switches a user's own indicators off; the server then relays none of theirs. Typing is not relayed to other servers in federated channels.
+
 ## Pagination
 
 Every list that can grow without bound returns an envelope:

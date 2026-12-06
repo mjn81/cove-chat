@@ -309,10 +309,12 @@ fun PrivacySettings() {
     var channelAdds by remember { mutableStateOf("everyone") }
     var dm by remember { mutableStateOf("everyone") }
     var friendReq by remember { mutableStateOf("everyone") }
+    var sendTyping by remember { mutableStateOf(CoveApp.instance.preferencesManager.sendTypingIndicators) }
     var loaded by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         api.getMe().onSuccess {
+            sendTyping = it.sendTypingIndicators ?: true
             channelAdds = it.allowChannelAdds?.ifBlank { null } ?: "everyone"
             dm = it.dmPermission?.ifBlank { null } ?: "everyone"
             friendReq = it.friendRequestPermission?.ifBlank { null } ?: "everyone"
@@ -337,6 +339,13 @@ fun PrivacySettings() {
         Spacer(Modifier.height(10.dp))
         FieldLabel("Who can send me friend requests")
         CoveChoiceList(PermissionAll2, friendReq, enabled = loaded) { v -> val old = friendReq; friendReq = v; save(UpdateProfileRequest(friendRequestPermission = v)) { friendReq = old } }
+        Spacer(Modifier.height(10.dp))
+        CoveSwitchRow("Send typing indicators", sendTyping, caption = "Let others in your chats see when you are typing.", enabled = loaded) { v ->
+            val old = sendTyping
+            sendTyping = v
+            CoveApp.instance.preferencesManager.sendTypingIndicators = v
+            save(UpdateProfileRequest(sendTypingIndicators = v)) { sendTyping = old; CoveApp.instance.preferencesManager.sendTypingIndicators = old }
+        }
         PasscodeSettings()
     }
 }

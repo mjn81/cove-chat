@@ -1,7 +1,12 @@
 package com.cove.chat.data.remote
 
 import com.cove.chat.crypto.CryptoManager
+import com.cove.chat.data.TypingLogic
 import com.cove.chat.data.local.PreferencesManager
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import com.cove.chat.data.model.ChannelKeyPayload
 import com.cove.chat.data.model.DeliveryUpdate
 import com.cove.chat.data.model.Message
@@ -108,6 +113,13 @@ class WebSocketManager(private val prefs: PreferencesManager) {
     private val _signalingFlow =MutableSharedFlow<Pair<String, JsonElement>>(extraBufferCapacity = 64)
     val signalingFlow: SharedFlow<Pair<String, JsonElement>> = _signalingFlow.asSharedFlow()
 
+    /** Who is typing where (`typing` / `typing_stop` events); readers apply [TypingLogic.active] for expiry. */
+    private val _typingState = MutableStateFlow(TypingLogic.State())
+    val typingState: StateFlow<TypingLogic.State> = _typingState.asStateFlow()
+
+    /** Drops expired entries; called by the UI ticker. */
+    fun pruneTyping() { _typingState.update { TypingLogic.prune(it, System.currentTimeMillis()) } }
+
     private val _authFailedFlow = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
     /** Emits once when the server rejects or ends this device's session (terminated elsewhere, password change). */
@@ -161,6 +173,7 @@ class WebSocketManager(private val prefs: PreferencesManager) {
                     if (e.message?.contains("401") == true) sessionEnded = true
                 } finally {
                     activeSession = null
+                    _typingState.value = TypingLogic.State()
                     _connectionState.emit(false)
                 }
                 if (sessionEnded) {
@@ -192,7 +205,19 @@ class WebSocketManager(private val prefs: PreferencesManager) {
                     val keyPayload = json.decodeFromJsonElement<ChannelKeyPayload>(payload)
                     CryptoManager.setChannelKeyBase64(keyPayload.channelId, keyPayload.aesKey)
                 }
-                "message" -> _messageFlow.emit(json.decodeFromJsonElement<Message>(payload))
+                "message" -> {
+                    val m = json.decodeFromJsonElement<Message>(payload)
+                    // A sent message ends that sender's "typing".
+                    _typingState.update { TypingLogic.onCleared(it, m.channelId, m.senderId) }
+                    _messageFlow.emit(m)
+                }
+                "typing", "typing_stop" -> {
+                    val obj = payload.jsonObject
+                    val ch = obj["channel_id"]?.jsonPrimitive?.content ?: return
+                    val user = obj["user_id"]?.jsonPrimitive?.content ?: return
+                    if (type == "typing") _typingState.update { TypingLogic.onTyping(it, ch, user, System.currentTimeMillis()) }
+                    else _typingState.update { TypingLogic.onCleared(it, ch, user) }
+                }
                 "message_update" -> _messageUpdateFlow.emit(json.decodeFromJsonElement<Message>(payload))
                 "message_delivery" -> _deliveryFlow.emit(json.decodeFromJsonElement<DeliveryUpdate>(payload))
                 "message_delete" -> _messageDeleteFlow.emit(json.decodeFromJsonElement<MessageDeletePayload>(payload))
@@ -255,6 +280,17 @@ class WebSocketManager(private val prefs: PreferencesManager) {
         sendSignaling("read_receipt", kotlinx.serialization.json.buildJsonObject {
             put("channel_id", kotlinx.serialization.json.JsonPrimitive(channelId))
         })
+
+    /** `typing` (started/continuing) or `typing_stop`; the caller decides when (see [TypingLogic.Sender]). */
+    suspend fun sendTyping(channelId: String, stop: Boolean = false): Boolean =
+        sendSignaling(if (stop) "typing_stop" else "typing", kotlinx.serialization.json.buildJsonObject {
+            put("channel_id", kotlinx.serialization.json.JsonPrimitive(channelId))
+        })
+
+    /** Fire-and-forget [sendTyping] that outlives the calling composable (used when leaving a chat). */
+    fun sendTypingAsync(channelId: String, stop: Boolean = false) {
+        scope.launch { sendTyping(channelId, stop) }
+    }
 
     suspend fun deleteMessage(channelId: String, messageId: String): Boolean =
         sendSignaling("message_delete", json.encodeToJsonElement(OutboundDeletePayload(channelId, messageId)))

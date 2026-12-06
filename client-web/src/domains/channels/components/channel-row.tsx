@@ -33,6 +33,8 @@ import { RemoteBadge } from '@/domains/federation/components/remote-badge';
 import { normalizeStatus } from '@/domains/users/utils/status';
 import { getFileUrl } from '@/api/client';
 import { useVoiceStore } from '@/store/voiceStore';
+import { useTypingStore } from '@/store/typingStore';
+import { activeTypers } from '@/lib/typing';
 import { getChannelDisplayName } from '@/store/store';
 import { cn } from '@/lib/utils';
 import { useChatPrefsActions } from '../hooks/use-chat-prefs-actions';
@@ -118,9 +120,12 @@ export const ChannelRow = memo(
 		const otherStatus = ch.member_statuses?.[otherMemberId];
 		const unreadCount = !isActive ? (ch.unread_count ?? 0) : 0;
 
+		const someoneTyping = useTypingStore((s) => activeTypers(s.typing, ch.id, Date.now(), user?.id).length > 0);
+
 		const subtitle = hasVoice
 			? t('sidebar.in_voice_call', { count: voiceCount })
-			: ch.last_message_preview ||
+			: (someoneTyping ? t('typing.preview') : '') ||
+				ch.last_message_preview ||
 				(isGroup
 					? ch.description || t('sidebar.members_count', { count: ch.members?.length ?? 0 })
 					: t(`status.${normalizeStatus(otherStatus)}`));

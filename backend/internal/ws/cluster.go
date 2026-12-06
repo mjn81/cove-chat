@@ -24,6 +24,7 @@ const (
 	opChannel           = "channel"        // an event for the members of a channel
 	opAll               = "all"            // an event for every socket
 	opUsers             = "users"          // an event for the sockets of some users
+	opTyping            = "typing"         // a typing event for the other members of a channel
 	opChannelKey        = "channel_key"    // send a channel's key to some users
 	opDisconnectSession = "end_session"    // close the sockets of one session
 	opDisconnectAll     = "end_all_except" // close every socket but one user's
@@ -260,6 +261,10 @@ func (h *Hub) onClusterMessage(m cluster.Message) {
 	case opChannel:
 		if op.Msg != nil {
 			h.enqueue(&envelope{channelID: op.Channel, senderID: op.Sender, msg: op.Msg, remote: true})
+		}
+	case opTyping:
+		if op.Msg != nil {
+			h.fanoutTyping(op.Channel, op.Sender, op.Msg)
 		}
 	case opAll:
 		if op.Msg != nil {

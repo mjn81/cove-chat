@@ -19,6 +19,8 @@ data class AuthUser(
     @SerialName("allow_channel_adds") val allowChannelAdds: String? = null,
     @SerialName("dm_permission") val dmPermission: String? = null,
     @SerialName("friend_request_permission") val friendRequestPermission: String? = null,
+    /** Whether others see "typing..." from this account; absent on servers that predate the setting (= on). */
+    @SerialName("send_typing_indicators") val sendTypingIndicators: Boolean? = null,
     /** "owner" or "admin" for server administrators, empty for everyone else. UI gating only; the server enforces it. */
     @SerialName("server_role") val serverRole: String? = null,
     val token: String? = null
@@ -369,7 +371,8 @@ data class UpdateProfileRequest(
     @SerialName("status_preference") val statusPreference: String? = null,
     @SerialName("allow_channel_adds") val allowChannelAdds: String? = null,
     @SerialName("dm_permission") val dmPermission: String? = null,
-    @SerialName("friend_request_permission") val friendRequestPermission: String? = null
+    @SerialName("friend_request_permission") val friendRequestPermission: String? = null,
+    @SerialName("send_typing_indicators") val sendTypingIndicators: Boolean? = null
 )
 
 /** One signed-in device from `GET /api/sessions` (mirrors `SessionResponse`). Never carries the bearer token. */

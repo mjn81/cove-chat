@@ -13,6 +13,8 @@ export interface AuthUser {
 	allow_channel_adds?: 'everyone' | 'friends' | 'nobody';
 	dm_permission?: 'everyone' | 'friends' | 'nobody';
 	friend_request_permission?: 'everyone' | 'nobody';
+	/** "Send typing indicators" privacy setting; absent or true means on. */
+	send_typing_indicators?: boolean;
 	token?: string;
 }
 
@@ -157,6 +159,8 @@ export interface User {
   allow_channel_adds?: 'everyone' | 'friends' | 'nobody';
   dm_permission?: 'everyone' | 'friends' | 'nobody';
   friend_request_permission?: 'everyone' | 'nobody';
+  /** "Send typing indicators" privacy setting; absent or true means on. */
+  send_typing_indicators?: boolean;
   /** True for bot accounts. */
   is_bot?: boolean;
   /** True for people on another server; `domain` names it. */

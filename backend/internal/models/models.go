@@ -24,7 +24,9 @@ type User struct {
 	AllowChannelAdds        string   `json:"allow_channel_adds,omitempty"`        // "everyone" | "friends" | "nobody" (default: "everyone")
 	DMPermission            string   `json:"dm_permission,omitempty"`             // "everyone" | "friends" | "nobody" (default: "everyone")
 	FriendRequestPermission string   `json:"friend_request_permission,omitempty"` // "everyone" | "nobody" (default: "everyone")
-	PublicKey               []byte   `json:"pub_key"`                             // Reserved for future E2EE key exchange
+	// TypingIndicatorsOff is true when the person switched "Send typing indicators" off (the default is on).
+	TypingIndicatorsOff bool   `json:"typing_indicators_off,omitempty"`
+	PublicKey           []byte `json:"pub_key"` // Reserved for future E2EE key exchange
 	// ServerRole is the account's role on the server itself (not in a channel):
 	// "" (member), "admin" or "owner". It is only ever set by the server and is
 	// never read from a client payload.
