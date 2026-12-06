@@ -215,6 +215,15 @@ describe('ChannelFilesTab', () => {
 			expect(jump).toHaveBeenCalledWith('m1');
 		});
 
+		it('shows only links on the Links tab, never the media grid', async () => {
+			history.view.entries = [link('m1', '2026-02-01T10:00:00Z', 'x', ['https://other.org/x'])];
+			renderTab();
+			await screen.findByTitle('holiday.png');
+			fireEvent.click(screen.getByRole('tab', { name: /^Links$/ }));
+			await screen.findAllByTestId('link-row');
+			expect(screen.queryByTitle('holiday.png')).not.toBeInTheDocument();
+		});
+
 		it('shows the empty state once the scan found nothing', async () => {
 			renderTab();
 			fireEvent.click(screen.getByRole('tab', { name: /^Links$/ }));

@@ -121,7 +121,7 @@ export function ChannelFilesTab({
 		if (filter === 'media') return named.filter((i) => !i.animated);
 		return named;
 	}, [items, query, filter]);
-	const grid = useMemo(() => (filter === 'files' ? [] : shown.filter(isVisual)), [shown, filter]);
+	const grid = useMemo(() => (filter === 'media' || filter === 'gifs' ? shown.filter(isVisual) : []), [shown, filter]);
 	const list = useMemo(() => (filter === 'files' ? shown.filter((i) => !isVisual(i)) : []), [shown, filter]);
 	const visible = grid.length + list.length;
 
