@@ -419,6 +419,23 @@
 			"unnamed": "Adsız dosya"
 		}
 	},
+	"savedMessages": {
+		"title": "Kayıtlı Mesajlar",
+		"savedFrom": "Kaydedildiği yer:",
+		"save": "Kaydet",
+		"saved": "Kayıtlı Mesajlar'a kaydedildi",
+		"failed": "Mesaj kaydedilemedi.",
+		"menu": "Kayıtlı Mesajlar",
+		"emptyTitle": "Mesajları buraya kaydedin",
+		"emptyHint": "Mesajları, dosyaları ve notları buraya iletin veya kaydedin. Yalnızca siz görebilirsiniz.",
+		"moreActions": "Diğer işlemler",
+		"clearHistory": "Geçmişi temizle",
+		"clearTitle": "Kayıtlı Mesajlar temizlensin mi?",
+		"clearMessage": "Buradaki tüm mesajlar cihazlarınızdaki görünümden kaldırılacak. Bu işlem geri alınamaz.",
+		"clearConfirm": "Temizle",
+		"cleared": "Geçmiş temizlendi",
+		"clearFailed": "Geçmiş temizlenemedi."
+	},
 	"empty_state": {
 		"title": "Cove'a hoş geldiniz",
 		"description": "Soldan bir sohbet seçin veya yenisini başlatmak için ✏️ simgesine tıklayın."
@@ -1480,6 +1497,7 @@
 		"account_delete_failed": "Hesap silinemedi.",
 		"account_not_addable": "Bu hesap sohbetlere eklenemez.",
 		"cannot_add_members": "Üye ekleme izniniz yok.",
+		"saved_channel_restricted": "Bu işlem Kayıtlı Mesajlar'da kullanılamaz.",
 		"cannot_change_owner_role": "Sahibin rolü değiştirilemez.",
 		"cannot_kick_higher_role": "Eşit veya daha yüksek role sahip birini çıkaramazsınız.",
 		"cannot_kick_members": "Üyeleri çıkarma izniniz yok.",

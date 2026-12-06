@@ -340,6 +340,7 @@ const ChatArea = memo(({ channel }: ChatAreaProps) => {
 					fetchNextPage={fetchNextPage}
 					hasNextPage={hasNextPage}
 					isFetchingNextPage={isFetchingNextPage}
+					historyLoaded={!!data}
 				/>
 				{searchPanelOpen && (
 					<ChatSearchPanel

@@ -7,8 +7,8 @@ import { ChevronDown } from 'lucide-react';
 import { type Message, type Channel } from '@/types/api';
 import { MessageItem } from './MessageItem';
 import { buildFeedItems } from '@/domains/messages/utils/feed-items';
-import { Avatar } from '../Avatar';
-import { isDirectMessage } from '@/utils/channel';
+import { Avatar, SavedAvatar } from '../Avatar';
+import { isDirectMessage, isSavedChannel } from '@/utils/channel';
 import { getChannelDisplayName, useAuthStore } from '@/store/store';
 
 // In flex-col-reverse, scrollTop is 0 exactly at the bottom (newest message).
@@ -22,6 +22,8 @@ interface ChatMessageFeedProps {
 	fetchNextPage?: () => void;
 	hasNextPage?: boolean;
 	isFetchingNextPage?: boolean;
+	/** The first page of history has arrived, so an empty feed really is empty. */
+	historyLoaded?: boolean;
 	/** Scroll to this message (loading older pages until it is there); `n` lets the same message be asked for twice. */
 	jumpTo?: { id: string; n: number } | null;
 	/** The jump finished: `found` is false when the message is not in this chat's history any more. */
@@ -37,6 +39,7 @@ export const ChatMessageFeed = memo(
 		fetchNextPage,
 		hasNextPage,
 		isFetchingNextPage,
+		historyLoaded,
 		jumpTo,
 		onJumpDone,
 	}: ChatMessageFeedProps) => {
@@ -47,9 +50,10 @@ export const ChatMessageFeed = memo(
 			[t],
 		);
 
+		const isSaved = isSavedChannel(channel);
 		const renderedItems = useMemo(
-			() => buildFeedItems(messages, Boolean(hasNextPage), dayLabels),
-			[messages, hasNextPage, dayLabels],
+			() => buildFeedItems(messages, Boolean(hasNextPage), dayLabels, isSaved && Boolean(historyLoaded)),
+			[messages, hasNextPage, dayLabels, isSaved, historyLoaded],
 		);
 		// Reply quotes are looked up by id instead of scanning the whole list once per visible row.
 		const messagesById = useMemo(() => new Map(messages.map((m) => [m.id, m])), [messages]);
@@ -189,9 +193,13 @@ export const ChatMessageFeed = memo(
 								ref={virtualizer.measureElement}
 								className="py-12 px-4 mb-8 border-b border-border/50"
 							>
-								{isDM ? (
+								{isSaved ? (
 									<div className="mb-4">
-										<Avatar 
+										<SavedAvatar size={64} />
+									</div>
+								) : isDM ? (
+									<div className="mb-4">
+										<Avatar
 											userId={otherId} 
 											avatarId={channel.member_avatars?.[otherId]} 
 											size={80} 
@@ -203,13 +211,14 @@ export const ChatMessageFeed = memo(
 									</div>
 								)}
 								<h1 className="text-3xl font-bold mb-2">
-									{isDM ? displayName : t('chat.welcome_channel', { name: displayName })}
+									{isSaved ? t('savedMessages.emptyTitle') : isDM ? displayName : t('chat.welcome_channel', { name: displayName })}
 								</h1>
 								<p className="text-muted-foreground">
-									{isDM 
-										? t('chat.start_dm', { name: displayName })
-										: t('chat.start_channel', { name: displayName })
-									}
+									{isSaved
+										? t('savedMessages.emptyHint')
+										: isDM
+											? t('chat.start_dm', { name: displayName })
+											: t('chat.start_channel', { name: displayName })}
 								</p>
 							</div>
 						);

@@ -721,6 +721,11 @@ definitions:
         type: string
       is_private:
         type: boolean
+      kind:
+        description: |-
+          Kind is empty for a channel or direct message and "saved" for the caller's private Saved Messages chat
+          (see POST /api/me/saved). Clients show it with the localized title "Saved Messages" and a bookmark avatar.
+        type: string
       last_message_at:
         type: string
       last_message_ciphertext:
@@ -6491,6 +6496,44 @@ paths:
       summary: Get current authenticated user
       tags:
       - users
+  /api/me/saved:
+    post:
+      description: |-
+        Returns the caller's private "Saved Messages" chat, creating it on first use: a channel of kind `saved`
+        with its own channel key, the caller as its only member, pinned to the top of their list. Calling it again
+        (also concurrently, from several devices) returns the same chat with **200**; the call that creates it
+        answers **201**. The chat has no invite link, never appears in explore, cannot be joined, invited to,
+        shared with another server, given to a bot or deleted (it can be cleared with `POST /api/channels/{id}/clear`),
+        and its title is localized by the client. Messages are saved into it with the ordinary message endpoints.
+        **Access:** Authenticated.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: the existing Saved Messages chat
+          schema:
+            $ref: '#/definitions/internal_api.ChannelResponse'
+        "201":
+          description: created by this call
+          schema:
+            $ref: '#/definitions/internal_api.ChannelResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get or create your Saved Messages chat
+      tags:
+      - channels
   /api/packs:
     get:
       description: |-

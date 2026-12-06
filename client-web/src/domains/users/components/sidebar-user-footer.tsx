@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
-import { LogOut, Settings, User } from 'lucide-react';
+import { Bookmark, LogOut, Settings, User } from 'lucide-react';
 
 import { Avatar } from '@/components/Avatar';
 import { IconButton } from '@/components/icon-button';
@@ -22,6 +22,8 @@ interface SidebarUserFooterProps {
 	isCollapsed: boolean;
 	onViewProfile: (userId: string) => void;
 	onOpenSettings: () => void;
+	/** Opens the Saved Messages chat. */
+	onOpenSaved?: () => void;
 	onLogout: () => void;
 	/** Rendered above the user controls in the collapsed rail (the voice disconnect button). */
 	collapsedExtra?: React.ReactNode;
@@ -51,6 +53,7 @@ export const SidebarUserFooter = ({
 	isCollapsed,
 	onViewProfile,
 	onOpenSettings,
+	onOpenSaved,
 	onLogout,
 	collapsedExtra,
 }: SidebarUserFooterProps) => {
@@ -64,6 +67,12 @@ export const SidebarUserFooter = ({
 		>
 			<User className="pointer-events-none h-4 w-4" />
 			<span>{t('sidebar.my_profile')}</span>
+		</DropdownMenuItem>
+	);
+	const savedItem = onOpenSaved && (
+		<DropdownMenuItem onClick={onOpenSaved} className="cursor-pointer gap-2">
+			<Bookmark className="pointer-events-none h-4 w-4" />
+			<span>{t('savedMessages.menu')}</span>
 		</DropdownMenuItem>
 	);
 	const logoutItem = (
@@ -102,6 +111,7 @@ export const SidebarUserFooter = ({
 						>
 							{/* The same two items as the expanded menu: Settings has its own button below. */}
 							{profileItem}
+							{savedItem}
 							{logoutItem}
 						</DropdownMenuContent>
 					</DropdownMenu>
@@ -146,6 +156,7 @@ export const SidebarUserFooter = ({
 				</DropdownMenuTrigger>
 				<DropdownMenuContent align="start" className="w-48 border-border bg-popover text-foreground">
 					{profileItem}
+					{savedItem}
 					{logoutItem}
 				</DropdownMenuContent>
 			</DropdownMenu>

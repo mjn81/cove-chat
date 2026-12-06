@@ -1,10 +1,17 @@
 import type { Channel } from '@/types/api';
+import i18n from 'i18next';
+
+/** Whether the channel is the user's private Saved Messages chat. */
+export function isSavedChannel(channel: Pick<Channel, 'kind'> | null | undefined): boolean {
+	return channel?.kind === 'saved';
+}
 
 /**
  * Determines if a channel is a Direct Message based on membership count and name.
  */
 export function isDirectMessage(channel: Channel): boolean {
 	return (
+		!isSavedChannel(channel) &&
 		channel.members.length === 2 &&
 		(!channel.name || channel.name.trim() === '')
 	);
@@ -14,6 +21,7 @@ export function getChannelDisplayName(
 	ch: Channel,
 	currentUserId: string,
 ): string {
+	if (isSavedChannel(ch)) return i18n.t('savedMessages.title');
 	if (isDirectMessage(ch)) {
 		const otherId = ch.members.find((m: string) => m !== currentUserId);
 		if (otherId && ch.member_names && ch.member_names[otherId]) {

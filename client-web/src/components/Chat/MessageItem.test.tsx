@@ -19,6 +19,7 @@ vi.mock('@/domains/emoji/components/emoji', () => ({
 	EmojiText: ({ text }: { text: string }) => <>{text}</>,
 	Emoji: ({ char }: { char: string }) => <>{char}</>,
 }));
+vi.mock('@/domains/messages/hooks/use-save-message', () => ({ useSaveMessage: () => ({ canSave: () => false, save: vi.fn() }) }));
 vi.mock('@/domains/stickers/components/sticker-message', () => ({ StickerMessage: () => null }));
 vi.mock('@/domains/stickers/components/pack-share-card', () => ({ PackShareCard: () => null }));
 vi.mock('@/domains/emoji/components/big-emoji', () => ({ BigEmoji: () => null }));

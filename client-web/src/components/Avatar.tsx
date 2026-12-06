@@ -1,6 +1,7 @@
 // guardrail-allow hexOrRgbLiteral: avatar/banner colours are user data stored as hex, not theme colours.
 import { useMemo, memo } from 'react';
 import { minidenticon } from 'minidenticons';
+import { Bookmark } from 'lucide-react';
 import { Avatar as RadixAvatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useCachedAvatar } from '@/lib/avatarCache';
 import { getFileUrl } from '@/api/client';
@@ -123,6 +124,19 @@ export function ChannelInitialsAvatar({
 			<span style={{ transform: `translateY(${Math.round(size * 0.06)}px)` }} className="leading-none select-none pointer-events-none flex items-center justify-center ">
 				{text}
 			</span>
+		</div>
+	);
+}
+
+/** Round avatar of the Saved Messages chat: a bookmark on the accent colour (no left/right assumptions, so RTL-safe). */
+export function SavedAvatar({ size, className }: { size: number; className?: string }) {
+	return (
+		<div
+			className={`flex shrink-0 select-none items-center justify-center overflow-hidden rounded-full bg-primary text-primary-foreground ${className || ''}`}
+			style={{ width: size, height: size }}
+			aria-hidden="true"
+		>
+			<Bookmark size={Math.round(size * 0.5)} fill="currentColor" />
 		</div>
 	);
 }

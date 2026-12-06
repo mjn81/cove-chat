@@ -31,6 +31,10 @@ phases:
         area: chat
         title: "Channels, DMs and friends"
         note: "Member, admin and owner roles per channel."
+      - id: saved-messages
+        area: chat
+        title: "Saved Messages"
+        note: "A private chat of your own: save any message, file or note with one tap. It is encrypted like any chat, synced across your devices and never shared with other servers."
       - id: voice-notes
         area: chat
         title: "Voice notes and emoji picker"

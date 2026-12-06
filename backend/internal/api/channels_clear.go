@@ -33,7 +33,7 @@ func (h *Handler) ClearHistory(w http.ResponseWriter, r *http.Request) {
 		writeInternal(w, "clear history "+ch.ID+": members", err, "apiErrors.members_load_failed")
 		return
 	}
-	if !ch.IsDM(len(members)) {
+	if !ch.IsDM(len(members)) && !ch.IsSaved() {
 		writeError(w, http.StatusBadRequest, "apiErrors.clear_dm_only")
 		return
 	}

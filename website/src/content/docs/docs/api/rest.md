@@ -125,6 +125,7 @@ When the server runs with `server.dev = true`, an interactive Swagger UI is serv
 | `DELETE` | `/api/channels/{id}/members/{uid}` | Remove a member from a channel | Channel Member (self) or Channel Admin (others). |
 | `GET` | `/api/join/{link}` | Preview the channel behind an invite link | Authenticated. |
 | `POST` | `/api/join/{link}` | Join a channel via a unique invite link or a public channel's id | Authenticated. |
+| `POST` | `/api/me/saved` | Get or create your Saved Messages chat | Authenticated. |
 
 ## emoji
 

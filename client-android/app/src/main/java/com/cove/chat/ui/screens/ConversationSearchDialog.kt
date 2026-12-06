@@ -40,6 +40,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Bookmark
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.Person
@@ -360,11 +361,12 @@ fun ConversationSearchDialog(
                     item { SectionHeader("Channels") }
                     items(groups, key = { "ch-" + it.id }) { ch ->
                         CoveListRow(
-                            title = ch.name, subtitle = ch.description.ifBlank { "${ch.members.size} members" },
-                            titleIcon = Icons.Outlined.Tag, titleIconTint = c.textMuted,
+                            title = if (ch.isSaved) ch.displayName(me) else ch.name,
+                            subtitle = if (ch.isSaved) "" else ch.description.ifBlank { "${ch.members.size} members" },
+                            titleIcon = if (ch.isSaved) Icons.Outlined.Bookmark else Icons.Outlined.Tag, titleIconTint = c.textMuted,
                             compact = true, onClick = { onOpenChannel(ch) },
                             contentPadding = PaddingValues(horizontal = Spacing.md, vertical = Spacing.sm),
-                            leading = { InitialsAvatar(ch.id, ch.name, size = 36.dp) },
+                            leading = { com.cove.chat.ui.components.ChannelAvatar(ch.id, ch.name, ch.avatarId, size = 36.dp, saved = ch.isSaved) },
                             trailing = if (ch.unreadCount > 0) ({ CoveBadge(ch.unreadCount) }) else null
                         )
                     }

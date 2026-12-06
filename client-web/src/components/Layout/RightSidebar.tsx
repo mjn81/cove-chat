@@ -16,7 +16,7 @@ import { useChannelStore, useAuthStore, useAppStore } from '@/store/store';
 import { apiLeaveChannel, apiUpdateMemberRole } from '@/api/client';
 import { ConfirmModal } from '@/components/ConfirmModal';
 import { UserProfileModal } from '@/components/UserProfileModal';
-import { isDirectMessage } from '@/utils/channel';
+import { isDirectMessage, isSavedChannel } from '@/utils/channel';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import {
 	ContextMenu,
@@ -164,7 +164,8 @@ export default function RightSidebar({
 		}
 	};
 
-	if (!activeChannel) {
+	// Saved Messages has a single member and nothing to manage: no member list, invites or leaving.
+	if (!activeChannel || isSavedChannel(activeChannel)) {
 		return <div className="h-full bg-popover"></div>;
 	}
 
