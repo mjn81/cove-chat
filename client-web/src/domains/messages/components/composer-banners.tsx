@@ -52,7 +52,7 @@ interface ReplyPreviewProps {
 export const ReplyPreview = ({ message, senderName, onCancel }: ReplyPreviewProps) => {
 	const { t } = useTranslation();
 	return (
-		<div className="flex items-center justify-between gap-3 rounded-t-lg border-x border-t border-border bg-secondary px-4 py-2 animate-in slide-in-from-bottom-2 duration-150">
+		<div className="mb-2 flex items-center justify-between gap-3 rounded-xl bg-background/60 px-3 py-1.5 animate-in slide-in-from-bottom-2 duration-150">
 			<div className="flex min-w-0 items-center gap-2">
 				<ReplyIcon size={14} className="shrink-0 text-muted-foreground rtl:-scale-x-100" />
 				<span className="text-[13px] text-muted-foreground">

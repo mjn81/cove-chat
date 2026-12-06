@@ -290,13 +290,21 @@
 		"connecting": "Connecting…",
 		"action_reply": "Reply",
 		"action_react": "React",
+		"menu": {
+			"label": "Message actions",
+			"quick_reactions": "Quick reactions",
+			"react_with": "React with {{emoji}}",
+			"copy": "Copy text",
+			"copy_link": "Copy link",
+			"forward": "Forward",
+			"more": "More actions"
+		},
 		"reactions": {
 			"title": "Reactions",
 			"more": "More emoji",
 			"and_more": "and {{count}} more",
 			"chip_label": "{{emoji}} {{count}}",
 			"limit_message": "This message already has the most different reactions.",
-			"limit_user": "You can add up to 3 different reactions to a message.",
 			"unsupported": "Reactions aren't available in shared channels yet.",
 			"failed": "Couldn't add that reaction."
 		},

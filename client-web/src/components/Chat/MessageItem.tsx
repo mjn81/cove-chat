@@ -6,13 +6,17 @@ import { type Message, type Channel } from '@/types/api';
 import { FileBubble } from './FileBubble';
 import { VideoMessageBubble } from './VideoMessageBubble';
 import { usePinActions, useIsPinned } from '@/domains/pins/hooks/use-pins';
-import { Flag, Pin, PinOff, Reply, Pencil, Trash2, Bookmark, CornerUpLeft, CornerUpRight, Loader2, AlertCircle, Check, CheckCircle2 } from 'lucide-react';
+import { Flag, Pin, PinOff, Reply, Pencil, Trash2, Bookmark, CornerUpLeft, CornerUpRight, Loader2, AlertCircle, Check, CheckCircle2, Copy, Forward, Link2, MoreHorizontal } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { wsEditMessage, wsDeleteMessage, wsSetReaction } from '@/ws';
 import { toast } from 'sonner';
-import { ReactionPicker } from '@/domains/reactions/components/reaction-picker';
+import { ReactionMorePicker } from '@/domains/reactions/components/reaction-picker';
+import { MessageContextMenu, type MessageMenuAction } from '@/domains/messages/components/message-context-menu';
+import { openMenuFromKeyboard } from '@/domains/messages/utils/message-menu-keys';
+import { SwipeIndicator } from '@/domains/messages/components/swipe-indicator';
+import { swipeAction, swipeOffset } from '@/domains/messages/utils/swipe-reply';
 import { ReactionChips } from '@/domains/reactions/components/reaction-chips';
-import { reactionBlock, reactionErrorKey, reactionToggle } from '@/domains/reactions/utils/reactions';
+import { myReaction, reactionBlock, reactionErrorKey, reactionToggle } from '@/domains/reactions/utils/reactions';
 import { JoinPreview } from './JoinPreview';
 import { InviteMessage } from './InviteMessage';
 import { UnknownMessage } from '@/domains/messages/components/unknown-message';
@@ -24,7 +28,6 @@ import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { MarkdownText } from '@/components/markdown-text';
 import { FetchedLinkPreviewCard, LinkPreviewCard } from '@/domains/messages/components/link-preview-card';
 import { stripMarkdown } from '@/lib/markdown';
-import { useLongPress } from '@/hooks/use-long-press';
 import { UserProfileModal } from '../UserProfileModal';
 import { ReportDialog } from '@/domains/reports/components/report-dialog';
 import { canReportMessage } from '@/domains/reports/utils/reports';
@@ -87,18 +90,20 @@ export const MessageItem = memo(
 		const [isEditing, setIsEditing] = useState(false);
 		const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 		const [editValue, setEditValue] = useState(msg.text || '');
-		const [showMobileMenu, setShowMobileMenu] = useState(false);
 		const [showReport, setShowReport] = useState(false);
-		// The reaction popover is portalled out of the toolbar, so the toolbar must stay up while it is open.
-		const [pickerOpen, setPickerOpen] = useState(false);
+		// The full emoji picker opens where the context menu was (the "+" of its quick strip).
+		const [picker, setPicker] = useState<{ x: number; y: number } | null>(null);
 		const [dragX, setDragX] = useState(0);
 		const isOwn = user?.id === msg.sender_id;
 		const packShareId = msg.type === 'text' ? parsePackShare(msg.text) : null;
 		const emojiClass = useEmojiMessageClass(msg.type === 'text' ? msg.text : undefined);
 
 		const isMobile = useMediaQuery('(max-width: 768px)');
-		const dragStartX = useRef<number | null>(null);
-		const isDragging = useRef(false);
+		const dragStart = useRef<{ x: number; y: number } | null>(null);
+		const dragLock = useRef<'h' | 'v' | null>(null);
+		const armed = useRef(false);
+		// What the menu was opened on: a link under the pointer, or text the user had selected in this message.
+		const [menuTarget, setMenuTarget] = useState<{ link?: string; selection?: string }>({});
 		const textareaRef = useRef<HTMLTextAreaElement>(null);
 
 		// Sync editValue whenever the decrypted text is updated externally
@@ -118,29 +123,38 @@ export const MessageItem = memo(
 			el.style.height = `${el.scrollHeight}px`;
 		}, [editValue, isEditing]);
 
-		const handleDragStart = (x: number) => {
-			dragStartX.current = x;
-			isDragging.current = true;
+		// Touch-only swipe: left replies, right forwards. A mostly vertical start is a scroll and is left alone.
+		const handleDragStart = (x: number, y: number, target: EventTarget) => {
+			if (selecting || isEditing || msg.pending) return;
+			if ((target as Element).closest?.('[data-no-swipe]')) return;
+			dragStart.current = { x, y };
+			dragLock.current = null;
+			armed.current = false;
 		};
 
-		const handleDragMove = (x: number) => {
-			if (dragStartX.current === null) return;
-			const delta = x - dragStartX.current;
-			// Allow dragging both ways (negative for reply, positive for forward)
-			const clamped = Math.max(delta, -120);
-			// For now, resistance for positive delta to show it's possible but fix the scrollbar
-			setDragX(Math.min(clamped, 120));
+		const handleDragMove = (x: number, y: number) => {
+			const start = dragStart.current;
+			if (!start) return;
+			const dx = x - start.x;
+			const dy = y - start.y;
+			if (!dragLock.current && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) dragLock.current = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'h' : 'v';
+			if (dragLock.current !== 'h') return;
+			const offset = swipeOffset(dx);
+			setDragX(offset);
+			const nowArmed = swipeAction(offset) !== null;
+			// A light tick where releasing would commit (browsers without vibration support ignore it).
+			if (nowArmed && !armed.current) navigator.vibrate?.(8);
+			armed.current = nowArmed;
 		};
 
 		const handleDragEnd = () => {
-			if (dragX < -80) {
-				onReply?.(msg);
-			} else if (dragX > 80) {
-				onForward?.(msg);
-			}
+			const action = dragLock.current === 'h' ? swipeAction(dragX) : null;
+			if (action === 'reply') onReply?.(msg);
+			else if (action === 'forward') onForward?.(msg);
 			setDragX(0);
-			dragStartX.current = null;
-			isDragging.current = false;
+			dragStart.current = null;
+			dragLock.current = null;
+			armed.current = false;
 		};
 
 		useEffect(() => {
@@ -221,22 +235,25 @@ export const MessageItem = memo(
 			return () => clearTimeout(id);
 		}, [copied]);
 
-		/** Long-press copies the pressed link (without its mailto: prefix) or, anywhere else, the whole message. */
-		const copyPressed = useCallback(
-			async (target: EventTarget | null) => {
-				const link = (target as Element | null)?.closest?.('a[href]');
-				const value = link ? (link.getAttribute('href') ?? '').replace(/^mailto:/, '') : msg.text;
-				if (!value) return;
-				try {
-					await navigator.clipboard.writeText(value);
-					setCopied(true);
-				} catch {
-					// Clipboard can be unavailable (insecure context / denied permission); nothing useful to show.
-				}
-			},
-			[msg.text],
-		);
-		const longPress = useLongPress(copyPressed);
+		const copy = useCallback(async (value: string | undefined) => {
+			if (!value) return;
+			try {
+				await navigator.clipboard.writeText(value);
+				setCopied(true);
+			} catch {
+				// Clipboard can be unavailable (insecure context / denied permission); nothing useful to show.
+			}
+		}, []);
+
+		/** Remembers what the menu opened on, before it opens: a link under the pointer and any text selected in this message. */
+		const rememberMenuTarget = useCallback((target: EventTarget | null) => {
+			const link = (target as Element | null)?.closest?.('a[href]');
+			const selection = window.getSelection?.()?.toString() ?? '';
+			setMenuTarget({
+				link: link ? (link.getAttribute('href') ?? '').replace(/^mailto:/, '') : undefined,
+				selection: selection.trim() ? selection : undefined,
+			});
+		}, []);
 
 		/** Resolves a typed @username to a channel member id (names are unique, compared case-insensitively). */
 		const memberIdForMention = (username: string) =>
@@ -299,66 +316,75 @@ export const MessageItem = memo(
 			);
 		};
 
+		const canAct = !isEditing && !msg.pending && !selecting;
+		const actions: MessageMenuAction[] = [];
+		if (onReply) actions.push({ id: 'reply', label: t('chat.action_reply'), icon: <Reply size={16} />, onSelect: () => onReply(msg) });
+		if (onForward) actions.push({ id: 'forward', label: t('chat.menu.forward'), icon: <Forward size={16} />, onSelect: () => onForward(msg) });
+		if (msg.type === 'text' && msg.text) {
+			actions.push({ id: 'copy', label: t('chat.menu.copy'), icon: <Copy size={16} />, onSelect: () => void copy(menuTarget.selection ?? msg.text) });
+		}
+		if (menuTarget.link) {
+			const link = menuTarget.link;
+			actions.push({ id: 'copy-link', label: t('chat.menu.copy_link'), icon: <Link2 size={16} />, onSelect: () => void copy(link) });
+		}
+		if (pinAllowed) {
+			actions.push({
+				id: 'pin',
+				label: isPinned ? t('chat.pins.unpin') : t('chat.pins.pin'),
+				icon: isPinned ? <PinOff size={16} /> : <Pin size={16} />,
+				onSelect: () => void setPin(msg.id, !isPinned),
+			});
+		}
+		if (canSave(msg)) actions.push({ id: 'save', label: t('savedMessages.save'), icon: <Bookmark size={16} />, onSelect: () => void save(msg) });
+		if (isOwn && msg.type === 'text') {
+			actions.push({
+				id: 'edit',
+				label: t('chat.action_edit'),
+				icon: <Pencil size={16} />,
+				onSelect: () => {
+					setEditValue(msg.text || '');
+					setIsEditing(true);
+				},
+			});
+		}
+		actions.push({ id: 'select', label: t('chat.action_select'), icon: <CheckCircle2 size={16} />, onSelect: () => toggleSelect(channel.id, msg.id) });
+		if (isOwn) actions.push({ id: 'delete', label: t('chat.action_delete'), icon: <Trash2 size={16} />, tone: 'danger', onSelect: () => setShowDeleteConfirm(true) });
+		if (canReportMessage(msg, user?.id, channel)) {
+			actions.push({ id: 'report', label: t('reports.report'), icon: <Flag size={16} />, tone: 'danger', onSelect: () => setShowReport(true) });
+		}
+
 		return (
+			<MessageContextMenu
+				actions={actions}
+				disabled={!canAct}
+				onOpen={rememberMenuTarget}
+				react={canReact ? { current: myReaction(msg.reactions), onPick: react, onMore: (pt) => setPicker(pt) } : undefined}
+			>
 			<div
-				onMouseDown={(e) => {
-					// Dragging inside message text is a text selection, not a swipe-to-reply gesture.
-					if ((e.target as Element).closest?.('[data-selectable]')) return;
-					handleDragStart(e.clientX);
+				data-message-row
+				tabIndex={canAct ? -1 : undefined}
+				onKeyDown={(e) => {
+					if (canAct) openMenuFromKeyboard(e);
 				}}
-				onMouseMove={(e) => handleDragMove(e.clientX)}
-				onMouseUp={handleDragEnd}
-				onMouseLeave={handleDragEnd}
-				onTouchStart={(e) => handleDragStart(e.touches[0].clientX)}
-				onTouchMove={(e) => handleDragMove(e.touches[0].clientX)}
+				onTouchStart={(e) => handleDragStart(e.touches[0].clientX, e.touches[0].clientY, e.target)}
+				onTouchMove={(e) => handleDragMove(e.touches[0].clientX, e.touches[0].clientY)}
 				onTouchEnd={handleDragEnd}
+				onTouchCancel={handleDragEnd}
 				onClick={() => {
 					if (selecting) toggleSelect(channel.id, msg.id);
-					else if (isMobile) setShowMobileMenu(!showMobileMenu);
 				}}
-				className={`group flex mb-0.5 -mx-4 px-4 py-0.5 transition-colors relative select-none cursor-default ${
+				className={`group flex mb-0.5 -mx-4 px-4 py-0.5 transition-colors relative select-none cursor-default outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/60 ${
 					!grouped ? (isMobile ? 'mt-2' : 'mt-4') : ''
 				} ${
 					selected
 						? 'bg-primary/10 border-s-2 border-transparent'
 						: isMentioned
 						? 'bg-mention border-s-2 border-mention-border hover:opacity-90'
-						: showMobileMenu && isMobile
-							? 'bg-primary/5 border-s-2 border-primary/30'
-							: 'hover:bg-accent/30 border-s-2 border-transparent'
+						: 'hover:bg-accent/30 border-s-2 border-transparent'
 				}`}
 				style={{ touchAction: 'pan-y' }}
 			>
-				{/* Dedicated clipping container for swipe indicators */}
-				<div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
-					{/* Swipe to Reply Indicator (revealed when sliding LEFT) */}
-					<div 
-						className="absolute end-0 top-0 bottom-0 flex items-center justify-center transition-all"
-						style={{ 
-							width: '80px',
-							opacity: dragX < 0 ? Math.min(Math.abs(dragX) / 60, 1) : 0,
-							transform: `translateX(${80 + dragX}px) scale(${dragX < 0 ? Math.min(Math.abs(dragX) / 60, 1.2) : 1})`
-						}}
-					>
-						<div className="bg-primary/10 p-2 rounded-full border border-primary/20">
-							<Reply size={20} className="text-primary" />
-						</div>
-					</div>
-	
-					{/* Swipe to Forward Indicator (revealed when sliding RIGHT) */}
-					<div 
-						className="absolute start-0 top-0 bottom-0 flex items-center justify-center transition-all"
-						style={{ 
-							width: '80px',
-							opacity: dragX > 0 ? Math.min(dragX / 60, 1) : 0,
-							transform: `translateX(${-80 + dragX}px) scale(${dragX > 0 ? Math.min(dragX / 60, 1.2) : 1})`
-						}}
-					>
-						<div className="bg-primary/10 p-2 rounded-full border border-primary/20">
-							<CornerUpLeft size={20} className="text-primary rotate-180" />
-						</div>
-					</div>
-				</div>
+				<SwipeIndicator dx={dragX} />
 
 				{selecting && (
 					<span
@@ -370,122 +396,30 @@ export const MessageItem = memo(
 						{selected && <Check size={12} />}
 					</span>
 				)}
-				<div 
-					className={`flex flex-1 min-w-0 transition-transform duration-75 ease-out relative z-10`}
+				<div
+					className={`flex flex-1 min-w-0 relative z-10 ${dragX === 0 ? 'transition-transform duration-200 ease-out' : ''}`}
 					style={{ transform: `translateX(${dragX}px)` }}
 				>
-					{/* Action Menu */}
-					{!isEditing && !msg.pending && !selecting && (
-						<div
-							className={`absolute end-4 -top-3 items-center gap-0.5 bg-background border border-border rounded-md shadow-lg overflow-hidden z-20 ${
-								(showMobileMenu && isMobile) || pickerOpen
-									? 'flex animate-in zoom-in-95 duration-150'
-									: 'hidden group-hover:flex'
-							}`}
-							style={{ transform: `translateX(${-dragX}px)` }} // Counter-translate to keep it visible
-						>
-						{canReact && (
-							<ReactionPicker
-								onPick={(emoji) => {
-									react(emoji);
-									if (isMobile) setShowMobileMenu(false);
-								}}
-								onOpenChange={setPickerOpen}
-							/>
-						)}
+					{/* The one hover affordance: a quiet "more" button that opens the same menu as a right-click. */}
+					{canAct && !isMobile && (
 						<button
+							type="button"
+							data-no-swipe
+							aria-haspopup="menu"
+							aria-label={t('chat.menu.more')}
+							title={t('chat.menu.more')}
 							onClick={(e) => {
 								e.stopPropagation();
-								onReply?.(msg);
-								if (isMobile) setShowMobileMenu(false);
+								const r = e.currentTarget.getBoundingClientRect();
+								e.currentTarget.dispatchEvent(
+									new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2, clientX: r.left, clientY: r.bottom + 4 }),
+								);
 							}}
-							className="p-1.5 hover:bg-accent text-muted-foreground hover:text-foreground transition-colors border-s border-border"
-							title={t('chat.action_reply')}
+							className="absolute end-1 -top-2.5 z-20 flex h-6 w-6 items-center justify-center rounded-full border border-border/60 bg-background/90 text-muted-foreground opacity-0 shadow-sm outline-none transition-opacity hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring group-hover:opacity-100"
 						>
-							<Reply size={14} />
+							<MoreHorizontal size={14} aria-hidden />
 						</button>
-						<button
-							onClick={(e) => {
-								e.stopPropagation();
-								toggleSelect(channel.id, msg.id);
-								if (isMobile) setShowMobileMenu(false);
-							}}
-							className="p-1.5 hover:bg-accent text-muted-foreground hover:text-foreground transition-colors border-s border-border"
-							title={t('chat.action_select')}
-						>
-							<CheckCircle2 size={14} />
-						</button>
-						{canSave(msg) && (
-							<button
-								onClick={(e) => {
-									e.stopPropagation();
-									void save(msg);
-									if (isMobile) setShowMobileMenu(false);
-								}}
-								className="p-1.5 hover:bg-accent text-muted-foreground hover:text-foreground transition-colors border-s border-border"
-								title={t('savedMessages.save')}
-							>
-								<Bookmark size={14} />
-							</button>
-						)}
-						{pinAllowed && (
-							<button
-								onClick={(e) => {
-									e.stopPropagation();
-									void setPin(msg.id, !isPinned);
-									if (isMobile) setShowMobileMenu(false);
-								}}
-								className="p-1.5 hover:bg-accent text-muted-foreground hover:text-foreground transition-colors border-s border-border"
-								title={isPinned ? t('chat.pins.unpin') : t('chat.pins.pin')}
-								aria-label={isPinned ? t('chat.pins.unpin') : t('chat.pins.pin')}
-							>
-								{isPinned ? <PinOff size={14} /> : <Pin size={14} />}
-							</button>
-						)}
-						{canReportMessage(msg, user?.id, channel) && (
-							<button
-								onClick={(e) => {
-									e.stopPropagation();
-									setShowReport(true);
-									if (isMobile) setShowMobileMenu(false);
-								}}
-								className="p-1.5 hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors border-s border-border"
-								title={t('reports.report')}
-								aria-label={t('reports.report')}
-								data-testid="report-message"
-							>
-								<Flag size={14} />
-							</button>
-						)}
-						{isOwn && msg.type === 'text' && (
-							<button
-								onClick={(e) => {
-									e.stopPropagation();
-									setEditValue(msg.text || '');
-									setIsEditing(true);
-									if (isMobile) setShowMobileMenu(false);
-								}}
-								className="p-1.5 hover:bg-accent text-muted-foreground hover:text-foreground transition-colors border-s border-border"
-								title={t('chat.action_edit')}
-							>
-								<Pencil size={14} />
-							</button>
-						)}
-						{isOwn && (
-							<button
-								onClick={(e) => {
-									e.stopPropagation();
-									setShowDeleteConfirm(true);
-									if (isMobile) setShowMobileMenu(false);
-								}}
-								className="p-1.5 hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors border-s border-border"
-								title={t('chat.action_delete')}
-							>
-								<Trash2 size={14} />
-							</button>
-						)}
-					</div>
-				)}
+					)}
 
 				<ConfirmModal
 					isOpen={showDeleteConfirm}
@@ -620,15 +554,14 @@ export const MessageItem = memo(
 							) : packShareId ? (
 								<PackShareCard packId={packShareId} />
 							) : emojiClass.kind !== 'normal' && msg.text ? (
-								<div className={msg.pending ? 'opacity-60' : ''} {...longPress}>
+								<div className={msg.pending ? 'opacity-60' : ''}>
 									<BigEmoji text={msg.text} classification={emojiClass} />
 								</div>
 							) : (
 								<div
-									className={`relative text-[15px] text-foreground/90 leading-[22px] whitespace-pre-wrap break-words flex-1 min-w-0 rounded-sm ${isMobile ? '' : 'select-text cursor-text'} ${msg.pending ? 'opacity-60' : ''} ${copied ? 'animate-copy-flash' : ''}`}
+									className={`relative text-[15px] text-foreground/90 leading-[22px] whitespace-pre-wrap break-words flex-1 min-w-0 rounded-sm ${isMobile ? '' : 'select-text cursor-text [@media(pointer:coarse)]:select-none'} ${msg.pending ? 'opacity-60' : ''} ${copied ? 'animate-copy-flash' : ''}`}
 									dir="auto"
 									data-selectable={isMobile ? undefined : ''}
-									{...longPress}
 								>
 									{copied && (
 										<span
@@ -708,9 +641,19 @@ export const MessageItem = memo(
 						<DeliveryStatus msg={msg} domain={otherServers(channel).join(', ')} inline={false} />
 					)}
 					{isOwn && seen && !msg.pending && msg.type !== 'text' && <SeenTicks info={seen} nameOf={seenName} inline={false} />}
-					{isOwn && seen?.summary && !msg.pending && <SeenSummary info={seen} nameOf={seenName} />}
+					{isOwn && seen?.summary && !msg.pending && <SeenSummary info={seen} nameOf={seenName} avatarOf={(id) => channel.member_avatars?.[id]} />}
 				</div>
 			</div>
+			{picker && (
+				<ReactionMorePicker
+					point={picker}
+					onPick={(emoji) => {
+						setPicker(null);
+						react(emoji);
+					}}
+					onClose={() => setPicker(null)}
+				/>
+			)}
 			{showReport && <ReportDialog target={{ kind: 'message', channel, message: msg, messages: getReportContext?.() ?? [msg] }} onOpenChange={setShowReport} />}
 			{profileUserId && (
 				<UserProfileModal
@@ -721,6 +664,7 @@ export const MessageItem = memo(
 				/>
 			)}
 		</div>
+		</MessageContextMenu>
 	);
 });
 

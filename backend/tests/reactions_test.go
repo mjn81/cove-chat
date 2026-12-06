@@ -98,9 +98,16 @@ func TestWS_Reactions_FanOutLimitsAndHistory(t *testing.T) {
 
 	// A repeat changes nothing and announces nothing: the next update seen is for the next emoji.
 	react(ca, "reaction_add", chID, msgID, "👍")
+	// One reaction per user: another emoji replaces the first, announced as the removal then the addition.
 	react(ca, "reaction_add", chID, msgID, "❤️")
-	if p := wsWait(t, ctx, ca, "reaction_update"); p["emoji"] != "❤️" {
-		t.Fatalf("a repeated add was announced: %v", p)
+	for _, c := range []*websocket.Conn{ca, cb} {
+		old := wsWait(t, ctx, c, "reaction_update")
+		if old["emoji"] != "👍" || old["added"] != false || old["count"] != float64(1) || old["user_id"] != alice.ID {
+			t.Fatalf("a repeated add was announced, or the replaced reaction was not removed first: %v", old)
+		}
+		if p := wsWait(t, ctx, c, "reaction_update"); p["emoji"] != "❤️" || p["added"] != true || p["count"] != float64(1) {
+			t.Fatalf("replacement not announced: %v", p)
+		}
 	}
 	react(ca, "reaction_add", chID, msgID, "custom:no")             // not an emoji
 	if p := wsWait(t, ctx, ca, "reaction_error"); p["code"] != "invalid_emoji" {
@@ -115,18 +122,24 @@ func TestWS_Reactions_FanOutLimitsAndHistory(t *testing.T) {
 		t.Fatalf("missing message: %v", p)
 	}
 
-	// Three different emoji per user, then the fourth is refused to that user only.
+	// Replacing again, and a replacement that empties the old emoji removes it altogether.
 	react(ca, "reaction_add", chID, msgID, "😂")
-	wsWait(t, ctx, ca, "reaction_update")
-	react(ca, "reaction_add", chID, msgID, "😮")
-	if p := wsWait(t, ctx, ca, "reaction_error"); p["code"] != "reaction_user_limit" {
-		t.Fatalf("per-user limit: %v", p)
+	if p := wsWait(t, ctx, ca, "reaction_update"); p["emoji"] != "❤️" || p["added"] != false || p["count"] != float64(0) {
+		t.Fatalf("old emoji not dropped: %v", p)
 	}
+	wsWait(t, ctx, ca, "reaction_update")
 	react(cb, "reaction_add", chID, msgID, "😮")
+	// (bob's socket first sees alice's own replacement of ❤️ by 😂, which is skipped here)
 	for {
-		if p := wsWait(t, ctx, cb, "reaction_update"); p["emoji"] == "😮" {
-			break
+		if p := wsWait(t, ctx, cb, "reaction_update"); p["user_id"] != bob.ID {
+			continue
+		} else if p["emoji"] != "👍" || p["added"] != false || p["count"] != float64(0) {
+			t.Fatalf("bob's old emoji not dropped: %v", p)
 		}
+		break
+	}
+	if p := wsWait(t, ctx, cb, "reaction_update"); p["emoji"] != "😮" || p["added"] != true {
+		t.Fatalf("bob's new emoji: %v", p)
 	}
 
 	// Members only, and the message has to belong to the channel.
@@ -142,7 +155,7 @@ func TestWS_Reactions_FanOutLimitsAndHistory(t *testing.T) {
 	want := map[string]struct {
 		count int
 		me    bool
-	}{"👍": {2, true}, "❤️": {1, true}, "😂": {1, true}, "😮": {1, false}}
+	}{"😂": {1, true}, "😮": {1, false}}
 	if len(got) != len(want) {
 		t.Fatalf("history reactions = %+v", got)
 	}
@@ -152,29 +165,29 @@ func TestWS_Reactions_FanOutLimitsAndHistory(t *testing.T) {
 			t.Errorf("reaction %+v, want %+v", r, w)
 		}
 	}
-	if got[0].Emoji != "👍" || got[0].UserIDs[0] != alice.ID {
+	if got[0].Emoji != "😂" || got[0].UserIDs[0] != alice.ID {
 		t.Errorf("first emoji / first reactor not kept in order: %+v", got[0])
 	}
-	if b := reactionsOf(t, srv.URL, tokB, chID, msgID); !b[0].Me || b[1].Me {
+	if b := reactionsOf(t, srv.URL, tokB, chID, msgID); b[0].Me || !b[1].Me {
 		t.Errorf("bob's view: %+v", b)
 	}
 
 	// Removing announces, and an emoji nobody uses disappears.
-	react(ca, "reaction_remove", chID, msgID, "❤️")
-	if p := wsWait(t, ctx, cb, "reaction_update"); p["added"] != false || p["count"] != float64(0) || p["emoji"] != "❤️" {
+	react(ca, "reaction_remove", chID, msgID, "😂")
+	if p := wsWait(t, ctx, cb, "reaction_update"); p["added"] != false || p["count"] != float64(0) || p["emoji"] != "😂" {
 		t.Fatalf("remove: %v", p)
 	}
-	react(ca, "reaction_remove", chID, msgID, "❤️") // nothing to remove: silent
+	react(ca, "reaction_remove", chID, msgID, "😂") // nothing to remove: silent
 	wsSync(t, ctx, ca)
 
 	// A kicked member can no longer react.
 	if err := st.RemoveMemberFromChannel(chID, bob.ID, models.StatusKicked); err != nil {
 		t.Fatal(err)
 	}
-	react(cb, "reaction_remove", chID, msgID, "👍")
+	react(cb, "reaction_remove", chID, msgID, "😮")
 	wsSync(t, ctx, cb)
 	for _, r := range reactionsOf(t, srv.URL, tokA, chID, msgID) {
-		if r.Emoji == "👍" && r.Count != 2 {
+		if r.Emoji == "😮" && r.Count != 1 {
 			t.Fatalf("a kicked member changed reactions: %+v", r)
 		}
 	}
@@ -198,14 +211,10 @@ func TestWS_Reactions_PerMessageLimit(t *testing.T) {
 	alice := getUser(t, srv, tokA)
 	chID := createGroupChannel(t, srv, tokA, "g")
 	msgID := saveTextMessage(t, st, chID, alice.ID)
-	// Seven other users take 20 distinct emoji (3 each).
-	n := 0
-	for u := 0; u < 7 && n < models.MaxReactionsPerMessage; u++ {
-		for k := 0; k < models.MaxReactionsPerUser && n < models.MaxReactionsPerMessage; k++ {
-			if _, err := st.SetReaction(chID, msgID, fmt.Sprintf("x%d", u), fmt.Sprintf("%c", rune(0x1F600+n)), true); err != nil {
-				t.Fatalf("seed %d: %v", n, err)
-			}
-			n++
+	// Twenty other users take 20 distinct emoji (one each).
+	for n := 0; n < models.MaxReactionsPerMessage; n++ {
+		if _, err := st.SetReaction(chID, msgID, fmt.Sprintf("x%d", n), fmt.Sprintf("%c", rune(0x1F600+n)), true); err != nil {
+			t.Fatalf("seed %d: %v", n, err)
 		}
 	}
 	ca := wsDial(t, ctx, srv, tokA)
@@ -238,4 +247,10 @@ func TestCluster_ReactionsReachOtherNode(t *testing.T) {
 	aliceWS.waitFor("reaction_update", msgID, bobID, `"count":2`)
 	bobWS.send("reaction_remove", map[string]any{"channel_id": channel, "message_id": msgID, "emoji": "🔥"})
 	aliceWS.waitFor("reaction_update", bobID, `"added":false`, `"count":1`)
+	// Replacing across nodes: the removal of the old emoji is relayed too.
+	bobWS.send("reaction_add", map[string]any{"channel_id": channel, "message_id": msgID, "emoji": "🔥"})
+	aliceWS.waitFor("reaction_update", bobID, `"count":2`)
+	bobWS.send("reaction_add", map[string]any{"channel_id": channel, "message_id": msgID, "emoji": "🎉"})
+	aliceWS.waitFor("reaction_update", bobID, "🔥", `"added":false`, `"count":1`)
+	aliceWS.waitFor("reaction_update", bobID, "🎉", `"added":true`)
 }

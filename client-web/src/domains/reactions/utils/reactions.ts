@@ -1,8 +1,7 @@
 import type { Message, ReactionSummary } from '@/types/api';
 
-/** Mirrors the server's limits (models.MaxReactionsPerMessage / MaxReactionsPerUser / ReactionUserIDsShown). */
+/** Mirrors the server's limits (models.MaxReactionsPerMessage / ReactionUserIDsShown). A user has one reaction per message. */
 export const MAX_REACTIONS_PER_MESSAGE = 20;
-export const MAX_REACTIONS_PER_USER = 3;
 export const REACTION_USER_IDS_SHOWN = 10;
 
 /** The six emoji of the quick bar. */
@@ -59,16 +58,20 @@ export function reactionToggle(list: ReactionSummary[] | undefined, emoji: strin
 	return list?.some((r) => r.emoji === emoji && r.me) ? 'remove' : 'add';
 }
 
-/** Why adding the emoji would be refused by the server's limits, so the client can say so without a round trip. */
-export function reactionBlock(
-	list: ReactionSummary[] | undefined,
-	emoji: string,
-): 'reaction_limit' | 'reaction_user_limit' | null {
+/** Why adding the emoji would be refused by the server's limit, so the client can say so without a round trip. */
+export function reactionBlock(list: ReactionSummary[] | undefined, emoji: string): 'reaction_limit' | null {
 	const current = list ?? [];
 	if (current.some((r) => r.emoji === emoji && r.me)) return null;
-	if (current.filter((r) => r.me).length >= MAX_REACTIONS_PER_USER) return 'reaction_user_limit';
-	if (!current.some((r) => r.emoji === emoji) && current.length >= MAX_REACTIONS_PER_MESSAGE) return 'reaction_limit';
+	// Replacing my own reaction frees its emoji when I was its only reactor.
+	const mine = current.find((r) => r.me);
+	const slots = current.length - (mine && mine.count <= 1 ? 1 : 0);
+	if (!current.some((r) => r.emoji === emoji) && slots >= MAX_REACTIONS_PER_MESSAGE) return 'reaction_limit';
 	return null;
+}
+
+/** The emoji I currently reacted with (a user has one reaction per message). */
+export function myReaction(list: ReactionSummary[] | undefined): string | undefined {
+	return list?.find((r) => r.me)?.emoji;
 }
 
 interface MessagePages {
@@ -108,8 +111,6 @@ export function reactionErrorKey(code: string | undefined): string {
 	switch (code) {
 		case 'reaction_limit':
 			return 'chat.reactions.limit_message';
-		case 'reaction_user_limit':
-			return 'chat.reactions.limit_user';
 		case 'reaction_unsupported':
 			return 'chat.reactions.unsupported';
 		default:

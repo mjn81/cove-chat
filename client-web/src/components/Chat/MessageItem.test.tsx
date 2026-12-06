@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 const wsSetReaction = vi.hoisted(() => vi.fn());
 vi.mock('@/ws', () => ({ wsEditMessage: vi.fn(), wsDeleteMessage: vi.fn(), wsSetReaction }));
@@ -35,7 +35,6 @@ vi.mock('@/store/store', () => ({
 }));
 
 import { MessageItem } from './MessageItem';
-import { MAX_REACTIONS_PER_USER } from '@/domains/reactions/utils/reactions';
 import type { Channel, Message } from '@/types/api';
 
 const channel = {
@@ -47,9 +46,6 @@ const channel = {
 
 const msg = (text: string) =>
 	({ id: 'm1', channel_id: 'c1', sender_id: 'u2', type: 'text', sent_at: new Date().toISOString(), text }) as Message & { text: string };
-
-// jsdom has no PointerEvent, so synthesize pointerdown from a MouseEvent (carries button/clientX/clientY).
-const pointerDown = (el: Element) => fireEvent(el, new MouseEvent('pointerdown', { bubbles: true, button: 0, clientX: 0, clientY: 0 }));
 
 const renderItem = (text: string) =>
 	render(<MessageItem msg={msg(text)} channel={channel} grouped={false} formatTime={() => '12:00'} />);
@@ -68,22 +64,119 @@ describe('MessageItem', () => {
 		expect(screen.getByTestId('profile-modal')).toHaveTextContent('u2');
 	});
 
-	it('copies the whole message on long press and confirms with a Copied pill', async () => {
-		renderItem('plain message');
-		const body = screen.getByText('plain message');
-		pointerDown(body);
-		await act(async () => void vi.advanceTimersByTime(600));
-		expect(navigator.clipboard.writeText).toHaveBeenCalledWith('plain message');
-		expect(screen.getByRole('status')).toHaveTextContent('chat.copied');
-		await act(async () => void vi.advanceTimersByTime(1500));
-		expect(screen.queryByRole('status')).toBeNull();
-	});
+	describe('message menu', () => {
+		const onReply = vi.fn();
+		const onForward = vi.fn();
+		const open = (text = 'plain message') => {
+			render(<MessageItem msg={msg(text)} channel={channel} grouped={false} formatTime={() => '12:00'} onReply={onReply} onForward={onForward} />);
+			const row = document.querySelector<HTMLElement>('[data-message-row]')!;
+			fireEvent.contextMenu(row, { clientX: 10, clientY: 10 });
+			return row;
+		};
+		beforeEach(() => {
+			vi.useRealTimers();
+			onReply.mockClear();
+			onForward.mockClear();
+		});
 
-	it('copies just the link when a link is long-pressed', async () => {
-		renderItem('see https://example.com/x now');
-		pointerDown(screen.getByText('https://example.com/x'));
-		await act(async () => void vi.advanceTimersByTime(600));
-		expect(navigator.clipboard.writeText).toHaveBeenCalledWith('https://example.com/x');
+		it('has no hover toolbar, only one subtle more button', () => {
+			renderItem('hello');
+			expect(screen.queryByTitle('chat.action_reply')).toBeNull();
+			expect(screen.getAllByRole('button', { name: 'chat.menu.more' })).toHaveLength(1);
+		});
+
+		it('opens on right-click with a labelled menu, a quick reaction strip and the actions', async () => {
+			open();
+			const menu = await screen.findByRole('menu', { name: 'chat.menu.label' });
+			expect(menu).toBeInTheDocument();
+			expect(screen.getByRole('group', { name: 'chat.menu.quick_reactions' })).toBeInTheDocument();
+			expect(screen.getAllByRole('menuitem', { name: 'chat.menu.react_with' }).length).toBe(6);
+			for (const label of ['chat.action_reply', 'chat.menu.forward', 'chat.menu.copy', 'chat.action_select']) {
+				expect(screen.getByRole('menuitem', { name: label })).toBeInTheDocument();
+			}
+			// Someone else's message: no edit or delete.
+			expect(screen.queryByRole('menuitem', { name: 'chat.action_delete' })).toBeNull();
+		});
+
+		it('runs reply and closes', async () => {
+			open();
+			fireEvent.click(await screen.findByRole('menuitem', { name: 'chat.action_reply' }));
+			expect(onReply).toHaveBeenCalledTimes(1);
+			await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
+		});
+
+		it('picks a quick reaction', async () => {
+			wsSetReaction.mockClear();
+			open();
+			const items = await screen.findAllByRole('menuitem', { name: 'chat.menu.react_with' });
+			fireEvent.click(items[0]);
+			expect(wsSetReaction).toHaveBeenLastCalledWith('c1', 'm1', '👍', true);
+		});
+
+		it('marks my current reaction in the strip, and picking another replaces it (add, no remove)', async () => {
+			wsSetReaction.mockClear();
+			render(
+				<MessageItem
+					msg={{ ...msg('hello'), reactions: [{ emoji: '❤️', count: 1, me: true, user_ids: ['me'] }] }}
+					channel={channel}
+					grouped={false}
+					formatTime={() => '12:00'}
+				/>,
+			);
+			fireEvent.contextMenu(document.querySelector('[data-message-row]')!);
+			const items = await screen.findAllByRole('menuitem', { name: 'chat.menu.react_with' });
+			expect(items.filter((i) => i.getAttribute('aria-current') === 'true')).toHaveLength(1);
+			fireEvent.click(items[0]);
+			expect(wsSetReaction).toHaveBeenLastCalledWith('c1', 'm1', '👍', true);
+		});
+
+		it('copies the message text', async () => {
+			open('plain message');
+			fireEvent.click(await screen.findByRole('menuitem', { name: 'chat.menu.copy' }));
+			await waitFor(() => expect(navigator.clipboard.writeText).toHaveBeenCalledWith('plain message'));
+		});
+
+		it('offers to copy just the link when a link was right-clicked', async () => {
+			render(<MessageItem msg={msg('see https://example.com/x now')} channel={channel} grouped={false} formatTime={() => '12:00'} />);
+			fireEvent.contextMenu(screen.getByText('https://example.com/x'));
+			fireEvent.click(await screen.findByRole('menuitem', { name: 'chat.menu.copy_link' }));
+			await waitFor(() => expect(navigator.clipboard.writeText).toHaveBeenCalledWith('https://example.com/x'));
+		});
+
+		it('opens from the keyboard with the Menu key and with Shift+F10, and closes on Escape', async () => {
+			render(<MessageItem msg={msg('hi')} channel={channel} grouped={false} formatTime={() => '12:00'} onReply={onReply} />);
+			const row = document.querySelector<HTMLElement>('[data-message-row]')!;
+			row.focus();
+			fireEvent.keyDown(row, { key: 'ContextMenu' });
+			expect(await screen.findByRole('menu')).toBeInTheDocument();
+			fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' });
+			await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
+			fireEvent.keyDown(row, { key: 'F10', shiftKey: true });
+			expect(await screen.findByRole('menu')).toBeInTheDocument();
+		});
+
+		it('moves through the items with the arrow keys', async () => {
+			open();
+			const menu = await screen.findByRole('menu');
+			fireEvent.keyDown(menu, { key: 'ArrowDown' });
+			await waitFor(() => expect(menu.contains(document.activeElement)).toBe(true));
+		});
+
+		it('moves along the quick strip with the left and right arrows', async () => {
+			open();
+			const items = await screen.findAllByRole('menuitem', { name: 'chat.menu.react_with' });
+			items[0].focus();
+			fireEvent.keyDown(items[0], { key: 'ArrowRight' });
+			expect(document.activeElement).toBe(items[1]);
+			fireEvent.keyDown(items[1], { key: 'ArrowLeft' });
+			expect(document.activeElement).toBe(items[0]);
+		});
+
+		it('does not open for a message that is still sending', () => {
+			render(<MessageItem msg={{ ...msg('hi'), pending: 'sending' } as Message & { text: string }} channel={channel} grouped={false} formatTime={() => '12:00'} />);
+			fireEvent.contextMenu(document.querySelector('[data-message-row]')!);
+			expect(screen.queryByRole('menu')).toBeNull();
+		});
 	});
 
 	it('renders a message from the Cove account as a document, with real lists', () => {
@@ -169,11 +262,15 @@ describe('MessageItem', () => {
 			expect(wsSetReaction).toHaveBeenLastCalledWith('c1', 'm1', '🔥', true);
 		});
 
-		it('does not send an add that the per-user limit would refuse', () => {
-			const mine = Array.from({ length: MAX_REACTIONS_PER_USER }, (_, i) => ({ emoji: `e${i}`, count: 1, me: true, user_ids: ['me'] }));
-			withReactions([...mine, { emoji: '🔥', count: 3, me: false, user_ids: ['u2'] }]);
+		it('clicking a chip while I hold another reaction sends an add (the server replaces mine)', () => {
+			wsSetReaction.mockClear();
+			withReactions([
+				{ emoji: '👍', count: 1, me: true, user_ids: ['me'] },
+				{ emoji: '🔥', count: 3, me: false, user_ids: ['u2'] },
+			]);
 			fireEvent.click(screen.getByText('3').closest('button')!);
-			expect(wsSetReaction).not.toHaveBeenCalled();
+			expect(wsSetReaction).toHaveBeenCalledTimes(1);
+			expect(wsSetReaction).toHaveBeenLastCalledWith('c1', 'm1', '🔥', true);
 		});
 
 		it('shows no chips for a message without reactions', () => {

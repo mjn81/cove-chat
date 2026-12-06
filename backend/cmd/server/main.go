@@ -162,6 +162,12 @@ func main() {
 	tokenTTL := time.Duration(cfg.Security.TokenExpireHours) * time.Hour
 	// One-off writes made at start-up. Nodes of a cluster that start together take turns.
 	startupWrites := func() error {
+		// Users who stacked several reactions on one message before the one-reaction rule keep their newest.
+		if n, err := dataStore.MigrateReactionsOnePerUser(); err != nil {
+			logger.Warnf("reactions: one-per-user migration failed: %v", err)
+		} else if n > 0 {
+			logger.Infof("reactions: dropped %d extra reaction(s) so each user has one per message", n)
+		}
 		// Files and messages written before File.MessageID existed are linked once.
 		if n, err := dataStore.BackfillFileMessages(kek); err != nil {
 			logger.Warnf("files: could not link existing files to their messages: %v", err)

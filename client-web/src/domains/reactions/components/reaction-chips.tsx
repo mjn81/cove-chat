@@ -22,7 +22,7 @@ export const ReactionChips = memo(function ReactionChips({ reactions, names, onT
 	// Chips pop when their count changes; the animation stands still while the page is hidden.
 	const visible = usePageVisible();
 	return (
-		<div className="mt-1 flex flex-wrap items-center gap-1" role="group" aria-label={t('chat.reactions.title')}>
+		<div className="mt-1.5 flex flex-wrap items-center gap-1.5" role="group" aria-label={t('chat.reactions.title')}>
 			{reactions.map((r) => (
 				<Chip key={r.emoji} r={r} names={names} onToggle={onToggle} visible={visible} />
 			))}
@@ -62,17 +62,18 @@ function Chip({
 					title={summary}
 					aria-pressed={r.me}
 					aria-label={t('chat.reactions.chip_label', { emoji: r.emoji, count: r.count })}
-					className={`inline-flex h-6 select-none items-center gap-1 rounded-full border px-2 text-[13px] leading-none transition-colors ${
+					data-mine={r.me ? 'true' : 'false'}
+					className={`animate-in fade-in zoom-in-90 inline-flex h-7 select-none items-center gap-1.5 rounded-full border ps-2 pe-2.5 text-[13px] font-medium leading-none outline-none transition-[background-color,border-color,color,transform] duration-150 [font-variant-numeric:lining-nums_tabular-nums] focus-visible:ring-2 focus-visible:ring-ring active:scale-95 ${
 						r.me
-							? 'border-primary/60 bg-primary/15 text-foreground hover:bg-primary/25'
-							: 'border-border bg-secondary/60 text-muted-foreground hover:bg-accent'
+							? 'border-primary/40 bg-primary/20 text-primary hover:bg-primary/30'
+							: 'border-transparent bg-secondary text-foreground/80 hover:bg-accent'
 					}`}
 				>
-					<EmojiText text={r.emoji} em={1.15} />
+					<EmojiText text={r.emoji} em={1.25} />
 					{/* Keyed by count so the number re-mounts and pops on every change. */}
 					<span
 						key={r.count}
-						className="animate-in zoom-in-50 duration-200 font-medium tabular-nums"
+						className="animate-in zoom-in-50 duration-200 tabular-nums"
 						style={{ animationPlayState: visible ? 'running' : 'paused' }}
 					>
 						{r.count}

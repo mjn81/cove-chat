@@ -43,6 +43,7 @@ import { useComposerDrafts } from '@/domains/messages/store/composer-drafts.stor
 import { rowDraftPreview } from '@/domains/drafts/utils/drafts';
 import { isMuted, MUTE_DURATIONS } from '../utils/chat-prefs';
 import type { AuthUser, Channel } from '@/types/api';
+import { CountBadge } from '@/components/ui/count-badge';
 
 interface ChannelRowProps {
 	ch: Channel;
@@ -82,14 +83,12 @@ const RowBadges = ({ hasVoice, isCollapsed, unreadCount, muted, mentioned }: Row
 			</div>
 		)}
 		{isCollapsed && (unreadCount > 0 || mentioned) && (
-			<div
-				className={cn(
-					'absolute -top-1 -end-1 z-10 flex h-[16px] min-w-[16px] items-center justify-center rounded-full border-2 border-secondary px-1 text-[10px] font-bold leading-none tabular-nums shadow-sm',
-					muted && !mentioned ? 'bg-muted-foreground text-background' : 'bg-primary text-primary-foreground',
-				)}
+			<CountBadge
+				tone={muted && !mentioned ? 'muted' : 'primary'}
+				className="absolute -top-1.5 -end-1.5 z-10 h-[18px] min-w-[18px] border-2 border-secondary box-content text-[10px] shadow-sm"
 			>
-				{mentioned ? '@' : unreadCount > 9 ? '9+' : unreadCount}
-			</div>
+				{mentioned ? '@' : unreadCount > 9 ? '9+' : String(unreadCount)}
+			</CountBadge>
 		)}
 	</>
 );
@@ -198,14 +197,7 @@ export const ChannelRow = memo(
 					<TooltipContent side="right" className="flex items-center gap-1.5 font-bold">
 						<span><EmojiText text={display} em={1.25} /></span>
 						{unreadCount > 0 && (
-							<span
-								className={cn(
-									'rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums',
-									muted ? 'bg-muted-foreground text-background' : 'bg-primary text-primary-foreground',
-								)}
-							>
-								{unreadCount}
-							</span>
+							<CountBadge count={unreadCount} tone={muted ? 'muted' : 'primary'} />
 						)}
 					</TooltipContent>
 				</Tooltip>
@@ -257,25 +249,17 @@ export const ChannelRow = memo(
 					<Pin className="pointer-events-none h-3.5 w-3.5 shrink-0 text-muted-foreground/70" aria-label={t('sidebar.pinned')} />
 				)}
 				{mentionCount > 0 && (
-					<div
-						title={t('sidebar.unread_mentions', { count: mentionCount })}
-						aria-label={t('sidebar.unread_mentions', { count: mentionCount })}
-						className="pointer-events-none flex h-[19px] min-w-[19px] shrink-0 select-none items-center justify-center rounded-full bg-primary px-1 text-[11.5px] font-bold leading-none text-primary-foreground shadow-sm"
-					>
-						@
-					</div>
+					<span title={t('sidebar.unread_mentions', { count: mentionCount })} aria-label={t('sidebar.unread_mentions', { count: mentionCount })} className="pointer-events-none flex">
+						<CountBadge data-testid="mention-badge">@</CountBadge>
+					</span>
 				)}
 				{unreadCount > 0 && (
-					<div
-						className={cn(
-							'pointer-events-none flex h-[19px] min-w-[19px] shrink-0 select-none items-center justify-center rounded-[5px] px-1 text-[11.5px] font-bold leading-none tabular-nums shadow-sm',
-							muted ? 'bg-muted-foreground text-background' : 'bg-primary text-primary-foreground',
-						)}
-					>
-						<span className="flex -translate-y-[0.5px] items-center justify-center leading-none">
-							{unreadCount}
-						</span>
-					</div>
+					<CountBadge
+						count={unreadCount}
+						tone={muted ? 'muted' : 'primary'}
+						data-testid="unread-badge"
+						className="pointer-events-none"
+					/>
 				)}
 			</div>
 		);

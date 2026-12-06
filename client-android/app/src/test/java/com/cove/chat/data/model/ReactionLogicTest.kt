@@ -59,10 +59,39 @@ class ReactionLogicTest {
         assertFalse(ReactionLogic.shouldRemove(rs, "🙏"))
     }
 
+    @Test fun replacingMyReactionShowsAsRemoveOldThenAddNew() {
+        val start = listOf(Reaction("👍", 2, true, listOf("a", me)))
+        // The server announces a replacement as two events, in this order.
+        val afterRemove = ReactionLogic.apply(start, upd("👍", me, false, 1), me)
+        assertEquals(listOf(Reaction("👍", 1, false, listOf("a"))), afterRemove)
+        val afterAdd = ReactionLogic.apply(afterRemove, upd("❤️", me, true, 1), me)
+        assertEquals(listOf("👍", "❤️"), afterAdd.map { it.emoji })
+        assertEquals("❤️", ReactionLogic.mine(afterAdd))
+        assertEquals(listOf(false, true), afterAdd.map { it.me })
+    }
+
+    @Test fun replacementDropsMyOldEmojiWhenItHadNoOtherReactors() {
+        val start = listOf(Reaction("👍", 1, true, listOf(me)))
+        val r = ReactionLogic.apply(ReactionLogic.apply(start, upd("👍", me, false, 0), me), upd("😂", me, true, 1), me)
+        assertEquals(listOf(Reaction("😂", 1, true, listOf(me))), r)
+    }
+
+    @Test fun tappingMyOwnEmojiRemovesAndAnyOtherEmojiReplaces() {
+        val rs = listOf(Reaction("👍", 1, true, listOf(me)), Reaction("😂", 1, false, listOf("a")))
+        assertTrue(ReactionLogic.shouldRemove(rs, "👍")) // toggle off
+        assertFalse(ReactionLogic.shouldRemove(rs, "😂")) // reaction_add: the server replaces mine
+        assertFalse(ReactionLogic.shouldRemove(rs, "🙏"))
+        assertNull(ReactionLogic.blockedCode(rs, "🙏")) // no per-user limit any more
+        val off = ReactionLogic.apply(rs, upd("👍", me, false, 0), me)
+        assertNull(ReactionLogic.mine(off))
+    }
+
+    @Test fun mineIsNullWithoutMyReaction() {
+        assertNull(ReactionLogic.mine(listOf(Reaction("👍", 1, false, listOf("a")))))
+        assertNull(ReactionLogic.mine(emptyList()))
+    }
+
     @Test fun clientPreChecksLimits() {
-        val mine3 = listOf("a", "b", "c").map { Reaction(it, 1, true, listOf(me)) }
-        assertEquals("reaction_user_limit", ReactionLogic.blockedCode(mine3, "d"))
-        assertNull(ReactionLogic.blockedCode(mine3, "a")) // taking one back is always fine
         val full = (1..20).map { Reaction("e$it", 1, false, listOf("x")) }
         assertEquals("reaction_limit", ReactionLogic.blockedCode(full, "new"))
         assertNull(ReactionLogic.blockedCode(full, "e1")) // joining an existing emoji does not add a new one

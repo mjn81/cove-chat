@@ -24,12 +24,8 @@ import (
 
 const prefixReaction = "rx:"
 
-var (
-	// ErrReactionLimit means the message already has the maximum number of distinct emoji.
-	ErrReactionLimit = errors.New("db: too many different reactions on this message")
-	// ErrReactionUserLimit means the user already used the maximum number of different emoji on this message.
-	ErrReactionUserLimit = errors.New("db: too many reactions from this user on this message")
-)
+// ErrReactionLimit means the message already has the maximum number of distinct emoji.
+var ErrReactionLimit = errors.New("db: too many different reactions on this message")
 
 type reactionEntry struct {
 	Emoji string   `json:"e"`
@@ -48,19 +44,31 @@ func messageKey(channelID, messageID string) string {
 	return prefixMessage + channelID + ":" + messageID
 }
 
+// ReplacedReaction is a reaction a user dropped because they picked another emoji on the same message.
+type ReplacedReaction struct {
+	Emoji string
+	// Count is how many users still react with Emoji after the user left it.
+	Count int
+}
+
 // ReactionResult is the outcome of SetReaction.
 type ReactionResult struct {
 	// Changed is false when the request was already true (adding an emoji the user had, removing one they had not).
 	Changed bool
 	// Count is how many users now react with the emoji.
 	Count int
+	// Replaced lists the reactions the user had on the message before an add replaced them (a user has at most one
+	// reaction per message, so this holds at most one entry unless old data predates that rule).
+	Replaced []ReplacedReaction
 }
 
-// SetReaction adds (add) or removes the user's reaction with emoji on a message, in one transaction. A message that
-// does not exist is ErrNotFound. Adding is refused with ErrReactionLimit when it would be the (maxEmoji+1)th distinct
-// emoji on the message and with ErrReactionUserLimit when the user already has maxPerUser of them. A request that
-// changes nothing is not an error and reports Changed false.
-func (d *DB) SetReaction(channelID, messageID, userID, emoji string, add bool, maxEmoji, maxPerUser int) (ReactionResult, error) {
+// SetReaction sets (add) or removes the user's reaction with emoji on a message, in one transaction. A user has at
+// most one reaction per message: adding an emoji replaces whatever the user had before, in the same transaction, so
+// a reader never sees both and two racing requests from one user leave exactly one. A message that does not exist is
+// ErrNotFound. Adding is refused with ErrReactionLimit when it would be the (maxEmoji+1)th distinct emoji on the
+// message (an emoji the user's replaced reaction vacates counts as free). A request that changes nothing is not an
+// error and reports Changed false.
+func (d *DB) SetReaction(channelID, messageID, userID, emoji string, add bool, maxEmoji int) (ReactionResult, error) {
 	var res ReactionResult
 	err := d.eng.Update(func(txn engine.Txn) error {
 		res = ReactionResult{}
@@ -90,17 +98,10 @@ func (d *DB) SetReaction(channelID, messageID, userID, emoji string, add bool, m
 			}
 			return nil
 		case add:
+			res.Replaced = dropUser(&rec, userID)
+			idx = slices.IndexFunc(rec.R, func(e reactionEntry) bool { return e.Emoji == emoji })
 			if idx < 0 && len(rec.R) >= maxEmoji {
 				return ErrReactionLimit
-			}
-			mine := 0
-			for _, e := range rec.R {
-				if slices.Contains(e.Users, userID) {
-					mine++
-				}
-			}
-			if mine >= maxPerUser {
-				return ErrReactionUserLimit
 			}
 			if idx < 0 {
 				rec.R = append(rec.R, reactionEntry{Emoji: emoji})
@@ -131,6 +132,99 @@ func (d *DB) SetReaction(channelID, messageID, userID, emoji string, add bool, m
 		return ReactionResult{}, err
 	}
 	return res, nil
+}
+
+// dropUser removes userID from every emoji of rec (deleting emoji nobody else uses) and reports each emoji they left.
+func dropUser(rec *reactionRecord, userID string) []ReplacedReaction {
+	var out []ReplacedReaction
+	for i := 0; i < len(rec.R); {
+		e := &rec.R[i]
+		if !slices.Contains(e.Users, userID) {
+			i++
+			continue
+		}
+		e.Users = slices.DeleteFunc(e.Users, func(u string) bool { return u == userID })
+		out = append(out, ReplacedReaction{Emoji: e.Emoji, Count: len(e.Users)})
+		if len(e.Users) == 0 {
+			rec.R = slices.Delete(rec.R, i, i+1)
+			continue
+		}
+		i++
+	}
+	return out
+}
+
+// keyReactionsOnePerUser marks that MigrateReactionsOnePerUser has run.
+const keyReactionsOnePerUser = "srv:reactions_one_per_user_v1"
+
+// MigrateReactionsOnePerUser runs once, at start-up: databases written before the one-reaction-per-user rule may hold
+// several reactions from one user on a message. Each user keeps one. A record stores no timestamps, only the order the
+// emoji were first used, so "newest" is the user's reaction on the emoji used last (the one they reached for most
+// recently among the emoji that were new at the time). It returns how many reactions were dropped. A marker key makes
+// it a no-op afterwards; every message is rewritten in its own transaction so it is safe to interrupt and rerun.
+func (d *DB) MigrateReactionsOnePerUser() (int, error) {
+	var done bool
+	if err := d.GetKey(keyReactionsOnePerUser, &done); err == nil && done {
+		return 0, nil
+	} else if err != nil && !errors.Is(err, ErrNotFound) {
+		return 0, err
+	}
+	var keys [][]byte
+	err := d.eng.Scan([]byte(prefixReaction), engine.ScanOpts{KeysOnly: true}, func(k, _ []byte) error {
+		keys = append(keys, k)
+		return nil
+	})
+	if err != nil {
+		return 0, err
+	}
+	dropped := 0
+	for _, key := range keys {
+		err := d.eng.Update(func(txn engine.Txn) error {
+			val, err := txn.Get(key)
+			if errors.Is(err, engine.ErrNotFound) {
+				return nil
+			}
+			if err != nil {
+				return err
+			}
+			var rec reactionRecord
+			if err := json.Unmarshal(val, &rec); err != nil {
+				return err
+			}
+			n := normalizeOnePerUser(&rec)
+			if n == 0 {
+				return nil
+			}
+			dropped += n
+			data, err := json.Marshal(&rec)
+			if err != nil {
+				return err
+			}
+			return txn.Set(key, data)
+		})
+		if err != nil {
+			return dropped, err
+		}
+	}
+	return dropped, d.SetKey(keyReactionsOnePerUser, true)
+}
+
+// normalizeOnePerUser keeps each user only on the last emoji entry that lists them and returns how many were dropped.
+func normalizeOnePerUser(rec *reactionRecord) int {
+	dropped := 0
+	for i := range rec.R {
+		rec.R[i].Users = slices.DeleteFunc(rec.R[i].Users, func(u string) bool {
+			for _, later := range rec.R[i+1:] {
+				if slices.Contains(later.Users, u) {
+					dropped++
+					return true
+				}
+			}
+			return false
+		})
+	}
+	rec.R = slices.DeleteFunc(rec.R, func(e reactionEntry) bool { return len(e.Users) == 0 })
+	return dropped
 }
 
 // ListReactions returns the reactions of the messages of one channel whose ids lie between oldestID and newestID

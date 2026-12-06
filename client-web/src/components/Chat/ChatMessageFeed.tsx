@@ -310,6 +310,27 @@ export const ChatMessageFeed = memo(
 				className={`absolute inset-0 overflow-y-auto overflow-x-hidden px-4 py-6 flex flex-col-reverse ${loadingHistory ? 'invisible' : ''}`}
 				ref={feedRef}
 				id="messages-feed"
+				tabIndex={0}
+				onKeyDown={(e) => {
+					// Keyboard access to messages: the feed takes Tab focus, Up/Down moves between message rows, and the
+					// Menu key or Shift+F10 on a row opens its action menu. Esc returns to the feed.
+					const feed = e.currentTarget;
+					const onFeed = e.target === feed;
+					const onRow = (e.target as HTMLElement).hasAttribute?.('data-message-row');
+					if (!onFeed && !onRow) return;
+					if (e.key === 'Escape' && onRow) {
+						feed.focus();
+						return;
+					}
+					if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+					// DOM order is newest first (the list is column-reversed), so "up" on screen is the next row in the DOM.
+					const rows = Array.from(feed.querySelectorAll<HTMLElement>('[data-message-row]'));
+					if (rows.length === 0) return;
+					const at = rows.indexOf(e.target as HTMLElement);
+					const next = at < 0 ? 0 : at + (e.key === 'ArrowUp' ? 1 : -1);
+					e.preventDefault();
+					rows[Math.min(rows.length - 1, Math.max(0, next))].focus();
+				}}
 				style={{
 					overflowAnchor: 'none',
 					willChange: 'scroll-position',
@@ -472,7 +493,7 @@ export const ChatMessageFeed = memo(
 					aria-label={t('seen.jump_unread')}
 					title={t('seen.jump_unread')}
 					data-testid="unread-pill"
-					className="absolute top-3 start-1/2 z-20 -translate-x-1/2 flex items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground shadow-md transition hover:opacity-90"
+					className="absolute top-3 start-1/2 z-20 -translate-x-1/2 flex h-8 items-center gap-1.5 rounded-full bg-primary px-3 text-xs font-semibold leading-none tabular-nums text-primary-foreground shadow-md transition hover:opacity-90 [font-variant-numeric:lining-nums_tabular-nums]"
 				>
 					{dividerAbove ? <ArrowUp size={14} aria-hidden /> : <ArrowDown size={14} aria-hidden />}
 					{t('seen.new_short', { count: anchor.count })}

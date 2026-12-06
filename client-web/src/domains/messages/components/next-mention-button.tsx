@@ -2,6 +2,7 @@ import { AtSign } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { useMentionStore } from '@/store/mentions.store';
+import { CountBadge } from '@/components/ui/count-badge';
 
 interface NextMentionButtonProps {
 	channelId: string;
@@ -31,9 +32,7 @@ export const NextMentionButton = ({ channelId, onJump }: NextMentionButtonProps)
 			className="absolute bottom-4 end-4 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-border bg-popover text-primary shadow-md transition hover:bg-accent active:scale-95"
 		>
 			<AtSign size={18} />
-			<span className="absolute -top-1.5 -end-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold leading-none tabular-nums text-primary-foreground">
-				{ids.length}
-			</span>
+			<CountBadge count={ids.length} data-testid="mention-count" className="absolute -top-1.5 -end-1.5 text-[10px]" />
 		</button>
 	);
 };

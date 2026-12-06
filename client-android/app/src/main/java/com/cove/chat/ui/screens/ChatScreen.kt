@@ -60,6 +60,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.material.icons.outlined.Bookmark
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Flag
+import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.outlined.ChevronLeft
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Delete
@@ -253,6 +256,8 @@ fun ChatScreen(
     var slowDeadline by remember(channelId) { mutableStateOf(0L) }
     val selecting = selectedIds.isNotEmpty()
     var confirmDelete by remember { mutableStateOf(false) }
+    // Delete started from the long-press sheet selects just that message for the confirm; cancelling drops it again.
+    var deleteFromSheet by remember { mutableStateOf(false) }
     // Message briefly highlighted after a jump from a quote or the reply strip.
     var highlightId by remember { mutableStateOf<String?>(null) }
     // Invite code whose join card is open as a dialog (tapped from a link in a message).
@@ -300,7 +305,7 @@ fun ChatScreen(
         val live = messages.firstOrNull { it.id == m.id } ?: m
         val blocked = com.cove.chat.data.model.ReactionLogic.blockedCode(live.reactions, emoji)
         if (blocked != null) {
-            toast(if (blocked == "reaction_limit") "This message already has the most different reactions." else "You can add up to 3 different reactions to a message.")
+            toast("This message already has the most different reactions.")
             return
         }
         val add = !com.cove.chat.data.model.ReactionLogic.shouldRemove(live.reactions, emoji)
@@ -531,7 +536,6 @@ fun ChatScreen(
         ws.reactionErrorFlow.collect { e ->
             if (e.channelId == channelId) toast(when (e.code) {
                 "reaction_limit" -> "This message already has the most different reactions."
-                "reaction_user_limit" -> "You can add up to 3 different reactions to a message."
                 else -> "Couldn't add that reaction."
             })
         }
@@ -1103,6 +1107,7 @@ fun ChatScreen(
                         showHeader = !sameBlock || startsUnread,
                         seen = seenInfo[m.id],
                         seenName = { id -> nameOf(id) },
+                        seenAvatar = { id -> channel?.memberAvatars?.get(id) },
                         seenExpanded = seenOpenId == m.id,
                         onToggleSeen = { seenOpenId = if (seenOpenId == m.id) null else m.id },
                         selected = m.id in selectedIds,
@@ -1187,14 +1192,33 @@ fun ChatScreen(
             }
         }
         reactTarget?.let { t ->
-            ReactionSheet(
-                current = messages.firstOrNull { it.id == t.id }?.reactions ?: t.reactions,
+            // Long-press sheet: quick reactions on top, then every action that fits this one message.
+            val live = messages.firstOrNull { it.id == t.id } ?: t
+            val acts = selectionActions(listOf(SelectedMessage(t.senderId, t.type)), isAdmin = myRole >= 10)
+            val icons = Icons.Outlined
+            val sheetActions = buildList {
+                add(MessageSheetAction(Icons.AutoMirrored.Outlined.Reply, "Reply") { replyTo = t; editing = null; selectedIds = emptySet() })
+                if (acts.canForward) add(MessageSheetAction(Icons.AutoMirrored.Outlined.Forward, "Forward") { forwardMsgs = listOf(t) })
+                if (acts.canCopy) add(MessageSheetAction(icons.ContentCopy, "Copy") {
+                    (context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager)
+                        .setPrimaryClip(android.content.ClipData.newPlainText("message", bodyOf(t)))
+                    toast("Copied")
+                })
+                if (canPinHere) {
+                    val pinned = pins.any { it.messageId == t.id }
+                    add(MessageSheetAction(icons.PushPin, if (pinned) "Unpin" else "Pin") { setPinned(t, !pinned) })
+                }
+                if (!isSaved && acts.canSave) add(MessageSheetAction(icons.Bookmark, "Save") { saveToSaved(listOf(t)) })
+                if (acts.canEdit(me)) add(MessageSheetAction(icons.Edit, "Edit") { editing = t; replyTo = null; input = bodyOf(t); selectedIds = emptySet() })
+                add(MessageSheetAction(icons.CheckCircle, "Select") { selectedIds = toggleSelected(selectedIds, t.id) })
+                if (acts.canDelete(me)) add(MessageSheetAction(icons.Delete, "Delete", destructive = true) { deleteFromSheet = true; selectedIds = setOf(t.id); confirmDelete = true })
+                if (com.cove.chat.data.model.ReportLogic.canReportMessage(t, me, channel)) add(MessageSheetAction(icons.Flag, "Report", destructive = true) { reportTarget = t })
+            }
+            MessageActionSheet(
+                current = live.reactions,
+                actions = sheetActions,
                 onReact = { e -> reactTarget = null; reactTo(t, e) },
-                onSelect = { reactTarget = null; selectedIds = toggleSelected(selectedIds, t.id) },
-                onDismiss = { reactTarget = null },
-                onPin = if (canPinHere) ({ reactTarget = null; setPinned(t, pins.none { it.messageId == t.id }) }) else null,
-                pinned = pins.any { it.messageId == t.id },
-                onReport = if (com.cove.chat.data.model.ReportLogic.canReportMessage(t, me, channel)) ({ reactTarget = null; reportTarget = t }) else null
+                onDismiss = { reactTarget = null }
             )
         }
         whoTarget?.let { (mid, r) ->
@@ -1383,11 +1407,12 @@ fun ChatScreen(
             destructive = true,
             onConfirm = {
                 confirmDelete = false
+                deleteFromSheet = false
                 val ids = selectedMessages.map { it.id }
                 selectedIds = emptySet()
                 scope.launch { if (!ids.all { ws.deleteMessage(channelId, it) }) toast("Couldn't delete every message.") }
             },
-            onDismiss = { confirmDelete = false }
+            onDismiss = { confirmDelete = false; if (deleteFromSheet) { deleteFromSheet = false; selectedIds = emptySet() } }
         )
     }
 
@@ -1536,6 +1561,7 @@ private fun MessageRow(
     /** Sent / seen state of this message when it is your own in a chat with "Seen" receipts; null otherwise. */
     seen: SeenLogic.Info?,
     seenName: (String) -> String,
+    seenAvatar: (String) -> String? = { null },
     seenExpanded: Boolean,
     onToggleSeen: () -> Unit,
     botPendingId: String?,
@@ -1590,14 +1616,7 @@ private fun MessageRow(
         androidx.compose.animation.core.tween(350), label = "jumpFlash"
     )
     Box(Modifier.fillMaxWidth()) {
-    val pull = (kotlin.math.abs(swipe.value) / trigger).coerceIn(0f, 1f)
-    if (swipe.value != 0f) {
-        Icon(
-            if (swipe.value * sign > 0) Icons.AutoMirrored.Outlined.Reply else Icons.AutoMirrored.Outlined.Forward,
-            null, tint = primary.copy(alpha = pull),
-            modifier = Modifier.align(if (swipe.value * sign > 0) Alignment.CenterStart else Alignment.CenterEnd).padding(horizontal = 20.dp).size(20.dp + 6.dp * pull)
-        )
-    }
+    SwipeIndicator(swipe.value, trigger, sign, Modifier.matchParentSize())
     Box(
         Modifier
             .fillMaxWidth()
@@ -1605,10 +1624,14 @@ private fun MessageRow(
             .pointerInput(sign) {
                 detectHorizontalDragGestures(
                     onDragEnd = {
-                        val v = swipe.value * sign
+                        val action = SwipeLogic.action(swipe.value, trigger, sign)
                         crossed = false
                         swipeScope.launch {
-                            if (v > trigger) onReply() else if (v < -trigger) onForward()
+                            when (action) {
+                                SwipeLogic.Action.Reply -> onReply()
+                                SwipeLogic.Action.Forward -> onForward()
+                                SwipeLogic.Action.None -> Unit
+                            }
                             swipe.animateTo(0f)
                         }
                     },
@@ -1618,9 +1641,9 @@ private fun MessageRow(
                     swipeScope.launch {
                         val next = (swipe.value + drag * 0.7f).coerceIn(-maxDrag, maxDrag)
                         swipe.snapTo(next)
-                        // A tick when the pull passes the point where letting go triggers reply / forward.
-                        val over = kotlin.math.abs(next) >= trigger
-                        if (over && !crossed) haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                        // One tick per crossing of the point where letting go triggers reply / forward.
+                        val over = SwipeLogic.isPast(next, trigger)
+                        if (SwipeLogic.crossedUp(crossed, over)) haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
                         crossed = over
                     }
                 }
@@ -1751,7 +1774,7 @@ private fun MessageRow(
                 }
                 // Files, voice notes and the like have no text line to carry the ticks: they get a row of their own.
                 if (seen != null && !plainTextFlow) SeenTicks(seen, onToggleSeen, Modifier.padding(top = 2.dp))
-                if (seen != null) SeenFooter(seen, seenName, seenExpanded, onToggleSeen)
+                if (seen != null) SeenFooter(seen, seenName, seenExpanded, onToggleSeen, avatarOf = seenAvatar)
                 ReactionChips(m.reactions, onToggleReaction, onShowWho)
             }
         }
