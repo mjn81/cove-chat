@@ -596,6 +596,31 @@ export async function apiSendScheduledNow(id: string) {
 	return request<{ status: string; message_id: string }>(apiClient.post(`/api/me/scheduled/${id}/send`));
 }
 
+/** One saved draft, as the server holds it: the text is encrypted with the chat key. */
+export interface DraftItem {
+	channel_id: string;
+	ciphertext: string;
+	nonce: string;
+	reply_to_id?: string;
+	updated_at: string;
+}
+
+/** Saves your draft of a chat. `applied` is false when the server already holds a newer one. */
+export async function apiPutDraft(channelId: string, body: { ciphertext: string; nonce: string; reply_to_id?: string; updated_at: string }) {
+	return request<{ applied: boolean; item: DraftItem }>(apiClient.put(`/api/channels/${channelId}/draft`, body));
+}
+
+/** Removes your draft of a chat. */
+export async function apiDeleteDraft(channelId: string) {
+	return request<unknown>(apiClient.delete(`/api/channels/${channelId}/draft`));
+}
+
+/** Your saved drafts in every chat. */
+export async function apiListDrafts() {
+	const res = await request<{ items: DraftItem[] }>(apiClient.get('/api/me/drafts'));
+	return res.items ?? [];
+}
+
 // ─────────────────────────────────────────────
 // File Uploads
 // ─────────────────────────────────────────────

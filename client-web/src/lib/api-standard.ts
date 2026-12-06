@@ -56,6 +56,7 @@ export const API_ERROR_CODES = [
 	'report_rate_limited',
 	'report_closed',
 	'slow_mode',
+	'draft_limit_reached',
 ] as const;
 
 /** One of the registered error codes. */

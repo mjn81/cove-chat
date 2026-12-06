@@ -58,6 +58,7 @@ export type WSEventType =
 	| 'pins_update'
 	| 'scheduled_update'
 	| 'report_update'
+	| 'draft_update'
 	| 'presence'
 	| 'typing'
 	| 'typing_stop'
@@ -401,6 +402,7 @@ function handleInbound(msg: { type: string; payload: unknown }) {
 		case 'pins_update':
 		case 'scheduled_update':
 		case 'report_update':
+		case 'draft_update':
 			emit(msg.type as WSEventType, msg.payload);
 			break;
 		case 'presence':

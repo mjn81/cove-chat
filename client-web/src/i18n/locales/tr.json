@@ -1755,7 +1755,13 @@
 		"report_closed": "Bu bildirim zaten kapatıldı.",
 		"invalid_slow_mode": "Kapalı, 10 saniye, 30 saniye, 1 dakika, 5 dakika, 15 dakika veya 1 saat seçin.",
 		"slow_mode_federated": "Yavaş mod, başka bir sunucuyla paylaşılan sohbette kullanılamaz.",
-		"slow_mode_group_only": "Yavaş mod yalnızca grup kanalları içindir."
+		"slow_mode_group_only": "Yavaş mod yalnızca grup kanalları içindir.",
+		"draft_invalid": "Taslak geçerli değil.",
+		"draft_limit_reached": "Zaten 200 sohbette taslağınız var. Birkaçını gönderin veya silin.",
+		"drafts_failed": "Taslak kaydedilemedi."
+	},
+	"drafts": {
+		"prefix": "Taslak:"
 	},
 	"scheduled": {
 		"title": "Zamanlanmış mesajlar",

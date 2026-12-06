@@ -233,6 +233,9 @@ func (h *Hub) sendChat(s chatSender, body chatMessageBody, presetID string) (*mo
 		h.store.ReleaseSlowModeSlot(slot)
 		return nil, fmt.Errorf("persist message: %w", err)
 	}
+	if s.client != nil {
+		h.clearDraftOnSend(s.userID, body.ChannelID)
+	}
 	// A file, voice or video message tells its file which message carries it (the Files tab and retention use this).
 	if store.IsFileMessage(msg.Type) && chErr == nil {
 		if key, kerr := h.store.DecryptChannelKey(ch, h.kek); kerr == nil {

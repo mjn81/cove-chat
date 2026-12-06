@@ -211,7 +211,9 @@ fun ChatInputBar(
     scheduledCount: Int = 0,
     onOpenScheduled: () -> Unit = {},
     /** Slow mode: seconds a plain member still has to wait; above 0 the send button is disabled and shows the countdown. */
-    slowModeWaitSeconds: Int = 0
+    slowModeWaitSeconds: Int = 0,
+    /** The text field gained or lost focus (the chat uses it to sync the draft and not to overwrite typing). */
+    onFocusChange: (Boolean) -> Unit = {}
 ) {
     val c = CoveTheme.extendedColors
     val density = LocalDensity.current
@@ -326,7 +328,7 @@ fun ChatInputBar(
                                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                                 maxLines = 6,
                                 interactionSource = press,
-                                modifier = Modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused }
+                                modifier = Modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused; onFocusChange(it.isFocused) }
                             )
                         }
                         if (scheduledCount > 0) Box(Modifier.size(48.dp).clip(CircleShape).clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = t("Scheduled messages")) { onOpenScheduled() }, contentAlignment = Alignment.Center) {

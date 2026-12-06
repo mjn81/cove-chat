@@ -175,7 +175,10 @@ object ApiErrors {
         "report_closed" to "This report is already closed.",
         "invalid_slow_mode" to "Choose off, 10 seconds, 30 seconds, 1 minute, 5 minutes, 15 minutes or 1 hour.",
         "slow_mode_federated" to "Slow mode isn't available in a chat shared with another server.",
-        "slow_mode_group_only" to "Slow mode is only for group channels."
+        "slow_mode_group_only" to "Slow mode is only for group channels.",
+        "draft_invalid" to "The draft isn't valid.",
+        "draft_limit_reached" to "You already have drafts in 200 chats. Send or delete some.",
+        "drafts_failed" to "Couldn't save the draft."
     )
 
     val fa: Map<String, String> = mapOf(
@@ -332,7 +335,10 @@ object ApiErrors {
         "This report is already closed." to "این گزارش قبلاً بسته شده است.",
         "Choose off, 10 seconds, 30 seconds, 1 minute, 5 minutes, 15 minutes or 1 hour." to "خاموش، ۱۰ ثانیه، ۳۰ ثانیه، ۱ دقیقه، ۵ دقیقه، ۱۵ دقیقه یا ۱ ساعت را انتخاب کنید.",
         "Slow mode isn't available in a chat shared with another server." to "حالت آهسته در گفتگوی مشترک با سرور دیگر در دسترس نیست.",
-        "Slow mode is only for group channels." to "حالت آهسته فقط برای کانال‌های گروهی است."
+        "Slow mode is only for group channels." to "حالت آهسته فقط برای کانال‌های گروهی است.",
+        "The draft isn't valid." to "پیش‌نویس معتبر نیست.",
+        "You already have drafts in 200 chats. Send or delete some." to "شما از قبل در ۲۰۰ گفتگو پیش‌نویس دارید. چند مورد را بفرستید یا حذف کنید.",
+        "Couldn't save the draft." to "پیش‌نویس ذخیره نشد."
     )
 
     val ar: Map<String, String> = mapOf(
@@ -489,7 +495,10 @@ object ApiErrors {
         "This report is already closed." to "هذا البلاغ مغلق بالفعل.",
         "Choose off, 10 seconds, 30 seconds, 1 minute, 5 minutes, 15 minutes or 1 hour." to "اختر إيقاف، أو 10 ثوانٍ، أو 30 ثانية، أو دقيقة، أو 5 دقائق، أو 15 دقيقة، أو ساعة.",
         "Slow mode isn't available in a chat shared with another server." to "الوضع البطيء غير متاح في محادثة مشتركة مع خادم آخر.",
-        "Slow mode is only for group channels." to "الوضع البطيء متاح لقنوات المجموعات فقط."
+        "Slow mode is only for group channels." to "الوضع البطيء متاح لقنوات المجموعات فقط.",
+        "The draft isn't valid." to "المسودة غير صالحة.",
+        "You already have drafts in 200 chats. Send or delete some." to "لديك بالفعل مسودات في 200 محادثة. أرسل بعضها أو احذفها.",
+        "Couldn't save the draft." to "تعذّر حفظ المسودة."
     )
 
     val ru: Map<String, String> = mapOf(
@@ -646,7 +655,10 @@ object ApiErrors {
         "This report is already closed." to "Эта жалоба уже закрыта.",
         "Choose off, 10 seconds, 30 seconds, 1 minute, 5 minutes, 15 minutes or 1 hour." to "Выберите «Выкл.», 10 секунд, 30 секунд, 1 минуту, 5 минут, 15 минут или 1 час.",
         "Slow mode isn't available in a chat shared with another server." to "Медленный режим недоступен в чате, общем с другим сервером.",
-        "Slow mode is only for group channels." to "Медленный режим доступен только в групповых каналах."
+        "Slow mode is only for group channels." to "Медленный режим доступен только в групповых каналах.",
+        "The draft isn't valid." to "Черновик недействителен.",
+        "You already have drafts in 200 chats. Send or delete some." to "Черновики уже есть в 200 чатах. Отправьте или удалите часть.",
+        "Couldn't save the draft." to "Не удалось сохранить черновик."
     )
 
     val tr: Map<String, String> = mapOf(
@@ -803,6 +815,9 @@ object ApiErrors {
         "This report is already closed." to "Bu bildirim zaten kapatıldı.",
         "Choose off, 10 seconds, 30 seconds, 1 minute, 5 minutes, 15 minutes or 1 hour." to "Kapalı, 10 saniye, 30 saniye, 1 dakika, 5 dakika, 15 dakika veya 1 saat seçin.",
         "Slow mode isn't available in a chat shared with another server." to "Yavaş mod, başka bir sunucuyla paylaşılan sohbette kullanılamaz.",
-        "Slow mode is only for group channels." to "Yavaş mod yalnızca grup kanalları içindir."
+        "Slow mode is only for group channels." to "Yavaş mod yalnızca grup kanalları içindir.",
+        "The draft isn't valid." to "Taslak geçerli değil.",
+        "You already have drafts in 200 chats. Send or delete some." to "Zaten 200 sohbette taslağınız var. Birkaçını gönderin veya silin.",
+        "Couldn't save the draft." to "Taslak kaydedilemedi."
     )
 }

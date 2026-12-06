@@ -80,6 +80,8 @@ const (
 	CodeScheduledTimeInvalid = "scheduled_time_invalid"
 	// CodeScheduledBusy means the server is sending the scheduled message right now, so it cannot be changed.
 	CodeScheduledBusy = "scheduled_busy"
+	// CodeDraftLimitReached means the user already has the most drafts saved.
+	CodeDraftLimitReached = "draft_limit_reached"
 	// CodeScheduledDropped means a scheduled message could no longer be sent and was removed; details.reason says why.
 	CodeScheduledDropped = "scheduled_dropped"
 	// CodeReportDuplicate means the caller already has an open report about the same message or user.

@@ -39,6 +39,8 @@ import { activeTypers } from '@/lib/typing';
 import { getChannelDisplayName } from '@/store/store';
 import { cn } from '@/lib/utils';
 import { useChatPrefsActions } from '../hooks/use-chat-prefs-actions';
+import { useComposerDrafts } from '@/domains/messages/store/composer-drafts.store';
+import { rowDraftPreview } from '@/domains/drafts/utils/drafts';
 import { isMuted, MUTE_DURATIONS } from '../utils/chat-prefs';
 import type { AuthUser, Channel } from '@/types/api';
 
@@ -126,6 +128,10 @@ export const ChannelRow = memo(
 		const mentionCount = !isActive ? (ch.unread_mentions ?? 0) : 0;
 
 		const someoneTyping = useTypingStore((s) => activeTypers(s.typing, ch.id, Date.now(), user?.id).length > 0);
+
+		// A chat with an unsent draft shows it ("Draft: ...") in place of its last message, as long as it is not the open one.
+		const draftText = useComposerDrafts((s) => s.drafts[ch.id]?.text);
+		const draft = rowDraftPreview(draftText, { isActive, hasVoice, someoneTyping });
 
 		const subtitle = hasVoice
 			? t('sidebar.in_voice_call', { count: voiceCount })
@@ -225,15 +231,25 @@ export const ChannelRow = memo(
 					</div>
 					<span
 						// Message text follows its own script: an English preview in an RTL UI would otherwise
-						// push its punctuation and ellipsis to the wrong end.
-						dir="auto"
+						// push its punctuation and ellipsis to the wrong end. A draft keeps the UI's direction for its
+						// prefix and isolates the typed text (bdi) instead.
+						dir={draft ? undefined : 'auto'}
 						className={cn(
 							'mt-0.5 truncate text-[11px] leading-tight',
 							hasVoice ? 'font-medium text-success' : 'text-muted-foreground/80',
 						)}
 					>
 						{/* Previews are plain text; emoji go through the same renderer as chat messages so they never show as boxes. */}
-						<EmojiText text={subtitle} em={1.25} />
+						{draft ? (
+							<>
+								<span className="font-medium text-draft">{t('drafts.prefix')}</span>{' '}
+								<bdi data-testid="row-draft">
+									<EmojiText text={draft} em={1.25} />
+								</bdi>
+							</>
+						) : (
+							<EmojiText text={subtitle} em={1.25} />
+						)}
 					</span>
 				</div>
 

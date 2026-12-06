@@ -1237,6 +1237,30 @@ definitions:
       password:
         type: string
     type: object
+  internal_api.DraftListResponse:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/internal_api.DraftResponse'
+        type: array
+    type: object
+  internal_api.DraftResponse:
+    properties:
+      channel_id:
+        type: string
+      ciphertext:
+        items:
+          type: integer
+        type: array
+      nonce:
+        items:
+          type: integer
+        type: array
+      reply_to_id:
+        type: string
+      updated_at:
+        type: string
+    type: object
   internal_api.EmojiStyleResponse:
     properties:
       attribution:
@@ -1893,6 +1917,31 @@ definitions:
       subscribed:
         example: true
         type: boolean
+    type: object
+  internal_api.PutDraftRequest:
+    properties:
+      ciphertext:
+        items:
+          type: integer
+        type: array
+      nonce:
+        items:
+          type: integer
+        type: array
+      reply_to_id:
+        type: string
+      updated_at:
+        description: |-
+          UpdatedAt is RFC 3339, set by the client. The write is ignored (the answer says `applied: false`) when the
+          stored draft is newer. Missing means now.
+        type: string
+    type: object
+  internal_api.PutDraftResponse:
+    properties:
+      applied:
+        type: boolean
+      item:
+        $ref: '#/definitions/internal_api.DraftResponse'
     type: object
   internal_api.RegisterRequest:
     properties:
@@ -5802,6 +5851,100 @@ paths:
       summary: List the slash commands usable in a channel
       tags:
       - bots
+  /api/channels/{id}/draft:
+    delete:
+      description: |-
+        Removes the caller's saved draft of the chat (a no-op when there is none). The caller's other connections get
+        `draft_update` with action `delete`. Sending a message in the chat removes the draft by itself.
+        **Access:** Channel Member.
+      parameters:
+      - description: Channel ID
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Remove the caller's draft of a chat
+      tags:
+      - messages
+    put:
+      consumes:
+      - application/json
+      description: |-
+        Stores the text the caller typed in the chat but has not sent, encrypted by the client with the chat key (the server
+        never sees the text). One draft per chat: it replaces the previous one when `updated_at` (RFC 3339, set by the client)
+        is not older than the stored one; otherwise the stored draft is kept and `applied` is false (last writer wins).
+        The ciphertext is at most 1 MiB and the nonce 64 bytes, like a message; at most 200 chats can have a draft (409
+        `draft_limit_reached`). To remove a draft use DELETE. The caller's other connections get `draft_update`.
+        **Access:** Channel Member.
+      parameters:
+      - description: Channel ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Encrypted draft
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_api.PutDraftRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_api.PutDraftResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Save the caller's draft of a chat
+      tags:
+      - messages
   /api/channels/{id}/files:
     get:
       description: |-
@@ -7454,6 +7597,36 @@ paths:
       summary: Get current authenticated user
       tags:
       - users
+  /api/me/drafts:
+    get:
+      description: |-
+        The caller's saved drafts in every chat (the bodies are still encrypted). Drafts of chats the caller is no longer
+        an active member of are removed when they leave, so none are listed.
+        **Access:** Authenticated.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_api.DraftListResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: List the caller's drafts
+      tags:
+      - messages
   /api/me/saved:
     post:
       description: |-
