@@ -32,7 +32,7 @@ export interface InvitePreview {
 }
 
 /** Message types a server may send; the client renders the ones in message-types.ts and shows a placeholder for others. */
-export type MessageType = 'text' | 'file' | 'voice' | 'video' | 'invite' | 'sticker' | 'bot';
+export type MessageType = 'text' | 'file' | 'voice' | 'video' | 'invite' | 'sticker' | 'bot' | 'poll';
 
 export interface Channel {
 	id: string;
@@ -131,6 +131,29 @@ export interface Message {
 	pending?: 'sending' | 'failed';
 	/** Only when listed by the server, and only if the message has reactions; kept up to date by reaction_update. */
 	reactions?: ReactionSummary[];
+	/** `poll` messages: the plaintext settings the server validates votes against (the question and options are in the encrypted body). */
+	poll?: PollSettings;
+	/** `poll` messages as listed by the server; kept up to date by poll_update / poll_me. Missing means no votes. */
+	poll_state?: PollState;
+}
+
+export interface PollSettings {
+	/** How many options the encrypted body lists (2 to 10). */
+	options: number;
+	multiple: boolean;
+	anonymous: boolean;
+	/** RFC 3339; the poll takes no votes from this moment. */
+	closes_at?: string;
+}
+
+export interface PollState {
+	counts: number[];
+	total_voters: number;
+	closed: boolean;
+	/** The signed-in user's own option indexes. */
+	my_votes: number[];
+	/** Per option, the first 100 voter ids. Only for a non-anonymous poll: an anonymous poll never lists voters. */
+	voters?: string[][];
 }
 
 /** One emoji's reactions on a message: a unicode emoji or a custom emoji written :name:. */

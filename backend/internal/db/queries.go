@@ -266,6 +266,9 @@ func (d *DB) DeleteMessage(channelID string, messageID string) error {
 		if err := txn.Delete([]byte(reactionKey(channelID, messageID))); err != nil {
 			return err
 		}
+		if err := txn.Delete([]byte(pollKey(channelID, messageID))); err != nil {
+			return err
+		}
 		return removePinTxn(txn, channelID, messageID)
 	})
 }
@@ -281,7 +284,7 @@ func (d *DB) SetMessage(msg *models.Message) error {
 func (d *DB) DeleteChannelMessages(channelID string) error {
 	var keys [][]byte
 	// The messages and their reactions.
-	for _, p := range []string{fmt.Sprintf("%s%s:", prefixMessage, channelID), reactionKey(channelID, "")} {
+	for _, p := range []string{fmt.Sprintf("%s%s:", prefixMessage, channelID), reactionKey(channelID, ""), pollKey(channelID, "")} {
 		if err := d.eng.Scan([]byte(p), engine.ScanOpts{KeysOnly: true}, func(k, _ []byte) error {
 			keys = append(keys, k)
 			return nil

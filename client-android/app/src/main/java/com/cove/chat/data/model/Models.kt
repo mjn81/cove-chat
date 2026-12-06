@@ -213,7 +213,11 @@ data class Message(
     /** Ids of the members this message mentions by name. */
     val mentions: List<String> = emptyList(),
     @SerialName("mention_everyone") val mentionEveryone: Boolean = false,
-    @SerialName("mention_here") val mentionHere: Boolean = false
+    @SerialName("mention_here") val mentionHere: Boolean = false,
+    /** Settings of a `poll` message (plaintext; the question and options are in the ciphertext). */
+    val poll: com.cove.chat.polls.PollSettings? = null,
+    /** Vote tally of a poll as history lists it (live `poll_update` / `poll_me` events change it); null = no votes. */
+    @SerialName("poll_state") val pollState: com.cove.chat.polls.PollState? = null
 )
 
 /** Payload of the `message_delete` WebSocket event. */
@@ -266,7 +270,9 @@ data class OutboundChatMessagePayload(
     @SerialName("reply_to_id") val replyToId: String? = null,
     val mentions: List<String> = emptyList(),
     @SerialName("mention_everyone") val mentionEveryone: Boolean = false,
-    @SerialName("mention_here") val mentionHere: Boolean = false
+    @SerialName("mention_here") val mentionHere: Boolean = false,
+    /** Poll settings, set only for `type = "poll"`. */
+    val poll: com.cove.chat.polls.PollSettings? = null
 )
 
 // ── WebRTC SFU Signaling Models ──────────────────────────────────────────────

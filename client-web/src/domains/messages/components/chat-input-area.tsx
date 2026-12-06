@@ -4,6 +4,10 @@ import { Keyboard, Smile } from 'lucide-react';
 
 import VoiceRecorder from '@/domains/recording/components/voice-recorder';
 import { otherServers } from '@/domains/federation/utils/federation';
+import { CreatePollDialog } from '@/domains/polls/components/create-poll-dialog';
+import { useAppStore } from '@/store/store';
+import type { PollSettings } from '@/types/api';
+import { wsSendMessage } from '@/ws';
 import { ComposerActionButton } from '@/domains/recording/components/composer-action-button';
 import { VideoMessageRecorderModal } from '@/domains/recording/components/video-message-recorder-modal';
 import { useAuthStore, getChannelDisplayName } from '@/store/store';
@@ -257,6 +261,14 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 		});
 	};
 
+	const [pollOpen, setPollOpen] = useState(false);
+	const createPoll = async (body: string, settings: PollSettings): Promise<boolean> => {
+		if (useAppStore.getState().wsState !== 'connected') return false;
+		const ok = await wsSendMessage(channel.id, body, 'poll', 'none', replyTo?.id, undefined, settings);
+		if (ok && replyTo) onCancelReply?.();
+		return ok;
+	};
+
 	const handleStickerSelect = async (packId: string, item: PackItem) => {
 		openEmoji(false);
 		const ok = await sendSticker(packId, item, replyTo?.id);
@@ -334,7 +346,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 				)}
 
 				<div className={cn('flex items-start', isTiny ? 'gap-1.5 px-1.5 py-2' : isSmall ? 'gap-2 px-2 py-2' : 'gap-3 px-4 py-2.5')}>
-					<AttachMenu compact={isSmall} onPick={filePicker.open} />
+					<AttachMenu compact={isSmall} onPick={filePicker.open} onPoll={otherServers(channel).length === 0 ? () => setPollOpen(true) : undefined} />
 					<input {...filePicker.inputProps} />
 
 					<RichInput
@@ -450,6 +462,8 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 					}
 				/>
 			)}
+
+			<CreatePollDialog open={pollOpen} onOpenChange={setPollOpen} onCreate={createPoll} />
 
 			<VideoMessageRecorderModal
 				open={showVideoRecorder}

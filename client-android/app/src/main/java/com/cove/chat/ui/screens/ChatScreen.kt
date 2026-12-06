@@ -284,6 +284,44 @@ fun ChatScreen(
         scope.launch { api.setPin(channelId, m.id, pin).onFailure { toast(it.message ?: "Couldn't change the pin.") } }
     }
 
+    // Polls: the Create poll form, the message whose votes are listed, and the one awaiting "Close poll?".
+    var pollCreateOpen by remember { mutableStateOf(false) }
+    var pollVotesFor by remember { mutableStateOf<String?>(null) }
+    var pollCloseFor by remember { mutableStateOf<String?>(null) }
+
+    /** Sets my whole selection in a poll: shown at once, then confirmed by the server's `poll_me`. */
+    fun setPollVotes(m: Message, selection: List<Int>) {
+        val before = m.pollState
+        messages = com.cove.chat.polls.PollLogic.applyLocalVote(messages, m.id, selection)
+        scope.launch {
+            if (!ws.sendPollVote(channelId, m.id, selection)) {
+                messages = messages.map { if (it.id == m.id) it.copy(pollState = before) else it }
+                toast("Couldn't send. Check your connection and try again.")
+            }
+        }
+    }
+
+    /** A tap on option [index] of a poll: replaces, retracts or toggles my choice (see [com.cove.chat.polls.PollLogic.toggle]). */
+    fun votePoll(m: Message, index: Int) {
+        val live = messages.firstOrNull { it.id == m.id } ?: m
+        val settings = live.poll ?: return
+        val state = com.cove.chat.polls.PollLogic.view(live.pollState, settings)
+        if (com.cove.chat.polls.PollLogic.isClosed(settings, state, System.currentTimeMillis())) { toast("This poll is closed."); return }
+        setPollVotes(live, com.cove.chat.polls.PollLogic.toggle(state.myVotes, index, settings))
+    }
+
+    /** Sends a new poll built by the Create poll form. */
+    fun createPoll(body: String, settings: com.cove.chat.polls.PollSettings) {
+        val reply = replyTo
+        scope.launch {
+            if (ws.sendChatMessage(channelId, body, type = "poll", replyToId = reply?.id, poll = settings)) {
+                pollCreateOpen = false
+                replyTo = null
+                listState.scrollToItem(0)
+            } else toast("Couldn't send. Check your connection and try again.")
+        }
+    }
+
     // ── Bots (docs/bots-api.md): slash commands, the action menu and button presses ──
     // Menu of a DM with a bot (clear history / remove conversation / block) and the action awaiting confirmation.
     var botMenuOpen by remember { mutableStateOf(false) }
@@ -441,6 +479,40 @@ fun ChatScreen(
                 "reaction_user_limit" -> "You can add up to 3 different reactions to a message."
                 else -> "Couldn't add that reaction."
             })
+        }
+    }
+    // Polls: `poll_update` carries the tally for everyone, `poll_me` my own selection (only my connections get it).
+    LaunchedEffect(channelId) {
+        ws.pollUpdateFlow.collect { u -> if (u.channelId == channelId) messages = com.cove.chat.polls.PollLogic.applyUpdate(messages, u) }
+    }
+    LaunchedEffect(channelId) {
+        ws.pollMeFlow.collect { e -> if (e.channelId == channelId) messages = com.cove.chat.polls.PollLogic.applyMe(messages, e) }
+    }
+    LaunchedEffect(channelId) {
+        ws.pollErrorFlow.collect { e ->
+            if (e.channelId != channelId) return@collect
+            messages = com.cove.chat.polls.PollLogic.applyError(messages, e)
+            toast(when (e.code) {
+                "poll_closed" -> "This poll is closed."
+                "not_found" -> "That poll no longer exists."
+                "forbidden" -> "You can't do that on this poll."
+                "poll_unsupported" -> "Polls aren't available in shared chats."
+                else -> "That poll isn't valid."
+            })
+            // A refused vote may leave my shown selection wrong: take the tallies from the server again.
+            if (e.messageId.isNotEmpty()) api.getMessages(channelId, pageSize).onSuccess { page ->
+                messages = com.cove.chat.polls.PollLogic.mergeHistory(messages, page.items)
+            }
+        }
+    }
+    // A poll refused when it was sent (a chat shared with another server, or bad settings).
+    LaunchedEffect(channelId) {
+        ws.messageErrorFlow.collect { e ->
+            if (e.channelId != channelId) return@collect
+            when (e.code) {
+                "poll_unsupported" -> toast("Polls aren't available in shared chats.")
+                "poll_invalid" -> toast("That poll isn't valid.")
+            }
         }
     }
     LaunchedEffect(channelId) {
@@ -942,6 +1014,12 @@ fun ChatScreen(
                         onLongPress = { if (selecting) selectedIds = toggleSelected(selectedIds, m.id) else reactTarget = m },
                         onToggleReaction = { emoji -> reactTo(m, emoji) },
                         onShowWho = { r -> whoTarget = m.id to r },
+                        me = me,
+                        myRole = myRole,
+                        onPollVote = { index -> if (selecting) selectedIds = toggleSelected(selectedIds, m.id) else votePoll(m, index) },
+                        onPollRetract = { setPollVotes(m, emptyList()) },
+                        onPollClose = { pollCloseFor = m.id },
+                        onPollVotes = { pollVotesFor = m.id },
                         onReply = { replyTo = m; editing = null; selectedIds = emptySet() },
                         onForward = { if (isForwardable(m.type)) forwardMsgs = listOf(m) else toast("This message cannot be forwarded.") }
                     )
@@ -1097,7 +1175,9 @@ fun ChatScreen(
             pendingVoice = pendingVoice,
             onSendPendingVoice = { sendPending(it) },
             onDiscardPendingVoice = { pendingVoice?.file?.delete(); pendingVoice = null },
-            onVideo = { if (!uploading) showVideoRecorder = true }
+            onVideo = { if (!uploading) showVideoRecorder = true },
+            // A poll's votes are not relayed to another server, so polls are not offered in a shared chat.
+            onPoll = if (sharedWith.isEmpty()) ({ pollCreateOpen = true }) else null
         )
     }
 
@@ -1182,6 +1262,28 @@ fun ChatScreen(
                 scope.launch { if (!ids.all { ws.deleteMessage(channelId, it) }) toast("Couldn't delete every message.") }
             },
             onDismiss = { confirmDelete = false }
+        )
+    }
+
+    if (pollCreateOpen) CreatePollDialog(onDismiss = { pollCreateOpen = false }, onCreate = { body, settings -> createPoll(body, settings) })
+    pollVotesFor?.let { id ->
+        // The live message, so the list follows votes that arrive while it is open.
+        val live = messages.firstOrNull { it.id == id }
+        val pollBody = live?.let { com.cove.chat.polls.PollLogic.decodeBody(CryptoManager.decryptMessage(it.channelId, it.ciphertext, it.nonce)) }
+        if (live?.poll == null || pollBody == null) pollVotesFor = null
+        else PollVotesDialog(pollBody, live.poll, live.pollState, ::nameOf) { pollVotesFor = null }
+    }
+    pollCloseFor?.let { id ->
+        com.cove.chat.ui.components.CoveConfirmDialog(
+            title = "Close poll?",
+            message = "Nobody will be able to vote after this. This can't be undone.",
+            confirmLabel = "Close poll",
+            destructive = true,
+            onConfirm = {
+                pollCloseFor = null
+                scope.launch { if (!ws.sendPollClose(channelId, id)) toast("Couldn't send. Check your connection and try again.") }
+            },
+            onDismiss = { pollCloseFor = null }
         )
     }
 
@@ -1328,6 +1430,12 @@ private fun MessageRow(
     onShowWho: (com.cove.chat.data.model.Reaction) -> Unit,
     onReply: () -> Unit,
     onForward: () -> Unit,
+    me: String,
+    myRole: Int,
+    onPollVote: (index: Int) -> Unit,
+    onPollRetract: () -> Unit,
+    onPollClose: () -> Unit,
+    onPollVotes: () -> Unit,
     // The Cove account's notices (release notes) are curated Markdown and render as documents.
     document: Boolean = false,
     // The message mentions the reader (named, @everyone or @here): tinted row with an accent bar, own @name drawn stronger.
@@ -1438,7 +1546,7 @@ private fun MessageRow(
                 // Delivery to the other server of a federated DM (own messages only): "delivered" is the tick at the
                 // end of the last text line, "pending"/"failed" render as their own little row below the bubble.
                 val delivery = deliveryDomain?.let { d -> m.delivery.takeIf { it.isNotBlank() }?.let { s -> d to s } }
-                val plainTextFlow = fileMeta == null && m.type != "invite" && m.type != "bot" && m.type != "sticker" &&
+                val plainTextFlow = fileMeta == null && m.type != "invite" && m.type != "bot" && m.type != "sticker" && m.type != "poll" &&
                     !(m.type == "text" && com.cove.chat.emoji.StickerLogic.parseShare(text) != null) &&
                     com.cove.chat.data.remote.ApiStandard.isKnownMessageType(m.type) &&
                     emojiClass is com.cove.chat.emoji.EmojiMessageClass.Normal
@@ -1464,6 +1572,15 @@ private fun MessageRow(
                     val botBody = remember(m.id, m.ciphertext, m.editedAt, keyVersion) { CryptoManager.decryptMessage(m.channelId, m.ciphertext, m.nonce) }
                     BotMessageView(botBody, onBotPress, botPendingId, botDoneId, Modifier.padding(top = 2.dp), onLongPress = onLongPress)
                     if (m.editedAt != null) Text("(edited)", color = c.textMuted, fontSize = 10.sp)
+                } else if (m.type == "poll") {
+                    // Question and options are in the ciphertext; the settings and the tally are plaintext next to it.
+                    val pollBody = remember(m.id, m.ciphertext, keyVersion) {
+                        com.cove.chat.polls.PollLogic.decodeBody(CryptoManager.decryptMessage(m.channelId, m.ciphertext, m.nonce))
+                    }
+                    PollCard(
+                        body = pollBody, settings = m.poll, pollState = m.pollState, senderId = m.senderId, me = me, myRole = myRole,
+                        onVote = onPollVote, onRetract = onPollRetract, onClosePoll = onPollClose, onViewVotes = onPollVotes, onLongPress = onLongPress
+                    )
                 } else if (m.type == "sticker") {
                     val sticker = remember(m.id, m.ciphertext, keyVersion) { com.cove.chat.emoji.StickerLogic.parse(CryptoManager.decryptMessage(m.channelId, m.ciphertext, m.nonce)) }
                     if (sticker != null) StickerBubble(sticker, Modifier.padding(top = 4.dp))

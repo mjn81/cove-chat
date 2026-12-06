@@ -1,6 +1,6 @@
 // WebSocket client with auto-reconnect and channel key management
 
-import type { Message, MessageType } from '@/types/api';
+import type { Message, MessageType, PollSettings } from '@/types/api';
 import type { MentionMeta } from '@/domains/messages/utils/mention-meta';
 import { isWails } from '@/utils/wails';
 import { logger } from '@/utils/logger';
@@ -52,6 +52,9 @@ export type WSEventType =
 	| 'message_error'
 	| 'reaction_update'
 	| 'reaction_error'
+	| 'poll_update'
+	| 'poll_me'
+	| 'poll_error'
 	| 'pins_update'
 	| 'presence'
 	| 'typing'
@@ -377,6 +380,9 @@ function handleInbound(msg: { type: string; payload: unknown }) {
 		case 'message_error':
 		case 'reaction_update':
 		case 'reaction_error':
+		case 'poll_update':
+		case 'poll_me':
+		case 'poll_error':
 		case 'pins_update':
 			emit(msg.type as WSEventType, msg.payload);
 			break;
@@ -566,6 +572,7 @@ export async function wsSendMessage(
 	compression: string = 'none',
 	replyToId?: string,
 	mentions?: MentionMeta,
+	poll?: PollSettings,
 ): Promise<boolean> {
 	const key = useCryptoStore.getState().channelKeys.get(channelId);
 
@@ -601,6 +608,7 @@ export async function wsSendMessage(
 			compression,
 			reply_to_id: replyToId,
 			...mentionFields(mentions),
+			...(poll ? { poll } : {}),
 		},
 	});
 }
@@ -651,6 +659,19 @@ export function wsSetReaction(channelId: string, messageId: string, emoji: strin
 		type: add ? 'reaction_add' : 'reaction_remove',
 		payload: { channel_id: channelId, message_id: messageId, emoji },
 	});
+}
+
+/** Sets my whole selection on a poll (option indexes; empty retracts). The server answers with poll_me and poll_update. */
+export function wsPollVote(channelId: string, messageId: string, optionIndexes: number[]): boolean {
+	return wsSend({
+		type: 'poll_vote',
+		payload: { channel_id: channelId, message_id: messageId, option_indexes: optionIndexes },
+	});
+}
+
+/** Closes a poll early (its creator or a channel admin). */
+export function wsPollClose(channelId: string, messageId: string): boolean {
+	return wsSend({ type: 'poll_close', payload: { channel_id: channelId, message_id: messageId } });
 }
 
 // ── WebRTC Calling Outbound Helpers ─────────────────────────────────────

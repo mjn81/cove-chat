@@ -27,6 +27,9 @@ const msgCursorKind = "msg"
 //	@Description Each message that has emoji reactions carries `reactions`: `[{emoji, count, me, user_ids}]` (emoji in the order
 //	@Description first used, `me` for the caller, `user_ids` the first 10 reactors; `count` is complete). Reactions are added and
 //	@Description removed over the WebSocket (`reaction_add` / `reaction_remove`, announced as `reaction_update`).
+//	@Description A `poll` message carries its plaintext settings as `poll` (`{options, multiple, anonymous, closes_at}`) and its
+//	@Description tally as `poll_state`: `{counts, total_voters, closed, my_votes, voters}`; `voters` (per option, the first 100
+//	@Description user ids) is present only for a non-anonymous poll, an anonymous poll never lists voters.
 //	@Description **Access:** Channel Member.
 //	@Tags        messages
 //	@Produce     json
@@ -89,6 +92,9 @@ func (h *Handler) ListMessages(w http.ResponseWriter, r *http.Request) {
 		// Reactions are metadata: a failure here must not take the history down with it.
 		if err := h.Store.AttachReactions(ch.ID, session.UserID, msgs); err != nil {
 			logger.Warnf("api: reactions of channel %s: %v", ch.ID, err)
+		}
+		if err := h.Store.AttachPolls(ch.ID, session.UserID, msgs); err != nil {
+			logger.Warnf("api: polls of channel %s: %v", ch.ID, err)
 		}
 	}
 
