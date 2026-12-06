@@ -1,8 +1,10 @@
 package db
 
 import (
+	"encoding/json"
 	"errors"
 
+	"cove/backend/internal/db/engine"
 	"cove/backend/internal/models"
 )
 
@@ -10,29 +12,54 @@ import (
 // they work the same on every engine and for mirrored channels. A new message raises the counter of the members it
 // mentions (AddUnreadMentions); a read receipt resets it (UpdateUserChannelReadTime).
 
+// mentionChunk is how many membership rows one AddUnreadMentions transaction updates: big enough that an @everyone
+// in a channel of thousands costs tens of commits, small enough to stay far below Badger's transaction size limit.
+const mentionChunk = 100
+
 // AddUnreadMentions raises the unread mention counter of each listed user's ACTIVE membership of the channel by one
-// and returns the updated rows. Users without an active membership are skipped. Each row is updated in its own
-// transaction, so a concurrent read receipt or preference change is never overwritten.
+// and returns the updated rows. Users without an active membership are skipped. The rows are updated in chunks of
+// mentionChunk per transaction. A chunk that conflicts with a concurrent write (a read receipt resetting a counter,
+// a preference change) is retried by the engine and re-reads its rows, so no concurrent change is overwritten.
 func (d *DB) AddUnreadMentions(channelID string, userIDs []string) ([]*models.UserChannel, error) {
-	var out []*models.UserChannel
-	for _, uid := range userIDs {
-		var uc models.UserChannel
-		err := d.update(ucKey(uid, channelID), &uc, func() error {
-			if uc.Status != models.StatusActive {
-				return ErrNotFound
+	out := make([]*models.UserChannel, 0, len(userIDs))
+	for from := 0; from < len(userIDs); from += mentionChunk {
+		chunk := userIDs[from:min(from+mentionChunk, len(userIDs))]
+		var rows []*models.UserChannel
+		err := d.eng.Update(func(txn engine.Txn) error {
+			rows = rows[:0] // a retried attempt starts over
+			for _, uid := range chunk {
+				key := []byte(ucKey(uid, channelID))
+				val, err := txn.Get(key)
+				if errors.Is(err, engine.ErrNotFound) {
+					continue
+				}
+				if err != nil {
+					return err
+				}
+				var uc models.UserChannel
+				if err := json.Unmarshal(val, &uc); err != nil {
+					return err
+				}
+				if uc.Status != models.StatusActive {
+					continue
+				}
+				uc.UnreadMentions++
+				data, err := json.Marshal(&uc)
+				if err != nil {
+					return err
+				}
+				if err := txn.Set(key, data); err != nil {
+					return err
+				}
+				uc.UserID, uc.ChannelID = uid, channelID
+				rows = append(rows, &uc)
 			}
-			uc.UnreadMentions++
 			return nil
 		})
-		if errors.Is(err, ErrNotFound) {
-			continue
-		}
 		if err != nil {
 			return out, err
 		}
-		uc.UserID, uc.ChannelID = uid, channelID
-		row := uc
-		out = append(out, &row)
+		out = append(out, rows...)
 	}
 	return out, nil
 }

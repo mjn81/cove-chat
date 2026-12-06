@@ -43,6 +43,8 @@ type Store struct {
 	// prefsNotifier tells the user's devices that their chat preferences changed without them asking (a new message
 	// brought an archived chat back). Set by the WebSocket hub.
 	prefsNotifier atomic.Pointer[func(uc *models.UserChannel)]
+	// mentions is the queue of mention counting jobs (see RecordMentions); workers start with the first job.
+	mentions mentionQueue
 }
 
 // New creates a Store backed by the given DB.

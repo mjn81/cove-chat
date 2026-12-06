@@ -2,6 +2,7 @@ package store
 
 import (
 	"sort"
+	"sync"
 	"time"
 
 	"cove/backend/internal/logger"
@@ -95,13 +96,69 @@ func (s *Store) SanitizeMessageMentions(channelID, senderID string, ids []string
 	return SanitizeMentions(members, senderID, ids, everyone, here)
 }
 
+// Counting mentions can mean thousands of row updates and as many device notifications (an @everyone in a big
+// channel), so it must not run in the sender's WebSocket read loop. RecordMentions hands the work to a few
+// background workers through a bounded queue. When the queue is full it counts synchronously instead of dropping:
+// a lost count would be a missed mention, and the only cost is back-pressure on a sender while the server is
+// already flooded with mention jobs.
+const (
+	mentionWorkers    = 4
+	mentionQueueDepth = 256
+)
+
+type mentionJob struct {
+	msg    *models.Message
+	online func(userID string) bool
+}
+
+type mentionQueue struct {
+	once sync.Once
+	jobs chan mentionJob
+	wg   sync.WaitGroup
+	// gate, when set (tests only), is called by a worker before it runs a job.
+	gate func()
+}
+
+func (s *Store) startMentionWorkers() {
+	s.mentions.once.Do(func() {
+		s.mentions.jobs = make(chan mentionJob, mentionQueueDepth)
+		for i := 0; i < mentionWorkers; i++ {
+			go func() {
+				for j := range s.mentions.jobs {
+					if g := s.mentions.gate; g != nil {
+						g()
+					}
+					s.recordMentionsNow(j.msg, j.online)
+					s.mentions.wg.Done()
+				}
+			}()
+		}
+	})
+}
+
+// WaitMentions blocks until every queued mention job has been counted. The server never needs it; tests do.
+func (s *Store) WaitMentions() { s.mentions.wg.Wait() }
+
 // RecordMentions counts the new message as an unread mention for each recipient (see MentionRecipients) and tells
-// their devices the new count through the preferences notifier. A message that mentions nobody costs nothing.
-// Edits do not call it: an edit that adds a mention does not notify again.
+// their devices the new count through the preferences notifier, in the background (see above); call it after the
+// message was broadcast. A message that mentions nobody costs nothing. Edits do not call it: an edit that adds a
+// mention does not notify again.
 func (s *Store) RecordMentions(msg *models.Message, online func(userID string) bool) {
 	if len(msg.Mentions) == 0 && !msg.MentionEveryone && !msg.MentionHere {
 		return
 	}
+	s.startMentionWorkers()
+	s.mentions.wg.Add(1)
+	select {
+	case s.mentions.jobs <- mentionJob{msg: msg, online: online}:
+	default:
+		logger.Warnf("store: mention queue full, counting mentions in %s inline", msg.ChannelID)
+		s.recordMentionsNow(msg, online)
+		s.mentions.wg.Done()
+	}
+}
+
+func (s *Store) recordMentionsNow(msg *models.Message, online func(userID string) bool) {
 	members, err := s.db.ListChannelMembers(msg.ChannelID)
 	if err != nil {
 		logger.Warnf("store: mentions in %s: list members: %v", msg.ChannelID, err)
