@@ -27,15 +27,10 @@ import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TimePicker
-import androidx.compose.material3.rememberDatePickerState
-import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -62,6 +57,8 @@ import com.cove.chat.data.model.Invite
 import com.cove.chat.ui.components.ButtonSize
 import com.cove.chat.ui.components.ButtonVariant
 import com.cove.chat.ui.components.CoveButton
+import com.cove.chat.ui.components.CoveDatePickerDialog
+import com.cove.chat.ui.components.CoveTimePickerDialog
 import com.cove.chat.ui.components.CoveChip
 import com.cove.chat.ui.components.CoveChoiceList
 import com.cove.chat.ui.components.CoveDialog
@@ -504,34 +501,23 @@ private fun InviteForm(onCreated: () -> Unit) {
     }
 
     if (pickDate) {
-        val state = rememberDatePickerState()
-        DatePickerDialog(
-            onDismissRequest = { pickDate = false },
-            confirmButton = {
-                TextButton({
-                    // The picker reports UTC midnight of the chosen calendar day.
-                    pickedDay = state.selectedDateMillis?.let { Instant.ofEpochMilli(it).atOffset(ZoneOffset.UTC).toLocalDate() }
-                    pickDate = false
-                    pickTime = pickedDay != null
-                }) { Text(adm("common.confirm"), color = MaterialTheme.colorScheme.primary) }
-            },
-            dismissButton = { TextButton({ pickDate = false }) { Text("Cancel", color = c.textMuted) } }
-        ) { DatePicker(state) }
+        CoveDatePickerDialog(
+            title = adm("admin.invites.expires"),
+            value = pickedDay ?: expiresAt?.toLocalDate(),
+            onDismiss = { pickDate = false },
+            onPick = { pickedDay = it; pickDate = false; pickTime = true },
+            onClear = { pickedDay = null; expiresAt = null; pickDate = false },
+            min = LocalDate.now()
+        )
     }
 
     if (pickTime) {
         // Defaults to 23:59 so a date-only choice still covers the whole day.
-        val time = rememberTimePickerState(initialHour = 23, initialMinute = 59, is24Hour = true)
-        CoveDialog(
-            onDismiss = { pickTime = false }, title = adm("admin.invites.expires"), size = DialogSize.Sm,
-            footer = {
-                CoveButton("Cancel", { pickTime = false }, variant = ButtonVariant.Ghost)
-                CoveButton(adm("common.confirm"), {
-                    expiresAt = pickedDay?.atTime(time.hour, time.minute)
-                    pickTime = false
-                })
-            }
-        ) { Column(Modifier.fillMaxWidth().padding(Spacing.lg), horizontalAlignment = Alignment.CenterHorizontally) { TimePicker(time) } }
+        CoveTimePickerDialog(
+            title = adm("admin.invites.expires"), hour = 23, minute = 59,
+            onDismiss = { pickTime = false },
+            onConfirm = { h, m -> expiresAt = pickedDay?.atTime(h, m); pickTime = false }
+        )
     }
 }
 

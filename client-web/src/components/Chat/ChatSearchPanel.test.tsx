@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { useState } from 'react';
 
+import '@/i18n';
 import { NO_FILTERS, type SearchFilters } from '@/lib/history-filter';
 import type { IndexedMessage } from '@/lib/history-index';
 import type { Channel } from '@/types/api';
@@ -39,7 +40,7 @@ describe('ChatSearchPanel', () => {
 
 	it('shows a hint, not results, until something is set', () => {
 		render(<Harness initial={NO_FILTERS} onJump={() => {}} />);
-		expect(screen.getByText('chat_search.hint')).toBeInTheDocument();
+		expect(screen.getByText('Type a word or pick a filter to search this chat.')).toBeInTheDocument();
 		expect(screen.queryAllByRole('listitem')).toHaveLength(0);
 	});
 
@@ -48,23 +49,26 @@ describe('ChatSearchPanel', () => {
 		render(<Harness initial={{ ...NO_FILTERS, query: 'budget' }} onJump={onJump} />);
 		expect(screen.getAllByRole('listitem')).toHaveLength(2);
 
-		fireEvent.change(screen.getByLabelText('chat_search.sender'), { target: { value: 'u1' } });
+		fireEvent.change(screen.getByLabelText('Sender'), { target: { value: 'u1' } });
 		expect(screen.getAllByRole('listitem')).toHaveLength(1);
 		expect(screen.getByText('budget sheet')).toBeInTheDocument();
 
-		fireEvent.click(screen.getByRole('button', { name: 'chat_search.has_media' }));
-		expect(screen.getByText('chat_search.no_results')).toBeInTheDocument();
+		fireEvent.click(screen.getByRole('button', { name: 'Media' }));
+		expect(screen.getByText('No messages match.')).toBeInTheDocument();
 
-		fireEvent.click(screen.getByRole('button', { name: 'chat_search.clear' }));
-		fireEvent.click(screen.getByRole('button', { name: 'chat_search.has_file' }));
+		fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+		fireEvent.click(screen.getByRole('button', { name: 'File' }));
 		fireEvent.click(screen.getByText('budget sheet'));
 		expect(onJump).toHaveBeenCalledWith('2');
 	});
 
-	it('filters by date range', () => {
-		render(<Harness initial={{ ...NO_FILTERS, from: '2026-03-05' }} onJump={() => {}} />);
+	it('filters by date range with the custom calendar', async () => {
+		render(<Harness initial={{ ...NO_FILTERS, from: '2026-03-05', to: '2026-03-10' }} onJump={() => {}} />);
 		expect(screen.getAllByRole('listitem')).toHaveLength(2);
-		fireEvent.change(screen.getByLabelText('chat_search.to'), { target: { value: '2026-03-09' } });
-		expect(screen.getAllByRole('listitem')).toHaveLength(1);
-	});
+		fireEvent.click(screen.getByRole('button', { name: 'To' }));
+		// The range is bounded: days before "from" are disabled.
+		expect(await screen.findByRole('gridcell', { name: /March 4, 2026/ })).toBeDisabled();
+		fireEvent.click(screen.getByRole('gridcell', { name: /March 9, 2026/ }));
+		await waitFor(() => expect(screen.getAllByRole('listitem')).toHaveLength(1));
+	}, 30_000);
 });

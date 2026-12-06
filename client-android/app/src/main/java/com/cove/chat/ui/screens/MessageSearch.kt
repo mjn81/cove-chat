@@ -13,12 +13,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -47,6 +44,7 @@ import com.cove.chat.data.local.ClientCache
 import com.cove.chat.ui.components.ButtonSize
 import com.cove.chat.ui.components.ButtonVariant
 import com.cove.chat.ui.components.CoveButton
+import com.cove.chat.ui.components.CoveDatePickerDialog
 import com.cove.chat.ui.components.Text
 import com.cove.chat.ui.components.t
 import com.cove.chat.ui.theme.CoveShapes
@@ -183,26 +181,21 @@ fun MessageSearchFilters(channel: Channel?, me: String, nameOf: (String) -> Stri
 
     picking?.let { which ->
         val current = if (which == "from") filters.from else filters.to
-        val state = rememberDatePickerState(initialSelectedDateMillis = current?.atStartOfDay(ZoneOffset.UTC)?.toInstant()?.toEpochMilli())
-        DatePickerDialog(
-            onDismissRequest = { picking = null },
-            confirmButton = {
-                CoveButton("OK", {
-                    val day = state.selectedDateMillis?.let { Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate() }
-                    picking = null
-                    onChange(if (which == "from") filters.copy(from = day) else filters.copy(to = day))
-                }, variant = ButtonVariant.Ghost, size = ButtonSize.Sm)
+        CoveDatePickerDialog(
+            title = if (which == "from") t("From") else t("To"),
+            value = current,
+            onDismiss = { picking = null },
+            onPick = { day ->
+                picking = null
+                onChange(if (which == "from") filters.copy(from = day) else filters.copy(to = day))
             },
-            dismissButton = {
-                Row {
-                    if (current != null) CoveButton("Clear", {
-                        picking = null
-                        onChange(if (which == "from") filters.copy(from = null) else filters.copy(to = null))
-                    }, variant = ButtonVariant.Ghost, size = ButtonSize.Sm)
-                    CoveButton("Cancel", { picking = null }, variant = ButtonVariant.Ghost, size = ButtonSize.Sm)
-                }
-            }
-        ) { DatePicker(state = state) }
+            onClear = {
+                picking = null
+                onChange(if (which == "from") filters.copy(from = null) else filters.copy(to = null))
+            },
+            min = if (which == "to") filters.from else null,
+            max = if (which == "from") filters.to else null
+        )
     }
 }
 

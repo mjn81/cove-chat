@@ -107,6 +107,10 @@ object PollLogic {
         return date.atTime(LocalTime.of(hour, minute)).atZone(zone).toInstant().toEpochMilli()
     }
 
+    /** [date] at the clock time [hour]:[minute] in [zone], as epoch millis. */
+    fun combineDateTime(date: LocalDate, hour: Int, minute: Int, zone: ZoneId): Long =
+        date.atTime(LocalTime.of(hour, minute)).atZone(zone).toInstant().toEpochMilli()
+
     /** UTC-midnight millis of the local day of [epochMillis] (what the date picker takes as its selection). */
     fun dayPickerMillis(epochMillis: Long, zone: ZoneId): Long {
         val d: LocalDate = Instant.ofEpochMilli(epochMillis).atZone(zone).toLocalDate()
