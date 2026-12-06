@@ -293,7 +293,7 @@ func (d *DB) SetMessage(msg *models.Message) error {
 func (d *DB) DeleteChannelMessages(channelID string) error {
 	var keys [][]byte
 	// The messages and their reactions.
-	for _, p := range []string{fmt.Sprintf("%s%s:", prefixMessage, channelID), reactionKey(channelID, ""), pollKey(channelID, "")} {
+	for _, p := range []string{fmt.Sprintf("%s%s:", prefixMessage, channelID), reactionKey(channelID, ""), pollKey(channelID, ""), string(slowModePrefix(channelID))} {
 		if err := d.eng.Scan([]byte(p), engine.ScanOpts{KeysOnly: true}, func(k, _ []byte) error {
 			keys = append(keys, k)
 			return nil

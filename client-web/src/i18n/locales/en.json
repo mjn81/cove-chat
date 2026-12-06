@@ -962,7 +962,8 @@
 			"data": "Data",
 			"notices": "Notices",
 			"emoji": "Emoji and stickers",
-			"federation": "Federation"
+			"federation": "Federation",
+			"reports": "Reports"
 		},
 		"roles": {
 			"owner": "Owner",
@@ -1746,6 +1747,16 @@
 		"scheduled_invalid": "The scheduled message is not valid.",
 		"scheduled_type_unsupported": "Only text messages can be scheduled.",
 		"scheduled_failed": "Couldn't update the scheduled message.",
+		"report_invalid": "That report isn't valid.",
+		"report_self": "You can't report yourself.",
+		"report_duplicate": "You already reported this.",
+		"report_rate_limited": "You are sending too many reports. Try again later.",
+		"report_failed": "Couldn't process the report.",
+		"report_not_found": "Report not found.",
+		"report_closed": "This report is already closed.",
+		"invalid_slow_mode": "Choose off, 10 seconds, 30 seconds, 1 minute, 5 minutes, 15 minutes or 1 hour.",
+		"slow_mode_federated": "Slow mode isn't available in a chat shared with another server.",
+		"slow_mode_group_only": "Slow mode is only for group channels.",
 		"draft_invalid": "The draft isn't valid.",
 		"draft_limit_reached": "You already have drafts in 200 chats. Send or delete some.",
 		"drafts_failed": "Couldn't save the draft."
@@ -1798,7 +1809,8 @@
 			"key_changed": "A scheduled message was not sent because the chat's encryption key changed.",
 			"federated": "A scheduled message was not sent because the chat is now shared with another server.",
 			"not_allowed": "A scheduled message was not sent because you can no longer write in that chat.",
-			"failed": "A scheduled message could not be sent."
+			"failed": "A scheduled message could not be sent.",
+			"slow_mode": "A scheduled message was not sent because the chat is in slow mode and you had sent a message there too recently."
 		}
 	},
 	"themes": {
@@ -2541,6 +2553,93 @@
 			"poll_unsupported": "Polls are not available in chats shared with other servers.",
 			"poll_invalid": "The poll or your choice is not valid.",
 			"failed": "Could not update the poll. Try again."
+		}
+	},
+	"reports": {
+		"report": "Report",
+		"report_user": "Report user",
+		"dialog_message_title": "Report message",
+		"dialog_user_title": "Report user",
+		"dialog_hint": "The moderators of this server will review your report.",
+		"reason": "Reason",
+		"reasons": {
+			"spam": "Spam",
+			"harassment": "Harassment",
+			"illegal": "Illegal content",
+			"other": "Other"
+		},
+		"note": "Note (optional)",
+		"note_placeholder": "Tell the moderators what happened",
+		"include_text": "Include the message text and nearby messages",
+		"include_text_hint": "The server cannot read end-to-end encrypted messages. If checked, the decrypted text of this message and up to 3 messages before and after it is sent to this server's moderators. It is stored only with the report and deleted when the report is closed.",
+		"local_only": "Reports stay on this server; the other server will not see them.",
+		"submit": "Send report",
+		"sent": "Report sent",
+		"queue": {
+			"title": "Reports",
+			"hint_server": "Reports from every chat on this server.",
+			"hint_channel": "Reports filed in this channel.",
+			"open": "Open",
+			"closed": "Closed",
+			"empty_open": "No open reports",
+			"empty_closed": "No closed reports",
+			"reported_by": "Reported by {{name}}",
+			"about_message": "Message by {{name}}",
+			"about_user": "User {{name}}",
+			"in_channel": "In {{name}}",
+			"shared_text": "Text shared by the reporter",
+			"shared_text_hint": "The server cannot read the message itself. The reporter's app attached this text and the server cannot verify it.",
+			"no_text": "The reporter did not share the message text.",
+			"context": "Messages around it",
+			"jump": "Jump to message",
+			"dismiss": "Dismiss",
+			"resolve": "Mark resolved",
+			"delete_message": "Delete message",
+			"warn": "Warn user",
+			"kick": "Remove from channel",
+			"delete_confirm_title": "Delete this message?",
+			"delete_confirm_body": "It is deleted for everyone in the chat and the report is marked resolved.",
+			"kick_confirm_title": "Remove {{name}} from the channel?",
+			"kick_confirm_body": "They are removed from the channel and the report is marked resolved.",
+			"warn_title": "Warn {{name}}",
+			"warn_body": "The Cove account sends them a warning. You can add a note.",
+			"warn_placeholder": "Note for the user (optional)",
+			"warn_send": "Send warning",
+			"handled": "{{action}} by {{name}}, {{time}}",
+			"actions": {
+				"dismissed": "Dismissed",
+				"resolved": "Resolved",
+				"message_deleted": "Message deleted",
+				"warned": "User warned"
+			},
+			"done": "Report updated",
+			"more": "Load more",
+			"new_report": "New report"
+		}
+	},
+	"slowMode": {
+		"label": "Slow mode",
+		"hint": "Slow mode: {{interval}}",
+		"setting_hint": "Members can send one message per interval. Owners and admins are not limited.",
+		"federated": "Not available in channels shared with other servers.",
+		"wait": "Wait {{time}}",
+		"refused": "Slow mode is on: wait {{time}} before sending again.",
+		"intervals": {
+			"s0": "Off",
+			"s10": "10 seconds",
+			"s30": "30 seconds",
+			"s60": "1 minute",
+			"s300": "5 minutes",
+			"s900": "15 minutes",
+			"s3600": "1 hour"
+		},
+		"short": {
+			"s10": "10s",
+			"s30": "30s",
+			"s60": "1m",
+			"s300": "5m",
+			"s900": "15m",
+			"s3600": "1h"
 		}
 	}
 }

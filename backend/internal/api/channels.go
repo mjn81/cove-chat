@@ -467,6 +467,32 @@ func (h *Handler) UpdateChannel(w http.ResponseWriter, r *http.Request) {
 	if body.MembersCanPin != nil {
 		ch.MembersCanPin = *body.MembersCanPin
 	}
+	oldSlow := ch.SlowModeSeconds
+	if body.SlowModeSeconds != nil {
+		if !models.ValidSlowMode(*body.SlowModeSeconds) {
+			writeErrorCode(w, http.StatusBadRequest, apistd.CodeValidationFailed, "apiErrors.invalid_slow_mode")
+			return
+		}
+		if *body.SlowModeSeconds != 0 && ch.IsFederated() {
+			// Messages from the other servers' members do not pass this server's send path, so the rule would only
+			// hold for half the people.
+			writeErrorCode(w, http.StatusConflict, apistd.CodeFeatureUnsupported, "apiErrors.slow_mode_federated")
+			return
+		}
+		if *body.SlowModeSeconds != 0 {
+			// A direct chat has two equals and Saved Messages one person: nobody to slow down.
+			members, merr := h.Store.GetChannelMembers(ch.ID)
+			if merr != nil {
+				writeInternal(w, "update channel "+ch.ID+": members", merr, "apiErrors.members_load_failed")
+				return
+			}
+			if ch.IsSaved() || ch.IsDM(len(members)) {
+				writeErrorCode(w, http.StatusBadRequest, apistd.CodeValidationFailed, "apiErrors.slow_mode_group_only")
+				return
+			}
+		}
+		ch.SlowModeSeconds = *body.SlowModeSeconds
+	}
 	oldRetention := ch.RetentionDays
 	oldName, oldDesc := ch.Name, ch.Description
 	if body.RetentionDays != nil {
@@ -488,6 +514,11 @@ func (h *Handler) UpdateChannel(w http.ResponseWriter, r *http.Request) {
 		h.Federation.RefreshChannel(ch)
 	}
 
+	if ch.SlowModeSeconds != oldSlow {
+		if actor, err := h.Store.GetUser(session.UserID); err == nil {
+			h.audit(actor, "channel.slow_mode", fmt.Sprintf("%s %ds->%ds", ch.ID, oldSlow, ch.SlowModeSeconds))
+		}
+	}
 	if ch.RetentionDays != oldRetention {
 		if actor, err := h.Store.GetUser(session.UserID); err == nil {
 			h.audit(actor, "channel.retention", fmt.Sprintf("%s %d->%d", ch.ID, oldRetention, ch.RetentionDays))
@@ -1203,8 +1234,12 @@ func (h *Handler) toChannelResponse(ch *models.Channel, userID string) ChannelRe
 	var prefs models.ChannelPrefs
 	var lastReadAt *time.Time
 	canPin := false
+	var slowRetry int64
 	if uc, err := h.Store.GetUserChannel(userID, ch.ID); err == nil {
 		userRole = uc.Role
+		if next, _ := h.Store.SlowModeNextAllowed(ch, uc); !next.IsZero() {
+			slowRetry = max(0, time.Until(next).Milliseconds())
+		}
 		prefs = uc.Prefs(time.Now())
 		canPin = !ch.IsFederated() && store.CanPin(ch, uc, len(members))
 		if !uc.LastReadAt.IsZero() {
@@ -1259,6 +1294,8 @@ func (h *Handler) toChannelResponse(ch *models.Channel, userID string) ChannelRe
 		EffectiveRetentionDays: retention.Effective(h.retentionDays(), ch.RetentionDays),
 		MembersCanPin:          ch.MembersCanPin,
 		CanPin:                 canPin,
+		SlowModeSeconds:        ch.SlowModeSeconds,
+		SlowModeRetryMS:        slowRetry,
 		Members:                memberIDs,
 		MemberNames:            memberNames,
 		MemberAvatars:          memberAvatars,

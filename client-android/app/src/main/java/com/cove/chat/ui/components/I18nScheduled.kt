@@ -32,6 +32,7 @@ internal val ScheduledFa: Map<String, String> = mapOf(
     "A scheduled message wasn't sent: the chat's encryption key changed." to "یک پیام زمان‌بندی‌شده ارسال نشد: کلید رمزگذاری گفتگو تغییر کرده است.",
     "A scheduled message wasn't sent: that chat is now shared with another server." to "یک پیام زمان‌بندی‌شده ارسال نشد: آن گفتگو اکنون با سرور دیگری مشترک است.",
     "A scheduled message wasn't sent: you are no longer allowed to post there." to "یک پیام زمان‌بندی‌شده ارسال نشد: دیگر اجازهٔ ارسال پیام در آنجا را ندارید.",
+    "A scheduled message wasn't sent: the chat is in slow mode and you had sent a message there too recently." to "یک پیام زمان‌بندی‌شده ارسال نشد: گفتگو در حالت آهسته است و شما همین چند لحظه پیش در آن پیام فرستاده بودید.",
     "A scheduled message couldn't be sent." to "ارسال یک پیام زمان‌بندی‌شده ممکن نشد."
 )
 
@@ -61,6 +62,7 @@ internal val ScheduledAr: Map<String, String> = mapOf(
     "A scheduled message wasn't sent: the chat's encryption key changed." to "لم تُرسل رسالة مجدولة: تغيّر مفتاح تشفير المحادثة.",
     "A scheduled message wasn't sent: that chat is now shared with another server." to "لم تُرسل رسالة مجدولة: أصبحت تلك المحادثة مشتركة مع خادم آخر.",
     "A scheduled message wasn't sent: you are no longer allowed to post there." to "لم تُرسل رسالة مجدولة: لم يعد مسموحاً لك بالنشر هناك.",
+    "A scheduled message wasn't sent: the chat is in slow mode and you had sent a message there too recently." to "لم تُرسَل رسالة مجدولة: المحادثة في الوضع البطيء وقد أرسلتَ رسالة فيها منذ وقت قصير جداً.",
     "A scheduled message couldn't be sent." to "تعذّر إرسال رسالة مجدولة."
 )
 
@@ -90,6 +92,7 @@ internal val ScheduledRu: Map<String, String> = mapOf(
     "A scheduled message wasn't sent: the chat's encryption key changed." to "Запланированное сообщение не отправлено: ключ шифрования чата изменился.",
     "A scheduled message wasn't sent: that chat is now shared with another server." to "Запланированное сообщение не отправлено: этот чат теперь общий с другим сервером.",
     "A scheduled message wasn't sent: you are no longer allowed to post there." to "Запланированное сообщение не отправлено: вам больше нельзя писать там.",
+    "A scheduled message wasn't sent: the chat is in slow mode and you had sent a message there too recently." to "Отложенное сообщение не отправлено: в чате включён медленный режим, а вы слишком недавно отправляли там сообщение.",
     "A scheduled message couldn't be sent." to "Не удалось отправить запланированное сообщение."
 )
 
@@ -119,5 +122,6 @@ internal val ScheduledTr: Map<String, String> = mapOf(
     "A scheduled message wasn't sent: the chat's encryption key changed." to "Zamanlanmış bir mesaj gönderilmedi: sohbetin şifreleme anahtarı değişti.",
     "A scheduled message wasn't sent: that chat is now shared with another server." to "Zamanlanmış bir mesaj gönderilmedi: o sohbet artık başka bir sunucuyla paylaşılıyor.",
     "A scheduled message wasn't sent: you are no longer allowed to post there." to "Zamanlanmış bir mesaj gönderilmedi: artık orada mesaj gönderme izniniz yok.",
+    "A scheduled message wasn't sent: the chat is in slow mode and you had sent a message there too recently." to "Zamanlanmış bir mesaj gönderilmedi: sohbet yavaş modda ve orada çok kısa süre önce mesaj göndermiştiniz.",
     "A scheduled message couldn't be sent." to "Zamanlanmış bir mesaj gönderilemedi."
 )

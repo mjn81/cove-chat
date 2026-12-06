@@ -107,6 +107,9 @@ export const ChatMessageFeed = memo(
 			[seenOn, user, messages, reads],
 		);
 		// Reply quotes are looked up by id instead of scanning the whole list once per visible row.
+		const messagesRef = useRef(messages);
+		messagesRef.current = messages;
+		const getReportContext = useCallback(() => messagesRef.current, []);
 		const messagesById = useMemo(() => new Map(messages.map((m) => [m.id, m])), [messages]);
 
 		const isDM = isDirectMessage(channel);
@@ -433,6 +436,7 @@ export const ChatMessageFeed = memo(
 											: undefined
 									}
 									seen={seenByMessage?.get(item.msg.id)}
+									getReportContext={getReportContext}
 								/>
 							)}
 						</div>

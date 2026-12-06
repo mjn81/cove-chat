@@ -6,6 +6,7 @@ import {
 	useMemo,
 	memo,
 } from 'react';
+import { useReportJump } from '@/domains/reports/store/report-jump.store';
 import { logProfiler } from '@/utils/profiler';
 import { useAudioPlaylist } from '@/domains/messages/hooks/use-audio-playlist';
 import { BOTTOM_BAR_HEIGHT_CLASS } from '@/lib/layout';
@@ -69,6 +70,12 @@ const ChatArea = memo(({ channel }: ChatAreaProps) => {
 	// The message the chat should scroll to (picked from a search result or a link); `n` re-triggers the same one.
 	const [jump, setJump] = useState<{ id: string; n: number } | null>(null);
 	const requestJump = useCallback((id: string) => setJump((j) => ({ id, n: (j?.n ?? 0) + 1 })), []);
+	const reportJump = useReportJump((s) => s.request);
+	useEffect(() => {
+		if (!reportJump || reportJump.channelId !== channel.id) return;
+		requestJump(reportJump.messageId);
+		useReportJump.getState().clear();
+	}, [reportJump, channel.id, requestJump]);
 	const searchPanelOpen = filtersOpen || hasActiveFilters(filters);
 
 	const isWhisperModeActive = useWhisperStore((state) => state.isWhisperModeActive);

@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"time"
 
+	"cove/backend/internal/apistd"
 	"cove/backend/internal/db"
 	"cove/backend/internal/logger"
 	"cove/backend/internal/models"
@@ -28,6 +29,8 @@ const (
 	ScheduledDropFederated      = "federated"
 	ScheduledDropNotAllowed     = "not_allowed"
 	ScheduledDropFailed         = "failed"
+	// ScheduledDropSlowMode: the chat is in slow mode and the author sent a message too recently when it was due.
+	ScheduledDropSlowMode = "slow_mode"
 )
 
 const (
@@ -193,6 +196,9 @@ func (h *Hub) fireScheduled(sm *models.ScheduledMessage, notify bool) ScheduledO
 		if rej.rej.Code == "not_member" {
 			return drop(ScheduledDropNotMember)
 		}
+		if rej.rej.Code == apistd.CodeSlowMode {
+			return drop(ScheduledDropSlowMode)
+		}
 		return drop(ScheduledDropNotAllowed)
 	case err != nil:
 		logger.Warnf("scheduled: send %s of %s: %v (attempt %d)", sm.ID, sm.UserID, err, sm.Attempts)
@@ -229,6 +235,8 @@ func (h *Hub) notifyScheduledDropped(sm *models.ScheduledMessage, reason string)
 		why = "the chat is now shared with another server, which does not support scheduled messages."
 	case ScheduledDropNotAllowed:
 		why = "you are no longer allowed to write there."
+	case ScheduledDropSlowMode:
+		why = "the chat is in slow mode and you had sent a message there too recently."
 	}
 	text := fmt.Sprintf("Your message scheduled for %s in %s was not sent because %s", sm.SendAt.UTC().Format("2006-01-02 15:04 UTC"), where, why)
 	msg, ch, created, err := h.store.PostSystemMessage(sm.UserID, text, h.kek)

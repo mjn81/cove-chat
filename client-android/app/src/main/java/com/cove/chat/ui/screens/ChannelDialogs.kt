@@ -213,6 +213,9 @@ fun ChannelSettingsDialog(
     var isPrivate by remember { mutableStateOf(channel.isPrivate) }
     var retention by remember { mutableStateOf(channel.retentionDays) }
     var membersCanPin by remember { mutableStateOf(channel.membersCanPin) }
+    var slowMode by remember { mutableStateOf(channel.slowModeSeconds) }
+    // Slow mode: group channels only, not Saved Messages and not a channel shared with another server.
+    val canSlowMode = com.cove.chat.data.model.SlowModeLogic.canConfigure(channel, myRole)
     var showFiles by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
     var results by remember { mutableStateOf<List<UserSummary>>(emptyList()) }
@@ -336,6 +339,15 @@ fun ChannelSettingsDialog(
                     "Members can pin messages", membersCanPin,
                     caption = "Let every member pin and unpin messages. Admins can always pin."
                 ) { membersCanPin = it }
+                if (canSlowMode) {
+                    FieldLabel("Slow mode")
+                    Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                        com.cove.chat.data.model.SlowModeLogic.INTERVALS
+                            .map { it to com.cove.chat.data.model.SlowModeLogic.optionLabel(it) }
+                            .chunked(3).forEach { opts -> RetentionChips(opts, slowMode) { slowMode = it } }
+                        Text("Members can send one message per interval. Owners and admins are not limited.", color = c.textMuted, fontSize = CoveType.caption.fontSize)
+                    }
+                }
                 FieldLabel("Message retention")
                 Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                     listOf(0 to "Server default", -1 to "Keep forever").chunked(2).forEach { opts -> RetentionChips(opts, retention) { retention = it } }
@@ -346,7 +358,7 @@ fun ChannelSettingsDialog(
                 CoveButton("Save changes", modifier = Modifier.fillMaxWidth(), size = ButtonSize.Lg, loading = saving, enabled = name.isNotBlank(), onClick = {
                     saving = true
                     scope.launch {
-                        api.updateChannel(channel.id, UpdateChannelRequest(name.trim(), description.trim(), isPrivate, retentionDays = retention, membersCanPin = membersCanPin)).fold(
+                        api.updateChannel(channel.id, UpdateChannelRequest(name.trim(), description.trim(), isPrivate, retentionDays = retention, membersCanPin = membersCanPin, slowModeSeconds = slowMode.takeIf { canSlowMode && it != channel.slowModeSeconds })).fold(
                             onSuccess = { error = null; onChanged() },
                             onFailure = { error = it.message }
                         )

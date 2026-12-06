@@ -248,6 +248,9 @@ fun ChatScreen(
     var pins by remember(channelId) { mutableStateOf<List<com.cove.chat.data.model.PinnedMessage>>(emptyList()) }
     var pinIndex by remember(channelId) { mutableStateOf(0) }
     var pinsListOpen by remember { mutableStateOf(false) }
+    // Report dialogs: the message being reported (long-press menu), and the chat's slow-mode deadline (elapsedRealtime, 0 = none).
+    var reportTarget by remember { mutableStateOf<Message?>(null) }
+    var slowDeadline by remember(channelId) { mutableStateOf(0L) }
     val selecting = selectedIds.isNotEmpty()
     var confirmDelete by remember { mutableStateOf(false) }
     // Message briefly highlighted after a jump from a quote or the reply strip.
@@ -493,6 +496,21 @@ fun ChatScreen(
             }
         }
     }
+    // Slow mode: my own message (from any of my devices) starts the wait; a (re)loaded channel brings the server's value.
+    LaunchedEffect(channelId) {
+        ws.messageFlow.collect { incoming ->
+            if (incoming.channelId == channelId && incoming.senderId == me) {
+                val role = channel?.let { it.memberRoles[me] ?: it.userRole } ?: 0
+                val next = com.cove.chat.data.model.SlowModeLogic.deadlineAfterOwnMessage(android.os.SystemClock.elapsedRealtime(), channel?.slowModeSeconds ?: 0, role)
+                if (next > 0L) slowDeadline = next
+            }
+        }
+    }
+    LaunchedEffect(channel) {
+        channel?.let {
+            slowDeadline = com.cove.chat.data.model.SlowModeLogic.deadlineAfterLoad(slowDeadline, android.os.SystemClock.elapsedRealtime(), it.slowModeRetryMs, it.slowModeSeconds)
+        }
+    }
     LaunchedEffect(channelId) {
         ws.messageUpdateFlow.collect { u ->
             if (u.channelId == channelId) {
@@ -549,6 +567,10 @@ fun ChatScreen(
             when (e.code) {
                 "poll_unsupported" -> toast("Polls aren't available in shared chats.")
                 "poll_invalid" -> toast("That poll isn't valid.")
+                "slow_mode" -> {
+                    slowDeadline = com.cove.chat.data.model.SlowModeLogic.deadlineAfterRefusal(android.os.SystemClock.elapsedRealtime(), e.retryAfterMs)
+                    toast(com.cove.chat.data.model.SlowModeLogic.refusalText(e.retryAfterMs))
+                }
             }
         }
     }
@@ -630,6 +652,8 @@ fun ChatScreen(
     androidx.activity.compose.BackHandler(enabled = selecting) { selectedIds = emptySet() }
 
     val myRole = channel?.memberRoles?.get(me) ?: channel?.userRole ?: 0
+    // Slow mode: seconds a plain member still has to wait before the next message (0 for admins, who are exempt).
+    val slowRemaining = if (com.cove.chat.data.model.SlowModeLogic.appliesTo(channel, myRole)) rememberSlowModeRemaining(slowDeadline) else 0
 
     // Who may pin: both people of a DM, the owner of Saved Messages, admins of a channel (or members when the channel
     // allows it); nobody in a chat shared with another server.
@@ -888,7 +912,7 @@ fun ChatScreen(
 
     fun send() {
         val text = input.trim()
-        if (text.isEmpty()) return
+        if (text.isEmpty() || slowRemaining > 0) return
         val edit = editing
         val reply = replyTo
         // A known /command goes to its bot as an interaction instead of being posted as a message.
@@ -1178,7 +1202,8 @@ fun ChatScreen(
                 onSelect = { reactTarget = null; selectedIds = toggleSelected(selectedIds, t.id) },
                 onDismiss = { reactTarget = null },
                 onPin = if (canPinHere) ({ reactTarget = null; setPinned(t, pins.none { it.messageId == t.id }) }) else null,
-                pinned = pins.any { it.messageId == t.id }
+                pinned = pins.any { it.messageId == t.id },
+                onReport = if (com.cove.chat.data.model.ReportLogic.canReportMessage(t, me, channel)) ({ reactTarget = null; reportTarget = t }) else null
             )
         }
         whoTarget?.let { (mid, r) ->
@@ -1221,6 +1246,7 @@ fun ChatScreen(
 
         if (typingText.isNotEmpty()) TypingIndicatorRow(typingText)
         LinkPreviewChip(composerPreview.state, onDismiss = { composerPreview.dismiss() })
+        if (com.cove.chat.data.model.SlowModeLogic.isOn(channel) && channel?.isSystemChat != true) SlowModeHint(channel?.slowModeSeconds ?: 0, slowRemaining)
 
         if (channel?.isSystemChat == true) {
             androidx.compose.foundation.layout.Box(
@@ -1278,6 +1304,7 @@ fun ChatScreen(
             onSchedule = if (com.cove.chat.data.model.ScheduledLogic.available(channel, editing != null, input.isNotBlank())) ({ scheduleOpen = true }) else null,
             scheduledCount = scheduledHere.size,
             onOpenScheduled = { scheduledListOpen = true },
+            slowModeWaitSeconds = slowRemaining,
             onFocusChange = { composerFocused = it }
         )
     }
@@ -1315,6 +1342,9 @@ fun ChatScreen(
         )
     }
 
+    reportTarget?.let { m ->
+        ReportDialog(onDismiss = { reportTarget = null }, channel = channel, message = m, chatMessages = messages)
+    }
     if (showExport) channel?.let { ch -> com.cove.chat.ui.screens.ExportChatDialog(ch, me, onDismiss = { showExport = false }) }
     if (showDmFiles) channel?.let { ch ->
         ChannelFilesDialog(ch, onDismiss = { showDmFiles = false }, onJump = { id -> showDmFiles = false; pendingJump = id })
@@ -1329,6 +1359,7 @@ fun ChatScreen(
                 onCall = { id, name, video -> showProfile = false; onCallIn(id, name, video) },
                 onStartWhisper = { id, name -> showProfile = false; onStartWhisper(id, name) },
                 canContact = channel?.isSystemChat != true,
+                reportChannel = channel, isSystem = channel?.isSystemChat == true,
                 // A person on another server cannot be called, whispered to or befriended.
                 remoteDomain = remoteDomain
             )
@@ -1401,7 +1432,8 @@ fun ChatScreen(
             onOpenChat = { id, name -> profileMention = null; if (id != channelId) onOpenChat(id, name) },
             onCall = { id, name, video -> profileMention = null; onCallIn(id, name, video) },
             onStartWhisper = { id, name -> profileMention = null; onStartWhisper(id, name) },
-            remoteDomain = channel?.remoteDomainOf(m.id)
+            remoteDomain = channel?.remoteDomainOf(m.id),
+            reportChannel = channel, isSystem = channel?.memberSystem?.get(m.id) == true
         )
     }
 

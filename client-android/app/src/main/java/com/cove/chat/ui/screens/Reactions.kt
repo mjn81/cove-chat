@@ -96,7 +96,9 @@ internal fun ReactionSheet(
     onDismiss: () -> Unit,
     /** Pin / Unpin the message; null where the chat does not let this user pin (or has no pins). */
     onPin: (() -> Unit)? = null,
-    pinned: Boolean = false
+    pinned: Boolean = false,
+    /** Opens the report dialog for the message; null on your own messages and on the Cove system account's. */
+    onReport: (() -> Unit)? = null
 ) {
     val c = CoveTheme.extendedColors
     var picker by remember { mutableStateOf(false) }
@@ -127,6 +129,10 @@ internal fun ReactionSheet(
         Text(
             "Select", color = c.textPrimary, fontSize = CoveType.body.fontSize,
             modifier = Modifier.fillMaxWidth().clickable(onClick = onSelect).padding(horizontal = 16.dp, vertical = 14.dp)
+        )
+        if (onReport != null) Text(
+            "Report", color = MaterialTheme.colorScheme.error, fontSize = CoveType.body.fontSize,
+            modifier = Modifier.fillMaxWidth().clickable(onClick = onReport).padding(horizontal = 16.dp, vertical = 14.dp)
         )
         Spacer(Modifier.height(4.dp))
     }

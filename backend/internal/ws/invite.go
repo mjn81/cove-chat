@@ -17,6 +17,8 @@ import (
 type messageRejection struct {
 	Code string
 	Err  string
+	// RetryAfterMS, when not 0, is how long the sender must wait before trying again (slow mode).
+	RetryAfterMS int64
 }
 
 func (r *messageRejection) Error() string { return r.Err }
@@ -114,11 +116,15 @@ func (h *Hub) checkFederatedSend(ch *models.Channel, t models.MessageType) *mess
 // rejectMessage tells the sender why a message was refused (an additive `message_error` event; older clients ignore
 // it) and returns the error for the server log.
 func (c *Client) rejectMessage(channelID string, r *messageRejection) error {
-	payload, _ := json.Marshal(map[string]any{
+	body := map[string]any{
 		"channel_id": channelID,
 		"code":       r.Code,
 		"error":      r.Err,
-	})
+	}
+	if r.RetryAfterMS > 0 {
+		body["retry_after_ms"] = r.RetryAfterMS
+	}
+	payload, _ := json.Marshal(body)
 	select {
 	case c.send <- &envelope{msg: &models.WSMessage{Type: "message_error", Payload: payload}}:
 	default:

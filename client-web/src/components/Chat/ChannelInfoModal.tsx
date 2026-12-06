@@ -12,6 +12,7 @@ import {
 	Shield,
 	Timer,
 	Download,
+	Flag,
 } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
@@ -31,6 +32,7 @@ import { FriendPickerModal } from '../FriendPickerModal';
 import { ChannelFilesTab } from './files/ChannelFilesTab';
 import { formatLocale } from '@/utils/locale';
 import { ExportChatDialog } from '@/domains/export/components/export-chat-dialog';
+import { ChannelReportsDialog } from '@/domains/reports/components/channel-reports-dialog';
 
 interface ChannelInfoModalProps {
 	channel: Channel;
@@ -88,6 +90,7 @@ export const ChannelInfoModal: React.FC<ChannelInfoModalProps> = ({
 	const [copied, setCopied] = useState(false);
 	const [showFriendPicker, setShowFriendPicker] = useState(false);
 	const [showExport, setShowExport] = useState(false);
+	const [showReports, setShowReports] = useState(false);
 	const [tab, setTab] = useState<'info' | 'files'>(initialTab);
 
 	const canManage = isAdmin(liveChannel.user_role);
@@ -320,6 +323,20 @@ export const ChannelInfoModal: React.FC<ChannelInfoModalProps> = ({
 					</Button>
 				)}
 
+				{/* Moderation queue of the channel: owners and admins of a group channel (the server decides; direct chats have none). */}
+				{tab === 'info' && canManage && !isDM && (
+					<Button
+						type="button"
+						variant="secondary"
+						onClick={() => setShowReports(true)}
+						className="h-11 w-full gap-2"
+						data-testid="channel-reports-item"
+					>
+						<Flag size={16} />
+						<span>{t('reports.queue.title')}</span>
+					</Button>
+				)}
+
 				{/* Admin actions */}
 				{tab === 'info' && canManage && onOpenSettings && (
 					<Button
@@ -336,6 +353,7 @@ export const ChannelInfoModal: React.FC<ChannelInfoModalProps> = ({
 					</Button>
 				)}
 			</div>
+			{showReports && <ChannelReportsDialog channelId={liveChannel.id} onOpenChange={setShowReports} onJumped={() => onOpenChange(false)} />}
 			{showExport && <ExportChatDialog channel={liveChannel} open onOpenChange={setShowExport} />}
 			{showFriendPicker && (
 				<FriendPickerModal

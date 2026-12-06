@@ -27,16 +27,23 @@ import {
 	Check,
 	Clock,
 	Maximize2,
+	Flag,
 } from 'lucide-react';
+import { ReportDialog } from '@/domains/reports/components/report-dialog';
+import { canReportUser } from '@/domains/reports/utils/reports';
+import { useChannelStore } from '@/store/store';
 
 interface UserProfileModalProps {
 	userId: string | null;
+	/** The chat the profile was opened from: the report is then also shown to that channel's admins. */
+	channelId?: string;
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 }
 
 export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 	userId,
+	channelId,
 	open,
 	onOpenChange,
 }) => {
@@ -52,6 +59,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 	const [activePhotoIndex, setActivePhotoIndex] = useState(0);
 	const [actionLoading, setActionLoading] = useState(false);
 	const [isFullscreenOpen, setIsFullscreenOpen] = useState(false);
+	const [showReport, setShowReport] = useState(false);
 
 	const isMe = currentUser?.id === userId;
 
@@ -325,8 +333,21 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 								)}
 							</div>
 
-							{/* Block / Unblock */}
-							<div className="flex justify-end">
+							{/* Report / Block / Unblock */}
+							<div className="flex justify-end gap-1">
+								{userId && canReportUser(userId, currentUser?.id, userId.startsWith('system:')) && (
+									<Button
+										type="button"
+										variant="ghost"
+										size="sm"
+										onClick={() => setShowReport(true)}
+										className="h-7 gap-1 px-2 text-xs text-muted-foreground hover:text-destructive"
+										data-testid="report-user"
+									>
+										<Flag size={13} />
+										<span>{t('reports.report_user')}</span>
+									</Button>
+								)}
 								{relStatus === 'blocked' ? (
 									<Button
 										type="button"
@@ -358,6 +379,9 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 				</div>
 			</ModalShell>
 
+			{showReport && userId && (
+				<ReportDialog target={{ kind: 'user', userId, channel: channelId ? useChannelStore.getState().channels.find((c) => c.id === channelId) : undefined }} onOpenChange={setShowReport} />
+			)}
 			<ProfilePhotoViewerModal
 				open={isFullscreenOpen}
 				onOpenChange={setIsFullscreenOpen}

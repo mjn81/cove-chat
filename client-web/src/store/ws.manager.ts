@@ -33,6 +33,9 @@ import { pinsKey } from '@/domains/pins/hooks/use-pins';
 import { useScheduledStore } from '@/domains/scheduled/store/scheduled.store';
 import { handleDraftUpdate, loadDrafts, resetDrafts, type DraftUpdate } from '@/domains/drafts/draft-sync';
 import { dropReasonKey, type ScheduledUpdate } from '@/domains/scheduled/utils/scheduled';
+import { useSlowModeStore } from '@/domains/slow-mode/store/slow-mode.store';
+import { deadlineAfterOwnMessage, deadlineAfterRefusal, formatCountdown } from '@/domains/slow-mode/utils/slow-mode';
+import type { ReportItem } from '@/domains/reports/utils/reports';
 
 let initialized = false;
 let refreshTimeout: ReturnType<typeof setTimeout> | null = null;
@@ -176,6 +179,11 @@ export function initWebSocket() {
 		const currentUserId = useAuthStore.getState().user?.id;
 		// A message ends that person's typing.
 		useTypingStore.getState().clear(msg.channel_id, msg.sender_id);
+		// Slow mode: my own message (from any of my devices) starts the wait for the next one.
+		if (msg.sender_id === currentUserId) {
+			const next = deadlineAfterOwnMessage(performance.now(), channels.find((c) => c.id === msg.channel_id));
+			if (next !== undefined) useSlowModeStore.getState().set(msg.channel_id, next);
+		}
 
 		// Bump conversation-list recency for every message, including our own
 		// (sent from another session/device), so ordering stays Telegram-like.
@@ -296,7 +304,7 @@ export function initWebSocket() {
 	});
 
 	onWS('channel_update', (payload: any) => {
-		const { type, channel_id, name, description, avatar_id, is_private, members_can_pin } = payload;
+		const { type, channel_id, name, description, avatar_id, is_private, members_can_pin, slow_mode_seconds } = payload;
 		// A bot was installed or removed: its commands and keyboard come or go with it.
 		if (channel_id && (type === 'member_joined' || type === 'member_left')) {
 			const qc = (window as any).queryClient;
@@ -312,6 +320,7 @@ export function initWebSocket() {
 				is_private,
 				// Older servers do not send it: leave the setting alone then.
 				...(typeof members_can_pin === 'boolean' ? { members_can_pin } : {}),
+				...(typeof slow_mode_seconds === 'number' ? { slow_mode_seconds } : {}),
 			});
 		}
 		if (type === 'invite_refused' && channel_id) {
@@ -385,6 +394,14 @@ export function initWebSocket() {
 	// The server refused a message to another server; say why (the optimistic copy is marked failed separately).
 	onWS('message_error', (payload: unknown) => {
 		const code = (payload as { code?: string } | null)?.code;
+		if (code === 'slow_mode') {
+			// Held back by the channel's slow mode: say how long to wait and start the countdown on the send button.
+			const p = payload as { channel_id?: string; retry_after_ms?: number };
+			const deadline = deadlineAfterRefusal(performance.now(), p.retry_after_ms);
+			if (p.channel_id) useSlowModeStore.getState().set(p.channel_id, deadline);
+			toast.error(i18n.t('slowMode.refused', { time: formatCountdown((deadline - performance.now()) / 1000) }));
+			return;
+		}
 		if (code === 'poll_unsupported' || code === 'poll_invalid') {
 			toast.error(i18n.t(pollErrorKey(code)));
 			return;
@@ -471,6 +488,15 @@ export function initWebSocket() {
 		if (update.action === 'dropped') toast.error(i18n.t(dropReasonKey(update.reason)));
 	});
 
+	// The moderation queues (the server's for admins, a channel's for its admins) change: refresh the open ones.
+	onWS('report_update', (payload: unknown) => {
+		const p = payload as { action?: string; report?: ReportItem } | null;
+		const qc = (window as any).queryClient;
+		void qc?.invalidateQueries({ queryKey: ['reports'] });
+		if (p?.action === 'created' && p.report) {
+			toast.info(i18n.t('reports.queue.new_report'), { description: i18n.t(`reports.reasons.${p.report.reason}`) });
+		}
+	});
 	// The user's draft of a chat changed on one of their devices (or here: the event is echoed to every connection).
 	onWS('draft_update', (payload: unknown) => handleDraftUpdate(payload as DraftUpdate));
 
@@ -569,6 +595,7 @@ export function connectWS(token?: string) {
 export function disconnectWS() {
 	wsDisconnect();
 	useScheduledStore.getState().reset();
+	useSlowModeStore.getState().reset();
 	resetDrafts();
 	useAppStore.getState().setWsState('disconnected');
 }

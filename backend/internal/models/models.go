@@ -115,6 +115,9 @@ type Channel struct {
 	// MembersCanPin lets plain members pin and unpin messages in a group channel (default: only admins and the
 	// owner). In a direct message and in Saved Messages everyone in the chat can pin regardless.
 	MembersCanPin bool `json:"members_can_pin,omitempty"`
+	// SlowModeSeconds is the least time a plain member must leave between two messages in a group channel (0 = off;
+	// one of ValidSlowMode). Owners and admins are exempt. Direct chats never have it. See store/slowmode.go.
+	SlowModeSeconds int `json:"slow_mode_seconds,omitempty"`
 	// FedDomain is set on a direct message with a user of another server, and on a mirrored channel: that other
 	// server's domain (of the peer, or of the home server). FedConvID is the identifier both servers use for the
 	// conversation (the channel ID on the server that opened it).
