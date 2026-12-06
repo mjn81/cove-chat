@@ -108,6 +108,7 @@ class WebSocketManager(private val prefs: PreferencesManager) {
     fun connect() {
         if (connectionJob?.isActive == true) return
         connectionJob = scope.launch {
+            val backoff = ReconnectBackoff()
             while (isActive) {
                 val token = prefs.authToken
                 val baseUrl = prefs.serverUrl
@@ -123,6 +124,7 @@ class WebSocketManager(private val prefs: PreferencesManager) {
                         header("Authorization", "Bearer $token")
                     }) {
                         activeSession = this
+                        backoff.reset()
                         _connectionState.emit(true)
 
                         // App-level heartbeat: the hub tracks presence through "ping" frames.
@@ -153,7 +155,8 @@ class WebSocketManager(private val prefs: PreferencesManager) {
                     _authFailedFlow.emit(Unit)
                     return@launch
                 }
-                delay(3000)
+                // Backs off while the server stays unreachable instead of retrying every 3 s forever.
+                delay(backoff.next())
             }
         }
     }

@@ -1,5 +1,6 @@
 import { init, compress, decompress } from '@bokuweb/zstd-wasm';
 import { resolveMime } from '@/domains/files/utils/audio-mime';
+import { closeDecodeContext, createDecodeContext } from '@/utils/audio';
 
 let isZstdReady = false;
 
@@ -203,8 +204,13 @@ async function generateVideoThumbnail(file: File, maxWidth = 48, maxHeight = 48)
 async function generateWaveform(file: File, samples = 60): Promise<Uint8Array | null> {
 	try {
 		const arrayBuffer = await file.arrayBuffer();
-		const audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
-		const audioBuffer = await audioCtx.decodeAudioData(arrayBuffer);
+		const audioCtx = createDecodeContext();
+		let audioBuffer: AudioBuffer;
+		try {
+			audioBuffer = await audioCtx.decodeAudioData(arrayBuffer);
+		} finally {
+			closeDecodeContext(audioCtx);
+		}
 		
 		const channelData = audioBuffer.getChannelData(0);
 		const step = Math.floor(channelData.length / samples);
@@ -220,7 +226,6 @@ async function generateWaveform(file: File, samples = 60): Promise<Uint8Array | 
 			peaks[i] = Math.min(100, Math.floor(max * 100));
 		}
 
-		await audioCtx.close();
 		return peaks;
 	} catch (err) {
 		console.error('Failed to generate waveform:', err);

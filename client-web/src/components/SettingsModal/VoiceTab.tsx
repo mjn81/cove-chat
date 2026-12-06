@@ -43,7 +43,10 @@ export const VoiceTab = () => {
 				}
 
 				// Request permission first to get device labels
-				await navigator.mediaDevices.getUserMedia({ audio: true });
+				// Only needed to unlock device labels. The stream must be released right away: a live mic track keeps
+				// the OS audio pipeline (coreaudiod on macOS) busy for as long as the app runs.
+				const probe = await navigator.mediaDevices.getUserMedia({ audio: true });
+				probe.getTracks().forEach((track) => track.stop());
 				const allDevices = await navigator.mediaDevices.enumerateDevices();
 				const mics = allDevices.filter(d => d.kind === 'audioinput');
 				setDevices(mics);

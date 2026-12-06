@@ -41,6 +41,7 @@ import {
 } from './udp-policy';
 import { createWailsMediaBridge, type MediaBridge, type UdpCallStats } from './udp-bridge';
 import type { WebRTCOptions } from './WebRTCManager';
+import { isPageHidden } from '@/lib/page-activity';
 
 const CONNECT_TIMEOUT_MS = 12_000;
 
@@ -784,6 +785,8 @@ export class UdpMediaManager {
 			return arr.reduce((x, y) => x + y, 0) / arr.length;
 		};
 		this.vadInterval = setInterval(() => {
+			// Speaking halos are only drawn on screen; skip the analyser reads while the window is hidden.
+			if (isPageHidden()) return;
 			const now = Date.now();
 			const store = useVoiceStore.getState();
 			const me = useAuthStore.getState().user?.id;
