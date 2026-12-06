@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { ArrowUpRight, CornerUpLeft, Loader2 } from 'lucide-react';
+import { ArrowUpRight, CornerUpLeft, Link2, Loader2 } from 'lucide-react';
+import { EmptyState } from '@/components/empty-state';
 
 import { Button } from '@/components/ui/button';
 import type { LinkRow } from '@/lib/history-filter';
@@ -54,7 +55,7 @@ export function ChannelLinksList({ rows, memberNames, scanning, complete, failed
 							<span className="text-xs text-muted-foreground">
 								{memberNames?.[r.message.sender_id] || r.message.sender_id}
 								{' · '}
-								{new Date(r.message.sent_at).toLocaleDateString(undefined, { dateStyle: 'medium' })}
+								<bdi dir="ltr">{new Date(r.message.sent_at).toLocaleDateString(undefined, { dateStyle: 'medium' })}</bdi>
 							</span>
 							{snippet(r.message.text) && (
 								<span className="line-clamp-2 break-words text-xs text-muted-foreground">{snippet(r.message.text)}</span>
@@ -84,7 +85,7 @@ export function ChannelLinksList({ rows, memberNames, scanning, complete, failed
 			)}
 			{failed && <p className="text-sm text-destructive">{t('channel.files.load_failed')}</p>}
 			{!scanning && !failed && rows.length === 0 && (
-				<p className="text-sm text-muted-foreground">{t('channel.files.links_empty')}</p>
+				<EmptyState icon={<Link2 />} title={t('channel.files.links_empty')} className="py-8" />
 			)}
 			{!scanning && !complete && !failed && (
 				<Button type="button" variant="ghost" size="sm" onClick={onScanMore}>

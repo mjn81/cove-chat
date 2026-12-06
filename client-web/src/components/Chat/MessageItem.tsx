@@ -6,7 +6,7 @@ import { type Message, type Channel } from '@/types/api';
 import { FileBubble } from './FileBubble';
 import { VideoMessageBubble } from './VideoMessageBubble';
 import { usePinActions, useIsPinned } from '@/domains/pins/hooks/use-pins';
-import { Pin, PinOff, Reply, Pencil, Trash2, Bookmark, CornerUpLeft, Loader2, AlertCircle, Check, CheckCircle2 } from 'lucide-react';
+import { Pin, PinOff, Reply, Pencil, Trash2, Bookmark, CornerUpLeft, CornerUpRight, Loader2, AlertCircle, Check, CheckCircle2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { wsEditMessage, wsDeleteMessage, wsSetReaction } from '@/ws';
 import { toast } from 'sonner';
@@ -41,6 +41,10 @@ import { BotMessage } from '@/domains/bots/components/bot-message';
 import { parsePackShare } from '@/domains/stickers/utils/pack-share';
 import { useEmojiMessageClass } from '@/domains/emoji/hooks/use-emoji-message-class';
 import { useSaveMessage } from '@/domains/messages/hooks/use-save-message';
+import { isSavedChannel } from '@/utils/channel';
+
+/** The first line of a saved message: `↪ Saved from #channel · date`, then the saved text. */
+const SAVED_ATTRIBUTION = /^↪ ([^\n]*)(?:\n([\s\S]*))?$/;
 
 interface MessageItemProps {
 	msg: Message & { text?: string };
@@ -273,6 +277,22 @@ export const MessageItem = memo(
 			<MarkdownText text={text} mode={mode} renderPlain={renderPlain} renderMention={renderMention} />
 		);
 
+		// A message saved to Saved Messages starts with a one-line attribution (see saved-attribution.ts). The arrow
+		// in it would be drawn as a colour emoji, so the line is shown as a quiet header with a proper icon.
+		const renderBody = (text: string) => {
+			const m = isSavedChannel(channel) ? SAVED_ATTRIBUTION.exec(text) : null;
+			if (!m) return renderText(text);
+			return (
+				<>
+					<span data-testid="saved-attribution" className="mb-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+						<CornerUpRight size={12} className="shrink-0" aria-hidden />
+						<bdi className="min-w-0 truncate">{m[1]}</bdi>
+					</span>
+					{m[2] ? renderText(m[2]) : null}
+				</>
+			);
+		};
+
 		return (
 			<div
 				onMouseDown={(e) => {
@@ -469,7 +489,7 @@ export const MessageItem = memo(
 						<div
 							className={`w-full text-center text-transparent group-hover:text-muted-foreground select-none shrink-0 ${isMobile ? 'text-[9px] whitespace-nowrap' : 'pt-1 text-[10px]'}`}
 						>
-							{formatTime(msg.sent_at)}
+							<bdi dir="ltr">{formatTime(msg.sent_at)}</bdi>
 						</div>
 					)}
 				</div>
@@ -528,7 +548,7 @@ export const MessageItem = memo(
 							<span
 								className={`text-muted-foreground shrink-0 ${isMobile ? 'text-[9px] whitespace-nowrap' : 'text-xs'}`}
 							>
-								{formatTime(msg.sent_at)}
+								<bdi dir="ltr">{formatTime(msg.sent_at)}</bdi>
 							</span>
 						</div>
 					)}
@@ -598,7 +618,7 @@ export const MessageItem = memo(
 											{t('chat.copied')}
 										</span>
 									)}
-									{msg.text ? renderText(msg.text) : t('chat.encrypted_placeholder')}
+									{msg.text ? renderBody(msg.text) : t('chat.encrypted_placeholder')}
 									{msg.edited_at && (
 										<span className="text-[10px] text-muted-foreground ms-1 inline-block select-none">
 											{t('chat.edited')}

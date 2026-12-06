@@ -18,6 +18,7 @@ import App from './App.tsx';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from './components/ui/sonner';
+import { AppDirection } from './components/app-direction';
 import { DemoBanner } from './domains/demo/components/demo-banner';
 import { VersionGate } from './domains/system/components/version-gate';
 import { syncTrayLabels } from './domains/desktop/utils/tray-labels';
@@ -44,10 +45,12 @@ createRoot(document.getElementById('root')!).render(
 	<StrictMode>
 		<ErrorBoundary label={i18n.t('errors.boundary_app')}>
 			<QueryClientProvider client={queryClient}>
-				<App />
-				<Toaster dir="auto" />
-				<DemoBanner />
-				<VersionGate />
+				<AppDirection>
+					<App />
+					<Toaster dir="auto" />
+					<DemoBanner />
+					<VersionGate />
+				</AppDirection>
 			</QueryClientProvider>
 		</ErrorBoundary>
 	</StrictMode>,

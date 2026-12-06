@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { FileIcon, Loader2, Mic, Play, Search } from 'lucide-react';
+import { FileIcon, FolderOpen, Loader2, Mic, Play, Search } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { EmptyState } from '@/components/empty-state';
 import { ModalShell } from '@/components/modal-shell';
 import { apiChannelFiles, type ChannelFileKind } from '@/api/client';
 import { cn } from '@/lib/utils';
@@ -123,8 +124,13 @@ export function ChannelFilesTab({
 
 			{filter !== 'links' && files.isLoading && <Loader2 className="animate-spin text-muted-foreground" />}
 			{filter !== 'links' && files.isError && <p className="text-sm text-destructive">{t('channel.files.load_failed')}</p>}
-			{filter !== 'links' && !files.isLoading && !files.isError && shown.length === 0 && (
-				<p className="text-sm text-muted-foreground">{t('channel.files.empty')}</p>
+			{filter !== 'links' && !files.isLoading && !files.isError && shown.length === 0 && (entries.length === 0 || items.length > 0) && (
+				<EmptyState
+					icon={<FolderOpen />}
+					title={t('channel.files.empty')}
+					description={query ? undefined : t('channel.files.empty_hint')}
+					className="py-8"
+				/>
 			)}
 
 			{filter !== 'links' && grid.length > 0 && (

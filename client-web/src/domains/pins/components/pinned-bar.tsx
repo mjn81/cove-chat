@@ -121,7 +121,7 @@ export function PinnedList({ channel, pins, open, onOpenChange, onJump }: Pinned
 								<span className="block truncate text-xs text-muted-foreground">
 									{channel.member_names?.[p.message.sender_id] ?? t('chat.unknown_user')}
 									{' · '}
-									{formatClockTime(p.message.sent_at)}
+									<bdi dir="ltr">{formatClockTime(p.message.sent_at)}</bdi>
 								</span>
 							</button>
 							{allowed && (

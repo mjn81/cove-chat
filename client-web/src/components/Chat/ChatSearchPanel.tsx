@@ -4,6 +4,7 @@ import { CornerUpLeft, Loader2 } from 'lucide-react';
 
 import { DatePicker } from '@/components/date-picker';
 import { Button } from '@/components/ui/button';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useHistoryIndex } from '@/hooks/useHistoryIndex';
 import { NO_FILTERS, filterIndexed, hasActiveFilters, type SearchFilters } from '@/lib/history-filter';
 import type { HasKind } from '@/lib/history-index';
@@ -12,8 +13,8 @@ import type { Channel } from '@/types/api';
 const HAS_KINDS: HasKind[] = ['link', 'file', 'media', 'voice'];
 const PAGE = 100;
 const NO_NAMES: Record<string, string> = {};
-const FIELD =
-	'h-9 min-w-0 rounded-md border border-input bg-background px-2 text-sm text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary';
+// Radix Select has no empty-string item value, so "anyone" gets a sentinel.
+const ANY_SENDER = '__any__';
 
 interface Props {
 	channel: Channel;
@@ -53,14 +54,19 @@ export function ChatSearchPanel({ channel, filters, onFiltersChange, onJump, sho
 					<div className="grid grid-cols-[repeat(auto-fit,minmax(10.5rem,1fr))] gap-2">
 						<label className="flex min-w-0 flex-col gap-1 text-xs text-muted-foreground">
 							{t('chat_search.sender')}
-							<select className={FIELD} value={filters.senderId} onChange={(e) => set({ senderId: e.target.value })}>
-								<option value="">{t('chat_search.any_sender')}</option>
-								{senders.map((id) => (
-									<option key={id} value={id}>
-										{names[id] || id}
-									</option>
-								))}
-							</select>
+							<Select value={filters.senderId || ANY_SENDER} onValueChange={(v) => set({ senderId: v === ANY_SENDER ? '' : v })}>
+								<SelectTrigger className="h-9 px-2" aria-label={t('chat_search.sender')} data-testid="chat-search-sender">
+									<SelectValue />
+								</SelectTrigger>
+								<SelectContent>
+									<SelectItem value={ANY_SENDER}>{t('chat_search.any_sender')}</SelectItem>
+									{senders.map((id) => (
+										<SelectItem key={id} value={id}>
+											{names[id] || id}
+										</SelectItem>
+									))}
+								</SelectContent>
+							</Select>
 						</label>
 						<label className="flex min-w-0 flex-col gap-1 text-xs text-muted-foreground">
 							{t('chat_search.from')}
@@ -117,7 +123,7 @@ export function ChatSearchPanel({ channel, filters, onFiltersChange, onJump, sho
 									<span className="flex items-center gap-1 text-xs text-muted-foreground">
 										<span className="truncate font-medium text-foreground">{names[m.sender_id] || m.sender_id}</span>
 										<span>{'·'}</span>
-										<span className="shrink-0">{new Date(m.sent_at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</span>
+										<span className="shrink-0"><bdi dir="ltr">{new Date(m.sent_at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</bdi></span>
 										<CornerUpLeft size={12} className="ms-auto shrink-0 rtl:-scale-x-100" aria-hidden />
 									</span>
 									<span className="line-clamp-2 break-words text-foreground">

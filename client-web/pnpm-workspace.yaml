@@ -14,3 +14,8 @@ peerDependencyRules:
   # Scoped allowance instead of the old global `legacy-peer-deps=true`.
   allowedVersions:
     '@emoji-mart/react>react': '19'
+
+overrides:
+  # Radix primitives and AppDirection must share ONE copy of this package: two copies mean two React contexts and
+  # DirectionProvider silently stops reaching Select, Tabs and Slider (see src/components/app-direction.test.tsx).
+  '@radix-ui/react-direction': 1.2.0

@@ -115,6 +115,9 @@ export const ChatTopbar: React.FC<ChatTopbarProps> = ({
 	const canAddFriend = isDM && !remoteDomain && otherMemberId !== currentUserId && !isFriend && !isBlocked;
 
 	const isMobile = useMediaQuery('(max-width: 768px)');
+	const searchOpen = isSearching || Boolean(searchQuery) || filtersOpen;
+	// On a phone the open search box takes over the whole header: title and the other buttons step aside.
+	const searchTakesOver = isMobile && searchOpen;
 	const isRightSidebarOpen = useAppStore((state) => state.isRightSidebarOpen);
 	const setRightSidebarOpen = useAppStore((state) => state.setRightSidebarOpen);
 	const setActiveChannel = useChannelStore((state) => state.setActiveChannel);
@@ -143,13 +146,13 @@ export const ChatTopbar: React.FC<ChatTopbarProps> = ({
 	return (
 		<Profiler id="ChatTopbar" onRender={logProfiler}>
 			<div className="desktop-drag flex items-center justify-between gap-1 px-2 sm:px-4 h-12 border-b border-border shrink-0 relative z-10 bg-background">
-				<div className="flex items-center gap-2 min-w-0 flex-1">
+				<div className={searchTakesOver ? 'hidden' : 'flex items-center gap-2 min-w-0 flex-1'}>
 					{isMobile && (
 						<button
 							onClick={() => setActiveChannel(null)}
 							className="p-1 -ms-2 text-muted-foreground hover:text-foreground active:scale-95 transition-transform"
 						>
-							<ChevronLeft size={26} />
+							<ChevronLeft size={26} className="rtl:rotate-180" />
 						</button>
 					)}
 					<div className="flex items-center gap-3 min-w-0">
@@ -214,6 +217,8 @@ export const ChatTopbar: React.FC<ChatTopbarProps> = ({
 									</div>
 									<div
 										className="text-[12px] text-muted-foreground leading-tight truncate max-w-[200px] sm:max-w-xs md:max-w-md mt-0.5"
+										// The description is user text: its own direction decides which end truncates and where punctuation sits.
+										dir={liveChannel.description ? 'auto' : undefined}
 										title={liveChannel.description || undefined}
 									>
 										{remoteDomain ? (
@@ -230,9 +235,9 @@ export const ChatTopbar: React.FC<ChatTopbarProps> = ({
 						)}
 					</div>
 				</div>
-				<div className="flex items-center gap-0.5 sm:gap-1.5 text-muted-foreground shrink-0">
+				<div className={`flex items-center gap-0.5 sm:gap-1.5 text-muted-foreground ${searchTakesOver ? 'min-w-0 flex-1' : 'shrink-0'}`}>
 					{/* Add Friend button if DM and not friends */}
-					{canAddFriend && (
+					{canAddFriend && !searchTakesOver && (
 						isRequested ? (
 							<div
 								className="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center text-muted-foreground select-none"
@@ -290,8 +295,8 @@ export const ChatTopbar: React.FC<ChatTopbarProps> = ({
 					)}
 
 					{/* Search button / input */}
-					{isSearching || searchQuery || filtersOpen ? (
-						<div className="flex items-center bg-secondary/60 rounded-lg px-2.5 h-9 w-44 sm:w-64 md:w-72 ring-1 ring-primary/20 transition-all duration-200">
+					{searchOpen ? (
+						<div className={`flex items-center bg-secondary/60 rounded-lg px-2.5 h-9 ring-1 ring-primary/20 transition-all duration-200 ${searchTakesOver ? 'w-full' : 'w-44 sm:w-64 md:w-72'}`}>
 							<button
 								type="button"
 								onClick={() => {
@@ -366,6 +371,7 @@ export const ChatTopbar: React.FC<ChatTopbarProps> = ({
 						</button>
 					)}
 
+					<div className={searchTakesOver ? 'hidden' : 'contents'}>
 					{isDM && (
 						<button
 							type="button"
@@ -501,6 +507,7 @@ export const ChatTopbar: React.FC<ChatTopbarProps> = ({
 							<Phone size={18} className="opacity-80 hover:opacity-100" />
 						</button>
 					)}
+					</div>
 				</div>
 
 				{showSettings && (

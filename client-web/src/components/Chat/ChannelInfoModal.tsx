@@ -19,7 +19,7 @@ import { Separator } from '@/components/ui/separator';
 import { Avatar, ChannelInitialsAvatar } from '@/components/Avatar';
 import { ModalShell } from '@/components/modal-shell';
 import type { Channel } from '@/types/api';
-import { isDirectMessage } from '@/utils/channel';
+import { getChannelDisplayName, isDirectMessage } from '@/utils/channel';
 import { getFileUrl } from '@/api/client';
 import { useAuthStore } from '@/store/auth.slice';
 import { useChannelStore } from '@/store/channels.slice';
@@ -105,37 +105,55 @@ export const ChannelInfoModal: React.FC<ChannelInfoModalProps> = ({
 		: t('channel.info.unknown');
 
 	const memberCount = liveChannel.members?.length ?? 0;
+	// A direct message has no name of its own: it shows the other person.
+	const displayName = getChannelDisplayName(liveChannel, currentUserId ?? '');
+	const compact = tab === 'files';
+
+	const renderAvatar = (size: number) =>
+		isDM && otherMemberId ? (
+			<Avatar userId={otherMemberId} avatarId={dmAvatarId} size={size} />
+		) : liveChannel.avatar_id ? (
+			<img
+				src={getFileUrl(liveChannel.avatar_id)}
+				alt={liveChannel.name}
+				className="h-full w-full object-cover"
+				draggable={false}
+				onError={(e) => {
+					(e.target as HTMLElement).style.display = 'none';
+				}}
+			/>
+		) : (
+			<ChannelInitialsAvatar id={liveChannel.id} name={displayName} size={size} />
+		);
 
 	return (
 		<ModalShell
 			open={open}
 			onOpenChange={onOpenChange}
-			title={t('channel.info.title', { name: liveChannel.name })}
+			title={t('channel.info.title', { name: getChannelDisplayName(liveChannel, currentUserId ?? '') })}
 			size="lg"
 			chromeless
 		>
-			{/* Banner: flat theme colour, no gradients */}
-			<div className="h-28 w-full bg-primary sm:h-32" />
+			{compact ? (
+				// The Files tab needs the height for its list: a one-line header replaces the banner and big avatar.
+				<div className="flex items-center gap-3 px-5 pb-1 pe-14 pt-4 sm:px-8" data-testid="channel-info-compact-header">
+					<div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-card">
+						{renderAvatar(40)}
+					</div>
+					<h2 className="min-w-0 flex-1 truncate text-lg font-bold leading-tight text-foreground">
+						{displayName}
+					</h2>
+				</div>
+			) : (
+				/* Banner: flat theme colour, no gradients */
+				<div className="h-28 w-full bg-primary sm:h-32" />
+			)}
 
-			<div className="flex min-w-0 flex-col gap-5 px-5 pb-6 sm:px-8 sm:pb-8">
+			<div className={cn('flex min-w-0 flex-col gap-5 px-5 pb-6 sm:px-8 sm:pb-8', compact && 'gap-3 pt-3')}>
 				{/* Avatar & channel type badge */}
-				<div className="relative z-20 -mt-14 flex items-end justify-between gap-3 sm:-mt-16">
+				{!compact && <div className="relative z-20 -mt-14 flex items-end justify-between gap-3 sm:-mt-16">
 					<div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-card bg-card sm:h-28 sm:w-28">
-						{isDM && otherMemberId ? (
-							<Avatar userId={otherMemberId} avatarId={dmAvatarId} size={112} />
-						) : liveChannel.avatar_id ? (
-							<img
-								src={getFileUrl(liveChannel.avatar_id)}
-								alt={liveChannel.name}
-								className="h-full w-full object-cover"
-								draggable={false}
-								onError={(e) => {
-									(e.target as HTMLElement).style.display = 'none';
-								}}
-							/>
-						) : (
-							<ChannelInitialsAvatar id={liveChannel.id} name={liveChannel.name} size={112} />
-						)}
+						{renderAvatar(112)}
 					</div>
 
 					{!isDM && <Badge
@@ -159,15 +177,15 @@ export const ChannelInfoModal: React.FC<ChannelInfoModalProps> = ({
 							</>
 						)}
 					</Badge>}
-				</div>
+				</div>}
 
 				{/* Name & description */}
-				<div className="flex min-w-0 flex-col gap-1.5">
+				{!compact && <div className="flex min-w-0 flex-col gap-1.5">
 					<h2 className="truncate text-xl font-bold leading-tight text-foreground sm:text-2xl">
-						{liveChannel.name}
+						{displayName}
 					</h2>
 					{liveChannel.description ? (
-						<p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-muted-foreground">
+						<p dir="auto" className="whitespace-pre-wrap break-words text-sm leading-relaxed text-muted-foreground">
 							{liveChannel.description}
 						</p>
 					) : (
@@ -175,7 +193,7 @@ export const ChannelInfoModal: React.FC<ChannelInfoModalProps> = ({
 							{t('channel.info.no_description')}
 						</p>
 					)}
-				</div>
+				</div>}
 
 				<div className="flex gap-2" role="tablist">
 					{(['info', 'files'] as const).map((id) => (
@@ -216,7 +234,7 @@ export const ChannelInfoModal: React.FC<ChannelInfoModalProps> = ({
 					<Separator />
 
 					<InfoRow icon={<Calendar size={16} />} label={t('channel.info.created')}>
-						{formattedDate}
+						<bdi dir="ltr">{formattedDate}</bdi>
 					</InfoRow>
 
 					{(liveChannel.effective_retention_days ?? 0) > 0 && (

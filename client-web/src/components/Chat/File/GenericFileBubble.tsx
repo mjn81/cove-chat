@@ -34,11 +34,11 @@ export const GenericFileBubble: React.FC<GenericFileBubbleProps> = ({
 					{meta.name || t('chat.encrypted_file')}
 				</span>
 				<span className="text-xs text-muted-foreground">
-					{(meta.size / 1024).toFixed(1)} KB •{' '}
+					<bdi dir="ltr">{(meta.size / 1024).toFixed(1)} KB</bdi> •{' '}
 					{meta.mime.split('/')[1]?.toUpperCase() || upperForUi(t('chat.media.file'))}
 				</span>
 			</div>
-			<button className="text-muted-foreground hover:text-foreground transition p-1 opacity-0 group-hover:opacity-100 translate-x-2 group-hover:translate-x-0 transition-all duration-200">
+			<button className="text-muted-foreground hover:text-foreground transition p-1 opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100 [@media(hover:none)]:translate-x-0 translate-x-2 rtl:-translate-x-2 group-hover:translate-x-0 transition-all duration-200">
 				<Download size={20} />
 			</button>
 

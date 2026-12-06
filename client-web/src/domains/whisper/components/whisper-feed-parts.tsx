@@ -152,7 +152,7 @@ export const WhisperMessageRow = ({
 							isMobile ? 'whitespace-nowrap text-[9px]' : 'pt-1 text-[10px]',
 						)}
 					>
-						{formatClockTime(message.sentAt)}
+						<bdi dir="ltr">{formatClockTime(message.sentAt)}</bdi>
 					</div>
 				)}
 			</div>
@@ -174,7 +174,7 @@ export const WhisperMessageRow = ({
 								isMobile ? 'whitespace-nowrap text-[9px]' : 'text-xs',
 							)}
 						>
-							<span>{formatClockTime(message.sentAt)}</span>
+							<span><bdi dir="ltr">{formatClockTime(message.sentAt)}</bdi></span>
 							{expiryLabel && (
 								<span
 									className="flex items-center gap-0.5 text-[11px] text-primary/90"
