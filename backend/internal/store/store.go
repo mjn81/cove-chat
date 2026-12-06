@@ -295,20 +295,20 @@ func SavedChannelID(userID string) string {
 // GetOrCreateSavedChannel returns the user's private "Saved Messages" chat, creating it (with its own channel key,
 // the user as its only member and owner, pinned to the top of their list) on first use. created reports whether this
 // call made it. It is idempotent and safe to call concurrently.
-func (s *Store) GetOrCreateSavedChannel(userID string, kek []byte) (ch *models.Channel, created bool, err error) {
+func (s *Store) GetOrCreateSavedChannel(userID string, kek []byte) (ch *models.Channel, prefs []*models.UserChannel, created bool, err error) {
 	// The common case (the chat exists) costs two reads and generates no key.
 	if existing, gerr := s.db.GetChannel(SavedChannelID(userID)); gerr == nil && existing.IsSaved() {
 		if _, uerr := s.db.GetUserChannel(userID, existing.ID); uerr == nil {
-			return existing, false, nil
+			return existing, nil, false, nil
 		}
 	}
 	rawKey, err := crypto.GenerateAES256Key()
 	if err != nil {
-		return nil, false, fmt.Errorf("store: channel key generation failed: %w", err)
+		return nil, nil, false, fmt.Errorf("store: channel key generation failed: %w", err)
 	}
 	encKey, err := crypto.EncryptAES256GCM(kek, rawKey)
 	if err != nil {
-		return nil, false, fmt.Errorf("store: channel key encryption failed: %w", err)
+		return nil, nil, false, fmt.Errorf("store: channel key encryption failed: %w", err)
 	}
 	now := time.Now().UTC()
 	return s.db.EnsureSavedChannel(&models.Channel{

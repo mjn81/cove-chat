@@ -29,6 +29,7 @@ import {
 } from '@/store/store';
 const GroupSettingsModal = lazy(() => import('./GroupSettingsModal').then((m) => ({ default: m.GroupSettingsModal })));
 import { ChannelInfoModal } from './ChannelInfoModal';
+import { SavedChatMenu } from './SavedChatMenu';
 import { isDirectMessage, isSavedChannel, isSystemChannel } from '@/utils/channel';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { isAdmin } from '@/utils/role';
@@ -434,6 +435,8 @@ export const ChatTopbar: React.FC<ChatTopbarProps> = ({
 					{isBotDM && (
 						<BotChatMenu channel={liveChannel} botId={otherMemberId} botName={liveChannel.member_names?.[otherMemberId] ?? ''} />
 					)}
+
+					{isSaved && <SavedChatMenu channel={liveChannel} />}
 
 					{canManage && (
 						<button

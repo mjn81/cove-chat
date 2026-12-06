@@ -298,3 +298,30 @@ func TestSavedMessages_StaysLocal(t *testing.T) {
 		t.Error("a saved chat reports itself as federated")
 	}
 }
+
+func TestSavedMessages_PublishesShiftedPins(t *testing.T) {
+	t.Parallel()
+	srv, _, cleanup := setupWhisperTestServer(t)
+	defer cleanup()
+	tok := registerAndLogin(t, srv, "saved_pins", "Password123!")
+	other := createGroupChannel(t, srv, tok, "other")
+	if c, _ := patchPrefs(t, srv, tok, other, map[string]any{"pinned": true}); c != http.StatusOK {
+		t.Fatalf("pin = %d", c)
+	}
+	// A second device is connected when the first one creates the chat.
+	dev := dialUser(t, "ws"+srv.URL[4:]+"/ws", tok)
+	_, saved := savedChat(t, srv, tok)
+
+	got := map[string]models.ChannelPrefs{}
+	for len(got) < 2 {
+		var p models.ChannelPrefs
+		mustUnmarshal(t, userRead(t, dev, "channel_prefs"), &p)
+		got[p.ChannelID] = p
+	}
+	if p := got[saved.ID]; !p.Pinned || p.PinOrder != 1 {
+		t.Errorf("saved chat prefs event = %+v, want pinned at 1", p)
+	}
+	if p := got[other]; !p.Pinned || p.PinOrder != 2 {
+		t.Errorf("shifted chat prefs event = %+v, want pinned at 2", p)
+	}
+}

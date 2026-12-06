@@ -4,7 +4,9 @@ import com.cove.chat.data.model.Channel
 import com.cove.chat.ui.components.AppLanguage
 import com.cove.chat.ui.components.Translations
 import com.cove.chat.ui.screens.isForwardable
+import com.cove.chat.ui.screens.SelectedMessage
 import com.cove.chat.ui.screens.isSaveable
+import com.cove.chat.ui.screens.selectionActions
 import java.time.ZoneId
 import kotlinx.serialization.json.Json
 import org.junit.After
@@ -81,6 +83,14 @@ class SavedMessagesTest {
         assertFalse(isSaveable("bot"))
     }
 
+    @Test fun selectionBarSavesStickersButDoesNotForwardThem() {
+        val sticker = listOf(SelectedMessage("a", "sticker"))
+        assertTrue(selectionActions(sticker, false).canSave)
+        assertFalse(selectionActions(sticker, false).canForward)
+        assertTrue(selectionActions(sticker + SelectedMessage("b", "text"), false).canSave)
+        assertFalse(selectionActions(sticker + SelectedMessage("b", "bot"), false).canSave)
+    }
+
     // ── channel model ───────────────────────────────────────────────────────────────────────────────────────
 
     @Test fun kindParsesWithAndWithoutTheField() {
@@ -113,7 +123,7 @@ class SavedMessagesTest {
         val keys = listOf(
             "Saved Messages", "Saved from", "Save", "Saved to Saved Messages", "Couldn't save the message.",
             "Save messages here", "Forward or save messages, files and notes here. Only you can see them.",
-            "This isn't available in Saved Messages."
+            "This isn't available in Saved Messages.", "Saved Messages options"
         )
         for (lang in listOf("fa", "ar", "ru", "tr")) {
             val table = Translations.table(lang)

@@ -10,7 +10,7 @@ import (
 )
 
 // EnsureSavedChannel creates a user's "Saved Messages" chat unless it exists already, in ONE transaction, and returns
-// the stored channel and whether this call created it. ch must carry the user's deterministic saved-chat ID; the
+// the stored channel, the membership rows whose pin state changed (the new chat's own and every pinned chat it pushed down, for the caller to publish as channel_prefs) and whether this call created it. ch must carry the user's deterministic saved-chat ID; the
 // caller prepares the key, so a call that finds the chat discards it. Racing callers see exactly one created=true:
 // the engine retries a conflicting transaction, and the retry finds the chat.
 //
@@ -18,11 +18,12 @@ import (
 // already has the maximum number of pinned chats, in which case it is simply not pinned. An existing chat is never
 // touched again, so a user who unpinned it keeps it unpinned. If the channel row exists but the owner's membership
 // does not (an interrupted earlier call), the membership is restored.
-func (d *DB) EnsureSavedChannel(ch *models.Channel, now time.Time) (*models.Channel, bool, error) {
+func (d *DB) EnsureSavedChannel(ch *models.Channel, now time.Time) (*models.Channel, []*models.UserChannel, bool, error) {
 	var out *models.Channel
+	var changed []*models.UserChannel
 	created := false
 	err := d.eng.Update(func(txn engine.Txn) error {
-		out, created = nil, false
+		out, created, changed = nil, false, nil
 		raw, err := txn.Get([]byte(channelKey(ch.ID)))
 		switch {
 		case err == nil:
@@ -60,6 +61,7 @@ func (d *DB) EnsureSavedChannel(ch *models.Channel, now time.Time) (*models.Chan
 			for _, p := range pins {
 				p.UserID = ch.CreatorID
 				p.PinOrder++
+				changed = append(changed, p)
 				pd, err := json.Marshal(p)
 				if err != nil {
 					return err
@@ -77,13 +79,14 @@ func (d *DB) EnsureSavedChannel(ch *models.Channel, now time.Time) (*models.Chan
 		if err := txn.Set([]byte(ucKey(uc.UserID, uc.ChannelID)), data); err != nil {
 			return err
 		}
+		changed = append(changed, uc)
 		if err := indexMember(txn, uc); err != nil {
 			return err
 		}
 		return indexArchived(txn, uc)
 	})
 	if err != nil {
-		return nil, false, err
+		return nil, nil, false, err
 	}
-	return out, created, nil
+	return out, changed, created, nil
 }

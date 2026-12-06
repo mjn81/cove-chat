@@ -301,7 +301,7 @@ fun ChannelListScreen(
                 }
             }
             Box(Modifier.size(40.dp).clickable(onClick = ::openSavedMessages), contentAlignment = Alignment.Center) {
-                Icon(Icons.Outlined.Bookmark, contentDescription = "Saved Messages", tint = c.textMuted)
+                Icon(Icons.Outlined.Bookmark, contentDescription = com.cove.chat.ui.components.t("Saved Messages"), tint = c.textMuted)
             }
             Box(Modifier.size(40.dp).clickable(onClick = onOpenSettings), contentAlignment = Alignment.Center) {
                 Icon(Icons.Outlined.Settings, contentDescription = "Settings", tint = c.textMuted)

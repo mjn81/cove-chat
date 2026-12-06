@@ -30,12 +30,16 @@ const apiErrSavedRestricted = "apiErrors.saved_channel_restricted"
 //	@Router      /api/me/saved [post]
 func (h *Handler) GetOrCreateSavedChannel(w http.ResponseWriter, r *http.Request) {
 	session := auth.SessionFromContext(r.Context())
-	ch, created, err := h.Store.GetOrCreateSavedChannel(session.UserID, h.KEK)
+	ch, prefs, created, err := h.Store.GetOrCreateSavedChannel(session.UserID, h.KEK)
 	if err != nil {
 		writeInternal(w, "saved channel", err, "apiErrors.channel_create_failed")
 		return
 	}
 	status := http.StatusOK
+	// Placing the new chat at the top moved the user's other pinned chats down: their devices get the new order.
+	for _, uc := range prefs {
+		h.publishPrefs(uc)
+	}
 	if created {
 		status = http.StatusCreated
 		// The user's other devices learn of the new chat the way they learn of any channel.
