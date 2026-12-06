@@ -41,6 +41,46 @@ export function clearLinkPreviewCache(): void {
 	cacheStore.clear();
 }
 
+const MAX_PARALLEL_READER_FETCHES = 2;
+const readerInflight = new Map<string, Promise<FetchedPage | null>>();
+const readerWaiting: Array<() => void> = [];
+let readerActive = 0;
+
+async function readerSlot<T>(job: () => Promise<T>): Promise<T> {
+	if (readerActive >= MAX_PARALLEL_READER_FETCHES) await new Promise<void>((res) => readerWaiting.push(res));
+	readerActive++;
+	try {
+		return await job();
+	} finally {
+		readerActive--;
+		readerWaiting.shift()?.();
+	}
+}
+
+/**
+ * Page data for a link of a message that arrived WITHOUT a preview (history, or a sender that could not build one).
+ * Shares the composer's cache, merges identical concurrent requests and runs at most two fetches at a time, so a
+ * screenful of old messages does not burst through the server's per-account rate limit.
+ *
+ * @returns The page, or `null` when there is definitively nothing to show or the fetch failed transiently.
+ */
+export function fetchPageForReader(url: string, serverFetch: boolean): Promise<FetchedPage | null> {
+	const cached = pageCache.get(url);
+	if (cached !== undefined) return Promise.resolve(cached);
+	const running = readerInflight.get(url);
+	if (running) return running;
+	const p = readerSlot(() => fetchPage(url, serverFetch)).then(
+		(res) => {
+			pageCache.set(url, res);
+			return res;
+		},
+		() => null,
+	);
+	readerInflight.set(url, p);
+	void p.finally(() => readerInflight.delete(url));
+	return p;
+}
+
 export interface LinkPreviewChip {
 	/** The previewed link, or null when there is nothing to preview. */
 	url: string | null;

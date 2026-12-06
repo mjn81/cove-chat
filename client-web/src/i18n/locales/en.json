@@ -2048,6 +2048,7 @@
 	"topbar": {
 		"view_profile": "View profile",
 		"view_channel_info": "View channel info",
+		"shared_files": "Shared files and links",
 		"friend_pending": "Friend request pending",
 		"accept_friend": "Accept friend request",
 		"add_friend": "Add friend",
