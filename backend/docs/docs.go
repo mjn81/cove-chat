@@ -5408,7 +5408,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "Paged (` + "`" + `{items, next_cursor}` + "`" + `), **newest first**: the first page is the latest messages and\n` + "`" + `next_cursor` + "`" + ` points at the next older page (it encodes the position of the oldest message returned).\n` + "`" + `next_cursor` + "`" + ` is empty when the start of the conversation was reached. A malformed ` + "`" + `cursor` + "`" + ` or an\nout-of-range ` + "`" + `limit` + "`" + ` is rejected with 400 ` + "`" + `validation_failed` + "`" + `.\nEach message that has emoji reactions carries ` + "`" + `reactions` + "`" + `: ` + "`" + `[{emoji, count, me, user_ids}]` + "`" + ` (emoji in the order\nfirst used, ` + "`" + `me` + "`" + ` for the caller, ` + "`" + `user_ids` + "`" + ` the first 10 reactors; ` + "`" + `count` + "`" + ` is complete). Reactions are added and\nremoved over the WebSocket (` + "`" + `reaction_add` + "`" + ` / ` + "`" + `reaction_remove` + "`" + `, announced as ` + "`" + `reaction_update` + "`" + `).\n**Access:** Channel Member.",
+                "description": "Paged (` + "`" + `{items, next_cursor}` + "`" + `), **newest first**: the first page is the latest messages and\n` + "`" + `next_cursor` + "`" + ` points at the next older page (it encodes the position of the oldest message returned).\n` + "`" + `next_cursor` + "`" + ` is empty when the start of the conversation was reached. A malformed ` + "`" + `cursor` + "`" + ` or an\nout-of-range ` + "`" + `limit` + "`" + ` is rejected with 400 ` + "`" + `validation_failed` + "`" + `.\nEach message that has emoji reactions carries ` + "`" + `reactions` + "`" + `: ` + "`" + `[{emoji, count, me, user_ids}]` + "`" + ` (emoji in the order\nfirst used, ` + "`" + `me` + "`" + ` for the caller, ` + "`" + `user_ids` + "`" + ` the first 10 reactors; ` + "`" + `count` + "`" + ` is complete). Reactions are added and\nremoved over the WebSocket (` + "`" + `reaction_add` + "`" + ` / ` + "`" + `reaction_remove` + "`" + `, announced as ` + "`" + `reaction_update` + "`" + `).\nA ` + "`" + `poll` + "`" + ` message carries its plaintext settings as ` + "`" + `poll` + "`" + ` (` + "`" + `{options, multiple, anonymous, closes_at}` + "`" + `) and its\ntally as ` + "`" + `poll_state` + "`" + `: ` + "`" + `{counts, total_voters, closed, my_votes, voters}` + "`" + `; ` + "`" + `voters` + "`" + ` (per option, the first 100\nuser ids) is present only for a non-anonymous poll, an anonymous poll never lists voters.\n**Access:** Channel Member.",
                 "produces": [
                     "application/json"
                 ],
@@ -8866,6 +8866,17 @@ const docTemplate = `{
                         "type": "integer"
                     }
                 },
+                "poll": {
+                    "description": "Poll holds the settings of a poll message (plaintext metadata, stored with the message). PollState is filled in\nonly when messages are listed, for the one reading them; votes live under their own key (internal/db/polls.go).",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/cove_backend_internal_models.PollSettings"
+                        }
+                    ]
+                },
+                "poll_state": {
+                    "$ref": "#/definitions/cove_backend_internal_models.PollState"
+                },
                 "preview": {
                     "description": "Preview is an opaque blob only the sender's client and the readers' clients understand: nonce(12) followed by\nthe AES-256-GCM encryption, under the channel key, of a link preview (docs/api-standard.md, \"Link previews\").\nThe server stores and returns it untouched and never learns the URL. Text messages only; older clients ignore it.",
                     "type": "array",
@@ -8915,6 +8926,7 @@ const docTemplate = `{
                 "video",
                 "invite",
                 "sticker",
+                "poll",
                 "bot"
             ],
             "x-enum-varnames": [
@@ -8924,8 +8936,58 @@ const docTemplate = `{
                 "MessageTypeVideo",
                 "MessageTypeInvite",
                 "MessageTypeSticker",
+                "MessageTypePoll",
                 "MessageTypeBot"
             ]
+        },
+        "cove_backend_internal_models.PollSettings": {
+            "type": "object",
+            "properties": {
+                "anonymous": {
+                    "type": "boolean"
+                },
+                "closes_at": {
+                    "type": "string"
+                },
+                "multiple": {
+                    "type": "boolean"
+                },
+                "options": {
+                    "type": "integer"
+                }
+            }
+        },
+        "cove_backend_internal_models.PollState": {
+            "type": "object",
+            "properties": {
+                "closed": {
+                    "type": "boolean"
+                },
+                "counts": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
+                },
+                "my_votes": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
+                },
+                "total_voters": {
+                    "type": "integer"
+                },
+                "voters": {
+                    "type": "array",
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
         },
         "cove_backend_internal_models.ReactionSummary": {
             "type": "object",

@@ -289,7 +289,8 @@
 				"invite": "Davet",
 				"sticker": "Çıkartma",
 				"bot": "Bot mesajı",
-				"other": "Mesaj"
+				"other": "Mesaj",
+				"poll": "Anket"
 			}
 		},
 		"next_mention": "Sonraki bahsetmeye git ({{count}})",
@@ -2345,6 +2346,59 @@
 			"federation_not_allowed": "Gönderilmedi: o sunucuya izin verilmiyor.",
 			"federation_peer_removed": "Gönderilmedi: o sunucu kaldırıldı.",
 			"federation_unsupported_type": "Gönderilmedi: bu tür mesaj başka bir sunucuya gönderilemez."
+		}
+	},
+	"poll": {
+		"label": "Anket",
+		"create": "Anket",
+		"create_title": "Anket oluştur",
+		"question": "Soru",
+		"question_placeholder": "Bir soru sorun",
+		"options": "Seçenekler",
+		"option_n": "Seçenek {{n}}",
+		"remove_option": "{{n}}. seçeneği kaldır",
+		"add_option": "Seçenek ekle",
+		"multiple": "Birden çok yanıta izin ver",
+		"multiple_hint": "Kişiler birden fazla seçenek işaretleyebilir.",
+		"anonymous": "Anonim oylama",
+		"anonymous_hint": "Kimin neye oy verdiğini kimse göremez, siz de. Sunucu işletmecisi yine de veritabanında görebilir.",
+		"closes_at": "Kapanış zamanı",
+		"closes_at_hint": "İsteğe bağlı. Oylama bu zamanda durur.",
+		"closes_placeholder": "Kapanış zamanı yok",
+		"send": "Anketi gönder",
+		"draft_error": {
+			"question": "Bir soru yazın.",
+			"options": "En az 2 farklı seçenek ekleyin (en fazla 10).",
+			"close_time": "Kapanış zamanı gelecekte ve bir yıl içinde olmalı."
+		},
+		"unavailable": "Bu anket gösterilemiyor.",
+		"menu": "Anket seçenekleri",
+		"view_votes": "Oyları gör",
+		"retract": "Oyu geri çek",
+		"close": "Anketi kapat",
+		"close_title": "Bu anket kapatılsın mı?",
+		"close_message": "Artık kimse oy veremeyecek. Bu geri alınamaz.",
+		"anonymous_label": "Anonim anket",
+		"public_label": "Herkese açık anket",
+		"multiple_label": "Birden çok yanıt",
+		"single_label": "Tek yanıt",
+		"closed": "Anket kapandı",
+		"closes_on": "Kapanış: {{when}}",
+		"total_votes_one": "{{count}} oy veren",
+		"total_votes_other": "{{count}} oy veren",
+		"vote_count_one": "{{count}} oy",
+		"vote_count_other": "{{count}} oy",
+		"and_more_one": "ve {{count}} kişi daha",
+		"and_more_other": "ve {{count}} kişi daha",
+		"votes_title": "Oylar",
+		"no_voters": "Oy yok",
+		"errors": {
+			"poll_closed": "Bu anket kapalı.",
+			"forbidden": "Bu ankette bunu yapmanıza izin yok.",
+			"not_found": "Bu anket artık yok.",
+			"poll_unsupported": "Anketler başka sunucularla paylaşılan sohbetlerde kullanılamaz.",
+			"poll_invalid": "Anket ya da seçiminiz geçerli değil.",
+			"failed": "Anket güncellenemedi. Tekrar deneyin."
 		}
 	}
 }

@@ -29,6 +29,7 @@ import { UserProfileModal } from '../UserProfileModal';
 import { EmojiText } from '@/domains/emoji/components/emoji';
 import { BigEmoji } from '@/domains/emoji/components/big-emoji';
 import { StickerMessage } from '@/domains/stickers/components/sticker-message';
+import { PollMessage } from '@/domains/polls/components/poll-message';
 import { PackShareCard } from '@/domains/stickers/components/pack-share-card';
 import { BotBadge } from '@/domains/bots/components/bot-badge';
 import { DeliveryStatus } from '@/domains/federation/components/delivery-status';
@@ -637,6 +638,7 @@ export const MessageItem = memo(
 					)}
 					{msg.type === 'invite' && <InviteMessage text={msg.text} />}
 				{msg.type === 'sticker' && <StickerMessage text={msg.text} />}
+					{msg.type === 'poll' && <PollMessage msg={msg} channel={channel} />}
 					{msg.type === 'bot' && (
 						<BotMessage
 							text={msg.text}

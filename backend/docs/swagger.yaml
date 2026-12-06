@@ -181,6 +181,14 @@ definitions:
         items:
           type: integer
         type: array
+      poll:
+        allOf:
+        - $ref: '#/definitions/cove_backend_internal_models.PollSettings'
+        description: |-
+          Poll holds the settings of a poll message (plaintext metadata, stored with the message). PollState is filled in
+          only when messages are listed, for the one reading them; votes live under their own key (internal/db/polls.go).
+      poll_state:
+        $ref: '#/definitions/cove_backend_internal_models.PollState'
       preview:
         description: |-
           Preview is an opaque blob only the sender's client and the readers' clients understand: nonce(12) followed by
@@ -220,6 +228,7 @@ definitions:
     - video
     - invite
     - sticker
+    - poll
     - bot
     type: string
     x-enum-varnames:
@@ -229,7 +238,40 @@ definitions:
     - MessageTypeVideo
     - MessageTypeInvite
     - MessageTypeSticker
+    - MessageTypePoll
     - MessageTypeBot
+  cove_backend_internal_models.PollSettings:
+    properties:
+      anonymous:
+        type: boolean
+      closes_at:
+        type: string
+      multiple:
+        type: boolean
+      options:
+        type: integer
+    type: object
+  cove_backend_internal_models.PollState:
+    properties:
+      closed:
+        type: boolean
+      counts:
+        items:
+          type: integer
+        type: array
+      my_votes:
+        items:
+          type: integer
+        type: array
+      total_voters:
+        type: integer
+      voters:
+        items:
+          items:
+            type: string
+          type: array
+        type: array
+    type: object
   cove_backend_internal_models.ReactionSummary:
     properties:
       count:
@@ -5990,6 +6032,9 @@ paths:
         Each message that has emoji reactions carries `reactions`: `[{emoji, count, me, user_ids}]` (emoji in the order
         first used, `me` for the caller, `user_ids` the first 10 reactors; `count` is complete). Reactions are added and
         removed over the WebSocket (`reaction_add` / `reaction_remove`, announced as `reaction_update`).
+        A `poll` message carries its plaintext settings as `poll` (`{options, multiple, anonymous, closes_at}`) and its
+        tally as `poll_state`: `{counts, total_voters, closed, my_votes, voters}`; `voters` (per option, the first 100
+        user ids) is present only for a non-anonymous poll, an anonymous poll never lists voters.
         **Access:** Channel Member.
       parameters:
       - description: Channel ID

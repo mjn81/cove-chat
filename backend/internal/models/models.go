@@ -320,12 +320,16 @@ const (
 	// MessageTypeSticker carries a sticker (an encrypted JSON body `{pack_id, sticker_id, file_id}`). It renders as a
 	// large image without a bubble and cannot be edited, so what was sent is what is shown.
 	MessageTypeSticker MessageType = "sticker"
+	// MessageTypePoll carries a poll. The question and the options are encrypted message content (a JSON body
+	// `{q, o:[...]}` the server never reads); the settings the server must validate votes against travel as plaintext
+	// `poll` metadata next to the ciphertext. It cannot be edited.
+	MessageTypePoll MessageType = "poll"
 )
 
 // Valid reports whether t is one of the message types clients may send.
 func (t MessageType) Valid() bool {
 	switch t {
-	case MessageTypeText, MessageTypeFile, MessageTypeVoice, MessageTypeVideo, MessageTypeInvite, MessageTypeSticker:
+	case MessageTypeText, MessageTypeFile, MessageTypeVoice, MessageTypeVideo, MessageTypeInvite, MessageTypeSticker, MessageTypePoll:
 		return true
 	}
 	return false
@@ -352,6 +356,10 @@ type Message struct {
 	// Reactions is filled in only when messages are listed, for the one reading them; it is never stored on the
 	// message record (reactions live under their own keys, see internal/db/reactions.go).
 	Reactions []ReactionSummary `json:"reactions,omitempty"`
+	// Poll holds the settings of a poll message (plaintext metadata, stored with the message). PollState is filled in
+	// only when messages are listed, for the one reading them; votes live under their own key (internal/db/polls.go).
+	Poll      *PollSettings `json:"poll,omitempty"`
+	PollState *PollState    `json:"poll_state,omitempty"`
 	// Mentions, MentionEveryone and MentionHere say who the message mentions. They are plaintext metadata sent by the
 	// author's client next to the ciphertext, validated by the server (members only, @everyone / @here only when the
 	// sender may). The server therefore knows WHO is mentioned, like it knows the sender and the recipients, but still
@@ -411,6 +419,36 @@ type ReactionSummary struct {
 	Count   int      `json:"count"`
 	Me      bool     `json:"me"`
 	UserIDs []string `json:"user_ids"`
+}
+
+// Poll limits, enforced by the server.
+const (
+	MinPollOptions = 2
+	MaxPollOptions = 10
+	// MaxPollDuration is the furthest in the future a poll's close time can be.
+	MaxPollDuration = 365 * 24 * time.Hour
+	// PollVotersShown is how many voter ids a listed non-anonymous poll carries per option (counts are complete).
+	PollVotersShown = 100
+)
+
+// PollSettings is the plaintext, server-validated part of a poll. Options is how many options the encrypted body
+// lists; votes refer to them by index (0-based) so the server never sees option text.
+type PollSettings struct {
+	Options   int        `json:"options"`
+	Multiple  bool       `json:"multiple"`
+	Anonymous bool       `json:"anonymous"`
+	ClosesAt  *time.Time `json:"closes_at,omitempty"`
+}
+
+// PollState is the vote tally of a poll as listed for one viewer. MyVotes are the viewer's own option indexes. Voters
+// (per option, capped at PollVotersShown) is present only for a non-anonymous poll; an anonymous poll never exposes
+// who voted for what, to anybody.
+type PollState struct {
+	Counts      []int      `json:"counts"`
+	TotalVoters int        `json:"total_voters"`
+	Closed      bool       `json:"closed"`
+	MyVotes     []int      `json:"my_votes"`
+	Voters      [][]string `json:"voters,omitempty"`
 }
 
 // Delivery states of a message sent to another server.

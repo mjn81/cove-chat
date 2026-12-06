@@ -19,7 +19,8 @@ class ApiStandardTest {
 
     @Test fun unknownMessageTypesAreNotRenderable() {
         listOf("text", "file", "voice", "video", "invite").forEach { assertTrue(ApiStandard.isKnownMessageType(it)) }
-        assertFalse(ApiStandard.isKnownMessageType("poll"))
+        assertTrue(ApiStandard.isKnownMessageType("poll"))
+        assertFalse(ApiStandard.isKnownMessageType("hologram"))
     }
 
     @Test fun versionsCompareNumerically() {

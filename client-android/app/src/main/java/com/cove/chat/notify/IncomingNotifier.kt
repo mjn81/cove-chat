@@ -31,5 +31,5 @@ suspend fun CoveApp.notifyIncoming(m: Message) {
         val chat = if (channel?.isDirectMessage == false) "#$title" else title
         com.cove.chat.ui.components.t("{sender} mentioned you in {chat}").replace("{sender}", sender).replace("{chat}", chat)
     } else null
-    notificationHelper.showMessage(m.channelId, title, channel?.isDirectMessage == false, sender, m.previewText(), avatar = photo, mentionHeadline = headline)
+    notificationHelper.showMessage(m.channelId, title, channel?.isDirectMessage == false, sender, m.previewText().let { if (m.type == "text") it else com.cove.chat.ui.components.t(it) }, avatar = photo, mentionHeadline = headline)
 }

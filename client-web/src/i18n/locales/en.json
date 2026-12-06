@@ -289,7 +289,8 @@
 				"invite": "Invitation",
 				"sticker": "Sticker",
 				"bot": "Bot message",
-				"other": "Message"
+				"other": "Message",
+				"poll": "Poll"
 			}
 		},
 		"next_mention": "Jump to next mention ({{count}})",
@@ -2345,6 +2346,59 @@
 			"federation_not_allowed": "Not sent: that server is not allowed.",
 			"federation_peer_removed": "Not sent: that server was removed.",
 			"federation_unsupported_type": "Not sent: this kind of message cannot go to another server."
+		}
+	},
+	"poll": {
+		"label": "Poll",
+		"create": "Poll",
+		"create_title": "Create poll",
+		"question": "Question",
+		"question_placeholder": "Ask a question",
+		"options": "Options",
+		"option_n": "Option {{n}}",
+		"remove_option": "Remove option {{n}}",
+		"add_option": "Add option",
+		"multiple": "Allow multiple answers",
+		"multiple_hint": "People can pick more than one option.",
+		"anonymous": "Anonymous voting",
+		"anonymous_hint": "Nobody sees who voted for what, not even you. The server operator can still see it in the database.",
+		"closes_at": "Close at",
+		"closes_at_hint": "Optional. Voting stops at this time.",
+		"closes_placeholder": "No closing time",
+		"send": "Send poll",
+		"draft_error": {
+			"question": "Write a question.",
+			"options": "Add at least 2 different options (up to 10).",
+			"close_time": "The closing time must be in the future and within a year."
+		},
+		"unavailable": "This poll cannot be shown.",
+		"menu": "Poll options",
+		"view_votes": "View votes",
+		"retract": "Retract vote",
+		"close": "Close poll",
+		"close_title": "Close this poll?",
+		"close_message": "Nobody will be able to vote any more. This cannot be undone.",
+		"anonymous_label": "Anonymous poll",
+		"public_label": "Public poll",
+		"multiple_label": "Multiple answers",
+		"single_label": "One answer",
+		"closed": "Poll closed",
+		"closes_on": "Closes {{when}}",
+		"total_votes_one": "{{count}} voter",
+		"total_votes_other": "{{count}} voters",
+		"vote_count_one": "{{count}} vote",
+		"vote_count_other": "{{count}} votes",
+		"and_more_one": "and {{count}} more",
+		"and_more_other": "and {{count}} more",
+		"votes_title": "Votes",
+		"no_voters": "No votes",
+		"errors": {
+			"poll_closed": "This poll is closed.",
+			"forbidden": "You are not allowed to do that in this poll.",
+			"not_found": "This poll no longer exists.",
+			"poll_unsupported": "Polls are not available in chats shared with other servers.",
+			"poll_invalid": "The poll or your choice is not valid.",
+			"failed": "Could not update the poll. Try again."
 		}
 	}
 }

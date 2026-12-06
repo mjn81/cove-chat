@@ -75,6 +75,7 @@ class TurkishTranslationsTest {
             "Shared with 2 servers", "Shared with other servers: b.fed.test", "Archived (3)", "and 3 more",
             "bob is typing", "bob and amy are typing", "5 people are typing", "Pinned 2/5", "bob pinned a message", "Link preview: Example",
             "3 new messages", "3 new", "Seen by 5 people", "Seen by bob",
+            "3 votes", "3 voters", "Option 2", "📊 Poll: Where?",
         )
         val used = mutableSetOf<Pattern>()
         for (sample in samples) {

@@ -90,6 +90,22 @@ class WebSocketManager(private val prefs: PreferencesManager) {
     private val _pinsFlow = MutableSharedFlow<com.cove.chat.data.model.PinsUpdate>(extraBufferCapacity = 16)
     val pinsFlow: SharedFlow<com.cove.chat.data.model.PinsUpdate> = _pinsFlow.asSharedFlow()
 
+    /** `poll_update`: the tally of a poll changed (someone voted or retracted, or it closed). */
+    private val _pollUpdateFlow = MutableSharedFlow<com.cove.chat.polls.PollUpdate>(extraBufferCapacity = 64)
+    val pollUpdateFlow: SharedFlow<com.cove.chat.polls.PollUpdate> = _pollUpdateFlow.asSharedFlow()
+
+    /** `poll_me`: my own selection in a poll (sent only to my connections). */
+    private val _pollMeFlow = MutableSharedFlow<com.cove.chat.polls.PollMe>(extraBufferCapacity = 64)
+    val pollMeFlow: SharedFlow<com.cove.chat.polls.PollMe> = _pollMeFlow.asSharedFlow()
+
+    /** `poll_error`: the server refused my vote or close. */
+    private val _pollErrorFlow = MutableSharedFlow<com.cove.chat.polls.PollError>(extraBufferCapacity = 16)
+    val pollErrorFlow: SharedFlow<com.cove.chat.polls.PollError> = _pollErrorFlow.asSharedFlow()
+
+    /** `message_error`: the server refused a message I sent (e.g. a poll in a shared chat). */
+    private val _messageErrorFlow = MutableSharedFlow<com.cove.chat.polls.MessageError>(extraBufferCapacity = 16)
+    val messageErrorFlow: SharedFlow<com.cove.chat.polls.MessageError> = _messageErrorFlow.asSharedFlow()
+
     /** Whisper (ephemeral E2EE) relay events, handled by WhisperManager. */
     private val _whisperFlow = MutableSharedFlow<Pair<String, JsonElement>>(extraBufferCapacity = 64)
     val whisperFlow: SharedFlow<Pair<String, JsonElement>> = _whisperFlow.asSharedFlow()
@@ -247,6 +263,10 @@ class WebSocketManager(private val prefs: PreferencesManager) {
                 "message_delete" -> _messageDeleteFlow.emit(json.decodeFromJsonElement<MessageDeletePayload>(payload))
                 "reaction_update" -> _reactionFlow.emit(json.decodeFromJsonElement<com.cove.chat.data.model.ReactionUpdate>(payload))
                 "reaction_error" -> _reactionErrorFlow.emit(json.decodeFromJsonElement<com.cove.chat.data.model.ReactionError>(payload))
+                "poll_update" -> _pollUpdateFlow.emit(json.decodeFromJsonElement<com.cove.chat.polls.PollUpdate>(payload))
+                "poll_me" -> _pollMeFlow.emit(json.decodeFromJsonElement<com.cove.chat.polls.PollMe>(payload))
+                "poll_error" -> _pollErrorFlow.emit(json.decodeFromJsonElement<com.cove.chat.polls.PollError>(payload))
+                "message_error" -> _messageErrorFlow.emit(json.decodeFromJsonElement<com.cove.chat.polls.MessageError>(payload))
                 "pins_update" -> _pinsFlow.emit(json.decodeFromJsonElement<com.cove.chat.data.model.PinsUpdate>(payload))
                 "channel_update", "channel_delete" -> _channelsChangedFlow.emit(Unit)
                 "channel_prefs" -> _channelPrefsFlow.emit(json.decodeFromJsonElement<com.cove.chat.data.model.ChannelPrefs>(payload))
@@ -283,7 +303,8 @@ class WebSocketManager(private val prefs: PreferencesManager) {
         replyToId: String? = null,
         mentions: com.cove.chat.ui.screens.MentionExtractor.Result = com.cove.chat.ui.screens.MentionExtractor.Result.NONE,
         /** Encrypted link preview (text messages only); see LinkPreviewPayload. */
-        preview: String? = null
+        preview: String? = null,
+        poll: com.cove.chat.polls.PollSettings? = null
     ): Boolean {
         val (ciphertext, nonce) = CryptoManager.encryptMessage(channelId, text) ?: return false
         val payload = OutboundChatMessagePayload(
@@ -296,7 +317,8 @@ class WebSocketManager(private val prefs: PreferencesManager) {
             mentions = mentions.userIds,
             mentionEveryone = mentions.everyone,
             mentionHere = mentions.here,
-            preview = if (type == "text") preview else null
+            preview = if (type == "text") preview else null,
+            poll = poll
         )
         return sendSignaling("message", json.encodeToJsonElement(payload))
     }
@@ -339,6 +361,14 @@ class WebSocketManager(private val prefs: PreferencesManager) {
             if (add) "reaction_add" else "reaction_remove",
             json.encodeToJsonElement(com.cove.chat.data.model.OutboundReactionPayload(channelId, messageId, emoji))
         )
+
+    /** Sets my WHOLE selection in a poll ([optionIndexes] empty = retract); the server answers with `poll_me` and `poll_update`. */
+    suspend fun sendPollVote(channelId: String, messageId: String, optionIndexes: List<Int>): Boolean =
+        sendSignaling("poll_vote", json.encodeToJsonElement(com.cove.chat.polls.OutboundPollVote(channelId, messageId, optionIndexes)))
+
+    /** Closes a poll early (its creator, or an admin or owner of the chat). */
+    suspend fun sendPollClose(channelId: String, messageId: String): Boolean =
+        sendSignaling("poll_close", json.encodeToJsonElement(com.cove.chat.polls.OutboundPollClose(channelId, messageId)))
 
     suspend fun sendSignaling(type: String, payload: JsonElement): Boolean {
         val outMsg = OutboundWSMessage(type = type, payload = payload)
