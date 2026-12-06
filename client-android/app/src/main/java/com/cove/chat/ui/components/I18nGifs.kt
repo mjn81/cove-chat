@@ -35,7 +35,7 @@ internal val GifsAr: Map<String, String> = mapOf(
 )
 
 internal val GifsRu: Map<String, String> = mapOf(
-    "GIFs" to "GIF",
+    "GIFs" to "GIF-анимации",
     "Search GIFs" to "Поиск GIF",
     "Clear search" to "Очистить поиск",
     "Trending" to "В тренде",
