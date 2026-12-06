@@ -47,6 +47,7 @@
 		"sign_in": "Giriş yap",
 		"errors": {
 			"required": "Kullanıcı adı ve şifre gereklidir",
+			"username_length": "Kullanıcı adı en az 3 karakter olmalıdır",
 			"password_length": "Şifre en az 8 karakter olmalıdır",
 			"passwords_mismatch": "Şifreler eşleşmiyor",
 			"invalid_credentials": "Girdiğiniz kullanıcı adı veya şifre hatalı",
@@ -472,7 +473,7 @@
 	},
 	"empty_state": {
 		"title": "Cove'a hoş geldiniz",
-		"description": "Soldan bir sohbet seçin veya yenisini başlatmak için ✏️ simgesine tıklayın."
+		"description": "Bir sohbet seçin veya yenisini başlatmak için + simgesini kullanın."
 	},
 	"errors": {
 		"upload_failed": "Yükleme başarısız",

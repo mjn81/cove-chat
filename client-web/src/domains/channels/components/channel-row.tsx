@@ -83,7 +83,7 @@ const RowBadges = ({ hasVoice, isCollapsed, unreadCount, muted, mentioned }: Row
 			<div
 				className={cn(
 					'absolute -top-1 -end-1 z-10 flex h-[16px] min-w-[16px] items-center justify-center rounded-full border-2 border-secondary px-1 text-[10px] font-bold leading-none tabular-nums shadow-sm',
-					muted && !mentioned ? 'bg-muted-foreground/50 text-background' : 'bg-primary text-primary-foreground',
+					muted && !mentioned ? 'bg-muted-foreground text-background' : 'bg-primary text-primary-foreground',
 				)}
 			>
 				{mentioned ? '@' : unreadCount > 9 ? '9+' : unreadCount}
@@ -195,7 +195,7 @@ export const ChannelRow = memo(
 							<span
 								className={cn(
 									'rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums',
-									muted ? 'bg-muted-foreground/50 text-background' : 'bg-primary text-primary-foreground',
+									muted ? 'bg-muted-foreground text-background' : 'bg-primary text-primary-foreground',
 								)}
 							>
 								{unreadCount}
@@ -224,6 +224,9 @@ export const ChannelRow = memo(
 						)}
 					</div>
 					<span
+						// Message text follows its own script: an English preview in an RTL UI would otherwise
+						// push its punctuation and ellipsis to the wrong end.
+						dir="auto"
 						className={cn(
 							'mt-0.5 truncate text-[11px] leading-tight',
 							hasVoice ? 'font-medium text-success' : 'text-muted-foreground/80',
@@ -250,7 +253,7 @@ export const ChannelRow = memo(
 					<div
 						className={cn(
 							'pointer-events-none flex h-[19px] min-w-[19px] shrink-0 select-none items-center justify-center rounded-[5px] px-1 text-[11.5px] font-bold leading-none tabular-nums shadow-sm',
-							muted ? 'bg-muted-foreground/50 text-background' : 'bg-primary text-primary-foreground',
+							muted ? 'bg-muted-foreground text-background' : 'bg-primary text-primary-foreground',
 						)}
 					>
 						<span className="flex -translate-y-[0.5px] items-center justify-center leading-none">

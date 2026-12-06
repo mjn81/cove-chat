@@ -47,6 +47,7 @@
 		"sign_in": "Sign in",
 		"errors": {
 			"required": "Username and password are required",
+			"username_length": "Username must be at least 3 characters",
 			"password_length": "Password must be at least 8 characters",
 			"passwords_mismatch": "Passwords do not match",
 			"invalid_credentials": "The username or password you entered is incorrect",
@@ -472,7 +473,7 @@
 	},
 	"empty_state": {
 		"title": "Welcome to Cove",
-		"description": "Select a conversation on the left, or click ✏️ to start a new one."
+		"description": "Select a conversation, or use + to start a new one."
 	},
 	"errors": {
 		"upload_failed": "Upload failed",

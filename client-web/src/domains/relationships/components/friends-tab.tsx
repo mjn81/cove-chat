@@ -47,7 +47,8 @@ export const FriendsTab = ({ onCloseModal }: FriendsTabProps) => {
 		if (await startDM(userId)) onCloseModal?.();
 	};
 
-	const triggerClass = 'flex-1 gap-1.5 text-xs';
+	// min-w-0 + smaller padding and no icons below sm: four nowrap tabs are wider than a 375px phone otherwise.
+	const triggerClass = 'min-w-0 flex-1 gap-1.5 px-1.5 text-xs sm:px-3';
 
 	return (
 		<div className="mx-auto w-full max-w-[540px] pb-8 animate-in fade-in slide-in-from-right-4 duration-300">
@@ -56,22 +57,22 @@ export const FriendsTab = ({ onCloseModal }: FriendsTabProps) => {
 			<Tabs value={tab} onValueChange={(v) => setTab(v as SubTab)}>
 				<TabsList className="mb-4 flex h-auto w-full">
 					<TabsTrigger value="friends" className={triggerClass}>
-						<Users size={14} />
+						<Users size={14} className="hidden sm:block" />
 						<span>{t('friends.tab_friends')}</span>
 						<Count value={friends.length} />
 					</TabsTrigger>
 					<TabsTrigger value="pending" className={triggerClass}>
-						<Clock size={14} />
+						<Clock size={14} className="hidden sm:block" />
 						<span>{t('friends.tab_pending')}</span>
 						<Count value={incomingRequests.length} highlight />
 					</TabsTrigger>
 					<TabsTrigger value="sent" className={triggerClass}>
-						<UserPlus size={14} />
+						<UserPlus size={14} className="hidden sm:block" />
 						<span>{t('friends.tab_sent')}</span>
 						<Count value={sent.length} />
 					</TabsTrigger>
 					<TabsTrigger value="blocked" className={triggerClass}>
-						<ShieldAlert size={14} />
+						<ShieldAlert size={14} className="hidden sm:block" />
 						<span>{t('friends.tab_blocked')}</span>
 						<Count value={blocked.length} />
 					</TabsTrigger>
