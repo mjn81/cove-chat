@@ -7,7 +7,11 @@ import { FileBubble } from './FileBubble';
 import { VideoMessageBubble } from './VideoMessageBubble';
 import { Reply, Pencil, Trash2, Bookmark, CornerUpLeft, Loader2, AlertCircle, Check, CheckCircle2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { wsEditMessage, wsDeleteMessage } from '@/ws';
+import { wsEditMessage, wsDeleteMessage, wsSetReaction } from '@/ws';
+import { toast } from 'sonner';
+import { ReactionPicker } from '@/domains/reactions/components/reaction-picker';
+import { ReactionChips } from '@/domains/reactions/components/reaction-chips';
+import { reactionBlock, reactionErrorKey, reactionToggle } from '@/domains/reactions/utils/reactions';
 import { JoinPreview } from './JoinPreview';
 import { InviteMessage } from './InviteMessage';
 import { UnknownMessage } from '@/domains/messages/components/unknown-message';
@@ -62,6 +66,8 @@ export const MessageItem = memo(
 		const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 		const [editValue, setEditValue] = useState(msg.text || '');
 		const [showMobileMenu, setShowMobileMenu] = useState(false);
+		// The reaction popover is portalled out of the toolbar, so the toolbar must stay up while it is open.
+		const [pickerOpen, setPickerOpen] = useState(false);
 		const [dragX, setDragX] = useState(0);
 		const isOwn = user?.id === msg.sender_id;
 		const packShareId = msg.type === 'text' ? parsePackShare(msg.text) : null;
@@ -166,6 +172,21 @@ export const MessageItem = memo(
 		};
 
 		const { t } = useTranslation();
+		// Reactions are not relayed to other servers yet, so a shared channel offers none.
+		const canReact = otherServers(channel).length === 0;
+		/** Toggles my reaction. The chip changes when the server's reaction_update arrives (no optimistic update). */
+		const react = useCallback(
+			(emoji: string) => {
+				const action = reactionToggle(msg.reactions, emoji);
+				const blocked = action === 'add' ? reactionBlock(msg.reactions, emoji) : null;
+				if (blocked) {
+					toast.error(t(reactionErrorKey(blocked)));
+					return;
+				}
+				wsSetReaction(channel.id, msg.id, emoji, action === 'add');
+			},
+			[channel.id, msg.id, msg.reactions, t],
+		);
 		const [copied, setCopied] = useState(false);
 		const [profileUserId, setProfileUserId] = useState<string | null>(null);
 
@@ -312,19 +333,28 @@ export const MessageItem = memo(
 					{!isEditing && !msg.pending && !selecting && (
 						<div
 							className={`absolute end-4 -top-3 items-center gap-0.5 bg-background border border-border rounded-md shadow-lg overflow-hidden z-20 ${
-								showMobileMenu && isMobile
+								(showMobileMenu && isMobile) || pickerOpen
 									? 'flex animate-in zoom-in-95 duration-150'
 									: 'hidden group-hover:flex'
 							}`}
 							style={{ transform: `translateX(${-dragX}px)` }} // Counter-translate to keep it visible
 						>
+						{canReact && (
+							<ReactionPicker
+								onPick={(emoji) => {
+									react(emoji);
+									if (isMobile) setShowMobileMenu(false);
+								}}
+								onOpenChange={setPickerOpen}
+							/>
+						)}
 						<button
 							onClick={(e) => {
 								e.stopPropagation();
 								onReply?.(msg);
 								if (isMobile) setShowMobileMenu(false);
 							}}
-							className="p-1.5 hover:bg-accent text-muted-foreground hover:text-foreground transition-colors"
+							className="p-1.5 hover:bg-accent text-muted-foreground hover:text-foreground transition-colors border-s border-border"
 							title={t('chat.action_reply')}
 						>
 							<Reply size={14} />
@@ -588,7 +618,10 @@ export const MessageItem = memo(
 					{msg.type === 'video' && (
 						<VideoMessageBubble msg={msg} />
 					)}
-					{/* Text messages carry the tick inline (above); the block form is for bubbles without a text flow. */}
+					{!msg.pending && msg.reactions && msg.reactions.length > 0 && (
+							<ReactionChips reactions={msg.reactions} names={channel.member_names} onToggle={react} />
+						)}
+						{/* Text messages carry the tick inline (above); the block form is for bubbles without a text flow. */}
 					{isOwn && otherServers(channel).length > 0 && !msg.pending && msg.type !== 'text' && (
 						<DeliveryStatus msg={msg} domain={otherServers(channel).join(', ')} inline={false} />
 					)}

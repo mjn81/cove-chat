@@ -329,6 +329,28 @@ type Message struct {
 	// "delivered", or "failed" with DeliveryError saying why. Empty for everything else.
 	Delivery      string `json:"delivery,omitempty"`
 	DeliveryError string `json:"delivery_error,omitempty"`
+	// Reactions is filled in only when messages are listed, for the one reading them; it is never stored on the
+	// message record (reactions live under their own keys, see internal/db/reactions.go).
+	Reactions []ReactionSummary `json:"reactions,omitempty"`
+}
+
+// Reaction limits, enforced by the server.
+const (
+	// MaxReactionsPerMessage is how many distinct emoji one message can carry.
+	MaxReactionsPerMessage = 20
+	// MaxReactionsPerUser is how many different emoji one user can put on one message.
+	MaxReactionsPerUser = 3
+	// ReactionUserIDsShown is how many reactor ids a listed message carries per emoji (the count is always complete).
+	ReactionUserIDsShown = 10
+)
+
+// ReactionSummary is one emoji's reactions on a message, as listed for one viewer. Emoji is a unicode emoji or a
+// custom emoji written `:name:`.
+type ReactionSummary struct {
+	Emoji   string   `json:"emoji"`
+	Count   int      `json:"count"`
+	Me      bool     `json:"me"`
+	UserIDs []string `json:"user_ids"`
 }
 
 // Delivery states of a message sent to another server.

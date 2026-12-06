@@ -5338,7 +5338,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "Paged (` + "`" + `{items, next_cursor}` + "`" + `), **newest first**: the first page is the latest messages and\n` + "`" + `next_cursor` + "`" + ` points at the next older page (it encodes the position of the oldest message returned).\n` + "`" + `next_cursor` + "`" + ` is empty when the start of the conversation was reached. A malformed ` + "`" + `cursor` + "`" + ` or an\nout-of-range ` + "`" + `limit` + "`" + ` is rejected with 400 ` + "`" + `validation_failed` + "`" + `.\n**Access:** Channel Member.",
+                "description": "Paged (` + "`" + `{items, next_cursor}` + "`" + `), **newest first**: the first page is the latest messages and\n` + "`" + `next_cursor` + "`" + ` points at the next older page (it encodes the position of the oldest message returned).\n` + "`" + `next_cursor` + "`" + ` is empty when the start of the conversation was reached. A malformed ` + "`" + `cursor` + "`" + ` or an\nout-of-range ` + "`" + `limit` + "`" + ` is rejected with 400 ` + "`" + `validation_failed` + "`" + `.\nEach message that has emoji reactions carries ` + "`" + `reactions` + "`" + `: ` + "`" + `[{emoji, count, me, user_ids}]` + "`" + ` (emoji in the order\nfirst used, ` + "`" + `me` + "`" + ` for the caller, ` + "`" + `user_ids` + "`" + ` the first 10 reactors; ` + "`" + `count` + "`" + ` is complete). Reactions are added and\nremoved over the WebSocket (` + "`" + `reaction_add` + "`" + ` / ` + "`" + `reaction_remove` + "`" + `, announced as ` + "`" + `reaction_update` + "`" + `).\n**Access:** Channel Member.",
                 "produces": [
                     "application/json"
                 ],
@@ -8359,6 +8359,13 @@ const docTemplate = `{
                         "type": "integer"
                     }
                 },
+                "reactions": {
+                    "description": "Reactions is filled in only when messages are listed, for the one reading them; it is never stored on the\nmessage record (reactions live under their own keys, see internal/db/reactions.go).",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/cove_backend_internal_models.ReactionSummary"
+                    }
+                },
                 "reply_to_id": {
                     "type": "string"
                 },
@@ -8405,6 +8412,26 @@ const docTemplate = `{
                 "MessageTypeSticker",
                 "MessageTypeBot"
             ]
+        },
+        "cove_backend_internal_models.ReactionSummary": {
+            "type": "object",
+            "properties": {
+                "count": {
+                    "type": "integer"
+                },
+                "emoji": {
+                    "type": "string"
+                },
+                "me": {
+                    "type": "boolean"
+                },
+                "user_ids": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
         },
         "internal_api.AddMembersRequest": {
             "type": "object",

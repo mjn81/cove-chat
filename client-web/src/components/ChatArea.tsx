@@ -175,7 +175,8 @@ const ChatArea = memo(({ channel }: ChatAreaProps) => {
 						if (!old || !old.pages) return { pages: [[fullMsg]], pageParams: [undefined] };
 						return {
 							...old,
-							pages: old.pages.map((page: any) => page.map((m: any) => (m.id === msg.id ? fullMsg : m)))
+							// An edit carries no reactions: the message keeps the ones it has.
+							pages: old.pages.map((page: any) => page.map((m: any) => (m.id === msg.id ? { ...fullMsg, reactions: m.reactions } : m)))
 						};
 					},
 				);

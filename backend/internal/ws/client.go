@@ -105,6 +105,10 @@ func (c *Client) handleMessage(ctx context.Context, msg *models.WSMessage) error
 		return c.handleEditMessage(msg)
 	case "message_delete":
 		return c.handleDeleteMessage(msg)
+	case "reaction_add":
+		return c.handleReaction(msg, true)
+	case "reaction_remove":
+		return c.handleReaction(msg, false)
 	case "typing", "typing_stop":
 		return c.handleTyping(msg)
 	case "read_receipt":

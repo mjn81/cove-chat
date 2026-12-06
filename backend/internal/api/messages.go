@@ -5,6 +5,7 @@ import (
 
 	"cove/backend/internal/apistd"
 	"cove/backend/internal/auth"
+	"cove/backend/internal/logger"
 	"cove/backend/internal/models"
 )
 
@@ -22,6 +23,9 @@ const msgCursorKind = "msg"
 //	@Description `next_cursor` points at the next older page (it encodes the position of the oldest message returned).
 //	@Description `next_cursor` is empty when the start of the conversation was reached. A malformed `cursor` or an
 //	@Description out-of-range `limit` is rejected with 400 `validation_failed`.
+//	@Description Each message that has emoji reactions carries `reactions`: `[{emoji, count, me, user_ids}]` (emoji in the order
+//	@Description first used, `me` for the caller, `user_ids` the first 10 reactors; `count` is complete). Reactions are added and
+//	@Description removed over the WebSocket (`reaction_add` / `reaction_remove`, announced as `reaction_update`).
 //	@Description **Access:** Channel Member.
 //	@Tags        messages
 //	@Produce     json
@@ -77,6 +81,13 @@ func (h *Handler) ListMessages(w http.ResponseWriter, r *http.Request) {
 				hasMore = false
 			}
 			msgs = filtered
+		}
+	}
+
+	if session != nil {
+		// Reactions are metadata: a failure here must not take the history down with it.
+		if err := h.Store.AttachReactions(ch.ID, session.UserID, msgs); err != nil {
+			logger.Warnf("api: reactions of channel %s: %v", ch.ID, err)
 		}
 	}
 
