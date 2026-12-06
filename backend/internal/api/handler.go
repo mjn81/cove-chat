@@ -243,6 +243,7 @@ func NewRouter(h *Handler, globalRPS, authRPS float64) http.Handler {
 	mux.Handle("PATCH /api/channels/{id}/members/{uid}", protectMember(h.UpdateMember))
 	mux.Handle("DELETE /api/channels/{id}/members/{uid}", protectMember(h.RemoveMember))
 	mux.Handle("GET /api/channels/{id}/messages", protectMember(h.ListMessages))
+	mux.Handle("GET /api/channels/{id}/mentions", protectMember(h.ListMentions))
 	mux.Handle("GET /api/channels/{id}/files", protectMember(h.ListChannelFiles))
 
 	// Emoji styles, custom emoji, animated emoji and stickers. Asset URLs carry a content version and are immutable.

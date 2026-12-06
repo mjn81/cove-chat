@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import { apiListChannels, apiCreateChannel } from '@/api/client';
 import type { Channel } from '@/types/api';
 import { wsSendReadReceipt } from '@/ws';
+import { seedMentions } from './mentions.store';
 import { useAuthStore } from './auth.slice';
 import { buildMessagePreview } from '@/utils/messagePreview';
 import { saveChannelCache } from '@/lib/channel-cache';
@@ -79,7 +80,7 @@ export interface ChannelSlice {
 // started since.
 let refreshSeq = 0;
 
-export const useChannelStore = create<ChannelSlice>((set) => ({
+export const useChannelStore = create<ChannelSlice>((set, get) => ({
 	channels: [],
 	activeChannel: null,
 	isChannelsLoading: false,
@@ -115,6 +116,9 @@ export const useChannelStore = create<ChannelSlice>((set) => ({
 	},
 
 	setActiveChannel: (ch) => {
+		// Load the unread mentions before the read receipt resets the server's counter, for "jump to next mention".
+		const unreadMentions = ch ? (get().channels.find((c) => c.id === ch.id)?.unread_mentions ?? 0) : 0;
+		if (ch && unreadMentions > 0) void seedMentions(ch.id, unreadMentions);
 		if (ch) wsSendReadReceipt(ch.id);
 		set((state) => {
 			if (state.activeChannel?.id === ch?.id) {

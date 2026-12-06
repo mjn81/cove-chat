@@ -330,7 +330,7 @@ object Translations {
         "Couldn't read the image." to "خواندن تصویر ممکن نشد.", "Sent" to "ارسال شد", "Attach" to "پیوست", "Chat" to "گفتگو", "Close" to "بستن", "Change password" to "تغییر گذرواژه",
         "Cancel" to "لغو", "Waiting…" to "در انتظار…", "Safety number" to "عدد ایمنی", "Your request was declined." to "درخواست شما رد شد.", "The other person ended the session." to "طرف مقابل نشست را پایان داد.",
         "Couldn't establish the encrypted session." to "برقراری نشست رمزنگاری‌شده ممکن نشد."
-    ) + ExtraFa + ParityFa + SearchFa + TypingFa + ThemesEmojiFa + BotsFa + Phase0Fa + AdminFa + FedFa + ChatPrefsFa + ReactionsFa + com.cove.chat.data.remote.ApiErrors.fa
+    ) + ExtraFa + ParityFa + SearchFa + TypingFa + ThemesEmojiFa + BotsFa + Phase0Fa + AdminFa + FedFa + ChatPrefsFa + ReactionsFa + MentionsFa + com.cove.chat.data.remote.ApiErrors.fa
 
     val ar: Map<String, String> = mapOf(
         "ADMIN" to "مشرف", "OWNER" to "المالك", "MEMBER" to "عضو",
@@ -410,9 +410,9 @@ object Translations {
         "Couldn't read the image." to "تعذرت قراءة الصورة.", "Sent" to "تم الإرسال", "Attach" to "إرفاق", "Chat" to "محادثة", "Change password" to "تغيير كلمة المرور",
         "Waiting…" to "في الانتظار…", "Your request was declined." to "تم رفض طلبك.", "The other person ended the session." to "أنهى الطرف الآخر الجلسة.",
         "Couldn't establish the encrypted session." to "تعذر إنشاء الجلسة المشفرة."
-    ) + ExtraAr + ParityAr + SearchAr + TypingAr + ThemesEmojiAr + BotsAr + Phase0Ar + AdminAr + FedAr + ChatPrefsAr + ReactionsAr + com.cove.chat.data.remote.ApiErrors.ar
+    ) + ExtraAr + ParityAr + SearchAr + TypingAr + ThemesEmojiAr + BotsAr + Phase0Ar + AdminAr + FedAr + ChatPrefsAr + ReactionsAr + MentionsAr + com.cove.chat.data.remote.ApiErrors.ar
 
-    val ru: Map<String, String> = CoreRu + ExtraRu + ParityRu + SearchRu + TypingRu + ThemesEmojiRu + BotsRu + Phase0Ru + AdminRu + FedRu + ChatPrefsRu + ReactionsRu + com.cove.chat.data.remote.ApiErrors.ru
+    val ru: Map<String, String> = CoreRu + ExtraRu + ParityRu + SearchRu + TypingRu + ThemesEmojiRu + BotsRu + Phase0Ru + AdminRu + FedRu + ChatPrefsRu + ReactionsRu + MentionsRu + com.cove.chat.data.remote.ApiErrors.ru
 
-    val tr: Map<String, String> = CoreTr + ExtraTr + ParityTr + SearchTr + TypingTr + ThemesEmojiTr + BotsTr + Phase0Tr + AdminTr + ScreensTr + FedTr + ChatPrefsTr + ReactionsTr + com.cove.chat.data.remote.ApiErrors.tr
+    val tr: Map<String, String> = CoreTr + ExtraTr + ParityTr + SearchTr + TypingTr + ThemesEmojiTr + BotsTr + Phase0Tr + AdminTr + ScreensTr + FedTr + ChatPrefsTr + ReactionsTr + MentionsTr + com.cove.chat.data.remote.ApiErrors.tr
 }

@@ -61,11 +61,12 @@ interface RowBadgesProps {
 	hasVoice: boolean;
 	isCollapsed?: boolean;
 	unreadCount: number;
+	mentioned?: boolean;
 	muted?: boolean;
 }
 
 /** Voice-active and (collapsed-only) unread badges pinned to an avatar corner. */
-const RowBadges = ({ hasVoice, isCollapsed, unreadCount, muted }: RowBadgesProps) => (
+const RowBadges = ({ hasVoice, isCollapsed, unreadCount, muted, mentioned }: RowBadgesProps) => (
 	<>
 		{hasVoice && (
 			<div
@@ -77,14 +78,14 @@ const RowBadges = ({ hasVoice, isCollapsed, unreadCount, muted }: RowBadgesProps
 				<Volume2 size={10} fill="currentColor" className="animate-pulse" />
 			</div>
 		)}
-		{isCollapsed && unreadCount > 0 && (
+		{isCollapsed && (unreadCount > 0 || mentioned) && (
 			<div
 				className={cn(
 					'absolute -top-1 -end-1 z-10 flex h-[16px] min-w-[16px] items-center justify-center rounded-full border-2 border-secondary px-1 text-[10px] font-bold leading-none tabular-nums shadow-sm',
-					muted ? 'bg-muted-foreground/50 text-background' : 'bg-primary text-primary-foreground',
+					muted && !mentioned ? 'bg-muted-foreground/50 text-background' : 'bg-primary text-primary-foreground',
 				)}
 			>
-				{unreadCount > 9 ? '9+' : unreadCount}
+				{mentioned ? '@' : unreadCount > 9 ? '9+' : unreadCount}
 			</div>
 		)}
 	</>
@@ -119,6 +120,8 @@ export const ChannelRow = memo(
 		const otherMemberId = ch.members.find((m) => m !== user?.id) || ch.id;
 		const otherStatus = ch.member_statuses?.[otherMemberId];
 		const unreadCount = !isActive ? (ch.unread_count ?? 0) : 0;
+		// The "@" badge shows even in a muted chat: a mention of you is worth seeing.
+		const mentionCount = !isActive ? (ch.unread_mentions ?? 0) : 0;
 
 		const someoneTyping = useTypingStore((s) => activeTypers(s.typing, ch.id, Date.now(), user?.id).length > 0);
 
@@ -158,7 +161,7 @@ export const ChannelRow = memo(
 						/>
 					</>
 				)}
-				<RowBadges hasVoice={hasVoice} isCollapsed={isCollapsed} unreadCount={unreadCount} muted={muted} />
+				<RowBadges hasVoice={hasVoice} isCollapsed={isCollapsed} unreadCount={unreadCount} muted={muted} mentioned={mentionCount > 0} />
 			</div>
 		);
 
@@ -227,6 +230,15 @@ export const ChannelRow = memo(
 
 				{ch.pinned && unreadCount === 0 && (
 					<Pin className="pointer-events-none h-3.5 w-3.5 shrink-0 text-muted-foreground/70" aria-label={t('sidebar.pinned')} />
+				)}
+				{mentionCount > 0 && (
+					<div
+						title={t('sidebar.unread_mentions', { count: mentionCount })}
+						aria-label={t('sidebar.unread_mentions', { count: mentionCount })}
+						className="pointer-events-none flex h-[19px] min-w-[19px] shrink-0 select-none items-center justify-center rounded-full bg-primary px-1 text-[11.5px] font-bold leading-none text-primary-foreground shadow-sm"
+					>
+						@
+					</div>
 				)}
 				{unreadCount > 0 && (
 					<div

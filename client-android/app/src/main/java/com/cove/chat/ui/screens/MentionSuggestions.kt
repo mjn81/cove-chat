@@ -54,9 +54,28 @@ fun filterMentionMembers(members: List<MentionMember>, selfId: String, query: St
         .sortedBy { if (foldForSearch(it.username).startsWith(needle)) 0 else 1 }
 }
 
-/** Member list shown above the composer while typing an @mention, like the web `MentionPopup`. */
+/** The group mentions `everyone` and `here` that match the typed [query] (prefix, case-insensitive); the caller checks permission. */
+fun filterSpecialMentions(query: String?): List<String> {
+    val needle = query.orEmpty().lowercase()
+    return listOf("everyone", "here").filter { it.startsWith(needle) }
+}
+
+private fun specialLabel(name: String) =
+    if (name == "everyone") "Notify everyone in this chat" else "Notify members who are online"
+
+/**
+ * Member list shown above the composer while typing an @mention, like the web `MentionPopup`. [special] adds the
+ * `everyone` / `here` rows first when the sender may use them.
+ */
 @Composable
-fun MentionSuggestions(query: String, members: List<MentionMember>, onPick: (MentionMember) -> Unit, modifier: Modifier = Modifier) {
+fun MentionSuggestions(
+    query: String,
+    members: List<MentionMember>,
+    onPick: (MentionMember) -> Unit,
+    modifier: Modifier = Modifier,
+    special: List<String> = emptyList(),
+    onPickSpecial: (String) -> Unit = {}
+) {
     val c = CoveTheme.extendedColors
     Column(
         modifier
@@ -72,6 +91,19 @@ fun MentionSuggestions(query: String, members: List<MentionMember>, onPick: (Men
             Text(if (query.isEmpty()) "Members" else "Members matching \"$query\"", color = c.textMuted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
         }
         Column(Modifier.heightIn(max = 220.dp).verticalScroll(rememberScrollState())) {
+            special.forEach { name ->
+                Row(
+                    Modifier.fillMaxWidth().clickable { onPickSpecial(name) }.padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Outlined.AlternateEmail, null, tint = androidx.compose.ui.graphics.Color(0xFFD9822B), modifier = Modifier.size(28.dp))
+                    Spacer(Modifier.width(10.dp))
+                    Column {
+                        Text("@$name", color = c.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                        Text(specialLabel(name), color = c.textMuted, fontSize = 12.sp)
+                    }
+                }
+            }
             members.forEach { m ->
                 Row(
                     Modifier.fillMaxWidth().clickable { onPick(m) }.padding(horizontal = 12.dp, vertical = 8.dp),
@@ -82,7 +114,7 @@ fun MentionSuggestions(query: String, members: List<MentionMember>, onPick: (Men
                     Text(m.username, color = c.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.Medium)
                 }
             }
-            if (members.isEmpty()) Text("No members found", color = c.textMuted, fontSize = 14.sp, modifier = Modifier.padding(12.dp))
+            if (members.isEmpty() && special.isEmpty()) Text("No members found", color = c.textMuted, fontSize = 14.sp, modifier = Modifier.padding(12.dp))
         }
     }
 }

@@ -41,8 +41,8 @@ export function isMutedForever(ch: Pick<Channel, 'muted_until'>): boolean {
 
 /**
  * Whether a new message in the chat may raise a notification popup or a sound. This is the single place the mute
- * rule lives: a later "mentions still notify while muted" rule only has to pass `mentionsUser` (mentions are not
- * implemented yet, so callers pass false today).
+ * rule lives: a message that mentions the user by name passes `mentionsUser` and notifies even in a muted chat (see
+ * `shouldNotifyMention` for @everyone / @here).
  */
 export function shouldNotifyForChannel(
 	ch: Pick<Channel, 'muted_until'> | undefined,
@@ -110,13 +110,15 @@ export interface ChannelPrefs {
 	pinned: boolean;
 	pin_order: number;
 	archived: boolean;
+	/** Unread mention count; present on events from a server that supports mentions. */
+	unread_mentions?: number;
 }
 
 /** Applies one prefs event to a channel list; other chats are left untouched (same object identity). */
 export function applyChannelPrefs(channels: Channel[], p: ChannelPrefs): Channel[] {
 	return channels.map((c) =>
 		c.id === p.channel_id
-			? { ...c, muted_until: p.muted_until, pinned: p.pinned, pin_order: p.pin_order, archived: p.archived }
+			? { ...c, muted_until: p.muted_until, pinned: p.pinned, pin_order: p.pin_order, archived: p.archived, ...(p.unread_mentions !== undefined ? { unread_mentions: p.unread_mentions } : {}) }
 			: c,
 	);
 }

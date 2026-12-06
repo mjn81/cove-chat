@@ -146,7 +146,8 @@
 		"my_profile": "Мой профиль",
 		"settings": "Настройки",
 		"log_out": "Выйти",
-		"account_menu": "Меню аккаунта"
+		"account_menu": "Меню аккаунта",
+		"unread_mentions": "Непрочитанные упоминания: {{count}}"
 	},
 	"chat": {
 		"copied": "Скопировано",
@@ -281,7 +282,9 @@
 		"repeat_loop": "Повтор: по кругу",
 		"repeat_off": "Повтор: выкл.",
 		"avatar_of": "Аватар {{id}}",
-		"someone": "Кто-то"
+		"someone": "Кто-то",
+		"next_mention": "К следующему упоминанию ({{count}})",
+		"mentioned_you": "{{sender}} упомянул(а) вас в #{{chat}}"
 	},
 	"channel": {
 		"new_conversation": "Новая беседа",
@@ -526,7 +529,9 @@
 		"notifications_custom_desc": "Показывать уведомления в виде небольших окон Cove в углу экрана вместо системных уведомлений.",
 		"default_device": "По умолчанию",
 		"microphone_n": "Микрофон {{id}}",
-		"bots": "Боты"
+		"bots": "Боты",
+		"notifications_everyone_muted": "Уведомлять об @everyone в чатах без звука",
+		"notifications_everyone_muted_desc": "Чаты без звука всё равно уведомляют, когда вас упоминают по имени. Включите, чтобы получать и уведомления об @everyone и @here."
 	},
 	"image_editor": {
 		"title": "Редактирование фото",
@@ -767,7 +772,9 @@
 			"video_not_connected": "Нет соединения — видеосообщение не отправлено.",
 			"video_failed": "Не удалось отправить видеосообщение."
 		},
-		"record_hold_hint": "Удерживайте, чтобы переключить голос / видео"
+		"record_hold_hint": "Удерживайте, чтобы переключить голос / видео",
+		"mention_everyone_desc": "Уведомить всех в этом чате",
+		"mention_here_desc": "Уведомить участников, которые сейчас онлайн"
 	},
 	"account": {
 		"change_avatar": "Изменить аватар",

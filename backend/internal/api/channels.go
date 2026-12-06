@@ -1215,6 +1215,7 @@ func (h *Handler) toChannelResponse(ch *models.Channel, userID string) ChannelRe
 		FederatedDomains:       ch.FedDomains,
 		CreatedAt:              ch.CreatedAt,
 		UnreadCount:            ch.UnreadCount,
+		UnreadMentions:         prefs.UnreadMentions,
 		LastMessageAt:          lastMessageAt,
 		LastMessageCiphertext:  ch.LastMessageCiphertext,
 		LastMessageNonce:       ch.LastMessageNonce,

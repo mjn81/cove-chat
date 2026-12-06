@@ -175,10 +175,14 @@ fun ChatListItem(
                     com.cove.chat.ui.components.ChannelAvatar(ch.id, name, ch.avatarId, size = 40.dp)
                 }
             },
-            trailing = if (ch.unreadCount > 0 || ch.pinned) ({
+            trailing = if (ch.unreadCount > 0 || ch.unreadMentions > 0 || ch.pinned) ({
                 if (ch.pinned) {
                     Icon(Icons.Outlined.PushPin, "Pinned", tint = CoveTheme.extendedColors.textMuted, modifier = Modifier.size(14.dp))
-                    if (ch.unreadCount > 0) Spacer(Modifier.width(6.dp))
+                    if (ch.unreadCount > 0 || ch.unreadMentions > 0) Spacer(Modifier.width(6.dp))
+                }
+                if (ch.unreadMentions > 0) {
+                    com.cove.chat.ui.components.CoveMentionBadge()
+                    if (ch.unreadCount > 0) Spacer(Modifier.width(4.dp))
                 }
                 if (ch.unreadCount > 0) CoveBadge(ch.unreadCount, muted = muted)
             }) else null

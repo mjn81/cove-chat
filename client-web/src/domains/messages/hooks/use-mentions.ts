@@ -4,6 +4,8 @@ import { apiGetChannelMembers } from '@/api/client';
 import { useAuthStore } from '@/store/store';
 import { logger } from '@/utils/logger';
 import { applyMention, detectMention, filterMentionMembers, type MentionMember } from '../utils/mention';
+import { MENTION_EVERYONE_ID, MENTION_HERE_ID } from '../utils/mention-meta';
+import { foldForSearch } from '@/utils/search';
 
 /**
  * @-mention picker state for the composer: loads the channel's members,
@@ -12,8 +14,13 @@ import { applyMention, detectMention, filterMentionMembers, type MentionMember }
  *
  * @param channelId - Channel whose members can be mentioned.
  * @param inputRef - Textarea, used to close the picker when clicking elsewhere.
+ * @param allowAll - Whether the sender may use @everyone / @here; they are then offered first in the picker.
  */
-export function useMentions(channelId: string, inputRef: { current: { contains: (node: Node | null) => boolean } | null }) {
+export function useMentions(
+	channelId: string,
+	inputRef: { current: { contains: (node: Node | null) => boolean } | null },
+	allowAll = false,
+) {
 	const userId = useAuthStore((s) => s.user?.id);
 	const [members, setMembers] = useState<MentionMember[]>([]);
 	const [query, setQuery] = useState<string | null>(null);
@@ -40,10 +47,16 @@ export function useMentions(channelId: string, inputRef: { current: { contains: 
 		return () => window.removeEventListener('mousedown', onMouseDown);
 	}, [isOpen, inputRef]);
 
-	const filtered = useMemo(
-		() => filterMentionMembers(members, userId, query),
-		[members, userId, query],
-	);
+	const filtered = useMemo(() => {
+		const people = filterMentionMembers(members, userId, query);
+		if (!allowAll) return people;
+		const needle = foldForSearch(query ?? '');
+		const groups: MentionMember[] = [
+			{ id: MENTION_EVERYONE_ID, username: 'everyone' },
+			{ id: MENTION_HERE_ID, username: 'here' },
+		].filter((g) => g.username.startsWith(needle));
+		return [...groups, ...people];
+	}, [members, userId, query, allowAll]);
 
 	const close = useCallback(() => {
 		setIsOpen(false);

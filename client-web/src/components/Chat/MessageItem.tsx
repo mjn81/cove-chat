@@ -16,6 +16,7 @@ import { JoinPreview } from './JoinPreview';
 import { InviteMessage } from './InviteMessage';
 import { UnknownMessage } from '@/domains/messages/components/unknown-message';
 import { isKnownMessageType } from '@/domains/messages/utils/message-types';
+import { mentionKindFor, mentionMetaFor } from '@/domains/messages/utils/mention-meta';
 import { ConfirmModal } from '../ConfirmModal';
 import { useSelectionStore } from '@/domains/messages/store/selection.store';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
@@ -137,10 +138,12 @@ export const MessageItem = memo(
 		}, [msg.text]);
 
 		const isMentioned = useMemo(() => {
-			if (!user || !msg.text) return false;
-			// Simple check for @username. In a real app we might use regex for boundaries.
+			if (!user) return false;
+			// The author's client names who is mentioned; older messages without that fall back to the text.
+			if (mentionKindFor(msg, user.id) !== 'none') return true;
+			if (msg.sender_id === user.id || msg.mentions || !msg.text) return false;
 			return msg.text.includes(`@${user.username}`);
-		}, [user, msg.text]);
+		}, [user, msg]);
 
 		// Return focus to the main chat input after exiting edit mode.
 		const focusChatInput = useCallback(() => {
@@ -158,7 +161,7 @@ export const MessageItem = memo(
 				cancelEditing();
 				return;
 			}
-			const ok = await wsEditMessage(channel.id, msg.id, editValue);
+			const ok = await wsEditMessage(channel.id, msg.id, editValue, mentionMetaFor(channel, user?.id, editValue));
 			if (ok) {
 				setIsEditing(false);
 				focusChatInput();
@@ -217,7 +220,11 @@ export const MessageItem = memo(
 
 		/** Mentions open the member's profile; everything else (links, code, emphasis) comes from the Markdown renderer. */
 		const renderMention = (value: string, key: Key) => {
-			const isMe = user?.username === value.substring(1);
+			const word = value.substring(1).toLowerCase();
+			const isMe =
+				user?.username === value.substring(1) ||
+				(word === 'everyone' && !!msg.mention_everyone) ||
+				(word === 'here' && !!msg.mention_here);
 			const open = () => {
 				const id = memberIdForMention(value.substring(1));
 				if (id) setProfileUserId(id);

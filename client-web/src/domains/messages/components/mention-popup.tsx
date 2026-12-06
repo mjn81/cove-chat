@@ -4,6 +4,7 @@ import { AtSign } from 'lucide-react';
 import { Avatar } from '@/components/Avatar';
 import { cn } from '@/lib/utils';
 import type { MentionMember } from '../utils/mention';
+import { MENTION_EVERYONE_ID, MENTION_HERE_ID } from '../utils/mention-meta';
 
 interface MentionPopupProps {
 	/** Text typed after the `@`. */
@@ -42,8 +43,24 @@ export const MentionPopup = ({ query, members, selectedIndex, onHover, onPick }:
 								: 'text-foreground hover:bg-accent',
 						)}
 					>
-						<Avatar userId={m.id} size={24} />
-						<span className="font-medium">{m.username}</span>
+						{m.id === MENTION_EVERYONE_ID || m.id === MENTION_HERE_ID ? (
+							<>
+								<span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/20 text-primary">
+									<AtSign size={14} />
+								</span>
+								<span className="flex min-w-0 flex-col">
+									<span className="font-medium">{m.username}</span>
+									<span className="truncate text-[11px] opacity-80">
+										{t(m.id === MENTION_EVERYONE_ID ? 'composer.mention_everyone_desc' : 'composer.mention_here_desc')}
+									</span>
+								</span>
+							</>
+						) : (
+							<>
+								<Avatar userId={m.id} size={24} />
+								<span className="font-medium">{m.username}</span>
+							</>
+						)}
 					</button>
 				))}
 				{members.length === 0 && (

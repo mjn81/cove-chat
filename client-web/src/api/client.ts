@@ -382,6 +382,12 @@ export async function apiGetChannel(id: string) {
 	return request<Channel>(apiClient.get(`/api/channels/${id}`));
 }
 
+/** The ids of the newest `limit` messages of a chat that mention me, newest first (the unread mentions when `limit` is the counter). */
+export async function apiGetMentionIds(channelId: string, limit: number) {
+	const res = await request<{ items: string[] }>(apiClient.get(`/api/channels/${channelId}/mentions`, { params: { limit } }));
+	return res.items;
+}
+
 export async function apiJoinChannel(link: string) {
 	return request<Channel>(apiClient.post(`/api/join/${link}`));
 }

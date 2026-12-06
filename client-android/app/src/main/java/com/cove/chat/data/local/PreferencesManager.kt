@@ -111,6 +111,11 @@ class PreferencesManager(context: Context) {
         get() = prefs.getBoolean("notification_sound", true)
         set(value) = prefs.edit().putBoolean("notification_sound", value).apply()
 
+    /** Let @everyone / @here mentions notify even in a muted chat (a direct @mention always does). Off by default. */
+    var notifyEveryoneInMuted: Boolean
+        get() = prefs.getBoolean("notify_everyone_in_muted", false)
+        set(value) = prefs.edit().putBoolean("notify_everyone_in_muted", value).apply()
+
     /** Audio processing used when joining calls (Settings > Voice & Video). */
     var noiseSuppression: Boolean
         get() = prefs.getBoolean("noise_suppression", true)

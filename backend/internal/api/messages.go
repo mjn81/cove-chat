@@ -2,6 +2,7 @@ package api
 
 import (
 	"net/http"
+	"strconv"
 
 	"cove/backend/internal/apistd"
 	"cove/backend/internal/auth"
@@ -96,4 +97,52 @@ func (h *Handler) ListMessages(w http.ResponseWriter, r *http.Request) {
 		next = apistd.EncodeCursor(msgCursorKind, msgs[len(msgs)-1].ID)
 	}
 	writeJSON(w, http.StatusOK, MessagePageResponse{Items: msgs, NextCursor: next})
+}
+
+// MentionIDsResponse lists message ids, newest first.
+type MentionIDsResponse struct {
+	Items []string `json:"items"`
+}
+
+// ListMentions godoc
+//
+//	@Summary     List the newest messages that mention you
+//	@Description Returns the ids of up to `limit` of the newest messages of the channel that mention the caller (by name,
+//	@Description `@everyone` or `@here`) and were sent by someone else, newest first. A client that shows an unread mention
+//	@Description counter asks for as many ids as the counter says: those are the unread mentions, and it can jump to each
+//	@Description of them. Only the channel's 5000 newest messages are searched.
+//	@Description **Access:** Channel Member.
+//	@Tags        messages
+//	@Produce     json
+//	@Security    BearerAuth
+//	@Param       id    path  string true  "Channel ID"
+//	@Param       limit query int    false "How many ids (1-50, default 50)"
+//	@Success     200 {object} MentionIDsResponse
+//	@Failure     400 {object} ErrorResponse
+//	@Failure     401 {object} ErrorResponse
+//	@Failure     404 {object} ErrorResponse
+//	@Failure     429 {object} ErrorResponse
+//	@Failure     500 {object} ErrorResponse
+//	@Router      /api/channels/{id}/mentions [get]
+func (h *Handler) ListMentions(w http.ResponseWriter, r *http.Request) {
+	session := auth.SessionFromContext(r.Context())
+	ch := ChannelFromContext(r.Context())
+	limit := models.MaxMentionsPerMessage
+	if raw := r.URL.Query().Get("limit"); raw != "" {
+		n, err := strconv.Atoi(raw)
+		if err != nil || n < 1 || n > models.MaxMentionsPerMessage {
+			writeError(w, http.StatusBadRequest, apistd.ErrBadLimit.Error())
+			return
+		}
+		limit = n
+	}
+	ids, err := h.Store.ListMentions(ch.ID, session.UserID, limit)
+	if err != nil {
+		writeInternal(w, "list mentions of channel "+ch.ID, err, "apiErrors.messages_load_failed")
+		return
+	}
+	if ids == nil {
+		ids = []string{}
+	}
+	writeJSON(w, http.StatusOK, MentionIDsResponse{Items: ids})
 }
