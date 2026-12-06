@@ -103,6 +103,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.cove.chat.CoveApp
 import com.cove.chat.crypto.CryptoManager
+import com.cove.chat.data.TypingLogic
 import com.cove.chat.data.model.Channel
 import com.cove.chat.data.model.Message
 import com.cove.chat.data.model.fileMeta
@@ -375,6 +376,23 @@ fun ChatScreen(
     val names = channel?.memberNames ?: emptyMap()
     fun nameOf(id: String) = if (id == me) app.preferencesManager.username ?: "You" else names[id] ?: "Unknown"
     val isDm = channel?.isDirectMessage == true
+
+    // "X is typing": others' state comes from the socket, ours is sent from the composer text (throttled, privacy-aware).
+    val typingState by ws.typingState.collectAsState()
+    val typingNow = rememberTypingNow(ws, typingState)
+    val typerIds = TypingLogic.active(typingState, channelId, typingNow).filter { it != me }
+    val typingText = TypingLogic.summary(typerIds.map { names[it] })
+    val appStarted = rememberIsStarted()
+    val composerShown = channel?.isSystemChat != true && editing == null
+    val typingSender = remember(channelId) { TypingLogic.Sender({ System.currentTimeMillis() }, { app.preferencesManager.sendTypingIndicators }) }
+    LaunchedEffect(input, appStarted, composerShown) {
+        when (typingSender.onTextChanged(input, appStarted && composerShown)) {
+            TypingLogic.Action.Typing -> ws.sendTyping(channelId)
+            TypingLogic.Action.Stop -> ws.sendTyping(channelId, stop = true)
+            TypingLogic.Action.None -> {}
+        }
+    }
+    DisposableEffect(channelId) { onDispose { if (typingSender.stop() == TypingLogic.Action.Stop) ws.sendTypingAsync(channelId, stop = true) } }
     // The server that keeps the other side of a federated DM or mirrored channel (named in the header).
     val remoteDomain = channel?.federatedDomain?.takeIf { it.isNotBlank() }
     // Every other server this conversation crosses to: no calls or sticker sharing, and your own messages report
@@ -744,6 +762,8 @@ fun ChatScreen(
         if (keyboardView.showToggle && activeKeyboard != null) {
             ActionMenuToggle(activeKeyboard.botUsername, onShow = { keyboardChoice = keyboardSig?.let { it to com.cove.chat.bots.BotLogic.KeyboardMode.Menu } })
         }
+
+        if (typingText.isNotEmpty()) TypingIndicatorRow(typingText)
 
         if (channel?.isSystemChat == true) {
             androidx.compose.foundation.layout.Box(

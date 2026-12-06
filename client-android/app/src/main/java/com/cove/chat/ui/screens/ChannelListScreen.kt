@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cove.chat.CoveApp
 import com.cove.chat.crypto.CryptoManager
+import com.cove.chat.data.TypingLogic
 import com.cove.chat.data.model.Channel
 import com.cove.chat.ui.components.InitialsAvatar
 import com.cove.chat.ui.components.CoveTextField
@@ -108,6 +109,8 @@ fun ChannelListScreen(
     var showMyProfile by remember { mutableStateOf(false) }
     var version by remember { mutableStateOf("") }
     val connected by ws.connectionState.collectAsState(initial = false)
+    val typingState by ws.typingState.collectAsState()
+    val typingNow = rememberTypingNow(ws, typingState)
     val keyVersion by CryptoManager.keyVersion.collectAsState()
     var refreshTick by remember { mutableStateOf(0) }
 
@@ -254,7 +257,8 @@ fun ChannelListScreen(
                     }
                     items(visible, key = { it.id }) { ch ->
                         // keyVersion in the key re-computes previews once a channel key arrives
-                        val preview = remember(ch, keyVersion) { previewFor(ch, me) }
+                        val chatPreview = remember(ch, keyVersion) { previewFor(ch, me) }
+                        val preview = if (TypingLogic.active(typingState, ch.id, typingNow).any { it != me }) "typing…" else chatPreview
                         ChatListItem(ch, me, preview, now, pinnedIds, ctl, onChannelSelected)
                     }
                 }

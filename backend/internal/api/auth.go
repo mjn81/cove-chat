@@ -217,16 +217,17 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 	auth.SetSessionCookies(w, token, csrfToken, h.TokenTTL, !h.IsDev)
 
 	writeJSON(w, http.StatusOK, LoginResponse{
-		ID:               u.ID,
-		Username:         u.Username,
-		Domain:           u.Domain,
-		Status:           u.Status,
-		StatusPreference: u.StatusPreference,
-		AvatarID:         u.AvatarID,
-		BannerColor:      u.BannerColor,
-		CustomMsg:        u.CustomMsg,
-		ServerRole:       u.ServerRole,
-		Token:            token,
+		ID:                   u.ID,
+		Username:             u.Username,
+		Domain:               u.Domain,
+		Status:               u.Status,
+		StatusPreference:     u.StatusPreference,
+		AvatarID:             u.AvatarID,
+		BannerColor:          u.BannerColor,
+		CustomMsg:            u.CustomMsg,
+		ServerRole:           u.ServerRole,
+		SendTypingIndicators: sendTyping(u),
+		Token:                token,
 	})
 }
 

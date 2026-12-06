@@ -35,7 +35,8 @@ bottom).
 | Passcode lock | yes | present (`AppLock.kt`, `PasscodeSettings.kt`) | none |
 | Language en, fa, ar and RTL | yes | present (`I18n.kt`, layout direction from language) | none; every new string has real fa and ar text |
 | Light and dark themes | yes | present (`Theme.kt`) | none |
-| Reactions, typing indicator | not on web either | not applicable | none |
+| Reactions | not on web either | not applicable | none |
+| Typing indicators ("X is typing", chat-list "typing…", `send_typing_indicators` privacy switch) | yes | missing | **Added**: `TypingLogic.kt` (throttle, expiry, state, text; tested), `typing` / `typing_stop` in `WebSocketManager`, `TypingUi.kt` row above the composer (dots pause in the background), switch in Settings > Privacy & Safety |
 | Markdown rendering | in progress on web (links only today) | link rendering present (`Linkify.kt`) | none |
 | Replies, edit, delete, presence and status, mentions, file limits | yes | present | none |
 | In-chat message search with filters (sender, date range, has link / file / media / voice) and results that jump to the message | yes (`ChatSearchPanel`) | text-only filter over the loaded messages | **Added**: `MessageSearch.kt` over the on-device history index (`HistoryIndex.kt`, tested), same filters and rules as web |

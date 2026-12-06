@@ -7,7 +7,7 @@ phases:
   future: { title: "Gelecek", subtitle: "Aktarıcılar, federasyon ve yeniden tasarım" }
 items:
   encrypted-chat: { title: "Şifreli mesajlaşma", note: "İstemcide AES-256-GCM, anahtarlar ana anahtarınızla sarılı." }
-  realtime: { title: "Gerçek zamanlı iletim ve durum", note: "Yazıyor göstergeleri ve çevrimiçi durumu ile WebSocket merkezi." }
+  realtime: { title: "Gerçek zamanlı iletim ve durum", note: "Çevrimiçi durumu ve yazıyor göstergeleri ile WebSocket merkezi (yazıyor göstergeleri federe sunucularla paylaşılmaz)." }
   channels-dms: { title: "Kanallar, DM'ler ve arkadaşlar", note: "Kanal başına üye, yönetici ve sahip rolleri." }
   voice-notes: { title: "Sesli notlar ve emoji seçici", note: "Ses kaydedip gönderin, tepki verin ve emoji seçin." }
   files: { title: "Dosyalar, görseller ve video mesajlar", note: "Boyut sınırlarıyla yükleme ve ffmpeg kodlama." }

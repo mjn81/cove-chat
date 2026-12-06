@@ -18,6 +18,8 @@ import { useFileDrop } from '../hooks/use-file-drop';
 import { useMentions } from '../hooks/use-mentions';
 import { useSendMedia } from '../hooks/use-send-media';
 import { useSendText } from '../hooks/use-send-text';
+import { useTypingSender } from '../hooks/use-typing-sender';
+import { TypingIndicator } from './typing-indicator';
 import { AttachMenu } from '@/components/attach-menu';
 import { useFilePicker } from '@/hooks/use-file-picker';
 import { AttachmentPreviews } from './attachment-previews';
@@ -103,6 +105,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 	const filePicker = useFilePicker(attachments.add);
 	const mentions = useMentions(channel.id, inputRef);
 	const sendText = useSendText(channel.id);
+	useTypingSender(channel.id, inputText, user?.send_typing_indicators !== false);
 	const sendSticker = useSendSticker(channel.id);
 	const shortcodes = useShortcodeAutocomplete();
 	const slash = useSlashCommands(channel, inputText);
@@ -287,6 +290,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 				'relative shrink-0 pb-[max(1rem,env(safe-area-inset-bottom))]',
 				isSmall ? 'px-2 pt-1' : 'px-4 pt-2',
 			)}>
+			<TypingIndicator channel={channel} />
 			{isDragging && <DropOverlay target={target} compact={isSmall} />}
 
 			{sendError && <SendErrorBanner message={sendError} onDismiss={() => setSendError(null)} />}
