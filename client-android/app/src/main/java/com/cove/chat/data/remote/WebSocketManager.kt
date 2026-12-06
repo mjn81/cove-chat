@@ -150,6 +150,10 @@ class WebSocketManager(private val prefs: PreferencesManager) {
         _scheduled.update { com.cove.chat.data.model.ScheduledLogic.sorted(com.cove.chat.data.model.ScheduledLogic.upsert(it, item)) }
     }
 
+    /** `draft_update`: my draft of a chat changed on one of my devices (or here: the event is echoed). */
+    private val _draftUpdateFlow = MutableSharedFlow<com.cove.chat.data.model.DraftUpdate>(extraBufferCapacity = 32)
+    val draftUpdateFlow: SharedFlow<com.cove.chat.data.model.DraftUpdate> = _draftUpdateFlow.asSharedFlow()
+
     /** Drops one item (after a delete or send-now answered). */
     fun forgetScheduled(id: String) { _scheduled.update { l -> l.filterNot { it.id == id } } }
 
@@ -292,6 +296,7 @@ class WebSocketManager(private val prefs: PreferencesManager) {
                     _scheduled.update { com.cove.chat.data.model.ScheduledLogic.sorted(com.cove.chat.data.model.ScheduledLogic.apply(it, u)) }
                     if (u.action == "dropped") _scheduledDroppedFlow.emit(u)
                 }
+                "draft_update" -> _draftUpdateFlow.emit(json.decodeFromJsonElement<com.cove.chat.data.model.DraftUpdate>(payload))
                 "channel_update", "channel_delete" -> _channelsChangedFlow.emit(Unit)
                 "channel_prefs" -> _channelPrefsFlow.emit(json.decodeFromJsonElement<com.cove.chat.data.model.ChannelPrefs>(payload))
                 "invite_refused" -> {

@@ -209,7 +209,9 @@ fun ChatInputBar(
     onSchedule: (() -> Unit)? = null,
     /** How many scheduled messages of this chat are pending; above 0 a button with a badge opens their list. */
     scheduledCount: Int = 0,
-    onOpenScheduled: () -> Unit = {}
+    onOpenScheduled: () -> Unit = {},
+    /** The text field gained or lost focus (the chat uses it to sync the draft and not to overwrite typing). */
+    onFocusChange: (Boolean) -> Unit = {}
 ) {
     val c = CoveTheme.extendedColors
     val density = LocalDensity.current
@@ -324,7 +326,7 @@ fun ChatInputBar(
                                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                                 maxLines = 6,
                                 interactionSource = press,
-                                modifier = Modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused }
+                                modifier = Modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused; onFocusChange(it.isFocused) }
                             )
                         }
                         if (scheduledCount > 0) Box(Modifier.size(48.dp).clip(CircleShape).clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = t("Scheduled messages")) { onOpenScheduled() }, contentAlignment = Alignment.Center) {

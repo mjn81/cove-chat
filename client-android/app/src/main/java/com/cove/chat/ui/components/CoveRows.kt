@@ -63,6 +63,9 @@ fun CoveListRow(
     titleIconTint: Color = Color.Unspecified,
     /** Optional chip after the title (the BOT badge). */
     titleBadge: (@Composable () -> Unit)? = null,
+    /** Coloured lead-in of the subtitle (the chat list's "Draft:"). */
+    subtitlePrefix: String? = null,
+    subtitlePrefixColor: Color = Color.Unspecified,
     contentPadding: PaddingValues = PaddingValues(horizontal = Spacing.lg, vertical = Spacing.sm),
     leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable RowScope.() -> Unit)? = null
@@ -101,7 +104,23 @@ fun CoveListRow(
                 )
                 titleBadge?.let { Spacer(Modifier.width(6.dp)); it() }
             }
-            if (!subtitle.isNullOrBlank()) {
+            if (!subtitle.isNullOrBlank() && !subtitlePrefix.isNullOrBlank()) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        subtitlePrefix, color = subtitlePrefixColor,
+                        style = if (compact) CoveType.caption else CoveType.label,
+                        fontWeight = FontWeight.Medium, maxLines = 1
+                    )
+                    Spacer(Modifier.width(4.dp))
+                    Text(
+                        subtitle, color = c.textMuted,
+                        style = if (compact) CoveType.caption else CoveType.label,
+                        fontWeight = FontWeight.Normal,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false)
+                    )
+                }
+            } else if (!subtitle.isNullOrBlank()) {
                 Text(
                     subtitle, color = c.textMuted,
                     style = if (compact) CoveType.caption else CoveType.label,

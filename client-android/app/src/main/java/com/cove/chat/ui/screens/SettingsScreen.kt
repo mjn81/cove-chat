@@ -121,6 +121,7 @@ fun SettingsScreen(onClose: () -> Unit, onLogout: () -> Unit, onOpenChat: (Strin
             app.apiClient.logout()
             app.webSocketManager.disconnect()
             app.whisperManager.reset()
+            app.draftSync.reset()
             app.preferencesManager.clearAuth()
             com.cove.chat.data.local.LocalData.wipe(app)
             com.cove.chat.service.BackgroundConnection.sync(app)

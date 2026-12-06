@@ -1744,7 +1744,13 @@
 		"scheduled_not_found": "This scheduled message no longer exists. It may already have been sent.",
 		"scheduled_invalid": "The scheduled message is not valid.",
 		"scheduled_type_unsupported": "Only text messages can be scheduled.",
-		"scheduled_failed": "Couldn't update the scheduled message."
+		"scheduled_failed": "Couldn't update the scheduled message.",
+		"draft_invalid": "The draft isn't valid.",
+		"draft_limit_reached": "You already have drafts in 200 chats. Send or delete some.",
+		"drafts_failed": "Couldn't save the draft."
+	},
+	"drafts": {
+		"prefix": "Draft:"
 	},
 	"scheduled": {
 		"title": "Scheduled messages",
