@@ -131,6 +131,7 @@ func (d *DB) UpdateUserChannelReadTime(userID, channelID string, t time.Time) er
 			return ErrNotFound
 		}
 		uc.LastReadAt = t
+		uc.UnreadMentions = 0 // reading the chat reads its mentions too
 		return nil
 	})
 }

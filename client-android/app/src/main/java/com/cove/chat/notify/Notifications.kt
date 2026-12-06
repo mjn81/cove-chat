@@ -53,7 +53,11 @@ class NotificationHelper(private val app: Application) {
 
     /** One line of a conversation notification (kept in memory only; cleared when the chat is read). */
     private class Line(val sender: String?, val text: String, val time: Long, val avatar: android.graphics.Bitmap? = null)
-    private class Conversation(var title: String, var isGroup: Boolean) { val lines = ArrayList<Line>(); var unread = 0 }
+    private class Conversation(var title: String, var isGroup: Boolean) {
+        val lines = ArrayList<Line>(); var unread = 0
+        /** "<Sender> mentioned you in <chat>" while the latest alert here was a mention; shown instead of the chat name. */
+        var headline: String? = null
+    }
     private val conversations = LinkedHashMap<String, Conversation>()
 
     init {
@@ -136,11 +140,12 @@ class NotificationHelper(private val app: Application) {
      * Shows (or updates) the notification for [channelId]. [sender] is the author's display name (null for the
      * user's own lines); DMs read as a plain chat, groups get a conversation title.
      */
-    fun showMessage(channelId: String, title: String, isGroup: Boolean, sender: String, text: String, silent: Boolean = false, avatar: android.graphics.Bitmap? = null) {
+    fun showMessage(channelId: String, title: String, isGroup: Boolean, sender: String, text: String, silent: Boolean = false, avatar: android.graphics.Bitmap? = null, mentionHeadline: String? = null) {
         val prefs = (app as CoveApp).preferencesManager
         if (!prefs.notificationsEnabled || !canNotify()) return
         val convo = conversations.getOrPut(channelId) { Conversation(title, isGroup) }
         convo.title = title; convo.isGroup = isGroup
+        if (mentionHeadline != null) convo.headline = mentionHeadline
         convo.lines.add(Line(sender, text, System.currentTimeMillis(), avatar))
         convo.unread++
         while (convo.lines.size > MAX_LINES) convo.lines.removeAt(0)
@@ -192,7 +197,7 @@ class NotificationHelper(private val app: Application) {
             .setSmallIcon(com.cove.chat.R.drawable.ic_notification)
             .setColor(0xFFC4624A.toInt())
             .setStyle(style)
-            .setContentTitle(convo.title)
+            .setContentTitle(convo.headline ?: convo.title)
             .setLargeIcon(convo.lines.lastOrNull { it.avatar != null }?.avatar?.let { circleCrop(it) })
             .setContentText(convo.lines.lastOrNull()?.text)
             .setContentIntent(openChatIntent(channelId, convo.title, channelId.hashCode()))

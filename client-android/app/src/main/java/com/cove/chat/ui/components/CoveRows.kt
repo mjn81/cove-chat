@@ -126,6 +126,20 @@ fun CoveBadge(count: Int, modifier: Modifier = Modifier, muted: Boolean = false)
     ) { Text(count.toString(), color = fg, fontSize = 11.sp, fontWeight = FontWeight.Bold) }
 }
 
+/**
+ * "@" pill next to the unread count: an unread message mentions you. Always in the accent amber, also in a muted chat
+ * (the count itself turns grey there), so a mention is never missed.
+ */
+@Composable
+fun CoveMentionBadge(modifier: Modifier = Modifier) {
+    Box(
+        modifier.heightIn(min = 18.dp).widthIn(min = 18.dp).clip(CoveShapes.lg).background(MENTION_BADGE_COLOR).padding(horizontal = 5.dp),
+        contentAlignment = Alignment.Center
+    ) { androidx.compose.material3.Text("@", color = androidx.compose.ui.graphics.Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold) }
+}
+
+private val MENTION_BADGE_COLOR = androidx.compose.ui.graphics.Color(0xFFD9822B)
+
 /** Title + caption on the left, switch on the right (web `SettingRow` + `ui/switch`). */
 @Composable
 fun CoveSwitchRow(

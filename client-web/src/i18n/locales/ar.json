@@ -122,7 +122,8 @@
     "my_profile": "ملفي الشخصي",
     "settings": "الإعدادات",
     "log_out": "تسجيل الخروج",
-    "account_menu": "قائمة الحساب"
+    "account_menu": "قائمة الحساب",
+    "unread_mentions": "إشارات غير مقروءة: {{count}}"
   },
   "chat": {
     "copied": "تم النسخ",
@@ -269,7 +270,9 @@
         "bot": "رسالة بوت",
         "other": "رسالة"
       }
-    }
+    },
+    "next_mention": "الانتقال إلى الإشارة التالية ({{count}})",
+    "mentioned_you": "أشار إليك {{sender}} في #{{chat}}"
   },
   "channel": {
     "new_conversation": "محادثة جديدة",
@@ -551,7 +554,9 @@
     "notifications_custom_desc": "عرض الإشعارات كنوافذ صغيرة من كوف في زاوية الشاشة بدل إشعارات النظام.",
     "default_device": "الافتراضي",
     "microphone_n": "الميكروفون {{id}}",
-    "bots": "الروبوتات"
+    "bots": "الروبوتات",
+    "notifications_everyone_muted": "إشعارات @everyone في المحادثات المكتومة",
+    "notifications_everyone_muted_desc": "تنبّهك المحادثات المكتومة عندما يشير إليك أحد باسمك. فعّل هذا الخيار لتصلك أيضًا إشعارات @everyone و@here."
   },
   "image_editor": {
     "title": "تعديل الصورة",
@@ -792,7 +797,9 @@
       "video_not_connected": "غير متصل - لم تُرسل رسالة الفيديو.",
       "video_failed": "فشل إرسال رسالة الفيديو."
     },
-    "record_hold_hint": "اضغط مطولاً للتبديل بين الصوت / الفيديو"
+    "record_hold_hint": "اضغط مطولاً للتبديل بين الصوت / الفيديو",
+    "mention_everyone_desc": "إشعار جميع أعضاء هذه المحادثة",
+    "mention_here_desc": "إشعار الأعضاء المتصلين الآن"
   },
   "account": {
     "change_avatar": "تغيير الصورة",

@@ -163,6 +163,19 @@ definitions:
         type: string
       id:
         type: string
+      mention_everyone:
+        type: boolean
+      mention_here:
+        type: boolean
+      mentions:
+        description: |-
+          Mentions, MentionEveryone and MentionHere say who the message mentions. They are plaintext metadata sent by the
+          author's client next to the ciphertext, validated by the server (members only, @everyone / @here only when the
+          sender may). The server therefore knows WHO is mentioned, like it knows the sender and the recipients, but still
+          cannot read the text.
+        items:
+          type: string
+        type: array
       nonce:
         description: GCM nonce (also prepended in ciphertext)
         items:
@@ -691,6 +704,10 @@ definitions:
         type: integer
       pinned:
         type: boolean
+      unread_mentions:
+        description: UnreadMentions is the member's unread mention count for the chat;
+          the event also carries it when it changes.
+        type: integer
     type: object
   internal_api.ChannelResponse:
     properties:
@@ -806,6 +823,11 @@ definitions:
           what applies after the server default is taken into account (0 = messages are kept for ever).
         type: integer
       unread_count:
+        type: integer
+      unread_mentions:
+        description: |-
+          UnreadMentions counts the messages that mention the caller (by name, @everyone or @here) since they last read
+          the chat. It is included even when the chat is muted, and kept in sync by `channel_prefs` WebSocket events.
         type: integer
       user_role:
         description: 0=Member, 10=Admin, 20=Owner
@@ -1452,6 +1474,13 @@ definitions:
       username:
         example: alice
         type: string
+    type: object
+  internal_api.MentionIDsResponse:
+    properties:
+      items:
+        items:
+          type: string
+        type: array
     type: object
   internal_api.MessagePageResponse:
     properties:
@@ -5784,6 +5813,56 @@ paths:
       summary: Update a channel member's role
       tags:
       - channels
+  /api/channels/{id}/mentions:
+    get:
+      description: |-
+        Returns the ids of up to `limit` of the newest messages of the channel that mention the caller (by name,
+        `@everyone` or `@here`) and were sent by someone else, newest first. A client that shows an unread mention
+        counter asks for as many ids as the counter says: those are the unread mentions, and it can jump to each
+        of them. Only the channel's 5000 newest messages are searched.
+        **Access:** Channel Member.
+      parameters:
+      - description: Channel ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: How many ids (1-50, default 50)
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_api.MentionIDsResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: List the newest messages that mention you
+      tags:
+      - messages
   /api/channels/{id}/messages:
     get:
       description: |-

@@ -109,12 +109,21 @@ class CoveApp : Application() {
                 if (m.senderId == me || watching) return@collect
                 // The channel list gives the display name (DM partner or channel name).
                 val channel = apiClient.getChannels().getOrNull()?.firstOrNull { it.id == m.channelId }
-                // Muted chats stay silent (no notification, no sound); mentions are not implemented, so false.
-                if (!com.cove.chat.ui.screens.ChatListLogic.shouldNotifyForChannel(channel, mentionsUser = false, now = System.currentTimeMillis())) return@collect
+                // Muted chats stay silent (no notification, no sound), except a direct @mention of me; @everyone / @here
+                // follow the mute unless the "Notify for @everyone in muted chats" setting is on.
+                val kind = com.cove.chat.ui.screens.MentionLogic.kindFor(m, me.orEmpty())
+                val allowed = com.cove.chat.ui.screens.MentionLogic.mentionNotifyDecision(
+                    channel, kind, preferencesManager.notifyEveryoneInMuted, System.currentTimeMillis()
+                )
+                if (!allowed) return@collect
                 val title = channel?.displayName(me) ?: "Cove"
                 val sender = channel?.memberNames?.get(m.senderId) ?: title
                 val photo = channel?.memberAvatars?.get(m.senderId)?.let { id -> kotlinx.coroutines.withTimeoutOrNull(3000) { com.cove.chat.data.remote.AvatarCache.load(id) } }
-                notificationHelper.showMessage(m.channelId, title, channel?.isDirectMessage == false, sender, m.previewText(), avatar = photo)
+                val headline = if (kind != com.cove.chat.ui.screens.MentionKind.NONE) {
+                    val chat = if (channel?.isDirectMessage == false) "#$title" else title
+                    com.cove.chat.ui.components.t("{sender} mentioned you in {chat}").replace("{sender}", sender).replace("{chat}", chat)
+                } else null
+                notificationHelper.showMessage(m.channelId, title, channel?.isDirectMessage == false, sender, m.previewText(), avatar = photo, mentionHeadline = headline)
             }
         }
         appScope.launch {

@@ -143,7 +143,8 @@
 		"my_profile": "My profile",
 		"settings": "Settings",
 		"log_out": "Log out",
-		"account_menu": "Account menu"
+		"account_menu": "Account menu",
+		"unread_mentions": "Unread mentions: {{count}}"
 	},
 	"chat": {
 		"copied": "Copied",
@@ -290,7 +291,9 @@
 				"bot": "Bot message",
 				"other": "Message"
 			}
-		}
+		},
+		"next_mention": "Jump to next mention ({{count}})",
+		"mentioned_you": "{{sender}} mentioned you in #{{chat}}"
 	},
 	"channel": {
 		"new_conversation": "New Conversation",
@@ -551,7 +554,9 @@
 		"notifications_custom_desc": "Show notifications as small Cove popups in the screen corner instead of system notifications.",
 		"default_device": "Default",
 		"microphone_n": "Microphone {{id}}",
-		"bots": "Bots"
+		"bots": "Bots",
+		"notifications_everyone_muted": "Notify for @everyone in muted chats",
+		"notifications_everyone_muted_desc": "Muted chats still alert you when someone mentions you by name. Turn this on to also hear about @everyone and @here."
 	},
 	"image_editor": {
 		"title": "Edit photo",
@@ -792,7 +797,9 @@
 			"video_not_connected": "Not connected - video message not sent.",
 			"video_failed": "Failed to send the video message."
 		},
-		"record_hold_hint": "Hold to switch voice / video"
+		"record_hold_hint": "Hold to switch voice / video",
+		"mention_everyone_desc": "Notify everyone in this chat",
+		"mention_here_desc": "Notify members who are online"
 	},
 	"account": {
 		"change_avatar": "Change avatar",

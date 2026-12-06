@@ -33,6 +33,7 @@ import { useTranslation } from 'react-i18next';
 import { Lock } from 'lucide-react';
 import { ChatTopbar } from './Chat/ChatTopbar';
 import { ChatMessageFeed } from './Chat/ChatMessageFeed';
+import { NextMentionButton } from '@/domains/messages/components/next-mention-button';
 import { ChatInputArea } from '@/domains/messages/components/chat-input-area';
 import { VoicePlayer } from './Chat/VoicePlayer';
 import { PinnedBar } from '@/domains/pins/components/pinned-bar';
@@ -352,6 +353,7 @@ const ChatArea = memo(({ channel }: ChatAreaProps) => {
 					isFetchingNextPage={isFetchingNextPage}
 					historyLoaded={!!data}
 				/>
+				<NextMentionButton channelId={channel.id} onJump={requestJump} />
 				{searchPanelOpen && (
 					<ChatSearchPanel
 						channel={channel}

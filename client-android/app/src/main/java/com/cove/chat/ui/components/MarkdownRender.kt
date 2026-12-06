@@ -58,7 +58,9 @@ fun AnnotatedString.Builder.appendInlines(
     codeBackground: Color,
     onMention: ((username: String) -> Unit)? = null,
     onInvite: ((code: String) -> Unit)? = null,
-    emoji: com.cove.chat.emoji.EmojiInline? = null
+    emoji: com.cove.chat.emoji.EmojiInline? = null,
+    /** Lower-case names (without `@`) that mean the reader (their username, everyone, here): drawn stronger. */
+    strongMentions: Set<String> = emptySet()
 ) {
     val underline = TextLinkStyles(SpanStyle(color = linkColor, textDecoration = TextDecoration.Underline))
     fun link(href: String): LinkAnnotation {
@@ -75,14 +77,19 @@ fun AnnotatedString.Builder.appendInlines(
                 MdInline.Kind.Italic -> SpanStyle(fontStyle = FontStyle.Italic)
                 MdInline.Kind.Strike -> SpanStyle(textDecoration = TextDecoration.LineThrough)
             }
-            withStyle(style) { appendInlines(n.children, linkColor, codeBackground, onMention, onInvite, emoji) }
+            withStyle(style) { appendInlines(n.children, linkColor, codeBackground, onMention, onInvite, emoji, strongMentions) }
         }
         is MdInline.Link -> withLink(link(n.href)) { appendInlines(n.children, linkColor, codeBackground, null, null, emoji) }
         is MdInline.Auto -> withLink(link(n.href)) { append(n.value) }
-        is MdInline.Mention -> if (onMention == null) {
-            withStyle(SpanStyle(color = linkColor, fontWeight = FontWeight.Medium)) { append(n.value) }
-        } else {
-            withLink(LinkAnnotation.Clickable(n.value, TextLinkStyles(SpanStyle(color = linkColor, fontWeight = FontWeight.Medium))) { onMention(n.value.removePrefix("@")) }) { append(n.value) }
+        is MdInline.Mention -> {
+            val strong = n.value.removePrefix("@").lowercase() in strongMentions
+            val style = if (strong) SpanStyle(color = linkColor, fontWeight = FontWeight.Bold, background = linkColor.copy(alpha = 0.22f))
+            else SpanStyle(color = linkColor, fontWeight = FontWeight.Medium)
+            if (onMention == null) {
+                withStyle(style) { append(n.value) }
+            } else {
+                withLink(LinkAnnotation.Clickable(n.value, TextLinkStyles(style)) { onMention(n.value.removePrefix("@")) }) { append(n.value) }
+            }
         }
     }
 }

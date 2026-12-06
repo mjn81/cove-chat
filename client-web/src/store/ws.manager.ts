@@ -3,6 +3,8 @@ import { wsConnect, wsDisconnect, onWS, wsSendReadReceipt, decryptMessage } from
 import { useChannelStore, useAuthStore, getChannelDisplayName } from './store';
 import { planMessageNotification } from '@/domains/desktop/utils/notify-decision';
 import { shouldNotifyForChannel } from '@/domains/channels/utils/chat-prefs';
+import { mentionKindFor, shouldNotifyMention } from '@/domains/messages/utils/mention-meta';
+import { useMentionStore } from './mentions.store';
 import { useWindowVisibilityStore } from '@/domains/desktop/store/window-visibility.store';
 import { senderFrom } from '@/domains/desktop/utils/sender-avatar';
 import { CALL_RING_PATH, playNotificationSound, showBrowserNotification } from '@/utils/notifications';
@@ -198,14 +200,22 @@ export function initWebSocket() {
 			pageVisible: document.visibilityState === 'visible',
 			pageFocused: document.hasFocus(),
 		});
+		const mention = mentionKindFor(msg, currentUserId);
 		if (plan.viewing) {
+			// A mention that arrives in the open chat joins the "jump to next mention" list.
+			if (mention !== 'none') useMentionStore.getState().add(msg.channel_id, [msg.id]);
 			wsSendReadReceipt(msg.channel_id);
 		} else {
 			incrementUnread(msg.channel_id);
 			
 			// A muted chat makes no sound and no popup (its unread count still grows, shown in grey).
-			// Mentions are not implemented yet; when they are, pass whether this message mentions the user.
-			const notify = shouldNotifyForChannel(channels.find((c) => c.id === msg.channel_id), false);
+			// A mention by name notifies anyway; @everyone / @here follow the mute unless the user turned that setting
+			// on. The "@" badge itself comes from the server's unread_mentions through channel_prefs.
+			const mutedNow = !shouldNotifyForChannel(channels.find((c) => c.id === msg.channel_id), false);
+			const notify =
+				mention === 'none'
+					? !mutedNow
+					: shouldNotifyMention(mention, mutedNow, useAppStore.getState().notifyEveryoneInMuted);
 
 			// Play sound
 			if (notify) playNotificationSound('message');
@@ -217,7 +227,11 @@ export function initWebSocket() {
 					const senderName = channel.member_names?.[msg.sender_id] || 'Someone';
 					const channelName = getChannelDisplayName(channel, currentUserId);
 					const text = msg.type === 'text' ? await decryptMessage(msg) : `Sent a ${msg.type}`;
-					showBrowserNotification(`${senderName} (#${channelName})`, text, {
+					const title =
+						mention === 'none'
+							? `${senderName} (#${channelName})`
+							: i18n.t('chat.mentioned_you', { sender: senderName, chat: channelName });
+					showBrowserNotification(title, text, {
 						kind: 'message',
 						channelId: msg.channel_id,
 						subtitle: `#${channelName}`,

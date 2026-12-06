@@ -54,6 +54,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Reply
 import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.AlternateEmail
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.material.icons.outlined.Bookmark
 import androidx.compose.material.icons.outlined.ChevronLeft
 import androidx.compose.material.icons.outlined.Close
@@ -90,6 +94,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -117,6 +122,7 @@ import com.cove.chat.ui.components.CoveTextField
 import com.cove.chat.ui.components.SectionDivider
 import com.cove.chat.ui.components.UserAvatar
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import com.cove.chat.ui.theme.CoveTheme
 import com.cove.chat.ui.theme.Spacing
 import kotlinx.coroutines.launch
@@ -241,6 +247,12 @@ fun ChatScreen(
     val mentionMembers = remember(channel) {
         channel?.let { ch -> ch.memberNames.map { (id, name) -> MentionMember(id, name, ch.memberAvatars[id]) } }.orEmpty()
     }
+    // Unread mentions of me, for the "next mention" button. Seeded when the chat opens (before the read receipt clears
+    // the server counter), extended by live mentions; [mentionsSeeded] holds the receipt back until that is done.
+    val mentionCycler = remember(channelId) { MentionCycler() }
+    var mentionCount by remember(channelId) { mutableStateOf(0) }
+    var mentionsSeeded by remember(channelId) { mutableStateOf(false) }
+    val strongMentionNames = remember(channel) { MentionLogic.strongNames(channel?.memberNames?.get(me)) }
     val pageSize = 50
 
     fun toast(msg: String) = I18nToast.make(context, msg, Toast.LENGTH_SHORT).show()
@@ -302,10 +314,22 @@ fun ChatScreen(
         app.notificationHelper.clear(channelId)
         onDispose { if (ActiveChat.channelId == channelId) ActiveChat.channelId = null }
     }
-    LaunchedEffect(channelId) { ws.connectionState.collect { if (it) ws.sendReadReceipt(channelId) } }
+    LaunchedEffect(channelId) {
+        ws.connectionState.collect {
+            if (it) {
+                androidx.compose.runtime.snapshotFlow { mentionsSeeded }.first { seeded -> seeded }
+                ws.sendReadReceipt(channelId)
+            }
+        }
+    }
 
     LaunchedEffect(channelId) {
         api.getChannels().onSuccess { list -> channel = list.firstOrNull { it.id == channelId } }
+        val unreadMentions = channel?.unreadMentions ?: 0
+        if (unreadMentions > 0) {
+            api.getMentionIds(channelId, unreadMentions).onSuccess { mentionCycler.seed(it); mentionCount = mentionCycler.count }
+        }
+        mentionsSeeded = true
         api.getMessages(channelId, pageSize).onSuccess {
             messages = it.items
             com.cove.chat.data.local.ClientCache.writeMessages(channelId, it.items)
@@ -374,6 +398,7 @@ fun ChatScreen(
             if (incoming.channelId == channelId && messages.none { it.id == incoming.id }) {
                 val m = notedDeliveries.remove(incoming.id)?.let { (d, e) -> incoming.copy(delivery = d, deliveryError = e) } ?: incoming
                 messages = listOf(m) + messages
+                if (MentionLogic.mentionsMe(m, me)) { mentionCycler.add(m.id); mentionCount = mentionCycler.count }
                 ws.sendReadReceipt(channelId)
                 if (listState.firstVisibleItemIndex <= 1) listState.animateScrollToItem(0) else if (m.senderId != me) newCount++
             }
@@ -494,7 +519,7 @@ fun ChatScreen(
     val searchPanelOpen = searching && (filtersOpen || filters.isActive)
 
     /** Scrolls to a message and flashes it, loading older pages first when it is further back than what is shown. */
-    fun jumpTo(id: String) {
+    fun jumpTo(id: String, onResult: ((found: Boolean) -> Unit)? = null) {
         scope.launch {
             var attempts = 0
             var failed = false
@@ -513,8 +538,9 @@ fun ChatScreen(
                 loadingMore = false
             }
             val index = messages.indexOfFirst { it.id == id }
-            if (index < 0) { toast("Original message isn't loaded."); return@launch }
+            if (index < 0) { onResult?.invoke(false); toast("Original message isn't loaded."); return@launch }
             if (index > 40) listState.scrollToItem(index) else listState.animateScrollToItem(index)
+            onResult?.invoke(true)
             highlightId = id
             delay(1600)
             if (highlightId == id) highlightId = null
@@ -656,9 +682,10 @@ fun ChatScreen(
                 com.cove.chat.bots.BotLogic.Parsed.None -> Unit
             }
         }
+        val mentions = MentionExtractor.extract(text, mentionMembers, me, MentionLogic.canMentionAll(channel))
         scope.launch {
-            val ok = if (edit != null) ws.editMessage(channelId, edit.id, text)
-            else ws.sendChatMessage(channelId, text, replyToId = reply?.id)
+            val ok = if (edit != null) ws.editMessage(channelId, edit.id, text, mentions)
+            else ws.sendChatMessage(channelId, text, replyToId = reply?.id, mentions = mentions)
             if (ok) {
                 input = ""
                 editing = null
@@ -814,6 +841,8 @@ fun ChatScreen(
                         keyVersion = keyVersion,
                         onQuoteClick = { m.replyToId?.let { jumpTo(it) } },
                         document = channel?.isSystemChat == true,
+                        mentionsMe = MentionLogic.mentionsMe(m, me),
+                        strongMentions = strongMentionNames,
                         onOpenChat = onOpenChat,
                         onInvite = { inviteDialog = it },
                         onMention = { u -> mentionMembers.firstOrNull { it.username.equals(u, ignoreCase = true) }?.let { profileMention = it } },
@@ -847,6 +876,28 @@ fun ChatScreen(
                 if (newCount > 0) com.cove.chat.ui.components.CoveBadge(newCount)
             }
         }
+        // Jump to the next unread mention (oldest first); the button shows how many are left and goes away at 0.
+        androidx.compose.animation.AnimatedVisibility(
+            visible = mentionCount > 0,
+            modifier = Modifier.align(Alignment.BottomEnd).padding(end = 12.dp, bottom = if (showJump) 72.dp else 12.dp),
+            enter = androidx.compose.animation.scaleIn() + androidx.compose.animation.fadeIn(),
+            exit = androidx.compose.animation.scaleOut() + androidx.compose.animation.fadeOut()
+        ) {
+            val next = com.cove.chat.ui.components.t("Next mention")
+            Box(contentAlignment = Alignment.TopEnd) {
+                Box(
+                    Modifier.padding(top = 6.dp).size(44.dp).clip(CircleShape).background(c.card).border(1.5.dp, MENTION_ROW_COLOR, CircleShape)
+                        .semantics { contentDescription = next; role = androidx.compose.ui.semantics.Role.Button }
+                        .clickable {
+                            mentionCycler.next()?.let { id ->
+                                jumpTo(id) { _ -> mentionCycler.reached(id); mentionCount = mentionCycler.count }
+                            }
+                        },
+                    contentAlignment = Alignment.Center
+                ) { Icon(Icons.Outlined.AlternateEmail, null, tint = MENTION_ROW_COLOR, modifier = Modifier.size(24.dp)) }
+                if (mentionCount > 0) com.cove.chat.ui.components.CoveBadge(mentionCount)
+            }
+        }
         reactTarget?.let { t ->
             ReactionSheet(
                 current = messages.firstOrNull { it.id == t.id }?.reactions ?: t.reactions,
@@ -878,7 +929,9 @@ fun ChatScreen(
             MentionSuggestions(
                 query = mentionQuery,
                 members = filterMentionMembers(mentionMembers, me, mentionQuery),
-                onPick = { input = applyMention(input, it.username) }
+                special = if (MentionLogic.canMentionAll(channel)) filterSpecialMentions(mentionQuery) else emptyList(),
+                onPick = { input = applyMention(input, it.username) },
+                onPickSpecial = { input = applyMention(input, it) }
             )
         }
 
@@ -1170,7 +1223,10 @@ private fun MessageRow(
     onReply: () -> Unit,
     onForward: () -> Unit,
     // The Cove account's notices (release notes) are curated Markdown and render as documents.
-    document: Boolean = false
+    document: Boolean = false,
+    // The message mentions the reader (named, @everyone or @here): tinted row with an accent bar, own @name drawn stronger.
+    mentionsMe: Boolean = false,
+    strongMentions: Set<String> = emptySet()
 ) {
     val c = CoveTheme.extendedColors
     // keyVersion forces a re-decrypt once the channel key has arrived over the socket.
@@ -1227,6 +1283,14 @@ private fun MessageRow(
                 }
             }
             .background(if (selected) c.accent.copy(alpha = 0.35f) else flash)
+            .then(
+                if (!mentionsMe) Modifier else Modifier.drawBehind {
+                    drawRect(MENTION_ROW_COLOR.copy(alpha = 0.12f))
+                    val bar = 3.dp.toPx()
+                    val x = if (layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl) size.width - bar else 0f
+                    drawRect(MENTION_ROW_COLOR, topLeft = androidx.compose.ui.geometry.Offset(x, 0f), size = androidx.compose.ui.geometry.Size(bar, size.height))
+                }
+            )
             .combinedClickable(onClick = onTap, onLongClick = onLongPress)
             .padding(horizontal = 16.dp, vertical = if (showHeader) 6.dp else 1.dp)
     ) {
@@ -1311,6 +1375,7 @@ private fun MessageRow(
                         text, color = c.textPrimary, fontSize = CoveType.body.fontSize, linkColor = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.weight(1f, fill = false), onMention = onMention, onInvite = onInvite, onLongPress = onLongPress,
                         document = document,
+                        strongMentions = if (mentionsMe) strongMentions else emptySet(),
                         endBadge = if (delivery?.second == "delivered") ({ com.cove.chat.ui.components.DeliveryTick(delivery!!.first) }) else null
                     )
                     if (m.editedAt != null) {
@@ -1332,6 +1397,9 @@ private fun MessageRow(
     }
     }
 }
+
+/** Accent of a message that mentions you (same amber as the chat-list "@" badge). */
+private val MENTION_ROW_COLOR = Color(0xFFD9822B)
 
 /** The round tick shown at the start of every row while selecting: filled with a check once the message is picked. */
 @Composable

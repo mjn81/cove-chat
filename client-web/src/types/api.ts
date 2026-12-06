@@ -67,6 +67,8 @@ export interface Channel {
 	member_remote?: Record<string, boolean>;
 	created_at: string;
 	unread_count?: number;
+	/** Messages that mention you (by name, @everyone or @here) since you last read the chat; counted even when muted. */
+	unread_mentions?: number;
 	/** Your own organisation of this chat (synced across your devices). `muted_until` is null when not muted. */
 	muted_until?: string | null;
 	pinned?: boolean;
@@ -110,6 +112,10 @@ export interface Message {
 	sent_at: string;
 	edited_at?: string;
 	reply_to_id?: string;
+	/** Who the message mentions: plaintext metadata next to the ciphertext (the server sees it, not the text). */
+	mentions?: string[];
+	mention_everyone?: boolean;
+	mention_here?: boolean;
 	/** Only on messages sent to another server: how far they got. */
 	delivery?: 'pending' | 'delivered' | 'failed';
 	/** Why delivery failed (a short code). */

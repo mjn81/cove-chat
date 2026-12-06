@@ -16,6 +16,7 @@ import { useAttachments } from '../hooks/use-attachments';
 import { useComposerDrafts } from '../store/composer-drafts.store';
 import { useFileDrop } from '../hooks/use-file-drop';
 import { useMentions } from '../hooks/use-mentions';
+import { canMentionAll } from '../utils/mention-meta';
 import { useSendMedia } from '../hooks/use-send-media';
 import { useSendText } from '../hooks/use-send-text';
 import { useTypingSender } from '../hooks/use-typing-sender';
@@ -103,7 +104,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 
 	const attachments = useAttachments(channel.id);
 	const filePicker = useFilePicker(attachments.add);
-	const mentions = useMentions(channel.id, inputRef);
+	const mentions = useMentions(channel.id, inputRef, canMentionAll(channel.user_role, channel.members?.length ?? 0));
 	const sendText = useSendText(channel.id);
 	useTypingSender(channel.id, inputText, user?.send_typing_indicators !== false);
 	const sendSticker = useSendSticker(channel.id);

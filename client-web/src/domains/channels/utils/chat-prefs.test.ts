@@ -130,4 +130,18 @@ describe('applyChannelPrefs', () => {
 		expect(next[0]).toBe(list[0]);
 		expect(next[1]).toMatchObject({ muted_until: MUTE_FOREVER, pinned: true, pin_order: 1, archived: false });
 	});
+
+	it('syncs the unread mention count, and keeps it when the event does not carry one', () => {
+		const list = [make('a', { unread_mentions: 2 })];
+		const base = { channel_id: 'a', muted_until: null, pinned: false, pin_order: 0, archived: false };
+		expect(applyChannelPrefs(list, { ...base, unread_mentions: 0 })[0].unread_mentions).toBe(0);
+		expect(applyChannelPrefs(list, { ...base, unread_mentions: 5 })[0].unread_mentions).toBe(5);
+		expect(applyChannelPrefs(list, base)[0].unread_mentions).toBe(2);
+	});
+
+	it('a mention notifies in a muted chat through the reserved hook', () => {
+		const muted = make('a', { muted_until: MUTE_FOREVER });
+		expect(shouldNotifyForChannel(muted, false, NOW)).toBe(false);
+		expect(shouldNotifyForChannel(muted, true, NOW)).toBe(true);
+	});
 });

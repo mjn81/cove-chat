@@ -1,6 +1,7 @@
 // WebSocket client with auto-reconnect and channel key management
 
 import type { Message, MessageType } from '@/types/api';
+import type { MentionMeta } from '@/domains/messages/utils/mention-meta';
 import { isWails } from '@/utils/wails';
 import { logger } from '@/utils/logger';
 import { getDesktopToken } from './lib/desktop-session';
@@ -545,6 +546,12 @@ export function wsSendReadReceipt(channelId: string) {
 	});
 }
 
+/** The plaintext mention metadata of a message (sent next to the ciphertext); nothing when it mentions nobody. */
+function mentionFields(m?: MentionMeta) {
+	if (!m || (m.mentions.length === 0 && !m.mention_everyone && !m.mention_here)) return {};
+	return { mentions: m.mentions, mention_everyone: m.mention_everyone, mention_here: m.mention_here };
+}
+
 /**
  * Sends an encrypted message payload. The client-side encryption is done here.
  * Currently ships the plaintext as a stub — full AES-256-GCM integration
@@ -556,6 +563,7 @@ export async function wsSendMessage(
 	type: MessageType = 'text',
 	compression: string = 'none',
 	replyToId?: string,
+	mentions?: MentionMeta,
 ): Promise<boolean> {
 	const key = useCryptoStore.getState().channelKeys.get(channelId);
 
@@ -590,6 +598,7 @@ export async function wsSendMessage(
 			nonce: bytesToBase64(nonce),
 			compression,
 			reply_to_id: replyToId,
+			...mentionFields(mentions),
 		},
 	});
 }
@@ -598,6 +607,7 @@ export async function wsEditMessage(
 	channelId: string,
 	messageId: string,
 	text: string,
+	mentions?: MentionMeta,
 ): Promise<boolean> {
 	const key = useCryptoStore.getState().channelKeys.get(channelId);
 	if (!key) return false;
@@ -618,6 +628,7 @@ export async function wsEditMessage(
 			message_id: messageId,
 			ciphertext: bytesToBase64(new Uint8Array(encrypted)),
 			nonce: bytesToBase64(iv),
+			...mentionFields(mentions),
 		},
 	});
 }

@@ -5325,6 +5325,76 @@
                 }
             }
         },
+        "/api/channels/{id}/mentions": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Returns the ids of up to `limit` of the newest messages of the channel that mention the caller (by name,\n`@everyone` or `@here`) and were sent by someone else, newest first. A client that shows an unread mention\ncounter asks for as many ids as the counter says: those are the unread mentions, and it can jump to each\nof them. Only the channel's 5000 newest messages are searched.\n**Access:** Channel Member.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "messages"
+                ],
+                "summary": "List the newest messages that mention you",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Channel ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "How many ids (1-50, default 50)",
+                        "name": "limit",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.MentionIDsResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/api/channels/{id}/messages": {
             "get": {
                 "security": [
@@ -8556,6 +8626,19 @@
                 "id": {
                     "type": "string"
                 },
+                "mention_everyone": {
+                    "type": "boolean"
+                },
+                "mention_here": {
+                    "type": "boolean"
+                },
+                "mentions": {
+                    "description": "Mentions, MentionEveryone and MentionHere say who the message mentions. They are plaintext metadata sent by the\nauthor's client next to the ciphertext, validated by the server (members only, @everyone / @here only when the\nsender may). The server therefore knows WHO is mentioned, like it knows the sender and the recipients, but still\ncannot read the text.",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
                 "nonce": {
                     "description": "GCM nonce (also prepended in ciphertext)",
                     "type": "array",
@@ -9304,6 +9387,10 @@
                 },
                 "pinned": {
                     "type": "boolean"
+                },
+                "unread_mentions": {
+                    "description": "UnreadMentions is the member's unread mention count for the chat; the event also carries it when it changes.",
+                    "type": "integer"
                 }
             }
         },
@@ -9456,6 +9543,10 @@
                     "type": "integer"
                 },
                 "unread_count": {
+                    "type": "integer"
+                },
+                "unread_mentions": {
+                    "description": "UnreadMentions counts the messages that mention the caller (by name, @everyone or @here) since they last read\nthe chat. It is included even when the chat is muted, and kept in sync by `channel_prefs` WebSocket events.",
                     "type": "integer"
                 },
                 "user_role": {
@@ -10373,6 +10464,17 @@
                 "username": {
                     "type": "string",
                     "example": "alice"
+                }
+            }
+        },
+        "internal_api.MentionIDsResponse": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
                 }
             }
         },

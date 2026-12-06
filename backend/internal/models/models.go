@@ -255,6 +255,9 @@ type UserChannel struct {
 	PinOrder int  `json:"pin_order,omitempty"`
 	// Archived chats leave the main list. A new message brings an archived chat back unless it is muted.
 	Archived bool `json:"archived,omitempty"`
+	// UnreadMentions counts the messages that mention this member (by name, or through @everyone / @here) since they
+	// last read the chat. It is raised when such a message arrives and reset to 0 by a read receipt.
+	UnreadMentions int `json:"unread_mentions,omitempty"`
 }
 
 // MaxPinnedChats is how many chats one user can pin.
@@ -275,11 +278,13 @@ type ChannelPrefs struct {
 	Pinned     bool       `json:"pinned"`
 	PinOrder   int        `json:"pin_order"`
 	Archived   bool       `json:"archived"`
+	// UnreadMentions is the member's unread mention count for the chat; the event also carries it when it changes.
+	UnreadMentions int `json:"unread_mentions"`
 }
 
 // Prefs returns the preferences of the membership at the given time; a mute that has run out reads as not muted.
 func (uc *UserChannel) Prefs(now time.Time) ChannelPrefs {
-	p := ChannelPrefs{ChannelID: uc.ChannelID, Pinned: uc.Pinned, PinOrder: uc.PinOrder, Archived: uc.Archived}
+	p := ChannelPrefs{ChannelID: uc.ChannelID, Pinned: uc.Pinned, PinOrder: uc.PinOrder, Archived: uc.Archived, UnreadMentions: uc.UnreadMentions}
 	if uc.IsMuted(now) {
 		t := uc.MutedUntil.UTC()
 		p.MutedUntil = &t
@@ -335,6 +340,36 @@ type Message struct {
 	// Reactions is filled in only when messages are listed, for the one reading them; it is never stored on the
 	// message record (reactions live under their own keys, see internal/db/reactions.go).
 	Reactions []ReactionSummary `json:"reactions,omitempty"`
+	// Mentions, MentionEveryone and MentionHere say who the message mentions. They are plaintext metadata sent by the
+	// author's client next to the ciphertext, validated by the server (members only, @everyone / @here only when the
+	// sender may). The server therefore knows WHO is mentioned, like it knows the sender and the recipients, but still
+	// cannot read the text.
+	Mentions        []string `json:"mentions,omitempty"`
+	MentionEveryone bool     `json:"mention_everyone,omitempty"`
+	MentionHere     bool     `json:"mention_here,omitempty"`
+}
+
+// Mention limits, enforced by the server.
+const (
+	// MaxMentionsPerMessage caps the member ids one message can mention; the rest are dropped.
+	MaxMentionsPerMessage = 50
+	// MentionAllMaxMembers is the largest chat where any member may use @everyone / @here; in a bigger one only
+	// admins and the owner may.
+	MentionAllMaxMembers = 10
+)
+
+// MentionsUser reports whether the message mentions the user directly or through @everyone / @here. For @here the
+// message does not say who was online, so it counts as mentioning every member.
+func (m *Message) MentionsUser(userID string) bool {
+	if m.MentionEveryone || m.MentionHere {
+		return true
+	}
+	for _, id := range m.Mentions {
+		if id == userID {
+			return true
+		}
+	}
+	return false
 }
 
 // Reaction limits, enforced by the server.
