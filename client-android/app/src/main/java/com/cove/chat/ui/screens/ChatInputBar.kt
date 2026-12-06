@@ -92,6 +92,7 @@ import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.EmojiEmotions
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.MusicNote
+import androidx.compose.material.icons.outlined.Poll
 import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.Videocam
 import androidx.compose.material3.CircularProgressIndicator
@@ -196,7 +197,9 @@ fun ChatInputBar(
     placeholder: String = "Message $targetLabel",
     onAttach: (() -> Unit)? = null,
     /** Sticker picking; null hides the Stickers tab (Whisper has no stickers). */
-    onSendSticker: ((packId: String, item: com.cove.chat.data.model.PackItem) -> Unit)? = null
+    onSendSticker: ((packId: String, item: com.cove.chat.data.model.PackItem) -> Unit)? = null,
+    /** Opens the Create poll form; null hides the Poll entry (Whisper, and chats shared with another server). */
+    onPoll: (() -> Unit)? = null
 ) {
     val c = CoveTheme.extendedColors
     val density = LocalDensity.current
@@ -252,11 +255,12 @@ fun ChatInputBar(
 
     if (sheetOpen) {
         AttachmentSheet(
-            listOf(
+            listOfNotNull(
                 AttachAction(Icons.Outlined.Image, "Photo or Video", Color(0xFF6EA8F0), onPickMedia),
                 AttachAction(Icons.Outlined.MusicNote, "Audio", Color(0xFFEC86AE), onPickAudio),
                 AttachAction(Icons.Outlined.Description, "Document / File", Color(0xFF4FC9BA), onPickFile),
-                AttachAction(Icons.Outlined.Videocam, "Video message", Color(0xFFA594F9), onVideo)
+                AttachAction(Icons.Outlined.Videocam, "Video message", Color(0xFFA594F9), onVideo),
+                onPoll?.let { AttachAction(Icons.Outlined.Poll, "Poll", Color(0xFFF2A45B), it) }
             ),
             container = palette.popover, accent = palette.accent, labelColor = palette.text, onDismiss = { sheetOpen = false }
         )

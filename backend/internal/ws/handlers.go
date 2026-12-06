@@ -49,6 +49,8 @@ type chatMessageBody struct {
 	MentionHere     bool               `json:"mention_here"`
 	// Preview is the encrypted link preview (models.Message.Preview); accepted on text messages only.
 	Preview []byte `json:"preview"`
+	// Poll carries the settings of a `poll` message (plaintext; question and options are in the ciphertext).
+	Poll *models.PollSettings `json:"poll"`
 }
 
 // mentionsAllowed reports whether a message of this type may carry mentions: text and the caption of a file.
@@ -89,6 +91,17 @@ func (c *Client) handleChatMessage(raw *models.WSMessage) error {
 
 	ch, chErr := c.hub.store.GetChannel(body.ChannelID)
 	federated := chErr == nil && ch.IsFederated()
+	var pollSettings *models.PollSettings
+	if body.Type == models.MessageTypePoll {
+		// Votes are not relayed to the other server, so a poll there would show different results on each side.
+		if federated {
+			return c.rejectMessage(body.ChannelID, &messageRejection{Code: pollErrUnsupportedFD, Err: "polls are not available in shared channels"})
+		}
+		var perr error
+		if pollSettings, perr = store.ValidatePollSettings(body.Poll, time.Now().UTC()); perr != nil {
+			return c.rejectMessage(body.ChannelID, &messageRejection{Code: pollErrInvalid, Err: "poll needs 2 to 10 options and a close time in the future"})
+		}
+	}
 	if federated {
 		if rej := c.checkFederatedSend(ch, body.Type); rej != nil {
 			return c.rejectMessage(body.ChannelID, rej)
@@ -146,6 +159,7 @@ func (c *Client) handleChatMessage(raw *models.WSMessage) error {
 		Compression: body.Compression,
 		ReplyToID:   body.ReplyToID,
 		SentAt:      now,
+		Poll:        pollSettings,
 	}
 	// The preview rides along untouched (and unread) on a text message. It is not forwarded to other servers.
 	if body.Type == models.MessageTypeText && !federated {
@@ -274,6 +288,9 @@ func (c *Client) handleEditMessage(raw *models.WSMessage) error {
 	}
 	if msg.Type == models.MessageTypeSticker {
 		return fmt.Errorf("sticker messages cannot be edited")
+	}
+	if msg.Type == models.MessageTypePoll {
+		return fmt.Errorf("poll messages cannot be edited")
 	}
 
 	ch, err := c.hub.store.GetChannel(body.ChannelID)

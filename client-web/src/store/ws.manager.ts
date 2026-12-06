@@ -25,6 +25,7 @@ import { isAdmin } from '@/utils/role';
 import { botKeys } from '@/domains/bots/api/bots.api';
 import type { BotKeyboard } from '@/domains/bots/types/bots.types';
 import { fetchMessagePage } from '@/hooks/useMessages';
+import { applyPollMe, applyPollUpdate, mapPollMessage, markPollClosed, pollErrorKey, type PollMe, type PollUpdate } from '@/domains/polls/utils/polls';
 import { applyReactionToPages, reactionErrorKey, type ReactionUpdate } from '@/domains/reactions/utils/reactions';
 import { mergeLatestPage } from '@/domains/messages/utils/catch-up';
 import { applyPinUpdate, removePinOf, type DecryptedPin, type PinsUpdate } from '@/domains/pins/utils/pins';
@@ -376,7 +377,12 @@ export function initWebSocket() {
 
 	// The server refused a message to another server; say why (the optimistic copy is marked failed separately).
 	onWS('message_error', (payload: unknown) => {
-		const key = federationSendErrorKey((payload as { code?: string } | null)?.code);
+		const code = (payload as { code?: string } | null)?.code;
+		if (code === 'poll_unsupported' || code === 'poll_invalid') {
+			toast.error(i18n.t(pollErrorKey(code)));
+			return;
+		}
+		const key = federationSendErrorKey(code);
 		if (key) toast.error(i18n.t(key));
 	});
 
@@ -393,6 +399,35 @@ export function initWebSocket() {
 	onWS('reaction_error', (payload: unknown) => {
 		const code = (payload as { code?: string } | null)?.code;
 		toast.error(i18n.t(reactionErrorKey(code)));
+	});
+
+	// A poll's tally changed (anyone voted, or it was closed). Every loaded chat is updated, not just the open one.
+	onWS('poll_update', (payload: unknown) => {
+		const u = payload as PollUpdate;
+		const queryClient = (window as any).queryClient;
+		if (!queryClient || !u?.channel_id) return;
+		queryClient.setQueryData(['messages', u.channel_id], (old: any) => mapPollMessage(old, u.message_id, (m) => applyPollUpdate(m, u)));
+	});
+
+	// My own selection on a poll, sent to my devices only (an anonymous poll never announces who voted for what).
+	onWS('poll_me', (payload: unknown) => {
+		const me = payload as PollMe;
+		const queryClient = (window as any).queryClient;
+		if (!queryClient || !me?.channel_id) return;
+		queryClient.setQueryData(['messages', me.channel_id], (old: any) => mapPollMessage(old, me.message_id, (m) => applyPollMe(m, me)));
+	});
+
+	// The server refused a vote or a close. A closed poll is marked closed; the chat is refetched so the tally and my
+	// selection are the server's, undoing any optimistic vote.
+	onWS('poll_error', (payload: unknown) => {
+		const e = payload as { channel_id?: string; message_id?: string; code?: string } | null;
+		toast.error(i18n.t(pollErrorKey(e?.code)));
+		const queryClient = (window as any).queryClient;
+		if (!queryClient || !e?.channel_id || !e.message_id) return;
+		if (e.code === 'poll_closed') {
+			queryClient.setQueryData(['messages', e.channel_id], (old: any) => mapPollMessage(old, e.message_id!, markPollClosed));
+		}
+		void queryClient.invalidateQueries({ queryKey: ['messages', e.channel_id] });
 	});
 
 	onWS('message_delete', (payload: any) => {

@@ -2,6 +2,7 @@ import type { Channel, Message } from '@/types/api';
 import { isDirectMessage, isSavedChannel, isSystemChannel } from '@/utils/channel';
 import { isAdmin } from '@/utils/role';
 import { otherServers } from '@/domains/federation/utils/federation';
+import { parsePoll } from '@/domains/polls/utils/polls';
 
 /** Mirrors the server's models.MaxPinsPerChat. */
 export const MAX_PINS_PER_CHAT = 50;
@@ -94,9 +95,12 @@ const SNIPPET_LENGTH = 90;
  * characters; `null` for everything else (a photo, a file, a sticker, a voice note), which the caller names by its kind.
  */
 export function pinSnippet(msg: { type: string; text?: string }): string | null {
-	if (msg.type !== 'text') return null;
-	const flat = (msg.text ?? '').replace(/\s+/g, ' ').trim();
+	if (msg.type !== 'text' && msg.type !== 'poll') return null;
+	// A poll reads as its question; the poll kind name stays the fallback for a body that cannot be read.
+	const source = msg.type === 'poll' ? parsePoll(msg.text)?.q : msg.text;
+	const flat = (source ?? '').replace(/\s+/g, ' ').trim();
 	if (!flat) return null;
+	if (msg.type === 'poll') return `📊 ${flat.length > SNIPPET_LENGTH ? `${flat.slice(0, SNIPPET_LENGTH - 1).trimEnd()}…` : flat}`;
 	return flat.length > SNIPPET_LENGTH ? `${flat.slice(0, SNIPPET_LENGTH - 1).trimEnd()}…` : flat;
 }
 

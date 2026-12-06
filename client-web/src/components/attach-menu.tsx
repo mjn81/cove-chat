@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { FileText, ImageIcon, Music, Plus } from 'lucide-react';
+import { BarChart3, FileText, ImageIcon, Music, Plus } from 'lucide-react';
 
 import {
 	DropdownMenu,
@@ -16,10 +16,12 @@ interface AttachMenuProps {
 	compact: boolean;
 	disabled?: boolean;
 	onPick: (mode: UploadMode) => void;
+	/** Opens the "Create poll" dialog; the entry is hidden when missing (a chat that cannot take polls). */
+	onPoll?: () => void;
 }
 
 /** "+" button with the photo/video, audio and document choices. */
-export const AttachMenu = ({ compact, disabled, onPick }: AttachMenuProps) => {
+export const AttachMenu = ({ compact, disabled, onPick, onPoll }: AttachMenuProps) => {
 	const { t } = useTranslation();
 	const itemClass = 'flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium';
 
@@ -59,6 +61,12 @@ export const AttachMenu = ({ compact, disabled, onPick }: AttachMenuProps) => {
 					<FileText size={16} className="text-primary" />
 					<span>{t('composer.document')}</span>
 				</DropdownMenuItem>
+				{onPoll && (
+					<DropdownMenuItem onClick={onPoll} className={itemClass}>
+						<BarChart3 size={16} className="text-primary" />
+						<span>{t('poll.create')}</span>
+					</DropdownMenuItem>
+				)}
 			</DropdownMenuContent>
 		</DropdownMenu>
 	);

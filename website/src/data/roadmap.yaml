@@ -186,6 +186,11 @@ phases:
         title: "Emoji reactions"
         note: "React to any message with a quick bar of six emoji or the full picker, custom emoji included. Chips under the message show who reacted and update live, up to 20 different emoji per message and 3 per person. Local to your server for now: shared (federated) channels do not relay reactions yet."
         date: "2026-12-06"
+      - id: polls
+        area: chat
+        title: "Polls"
+        note: "Create a poll in any chat: a question and 2 to 10 options, multiple answers, anonymous voting and an optional closing time. Result bars update live, votes can be retracted, and the creator or an admin can close a poll early. The question and options are encrypted and the server only sees counts and option numbers. In an anonymous poll nobody is shown who voted (the server operator can still see it in the database). Local to your server for now: shared (federated) channels do not support polls."
+        date: "2026-12-06"
       - id: pinned-messages
         area: chat
         title: "Pinned messages"

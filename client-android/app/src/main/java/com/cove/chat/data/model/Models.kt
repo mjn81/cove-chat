@@ -215,7 +215,11 @@ data class Message(
     @SerialName("mention_everyone") val mentionEveryone: Boolean = false,
     @SerialName("mention_here") val mentionHere: Boolean = false,
     /** Encrypted link preview (base64 of nonce || AES-GCM, see LinkPreviewPayload); only on text messages, null otherwise. */
-    val preview: String? = null
+    val preview: String? = null,
+    /** Settings of a `poll` message (plaintext; the question and options are in the ciphertext). */
+    val poll: com.cove.chat.polls.PollSettings? = null,
+    /** Vote tally of a poll as history lists it (live `poll_update` / `poll_me` events change it); null = no votes. */
+    @SerialName("poll_state") val pollState: com.cove.chat.polls.PollState? = null
 )
 
 /** Payload of the `message_delete` WebSocket event. */
@@ -270,7 +274,9 @@ data class OutboundChatMessagePayload(
     @SerialName("mention_everyone") val mentionEveryone: Boolean = false,
     @SerialName("mention_here") val mentionHere: Boolean = false,
     /** Encrypted link preview for a text message (see LinkPreviewPayload); omitted when null. */
-    val preview: String? = null
+    val preview: String? = null,
+    /** Poll settings, set only for `type = "poll"`. */
+    val poll: com.cove.chat.polls.PollSettings? = null
 )
 
 // ── WebRTC SFU Signaling Models ──────────────────────────────────────────────
