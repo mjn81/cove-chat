@@ -298,7 +298,7 @@ export const GroupSettingsModal: React.FC<GroupSettingsModalProps> = ({
 			>
 				<div className="space-y-6">
 					{/* Avatar & summary */}
-					<div className="flex flex-col items-center gap-5 rounded-md border border-border bg-muted p-3 sm:flex-row">
+					<div className="flex flex-col items-center gap-5 rounded-xl bg-background p-3 sm:flex-row">
 						<div className="group relative shrink-0">
 							<div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border-2 border-border bg-background">
 								{avatarId ? (
@@ -511,7 +511,7 @@ export const GroupSettingsModal: React.FC<GroupSettingsModalProps> = ({
 								</div>
 
 								{address && (
-									<div className="rounded-md border border-border bg-muted p-1">
+									<div className="rounded-lg bg-background p-1">
 										<ListRow
 											onClick={addByAddress}
 											leading={
@@ -528,7 +528,7 @@ export const GroupSettingsModal: React.FC<GroupSettingsModalProps> = ({
 								)}
 
 								{visibleResults.length > 0 && (
-									<div className="max-h-48 space-y-0.5 overflow-y-auto rounded-md border border-border bg-muted p-1">
+									<div className="max-h-48 space-y-0.5 overflow-y-auto rounded-lg bg-background p-1">
 										{visibleResults.map((u) => (
 											<ListRow
 												key={u.id}
@@ -542,7 +542,7 @@ export const GroupSettingsModal: React.FC<GroupSettingsModalProps> = ({
 								)}
 
 								{selectedUsers.length > 0 && (
-									<div className="flex flex-wrap items-center gap-2 rounded-md border border-dashed border-border bg-muted p-2">
+									<div className="flex flex-wrap items-center gap-2 rounded-lg bg-background p-2">
 										{selectedUsers.map((u) => (
 											<div
 												key={u.id}

@@ -18,7 +18,7 @@ export const BannerColorPicker = ({ value, onChange, onClose }: BannerColorPicke
 	const { t } = useTranslation();
 
 	return (
-		<div className="rounded-lg border border-border bg-card p-3 animate-in fade-in zoom-in-95 duration-150">
+		<div className="rounded-lg bg-background p-3 animate-in fade-in zoom-in-95 duration-150">
 			<div className="mb-2.5 flex items-center justify-between">
 				<span className="text-xs font-bold text-foreground">{t('settings.change_banner_color')}</span>
 				<IconButton label={t('common.close')} onClick={onClose} className="h-6 w-6">

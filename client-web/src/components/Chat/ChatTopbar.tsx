@@ -18,7 +18,6 @@ import {
 	Clock,
 	Loader2,
 	Drama,
-	FolderOpen,
 } from 'lucide-react';
 import { type Channel } from '@/types/api';
 import {
@@ -372,19 +371,6 @@ export const ChatTopbar: React.FC<ChatTopbarProps> = ({
 					)}
 
 					<div className={searchTakesOver ? 'hidden' : 'contents'}>
-					{isDM && (
-						<button
-							type="button"
-							onClick={() => setShowChannelInfo(true)}
-							className="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-lg hover:bg-secondary/60 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-							title={t('topbar.shared_files')}
-							aria-label={t('topbar.shared_files')}
-							data-testid="dm-shared-files"
-						>
-							<FolderOpen size={20} className="opacity-70 hover:opacity-100" />
-						</button>
-					)}
-
 					{isDM && !remoteDomain && otherMemberId !== currentUserId && (
 						<button
 							type="button"
@@ -522,8 +508,11 @@ export const ChatTopbar: React.FC<ChatTopbarProps> = ({
 				{showUserProfile && (
 					<UserProfileModal
 						userId={otherMemberId}
+						dmChannel={liveChannel}
 						open={showUserProfile}
 						onOpenChange={setShowUserProfile}
+						onSearchInChat={() => setIsSearching(true)}
+						onJumpToMessage={onJumpToMessage}
 					/>
 				)}
 
@@ -534,7 +523,6 @@ export const ChatTopbar: React.FC<ChatTopbarProps> = ({
 						onOpenChange={setShowChannelInfo}
 						onOpenSettings={() => setShowSettings(true)}
 						onJumpToMessage={onJumpToMessage}
-						initialTab={isDM ? 'files' : 'info'}
 					/>
 				)}
 			</div>

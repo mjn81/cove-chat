@@ -17,7 +17,8 @@ import {
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
+import { GroupedSection } from '@/components/grouped-list';
+import { SegmentedTabs } from '@/components/segmented-tabs';
 import { Avatar, ChannelInitialsAvatar } from '@/components/Avatar';
 import { ModalShell } from '@/components/modal-shell';
 import type { Channel } from '@/types/api';
@@ -51,15 +52,28 @@ interface InfoRowProps {
 	children: React.ReactNode;
 }
 
-/** One label/value line inside the channel info card. */
+/** One label/value line of the info group. */
 const InfoRow: React.FC<InfoRowProps> = ({ icon, label, children }) => (
-	<div className="flex items-center justify-between py-0.5 text-sm">
+	<div className="flex items-center justify-between gap-3 py-3 text-sm">
 		<div className="flex items-center gap-2.5 text-muted-foreground">
 			<span className="shrink-0 text-primary">{icon}</span>
 			<span className="font-medium">{label}</span>
 		</div>
 		<div className="font-medium text-foreground">{children}</div>
 	</div>
+);
+
+/** One tappable line of the actions group. */
+const ActionRow: React.FC<{ icon: React.ReactNode; onClick: () => void; testId?: string; children: React.ReactNode }> = ({ icon, onClick, testId, children }) => (
+	<button
+		type="button"
+		onClick={onClick}
+		data-testid={testId}
+		className="flex w-full items-center gap-3 py-3 text-start text-sm text-foreground transition-colors hover:bg-accent/50"
+	>
+		<span className="shrink-0 text-primary">{icon}</span>
+		<span className="min-w-0 flex-1 truncate">{children}</span>
+	</button>
 );
 
 /**
@@ -201,21 +215,12 @@ export const ChannelInfoModal: React.FC<ChannelInfoModalProps> = ({
 					)}
 				</div>}
 
-				<div className="flex gap-2" role="tablist">
-					{(['info', 'files'] as const).map((id) => (
-						<Button
-							key={id}
-							type="button"
-							size="sm"
-							role="tab"
-							aria-selected={tab === id}
-							variant={tab === id ? 'default' : 'secondary'}
-							onClick={() => setTab(id)}
-						>
-							{t(`channel.info.tab_${id}`)}
-						</Button>
-					))}
-				</div>
+				<SegmentedTabs
+					value={tab}
+					onChange={setTab}
+					label={t('channel.info.title', { name: displayName })}
+					options={(['info', 'files'] as const).map((id) => ({ id, label: t(`channel.info.tab_${id}`) }))}
+				/>
 
 				{tab === 'files' && (
 					<ChannelFilesTab
@@ -232,12 +237,11 @@ export const ChannelInfoModal: React.FC<ChannelInfoModalProps> = ({
 				)}
 
 				{/* Meta card */}
-				<div className={cn('flex w-full min-w-0 flex-col gap-3 rounded-lg border border-border bg-muted p-4 sm:p-5', tab !== 'info' && 'hidden')}>
+				<GroupedSection tone="background" className={cn(tab !== 'info' && 'hidden')}>
 					<InfoRow icon={<Users size={16} />} label={t('channel.info.members')}>
 						{memberCount}
 					</InfoRow>
 
-					<Separator />
 
 					<InfoRow icon={<Calendar size={16} />} label={t('channel.info.created')}>
 						<bdi dir="ltr">{formattedDate}</bdi>
@@ -245,7 +249,6 @@ export const ChannelInfoModal: React.FC<ChannelInfoModalProps> = ({
 
 					{(liveChannel.effective_retention_days ?? 0) > 0 && (
 						<>
-							<Separator />
 							<InfoRow icon={<Timer size={16} />} label={t('channel.info.retention_label')}>
 								{t('channel.info.retention', { days: liveChannel.effective_retention_days })}
 							</InfoRow>
@@ -254,7 +257,6 @@ export const ChannelInfoModal: React.FC<ChannelInfoModalProps> = ({
 
 					{liveChannel.user_role && (
 						<>
-							<Separator />
 							<InfoRow icon={<Shield size={16} />} label={t('channel.info.your_role')}>
 								<Badge variant="secondary" className="uppercase tracking-wider">
 									{t(getRoleKey(liveChannel.user_role))}
@@ -265,8 +267,7 @@ export const ChannelInfoModal: React.FC<ChannelInfoModalProps> = ({
 
 						{liveChannel.invite_link && (
 							<>
-								<Separator />
-								<div className="flex w-full min-w-0 flex-col gap-2 pt-0.5">
+								<div className="flex w-full min-w-0 flex-col gap-2 py-3">
 									<div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
 										<span className="flex items-center gap-1.5">
 											<Share2 size={13} className="text-primary" />
@@ -307,50 +308,32 @@ export const ChannelInfoModal: React.FC<ChannelInfoModalProps> = ({
 								</div>
 							</>
 						)}
-				</div>
+				</GroupedSection>
 
-				{/* Export: every member of a channel or direct message may keep a copy of what they can read. */}
+				{/* Export: every member may keep a copy of what they can read. Reports: owners and admins of a group channel
+				    (the server decides). Settings: admins. One grouped list, one level of rounding. */}
 				{tab === 'info' && (
-					<Button
-						type="button"
-						variant="secondary"
-						onClick={() => setShowExport(true)}
-						className="h-11 w-full gap-2"
-						data-testid="export-chat-item"
-					>
-						<Download size={16} />
-						<span>{t('export.menu_item')}</span>
-					</Button>
-				)}
-
-				{/* Moderation queue of the channel: owners and admins of a group channel (the server decides; direct chats have none). */}
-				{tab === 'info' && canManage && !isDM && (
-					<Button
-						type="button"
-						variant="secondary"
-						onClick={() => setShowReports(true)}
-						className="h-11 w-full gap-2"
-						data-testid="channel-reports-item"
-					>
-						<Flag size={16} />
-						<span>{t('reports.queue.title')}</span>
-					</Button>
-				)}
-
-				{/* Admin actions */}
-				{tab === 'info' && canManage && onOpenSettings && (
-					<Button
-						type="button"
-						variant="secondary"
-						onClick={() => {
-							onOpenChange(false);
-							onOpenSettings();
-						}}
-						className="h-11 w-full gap-2"
-					>
-						<SlidersHorizontal size={16} />
-						<span>{t('channel.info.settings')}</span>
-					</Button>
+					<GroupedSection tone="background">
+						<ActionRow icon={<Download size={18} />} onClick={() => setShowExport(true)} testId="export-chat-item">
+							{t('export.menu_item')}
+						</ActionRow>
+						{canManage && !isDM && (
+							<ActionRow icon={<Flag size={18} />} onClick={() => setShowReports(true)} testId="channel-reports-item">
+								{t('reports.queue.title')}
+							</ActionRow>
+						)}
+						{canManage && onOpenSettings && (
+							<ActionRow
+								icon={<SlidersHorizontal size={18} />}
+								onClick={() => {
+									onOpenChange(false);
+									onOpenSettings();
+								}}
+							>
+								{t('channel.info.settings')}
+							</ActionRow>
+						)}
+					</GroupedSection>
 				)}
 			</div>
 			{showReports && <ChannelReportsDialog channelId={liveChannel.id} onOpenChange={setShowReports} onJumped={() => onOpenChange(false)} />}

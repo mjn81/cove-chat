@@ -11,7 +11,7 @@ import { formatLocale } from '@/utils/locale';
 
 function Stat({ label, value }: { label: string; value: string | number }) {
 	return (
-		<div className="rounded-lg border border-border bg-card p-4">
+		<div className="rounded-xl bg-card p-4">
 			<p className="text-xs text-muted-foreground">{label}</p>
 			<p className="mt-1 truncate text-xl font-semibold text-foreground">{value}</p>
 		</div>
@@ -45,7 +45,7 @@ export function OverviewPanel() {
 				)}
 			</div>
 
-			<div className="rounded-lg border border-border bg-card p-4 text-sm">
+			<div className="rounded-xl bg-card p-4 text-sm">
 				<p className="text-xs text-muted-foreground">{t('admin.overview.retention')}</p>
 				<p className="mt-1 text-foreground">
 					{o.retention_messages_days
@@ -69,7 +69,7 @@ export function OverviewPanel() {
 				<AuditIntegrity />
 				{audit.data?.length ? (
 					<>
-					<ul className="divide-y divide-border rounded-lg border border-border bg-card text-sm">
+					<ul className="divide-y divide-border/60 overflow-hidden rounded-xl bg-card text-sm">
 						{audit.data.map((e) => (
 							<li key={e.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2">
 								<span className="font-medium text-foreground">{e.actor_name}</span>

@@ -21,7 +21,7 @@ import { isUpdateBusy, previewReleaseNotes, serverUpdateStage } from '../utils/s
 function DockerInstructions({ command }: { command: string }) {
 	const { t } = useTranslation();
 	return (
-		<div className="space-y-2 rounded-lg border border-border bg-muted p-3 text-sm">
+		<div className="space-y-2 rounded-xl bg-muted p-3 text-sm">
 			<p className="font-medium text-foreground">{t('admin.update.docker_title')}</p>
 			<p className="text-muted-foreground">{t('admin.update.docker_body')}</p>
 			<code dir="ltr" className="block overflow-x-auto rounded-md bg-background p-2 text-xs text-foreground">
@@ -85,7 +85,7 @@ export function ServerUpdatePanel() {
 					: null;
 
 	return (
-		<section className="space-y-3 rounded-lg border border-border bg-card p-4">
+		<section className="space-y-3 rounded-xl bg-card p-4">
 			<div className="flex flex-wrap items-center justify-between gap-2">
 				<h3 className="text-sm font-semibold text-foreground">{t('admin.update.title')}</h3>
 				<Button

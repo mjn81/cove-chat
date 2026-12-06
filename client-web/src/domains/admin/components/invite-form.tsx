@@ -47,7 +47,7 @@ export function InviteForm() {
 	};
 
 	return (
-		<form onSubmit={submit} className="grid gap-4 rounded-lg border border-border bg-card p-4 md:grid-cols-2">
+		<form onSubmit={submit} className="grid gap-4 rounded-xl bg-card p-4 md:grid-cols-2">
 			<div className="space-y-1.5">
 				<span className="text-sm font-medium">{t('admin.invites.type')}</span>
 				<div className="flex gap-2">

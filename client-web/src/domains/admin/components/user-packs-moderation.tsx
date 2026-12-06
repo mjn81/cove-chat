@@ -37,7 +37,7 @@ export function UserPacksModeration() {
 			) : (
 				<ul className="space-y-2">
 					{user.map((p) => (
-						<li key={p.id} className="flex items-center gap-3 rounded-md border border-border bg-card p-3">
+						<li key={p.id} className="flex items-center gap-3 rounded-xl bg-card p-3">
 							<button type="button" onClick={() => setPreview(p.id)} className="flex min-w-0 flex-1 items-center gap-3 text-start">
 								<span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-muted/40">
 									{p.cover_url ? <StickerImage path={p.cover_url} alt="" size={32} /> : <Sticker className="h-4 w-4 text-muted-foreground" />}

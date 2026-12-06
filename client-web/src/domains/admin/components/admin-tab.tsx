@@ -24,7 +24,7 @@ export function AdminTab() {
 
 	return (
 		<div className="space-y-6">
-			<h2 className="text-xl font-bold text-foreground">{t('admin.title')}</h2>
+			<h2 className="text-2xl font-semibold tracking-tight text-foreground">{t('admin.title')}</h2>
 			<Tabs defaultValue="overview">
 				<TabsList className="flex h-auto flex-wrap justify-start">
 					<TabsTrigger value="overview">{t('admin.tabs.overview')}</TabsTrigger>

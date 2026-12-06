@@ -152,7 +152,7 @@ export const DeleteChatModal: React.FC<DeleteChatModalProps> = ({
 		>
 			<div className="space-y-4">
 				<ListRow
-					className="rounded-lg border border-border bg-muted p-3"
+					className="rounded-xl bg-background p-3"
 					leading={
 						<Avatar
 							userId={otherMemberId}

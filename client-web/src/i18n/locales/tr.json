@@ -504,7 +504,8 @@
 			"empty": "Henüz dosya yok.",
 			"load_failed": "Dosyalar yüklenemedi.",
 			"empty_hint": "Bu sohbette paylaşılan dosyalar, sesli mesajlar ve medya burada görünür.",
-			"unnamed": "Adsız dosya"
+			"unnamed": "Adsız dosya",
+			"filter_files": "Dosyalar"
 		}
 	},
 	"savedMessages": {
@@ -656,7 +657,17 @@
 		"photo_title_user": "{{name}} kullanıcısının fotoğrafı",
 		"photo_counter": "{{current}} / {{total}}",
 		"download_photo": "Fotoğrafı indir",
-		"photo_unavailable": "Görsel kullanılamıyor"
+		"photo_unavailable": "Görsel kullanılamıyor",
+		"call": "Ara",
+		"search_in_chat": "Sohbette ara",
+		"more": "Daha fazla",
+		"info": "Bilgi",
+		"username": "Kullanıcı adı",
+		"about": "Hakkında",
+		"status": "Durum",
+		"shared": "Paylaşılanlar",
+		"delete_chat": "Sohbeti sil",
+		"actions": "İşlemler"
 	},
 	"window": {
 		"minimize": "Simge durumuna küçült",

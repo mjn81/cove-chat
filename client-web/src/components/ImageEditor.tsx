@@ -196,13 +196,13 @@ export const ImageEditor: React.FC<ImageEditorProps> = ({
 			) : (
 				<div className="flex flex-col items-center gap-4">
 					{isSvg && (
-						<div className="flex w-full flex-col gap-0.5 rounded-md border border-border bg-muted p-2.5 text-xs">
+						<div className="flex w-full flex-col gap-0.5 rounded-lg bg-background p-2.5 text-xs">
 							<span className="text-foreground">{t('image_editor.svg_detected')}</span>
 							<span className="text-muted-foreground">{t('image_editor.svg_hint')}</span>
 						</div>
 					)}
 
-					<div className="relative flex max-h-[340px] max-w-full items-center justify-center overflow-hidden rounded-md border border-border bg-muted p-2">
+					<div className="relative flex max-h-[340px] max-w-full items-center justify-center overflow-hidden rounded-lg bg-background p-2">
 						{imgSrc && (
 							<ReactCrop
 								crop={crop}

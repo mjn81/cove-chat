@@ -116,7 +116,7 @@ export function ReportsQueue({ channelId, onJumped }: ReportsQueueProps) {
 					const can = availableActions(r, canKick(r));
 					const ch = channelOf(r);
 					return (
-						<li key={r.id} className="space-y-3 rounded-lg border border-border bg-card p-4" data-testid="report-item">
+						<li key={r.id} className="space-y-3 rounded-xl bg-accent/40 p-4" data-testid="report-item">
 							<div className="flex flex-wrap items-center gap-2">
 								<Badge variant="secondary">{t(`reports.reasons.${r.reason}`)}</Badge>
 								<span className="text-sm font-medium text-foreground">

@@ -38,7 +38,6 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.material.icons.automirrored.outlined.Forward
 import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.InsertDriveFile
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -119,6 +118,7 @@ import com.cove.chat.data.model.Message
 import com.cove.chat.data.model.fileMeta
 import com.cove.chat.data.model.parseInviteCode
 import com.cove.chat.data.model.previewText
+import com.cove.chat.data.model.withPrefs
 import com.cove.chat.notify.ActiveChat
 import com.cove.chat.ui.components.InitialsAvatar
 import com.cove.chat.ui.components.CoveTextField
@@ -276,7 +276,6 @@ fun ChatScreen(
     var pendingJump by remember { mutableStateOf<String?>(null) }
     var showMembers by remember { mutableStateOf(false) }
     var showProfile by remember { mutableStateOf(false) }
-    var showDmFiles by remember { mutableStateOf(false) }
     var showExport by remember { mutableStateOf(false) }
     var exportMenuOpen by remember { mutableStateOf(false) }
     var forwardMsgs by remember { mutableStateOf<List<Message>>(emptyList()) }
@@ -1012,7 +1011,6 @@ fun ChatScreen(
                     if (!isDm && !isSaved) Text("${channel?.members?.size ?: 0} members", color = c.textMuted, fontSize = CoveType.caption.fontSize, lineHeight = 1.2.em, maxLines = 1)
                 }
                 }
-                if (isDm && channel != null) CoveIconButton(Icons.Outlined.InsertDriveFile, "Shared files and links", { showDmFiles = true }, iconSize = 21.dp)
                 CoveIconButton(Icons.Outlined.Search, "Search", { searching = !searching; if (!searching) { filters = com.cove.chat.data.model.SearchFilters(); filtersOpen = false } }, iconSize = 21.dp)
                 val botPeer = channel?.takeIf { it.isDirectMessage }?.members?.firstOrNull { it != me }?.takeIf { channel?.memberBots?.get(it) == true }
                 if (botPeer != null) Box {
@@ -1346,22 +1344,36 @@ fun ChatScreen(
         ReportDialog(onDismiss = { reportTarget = null }, channel = channel, message = m, chatMessages = messages)
     }
     if (showExport) channel?.let { ch -> com.cove.chat.ui.screens.ExportChatDialog(ch, me, onDismiss = { showExport = false }) }
-    if (showDmFiles) channel?.let { ch ->
-        ChannelFilesDialog(ch, onDismiss = { showDmFiles = false }, onJump = { id -> showDmFiles = false; pendingJump = id })
-    }
     if (showProfile) {
         val peer = channel?.members?.firstOrNull { it != me }
         if (isDm && peer != null) {
-            MemberProfileDialog(
-                userId = peer, username = title, avatarId = channel?.memberAvatars?.get(peer),
-                onDismiss = { showProfile = false },
-                onOpenChat = { id, name -> showProfile = false; if (id != channelId) onOpenChat(id, name) },
-                onCall = { id, name, video -> showProfile = false; onCallIn(id, name, video) },
-                onStartWhisper = { id, name -> showProfile = false; onStartWhisper(id, name) },
-                canContact = channel?.isSystemChat != true,
-                reportChannel = channel, isSystem = channel?.isSystemChat == true,
+            val peerIsBot = channel?.memberBots?.get(peer) == true
+            DmProfileScreen(
+                channel = channel!!, peerId = peer, username = title, avatarId = channel?.memberAvatars?.get(peer),
+                muted = com.cove.chat.ui.screens.ChatListLogic.isMuted(channel!!, System.currentTimeMillis()),
                 // A person on another server cannot be called, whispered to or befriended.
-                remoteDomain = remoteDomain
+                remoteDomain = remoteDomain,
+                canContact = channel?.isSystemChat != true,
+                isSystem = channel?.isSystemChat == true,
+                onDismiss = { showProfile = false },
+                onCall = { video -> showProfile = false; onCallIn(channelId, title, video) },
+                onWhisper = { showProfile = false; onStartWhisper(peer, title) },
+                onSearch = { showProfile = false; searching = true },
+                onToggleMute = {
+                    val ch = channel
+                    if (ch != null) scope.launch {
+                        val body = if (com.cove.chat.ui.screens.ChatListLogic.isMuted(ch, System.currentTimeMillis())) com.cove.chat.data.model.prefsPatchBody(clearMute = true)
+                            else com.cove.chat.data.model.prefsPatchBody(mutedUntil = com.cove.chat.ui.screens.ChatListLogic.MUTED_ALWAYS)
+                        api.updateChannelPrefs(ch.id, body)
+                            .onSuccess { p -> channel = channel?.withPrefs(p) }
+                            .onFailure { toast(it.message ?: "Couldn't save.") }
+                    }
+                },
+                onExport = { showProfile = false; showExport = true },
+                // The app removes or clears a conversation only for bots.
+                onClearHistory = if (peerIsBot) ({ showProfile = false; botConfirm = "clear" }) else null,
+                onRemoveChat = if (peerIsBot) ({ showProfile = false; botConfirm = "remove" }) else null,
+                onJump = { id -> showProfile = false; pendingJump = id }
             )
         } else channel?.let { ch ->
             ChannelProfileDialog(

@@ -82,7 +82,7 @@ export const PrivacyTab = () => {
 						<Shield size={20} />
 					</div>
 					<div>
-						<h2 className="text-xl font-bold text-foreground">
+						<h2 className="text-2xl font-semibold tracking-tight text-foreground">
 							{t('settings.privacy')}
 						</h2>
 						<p className="text-xs text-muted-foreground">
@@ -107,7 +107,7 @@ export const PrivacyTab = () => {
 
 			<div className="flex flex-col gap-6">
 				{/* 1. Channel Add Permissions */}
-				<div className="bg-card/60 border border-border/70 rounded-2xl p-5 shadow-sm hover:border-border transition flex flex-col gap-3">
+				<div className="bg-card rounded-xl p-4 flex flex-col gap-3">
 					<div className="flex items-start gap-3">
 						<div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0 mt-0.5">
 							<Users size={18} />
@@ -127,7 +127,7 @@ export const PrivacyTab = () => {
 							<DropdownMenuTrigger asChild>
 								<button
 									type="button"
-									className="w-full bg-secondary/80 border border-border/80 hover:border-primary/60 text-foreground text-sm rounded-xl px-3.5 py-2.5 outline-none transition cursor-pointer font-medium flex items-center justify-between"
+									className="w-full bg-background border border-input hover:border-primary/60 text-foreground text-sm rounded-xl px-3.5 py-2.5 outline-none transition cursor-pointer font-medium flex items-center justify-between"
 								>
 									<span className="truncate">{channelAddLabels[allowChannelAdds]}</span>
 									<ChevronDown size={16} className="text-muted-foreground ms-2 shrink-0" />
@@ -158,7 +158,7 @@ export const PrivacyTab = () => {
 				</div>
 
 				{/* 2. Direct Message Permissions */}
-				<div className="bg-card/60 border border-border/70 rounded-2xl p-5 shadow-sm hover:border-border transition flex flex-col gap-3">
+				<div className="bg-card rounded-xl p-4 flex flex-col gap-3">
 					<div className="flex items-start gap-3">
 						<div className="w-8 h-8 rounded-lg bg-success/10 text-success flex items-center justify-center shrink-0 mt-0.5">
 							<MessageSquare size={18} />
@@ -178,7 +178,7 @@ export const PrivacyTab = () => {
 							<DropdownMenuTrigger asChild>
 								<button
 									type="button"
-									className="w-full bg-secondary/80 border border-border/80 hover:border-primary/60 text-foreground text-sm rounded-xl px-3.5 py-2.5 outline-none transition cursor-pointer font-medium flex items-center justify-between"
+									className="w-full bg-background border border-input hover:border-primary/60 text-foreground text-sm rounded-xl px-3.5 py-2.5 outline-none transition cursor-pointer font-medium flex items-center justify-between"
 								>
 									<span className="truncate">{dmPermissionLabels[dmPermission]}</span>
 									<ChevronDown size={16} className="text-muted-foreground ms-2 shrink-0" />
@@ -209,7 +209,7 @@ export const PrivacyTab = () => {
 				</div>
 
 				{/* 3. Friend Request Permissions */}
-				<div className="bg-card/60 border border-border/70 rounded-2xl p-5 shadow-sm hover:border-border transition flex flex-col gap-3">
+				<div className="bg-card rounded-xl p-4 flex flex-col gap-3">
 					<div className="flex items-start gap-3">
 						<div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0 mt-0.5">
 							<UserPlus size={18} />
@@ -229,7 +229,7 @@ export const PrivacyTab = () => {
 							<DropdownMenuTrigger asChild>
 								<button
 									type="button"
-									className="w-full bg-secondary/80 border border-border/80 hover:border-primary/60 text-foreground text-sm rounded-xl px-3.5 py-2.5 outline-none transition cursor-pointer font-medium flex items-center justify-between"
+									className="w-full bg-background border border-input hover:border-primary/60 text-foreground text-sm rounded-xl px-3.5 py-2.5 outline-none transition cursor-pointer font-medium flex items-center justify-between"
 								>
 									<span className="truncate">{friendRequestLabels[friendRequestPermission]}</span>
 									<ChevronDown size={16} className="text-muted-foreground ms-2 shrink-0" />
@@ -256,7 +256,7 @@ export const PrivacyTab = () => {
 					</div>
 				</div>
 
-				<div className="bg-card/60 border border-border/70 rounded-2xl px-5 py-2 shadow-sm hover:border-border transition">
+				<div className="bg-card rounded-xl px-4 py-1">
 					<SwitchRow
 						title={t('privacy.typing_title')}
 						description={t('privacy.typing_hint')}
@@ -266,7 +266,7 @@ export const PrivacyTab = () => {
 				</div>
 
 				{(isWails() || serverFetch) && (
-					<div className="bg-card/60 border border-border/70 rounded-2xl px-5 py-2 shadow-sm hover:border-border transition">
+					<div className="bg-card rounded-xl px-4 py-1">
 						<SwitchRow
 							title={t('linkPreview.setting_title')}
 							// In a browser the page is fetched by the server, which therefore sees the link.
@@ -277,7 +277,7 @@ export const PrivacyTab = () => {
 					</div>
 				)}
 
-				<div className="bg-card/60 border border-border/70 rounded-2xl px-5 py-2 shadow-sm hover:border-border transition">
+				<div className="bg-card rounded-xl px-4 py-1">
 					<SwitchRow
 						title={t('privacy.read_receipts_title')}
 						description={t('privacy.read_receipts_hint')}

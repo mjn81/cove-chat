@@ -252,7 +252,7 @@ function ImportResult({
 	}
 
 	return (
-		<div role="status" className="space-y-2 rounded-md border border-border bg-card p-3 text-sm">
+		<div role="status" className="space-y-2 rounded-xl bg-card p-3 text-sm">
 			<div className="flex flex-wrap items-center justify-between gap-2">
 				<div className="font-semibold">
 					{t(state.replaced ? 'themes.import_replaced' : 'themes.import_ok', { name: nameOf(state.theme) })}

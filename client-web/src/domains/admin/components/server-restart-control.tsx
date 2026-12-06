@@ -81,7 +81,7 @@ export function ServerRestartControl({ variant = 'card' }: { variant?: 'card' | 
 	const reason =
 		info.mode === 'docker' ? t('admin.restart.reason_docker') : t('admin.restart.reason_unsupported');
 
-	const frame = variant === 'card' ? 'space-y-3 rounded-lg border border-border bg-card p-4' : 'space-y-2 pt-3';
+	const frame = variant === 'card' ? 'space-y-3 rounded-xl bg-card p-4' : 'space-y-2 pt-3';
 
 	return (
 		<section className={frame}>

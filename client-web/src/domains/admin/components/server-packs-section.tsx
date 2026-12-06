@@ -67,7 +67,7 @@ export function ServerPacksSection() {
 			</div>
 			<ul className="space-y-2">
 				{managed.map((p, i) => (
-					<li key={p.id} className="flex flex-wrap items-center gap-3 rounded-md border border-border bg-card p-3">
+					<li key={p.id} className="flex flex-wrap items-center gap-3 rounded-xl bg-card p-3">
 						<span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-muted/40">
 							{p.cover_url ? <StickerImage path={p.cover_url} alt="" size={32} /> : <ImageIcon className="h-4 w-4 text-muted-foreground" />}
 						</span>

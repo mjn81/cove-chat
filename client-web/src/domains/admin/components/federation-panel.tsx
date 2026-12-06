@@ -44,7 +44,7 @@ export function FederationPanel() {
 				{t(data.enabled ? 'admin.federation.description' : 'admin.federation.disabled')}
 			</p>
 
-			<dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-lg border border-border bg-card px-4 py-3 text-sm">
+			<dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-xl bg-card px-4 py-3 text-sm">
 				<dt className="text-muted-foreground">{t('admin.federation.domain')}</dt>
 				<dd dir="ltr" className="truncate text-foreground">{data.domain || '-'}</dd>
 				<dt className="text-muted-foreground">{t('admin.federation.mode')}</dt>
@@ -60,7 +60,7 @@ export function FederationPanel() {
 			{data.peers.length === 0 ? (
 				<p className="text-sm text-muted-foreground">{t('admin.federation.no_peers')}</p>
 			) : (
-				<ul className="divide-y divide-border rounded-lg border border-border bg-card">
+				<ul className="divide-y divide-border/60 overflow-hidden rounded-xl bg-card">
 					{data.peers.map((p) => (
 						<li key={p.domain} className="space-y-2 px-4 py-3">
 							<div className="flex flex-wrap items-center gap-2">

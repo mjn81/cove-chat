@@ -92,7 +92,7 @@ export function PasscodeSection() {
 			</div>
 
 			{!status.secure_storage && (
-				<p className="rounded-lg border border-border bg-card p-3 text-xs text-muted-foreground">
+				<p className="rounded-xl bg-card p-3 text-xs text-muted-foreground">
 					{t('passcode.insecure')}
 				</p>
 			)}

@@ -58,9 +58,9 @@ export const NotificationsTab = () => {
 
 	return (
 		<div className="mx-auto w-full max-w-[500px] animate-in fade-in slide-in-from-right-4 duration-300">
-			<h2 className="mb-5 text-xl font-bold text-foreground">{t('settings.notifications')}</h2>
+			<h2 className="text-2xl font-semibold tracking-tight text-foreground mb-5">{t('settings.notifications')}</h2>
 			<div className="space-y-6">
-				<div className="divide-y divide-border rounded-lg border border-border bg-muted px-4">
+				<div className="divide-y divide-border/60 overflow-hidden rounded-xl bg-card px-4">
 					<SwitchRow
 						title={t('settings.notifications_desktop')}
 						description={t('settings.notifications_desktop_desc')}
