@@ -78,12 +78,29 @@ jobs:
           working-directory: backend
           version: latest
       - run: make test
-      - name: Server cross-compiles without CGO
-        run: |
-          cd backend
-          for t in linux/amd64 linux/arm64 windows/amd64 darwin/arm64; do
-            CGO_ENABLED=0 GOOS=${t%/*} GOARCH=${t#*/} go build -o /dev/null ./cmd/server
-          done
+
+  backend-cross:
+    # One job per target, in parallel with the backend job, so the compile check no longer serializes after the tests.
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [linux/amd64, linux/arm64, windows/amd64, darwin/arm64]
+    name: Server cross-compiles without CGO (${{ matrix.target }})
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - name: Build
+        working-directory: backend
+        env:
+          CGO_ENABLED: "0"
+          TARGET: ${{ matrix.target }}
+        run: GOOS=${TARGET%/*} GOARCH=${TARGET#*/} go build -o /dev/null ./cmd/server
 
   backend-postgres:
     # The whole backend suite again, on PostgreSQL: every test opens its database through internal/db/dbtest, which
@@ -218,7 +235,7 @@ jobs:
 
   ci-gate:
     if: always()
-    needs: [changes, backend, backend-postgres, web, android, version, ops, cluster, federation]
+    needs: [changes, backend, backend-cross, backend-postgres, web, android, version, ops, cluster, federation]
     runs-on: ubuntu-latest
     steps:
       - name: Fail if any job failed or was cancelled
