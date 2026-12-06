@@ -18,6 +18,7 @@ import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.HowToReg
 import androidx.compose.material.icons.outlined.TheaterComedy
 import androidx.compose.material.icons.outlined.PersonAdd
@@ -120,7 +121,11 @@ fun MemberProfileDialog(
     canContact: Boolean = true,
     remoteDomain: String? = null,
     /** When this is your own profile, shows an "Edit profile" row that opens settings. */
-    onEditProfile: (() -> Unit)? = null
+    onEditProfile: (() -> Unit)? = null,
+    /** The chat the profile was opened from; its id goes with a "Report user" report. */
+    reportChannel: com.cove.chat.data.model.Channel? = null,
+    /** The Cove system account: it cannot be reported. */
+    isSystem: Boolean = false
 ) {
     val c = CoveTheme.extendedColors
     val app = CoveApp.instance
@@ -134,6 +139,7 @@ fun MemberProfileDialog(
     var error by remember { mutableStateOf<String?>(null) }
     var confirmBlock by remember { mutableStateOf(false) }
     var showGallery by remember { mutableStateOf(false) }
+    var showReport by remember { mutableStateOf(false) }
     val isSelf = userId == me
 
     // There is no per-user endpoint: the user search returns the same summary the web profile shows.
@@ -259,6 +265,7 @@ fun MemberProfileDialog(
                     ProfileRow(Icons.Outlined.Block, "Unblock", primary, !busy) { act("unblock") }
                 }
                 if (relation != RelationState.Blocked) ProfileRow(Icons.Outlined.Block, "Block user", danger, !busy) { confirmBlock = true }
+                if (com.cove.chat.data.model.ReportLogic.canReportUser(userId, me, isSystem)) ProfileRow(Icons.Outlined.Flag, "Report user", danger, !busy) { showReport = true }
                 Spacer(Modifier.height(8.dp))
             } else {
                 if (onEditProfile != null) {
@@ -272,6 +279,7 @@ fun MemberProfileDialog(
     }
 
     if (showGallery) AvatarGalleryViewer(photos) { showGallery = false }
+    if (showReport) ReportDialog(onDismiss = { showReport = false }, channel = reportChannel, userId = userId)
 
     if (confirmBlock) {
         CoveConfirmDialog(

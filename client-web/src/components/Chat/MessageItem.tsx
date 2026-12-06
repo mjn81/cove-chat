@@ -6,7 +6,7 @@ import { type Message, type Channel } from '@/types/api';
 import { FileBubble } from './FileBubble';
 import { VideoMessageBubble } from './VideoMessageBubble';
 import { usePinActions, useIsPinned } from '@/domains/pins/hooks/use-pins';
-import { Pin, PinOff, Reply, Pencil, Trash2, Bookmark, CornerUpLeft, CornerUpRight, Loader2, AlertCircle, Check, CheckCircle2 } from 'lucide-react';
+import { Flag, Pin, PinOff, Reply, Pencil, Trash2, Bookmark, CornerUpLeft, CornerUpRight, Loader2, AlertCircle, Check, CheckCircle2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { wsEditMessage, wsDeleteMessage, wsSetReaction } from '@/ws';
 import { toast } from 'sonner';
@@ -26,6 +26,8 @@ import { FetchedLinkPreviewCard, LinkPreviewCard } from '@/domains/messages/comp
 import { stripMarkdown } from '@/lib/markdown';
 import { useLongPress } from '@/hooks/use-long-press';
 import { UserProfileModal } from '../UserProfileModal';
+import { ReportDialog } from '@/domains/reports/components/report-dialog';
+import { canReportMessage } from '@/domains/reports/utils/reports';
 import { EmojiText } from '@/domains/emoji/components/emoji';
 import { BigEmoji } from '@/domains/emoji/components/big-emoji';
 import { StickerMessage } from '@/domains/stickers/components/sticker-message';
@@ -56,6 +58,8 @@ interface MessageItemProps {
 	replyTarget?: Message & { text?: string };
 	/** Sent / seen state of this message when it is the user's own in a chat with "Seen" receipts. */
 	seen?: SeenInfo;
+	/** The chat's loaded messages, read only when someone reports a message (a getter keeps the row memoised). */
+	getReportContext?: () => (Message & { text?: string })[];
 }
 
 export const MessageItem = memo(
@@ -68,6 +72,7 @@ export const MessageItem = memo(
 		onForward,
 		replyTarget,
 		seen,
+		getReportContext,
 	}: MessageItemProps) => {
 		const user = useAuthStore((state) => state.user);
 		const seenName = useCallback((id: string) => channel.member_names?.[id] ?? id, [channel.member_names]);
@@ -83,6 +88,7 @@ export const MessageItem = memo(
 		const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 		const [editValue, setEditValue] = useState(msg.text || '');
 		const [showMobileMenu, setShowMobileMenu] = useState(false);
+		const [showReport, setShowReport] = useState(false);
 		// The reaction popover is portalled out of the toolbar, so the toolbar must stay up while it is open.
 		const [pickerOpen, setPickerOpen] = useState(false);
 		const [dragX, setDragX] = useState(0);
@@ -436,6 +442,21 @@ export const MessageItem = memo(
 								{isPinned ? <PinOff size={14} /> : <Pin size={14} />}
 							</button>
 						)}
+						{canReportMessage(msg, user?.id, channel) && (
+							<button
+								onClick={(e) => {
+									e.stopPropagation();
+									setShowReport(true);
+									if (isMobile) setShowMobileMenu(false);
+								}}
+								className="p-1.5 hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors border-s border-border"
+								title={t('reports.report')}
+								aria-label={t('reports.report')}
+								data-testid="report-message"
+							>
+								<Flag size={14} />
+							</button>
+						)}
 						{isOwn && msg.type === 'text' && (
 							<button
 								onClick={(e) => {
@@ -690,9 +711,11 @@ export const MessageItem = memo(
 					{isOwn && seen?.summary && !msg.pending && <SeenSummary info={seen} nameOf={seenName} />}
 				</div>
 			</div>
+			{showReport && <ReportDialog target={{ kind: 'message', channel, message: msg, messages: getReportContext?.() ?? [msg] }} onOpenChange={setShowReport} />}
 			{profileUserId && (
 				<UserProfileModal
 					userId={profileUserId}
+					channelId={channel.id}
 					open
 					onOpenChange={(open) => !open && setProfileUserId(null)}
 				/>

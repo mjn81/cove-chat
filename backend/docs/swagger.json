@@ -1789,6 +1789,81 @@
                 }
             }
         },
+        "/api/admin/reports": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "The moderation queue of the whole server, newest first, paged (`{items, next_cursor, open_count}`). `status` is\n`open`, `closed` (resolved or dismissed) or empty for all. Open reports carry the text the reporter chose to share;\nit is removed when a report is closed.\n**Access:** Server Admin.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "reports"
+                ],
+                "summary": "List all reports",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "open, closed or empty",
+                        "name": "status",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Page size",
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Cursor from a previous page",
+                        "name": "cursor",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ReportListResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/api/admin/reset": {
             "post": {
                 "security": [
@@ -5681,6 +5756,94 @@
                 }
             }
         },
+        "/api/channels/{id}/reports": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "The reports filed in a group channel (about its messages, or about a member from their profile in it), newest\nfirst, paged like the server queue. A report about the caller themselves is not listed. Direct chats have no\nchannel queue: only server admins see those reports.\n**Access:** Channel Admin (owner or admin of a group channel).",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "reports"
+                ],
+                "summary": "List the reports of a channel",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Channel ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "open, closed or empty",
+                        "name": "status",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Page size",
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Cursor from a previous page",
+                        "name": "cursor",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ReportListResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/api/channels/{id}/scheduled": {
             "get": {
                 "security": [
@@ -8208,6 +8371,163 @@
                 }
             }
         },
+        "/api/reports": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Files a report for the moderators. `kind` is `message` (with `channel_id` and `message_id`; the caller must be an\nactive member and the message must be in that chat) or `user` (with `user_id`, and optionally the `channel_id`\nthe profile was opened from). `reason` is `spam`, `harassment`, `illegal` or `other`; `note` is optional (500\ncharacters). Message bodies are end-to-end encrypted, so the server cannot read the reported message: the client\nmay attach the text it decrypted in `evidence` (the message and up to 5 around it), but only when the reporter\nchose to share it. It is stored only with the report, shown only to the moderators and deleted when the report is\nclosed; the server cannot check that it is genuine. Server admins see every report; the owners and admins of a\ngroup channel see the reports filed in it. A report stays on this server, also for a channel shared with other\nservers. Errors: 400 `validation_failed` (bad input, or reporting yourself), 409 `report_duplicate` (you already\nhave an open report about it), 429 `report_rate_limited` (20 reports per hour).\n**Access:** Authenticated (message reports: Channel Member).",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "reports"
+                ],
+                "summary": "Report a message or a user",
+                "parameters": [
+                    {
+                        "description": "Report",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.CreateReportRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.CreateReportResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/reports/{rid}/close": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Closes an open report. `action` is `dismiss` (nothing to do), `resolve` (handled elsewhere, for example by\nremoving the member through `DELETE /api/channels/{id}/members/{uid}`), `delete_message` (removes the reported\nmessage for everyone, message reports only) or `warn` (the Cove account sends the reported person a warning\nwith `note` added; not for bots, system or other servers' users). The report records who closed it and when, the\ntext the reporter attached is deleted, and the action is written to the audit log. A report that someone already\nclosed answers 409 `report_closed`; one the caller cannot see, 404.\n**Access:** Server Admin, or owner/admin of the report's group channel.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "reports"
+                ],
+                "summary": "Handle a report",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Report ID",
+                        "name": "rid",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Action",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ReportActionRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ReportResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/api/server-info": {
             "get": {
                 "description": "Tells clients whether sign-up is open, invite-only or closed, so the register screen can show the right form.\n**Access:** Public.",
@@ -9309,24 +9629,24 @@
         "cove_backend_internal_models.MessageType": {
             "type": "string",
             "enum": [
-                "bot",
                 "text",
                 "file",
                 "voice",
                 "video",
                 "invite",
                 "sticker",
-                "poll"
+                "poll",
+                "bot"
             ],
             "x-enum-varnames": [
-                "MessageTypeBot",
                 "MessageTypeText",
                 "MessageTypeFile",
                 "MessageTypeVoice",
                 "MessageTypeVideo",
                 "MessageTypeInvite",
                 "MessageTypeSticker",
-                "MessageTypePoll"
+                "MessageTypePoll",
+                "MessageTypeBot"
             ]
         },
         "cove_backend_internal_models.PollSettings": {
@@ -9395,6 +9715,43 @@
                     "items": {
                         "type": "string"
                     }
+                }
+            }
+        },
+        "cove_backend_internal_models.ReportEvidence": {
+            "type": "object",
+            "properties": {
+                "context": {
+                    "description": "Context is up to MaxReportContext messages around it, oldest first.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/cove_backend_internal_models.ReportLine"
+                    }
+                },
+                "message": {
+                    "description": "Message is the reported message itself (nil for a report about a user).",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/cove_backend_internal_models.ReportLine"
+                        }
+                    ]
+                }
+            }
+        },
+        "cove_backend_internal_models.ReportLine": {
+            "type": "object",
+            "properties": {
+                "message_id": {
+                    "type": "string"
+                },
+                "sender_id": {
+                    "type": "string"
+                },
+                "sent_at": {
+                    "type": "string"
+                },
+                "text": {
+                    "type": "string"
                 }
             }
         },
@@ -10224,6 +10581,14 @@
                     "description": "RetentionDays is the channel's own setting (0 inherit, -1 forever, 30/90/180/365); EffectiveRetentionDays is\nwhat applies after the server default is taken into account (0 = messages are kept for ever).",
                     "type": "integer"
                 },
+                "slow_mode_retry_ms": {
+                    "description": "SlowModeRetryMS is how many milliseconds the caller still has to wait before they may send in this channel\n(0 = now, also when there is no slow mode or the caller is exempt). Relative, so clock differences do not matter.",
+                    "type": "integer"
+                },
+                "slow_mode_seconds": {
+                    "description": "SlowModeSeconds is the channel's slow mode: plain members can send one message per this many seconds (0 = off;\n10, 30, 60, 300, 900 or 3600). Owners and admins are exempt. Always 0 in a direct chat.",
+                    "type": "integer"
+                },
                 "unread_count": {
                     "type": "integer"
                 },
@@ -10576,6 +10941,50 @@
                 "name": {
                     "type": "string",
                     "example": "My cats"
+                }
+            }
+        },
+        "internal_api.CreateReportRequest": {
+            "type": "object",
+            "properties": {
+                "channel_id": {
+                    "type": "string"
+                },
+                "evidence": {
+                    "description": "Evidence is the decrypted text the reporter chose to share (message reports only). Absent when they did not.",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/internal_api.ReportEvidenceRequest"
+                        }
+                    ]
+                },
+                "kind": {
+                    "type": "string"
+                },
+                "message_id": {
+                    "type": "string"
+                },
+                "note": {
+                    "description": "Note is optional, up to 500 characters.",
+                    "type": "string"
+                },
+                "reason": {
+                    "description": "Reason is spam, harassment, illegal or other.",
+                    "type": "string"
+                },
+                "user_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "internal_api.CreateReportResponse": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
                 }
             }
         },
@@ -11675,6 +12084,128 @@
                 }
             }
         },
+        "internal_api.ReportActionRequest": {
+            "type": "object",
+            "properties": {
+                "action": {
+                    "type": "string"
+                },
+                "note": {
+                    "type": "string"
+                }
+            }
+        },
+        "internal_api.ReportEvidenceRequest": {
+            "type": "object",
+            "properties": {
+                "context": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_api.ReportLineRequest"
+                    }
+                },
+                "message": {
+                    "$ref": "#/definitions/internal_api.ReportLineRequest"
+                }
+            }
+        },
+        "internal_api.ReportLineRequest": {
+            "type": "object",
+            "properties": {
+                "message_id": {
+                    "type": "string"
+                },
+                "sender_id": {
+                    "type": "string"
+                },
+                "sent_at": {
+                    "type": "string"
+                },
+                "text": {
+                    "type": "string"
+                }
+            }
+        },
+        "internal_api.ReportListResponse": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_api.ReportResponse"
+                    }
+                },
+                "next_cursor": {
+                    "description": "NextCursor is set when there are more; pass it as `cursor`.",
+                    "type": "string"
+                },
+                "open_count": {
+                    "description": "OpenCount is how many open reports the queue has in all.",
+                    "type": "integer"
+                }
+            }
+        },
+        "internal_api.ReportPerson": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "username": {
+                    "type": "string"
+                }
+            }
+        },
+        "internal_api.ReportResponse": {
+            "type": "object",
+            "properties": {
+                "action": {
+                    "type": "string"
+                },
+                "channel_id": {
+                    "type": "string"
+                },
+                "channel_name": {
+                    "type": "string"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "evidence": {
+                    "$ref": "#/definitions/cove_backend_internal_models.ReportEvidence"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "kind": {
+                    "type": "string"
+                },
+                "message_id": {
+                    "type": "string"
+                },
+                "note": {
+                    "type": "string"
+                },
+                "reason": {
+                    "type": "string"
+                },
+                "reporter": {
+                    "$ref": "#/definitions/internal_api.ReportPerson"
+                },
+                "resolved_at": {
+                    "type": "string"
+                },
+                "resolved_by": {
+                    "$ref": "#/definitions/internal_api.ReportPerson"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "target": {
+                    "$ref": "#/definitions/internal_api.ReportPerson"
+                }
+            }
+        },
         "internal_api.ResetRequest": {
             "type": "object",
             "properties": {
@@ -12053,6 +12584,10 @@
                 },
                 "retention_days": {
                     "description": "RetentionDays sets message retention: 0 inherit the server default, -1 forever, or 30, 90, 180, 365.",
+                    "type": "integer"
+                },
+                "slow_mode_seconds": {
+                    "description": "SlowModeSeconds sets slow mode in a group channel: 0 (off), 10, 30, 60, 300, 900 or 3600.",
                     "type": "integer"
                 }
             }

@@ -961,7 +961,8 @@
 			"data": "Veri",
 			"notices": "Duyurular",
 			"emoji": "Emoji ve çıkartmalar",
-			"federation": "Federasyon"
+			"federation": "Federasyon",
+			"reports": "Bildirimler"
 		},
 		"roles": {
 			"owner": "Sahip",
@@ -1744,7 +1745,17 @@
 		"scheduled_not_found": "Bu zamanlanmış mesaj artık yok. Zaten gönderilmiş olabilir.",
 		"scheduled_invalid": "Zamanlanmış mesaj geçerli değil.",
 		"scheduled_type_unsupported": "Yalnızca metin mesajları zamanlanabilir.",
-		"scheduled_failed": "Zamanlanmış mesaj güncellenemedi."
+		"scheduled_failed": "Zamanlanmış mesaj güncellenemedi.",
+		"report_invalid": "Bu bildirim geçerli değil.",
+		"report_self": "Kendinizi bildiremezsiniz.",
+		"report_duplicate": "Bunu zaten bildirdiniz.",
+		"report_rate_limited": "Çok fazla bildirim gönderiyorsunuz. Daha sonra tekrar deneyin.",
+		"report_failed": "Bildirim işlenemedi.",
+		"report_not_found": "Bildirim bulunamadı.",
+		"report_closed": "Bu bildirim zaten kapatıldı.",
+		"invalid_slow_mode": "Kapalı, 10 saniye, 30 saniye, 1 dakika, 5 dakika, 15 dakika veya 1 saat seçin.",
+		"slow_mode_federated": "Yavaş mod, başka bir sunucuyla paylaşılan sohbette kullanılamaz.",
+		"slow_mode_group_only": "Yavaş mod yalnızca grup kanalları içindir."
 	},
 	"scheduled": {
 		"title": "Zamanlanmış mesajlar",
@@ -1791,7 +1802,8 @@
 			"key_changed": "Zamanlanmış bir mesaj gönderilmedi çünkü sohbetin şifreleme anahtarı değişti.",
 			"federated": "Zamanlanmış bir mesaj gönderilmedi çünkü sohbet artık başka bir sunucuyla paylaşılıyor.",
 			"not_allowed": "Zamanlanmış bir mesaj gönderilmedi çünkü artık o sohbete yazamıyorsunuz.",
-			"failed": "Zamanlanmış bir mesaj gönderilemedi."
+			"failed": "Zamanlanmış bir mesaj gönderilemedi.",
+			"slow_mode": "Zamanlanmış bir mesaj gönderilmedi: sohbet yavaş modda ve orada çok kısa süre önce bir mesaj göndermiştiniz."
 		}
 	},
 	"themes": {
@@ -2516,6 +2528,93 @@
 			"poll_unsupported": "Anketler başka sunucularla paylaşılan sohbetlerde kullanılamaz.",
 			"poll_invalid": "Anket ya da seçiminiz geçerli değil.",
 			"failed": "Anket güncellenemedi. Tekrar deneyin."
+		}
+	},
+	"reports": {
+		"report": "Bildir",
+		"report_user": "Kullanıcıyı bildir",
+		"dialog_message_title": "Mesajı bildir",
+		"dialog_user_title": "Kullanıcıyı bildir",
+		"dialog_hint": "Bu sunucunun moderatörleri bildiriminizi inceleyecek.",
+		"reason": "Neden",
+		"reasons": {
+			"spam": "İstenmeyen mesaj",
+			"harassment": "Taciz",
+			"illegal": "Yasa dışı içerik",
+			"other": "Diğer"
+		},
+		"note": "Not (isteğe bağlı)",
+		"note_placeholder": "Moderatörlere ne olduğunu anlatın",
+		"include_text": "Mesaj metnini ve yakındaki mesajları ekle",
+		"include_text_hint": "Sunucu uçtan uca şifreli mesajları okuyamaz. İşaretlerseniz bu mesajın ve öncesindeki ile sonrasındaki en fazla 3 mesajın çözülmüş metni bu sunucunun moderatörlerine gönderilir. Yalnızca bildirimle birlikte saklanır ve bildirim kapatılınca silinir.",
+		"local_only": "Bildirimler bu sunucuda kalır; diğer sunucu bunları görmez.",
+		"submit": "Bildirimi gönder",
+		"sent": "Bildirim gönderildi",
+		"queue": {
+			"title": "Bildirimler",
+			"hint_server": "Bu sunucudaki tüm sohbetlerden gelen bildirimler.",
+			"hint_channel": "Bu kanalda yapılan bildirimler.",
+			"open": "Açık",
+			"closed": "Kapalı",
+			"empty_open": "Açık bildirim yok",
+			"empty_closed": "Kapalı bildirim yok",
+			"reported_by": "Bildiren: {{name}}",
+			"about_message": "{{name}} kullanıcısının mesajı",
+			"about_user": "Kullanıcı {{name}}",
+			"in_channel": "{{name}} içinde",
+			"shared_text": "Bildirenin paylaştığı metin",
+			"shared_text_hint": "Sunucu mesajın kendisini okuyamaz. Bu metni bildirenin uygulaması ekledi ve sunucu doğrulayamaz.",
+			"no_text": "Bildiren mesaj metnini paylaşmadı.",
+			"context": "Çevresindeki mesajlar",
+			"jump": "Mesaja git",
+			"dismiss": "Reddet",
+			"resolve": "Çözüldü olarak işaretle",
+			"delete_message": "Mesajı sil",
+			"warn": "Kullanıcıyı uyar",
+			"kick": "Kanaldan çıkar",
+			"delete_confirm_title": "Bu mesaj silinsin mi?",
+			"delete_confirm_body": "Sohbetteki herkes için silinir ve bildirim çözüldü olarak işaretlenir.",
+			"kick_confirm_title": "{{name}} kanaldan çıkarılsın mı?",
+			"kick_confirm_body": "Kanaldan çıkarılır ve bildirim çözüldü olarak işaretlenir.",
+			"warn_title": "{{name}} kullanıcısını uyar",
+			"warn_body": "Cove hesabı ona bir uyarı gönderir. Not ekleyebilirsiniz.",
+			"warn_placeholder": "Kullanıcı için not (isteğe bağlı)",
+			"warn_send": "Uyarıyı gönder",
+			"handled": "{{action}}: {{name}}, {{time}}",
+			"actions": {
+				"dismissed": "Reddedildi",
+				"resolved": "Çözüldü",
+				"message_deleted": "Mesaj silindi",
+				"warned": "Kullanıcı uyarıldı"
+			},
+			"done": "Bildirim güncellendi",
+			"more": "Daha fazla yükle",
+			"new_report": "Yeni bildirim"
+		}
+	},
+	"slowMode": {
+		"label": "Yavaş mod",
+		"hint": "Yavaş mod: {{interval}}",
+		"setting_hint": "Üyeler her aralıkta bir mesaj gönderebilir. Sahipler ve yöneticiler sınırlanmaz.",
+		"federated": "Başka sunucularla paylaşılan kanallarda kullanılamaz.",
+		"wait": "Bekleyin {{time}}",
+		"refused": "Yavaş mod açık: tekrar göndermeden önce {{time}} bekleyin.",
+		"intervals": {
+			"s0": "Kapalı",
+			"s10": "10 saniye",
+			"s30": "30 saniye",
+			"s60": "1 dakika",
+			"s300": "5 dakika",
+			"s900": "15 dakika",
+			"s3600": "1 saat"
+		},
+		"short": {
+			"s10": "10 sn",
+			"s30": "30 sn",
+			"s60": "1 dk",
+			"s300": "5 dk",
+			"s900": "15 dk",
+			"s3600": "1 sa"
 		}
 	}
 }

@@ -82,6 +82,14 @@ const (
 	CodeScheduledBusy = "scheduled_busy"
 	// CodeScheduledDropped means a scheduled message could no longer be sent and was removed; details.reason says why.
 	CodeScheduledDropped = "scheduled_dropped"
+	// CodeReportDuplicate means the caller already has an open report about the same message or user.
+	CodeReportDuplicate = "report_duplicate"
+	// CodeReportRateLimited means the caller filed too many reports in the last hour (the answer carries Retry-After).
+	CodeReportRateLimited = "report_rate_limited"
+	// CodeReportClosed means the report was already resolved or dismissed.
+	CodeReportClosed = "report_closed"
+	// CodeSlowMode means the channel is in slow mode and the member must wait; details.retry_after_ms says how long.
+	CodeSlowMode = "slow_mode"
 )
 
 // Capability names advertised in GET /api/version and the WebSocket hello event.

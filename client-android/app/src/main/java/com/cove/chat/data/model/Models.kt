@@ -125,6 +125,10 @@ data class Channel(
     @SerialName("effective_retention_days") val effectiveRetentionDays: Int = 0,
     /** Channels only: plain members may pin and unpin messages (default: only admins and the owner). */
     @SerialName("members_can_pin") val membersCanPin: Boolean = false,
+    /** Slow mode: plain members may send once per this many seconds (0 = off; 10, 30, 60, 300, 900 or 3600). */
+    @SerialName("slow_mode_seconds") val slowModeSeconds: Int = 0,
+    /** Milliseconds the caller still has to wait before sending here (0 = now); relative to when the channel was loaded. */
+    @SerialName("slow_mode_retry_ms") val slowModeRetryMs: Long = 0,
     @SerialName("unread_count") val unreadCount: Int = 0,
     /** Messages that mention you since you last read; counted even in a muted chat. */
     @SerialName("unread_mentions") val unreadMentions: Int = 0,
@@ -350,7 +354,9 @@ data class UpdateChannelRequest(
     /** 0 = server default, -1 = forever, or 30/90/180/365 days (owners and admins only). */
     @SerialName("retention_days") val retentionDays: Int? = null,
     /** Lets plain members pin messages in a group channel (owners and admins only). */
-    @SerialName("members_can_pin") val membersCanPin: Boolean? = null
+    @SerialName("members_can_pin") val membersCanPin: Boolean? = null,
+    /** Slow mode interval in a group channel: 0 (off), 10, 30, 60, 300, 900 or 3600 (owners and admins only). */
+    @SerialName("slow_mode_seconds") val slowModeSeconds: Int? = null
 )
 
 /** Result of adding members: who joined and who was refused, with the server's reason. */

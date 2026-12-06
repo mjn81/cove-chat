@@ -27,6 +27,9 @@ import { findLastEditableMessage } from '../utils/last-own-message';
 import { useLinkPreview } from '../hooks/use-link-preview';
 import { useLinkPreviewSettings } from '../store/link-preview-settings.store';
 import { LinkPreviewChip } from './link-preview-chip';
+import { SlowModeHint } from '@/domains/slow-mode/components/slow-mode-hint';
+import { useSlowMode } from '@/domains/slow-mode/hooks/use-slow-mode';
+import { formatCountdown } from '@/domains/slow-mode/utils/slow-mode';
 import { useGetServerInfo } from '@/domains/auth/api/use-get-server-info';
 import { isWails } from '@/utils/wails';
 import { useTypingSender } from '../hooks/use-typing-sender';
@@ -149,9 +152,10 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 	const target = isSavedChannel(channel) ? displayName : `${isDirect ? '@' : '#'}${displayName}`;
 	const iconSize = isTiny ? 17 : isSmall ? 18 : 22;
 
+	const slow = useSlowMode(channel);
 	const handleSend = useCallback(async () => {
 		const text = inputText.trim();
-		if ((!text && attachments.files.length === 0) || sending) return;
+		if ((!text && attachments.files.length === 0) || sending || slow.waiting) return;
 		setSending(true);
 		setSendError(null);
 		setShowEmoji(false);
@@ -176,7 +180,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 			setSending(false);
 			inputRef.current?.focus();
 		}
-	}, [inputText, attachments, sending, channel.id, channelKey, replyTo, onCancelReply, sendText, setInputText, t, slash, buildPreview, resetPreview]);
+	}, [inputText, attachments, sending, channel.id, channelKey, replyTo, onCancelReply, sendText, setInputText, t, slash, buildPreview, resetPreview, slow.waiting]);
 
 	const retryFile = useCallback(
 		(id: string) => {
@@ -343,6 +347,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 			<TypingIndicator channel={channel} />
 			{isDragging && <DropOverlay target={target} compact={isSmall} />}
 
+			<SlowModeHint state={slow} />
 			{sendError && <SendErrorBanner message={sendError} onDismiss={() => setSendError(null)} />}
 
 			{replyTo && (
@@ -466,6 +471,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 										onRecordVoice={start}
 										onRecordVideo={() => setShowVideoRecorder(true)}
 										sendLabel={t('composer.send')}
+										waitLabel={slow.waiting ? formatCountdown(slow.remaining) : undefined}
 										onSchedule={canSchedule ? () => setScheduleText(inputText.trim()) : undefined}
 										scheduleLabel={t('scheduled.schedule')}
 										moreLabel={t('scheduled.send_options')}

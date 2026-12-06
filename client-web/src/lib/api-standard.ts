@@ -51,6 +51,11 @@ export const API_ERROR_CODES = [
 	'scheduled_unsupported',
 	'scheduled_busy',
 	'scheduled_dropped',
+	// Reports and slow mode (docs/api-standard.md).
+	'report_duplicate',
+	'report_rate_limited',
+	'report_closed',
+	'slow_mode',
 ] as const;
 
 /** One of the registered error codes. */

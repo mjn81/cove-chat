@@ -77,7 +77,7 @@ export interface ChannelSlice {
 	clearLastMessageIfCurrent: (id: string, messageId: string) => void;
 	updateMemberStatus: (userId: string, status: string) => void;
 	updateMemberAvatar: (userId: string, avatarId: string) => void;
-	updateChannelSettings: (id: string, settings: Partial<{ name: string; is_private: boolean; description: string; avatar_id: string; members_can_pin: boolean }>) => void;
+	updateChannelSettings: (id: string, settings: Partial<{ name: string; is_private: boolean; description: string; avatar_id: string; members_can_pin: boolean; slow_mode_seconds: number }>) => void;
 	removeChannel: (channelId: string) => void;
 	/** Applies the account's mute / pin / archive state of one chat (from the server or optimistically). */
 	setChannelPrefs: (prefs: ChannelPrefs) => void;

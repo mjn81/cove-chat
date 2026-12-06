@@ -209,7 +209,9 @@ fun ChatInputBar(
     onSchedule: (() -> Unit)? = null,
     /** How many scheduled messages of this chat are pending; above 0 a button with a badge opens their list. */
     scheduledCount: Int = 0,
-    onOpenScheduled: () -> Unit = {}
+    onOpenScheduled: () -> Unit = {},
+    /** Slow mode: seconds a plain member still has to wait; above 0 the send button is disabled and shows the countdown. */
+    slowModeWaitSeconds: Int = 0
 ) {
     val c = CoveTheme.extendedColors
     val density = LocalDensity.current
@@ -243,7 +245,7 @@ fun ChatInputBar(
     LaunchedEffect(imeBottom) { if (imeBottom > 0) keyboardDp = with(density) { imeBottom.toDp().value }.coerceIn(220f, 420f) }
 
     val hasText = input.isNotBlank()
-    val canSend = hasText && !uploading
+    val canSend = hasText && !uploading && slowModeWaitSeconds == 0
     val rtl = AppLanguage.isRtl
     val borderColor by animateColorAsState(if (focused) palette.focusBorder else palette.border, tween(150), label = "composerBorder")
     LaunchedEffect(recording) { if (!recording) { locked = false; dragHint = 0f; lockHint = 0f } }
@@ -376,7 +378,8 @@ fun ChatInputBar(
                             ),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(Icons.AutoMirrored.Outlined.Send, if (recording) "Send voice message" else "Send message", tint = palette.onAccent, modifier = Modifier.size(24.dp).mirrorInRtl())
+                        if (slowModeWaitSeconds > 0 && !recording) Text(com.cove.chat.data.model.SlowModeLogic.countdownLabel(slowModeWaitSeconds), color = palette.muted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        else Icon(Icons.AutoMirrored.Outlined.Send, if (recording) "Send voice message" else "Send message", tint = palette.onAccent, modifier = Modifier.size(24.dp).mirrorInRtl())
                     }
                 }
                 if (onSchedule != null) DropdownMenu(expanded = scheduleMenu, onDismissRequest = { scheduleMenu = false }, containerColor = palette.popover) {

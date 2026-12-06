@@ -9,6 +9,7 @@ import (
 
 	"github.com/klauspost/compress/zstd"
 
+	"cove/backend/internal/apistd"
 	"cove/backend/internal/crypto"
 	"cove/backend/internal/models"
 	"cove/backend/internal/store"
@@ -215,7 +216,21 @@ func (h *Hub) sendChat(s chatSender, body chatMessageBody, presetID string) (*mo
 	if federated {
 		msg.Delivery = models.DeliveryPending
 	}
+	// Slow mode: a plain member of a group channel in slow mode may send once per interval. The turn is taken in the
+	// database (one transaction), so it holds across the servers of a cluster. It is taken only now, after every
+	// other check, so a message refused for another reason does not use it up, and given back if the store fails.
+	slot, wait, serr := h.store.TakeSlowModeSlot(ch, uc, now)
+	if serr != nil {
+		return nil, fmt.Errorf("slow mode: %w", serr)
+	}
+	if wait > 0 {
+		return nil, s.reject(body.ChannelID, &messageRejection{
+			Code: apistd.CodeSlowMode, Err: "slow mode is on: wait " + wait.Round(time.Second).String() + " before sending again",
+			RetryAfterMS: max(wait.Milliseconds(), 1),
+		})
+	}
 	if err := h.store.SaveMessage(msg); err != nil {
+		h.store.ReleaseSlowModeSlot(slot)
 		return nil, fmt.Errorf("persist message: %w", err)
 	}
 	// A file, voice or video message tells its file which message carries it (the Files tab and retention use this).

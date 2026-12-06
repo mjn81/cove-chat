@@ -165,7 +165,17 @@ object ApiErrors {
         "scheduled_busy" to "This message is being sent right now.",
         "scheduled_dropped" to "This scheduled message could no longer be sent.",
         "scheduled_not_found" to "This scheduled message no longer exists. It may already have been sent.",
-        "scheduled_failed" to "Couldn't update the scheduled message."
+        "scheduled_failed" to "Couldn't update the scheduled message.",
+        "report_invalid" to "That report isn't valid.",
+        "report_self" to "You can't report yourself.",
+        "report_duplicate" to "You already reported this.",
+        "report_rate_limited" to "You are sending too many reports. Try again later.",
+        "report_failed" to "Couldn't process the report.",
+        "report_not_found" to "Report not found.",
+        "report_closed" to "This report is already closed.",
+        "invalid_slow_mode" to "Choose off, 10 seconds, 30 seconds, 1 minute, 5 minutes, 15 minutes or 1 hour.",
+        "slow_mode_federated" to "Slow mode isn't available in a chat shared with another server.",
+        "slow_mode_group_only" to "Slow mode is only for group channels."
     )
 
     val fa: Map<String, String> = mapOf(
@@ -312,7 +322,17 @@ object ApiErrors {
         "This message is being sent right now." to "این پیام همین حالا در حال ارسال است.",
         "This scheduled message could no longer be sent." to "این پیام زمان‌بندی‌شده دیگر قابل ارسال نبود.",
         "This scheduled message no longer exists. It may already have been sent." to "این پیام زمان‌بندی‌شده دیگر وجود ندارد. شاید قبلاً ارسال شده باشد.",
-        "Couldn't update the scheduled message." to "به‌روزرسانی پیام زمان‌بندی‌شده انجام نشد."
+        "Couldn't update the scheduled message." to "به‌روزرسانی پیام زمان‌بندی‌شده انجام نشد.",
+        "That report isn't valid." to "این گزارش معتبر نیست.",
+        "You can't report yourself." to "نمی‌توانید خودتان را گزارش کنید.",
+        "You already reported this." to "شما قبلاً این را گزارش کرده‌اید.",
+        "You are sending too many reports. Try again later." to "گزارش‌های زیادی می‌فرستید. بعداً دوباره تلاش کنید.",
+        "Couldn't process the report." to "پردازش گزارش انجام نشد.",
+        "Report not found." to "گزارش پیدا نشد.",
+        "This report is already closed." to "این گزارش قبلاً بسته شده است.",
+        "Choose off, 10 seconds, 30 seconds, 1 minute, 5 minutes, 15 minutes or 1 hour." to "خاموش، ۱۰ ثانیه، ۳۰ ثانیه، ۱ دقیقه، ۵ دقیقه، ۱۵ دقیقه یا ۱ ساعت را انتخاب کنید.",
+        "Slow mode isn't available in a chat shared with another server." to "حالت آهسته در گفتگوی مشترک با سرور دیگر در دسترس نیست.",
+        "Slow mode is only for group channels." to "حالت آهسته فقط برای کانال‌های گروهی است."
     )
 
     val ar: Map<String, String> = mapOf(
@@ -459,7 +479,17 @@ object ApiErrors {
         "This message is being sent right now." to "هذه الرسالة قيد الإرسال الآن.",
         "This scheduled message could no longer be sent." to "تعذّر إرسال هذه الرسالة المجدولة.",
         "This scheduled message no longer exists. It may already have been sent." to "هذه الرسالة المجدولة لم تعد موجودة. ربما أُرسلت بالفعل.",
-        "Couldn't update the scheduled message." to "تعذّر تحديث الرسالة المجدولة."
+        "Couldn't update the scheduled message." to "تعذّر تحديث الرسالة المجدولة.",
+        "That report isn't valid." to "هذا البلاغ غير صالح.",
+        "You can't report yourself." to "لا يمكنك الإبلاغ عن نفسك.",
+        "You already reported this." to "لقد أبلغت عن هذا من قبل.",
+        "You are sending too many reports. Try again later." to "أنت ترسل بلاغات كثيرة. حاول مرة أخرى لاحقاً.",
+        "Couldn't process the report." to "تعذّرت معالجة البلاغ.",
+        "Report not found." to "البلاغ غير موجود.",
+        "This report is already closed." to "هذا البلاغ مغلق بالفعل.",
+        "Choose off, 10 seconds, 30 seconds, 1 minute, 5 minutes, 15 minutes or 1 hour." to "اختر إيقاف، أو 10 ثوانٍ، أو 30 ثانية، أو دقيقة، أو 5 دقائق، أو 15 دقيقة، أو ساعة.",
+        "Slow mode isn't available in a chat shared with another server." to "الوضع البطيء غير متاح في محادثة مشتركة مع خادم آخر.",
+        "Slow mode is only for group channels." to "الوضع البطيء متاح لقنوات المجموعات فقط."
     )
 
     val ru: Map<String, String> = mapOf(
@@ -606,7 +636,17 @@ object ApiErrors {
         "This message is being sent right now." to "Это сообщение отправляется прямо сейчас.",
         "This scheduled message could no longer be sent." to "Это отложенное сообщение больше нельзя отправить.",
         "This scheduled message no longer exists. It may already have been sent." to "Этого отложенного сообщения больше нет. Возможно, оно уже отправлено.",
-        "Couldn't update the scheduled message." to "Не удалось изменить отложенное сообщение."
+        "Couldn't update the scheduled message." to "Не удалось изменить отложенное сообщение.",
+        "That report isn't valid." to "Эта жалоба недействительна.",
+        "You can't report yourself." to "Нельзя пожаловаться на самого себя.",
+        "You already reported this." to "Вы уже пожаловались на это.",
+        "You are sending too many reports. Try again later." to "Вы отправляете слишком много жалоб. Попробуйте позже.",
+        "Couldn't process the report." to "Не удалось обработать жалобу.",
+        "Report not found." to "Жалоба не найдена.",
+        "This report is already closed." to "Эта жалоба уже закрыта.",
+        "Choose off, 10 seconds, 30 seconds, 1 minute, 5 minutes, 15 minutes or 1 hour." to "Выберите «Выкл.», 10 секунд, 30 секунд, 1 минуту, 5 минут, 15 минут или 1 час.",
+        "Slow mode isn't available in a chat shared with another server." to "Медленный режим недоступен в чате, общем с другим сервером.",
+        "Slow mode is only for group channels." to "Медленный режим доступен только в групповых каналах."
     )
 
     val tr: Map<String, String> = mapOf(
@@ -753,6 +793,16 @@ object ApiErrors {
         "This message is being sent right now." to "Bu mesaj şu anda gönderiliyor.",
         "This scheduled message could no longer be sent." to "Bu zamanlanmış mesaj artık gönderilemedi.",
         "This scheduled message no longer exists. It may already have been sent." to "Bu zamanlanmış mesaj artık yok. Zaten gönderilmiş olabilir.",
-        "Couldn't update the scheduled message." to "Zamanlanmış mesaj güncellenemedi."
+        "Couldn't update the scheduled message." to "Zamanlanmış mesaj güncellenemedi.",
+        "That report isn't valid." to "Bu bildirim geçerli değil.",
+        "You can't report yourself." to "Kendinizi bildiremezsiniz.",
+        "You already reported this." to "Bunu zaten bildirdiniz.",
+        "You are sending too many reports. Try again later." to "Çok fazla bildirim gönderiyorsunuz. Daha sonra tekrar deneyin.",
+        "Couldn't process the report." to "Bildirim işlenemedi.",
+        "Report not found." to "Bildirim bulunamadı.",
+        "This report is already closed." to "Bu bildirim zaten kapatıldı.",
+        "Choose off, 10 seconds, 30 seconds, 1 minute, 5 minutes, 15 minutes or 1 hour." to "Kapalı, 10 saniye, 30 saniye, 1 dakika, 5 dakika, 15 dakika veya 1 saat seçin.",
+        "Slow mode isn't available in a chat shared with another server." to "Yavaş mod, başka bir sunucuyla paylaşılan sohbette kullanılamaz.",
+        "Slow mode is only for group channels." to "Yavaş mod yalnızca grup kanalları içindir."
     )
 }

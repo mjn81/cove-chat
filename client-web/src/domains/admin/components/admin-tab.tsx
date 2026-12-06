@@ -10,6 +10,7 @@ import { FederationPanel } from './federation-panel';
 import { NoticePanel } from './notice-panel';
 import { OverviewPanel } from './overview-panel';
 import { RegistrationPanel } from './registration-panel';
+import { AdminReportsPanel } from '@/domains/reports/components/admin-reports-panel';
 
 /**
  * The admin panel shown in Settings. Rendering is gated by `server_role`, but
@@ -31,6 +32,7 @@ export function AdminTab() {
 					<TabsTrigger value="config">{t('admin.tabs.config')}</TabsTrigger>
 					<TabsTrigger value="emoji">{t('admin.tabs.emoji')}</TabsTrigger>
 					<TabsTrigger value="federation">{t('admin.tabs.federation')}</TabsTrigger>
+					<TabsTrigger value="reports">{t('admin.tabs.reports')}</TabsTrigger>
 					<TabsTrigger value="admins">{t('admin.tabs.admins')}</TabsTrigger>
 					{role === 'owner' && <TabsTrigger value="notices">{t('admin.tabs.notices')}</TabsTrigger>}
 					{role === 'owner' && <TabsTrigger value="data">{t('admin.tabs.data')}</TabsTrigger>}
@@ -49,6 +51,9 @@ export function AdminTab() {
 				</TabsContent>
 				<TabsContent value="federation" className="mt-6">
 					<FederationPanel />
+				</TabsContent>
+				<TabsContent value="reports" className="mt-6">
+					<AdminReportsPanel />
 				</TabsContent>
 				<TabsContent value="admins" className="mt-6">
 					<AdminsPanel />
