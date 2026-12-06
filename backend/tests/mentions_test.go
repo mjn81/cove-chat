@@ -2,6 +2,7 @@ package tests
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -11,6 +12,7 @@ import (
 	"cove/backend/internal/models"
 
 	"github.com/coder/websocket"
+	"github.com/coder/websocket/wsjson"
 )
 
 func sendMentionMessage(t *testing.T, ctx context.Context, c *websocket.Conn, ch string, extra map[string]any) {
@@ -31,6 +33,31 @@ func mentionIDs(t *testing.T, srv *httptest.Server, token, ch string, limit stri
 	var out api.MentionIDsResponse
 	decodeJSON(t, resp, &out)
 	return out.Items
+}
+
+// wsWaitBoth reads from c until it has seen one event of each of the two types, in whichever order they arrive, and
+// returns their payloads. Other events are skipped.
+func wsWaitBoth(t *testing.T, ctx context.Context, c *websocket.Conn, typA, typB string) (a, b map[string]any) {
+	t.Helper()
+	for a == nil || b == nil {
+		var m models.WSMessage
+		if err := wsjson.Read(ctx, c, &m); err != nil {
+			t.Fatalf("waiting for %s and %s (got a=%v b=%v): %v", typA, typB, a != nil, b != nil, err)
+		}
+		if (m.Type != typA || a != nil) && (m.Type != typB || b != nil) {
+			continue
+		}
+		var p map[string]any
+		if err := json.Unmarshal(m.Payload, &p); err != nil {
+			t.Fatal(err)
+		}
+		if m.Type == typA && a == nil {
+			a = p
+		} else {
+			b = p
+		}
+	}
+	return a, b
 }
 
 func strs(v any) []string {
@@ -65,7 +92,9 @@ func TestWS_Mentions_ValidateCountSyncAndReset(t *testing.T) {
 
 	// Bob is mentioned; a non-member, the sender and a repeat are dropped. Everyone sees the validated metadata.
 	sendMentionMessage(t, ctx, ca, chID, map[string]any{"mentions": []string{bob.ID, eve.ID, alice.ID, bob.ID, "ghost"}})
-	p := wsWait(t, ctx, cb, "message")
+	// The message and the new count travel on different paths (the broadcast loop and the mention worker), so either
+	// can reach bob first: wait for both, in any order, instead of discarding the count while looking for the message.
+	p, bobPrefs := wsWaitBoth(t, ctx, cb, "message", "channel_prefs")
 	if got := strs(p["mentions"]); len(got) != 1 || got[0] != bob.ID {
 		t.Fatalf("mentions = %v, want only bob", got)
 	}
@@ -74,7 +103,7 @@ func TestWS_Mentions_ValidateCountSyncAndReset(t *testing.T) {
 		t.Errorf("mention_everyone must be absent: %v", p)
 	}
 	// Bob's devices learn the new count; carol (not mentioned) hears nothing about mentions.
-	if pr := wsWait(t, ctx, cb, "channel_prefs"); pr["channel_id"] != chID || pr["unread_mentions"] != float64(1) {
+	if pr := bobPrefs; pr["channel_id"] != chID || pr["unread_mentions"] != float64(1) {
 		t.Fatalf("channel_prefs = %v", pr)
 	}
 	st.WaitMentions() // counting is asynchronous: once it is done, anything carol was going to get has been sent
@@ -200,11 +229,11 @@ func TestWS_Mentions_EveryoneNeedsAdminInBigChats(t *testing.T) {
 
 	// The owner may.
 	sendMentionMessage(t, ctx, owned, chID, map[string]any{"mention_everyone": true})
-	p = wsWait(t, ctx, member, "message")
+	p, memberPrefs := wsWaitBoth(t, ctx, member, "message", "channel_prefs") // either may arrive first
 	if p["mention_everyone"] != true {
 		t.Fatalf("owner's @everyone was refused: %v", p)
 	}
-	if pr := wsWait(t, ctx, member, "channel_prefs"); pr["unread_mentions"] != float64(1) {
+	if pr := memberPrefs; pr["unread_mentions"] != float64(1) {
 		t.Fatalf("member channel_prefs = %v", pr)
 	}
 }
