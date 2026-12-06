@@ -26,6 +26,8 @@ interface ComposerActionButtonProps {
 	scheduleLabel?: string;
 	/** Label of the menu button that opens the send options. */
 	moreLabel?: string;
+	/** Slow mode: how long until the next message may be sent (e.g. "0:12"); the send button is disabled and shows it. */
+	waitLabel?: string;
 }
 
 /** How long the button must be held to switch voice / video. */
@@ -52,6 +54,7 @@ export function ComposerActionButton({
 	onSchedule,
 	scheduleLabel,
 	moreLabel,
+	waitLabel,
 }: ComposerActionButtonProps) {
 	const { t } = useTranslation();
 	const [mode, setMode] = useState<RecordMode>(loadRecordMode);
@@ -76,8 +79,8 @@ export function ComposerActionButton({
 			<button
 				type="button"
 				onClick={onSend}
-				disabled={disabled || sending}
-				className={cn(buttonClass, 'text-primary hover:text-primary')}
+				disabled={disabled || sending || Boolean(waitLabel)}
+				className={cn(buttonClass, 'text-primary hover:text-primary', waitLabel && 'px-2 text-xs font-medium tabular-nums text-muted-foreground')}
 				title={sendLabel}
 				aria-label={sendLabel}
 				{...(onSchedule && !sending
@@ -92,6 +95,8 @@ export function ComposerActionButton({
 			>
 				{sending ? (
 					<Loader2 size={size} className="animate-spin text-primary" />
+				) : waitLabel ? (
+					<span data-testid="send-wait">{waitLabel}</span>
 				) : (
 					<SendHorizontal size={size} className="transition-transform group-hover:scale-110 rtl:-scale-x-100" />
 				)}

@@ -12,6 +12,7 @@ import type { AltchaChallenge } from '@/lib/altcha';
 import type { ChannelPrefs } from '@/domains/channels/utils/chat-prefs';
 import type { PinnedMessage } from '@/domains/pins/utils/pins';
 import type { ScheduledItem } from '@/domains/scheduled/utils/scheduled';
+import type { ReportAction, ReportEvidence, ReportItem, ReportPage, ReportReason, ReportStatusFilter } from '@/domains/reports/utils/reports';
 import { fetchAllPages, MAX_PAGE_LIMIT, type Page } from '@/lib/paging';
 import {
 	CLIENT_HEADER,
@@ -427,6 +428,7 @@ export async function apiUpdateChannel(
 		is_private?: boolean;
 		retention_days?: number;
 		members_can_pin?: boolean;
+		slow_mode_seconds?: number;
 	},
 ) {
 	return request<Channel>(apiClient.patch(`/api/channels/${id}`, data));
@@ -719,4 +721,34 @@ export interface LinkPreviewResponse {
  */
 export async function apiLinkPreview(url: string): Promise<LinkPreviewResponse> {
 	return request<LinkPreviewResponse>(apiClient.post('/api/link-preview', { url }));
+}
+
+// ─────────────────────────────────────────────
+// Reports (moderation)
+// ─────────────────────────────────────────────
+
+/** What a member sends to report a message (`kind: 'message'`) or a user. `evidence` is only set when they chose to share text. */
+export interface CreateReportBody {
+	kind: 'message' | 'user';
+	channel_id?: string;
+	message_id?: string;
+	user_id?: string;
+	reason: ReportReason;
+	note?: string;
+	evidence?: ReportEvidence;
+}
+
+export async function apiCreateReport(body: CreateReportBody) {
+	return request<{ status: string; id: string }>(apiClient.post('/api/reports', body));
+}
+
+/** One page of a moderation queue: the whole server's (server admins) or one channel's (its owner and admins). */
+export async function apiListReports(scope: { channelId?: string }, status: ReportStatusFilter, cursor?: string) {
+	const path = scope.channelId ? `/api/channels/${scope.channelId}/reports` : '/api/admin/reports';
+	return request<ReportPage>(apiClient.get(path, { params: { status, limit: 25, ...(cursor ? { cursor } : {}) } }));
+}
+
+/** Handles a report: dismiss, resolve, delete the message, or warn the person. */
+export async function apiCloseReport(id: string, action: ReportAction, note?: string) {
+	return request<ReportItem>(apiClient.post(`/api/reports/${id}/close`, { action, ...(note ? { note } : {}) }));
 }

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
 	Dialog,
@@ -34,6 +34,11 @@ export default function SettingsModal({ onClose, initialTab = 'account' }: Setti
 	const [activeTab, setActiveTab] = useState<SettingsTab>(initialTab);
 	const [isViewingContent, setIsViewingContent] = useState(false);
 	const isMobile = useMediaQuery('(max-width: 768px)');
+	// The moderation queue asks for the settings to get out of the way when it jumps to a reported message.
+	useEffect(() => {
+		window.addEventListener('cove:close-overlays', onClose);
+		return () => window.removeEventListener('cove:close-overlays', onClose);
+	}, [onClose]);
 
 	if (!user) return null;
 

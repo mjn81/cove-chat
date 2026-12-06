@@ -51,6 +51,10 @@ export interface Channel {
 	effective_retention_days?: number;
 	/** Channels only: plain members may pin and unpin messages (default: only admins and the owner). */
 	members_can_pin?: boolean;
+	/** Group channels: plain members can send one message per this many seconds (0 or absent = off). Owners and admins are exempt. */
+	slow_mode_seconds?: number;
+	/** How many milliseconds you still have to wait before you may send here (0 = now). Relative to when the channel was loaded. */
+	slow_mode_retry_ms?: number;
 	members: string[];
 	member_names?: Record<string, string>;
 	member_avatars?: Record<string, string>;

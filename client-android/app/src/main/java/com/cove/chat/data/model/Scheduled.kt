@@ -162,6 +162,7 @@ object ScheduledLogic {
         "key_changed" -> "A scheduled message wasn't sent: the chat's encryption key changed."
         "federated" -> "A scheduled message wasn't sent: that chat is now shared with another server."
         "not_allowed" -> "A scheduled message wasn't sent: you are no longer allowed to post there."
+        "slow_mode" -> "A scheduled message wasn't sent: the chat is in slow mode and you had sent a message there too recently."
         else -> "A scheduled message couldn't be sent."
     }
 }

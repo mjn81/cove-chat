@@ -50,6 +50,7 @@ import { apiFederationLookup } from '@/domains/federation/api/federation.api';
 import { RemoteBadge } from '@/domains/federation/components/remote-badge';
 import { formatFederatedAddress, otherServers, parseFederatedAddress } from '@/domains/federation/utils/federation';
 import { useServerCapabilities } from '@/domains/system/api/use-server-capabilities';
+import { SLOW_MODE_OPTIONS, optionLabelKey } from '@/domains/slow-mode/utils/slow-mode';
 import { ChannelBotsSection } from '@/domains/bots/components/channel-bots-section';
 
 interface GroupSettingsModalProps {
@@ -77,6 +78,7 @@ export const GroupSettingsModal: React.FC<GroupSettingsModalProps> = ({
 	const [isPrivate, setIsPrivate] = useState(channel.is_private);
 	const [retentionDays, setRetentionDays] = useState(channel.retention_days ?? 0);
 	const [membersCanPin, setMembersCanPin] = useState(channel.members_can_pin ?? false);
+	const [slowMode, setSlowMode] = useState(channel.slow_mode_seconds ?? 0);
 	const [loading, setLoading] = useState(false);
 	const [copied, setCopied] = useState(false);
 	const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
@@ -215,6 +217,8 @@ export const GroupSettingsModal: React.FC<GroupSettingsModalProps> = ({
 				is_private: isPrivate,
 				retention_days: retentionDays,
 				members_can_pin: membersCanPin,
+				// Only sent when changed, and never for a channel shared with another server (the server refuses it there).
+				...(slowMode !== (channel.slow_mode_seconds ?? 0) ? { slow_mode_seconds: slowMode } : {}),
 			});
 			await refreshChannels();
 			onClose();
@@ -420,6 +424,24 @@ export const GroupSettingsModal: React.FC<GroupSettingsModalProps> = ({
 							))}
 						</select>
 						<p className="text-xs text-muted-foreground">{t('channel.retention.hint')}</p>
+					</div>
+
+					<div className="space-y-1.5">
+						<Label htmlFor="channel-slow-mode">{t('slowMode.label')}</Label>
+						<select
+							id="channel-slow-mode"
+							value={slowMode}
+							onChange={(e) => setSlowMode(Number(e.target.value))}
+							disabled={!isAdmin || sharedWith.length > 0}
+							className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground disabled:opacity-60"
+						>
+							{SLOW_MODE_OPTIONS.map((s) => (
+								<option key={s} value={s}>
+									{t(optionLabelKey(s))}
+								</option>
+							))}
+						</select>
+						<p className="text-xs text-muted-foreground">{sharedWith.length > 0 ? t('slowMode.federated') : t('slowMode.setting_hint')}</p>
 					</div>
 
 					{/* Pins are local to a server, so a channel shared with another one has none. */}

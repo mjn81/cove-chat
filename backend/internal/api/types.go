@@ -70,8 +70,14 @@ type ChannelResponse struct {
 	EffectiveRetentionDays int `json:"effective_retention_days"`
 	// MembersCanPin is the channel's "members can pin" setting; CanPin is what the caller may do (direct chats and
 	// Saved Messages: always; channels: admins, or members when the setting is on; false in a federated channel).
-	MembersCanPin  bool              `json:"members_can_pin"`
-	CanPin         bool              `json:"can_pin"`
+	MembersCanPin bool `json:"members_can_pin"`
+	CanPin        bool `json:"can_pin"`
+	// SlowModeSeconds is the channel's slow mode: plain members can send one message per this many seconds (0 = off;
+	// 10, 30, 60, 300, 900 or 3600). Owners and admins are exempt. Always 0 in a direct chat.
+	SlowModeSeconds int `json:"slow_mode_seconds"`
+	// SlowModeRetryMS is how many milliseconds the caller still has to wait before they may send in this channel
+	// (0 = now, also when there is no slow mode or the caller is exempt). Relative, so clock differences do not matter.
+	SlowModeRetryMS int64             `json:"slow_mode_retry_ms"`
 	Members        []string          `json:"members,omitempty"`
 	MemberNames    map[string]string `json:"member_names,omitempty"`
 	MemberAvatars  map[string]string `json:"member_avatars,omitempty"`
@@ -130,6 +136,8 @@ type UpdateChannelRequest struct {
 	RetentionDays *int `json:"retention_days,omitempty"`
 	// MembersCanPin lets plain members pin messages in a group channel (default false: admins and the owner only).
 	MembersCanPin *bool `json:"members_can_pin,omitempty"`
+	// SlowModeSeconds sets slow mode in a group channel: 0 (off), 10, 30, 60, 300, 900 or 3600.
+	SlowModeSeconds *int `json:"slow_mode_seconds,omitempty"`
 }
 
 type ExploreChannelResponse struct {

@@ -871,6 +871,8 @@ func (h *Hub) BroadcastChannelUpdated(ch *models.Channel) {
 		"is_private":  ch.IsPrivate,
 		// Whether plain members can pin messages: clients show or hide Pin accordingly.
 		"members_can_pin": ch.MembersCanPin,
+		// Slow mode in seconds (0 = off): clients show the hint and countdown in the composer.
+		"slow_mode_seconds": ch.SlowModeSeconds,
 		"type":            "settings_updated",
 	})
 	msg := &models.WSMessage{Type: "channel_update", Payload: payload}

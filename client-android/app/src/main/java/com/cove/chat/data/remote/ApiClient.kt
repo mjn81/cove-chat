@@ -415,6 +415,11 @@ class ApiClient(private val prefs: PreferencesManager) {
         Unit
     }
 
+    /** Reports a message or a person to this server's moderators (201). 409 `report_duplicate`, 429 `report_rate_limited`. */
+    suspend fun createReport(req: com.cove.chat.data.model.ReportRequest): Result<com.cove.chat.data.model.ReportResult> = runCatching {
+        client.post(url("/api/reports")) { contentType(ContentType.Application.Json); bearer(); setBody(req) }.ok().body()
+    }
+
     /** One page of a channel's files (newest first). [kind] is "media", "audio", "document" or null for all. */
     suspend fun getChannelFiles(channelId: String, kind: String?, cursor: String? = null): Result<PageResponse<ChannelFile>> = runCatching {
         page<ChannelFile>("/api/channels/$channelId/files", cursor, 50) { kind?.let { parameter("kind", it) } }

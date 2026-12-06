@@ -222,7 +222,6 @@ definitions:
     type: object
   cove_backend_internal_models.MessageType:
     enum:
-    - bot
     - text
     - file
     - voice
@@ -230,9 +229,9 @@ definitions:
     - invite
     - sticker
     - poll
+    - bot
     type: string
     x-enum-varnames:
-    - MessageTypeBot
     - MessageTypeText
     - MessageTypeFile
     - MessageTypeVoice
@@ -240,6 +239,7 @@ definitions:
     - MessageTypeInvite
     - MessageTypeSticker
     - MessageTypePoll
+    - MessageTypeBot
   cove_backend_internal_models.PollSettings:
     properties:
       anonymous:
@@ -284,6 +284,31 @@ definitions:
         items:
           type: string
         type: array
+    type: object
+  cove_backend_internal_models.ReportEvidence:
+    properties:
+      context:
+        description: Context is up to MaxReportContext messages around it, oldest
+          first.
+        items:
+          $ref: '#/definitions/cove_backend_internal_models.ReportLine'
+        type: array
+      message:
+        allOf:
+        - $ref: '#/definitions/cove_backend_internal_models.ReportLine'
+        description: Message is the reported message itself (nil for a report about
+          a user).
+    type: object
+  cove_backend_internal_models.ReportLine:
+    properties:
+      message_id:
+        type: string
+      sender_id:
+        type: string
+      sent_at:
+        type: string
+      text:
+        type: string
     type: object
   internal_api.AddMembersRequest:
     properties:
@@ -877,6 +902,16 @@ definitions:
           RetentionDays is the channel's own setting (0 inherit, -1 forever, 30/90/180/365); EffectiveRetentionDays is
           what applies after the server default is taken into account (0 = messages are kept for ever).
         type: integer
+      slow_mode_retry_ms:
+        description: |-
+          SlowModeRetryMS is how many milliseconds the caller still has to wait before they may send in this channel
+          (0 = now, also when there is no slow mode or the caller is exempt). Relative, so clock differences do not matter.
+        type: integer
+      slow_mode_seconds:
+        description: |-
+          SlowModeSeconds is the channel's slow mode: plain members can send one message per this many seconds (0 = off;
+          10, 30, 60, 300, 900 or 3600). Owners and admins are exempt. Always 0 in a direct chat.
+        type: integer
       unread_count:
         type: integer
       unread_mentions:
@@ -1128,6 +1163,35 @@ definitions:
         type: string
       name:
         example: My cats
+        type: string
+    type: object
+  internal_api.CreateReportRequest:
+    properties:
+      channel_id:
+        type: string
+      evidence:
+        allOf:
+        - $ref: '#/definitions/internal_api.ReportEvidenceRequest'
+        description: Evidence is the decrypted text the reporter chose to share (message
+          reports only). Absent when they did not.
+      kind:
+        type: string
+      message_id:
+        type: string
+      note:
+        description: Note is optional, up to 500 characters.
+        type: string
+      reason:
+        description: Reason is spam, harassment, illegal or other.
+        type: string
+      user_id:
+        type: string
+    type: object
+  internal_api.CreateReportResponse:
+    properties:
+      id:
+        type: string
+      status:
         type: string
     type: object
   internal_api.CustomEmojiListResponse:
@@ -1953,6 +2017,86 @@ definitions:
           type: string
         type: array
     type: object
+  internal_api.ReportActionRequest:
+    properties:
+      action:
+        type: string
+      note:
+        type: string
+    type: object
+  internal_api.ReportEvidenceRequest:
+    properties:
+      context:
+        items:
+          $ref: '#/definitions/internal_api.ReportLineRequest'
+        type: array
+      message:
+        $ref: '#/definitions/internal_api.ReportLineRequest'
+    type: object
+  internal_api.ReportLineRequest:
+    properties:
+      message_id:
+        type: string
+      sender_id:
+        type: string
+      sent_at:
+        type: string
+      text:
+        type: string
+    type: object
+  internal_api.ReportListResponse:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/internal_api.ReportResponse'
+        type: array
+      next_cursor:
+        description: NextCursor is set when there are more; pass it as `cursor`.
+        type: string
+      open_count:
+        description: OpenCount is how many open reports the queue has in all.
+        type: integer
+    type: object
+  internal_api.ReportPerson:
+    properties:
+      id:
+        type: string
+      username:
+        type: string
+    type: object
+  internal_api.ReportResponse:
+    properties:
+      action:
+        type: string
+      channel_id:
+        type: string
+      channel_name:
+        type: string
+      created_at:
+        type: string
+      evidence:
+        $ref: '#/definitions/cove_backend_internal_models.ReportEvidence'
+      id:
+        type: string
+      kind:
+        type: string
+      message_id:
+        type: string
+      note:
+        type: string
+      reason:
+        type: string
+      reporter:
+        $ref: '#/definitions/internal_api.ReportPerson'
+      resolved_at:
+        type: string
+      resolved_by:
+        $ref: '#/definitions/internal_api.ReportPerson'
+      status:
+        type: string
+      target:
+        $ref: '#/definitions/internal_api.ReportPerson'
+    type: object
   internal_api.ResetRequest:
     properties:
       confirm:
@@ -2225,6 +2369,10 @@ definitions:
       retention_days:
         description: 'RetentionDays sets message retention: 0 inherit the server default,
           -1 forever, or 30, 90, 180, 365.'
+        type: integer
+      slow_mode_seconds:
+        description: 'SlowModeSeconds sets slow mode in a group channel: 0 (off),
+          10, 30, 60, 300, 900 or 3600.'
         type: integer
     type: object
   internal_api.UpdateConfigRequest:
@@ -3809,6 +3957,58 @@ paths:
       summary: Reorder the stickers of any pack
       tags:
       - admin
+  /api/admin/reports:
+    get:
+      description: |-
+        The moderation queue of the whole server, newest first, paged (`{items, next_cursor, open_count}`). `status` is
+        `open`, `closed` (resolved or dismissed) or empty for all. Open reports carry the text the reporter chose to share;
+        it is removed when a report is closed.
+        **Access:** Server Admin.
+      parameters:
+      - description: open, closed or empty
+        in: query
+        name: status
+        type: string
+      - description: Page size
+        in: query
+        name: limit
+        type: integer
+      - description: Cursor from a previous page
+        in: query
+        name: cursor
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_api.ReportListResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: List all reports
+      tags:
+      - reports
   /api/admin/reset:
     post:
       consumes:
@@ -6485,6 +6685,67 @@ paths:
       summary: Pin a message
       tags:
       - messages
+  /api/channels/{id}/reports:
+    get:
+      description: |-
+        The reports filed in a group channel (about its messages, or about a member from their profile in it), newest
+        first, paged like the server queue. A report about the caller themselves is not listed. Direct chats have no
+        channel queue: only server admins see those reports.
+        **Access:** Channel Admin (owner or admin of a group channel).
+      parameters:
+      - description: Channel ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: open, closed or empty
+        in: query
+        name: status
+        type: string
+      - description: Page size
+        in: query
+        name: limit
+        type: integer
+      - description: Cursor from a previous page
+        in: query
+        name: cursor
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_api.ReportListResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: List the reports of a channel
+      tags:
+      - reports
   /api/channels/{id}/scheduled:
     get:
       description: |-
@@ -8379,6 +8640,125 @@ paths:
       summary: List pending incoming friend requests
       tags:
       - relationships
+  /api/reports:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        Files a report for the moderators. `kind` is `message` (with `channel_id` and `message_id`; the caller must be an
+        active member and the message must be in that chat) or `user` (with `user_id`, and optionally the `channel_id`
+        the profile was opened from). `reason` is `spam`, `harassment`, `illegal` or `other`; `note` is optional (500
+        characters). Message bodies are end-to-end encrypted, so the server cannot read the reported message: the client
+        may attach the text it decrypted in `evidence` (the message and up to 5 around it), but only when the reporter
+        chose to share it. It is stored only with the report, shown only to the moderators and deleted when the report is
+        closed; the server cannot check that it is genuine. Server admins see every report; the owners and admins of a
+        group channel see the reports filed in it. A report stays on this server, also for a channel shared with other
+        servers. Errors: 400 `validation_failed` (bad input, or reporting yourself), 409 `report_duplicate` (you already
+        have an open report about it), 429 `report_rate_limited` (20 reports per hour).
+        **Access:** Authenticated (message reports: Channel Member).
+      parameters:
+      - description: Report
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_api.CreateReportRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/internal_api.CreateReportResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Report a message or a user
+      tags:
+      - reports
+  /api/reports/{rid}/close:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        Closes an open report. `action` is `dismiss` (nothing to do), `resolve` (handled elsewhere, for example by
+        removing the member through `DELETE /api/channels/{id}/members/{uid}`), `delete_message` (removes the reported
+        message for everyone, message reports only) or `warn` (the Cove account sends the reported person a warning
+        with `note` added; not for bots, system or other servers' users). The report records who closed it and when, the
+        text the reporter attached is deleted, and the action is written to the audit log. A report that someone already
+        closed answers 409 `report_closed`; one the caller cannot see, 404.
+        **Access:** Server Admin, or owner/admin of the report's group channel.
+      parameters:
+      - description: Report ID
+        in: path
+        name: rid
+        required: true
+        type: string
+      - description: Action
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_api.ReportActionRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_api.ReportResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Handle a report
+      tags:
+      - reports
   /api/server-info:
     get:
       description: |-
