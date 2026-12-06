@@ -840,7 +840,9 @@ func (h *Hub) BroadcastChannelUpdated(ch *models.Channel) {
 		"description": ch.Description,
 		"avatar_id":   ch.AvatarID,
 		"is_private":  ch.IsPrivate,
-		"type":        "settings_updated",
+		// Whether plain members can pin messages: clients show or hide Pin accordingly.
+		"members_can_pin": ch.MembersCanPin,
+		"type":            "settings_updated",
 	})
 	msg := &models.WSMessage{Type: "channel_update", Payload: payload}
 	h.enqueue(&envelope{channelID: ch.ID, msg: msg})

@@ -5477,6 +5477,216 @@ const docTemplate = `{
                 }
             }
         },
+        "/api/channels/{id}/pins": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "The pinned messages, **newest pinned first**, each with ` + "`" + `pinned_by` + "`" + `, ` + "`" + `pinned_at` + "`" + ` and the message as in the\nhistory (the body is still encrypted: decrypt with the channel key). Pins of messages the caller cleared from\ntheir own history are left out. At most 50.\n**Access:** Channel Member.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "messages"
+                ],
+                "summary": "List the pinned messages of a chat",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Channel ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.PinListResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/channels/{id}/pins/{messageId}": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Pins a message of the chat (idempotent: ` + "`" + `changed` + "`" + ` is false when it was already pinned). In a direct message\nand in Saved Messages every member may pin; in a group channel admins and the owner may, and plain members\nonly when the channel's ` + "`" + `members_can_pin` + "`" + ` setting is on (403 ` + "`" + `forbidden` + "`" + ` otherwise). At most 50 messages can be\npinned (409 ` + "`" + `pin_limit_reached` + "`" + `). A channel shared with another server refuses with 409 ` + "`" + `pin_unsupported` + "`" + `. A real\nchange is announced to every member as the WebSocket event ` + "`" + `pins_update` + "`" + `.\n**Access:** Channel Member (see above).",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "messages"
+                ],
+                "summary": "Pin a message",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Channel ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Message ID",
+                        "name": "messageId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.PinStatusResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Removes the pin of a message (idempotent). Same permission rules as pinning.\n**Access:** Channel Member (see ` + "`" + `POST /api/channels/{id}/pins/{messageId}` + "`" + `).",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "messages"
+                ],
+                "summary": "Unpin a message",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Channel ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Message ID",
+                        "name": "messageId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.PinStatusResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/api/emoji/animated": {
             "get": {
                 "security": [
@@ -9199,6 +9409,9 @@ const docTemplate = `{
                 "avatar_id": {
                     "type": "string"
                 },
+                "can_pin": {
+                    "type": "boolean"
+                },
                 "created_at": {
                     "type": "string"
                 },
@@ -9317,6 +9530,10 @@ const docTemplate = `{
                     "items": {
                         "type": "string"
                     }
+                },
+                "members_can_pin": {
+                    "description": "MembersCanPin is the channel's \"members can pin\" setting; CanPin is what the caller may do (direct chats and\nSaved Messages: always; channels: admins, or members when the setting is on; false in a federated channel).",
+                    "type": "boolean"
                 },
                 "muted_until": {
                     "description": "The caller's own organisation of this chat (see PATCH /api/channels/{id}/me): mute end (null = not muted,\n9999-12-31 = always), pin and its position (1 = top), archive.",
@@ -10482,6 +10699,17 @@ const docTemplate = `{
                 }
             }
         },
+        "internal_api.PinListResponse": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_api.PinnedMessage"
+                    }
+                }
+            }
+        },
         "internal_api.PinOrderRequest": {
             "type": "object",
             "properties": {
@@ -10501,6 +10729,40 @@ const docTemplate = `{
                     "items": {
                         "$ref": "#/definitions/internal_api.ChannelPrefsResponse"
                     }
+                }
+            }
+        },
+        "internal_api.PinStatusResponse": {
+            "type": "object",
+            "properties": {
+                "changed": {
+                    "type": "boolean"
+                },
+                "pinned_at": {
+                    "type": "string"
+                },
+                "pinned_by": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                }
+            }
+        },
+        "internal_api.PinnedMessage": {
+            "type": "object",
+            "properties": {
+                "message": {
+                    "$ref": "#/definitions/cove_backend_internal_models.Message"
+                },
+                "message_id": {
+                    "type": "string"
+                },
+                "pinned_at": {
+                    "type": "string"
+                },
+                "pinned_by": {
+                    "type": "string"
                 }
             }
         },
@@ -10860,6 +11122,10 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "is_private": {
+                    "type": "boolean"
+                },
+                "members_can_pin": {
+                    "description": "MembersCanPin lets plain members pin messages in a group channel (default false: admins and the owner only).",
                     "type": "boolean"
                 },
                 "name": {

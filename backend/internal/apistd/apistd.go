@@ -68,6 +68,10 @@ const (
 	CodeWebhookURLInvalid = "webhook_url_invalid"
 	// CodeInteractionExpired means an interaction token is unknown, expired or already used up.
 	CodeInteractionExpired = "interaction_expired"
+	// CodePinUnsupported means the chat is shared with another server, which does not relay pins yet.
+	CodePinUnsupported = "pin_unsupported"
+	// CodePinLimitReached means the chat already has the most pinned messages it can hold.
+	CodePinLimitReached = "pin_limit_reached"
 )
 
 // Capability names advertised in GET /api/version and the WebSocket hello event.

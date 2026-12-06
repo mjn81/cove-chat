@@ -212,6 +212,7 @@ fun ChannelSettingsDialog(
     var description by remember { mutableStateOf(channel.description) }
     var isPrivate by remember { mutableStateOf(channel.isPrivate) }
     var retention by remember { mutableStateOf(channel.retentionDays) }
+    var membersCanPin by remember { mutableStateOf(channel.membersCanPin) }
     var showFiles by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
     var results by remember { mutableStateOf<List<UserSummary>>(emptyList()) }
@@ -330,6 +331,11 @@ fun ChannelSettingsDialog(
                 FormField("Channel name") { CoveTextField(name, { name = it }) }
                 FormField("Description") { CoveTextField(description, { description = it }, placeholder = "What is this channel about?") }
                 CoveSwitchRow("Private channel", isPrivate, caption = "Hidden from Explore.") { isPrivate = it }
+                // Pins are local to a server, so a channel shared with another one has none.
+                if (sharedWith.isEmpty()) CoveSwitchRow(
+                    "Members can pin messages", membersCanPin,
+                    caption = "Let every member pin and unpin messages. Admins can always pin."
+                ) { membersCanPin = it }
                 FieldLabel("Message retention")
                 Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                     listOf(0 to "Server default", -1 to "Keep forever").chunked(2).forEach { opts -> RetentionChips(opts, retention) { retention = it } }
@@ -340,7 +346,7 @@ fun ChannelSettingsDialog(
                 CoveButton("Save changes", modifier = Modifier.fillMaxWidth(), size = ButtonSize.Lg, loading = saving, enabled = name.isNotBlank(), onClick = {
                     saving = true
                     scope.launch {
-                        api.updateChannel(channel.id, UpdateChannelRequest(name.trim(), description.trim(), isPrivate, retentionDays = retention)).fold(
+                        api.updateChannel(channel.id, UpdateChannelRequest(name.trim(), description.trim(), isPrivate, retentionDays = retention, membersCanPin = membersCanPin)).fold(
                             onSuccess = { error = null; onChanged() },
                             onFailure = { error = it.message }
                         )

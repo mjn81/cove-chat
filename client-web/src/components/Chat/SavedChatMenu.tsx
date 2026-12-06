@@ -13,6 +13,7 @@ import {
 	DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { apiClearHistory } from '@/api/client';
+import { pinsKey } from '@/domains/pins/hooks/use-pins';
 import { useChannelStore } from '@/store/store';
 import type { Channel } from '@/types/api';
 
@@ -32,6 +33,8 @@ export function SavedChatMenu({ channel }: { channel: Channel }) {
 			await apiClearHistory(channel.id);
 			// Drops the loaded pages and reloads the (now empty) first page of the open chat.
 			await qc.resetQueries({ queryKey: ['messages', channel.id], exact: true });
+			// Pins of the cleared messages are hidden for this account now.
+			void qc.invalidateQueries({ queryKey: pinsKey(channel.id) });
 			setLastMessagePreview(channel.id, undefined);
 			void refreshChannels();
 			toast.success(t('savedMessages.cleared'));

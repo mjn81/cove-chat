@@ -464,6 +464,9 @@ func (h *Handler) UpdateChannel(w http.ResponseWriter, r *http.Request) {
 	if body.IsPrivate != nil {
 		ch.IsPrivate = *body.IsPrivate
 	}
+	if body.MembersCanPin != nil {
+		ch.MembersCanPin = *body.MembersCanPin
+	}
 	oldRetention := ch.RetentionDays
 	oldName, oldDesc := ch.Name, ch.Description
 	if body.RetentionDays != nil {
@@ -1199,9 +1202,11 @@ func (h *Handler) toChannelResponse(ch *models.Channel, userID string) ChannelRe
 	userRole := models.RoleMember
 	var prefs models.ChannelPrefs
 	var lastReadAt *time.Time
+	canPin := false
 	if uc, err := h.Store.GetUserChannel(userID, ch.ID); err == nil {
 		userRole = uc.Role
 		prefs = uc.Prefs(time.Now())
+		canPin = !ch.IsFederated() && store.CanPin(ch, uc, len(members))
 		if !uc.LastReadAt.IsZero() {
 			t := uc.LastReadAt.UTC()
 			lastReadAt = &t
@@ -1252,6 +1257,8 @@ func (h *Handler) toChannelResponse(ch *models.Channel, userID string) ChannelRe
 		UserRole:               userRole,
 		RetentionDays:          ch.RetentionDays,
 		EffectiveRetentionDays: retention.Effective(h.retentionDays(), ch.RetentionDays),
+		MembersCanPin:          ch.MembersCanPin,
+		CanPin:                 canPin,
 		Members:                memberIDs,
 		MemberNames:            memberNames,
 		MemberAvatars:          memberAvatars,

@@ -222,6 +222,10 @@ fun ChatScreen(
     // Reactions: the message whose React sheet is open, and the chip whose reactors are listed.
     var reactTarget by remember { mutableStateOf<Message?>(null) }
     var whoTarget by remember { mutableStateOf<Pair<String, com.cove.chat.data.model.Reaction>?>(null) }
+    // Pinned messages (newest pinned first), the pin the bar shows, and whether the full list is open.
+    var pins by remember(channelId) { mutableStateOf<List<com.cove.chat.data.model.PinnedMessage>>(emptyList()) }
+    var pinIndex by remember(channelId) { mutableStateOf(0) }
+    var pinsListOpen by remember { mutableStateOf(false) }
     val selecting = selectedIds.isNotEmpty()
     var confirmDelete by remember { mutableStateOf(false) }
     // Message briefly highlighted after a jump from a quote or the reply strip.
@@ -273,6 +277,11 @@ fun ChatScreen(
         }
         val add = !com.cove.chat.data.model.ReactionLogic.shouldRemove(live.reactions, emoji)
         scope.launch { if (!ws.setReaction(channelId, live.id, emoji, add)) toast("Couldn't add that reaction.") }
+    }
+
+    /** Pins or unpins [m]. The bar and the list change on the server's `pins_update` echo. */
+    fun setPinned(m: Message, pin: Boolean) {
+        scope.launch { api.setPin(channelId, m.id, pin).onFailure { toast(it.message ?: "Couldn't change the pin.") } }
     }
 
     // ── Bots (docs/bots-api.md): slash commands, the action menu and button presses ──
@@ -365,6 +374,23 @@ fun ChatScreen(
     }
     LaunchedEffect(channelId) { ws.channelsChangedFlow.collect { api.getChannels().onSuccess { l -> channel = l.firstOrNull { it.id == channelId } }; loadBots() } }
     LaunchedEffect(channelId) { loadBots() }
+    // Pinned messages: loaded once the chat is known (a chat shared with another server has none), again after the
+    // socket came back, and kept current by `pins_update` (a new pin is fetched, an unpin is dropped).
+    val pinsAvailable = channel?.let { com.cove.chat.data.model.PinLogic.available(it) } == true
+    suspend fun loadPins() {
+        if (pinsAvailable) api.getPins(channelId).onSuccess { pins = it }
+    }
+    LaunchedEffect(channelId, pinsAvailable) { loadPins() }
+    LaunchedEffect(channelId, pinsAvailable) {
+        var dropped = false
+        ws.connectionState.collect { up -> if (!up) dropped = true else if (dropped) { dropped = false; loadPins() } }
+    }
+    LaunchedEffect(channelId, pinsAvailable) {
+        ws.pinsFlow.collect { u ->
+            if (u.channelId != channelId) return@collect
+            if (u.pinned) loadPins() else pins = com.cove.chat.data.model.PinLogic.without(pins, u.messageId)
+        }
+    }
     LaunchedEffect(channelId) {
         ws.keyboardFlow.collect { u -> if (u.channelId == channelId) keyboards = com.cove.chat.bots.BotLogic.applyKeyboardUpdate(keyboards, u) }
     }
@@ -421,6 +447,8 @@ fun ChatScreen(
         ws.messageDeleteFlow.collect { d ->
             if (d.channelId == channelId) {
                 messages = messages.filterNot { it.id == d.messageId }
+                // The server dropped the pin together with the message.
+                pins = com.cove.chat.data.model.PinLogic.without(pins, d.messageId)
                 com.cove.chat.data.local.ClientCache.forgetIndexedMessage(channelId, d.messageId)
             }
         }
@@ -492,6 +520,14 @@ fun ChatScreen(
     androidx.activity.compose.BackHandler(enabled = selecting) { selectedIds = emptySet() }
 
     val myRole = channel?.memberRoles?.get(me) ?: channel?.userRole ?: 0
+
+    // Who may pin: both people of a DM, the owner of Saved Messages, admins of a channel (or members when the channel
+    // allows it); nobody in a chat shared with another server.
+    val canPinHere = channel?.let { com.cove.chat.data.model.PinLogic.canPin(it, myRole) } == true
+    val pinText: (com.cove.chat.data.model.PinnedMessage) -> String = { p ->
+        if (p.message.type == "text") com.cove.chat.data.model.PinLogic.snippet(p.message.previewText()) else p.message.previewText()
+    }
+    val pinEvents = remember(messages, pins) { com.cove.chat.data.model.PinLogic.eventsByMessage(messages, pins) }
 
     val shown = messages
     val searchPanelOpen = searching && (filtersOpen || filters.isActive)
@@ -832,6 +868,23 @@ fun ChatScreen(
         // Persistent voice-note player (shown while a voice note is loaded), like the web top player bar
         VoicePlayerBar()
 
+        // Pinned bar: the current pin and "Pinned 2/5"; a tap jumps to it and moves on to the next older pin.
+        PinnedBar(
+            pins = pins, index = pinIndex, textOf = pinText,
+            onTap = {
+                val current = com.cove.chat.data.model.PinLogic.clamp(pinIndex, pins.size)
+                pins.getOrNull(current)?.let { jumpTo(it.messageId) }
+                pinIndex = com.cove.chat.data.model.PinLogic.nextIndex(current, pins.size)
+            },
+            onList = { pinsListOpen = true }
+        )
+        if (pinsListOpen) PinnedListDialog(
+            pins = pins, textOf = pinText, senderOf = { nameOf(it.message.senderId) }, canUnpin = canPinHere,
+            onJump = { p -> pinsListOpen = false; jumpTo(p.messageId) },
+            onUnpin = { p -> setPinned(p.message, false) },
+            onDismiss = { pinsListOpen = false }
+        )
+
         // Messages (reversed: index 0 is the newest, drawn at the bottom)
         Box(Modifier.weight(1f).fillMaxWidth()) {
         LazyColumn(
@@ -892,6 +945,8 @@ fun ChatScreen(
                         onReply = { replyTo = m; editing = null; selectedIds = emptySet() },
                         onForward = { if (isForwardable(m.type)) forwardMsgs = listOf(m) else toast("This message cannot be forwarded.") }
                     )
+                    // "X pinned a message" lines come from the pin list, drawn under the message they follow.
+                    pinEvents[m.id]?.forEach { p -> PinEventLine(nameOf(p.pinnedBy)) { jumpTo(p.messageId) } }
                 }
             }
             item(key = "welcome") { if (isSaved) SavedEmptyState() else WelcomeHeader(title, isDm) }
@@ -949,7 +1004,9 @@ fun ChatScreen(
                 current = messages.firstOrNull { it.id == t.id }?.reactions ?: t.reactions,
                 onReact = { e -> reactTarget = null; reactTo(t, e) },
                 onSelect = { reactTarget = null; selectedIds = toggleSelected(selectedIds, t.id) },
-                onDismiss = { reactTarget = null }
+                onDismiss = { reactTarget = null },
+                onPin = if (canPinHere) ({ reactTarget = null; setPinned(t, pins.none { it.messageId == t.id }) }) else null,
+                pinned = pins.any { it.messageId == t.id }
             )
         }
         whoTarget?.let { (mid, r) ->

@@ -86,6 +86,10 @@ class WebSocketManager(private val prefs: PreferencesManager) {
     private val _reactionErrorFlow = MutableSharedFlow<com.cove.chat.data.model.ReactionError>(extraBufferCapacity = 16)
     val reactionErrorFlow: SharedFlow<com.cove.chat.data.model.ReactionError> = _reactionErrorFlow.asSharedFlow()
 
+    /** `pins_update`: a message was pinned or unpinned in a chat. */
+    private val _pinsFlow = MutableSharedFlow<com.cove.chat.data.model.PinsUpdate>(extraBufferCapacity = 16)
+    val pinsFlow: SharedFlow<com.cove.chat.data.model.PinsUpdate> = _pinsFlow.asSharedFlow()
+
     /** Whisper (ephemeral E2EE) relay events, handled by WhisperManager. */
     private val _whisperFlow = MutableSharedFlow<Pair<String, JsonElement>>(extraBufferCapacity = 64)
     val whisperFlow: SharedFlow<Pair<String, JsonElement>> = _whisperFlow.asSharedFlow()
@@ -243,6 +247,7 @@ class WebSocketManager(private val prefs: PreferencesManager) {
                 "message_delete" -> _messageDeleteFlow.emit(json.decodeFromJsonElement<MessageDeletePayload>(payload))
                 "reaction_update" -> _reactionFlow.emit(json.decodeFromJsonElement<com.cove.chat.data.model.ReactionUpdate>(payload))
                 "reaction_error" -> _reactionErrorFlow.emit(json.decodeFromJsonElement<com.cove.chat.data.model.ReactionError>(payload))
+                "pins_update" -> _pinsFlow.emit(json.decodeFromJsonElement<com.cove.chat.data.model.PinsUpdate>(payload))
                 "channel_update", "channel_delete" -> _channelsChangedFlow.emit(Unit)
                 "channel_prefs" -> _channelPrefsFlow.emit(json.decodeFromJsonElement<com.cove.chat.data.model.ChannelPrefs>(payload))
                 "invite_refused" -> {

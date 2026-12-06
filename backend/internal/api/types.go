@@ -66,13 +66,17 @@ type ChannelResponse struct {
 	UserRole int    `json:"user_role"` // 0=Member, 10=Admin, 20=Owner
 	// RetentionDays is the channel's own setting (0 inherit, -1 forever, 30/90/180/365); EffectiveRetentionDays is
 	// what applies after the server default is taken into account (0 = messages are kept for ever).
-	RetentionDays          int               `json:"retention_days"`
-	EffectiveRetentionDays int               `json:"effective_retention_days"`
-	Members                []string          `json:"members,omitempty"`
-	MemberNames            map[string]string `json:"member_names,omitempty"`
-	MemberAvatars          map[string]string `json:"member_avatars,omitempty"`
-	MemberDomains          map[string]string `json:"member_domains,omitempty"`
-	MemberStatuses         map[string]string `json:"member_statuses,omitempty"`
+	RetentionDays          int `json:"retention_days"`
+	EffectiveRetentionDays int `json:"effective_retention_days"`
+	// MembersCanPin is the channel's "members can pin" setting; CanPin is what the caller may do (direct chats and
+	// Saved Messages: always; channels: admins, or members when the setting is on; false in a federated channel).
+	MembersCanPin  bool              `json:"members_can_pin"`
+	CanPin         bool              `json:"can_pin"`
+	Members        []string          `json:"members,omitempty"`
+	MemberNames    map[string]string `json:"member_names,omitempty"`
+	MemberAvatars  map[string]string `json:"member_avatars,omitempty"`
+	MemberDomains  map[string]string `json:"member_domains,omitempty"`
+	MemberStatuses map[string]string `json:"member_statuses,omitempty"`
 	// MemberSystem flags built-in system accounts (the server's Cove account) among the members.
 	MemberSystem map[string]bool `json:"member_system,omitempty"`
 	// MemberBots flags bot accounts among the members (clients show a BOT badge).
@@ -124,6 +128,8 @@ type UpdateChannelRequest struct {
 	IsPrivate   *bool   `json:"is_private,omitempty"`
 	// RetentionDays sets message retention: 0 inherit the server default, -1 forever, or 30, 90, 180, 365.
 	RetentionDays *int `json:"retention_days,omitempty"`
+	// MembersCanPin lets plain members pin messages in a group channel (default false: admins and the owner only).
+	MembersCanPin *bool `json:"members_can_pin,omitempty"`
 }
 
 type ExploreChannelResponse struct {
@@ -308,6 +314,27 @@ type RelationshipResponse struct {
 type MessagePageResponse struct {
 	Items      []*models.Message `json:"items"`
 	NextCursor string            `json:"next_cursor,omitempty"`
+}
+
+// PinnedMessage is one pinned message of a chat: the (still encrypted) message and who pinned it when.
+type PinnedMessage struct {
+	MessageID string          `json:"message_id"`
+	PinnedBy  string          `json:"pinned_by"`
+	PinnedAt  time.Time       `json:"pinned_at"`
+	Message   *models.Message `json:"message"`
+}
+
+// PinListResponse is the pinned messages of a chat, newest pinned first.
+type PinListResponse struct {
+	Items []PinnedMessage `json:"items"`
+}
+
+// PinStatusResponse answers a pin or unpin: `changed` is false when the request was already true.
+type PinStatusResponse struct {
+	Status   string    `json:"status"`
+	Changed  bool      `json:"changed"`
+	PinnedBy string    `json:"pinned_by,omitempty"`
+	PinnedAt time.Time `json:"pinned_at,omitempty"`
 }
 
 // ChannelPageResponse is one page of the caller's channels.

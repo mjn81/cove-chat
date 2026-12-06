@@ -715,6 +715,8 @@ definitions:
         type: boolean
       avatar_id:
         type: string
+      can_pin:
+        type: boolean
       created_at:
         type: string
       creator_id:
@@ -804,6 +806,11 @@ definitions:
         items:
           type: string
         type: array
+      members_can_pin:
+        description: |-
+          MembersCanPin is the channel's "members can pin" setting; CanPin is what the caller may do (direct chats and
+          Saved Messages: always; channels: admins, or members when the setting is on; false in a federated channel).
+        type: boolean
       muted_until:
         description: |-
           The caller's own organisation of this chat (see PATCH /api/channels/{id}/me): mute end (null = not muted,
@@ -1628,6 +1635,13 @@ definitions:
       password:
         type: string
     type: object
+  internal_api.PinListResponse:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/internal_api.PinnedMessage'
+        type: array
+    type: object
   internal_api.PinOrderRequest:
     properties:
       channel_ids:
@@ -1641,6 +1655,28 @@ definitions:
         items:
           $ref: '#/definitions/internal_api.ChannelPrefsResponse'
         type: array
+    type: object
+  internal_api.PinStatusResponse:
+    properties:
+      changed:
+        type: boolean
+      pinned_at:
+        type: string
+      pinned_by:
+        type: string
+      status:
+        type: string
+    type: object
+  internal_api.PinnedMessage:
+    properties:
+      message:
+        $ref: '#/definitions/cove_backend_internal_models.Message'
+      message_id:
+        type: string
+      pinned_at:
+        type: string
+      pinned_by:
+        type: string
     type: object
   internal_api.PresenceResponse:
     properties:
@@ -1906,6 +1942,10 @@ definitions:
       description:
         type: string
       is_private:
+        type: boolean
+      members_can_pin:
+        description: 'MembersCanPin lets plain members pin messages in a group channel
+          (default false: admins and the owner only).'
         type: boolean
       name:
         type: string
@@ -5898,6 +5938,154 @@ paths:
       security:
       - BearerAuth: []
       summary: List messages of a channel
+      tags:
+      - messages
+  /api/channels/{id}/pins:
+    get:
+      description: |-
+        The pinned messages, **newest pinned first**, each with `pinned_by`, `pinned_at` and the message as in the
+        history (the body is still encrypted: decrypt with the channel key). Pins of messages the caller cleared from
+        their own history are left out. At most 50.
+        **Access:** Channel Member.
+      parameters:
+      - description: Channel ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_api.PinListResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: List the pinned messages of a chat
+      tags:
+      - messages
+  /api/channels/{id}/pins/{messageId}:
+    delete:
+      description: |-
+        Removes the pin of a message (idempotent). Same permission rules as pinning.
+        **Access:** Channel Member (see `POST /api/channels/{id}/pins/{messageId}`).
+      parameters:
+      - description: Channel ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Message ID
+        in: path
+        name: messageId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_api.PinStatusResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Unpin a message
+      tags:
+      - messages
+    post:
+      description: |-
+        Pins a message of the chat (idempotent: `changed` is false when it was already pinned). In a direct message
+        and in Saved Messages every member may pin; in a group channel admins and the owner may, and plain members
+        only when the channel's `members_can_pin` setting is on (403 `forbidden` otherwise). At most 50 messages can be
+        pinned (409 `pin_limit_reached`). A channel shared with another server refuses with 409 `pin_unsupported`. A real
+        change is announced to every member as the WebSocket event `pins_update`.
+        **Access:** Channel Member (see above).
+      parameters:
+      - description: Channel ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Message ID
+        in: path
+        name: messageId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_api.PinStatusResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Pin a message
       tags:
       - messages
   /api/channels/explore:

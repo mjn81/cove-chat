@@ -3,7 +3,8 @@ import { formatClockTime } from '@/utils/datetime';
 import { useRef, useMemo, memo, useEffect, useState, useCallback } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { reverseElementScroll } from '@/lib/reverse-scroll';
-import { ChevronDown, ArrowDown, ArrowUp } from 'lucide-react';
+import { ChevronDown, ArrowDown, ArrowUp, Pin } from 'lucide-react';
+import type { PinEvent } from '@/domains/pins/utils/pins';
 import { type Message, type Channel } from '@/types/api';
 import { MessageItem } from './MessageItem';
 import { buildFeedItems } from '@/domains/messages/utils/feed-items';
@@ -37,6 +38,10 @@ interface ChatMessageFeedProps {
 	jumpTo?: { id: string; n: number } | null;
 	/** The jump finished: `found` is false when the message is not in this chat's history any more. */
 	onJumpDone?: (found: boolean) => void;
+	/** "X pinned a message" lines drawn among the messages (not stored messages: see domains/pins). */
+	pinEvents?: PinEvent[];
+	/** Tapping a pin line jumps to the pinned message. */
+	onJumpToMessage?: (messageId: string) => void;
 }
 
 export const ChatMessageFeed = memo(
@@ -52,6 +57,8 @@ export const ChatMessageFeed = memo(
 		historyFresh,
 		jumpTo,
 		onJumpDone,
+		pinEvents,
+		onJumpToMessage,
 	}: ChatMessageFeedProps) => {
 		const { t } = useTranslation();
 		const feedRef = useRef<HTMLDivElement>(null);
@@ -77,8 +84,15 @@ export const ChatMessageFeed = memo(
 
 		const renderedItems = useMemo(
 			() =>
-				buildFeedItems(messages, Boolean(hasNextPage), dayLabels, isSaved && Boolean(historyLoaded), unreadDivider),
-			[messages, hasNextPage, dayLabels, isSaved, historyLoaded, unreadDivider],
+				buildFeedItems(
+					messages,
+					Boolean(hasNextPage),
+					dayLabels,
+					isSaved && Boolean(historyLoaded),
+					unreadDivider,
+					pinEvents,
+				),
+			[messages, hasNextPage, dayLabels, isSaved, historyLoaded, unreadDivider, pinEvents],
 		);
 
 		// "Sent" / "Seen" ticks on the user's own messages (direct messages and small groups only).
@@ -352,6 +366,17 @@ export const ChatMessageFeed = memo(
 										{item.label}
 									</div>
 								</div>
+							) : item.type === 'event' ? (
+								<button
+									type="button"
+									onClick={() => onJumpToMessage?.(item.event.messageId)}
+									className="mx-auto my-2 flex max-w-full items-center justify-center gap-1.5 rounded-full bg-secondary/70 px-3 py-1 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+								>
+									<Pin size={12} className="shrink-0" />
+									<span className="truncate">
+										{t('chat.pins.event', { name: channel.member_names?.[item.event.actorId] ?? t('chat.unknown_user') })}
+									</span>
+								</button>
 							) : (
 								<MessageItem
 									msg={item.msg}

@@ -270,6 +270,28 @@
 		"repeat_off": "Repeat: Off",
 		"avatar_of": "Avatar for {{id}}",
 		"someone": "Someone",
+		"pins": {
+			"pin": "Pin",
+			"unpin": "Unpin",
+			"counter": "Pinned {{current}}/{{total}}",
+			"all": "All pinned messages",
+			"jump": "Go to pinned message",
+			"empty": "No pinned messages",
+			"event": "{{name}} pinned a message",
+			"limit": "This chat already has 50 pinned messages. Unpin one first.",
+			"unsupported": "Pinned messages aren't available in chats shared with other servers.",
+			"forbidden": "You don't have permission to pin messages here.",
+			"failed": "Couldn't change the pin. Try again.",
+			"kind": {
+				"file": "File",
+				"voice": "Voice message",
+				"video": "Video",
+				"invite": "Invitation",
+				"sticker": "Sticker",
+				"bot": "Bot message",
+				"other": "Message"
+			}
+		},
 		"next_mention": "Jump to next mention ({{count}})",
 		"mentioned_you": "{{sender}} mentioned you in #{{chat}}"
 	},
@@ -394,7 +416,9 @@
 			"delete_message": "Are you sure you want to delete \"{{name}}\"? All messages and data for this channel will be permanently removed. This cannot be undone.",
 			"add_failed": "Failed to add members",
 			"save_failed": "Failed to update the channel",
-			"delete_failed": "Failed to delete the channel"
+			"delete_failed": "Failed to delete the channel",
+			"members_can_pin": "Members can pin messages",
+			"members_can_pin_hint": "Let every member pin and unpin messages. Admins can always pin."
 		},
 		"retention": {
 			"label": "Message retention",
@@ -1628,7 +1652,11 @@
 		"federation_failed": "The other server could not be contacted.",
 		"federation_delete_for_both": "The other server keeps its own copy, so this chat can only be removed for you.",
 		"federation_channel_has_bots": "Remove the bots from this channel before inviting someone from another server.",
-		"federation_unsupported": "This is not available in a chat with another server."
+		"federation_unsupported": "This is not available in a chat with another server.",
+		"pin_forbidden": "You can't pin messages here.",
+		"pin_limit_reached": "This chat already has 50 pinned messages.",
+		"pin_unsupported": "Pinned messages aren't available in chats shared with other servers.",
+		"pin_failed": "Couldn't change the pin."
 	},
 	"themes": {
 		"title": "Themes",
