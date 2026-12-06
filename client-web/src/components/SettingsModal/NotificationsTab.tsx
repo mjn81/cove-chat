@@ -17,6 +17,8 @@ export const NotificationsTab = () => {
 		enableNotificationSounds,
 		setEnableDesktopNotifications,
 		setEnableNotificationSounds,
+		notifyEveryoneInMuted,
+		setNotifyEveryoneInMuted,
 	} = useAppStore();
 
 	// Desktop app only (Windows and Linux): Cove's own popups instead of the system's notifications.
@@ -75,6 +77,12 @@ export const NotificationsTab = () => {
 						description={t('settings.notifications_sounds_desc')}
 						checked={enableNotificationSounds}
 						onCheckedChange={setEnableNotificationSounds}
+					/>
+					<SwitchRow
+						title={t('settings.notifications_everyone_muted')}
+						description={t('settings.notifications_everyone_muted_desc')}
+						checked={notifyEveryoneInMuted}
+						onCheckedChange={setNotifyEveryoneInMuted}
 					/>
 				</div>
 			</div>

@@ -8,6 +8,8 @@ import {
 	markPendingFailed,
 	removePendingMessage,
 } from '@/utils/pendingMessages';
+import { useChannelStore } from '@/store/channels.slice';
+import { mentionMetaFor } from '../utils/mention-meta';
 import { wsSendMessage } from '@/ws';
 
 /** How long a text may stay "sending" before it is flagged as failed. */
@@ -54,7 +56,8 @@ export function useSendText(channelId: string) {
 				return;
 			}
 
-			wsSendMessage(channelId, text, 'text', 'none', replyToId);
+			const channel = useChannelStore.getState().channels.find((c) => c.id === channelId);
+			wsSendMessage(channelId, text, 'text', 'none', replyToId, channel ? mentionMetaFor(channel, userId, text) : undefined);
 
 			setTimeout(() => {
 				if (isPendingStillSending(queryClient, channelId, localId)) {

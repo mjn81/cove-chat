@@ -85,31 +85,34 @@ fun MessageText(
     // Small composable drawn at the very end of the last text line (the federation delivery tick). Only for the
     // single text block that makes up an ordinary chat message; bubbles without a text flow use their own row.
     endBadge: (@Composable () -> Unit)? = null,
+    // Mention names (lower case, no `@`) that address the reader; those tokens are drawn stronger.
+    strongMentions: Set<String> = emptySet(),
 ) {
     val blocks = remember(text, document) { parseMarkdown(text, if (document) MdMode.Document else MdMode.Chat) }
-    MessageBlocks(blocks, text, color, fontSize, linkColor, modifier, lineHeight, onMention, onInvite, onLongPress, endBadge)
+    MessageBlocks(blocks, text, color, fontSize, linkColor, modifier, lineHeight, onMention, onInvite, onLongPress, endBadge, strongMentions)
 }
 
 @Composable
 private fun MessageBlocks(
     blocks: List<MdBlock>, text: String, color: Color, fontSize: TextUnit, linkColor: Color, modifier: Modifier,
     lineHeight: TextUnit, onMention: (String) -> Unit, onInvite: ((String) -> Unit)?, onLongPress: (() -> Unit)?,
-    endBadge: (@Composable () -> Unit)? = null
+    endBadge: (@Composable () -> Unit)? = null,
+    strongMentions: Set<String> = emptySet()
 ) {
     val c = CoveTheme.extendedColors
     val single = blocks.singleOrNull()
     if (blocks.isEmpty() || single is MdBlock.Text) {
         val nodes = (single as? MdBlock.Text)?.children ?: listOf(MdInline.Text(text))
-        MessageTextBody(text, nodes, color, fontSize, linkColor, modifier, lineHeight, onMention, onInvite, onLongPress, endBadge)
+        MessageTextBody(text, nodes, color, fontSize, linkColor, modifier, lineHeight, onMention, onInvite, onLongPress, endBadge, strongMentions)
         return
     }
     androidx.compose.foundation.layout.Column(modifier, verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp)) {
         for (b in blocks) when (b) {
-            is MdBlock.Text -> MessageTextBody(text, b.children, color, fontSize, linkColor, Modifier, lineHeight, onMention, onInvite, onLongPress)
+            is MdBlock.Text -> MessageTextBody(text, b.children, color, fontSize, linkColor, Modifier, lineHeight, onMention, onInvite, onLongPress, strongMentions = strongMentions)
             is MdBlock.Code -> MdCodeBlock(b.value, b.lang, color, fontSize)
             is MdBlock.Quote -> Row(Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Min)) {
                 Box(Modifier.width(3.dp).fillMaxHeight().background(linkColor.copy(alpha = 0.6f)))
-                MessageBlocks(b.children, text, color.copy(alpha = 0.85f), fontSize, linkColor, Modifier.padding(start = 10.dp), lineHeight, onMention, onInvite, onLongPress)
+                MessageBlocks(b.children, text, color.copy(alpha = 0.85f), fontSize, linkColor, Modifier.padding(start = 10.dp), lineHeight, onMention, onInvite, onLongPress, strongMentions = strongMentions)
             }
             // Headings, lists and rules only appear in document mode (system notices): render them like the
             // release-notes screen does.
@@ -138,7 +141,8 @@ private fun MessageTextBody(
     onMention: (username: String) -> Unit = {},
     onInvite: ((code: String) -> Unit)? = null,
     onLongPress: (() -> Unit)? = null,
-    endBadge: (@Composable () -> Unit)? = null
+    endBadge: (@Composable () -> Unit)? = null,
+    strongMentions: Set<String> = emptySet()
 ) {
     val c = CoveTheme.extendedColors
     val onMentionState = rememberUpdatedState(onMention)
@@ -148,9 +152,9 @@ private fun MessageTextBody(
     val inline = remember(text, fontSize, emojiEpoch) { com.cove.chat.emoji.EmojiInline(fontSize, com.cove.chat.emoji.EmojiText.SCALE_MESSAGE) }
     val codeBackground = c.card
     val hasBadge = endBadge != null
-    val body = remember(nodes, linkColor, onInvite != null, inline, hasBadge) {
+    val body = remember(nodes, linkColor, onInvite != null, inline, hasBadge, strongMentions) {
         buildAnnotatedString {
-            appendInlines(nodes, linkColor, codeBackground, { onMentionState.value(it) }, if (onInvite != null) ({ code -> onInviteState.value?.invoke(code) }) else null, inline)
+            appendInlines(nodes, linkColor, codeBackground, { onMentionState.value(it) }, if (onInvite != null) ({ code -> onInviteState.value?.invoke(code) }) else null, inline, strongMentions)
             // The end badge (delivery tick) rides along after two non-breaking spaces so it hugs the last glyph.
             if (endBadge != null) {
                 append("\u00A0\u00A0")

@@ -122,7 +122,8 @@
     "my_profile": "پروفایل من",
     "settings": "تنظیمات",
     "log_out": "خروج",
-    "account_menu": "منوی حساب"
+    "account_menu": "منوی حساب",
+    "unread_mentions": "منشن‌های خوانده‌نشده: {{count}}"
   },
   "chat": {
     "copied": "کپی شد",
@@ -247,7 +248,9 @@
     "repeat_loop": "تکرار: پیوسته",
     "repeat_off": "تکرار: خاموش",
     "avatar_of": "تصویر نمایهٔ {{id}}",
-    "someone": "کسی"
+    "someone": "کسی",
+    "next_mention": "رفتن به منشن بعدی ({{count}})",
+    "mentioned_you": "{{sender}} شما را در #{{chat}} منشن کرد"
   },
   "channel": {
     "new_conversation": "مکالمه جدید",
@@ -527,7 +530,9 @@
     "notifications_custom_desc": "اعلان‌ها به‌جای اعلان‌های سیستم، به‌صورت پنجره‌های کوچک کاو در گوشهٔ صفحه نمایش داده می‌شوند.",
     "default_device": "پیش‌فرض",
     "microphone_n": "میکروفون {{id}}",
-    "bots": "ربات‌ها"
+    "bots": "ربات‌ها",
+    "notifications_everyone_muted": "اعلان @everyone در گفتگوهای بی‌صدا",
+    "notifications_everyone_muted_desc": "گفتگوهای بی‌صدا همچنان وقتی کسی شما را با نام منشن کند هشدار می‌دهند. این گزینه را روشن کنید تا از @everyone و @here هم باخبر شوید."
   },
   "image_editor": {
     "title": "ویرایش عکس",
@@ -768,7 +773,9 @@
       "video_not_connected": "متصل نیستید - پیام ویدیویی ارسال نشد.",
       "video_failed": "ارسال پیام ویدیویی ناموفق بود."
     },
-    "record_hold_hint": "برای تعویض صدا / ویدیو نگه دارید"
+    "record_hold_hint": "برای تعویض صدا / ویدیو نگه دارید",
+    "mention_everyone_desc": "به همه اعضای این گفتگو اطلاع بده",
+    "mention_here_desc": "به اعضای آنلاین اطلاع بده"
   },
   "account": {
     "change_avatar": "تغییر تصویر",

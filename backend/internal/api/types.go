@@ -84,6 +84,9 @@ type ChannelResponse struct {
 	MemberRemote          map[string]bool `json:"member_remote,omitempty"`
 	CreatedAt             time.Time       `json:"created_at"`
 	UnreadCount           int             `json:"unread_count,omitempty"`
+	// UnreadMentions counts the messages that mention the caller (by name, @everyone or @here) since they last read
+	// the chat. It is included even when the chat is muted, and kept in sync by `channel_prefs` WebSocket events.
+	UnreadMentions        int             `json:"unread_mentions,omitempty"`
 	LastMessageAt         time.Time       `json:"last_message_at"`
 	LastMessageCiphertext []byte          `json:"last_message_ciphertext,omitempty"`
 	LastMessageNonce      []byte          `json:"last_message_nonce,omitempty"`

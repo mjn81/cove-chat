@@ -245,6 +245,14 @@ class ApiClient(private val prefs: PreferencesManager) {
         collectAllPages { c -> page<Channel>("/api/channels", c) }
     }
 
+    /** Ids of the newest [limit] messages (1..50) that mention you in a chat, newest first. */
+    suspend fun getMentionIds(channelId: String, limit: Int): Result<List<String>> = runCatching {
+        client.get(url("/api/channels/$channelId/mentions")) {
+            bearer()
+            parameter("limit", limit.coerceIn(1, 50))
+        }.ok().body<com.cove.chat.data.model.MentionIdsResponse>().items
+    }
+
     /** Changes your own prefs of one chat (mute, pin, archive); see [com.cove.chat.data.model.prefsPatchBody]. */
     suspend fun updateChannelPrefs(channelId: String, body: kotlinx.serialization.json.JsonObject): Result<com.cove.chat.data.model.ChannelPrefs> = runCatching {
         client.patch(url("/api/channels/$channelId/me")) {

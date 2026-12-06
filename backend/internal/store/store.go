@@ -43,6 +43,8 @@ type Store struct {
 	// prefsNotifier tells the user's devices that their chat preferences changed without them asking (a new message
 	// brought an archived chat back). Set by the WebSocket hub.
 	prefsNotifier atomic.Pointer[func(uc *models.UserChannel)]
+	// mentions is the queue of mention counting jobs (see RecordMentions); workers start with the first job.
+	mentions mentionQueue
 }
 
 // New creates a Store backed by the given DB.
@@ -505,6 +507,7 @@ func (s *Store) ClearChannelForUser(userID, channelID string, clearedAt time.Tim
 	}
 	uc.ClearedAt = clearedAt
 	uc.LastReadAt = clearedAt
+	uc.UnreadMentions = 0
 	uc.KeepListed = false
 	return s.db.SetUserChannel(uc)
 }
@@ -517,6 +520,7 @@ func (s *Store) ClearHistoryForUser(userID, channelID string, clearedAt time.Tim
 	}
 	uc.ClearedAt = clearedAt
 	uc.LastReadAt = clearedAt
+	uc.UnreadMentions = 0
 	uc.KeepListed = true
 	return s.db.SetUserChannel(uc)
 }
@@ -535,8 +539,20 @@ func (s *Store) RelistChannel(userID, channelID string) error {
 }
 
 // UpdateChannelRead sets the LastReadAt timestamp to now for this user/channel.
+// It also resets the member's unread mention counter and, when that changed it, tells their devices.
 func (s *Store) UpdateChannelRead(userID, channelID string) error {
-	return s.db.UpdateUserChannelReadTime(userID, channelID, time.Now().UTC())
+	before, _ := s.db.GetUserChannel(userID, channelID)
+	if err := s.db.UpdateUserChannelReadTime(userID, channelID, time.Now().UTC()); err != nil {
+		return err
+	}
+	if before != nil && before.UnreadMentions > 0 {
+		if notify := s.prefsNotifier.Load(); notify != nil {
+			if uc, err := s.db.GetUserChannel(userID, channelID); err == nil {
+				(*notify)(uc)
+			}
+		}
+	}
+	return nil
 }
 
 // ListAllChannels scans and returns all channels in the DB.
@@ -953,13 +969,13 @@ func (s *Store) ReorderPinnedChats(userID string, channelIDs []string) ([]*model
 }
 
 // ShouldNotifyChannel reports whether a new message in the channel should raise a notification (desktop popup,
-// sound) for the member: not while the chat is muted. It is the single place the mute rule lives, so a later
-// "mentions still notify while muted" rule only has to change here: pass whether the message mentions the member.
+// sound) for the member: not while the chat is muted, unless the message mentions the member by name (pass
+// mentionsUser; see ShouldNotifyMention for the @everyone / @here rule). It is the single place the mute rule lives.
 func ShouldNotifyChannel(uc *models.UserChannel, mentionsUser bool, now time.Time) bool {
 	if uc == nil {
 		return true
 	}
-	if mentionsUser { // reserved: mentions are not implemented yet, so this is always false today
+	if mentionsUser { // a mention by name notifies even in a muted chat
 		return true
 	}
 	return !uc.IsMuted(now)

@@ -143,7 +143,8 @@
 		"my_profile": "Profilim",
 		"settings": "Ayarlar",
 		"log_out": "Çıkış yap",
-		"account_menu": "Hesap menüsü"
+		"account_menu": "Hesap menüsü",
+		"unread_mentions": "Okunmamış bahsetmeler: {{count}}"
 	},
 	"chat": {
 		"copied": "Kopyalandı",
@@ -268,7 +269,9 @@
 		"repeat_loop": "Tekrar: Döngü",
 		"repeat_off": "Tekrar: Kapalı",
 		"avatar_of": "{{id}} avatarı",
-		"someone": "Biri"
+		"someone": "Biri",
+		"next_mention": "Sonraki bahsetmeye git ({{count}})",
+		"mentioned_you": "{{sender}} sizden #{{chat}} sohbetinde bahsetti"
 	},
 	"channel": {
 		"new_conversation": "Yeni sohbet",
@@ -527,7 +530,9 @@
 		"notifications_custom_desc": "Bildirimleri sistem bildirimleri yerine ekran köşesinde küçük Cove açılır pencereleri olarak gösterin.",
 		"default_device": "Varsayılan",
 		"microphone_n": "Mikrofon {{id}}",
-		"bots": "Botlar"
+		"bots": "Botlar",
+		"notifications_everyone_muted": "Sessize alınan sohbetlerde @everyone için bildir",
+		"notifications_everyone_muted_desc": "Sessize alınan sohbetler, biri sizden adınızla bahsettiğinde yine de uyarır. @everyone ve @here için de bildirim almak üzere bunu açın."
 	},
 	"image_editor": {
 		"title": "Fotoğrafı düzenle",
@@ -768,7 +773,9 @@
 			"video_not_connected": "Bağlı değil - video mesaj gönderilmedi.",
 			"video_failed": "Video mesaj gönderilemedi."
 		},
-		"record_hold_hint": "Ses / video arasında geçiş için basılı tutun"
+		"record_hold_hint": "Ses / video arasında geçiş için basılı tutun",
+		"mention_everyone_desc": "Bu sohbetteki herkese bildir",
+		"mention_here_desc": "Çevrimiçi olan üyelere bildir"
 	},
 	"account": {
 		"change_avatar": "Avatarı değiştir",

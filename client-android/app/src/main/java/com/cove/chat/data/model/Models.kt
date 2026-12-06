@@ -120,6 +120,8 @@ data class Channel(
     /** What applies once the server default is counted; 0 = messages are kept forever. */
     @SerialName("effective_retention_days") val effectiveRetentionDays: Int = 0,
     @SerialName("unread_count") val unreadCount: Int = 0,
+    /** Messages that mention you since you last read; counted even in a muted chat. */
+    @SerialName("unread_mentions") val unreadMentions: Int = 0,
     /** Your own per-chat prefs: RFC3339 end of a mute (9999-12-31T23:59:59Z = always), null when not muted. */
     @SerialName("muted_until") val mutedUntil: String? = null,
     val pinned: Boolean = false,
@@ -199,7 +201,11 @@ data class Message(
     /** Why the other server refused the message (a short code); set only when [delivery] = "failed". */
     @SerialName("delivery_error") val deliveryError: String? = null,
     /** Emoji reactions, aggregated per emoji; only history and live `reaction_update` events fill it. */
-    val reactions: List<Reaction> = emptyList()
+    val reactions: List<Reaction> = emptyList(),
+    /** Ids of the members this message mentions by name. */
+    val mentions: List<String> = emptyList(),
+    @SerialName("mention_everyone") val mentionEveryone: Boolean = false,
+    @SerialName("mention_here") val mentionHere: Boolean = false
 )
 
 /** Payload of the `message_delete` WebSocket event. */
@@ -224,7 +230,10 @@ data class OutboundEditPayload(
     @SerialName("channel_id") val channelId: String,
     @SerialName("message_id") val messageId: String,
     val ciphertext: String,
-    val nonce: String
+    val nonce: String,
+    val mentions: List<String> = emptyList(),
+    @SerialName("mention_everyone") val mentionEveryone: Boolean = false,
+    @SerialName("mention_here") val mentionHere: Boolean = false
 )
 
 @Serializable
@@ -246,7 +255,10 @@ data class OutboundChatMessagePayload(
     val ciphertext: String,
     val nonce: String,
     val compression: String = "none",
-    @SerialName("reply_to_id") val replyToId: String? = null
+    @SerialName("reply_to_id") val replyToId: String? = null,
+    val mentions: List<String> = emptyList(),
+    @SerialName("mention_everyone") val mentionEveryone: Boolean = false,
+    @SerialName("mention_here") val mentionHere: Boolean = false
 )
 
 // ── WebRTC SFU Signaling Models ──────────────────────────────────────────────

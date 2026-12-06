@@ -35,16 +35,28 @@ var fileBodyZstd = func() *zstd.Decoder {
 	return d
 }()
 
+// chatMessageBody is the payload of a `message` event from a client. Mentions, MentionEveryone and MentionHere are
+// plaintext metadata derived from the composer; the server validates them (store.SanitizeMentions).
+type chatMessageBody struct {
+	ChannelID       string             `json:"channel_id"`
+	Type            models.MessageType `json:"type"`
+	Ciphertext      []byte             `json:"ciphertext"`
+	Nonce           []byte             `json:"nonce"`
+	Compression     string             `json:"compression"`
+	ReplyToID       string             `json:"reply_to_id"`
+	Mentions        []string           `json:"mentions"`
+	MentionEveryone bool               `json:"mention_everyone"`
+	MentionHere     bool               `json:"mention_here"`
+}
+
+// mentionsAllowed reports whether a message of this type may carry mentions: text and the caption of a file.
+func mentionsAllowed(t models.MessageType) bool {
+	return t == models.MessageTypeText || t == models.MessageTypeFile
+}
+
 // handleChatMessage persists and broadcasts an incoming encrypted chat message.
 func (c *Client) handleChatMessage(raw *models.WSMessage) error {
-	var body struct {
-		ChannelID   string             `json:"channel_id"`
-		Type        models.MessageType `json:"type"`
-		Ciphertext  []byte             `json:"ciphertext"`
-		Nonce       []byte             `json:"nonce"`
-		Compression string             `json:"compression"`
-		ReplyToID   string             `json:"reply_to_id"`
-	}
+	var body chatMessageBody
 	if err := json.Unmarshal(raw.Payload, &body); err != nil {
 		return fmt.Errorf("invalid message payload: %w", err)
 	}
@@ -130,6 +142,10 @@ func (c *Client) handleChatMessage(raw *models.WSMessage) error {
 		ReplyToID:   body.ReplyToID,
 		SentAt:      now,
 	}
+	if mentionsAllowed(body.Type) {
+		meta := c.hub.store.SanitizeMessageMentions(body.ChannelID, c.UserID, body.Mentions, body.MentionEveryone, body.MentionHere)
+		msg.Mentions, msg.MentionEveryone, msg.MentionHere = meta.Mentions, meta.Everyone, meta.Here
+	}
 	if federated {
 		msg.Delivery = models.DeliveryPending
 	}
@@ -155,6 +171,10 @@ func (c *Client) handleChatMessage(raw *models.WSMessage) error {
 		senderID:  c.UserID,
 		msg:       outMsg,
 	})
+	// Count the mention for each mentioned member (@here: those online now) and sync their devices, after the
+	// message itself so the new count never reaches a client before the message it is about. Federated messages do
+	// not carry mentions to the other servers (see docs/api.md), but local members still get them.
+	c.hub.store.RecordMentions(msg, c.hub.IsUserOnline)
 	// After the broadcast, so a delivery update never arrives before the message it is about. Queueing only writes to
 	// the database: another server being down never holds up sending.
 	if federated {
@@ -170,14 +190,7 @@ func (c *Client) handleChatMessage(raw *models.WSMessage) error {
 // label on bodies they never compress, so those are only relabelled. A body that really is compressed is
 // decompressed and re-encrypted with a fresh nonce; it is file metadata (name, size, mime type, file id), so the
 // decompressed size is bounded tightly. A body the channel key does not open is left as sent.
-func (c *Client) normalizeFileBody(ch *models.Channel, body *struct {
-	ChannelID   string             `json:"channel_id"`
-	Type        models.MessageType `json:"type"`
-	Ciphertext  []byte             `json:"ciphertext"`
-	Nonce       []byte             `json:"nonce"`
-	Compression string             `json:"compression"`
-	ReplyToID   string             `json:"reply_to_id"`
-}) error {
+func (c *Client) normalizeFileBody(ch *models.Channel, body *chatMessageBody) error {
 	key, err := c.hub.store.DecryptChannelKey(ch, c.hub.kek)
 	if err != nil {
 		return err
@@ -219,6 +232,10 @@ func (c *Client) handleEditMessage(raw *models.WSMessage) error {
 		MessageID  string `json:"message_id"`
 		Ciphertext []byte `json:"ciphertext"`
 		Nonce      []byte `json:"nonce"`
+		// Mentions replace the message's mention metadata. An edit that adds a mention does not notify again.
+		Mentions        []string `json:"mentions"`
+		MentionEveryone bool     `json:"mention_everyone"`
+		MentionHere     bool     `json:"mention_here"`
 	}
 	if err := json.Unmarshal(raw.Payload, &body); err != nil {
 		return fmt.Errorf("invalid message_edit payload: %w", err)
@@ -265,6 +282,10 @@ func (c *Client) handleEditMessage(raw *models.WSMessage) error {
 	msg.Ciphertext = body.Ciphertext
 	msg.Nonce = body.Nonce
 	msg.EditedAt = &now
+	if mentionsAllowed(msg.Type) {
+		meta := c.hub.store.SanitizeMessageMentions(body.ChannelID, c.UserID, body.Mentions, body.MentionEveryone, body.MentionHere)
+		msg.Mentions, msg.MentionEveryone, msg.MentionHere = meta.Mentions, meta.Everyone, meta.Here
+	}
 
 	if err := c.hub.store.UpdateMessage(msg); err != nil {
 		return fmt.Errorf("update message: %w", err)

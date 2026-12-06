@@ -359,6 +359,7 @@ fun NotificationSettings() {
     var enabled by remember { mutableStateOf(prefs.notificationsEnabled) }
     var sound by remember { mutableStateOf(prefs.notificationSound) }
     var keepConnected by remember { mutableStateOf(prefs.keepConnected) }
+    var notifyEveryone by remember { mutableStateOf(prefs.notifyEveryoneInMuted) }
     fun granted() = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
         ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
     var systemAllowed by remember { mutableStateOf(granted()) }
@@ -369,6 +370,9 @@ fun NotificationSettings() {
             enabled = it; prefs.notificationsEnabled = it
         }
         CoveSwitchRow("Sound", sound, caption = "Play a sound with each notification.") { sound = it; prefs.notificationSound = it }
+        CoveSwitchRow("Notify for @everyone in muted chats", notifyEveryone, caption = "Let @everyone and @here mentions notify you even when a chat is muted. A direct @mention of you always notifies.") {
+            notifyEveryone = it; prefs.notifyEveryoneInMuted = it
+        }
         CoveSwitchRow("Stay connected in the background", keepConnected, caption = "Keeps a quiet notification so messages and incoming calls reach you even when Cove is closed.") {
             keepConnected = it; prefs.keepConnected = it
             com.cove.chat.service.BackgroundConnection.sync(context)

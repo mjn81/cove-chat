@@ -181,6 +181,11 @@ phases:
         title: "Emoji reactions"
         note: "React to any message with a quick bar of six emoji or the full picker, custom emoji included. Chips under the message show who reacted and update live, up to 20 different emoji per message and 3 per person. Local to your server for now: shared (federated) channels do not relay reactions yet."
         date: "2026-12-06"
+      - id: mentions
+        area: chat
+        title: "Mention notifications"
+        note: "Mention people with @name, or everyone with @everyone and @here where allowed. Mentions notify you even in a muted chat, show an @ badge on the chat and a button that jumps to the next unread mention. Local to your server for now: shared (federated) channels do not carry mentions yet."
+        date: "2026-12-06"
       - id: markdown
         area: chat
         title: "Markdown and link rendering"

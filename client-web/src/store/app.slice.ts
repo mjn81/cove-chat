@@ -36,6 +36,8 @@ export interface AppSlice {
 	// Notification Settings
 	enableDesktopNotifications: boolean;
 	enableNotificationSounds: boolean;
+	/** Whether @everyone / @here notify in a muted chat (a mention by name always does). Off by default. */
+	notifyEveryoneInMuted: boolean;
 
 	// Voice Settings
 	preferredMicId: string;
@@ -55,6 +57,7 @@ export interface AppSlice {
 	setSidebarTab: (tab: SidebarTab) => void;
 	setEnableDesktopNotifications: (enabled: boolean) => void;
 	setEnableNotificationSounds: (enabled: boolean) => void;
+	setNotifyEveryoneInMuted: (enabled: boolean) => void;
 }
 
 /** The on-screen mode for a selection; the single derivation behind `AppSlice.theme`. */
@@ -77,6 +80,7 @@ export const useAppStore = create<AppSlice>()(
 			sidebarTab: 'all',
 			enableDesktopNotifications: true,
 			enableNotificationSounds: true,
+			notifyEveryoneInMuted: false,
 			preferredMicId: 'default',
 
 			setWsState: (wsState) => set({ wsState }),
@@ -106,6 +110,7 @@ export const useAppStore = create<AppSlice>()(
 				set({ enableDesktopNotifications }),
 			setEnableNotificationSounds: (enableNotificationSounds) =>
 				set({ enableNotificationSounds }),
+			setNotifyEveryoneInMuted: (notifyEveryoneInMuted) => set({ notifyEveryoneInMuted }),
 			setPreferredMicId: (preferredMicId) => set({ preferredMicId }),
 
 			fetchVersion: async () => {
@@ -129,6 +134,7 @@ export const useAppStore = create<AppSlice>()(
 				chatBackground: s.chatBackground,
 				enableDesktopNotifications: s.enableDesktopNotifications,
 				enableNotificationSounds: s.enableNotificationSounds,
+				notifyEveryoneInMuted: s.notifyEveryoneInMuted,
 				preferredMicId: s.preferredMicId,
 			}),
 			// Every load goes through the same validation, so edited or stale storage cannot inject an invalid theme.

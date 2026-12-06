@@ -16,18 +16,27 @@ data class ChannelPrefs(
     @SerialName("muted_until") val mutedUntil: String? = null,
     val pinned: Boolean = false,
     @SerialName("pin_order") val pinOrder: Int = 0,
-    val archived: Boolean = false
+    val archived: Boolean = false,
+    /** Only the `channel_prefs` event carries it; null leaves the chat's current count alone. */
+    @SerialName("unread_mentions") val unreadMentions: Int? = null
 )
 
 @Serializable
 data class PinOrderRequest(@SerialName("channel_ids") val channelIds: List<String>)
+
+/** Answer of `GET /api/channels/{id}/mentions`: message ids, newest first. */
+@Serializable
+data class MentionIdsResponse(val items: List<String> = emptyList())
 
 @Serializable
 data class PinOrderResponse(val items: List<ChannelPrefs> = emptyList())
 
 /** Same chat with [p] applied (the prefs of one chat from the server or a `channel_prefs` event). */
 fun Channel.withPrefs(p: ChannelPrefs): Channel =
-    copy(mutedUntil = p.mutedUntil, pinned = p.pinned, pinOrder = p.pinOrder, archived = p.archived)
+    copy(
+        mutedUntil = p.mutedUntil, pinned = p.pinned, pinOrder = p.pinOrder, archived = p.archived,
+        unreadMentions = p.unreadMentions ?: unreadMentions
+    )
 
 /**
  * Body of `PATCH /api/channels/{id}/me`. Only the given parts are sent; [clearMute] sends `"muted_until": null`

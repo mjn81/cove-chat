@@ -255,7 +255,8 @@ class WebSocketManager(private val prefs: PreferencesManager) {
         text: String,
         type: String = "text",
         compression: String = "none",
-        replyToId: String? = null
+        replyToId: String? = null,
+        mentions: com.cove.chat.ui.screens.MentionExtractor.Result = com.cove.chat.ui.screens.MentionExtractor.Result.NONE
     ): Boolean {
         val (ciphertext, nonce) = CryptoManager.encryptMessage(channelId, text) ?: return false
         val payload = OutboundChatMessagePayload(
@@ -264,14 +265,23 @@ class WebSocketManager(private val prefs: PreferencesManager) {
             ciphertext = ciphertext,
             nonce = nonce,
             compression = compression,
-            replyToId = replyToId
+            replyToId = replyToId,
+            mentions = mentions.userIds,
+            mentionEveryone = mentions.everyone,
+            mentionHere = mentions.here
         )
         return sendSignaling("message", json.encodeToJsonElement(payload))
     }
 
-    suspend fun editMessage(channelId: String, messageId: String, text: String): Boolean {
+    suspend fun editMessage(
+        channelId: String, messageId: String, text: String,
+        mentions: com.cove.chat.ui.screens.MentionExtractor.Result = com.cove.chat.ui.screens.MentionExtractor.Result.NONE
+    ): Boolean {
         val (ciphertext, nonce) = CryptoManager.encryptMessage(channelId, text) ?: return false
-        val payload = OutboundEditPayload(channelId, messageId, ciphertext, nonce)
+        val payload = OutboundEditPayload(
+            channelId, messageId, ciphertext, nonce,
+            mentions = mentions.userIds, mentionEveryone = mentions.everyone, mentionHere = mentions.here
+        )
         return sendSignaling("message_edit", json.encodeToJsonElement(payload))
     }
 
