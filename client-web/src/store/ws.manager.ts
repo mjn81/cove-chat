@@ -333,6 +333,12 @@ export function initWebSocket() {
 	// the currently-open channel).
 	onWS('message_update', async (payload: unknown) => {
 		const msg = payload as Message;
+		// An edited message that is pinned: the pinned bar and list show its new text (the list refetches the body).
+		const queryClient = (window as any).queryClient;
+		const pinned = queryClient?.getQueryData(pinsKey(msg.channel_id)) as DecryptedPin[] | undefined;
+		if (pinned?.some((p) => p.message_id === msg.id)) {
+			void queryClient.invalidateQueries({ queryKey: pinsKey(msg.channel_id) });
+		}
 		const { channels, bumpLastMessage } = useChannelStore.getState();
 		const channel = channels.find((c) => c.id === msg.channel_id);
 		if (!channel || channel.last_message_id !== msg.id) return;

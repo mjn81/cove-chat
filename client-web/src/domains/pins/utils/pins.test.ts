@@ -28,6 +28,10 @@ describe('canPinIn', () => {
 		expect(canPinIn(group({ kind: 'saved', name: '', members: ['a'], user_role: 0 }))).toBe(true);
 	});
 
+	it('never allows pins in the chat with the system account (read-only for everyone)', () => {
+		expect(canPinIn(group({ name: '', members: ['a', 'sys'], user_role: 0, member_system: { sys: true } }))).toBe(false);
+	});
+
 	it('never allows pins in a chat shared with another server, whatever the role', () => {
 		expect(canPinIn(group({ user_role: 20, members_can_pin: true, federated_domains: ['other.example'] }))).toBe(false);
 		expect(canPinIn(group({ name: '', members: ['a', 'b'], federated_domain: 'other.example' }))).toBe(false);

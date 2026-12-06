@@ -1,5 +1,5 @@
 import type { Channel, Message } from '@/types/api';
-import { isDirectMessage, isSavedChannel } from '@/utils/channel';
+import { isDirectMessage, isSavedChannel, isSystemChannel } from '@/utils/channel';
 import { isAdmin } from '@/utils/role';
 import { otherServers } from '@/domains/federation/utils/federation';
 
@@ -33,6 +33,8 @@ export interface PinsUpdate {
  */
 export function canPinIn(channel: Channel): boolean {
 	if (otherServers(channel).length > 0) return false;
+	// Nobody can write to the system account's chat, so nobody can pin there (the server refuses it as well).
+	if (isSystemChannel(channel)) return false;
 	if (isSavedChannel(channel) || isDirectMessage(channel)) return true;
 	return isAdmin(channel.user_role) || Boolean(channel.members_can_pin);
 }
