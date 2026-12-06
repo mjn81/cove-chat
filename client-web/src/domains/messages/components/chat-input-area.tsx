@@ -355,7 +355,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 		<div
 			data-testid="composer-bar"
 			className={cn(
-				'relative flex min-h-[52px] shrink-0 flex-col justify-end border-t border-border/50 bg-secondary pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2',
+				'relative flex min-h-[52px] shrink-0 flex-col justify-center border-t border-border/50 bg-secondary pb-[max(7px,env(safe-area-inset-bottom))] pt-[7px]',
 				isSmall ? 'px-2' : 'px-3',
 			)}
 		>
@@ -384,7 +384,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 			) : (
 			<div
 				className={cn(
-					'relative flex min-h-[35px] flex-col justify-center overflow-hidden rounded-[18px] border border-border bg-background text-flat transition-all',
+					'relative flex min-h-[37px] flex-col justify-center overflow-hidden rounded-[18px] border border-border bg-background text-flat transition-all',
 				)}
 			>
 			{slash.hint && (

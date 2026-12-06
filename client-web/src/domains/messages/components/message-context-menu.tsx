@@ -55,6 +55,23 @@ function stripArrows(e: KeyboardEvent<HTMLElement>) {
 	items[(at + step + items.length) % items.length].focus();
 }
 
+/**
+ * Keeps the menu inside the viewport. Radix places a context menu beside the pointer and can only flip, not slide, on
+ * that axis, so on a phone a 240px card at the middle of the screen would hang off one edge. The slide is applied with
+ * the individual `translate` property on the card itself, which does not clash with the positioner's `transform`.
+ */
+function keepInView(card: HTMLElement | null) {
+	if (!card) return;
+	card.style.translate = '0 0';
+	const r = card.getBoundingClientRect();
+	const margin = 8;
+	const vw = document.documentElement.clientWidth;
+	let dx = 0;
+	if (r.left < margin) dx = margin - r.left;
+	else if (r.right > vw - margin) dx = vw - margin - r.right;
+	card.style.translate = dx ? `${dx}px 0` : '0 0';
+}
+
 const ITEM = 'cursor-pointer gap-3 rounded-lg px-3 py-2 text-[14px]';
 
 /**
@@ -66,10 +83,17 @@ const ITEM = 'cursor-pointer gap-3 rounded-lg px-3 py-2 text-[14px]';
 export function MessageContextMenu({ children, actions, react, onOpen, disabled }: MessageContextMenuProps) {
 	const { t } = useTranslation();
 	const point = useRef({ x: 0, y: 0 });
+	const card = useRef<HTMLDivElement>(null);
 	const dir = document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr';
 
 	return (
-		<ContextMenu dir={dir}>
+		<ContextMenu
+			dir={dir}
+			onOpenChange={(open) => {
+				// Once the positioner has placed the card (after layout), slide it into view if it overhangs.
+				if (open) requestAnimationFrame(() => requestAnimationFrame(() => keepInView(card.current)));
+			}}
+		>
 			<ContextMenuTrigger
 				asChild
 				disabled={disabled}
@@ -81,7 +105,9 @@ export function MessageContextMenu({ children, actions, react, onOpen, disabled 
 				{children}
 			</ContextMenuTrigger>
 			<ContextMenuContent
+				ref={card}
 				aria-label={t('chat.menu.label')}
+				collisionPadding={8}
 				data-testid="message-menu"
 				className="w-60 rounded-2xl border-border/60 bg-popover/95 p-1.5 shadow-xl backdrop-blur-md"
 				// Keep focus handling inside the menu: the row that opened it gets focus back on close (Radix).
