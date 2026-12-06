@@ -74,6 +74,7 @@ func TestWS_Mentions_ValidateCountSyncAndReset(t *testing.T) {
 	if pr := wsWait(t, ctx, cb, "channel_prefs"); pr["channel_id"] != chID || pr["unread_mentions"] != float64(1) {
 		t.Fatalf("channel_prefs = %v", pr)
 	}
+	st.WaitMentions() // counting is asynchronous: once it is done, anything carol was going to get has been sent
 	for _, m := range wsSync(t, ctx, cc) {
 		if m.Type == "channel_prefs" {
 			t.Fatalf("an unmentioned member got channel_prefs: %s", m.Payload)
@@ -151,7 +152,6 @@ func TestWS_Mentions_ValidateCountSyncAndReset(t *testing.T) {
 	if p := wsWait(t, ctx, cb, "message"); p["mentions"] != nil {
 		t.Errorf("a voice message kept mentions: %v", p["mentions"])
 	}
-	_ = st
 }
 
 func TestWS_Mentions_EveryoneNeedsAdminInBigChats(t *testing.T) {

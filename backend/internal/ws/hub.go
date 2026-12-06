@@ -302,9 +302,17 @@ func (h *Hub) Close() {
 	h.mu.Unlock()
 	h.stopReadUpdates()
 
+	// Close waits up to 5 s for each peer's close frame, so close them side by side: shutdown costs one wait, not
+	// one per connection.
+	var closing sync.WaitGroup
 	for _, c := range allClients {
-		_ = c.conn.Close(websocket.StatusGoingAway, "server shutting down")
+		closing.Add(1)
+		go func() {
+			defer closing.Done()
+			_ = c.conn.Close(websocket.StatusGoingAway, "server shutting down")
+		}()
 	}
+	closing.Wait()
 	h.background.Wait()
 	h.leaveCluster()
 }
