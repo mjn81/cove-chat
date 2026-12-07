@@ -55,6 +55,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.layout.aspectRatio
+import com.cove.chat.ui.components.BubbleTimeOverlay
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -243,26 +245,27 @@ fun FileBubble(channelId: String, meta: FileMeta, keyVersion: Int, date: String 
                 if (bmp != null) { imageCache.put(meta.fileId, bmp); bitmap = bmp } else failed = true
             }
         }
+        val bleed = com.cove.chat.ui.components.inBubble()
         Box(
-            Modifier
-                .padding(top = 4.dp)
-                .heightIn(max = 260.dp)
-                .clip(CoveShapes.md)
+            // Inside a bubble the picture fills it edge to edge (the bubble clips the corners and carries no tail).
+            (if (bleed) Modifier.fillMaxWidth() else Modifier.padding(top = 4.dp).heightIn(max = 260.dp).clip(CoveShapes.md))
                 .background(c.card)
                 .clickable(enabled = bitmap != null) { viewer = true },
             contentAlignment = Alignment.Center
         ) {
             val b = bitmap
             when {
+                b != null && bleed -> Image(b.asImageBitmap(), meta.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().aspectRatio((b.width.toFloat() / b.height).coerceIn(0.75f, 1.8f)))
                 b != null -> Image(b.asImageBitmap(), meta.name, contentScale = ContentScale.Fit, modifier = Modifier.heightIn(max = 260.dp))
                 failed -> Text("Couldn't load image", color = c.textMuted, fontSize = CoveType.label.fontSize, modifier = Modifier.padding(16.dp))
-                else -> Box(Modifier.size(width = 200.dp, height = 120.dp), contentAlignment = Alignment.Center) {
+                else -> Box((if (bleed) Modifier.fillMaxWidth().aspectRatio(1.4f) else Modifier.size(width = 200.dp, height = 120.dp)), contentAlignment = Alignment.Center) {
                     // The small encrypted preview (when the message has one) stands in, blurred, until the full image is in.
                     val thumb = remember(meta.fileId, keyVersion) { decryptPreview(channelId, meta)?.let { BitmapFactory.decodeByteArray(it, 0, it.size) } }
                     if (thumb != null) Image(thumb.asImageBitmap(), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().blur(14.dp))
                     CircularProgressIndicator(color = MaterialTheme.colorScheme.primary, strokeWidth = 2.dp, modifier = Modifier.size(24.dp))
                 }
             }
+            BubbleTimeOverlay()
         }
         if (viewer && bitmap != null) {
             CoveDialog(onDismiss = { viewer = false }, size = DialogSize.Media) {
@@ -272,13 +275,15 @@ fun FileBubble(channelId: String, meta: FileMeta, keyVersion: Int, date: String 
             }
         }
     } else {
+        val pal = com.cove.chat.ui.components.bubblePalette()
         Row(
-            Modifier
+            // Inside a bubble the file is the bubble's content: no card, border or fill of its own.
+            (if (pal.inBubble) Modifier.width(240.dp) else Modifier
                 .padding(top = 4.dp)
                 .fillMaxWidth(0.9f)
                 .clip(CoveShapes.md)
                 .border(1.dp, c.border, CoveShapes.md)
-                .background(c.card)
+                .background(c.card))
                 .clickable(enabled = !busy) {
                     busy = true
                     scope.launch {
@@ -298,17 +303,17 @@ fun FileBubble(channelId: String, meta: FileMeta, keyVersion: Int, date: String 
                             .onFailure { I18nToast.make(context, "No app can open this file.", Toast.LENGTH_SHORT).show() }
                     }
                 }
-                .padding(12.dp),
+                .padding(if (pal.inBubble) 0.dp else 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (busy) CircularProgressIndicator(color = MaterialTheme.colorScheme.primary, strokeWidth = 2.dp, modifier = Modifier.size(24.dp))
             else DocumentIcon(meta.name, Modifier.size(width = 36.dp, height = 46.dp))
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(meta.name, color = c.textPrimary, fontSize = CoveType.label.fontSize, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, style = contentDirectionStyle())
+                Text(meta.name, color = pal.text, fontSize = CoveType.label.fontSize, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, style = contentDirectionStyle())
                 Text(
                     com.cove.chat.ui.components.ltr(listOf(UploadLogic.badge(meta.name), formatSize(meta.size), date).filter { it.isNotBlank() }.joinToString(" · ")),
-                    color = c.textMuted, fontSize = CoveType.caption.fontSize, maxLines = 1
+                    color = pal.muted, fontSize = CoveType.caption.fontSize, maxLines = 1
                 )
             }
         }

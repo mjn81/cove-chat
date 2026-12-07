@@ -3,6 +3,9 @@ package com.cove.chat.ui.screens
 import androidx.compose.foundation.horizontalScroll
 import com.cove.chat.ui.components.ChatBackgroundIds
 import com.cove.chat.ui.components.ChatBackgroundSettings
+import com.cove.chat.ui.components.MessageLayoutSettings
+import com.cove.chat.ui.components.CoveSegmented
+import com.cove.chat.ui.components.Segment
 import com.cove.chat.ui.components.chatBackgroundPattern
 import com.cove.chat.ui.theme.CoveShapes
 import com.cove.chat.ui.theme.CoveType
@@ -233,6 +236,15 @@ private fun AppearancePage() {
     val prefs = CoveApp.instance.preferencesManager
 
     ThemesSection()
+    Spacer(Modifier.height(32.dp))
+    Text("MESSAGE LAYOUT", color = c.textMuted, fontSize = CoveType.caption.fontSize, fontWeight = FontWeight.Bold)
+    Spacer(Modifier.height(12.dp))
+    CoveSegmented(
+        listOf(Segment("Bubbles"), Segment("Rows")), if (MessageLayoutSettings.bubbles) 0 else 1,
+        { MessageLayoutSettings.bubbles = it == 0; prefs.messageLayout = if (it == 0) "bubbles" else "rows" }
+    )
+    Spacer(Modifier.height(8.dp))
+    Text("Bubbles put your messages on one side and others on the other. Rows keep every message full width.", color = c.textMuted, fontSize = CoveType.caption.fontSize)
     Spacer(Modifier.height(32.dp))
     EmojiSettingsSection()
     Spacer(Modifier.height(32.dp))

@@ -7,6 +7,8 @@ package com.cove.chat.ui.components
  */
 
 internal val OwnerUiFa: Map<String, String> = mapOf(
+    "MESSAGE LAYOUT" to "نمای پیام‌ها", "Bubbles" to "حباب", "Rows" to "ردیف",
+    "Bubbles put your messages on one side and others on the other. Rows keep every message full width." to "در حالت حباب پیام‌های شما در یک سو و پیام‌های دیگران در سوی دیگر است. در حالت ردیف هر پیام تمام‌عرض می‌ماند.",
     "Mute notifications" to "بی‌صدا کردن اعلان‌ها",
     "Mute…" to "بی‌صدا کردن…",
     "No results" to "نتیجه‌ای نیست",
@@ -24,6 +26,8 @@ internal val OwnerUiFa: Map<String, String> = mapOf(
 )
 
 internal val OwnerUiAr: Map<String, String> = mapOf(
+    "MESSAGE LAYOUT" to "شكل الرسائل", "Bubbles" to "فقاعات", "Rows" to "صفوف",
+    "Bubbles put your messages on one side and others on the other. Rows keep every message full width." to "الفقاعات تضع رسائلك في جانب ورسائل الآخرين في الجانب الآخر. الصفوف تبقي كل رسالة بعرض كامل.",
     "Mute notifications" to "كتم الإشعارات",
     "Mute…" to "كتم…",
     "No results" to "لا توجد نتائج",
@@ -41,6 +45,8 @@ internal val OwnerUiAr: Map<String, String> = mapOf(
 )
 
 internal val OwnerUiRu: Map<String, String> = mapOf(
+    "MESSAGE LAYOUT" to "Вид сообщений", "Bubbles" to "Пузыри", "Rows" to "Строки",
+    "Bubbles put your messages on one side and others on the other. Rows keep every message full width." to "Пузыри размещают ваши сообщения с одной стороны, чужие с другой. Строки оставляют каждое сообщение во всю ширину.",
     "Mute notifications" to "Отключить уведомления",
     "Mute…" to "Отключить звук…",
     "No results" to "Ничего не найдено",
@@ -58,6 +64,8 @@ internal val OwnerUiRu: Map<String, String> = mapOf(
 )
 
 internal val OwnerUiTr: Map<String, String> = mapOf(
+    "MESSAGE LAYOUT" to "Mesaj düzeni", "Bubbles" to "Balonlar", "Rows" to "Satırlar",
+    "Bubbles put your messages on one side and others on the other. Rows keep every message full width." to "Balonlar kendi mesajlarınızı bir yana, diğerlerini öbür yana koyar. Satırlar her mesajı tam genişlikte tutar.",
     "Mute notifications" to "Bildirimleri sessize al",
     "Mute…" to "Sessize al…",
     "No results" to "Sonuç yok",

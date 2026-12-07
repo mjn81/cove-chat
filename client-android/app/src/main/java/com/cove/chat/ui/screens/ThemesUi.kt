@@ -283,8 +283,7 @@ private fun SmallIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, lab
 @Composable
 fun ChatBackgroundSection() {
     val c = CoveTheme.extendedColors
-    val themeBg = ThemeState.active.chat?.background
-    val ids = (if (themeBg != null && themeBg !is ChatBackground.None) listOf("theme") else emptyList()) + ChatBackgroundIds
+    val ids = listOf("theme") + ChatBackgroundIds
     Text("CHAT BACKGROUND", color = c.textMuted, fontSize = CoveType.caption.fontSize, fontWeight = FontWeight.Bold)
     Spacer(Modifier.height(12.dp))
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
@@ -295,7 +294,7 @@ fun ChatBackgroundSection() {
                     .clickable { ThemeState.setChatBackground(id) }.padding(Spacing.sm),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Box(Modifier.fillMaxWidth().height(64.dp).clip(CoveShapes.md).background(c.chatCanvas).chatBackgroundPattern(id, alpha = 0.12f))
+                Box(Modifier.fillMaxWidth().height(64.dp).clip(CoveShapes.md).chatBackgroundPattern(id, alpha = 0.12f))
                 Spacer(Modifier.height(Spacing.xs))
                 Text(if (id == "theme") "Theme" else id.replaceFirstChar { it.uppercase() }, color = if (on) c.textPrimary else c.textMuted, style = CoveType.label, maxLines = 1)
             }

@@ -345,7 +345,7 @@ private fun WhisperScreenContent(sessionId: String, onBack: () -> Unit) {
                     WhisperPrimaryButton("Close") { manager.forget(sessionId); onBack() }
                 }
             } else {
-                LazyColumn(state = listState, modifier = Modifier.fillMaxSize().chatBackgroundPattern(), contentPadding = PaddingValues(bottom = 8.dp)) {
+                LazyColumn(state = listState, modifier = Modifier.fillMaxSize().chatBackgroundPattern(wallpaper = false), contentPadding = PaddingValues(bottom = 8.dp)) {
                     item { WhisperNotice(session.peerName, session.persists) }
                     val msgs = session.messages.toList()
                     itemsIndexed(msgs, key = { _, m -> m.id }) { i, m ->

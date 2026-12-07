@@ -202,9 +202,12 @@ object LinkCardLayout {
  */
 @Composable
 fun LinkPreviewCard(channelId: String, card: LinkPreview, modifier: Modifier = Modifier) {
-    val c = CoveTheme.extendedColors
+    val c0 = CoveTheme.extendedColors
+    val pal = com.cove.chat.ui.components.bubblePalette()
+    // Inside a bubble the card is an accent bar plus text: no tinted box, the bubble's own text colours.
+    val c = if (pal.inBubble) c0.copy(textPrimary = pal.text, textMuted = pal.muted) else c0
     val uri = LocalUriHandler.current
-    val accent = c.link
+    val accent = if (pal.inBubble) pal.accent.let { if (com.cove.chat.ui.components.LocalBubble.current?.own == true) it else c0.link } else c0.link
     val thumb = rememberThumb(channelId, card.img)
     val site = card.site?.takeIf { it.isNotBlank() } ?: domainOf(card.url)
     val summary = card.title?.takeIf { it.isNotBlank() } ?: site
@@ -214,7 +217,7 @@ fun LinkPreviewCard(channelId: String, card: LinkPreview, modifier: Modifier = M
     val dir = androidx.compose.ui.text.TextStyle(textDirection = androidx.compose.ui.text.style.TextDirection.Content)
     val shape = RoundedCornerShape(topStart = 4.dp, bottomStart = 4.dp, topEnd = 12.dp, bottomEnd = 12.dp)
     Row(
-        modifier.widthIn(max = 320.dp).fillMaxWidth().height(IntrinsicSize.Min).clip(shape).background(accent.copy(alpha = 0.08f))
+        modifier.widthIn(max = 320.dp).fillMaxWidth().height(IntrinsicSize.Min).clip(shape).then(if (pal.inBubble) Modifier else Modifier.background(accent.copy(alpha = 0.08f)))
             .clickable { runCatching { uri.openUri(card.url) } }
             .semantics(mergeDescendants = true) { contentDescription = described; role = Role.Button }
     ) {

@@ -13,7 +13,12 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -69,8 +74,12 @@ fun CoveTextField(
     height: Dp = Sizes.field
 ) {
     val c = CoveTheme.extendedColors
+    val source = remember { MutableInteractionSource() }
+    val focused by source.collectIsFocusedAsState()
+    val pressed by source.collectIsPressedAsState()
     BasicTextField(
         value = value,
+        interactionSource = source,
         onValueChange = onValueChange,
         enabled = enabled,
         singleLine = singleLine,
@@ -93,7 +102,10 @@ fun CoveTextField(
                     .clip(CoveShapes.md)
                     // In light mode popover == background, so inputs use the card tone plus a hairline border to stay visible.
                     .background(if (ThemeSettings.dark) c.popover else c.card)
-                    .border(1.dp, if (isError) MaterialTheme.colorScheme.error else if (ThemeSettings.dark) c.popover else c.border, CoveShapes.md)
+                    .border(
+                        if (focused && !isError) 2.dp else 1.dp,
+                        FieldStyle.edge(c, focused, pressed, if (isError) MaterialTheme.colorScheme.error else null), CoveShapes.md
+                    )
                     .padding(horizontal = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {

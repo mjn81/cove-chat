@@ -57,7 +57,7 @@ fun SeenTicks(info: SeenLogic.Info, onClick: () -> Unit, modifier: Modifier = Mo
     Icon(
         if (seen) Icons.Outlined.DoneAll else Icons.Outlined.Done,
         contentDescription = label,
-        tint = if (seen) c.tick else c.textMuted.copy(alpha = 0.7f),
+        tint = if (seen) c.tick else (com.cove.chat.ui.components.LocalBubbleMeta.current ?: c.textMuted.copy(alpha = 0.7f)),
         modifier = modifier.size(12.dp).clickable(onClick = onClick)
     )
 }
@@ -125,9 +125,12 @@ fun UnreadDivider(count: Int) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(Modifier.weight(1f).height(1.dp).background(primary.copy(alpha = 0.4f)))
+        val pill = com.cove.chat.ui.components.MessageLayoutSettings.bubbles
+        val c = CoveTheme.extendedColors
         Text(
             if (count == 1) "1 new message" else "$count new messages",
-            color = primary, fontSize = CoveType.caption.fontSize, fontWeight = FontWeight.SemiBold
+            color = primary, fontSize = CoveType.caption.fontSize, fontWeight = FontWeight.SemiBold,
+            modifier = if (pill) Modifier.clip(CircleShape).background(c.card.copy(alpha = 0.7f)).border(1.dp, c.border.copy(alpha = 0.4f), CircleShape).padding(horizontal = 12.dp, vertical = 2.dp) else Modifier
         )
         Box(Modifier.weight(1f).height(1.dp).background(primary.copy(alpha = 0.4f)))
     }

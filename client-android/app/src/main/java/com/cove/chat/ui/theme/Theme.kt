@@ -52,7 +52,18 @@ data class CoveExtendedColors(
     val mediaBackground: Color,
     /** Links and link-like icons (never the primary), and the read-tick colour. */
     val link: Color = Color.Unspecified,
-    val tick: Color = Color.Unspecified
+    val tick: Color = Color.Unspecified,
+    /** Chat bubbles: own and incoming fills and their text (the web `message-*` tokens). */
+    val messageOwn: Color = Color(0xFFA66654),
+    val messageOwnForeground: Color = Color.White,
+    val messageIncoming: Color = Color(0xFF211E1B),
+    val messageIncomingForeground: Color = Color(0xFFF4F0EC),
+    /** Field boundary (`input` token, 3:1 on its surfaces), the focus ring and whether this is a dark palette. */
+    val input: Color = Color(0xFF7A7068),
+    val ring: Color = Color(0xFFD9826A),
+    val dark: Boolean = true,
+    /** Primary-foreground, for text on solid primary pills. */
+    val primaryForeground: Color = Color.White,
 )
 
 private val DarkExtendedColors = CoveExtendedColors(
@@ -98,7 +109,10 @@ private val LightExtendedColors = CoveExtendedColors(
     onOverlay = CoveOnOverlay,
     mediaBackground = CoveMediaBackground,
     link = Color(0xFF9C5440),
-    tick = Color(0xFF9C5440)
+    tick = Color(0xFF9C5440),
+    messageOwn = Color(0xFFF0D9D2), messageOwnForeground = Color(0xFF211C17),
+    messageIncoming = Color.White, messageIncomingForeground = Color(0xFF211C17),
+    input = Color(0xFF8F8470), ring = Color(0xFF9C5440), dark = false
 )
 
 val LocalCoveExtendedColors = staticCompositionLocalOf { DarkExtendedColors }
@@ -259,6 +273,9 @@ private fun extendedColorsFor(r: ResolvedTheme): CoveExtendedColors {
         success = c("success"), warning = c("warning"),
         overlay = c("overlay").copy(alpha = 0.6f), onOverlay = c("overlay-foreground"), mediaBackground = CoveMediaBackground,
         link = c("link"), tick = c("tick"),
+        messageOwn = c("message-own"), messageOwnForeground = c("message-own-foreground"),
+        messageIncoming = c("message-incoming"), messageIncomingForeground = c("message-incoming-foreground"),
+        input = c("input"), ring = c("ring"), dark = r.mode == ThemeMode.Dark, primaryForeground = c("primary-foreground"),
     )
 }
 

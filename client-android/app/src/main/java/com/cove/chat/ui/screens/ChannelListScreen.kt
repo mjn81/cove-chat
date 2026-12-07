@@ -6,6 +6,7 @@ import androidx.compose.material3.MaterialTheme
 import com.cove.chat.ui.components.CoveListRow
 import com.cove.chat.ui.components.CoveBadge
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -231,6 +232,7 @@ fun ChannelListScreen(
             // Opens the full search / explore dialog (same as the web sidebar search box).
             Row(
                 Modifier.weight(1f).height(36.dp).clip(CoveShapes.inset).background(if (ThemeSettings.dark) c.popover else c.card)
+                    .border(1.dp, com.cove.chat.ui.components.FieldStyle.rest(c), CoveShapes.inset)
                     .clickable { showSearch = true }.padding(horizontal = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {

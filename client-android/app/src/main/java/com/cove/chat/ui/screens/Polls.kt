@@ -108,12 +108,15 @@ internal fun PollCard(
     onLongPress: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val c = CoveTheme.extendedColors
+    val c0 = CoveTheme.extendedColors
+    val pal = com.cove.chat.ui.components.bubblePalette()
+    // Inside a bubble the poll is the bubble's content: no card, border or fill of its own, the bubble's own colours.
+    val c = if (pal.inBubble) c0.copy(textPrimary = pal.text, textMuted = pal.muted) else c0
     if (body == null || settings == null || body.options.size != settings.options) {
         Text("This poll can't be shown.", color = c.textMuted, fontSize = CoveType.label.fontSize, modifier = modifier)
         return
     }
-    val primary = MaterialTheme.colorScheme.primary
+    val primary = pal.accent
     val closesAt = PollLogic.closesAtMillis(settings)
     val clock = rememberPollClock(closesAt)
     val state = PollLogic.view(pollState, settings)
@@ -125,14 +128,14 @@ internal fun PollCard(
     val canClose = PollLogic.canClose(senderId, me, myRole, closed)
 
     Column(
-        modifier
+        (if (pal.inBubble) modifier.width(260.dp) else modifier
             .padding(top = 4.dp)
             .widthIn(max = 420.dp)
             .fillMaxWidth()
             .clip(shape)
             .background(c.card)
             .border(1.dp, c.border, shape)
-            .padding(12.dp)
+            .padding(12.dp))
     ) {
         Row(verticalAlignment = Alignment.Top) {
             Text(body.question, color = c.textPrimary, fontSize = CoveType.body.fontSize, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f).padding(top = 4.dp))
@@ -202,9 +205,10 @@ private val Color0 = androidx.compose.ui.graphics.Color.Transparent
 @Composable
 private fun PollIndicator(selected: Boolean, multiple: Boolean, closed: Boolean) {
     val c = CoveTheme.extendedColors
-    val primary = MaterialTheme.colorScheme.primary
+    val pal = com.cove.chat.ui.components.bubblePalette()
+    val primary = pal.accent
     val shape = if (multiple) RoundedCornerShape(5.dp) else CircleShape
-    val edge = if (selected) primary else c.textMuted.copy(alpha = if (closed) 0.5f else 1f)
+    val edge = if (selected) primary else (if (pal.inBubble) pal.muted else c.textMuted).copy(alpha = if (closed) 0.5f else 1f)
     Box(
         Modifier.size(20.dp).clip(shape).background(if (selected) primary else androidx.compose.ui.graphics.Color.Transparent).border(1.5.dp, edge, shape),
         contentAlignment = Alignment.Center

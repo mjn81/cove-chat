@@ -37,6 +37,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.layout.width
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cove.chat.data.model.FileMeta
@@ -69,7 +71,9 @@ internal fun LtrMedia(content: @Composable () -> Unit) {
 
 @Composable
 private fun AudioFileBubbleBody(channelId: String, meta: FileMeta, keyVersion: Int) {
-    val c = CoveTheme.extendedColors
+    val c0 = CoveTheme.extendedColors
+    val pal = com.cove.chat.ui.components.bubblePalette()
+    val c = if (pal.inBubble) c0.copy(textPrimary = pal.text, textMuted = pal.muted, card = Color.Transparent) else c0
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val ctl = VoicePlayerController
@@ -82,10 +86,10 @@ private fun AudioFileBubbleBody(channelId: String, meta: FileMeta, keyVersion: I
     val fraction = if (dragging) dragFraction else live
     val peaks = remember(meta.fileId, keyVersion) { decryptPreview(channelId, meta)?.map { (it.toInt() and 0xFF).coerceIn(0, 100) } }
     val shown = if (active && ctl.durationMs > 0) (if (ctl.positionMs > 0) ctl.positionMs / 1000 else ctl.durationMs / 1000).toInt() else meta.duration ?: 0
-    val primary = MaterialTheme.colorScheme.primary
+    val primary = pal.accent
 
     Row(
-        Modifier.padding(top = 8.dp).widthIn(max = 320.dp).fillMaxWidth().clip(CoveShapes.lg).background(c.card)
+        if (pal.inBubble) Modifier.width(260.dp) else Modifier.padding(top = 8.dp).widthIn(max = 320.dp).fillMaxWidth().clip(CoveShapes.lg).background(c.card)
             .border(1.dp, c.border, CoveShapes.lg).padding(12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically
     ) {
@@ -95,8 +99,8 @@ private fun AudioFileBubbleBody(channelId: String, meta: FileMeta, keyVersion: I
             },
             contentAlignment = Alignment.Center
         ) {
-            if (loading) CircularProgressIndicator(color = MaterialTheme.colorScheme.onPrimary, strokeWidth = 2.dp, modifier = Modifier.size(22.dp))
-            else Icon(if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, t(if (playing) "Pause" else "Play"), tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(26.dp))
+            if (loading) CircularProgressIndicator(color = pal.onAccent, strokeWidth = 2.dp, modifier = Modifier.size(22.dp))
+            else Icon(if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, t(if (playing) "Pause" else "Play"), tint = pal.onAccent, modifier = Modifier.size(26.dp))
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(meta.name, color = c.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, style = contentDirectionStyle())

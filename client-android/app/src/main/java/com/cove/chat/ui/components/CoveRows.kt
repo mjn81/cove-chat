@@ -211,7 +211,7 @@ fun CoveSwitchRow(
             colors = SwitchDefaults.colors(
                 checkedTrackColor = MaterialTheme.colorScheme.primary, checkedThumbColor = Color.White,
                 uncheckedTrackColor = c.accent, uncheckedThumbColor = Color.White,
-                uncheckedBorderColor = Color.Transparent, checkedBorderColor = Color.Transparent
+                uncheckedBorderColor = c.input, checkedBorderColor = Color.Transparent
             )
         )
     }
@@ -248,7 +248,7 @@ fun CoveSegmented(segments: List<Segment>, selectedIndex: Int, onSelect: (Int) -
         modifier
             .fillMaxWidth()
             .clip(CoveShapes.md)
-            .border(1.dp, c.border, CoveShapes.md)
+            .border(1.dp, FieldStyle.rest(c), CoveShapes.md)
             .background(c.card)
             .padding(3.dp)
     ) {

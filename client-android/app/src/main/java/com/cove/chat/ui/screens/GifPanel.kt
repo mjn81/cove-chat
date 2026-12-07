@@ -64,6 +64,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import com.cove.chat.ui.components.BubbleTimeOverlay
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -306,8 +307,10 @@ fun GifBubble(channelId: String, meta: FileMeta, keyVersion: Int) {
         b != null -> {
             val ratio = remember(b) { gifAspect(b) }
             val width = minOf(240f, 300f * ratio).dp
-            Box(Modifier.padding(top = 4.dp).width(width).aspectRatio(ratio).clip(CoveShapes.md).background(c.card)) {
+            val bleed = com.cove.chat.ui.components.inBubble()
+            Box((if (bleed) Modifier.fillMaxWidth() else Modifier.padding(top = 4.dp).width(width).clip(CoveShapes.md)).aspectRatio(ratio).background(c.card)) {
                 GifView(b, playing, meta.name, Modifier.fillMaxSize())
+                BubbleTimeOverlay()
                 Text("GIF", color = androidx.compose.ui.graphics.Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold,
                     modifier = Modifier.align(Alignment.TopStart).padding(6.dp).clip(RoundedCornerShape(4.dp))
                         .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.55f)).padding(horizontal = 5.dp, vertical = 2.dp))

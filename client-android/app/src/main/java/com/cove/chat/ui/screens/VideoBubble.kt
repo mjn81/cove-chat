@@ -166,7 +166,7 @@ private fun VideoBubbleBody(channelId: String, meta: FileMeta, keyVersion: Int) 
             .size(256.dp)
             .clip(shape)
             .background(CoveTheme.extendedColors.mediaBackground)
-            .border(1.dp, c.border.copy(alpha = 0.5f), shape)
+            .then(if (com.cove.chat.ui.components.inBubble()) Modifier else Modifier.border(1.dp, c.border.copy(alpha = 0.5f), shape))
             .clickable(enabled = !loading) { toggle() },
         contentAlignment = Alignment.Center
     ) {

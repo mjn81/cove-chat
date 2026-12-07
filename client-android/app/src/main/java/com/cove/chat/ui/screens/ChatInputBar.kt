@@ -157,7 +157,7 @@ class ComposerPalette(
 fun chatComposerPalette(): ComposerPalette {
     val c = CoveTheme.extendedColors
     val primary = MaterialTheme.colorScheme.primary
-    return ComposerPalette(c.card, c.border, primary.copy(alpha = 0.7f), c.textPrimary, c.textMuted, primary, MaterialTheme.colorScheme.onPrimary, c.popover)
+    return ComposerPalette(c.card, com.cove.chat.ui.components.FieldStyle.rest(c), com.cove.chat.ui.components.FieldStyle.focusRing(c), c.textPrimary, c.textMuted, primary, MaterialTheme.colorScheme.onPrimary, c.popover)
 }
 
 private val FieldShape = RoundedCornerShape(24.dp)
@@ -328,7 +328,7 @@ fun ChatInputBar(
                         Box(Modifier.weight(1f).heightIn(min = 48.dp, max = 174.dp).padding(vertical = 12.dp), contentAlignment = Alignment.CenterStart) {
                             if (field.text.isEmpty()) {
                                 Text(
-                                    placeholder, color = palette.muted.copy(alpha = 0.7f), style = composerTextStyle,
+                                    placeholder, color = palette.muted, style = composerTextStyle,
                                     maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth()
                                 )
                             }

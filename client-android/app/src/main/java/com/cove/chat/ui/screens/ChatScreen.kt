@@ -42,6 +42,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import com.cove.chat.ui.components.bubbleSurface
 import androidx.compose.foundation.lazy.LazyColumn
 import com.cove.chat.ui.components.chatBackgroundPattern
 import androidx.compose.foundation.lazy.items
@@ -1133,17 +1135,27 @@ fun ChatScreen(
 
         // Messages (reversed: index 0 is the newest, drawn at the bottom)
         Box(Modifier.weight(1f).fillMaxWidth()) {
+        // The wallpaper is its own layer behind the list, baked once; it does not scroll or recompose with the messages.
+        com.cove.chat.ui.components.ChatWallpaperLayer(Modifier.fillMaxSize())
         LazyColumn(
             state = listState,
             reverseLayout = true,
-            modifier = Modifier.fillMaxSize().chatBackgroundPattern()
+            modifier = Modifier.fillMaxSize()
         ) {
             items(shown.size, key = { shown[it].id }) { i ->
                 val m = shown[i]
                 val older = shown.getOrNull(i + 1)
                 val newDay = older == null || older.localDate() != m.localDate()
+                val bubblesOn = com.cove.chat.ui.components.MessageLayoutSettings.bubbles
                 val sameBlock = older != null && !newDay && older.senderId == m.senderId &&
-                    ((parseInstant(m.sentAt)?.epochSecond ?: 0) - (parseInstant(older.sentAt)?.epochSecond ?: 0)) < 300
+                    ((parseInstant(m.sentAt)?.epochSecond ?: 0) - (parseInstant(older.sentAt)?.epochSecond ?: 0)) < 300 &&
+                    // In bubbles a reply starts a new block, like the web feed.
+                    !(bubblesOn && m.replyToId != null)
+                val newer = shown.getOrNull(i - 1)
+                val isLastOfBlock = newer == null || !(
+                    newer.senderId == m.senderId && newer.localDate() == m.localDate() && newer.replyToId == null && firstUnread?.id != newer.id &&
+                        ((parseInstant(newer.sentAt)?.epochSecond ?: 0) - (parseInstant(m.sentAt)?.epochSecond ?: 0)) < 300
+                    )
                 Column(Modifier.fillMaxWidth()) {
                     if (newDay) m.localDate()?.let { DaySeparator(dayLabel(it).let { s -> if (s == "Today" || s == "Yesterday") s else com.cove.chat.ui.components.ltr(s) }) }
                     val startsUnread = firstUnread?.id == m.id
@@ -1166,6 +1178,7 @@ fun ChatScreen(
                         },
                         avatarId = channel?.memberAvatars?.get(m.senderId),
                         showHeader = !sameBlock || startsUnread,
+                        bubbles = bubblesOn, isDm = isDm || isSaved, last = isLastOfBlock,
                         seen = seenInfo[m.id],
                         seenName = { id -> nameOf(id) },
                         seenAvatar = { id -> channel?.memberAvatars?.get(id) },
@@ -1567,20 +1580,21 @@ fun ChatScreen(
     }
 }
 
-/** "Today" pill between two hairlines. */
+/** "Today" pill between two hairlines (Rows), or a translucent card pill that reads on the wallpaper (bubbles). */
 @Composable
 internal fun DaySeparator(label: String) {
     val c = CoveTheme.extendedColors
+    val bubbles = com.cove.chat.ui.components.MessageLayoutSettings.bubbles
     // Web: a 1px border-border/50 rule with a bg-background pill (border-border/50) centred on it.
     val hairline = c.border.copy(alpha = 0.5f)
     Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 24.dp), contentAlignment = Alignment.Center) {
-        Box(Modifier.fillMaxWidth().height(1.dp).background(hairline))
+        if (!bubbles) Box(Modifier.fillMaxWidth().height(1.dp).background(hairline))
         Text(
-            label, color = c.textMuted, fontSize = CoveType.caption.fontSize, fontWeight = FontWeight.SemiBold,
+            label, color = if (bubbles) c.textPrimary.copy(alpha = 0.7f) else c.textMuted, fontSize = CoveType.caption.fontSize, fontWeight = FontWeight.SemiBold,
             modifier = Modifier
                 .clip(CircleShape)
-                .background(c.chatCanvas)
-                .border(1.dp, hairline, CircleShape)
+                .background(if (bubbles) c.card.copy(alpha = 0.7f) else c.chatCanvas)
+                .border(1.dp, if (bubbles) c.border.copy(alpha = 0.4f) else hairline, CircleShape)
                 .padding(horizontal = 12.dp, vertical = 2.dp)
         )
     }
@@ -1647,6 +1661,10 @@ private fun MessageRow(
     onBotPress: (customId: String) -> Unit,
     avatarId: String?,
     showHeader: Boolean,
+    /** Chat bubbles instead of the flat rows; [isDm] hides names and avatars, [last] is the newest bubble of its block (avatar, tail). */
+    bubbles: Boolean = false,
+    isDm: Boolean = false,
+    last: Boolean = true,
     selected: Boolean,
     selecting: Boolean,
     highlighted: Boolean,
@@ -1696,6 +1714,224 @@ private fun MessageRow(
         if (highlighted) primary.copy(alpha = 0.2f) else Color.Transparent,
         androidx.compose.animation.core.tween(350), label = "jumpFlash"
     )
+    val own = m.senderId == me
+    val bubbleFg = com.cove.chat.ui.components.bubbleText(c, own)
+    val bubbleLink = if (own) bubbleFg else c.link
+    val lastLine = com.cove.chat.ui.components.rememberLastLine(m.id to text)
+    val fileMeta = remember(m.id, m.ciphertext, keyVersion) { m.fileMeta()?.let { fm -> fm.copy(mime = resolveMime(fm.mime, fm.name)) } }
+    // Delivery to the other server of a federated DM (own messages only): "delivered" is the tick at the
+    // end of the last text line, "pending"/"failed" render as their own little row below the bubble.
+    val delivery = deliveryDomain?.let { d -> m.delivery.takeIf { it.isNotBlank() }?.let { s -> d to s } }
+    val plainTextFlow = fileMeta == null && m.type != "invite" && m.type != "bot" && m.type != "sticker" && m.type != "poll" &&
+        !(m.type == "text" && com.cove.chat.emoji.StickerLogic.parseShare(text) != null) &&
+        com.cove.chat.data.remote.ApiStandard.isKnownMessageType(m.type) &&
+        emojiClass is com.cove.chat.emoji.EmojiMessageClass.Normal
+    // Seen / sent ticks stay where they are while the bubble content slides.
+    val stay = Modifier
+        .offset { androidx.compose.ui.unit.IntOffset(-swipe.floatValue.toInt(), 0) }
+        // ... and fade out before the sliding text can reach them, back in as the bubble springs home.
+        .graphicsLayer { alpha = (1f - kotlin.math.abs(swipe.floatValue) / (trigger * 0.4f)).coerceIn(0f, 1f) }
+    @Composable
+    fun TypeContent() {
+                if (fileMeta != null) {
+                    when (m.type) {
+                        "voice" -> VoiceBubble(m.channelId, fileMeta, keyVersion, author)
+                        "video" -> VideoBubble(m.channelId, fileMeta, keyVersion)
+                        else -> when {
+                            fileMeta.mime.startsWith("video/") -> VideoBubble(m.channelId, fileMeta, keyVersion)
+                            // Music and other audio files play inline like voice notes; "send as file" keeps the card.
+                            isInlineAudio(fileMeta.mime) && fileMeta.asDocument != true -> AudioFileBubble(m.channelId, fileMeta, keyVersion)
+                            com.cove.chat.emoji.GifLogic.opensAsGif(fileMeta.gif, fileMeta.mime, fileMeta.size, fileMeta.asDocument) -> GifBubble(m.channelId, fileMeta, keyVersion)
+                            isThemeFile(fileMeta) -> ThemeFileCard(m.channelId, fileMeta, keyVersion)
+                            else -> FileBubble(m.channelId, fileMeta, keyVersion, date = m.timeLabel())
+                        }
+                    }
+                } else if (m.type == "invite") {
+                    // An invitation is a card with a Join button, never text or a link.
+                    val inviteCode = remember(m.id, m.ciphertext, keyVersion) { parseInviteCode(CryptoManager.decryptMessage(m.channelId, m.ciphertext, m.nonce)) }
+                    if (inviteCode != null) InviteCard(inviteCode, onOpenChat, Modifier.padding(top = 6.dp))
+                    else Text("This invitation can't be shown.", color = c.textMuted, fontSize = CoveType.label.fontSize)
+                } else if (m.type == "bot") {
+                    // Text plus a glass button grid; callback buttons become interactions for the bot.
+                    val botBody = remember(m.id, m.ciphertext, m.editedAt, keyVersion) { CryptoManager.decryptMessage(m.channelId, m.ciphertext, m.nonce) }
+                    BotMessageView(botBody, onBotPress, botPendingId, botDoneId, Modifier.padding(top = 2.dp), onLongPress = onLongPress)
+                    if (m.editedAt != null) Text("(edited)", color = c.textMuted, fontSize = 10.sp)
+                } else if (m.type == "poll") {
+                    // Question and options are in the ciphertext; the settings and the tally are plaintext next to it.
+                    val pollBody = remember(m.id, m.ciphertext, keyVersion) {
+                        com.cove.chat.polls.PollLogic.decodeBody(CryptoManager.decryptMessage(m.channelId, m.ciphertext, m.nonce))
+                    }
+                    PollCard(
+                        body = pollBody, settings = m.poll, pollState = m.pollState, senderId = m.senderId, me = me, myRole = myRole,
+                        onVote = onPollVote, onRetract = onPollRetract, onClosePoll = onPollClose, onViewVotes = onPollVotes, onLongPress = onLongPress
+                    )
+                } else if (m.type == "sticker") {
+                    val sticker = remember(m.id, m.ciphertext, keyVersion) { com.cove.chat.emoji.StickerLogic.parse(CryptoManager.decryptMessage(m.channelId, m.ciphertext, m.nonce)) }
+                    if (sticker != null) StickerBubble(sticker, Modifier.padding(top = 4.dp))
+                    else Text("This sticker can't be shown.", color = c.textMuted, fontSize = CoveType.label.fontSize)
+                } else if (m.type == "text" && com.cove.chat.emoji.StickerLogic.parseShare(text) != null) {
+                    PackShareCard(com.cove.chat.emoji.StickerLogic.parseShare(text)!!)
+                } else if (!com.cove.chat.data.remote.ApiStandard.isKnownMessageType(m.type)) {
+                    // A type from a newer Cove: keep it in the timeline as a placeholder instead of showing raw data.
+                    Text("This message needs a newer version of Cove", color = c.textMuted, fontSize = CoveType.label.fontSize)
+                } else if (emojiClass !is com.cove.chat.emoji.EmojiMessageClass.Normal && m.type == "text") {
+                    // One animated emoji, or up to three jumbo ones: large, no bubble, tap replays the animation.
+                    com.cove.chat.emoji.BigEmojiMessage(emojiClass, text)
+                } else if (bubbles) {
+                    // The time and ticks are the bubble's meta (see BubbleBody), so the text carries no end badge.
+                    MessageText(
+                        text, color = bubbleFg, fontSize = CoveType.body.fontSize, linkColor = bubbleLink,
+                        onMention = onMention, onInvite = onInvite, onLongPress = onLongPress,
+                        document = document,
+                        strongMentions = if (mentionsMe) strongMentions else emptySet(),
+                        highlightTerm = highlightTerm,
+                        onTextLayout = { lastLine.layout = it }
+                    )
+                } else Row(verticalAlignment = Alignment.Bottom) {
+                    MessageText(
+                        text, color = c.textPrimary, fontSize = CoveType.body.fontSize, linkColor = CoveTheme.extendedColors.link,
+                        modifier = Modifier.weight(1f, fill = false), onMention = onMention, onInvite = onInvite, onLongPress = onLongPress,
+                        document = document,
+                        strongMentions = if (mentionsMe) strongMentions else emptySet(),
+                        highlightTerm = highlightTerm,
+                        endBadge = when {
+                            delivery?.second == "delivered" -> ({ Box(stay) { com.cove.chat.ui.components.DeliveryTick(delivery!!.first) } })
+                            seen != null -> ({ Box(stay) { SeenTicks(seen, onToggleSeen) } })
+                            else -> null
+                        }
+                    )
+                    if (m.editedAt != null) {
+                        Spacer(Modifier.width(6.dp))
+                        Text("(edited)", color = c.textMuted, fontSize = 10.sp)
+                    }
+                }
+                // A channel invite in the text gets a card with the channel's details and a Join / Open button.
+                if (fileMeta == null) InviteLinks.code(text)?.let { InviteCard(it, onOpenChat, Modifier.padding(top = 6.dp)) }
+                // Link preview card: decrypted from the message's own `preview` field, never fetched by the reader.
+                if (m.type == "text" && m.preview != null) MessageLinkPreview(m.channelId, text, m.preview, keyVersion, Modifier.padding(top = 6.dp))
+    }
+
+    @Composable
+    fun BubbleContent() {
+        val claim: com.cove.chat.ui.components.BubbleClaim? = when {
+            fileMeta != null -> when {
+                m.type == "voice" -> com.cove.chat.ui.components.BubbleClaim.Inline
+                m.type == "video" || fileMeta.mime.startsWith("video/") -> com.cove.chat.ui.components.BubbleClaim.Bare
+                isInlineAudio(fileMeta.mime) && fileMeta.asDocument != true -> com.cove.chat.ui.components.BubbleClaim.Inline
+                com.cove.chat.emoji.GifLogic.opensAsGif(fileMeta.gif, fileMeta.mime, fileMeta.size, fileMeta.asDocument) -> com.cove.chat.ui.components.BubbleClaim.Bleed
+                isThemeFile(fileMeta) -> com.cove.chat.ui.components.BubbleClaim.Inline
+                fileMeta.mime.startsWith("image/") && !fileMeta.mime.contains("svg") -> com.cove.chat.ui.components.BubbleClaim.Bleed
+                else -> com.cove.chat.ui.components.BubbleClaim.Inline
+            }
+            m.type == "invite" || m.type == "bot" || m.type == "poll" -> com.cove.chat.ui.components.BubbleClaim.Inline
+            m.type == "sticker" -> com.cove.chat.ui.components.BubbleClaim.Bare
+            m.type == "text" && com.cove.chat.emoji.StickerLogic.parseShare(text) != null -> com.cove.chat.ui.components.BubbleClaim.Inline
+            !com.cove.chat.data.remote.ApiStandard.isKnownMessageType(m.type) -> null
+            emojiClass !is com.cove.chat.emoji.EmojiMessageClass.Normal && m.type == "text" -> com.cove.chat.ui.components.BubbleClaim.Bare
+            else -> null
+        }
+        val bleed = claim == com.cove.chat.ui.components.BubbleClaim.Bleed
+        val grouped = !showHeader
+        val tail = last && claim != com.cove.chat.ui.components.BubbleClaim.Bare && !bleed
+        val shape = remember(own, grouped, tail) { com.cove.chat.ui.components.BubbleShape(own, grouped, tail) }
+        val hasChips = m.reactions.isNotEmpty()
+        val showName = !own && !isDm && showHeader
+        val hasHeader = showName || m.replyToId != null
+        val placement = when {
+            bleed -> com.cove.chat.ui.components.MetaPlacement.None
+            claim == null && plainTextFlow && m.type == "text" -> com.cove.chat.ui.components.MetaPlacement.Flow
+            else -> com.cove.chat.ui.components.MetaPlacement.Row
+        }
+        val metaColor = if (claim == com.cove.chat.ui.components.BubbleClaim.Bare) c.textMuted else com.cove.chat.ui.components.bubbleMetaColor(c, own)
+        val accent = if (own) bubbleFg else c.link
+        val timeContent: @Composable () -> Unit = {
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                val tone = com.cove.chat.ui.components.LocalBubbleMeta.current ?: metaColor
+                if (m.editedAt != null) Text("(edited)", color = tone, fontSize = 11.sp, maxLines = 1)
+                Text(com.cove.chat.ui.components.ltr(m.timeLabel()), color = tone, fontSize = 11.sp, maxLines = 1)
+                when {
+                    delivery?.second == "delivered" -> com.cove.chat.ui.components.DeliveryTick(delivery.first)
+                    seen != null -> SeenTicks(seen, onToggleSeen)
+                }
+            }
+        }
+        val maxBubble = (androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp * 0.85f).dp
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .offset { androidx.compose.ui.unit.IntOffset(swipe.floatValue.toInt(), 0) }
+                .combinedClickable(onClick = onTap, onLongClick = onLongPress)
+                .padding(start = 8.dp, end = 8.dp, top = if (grouped) 3.dp else 7.dp, bottom = 3.dp)
+        ) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+                if (selecting) Box(Modifier.width(34.dp).padding(start = 4.dp, bottom = 6.dp)) { SelectCheck(selected) }
+                Row(
+                    Modifier.weight(1f),
+                    horizontalArrangement = if (own) Arrangement.End else Arrangement.Start,
+                    verticalAlignment = Alignment.Bottom
+                ) {
+                    // Others sit on the leading side; in groups the avatar stands beside the last bubble of a block.
+                    if (!own && !isDm) Box(Modifier.width(40.dp)) { if (last) UserAvatar(m.senderId, size = 32.dp, avatarId = avatarId) }
+                    Column(Modifier.widthIn(max = maxBubble), horizontalAlignment = if (own) Alignment.End else Alignment.Start) {
+                        Box(
+                            (if (bleed) Modifier.width(280.dp) else Modifier)
+                                .then(if (claim == com.cove.chat.ui.components.BubbleClaim.Bare) Modifier else Modifier.bubbleSurface(shape, com.cove.chat.ui.components.bubbleFill(c, own), com.cove.chat.ui.components.bubbleShadow(c)))
+                                .then(if (bleed) Modifier.clip(shape) else Modifier)
+                                .padding(com.cove.chat.ui.components.bubblePadding(claim))
+                        ) {
+                            com.cove.chat.ui.components.ProvideBubble(
+                                com.cove.chat.ui.components.BubbleScope(own, claim, hasHeader, timeContent, overlayTime = !hasChips),
+                                metaColor
+                            ) {
+                                val inset = if (bleed) Modifier.padding(horizontal = 14.dp, vertical = 8.dp) else Modifier
+                                com.cove.chat.ui.components.BubbleBody(
+                                    placement = placement, lastLine = lastLine,
+                                    header = if (!hasHeader) null else ({
+                                        Column(inset) {
+                                            if (showName) Row(verticalAlignment = Alignment.CenterVertically) {
+                                                Text(
+                                                    author, color = com.cove.chat.ui.components.senderNameColor(m.senderId, c.dark), fontSize = 13.sp,
+                                                    fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                                    style = androidx.compose.ui.text.TextStyle(textDirection = androidx.compose.ui.text.style.TextDirection.Content)
+                                                )
+                                                if (isBot) { Spacer(Modifier.width(6.dp)); com.cove.chat.ui.components.BotBadge() }
+                                                if (remoteDomain != null) { Spacer(Modifier.width(6.dp)); com.cove.chat.ui.components.RemoteBadge(remoteDomain) }
+                                            }
+                                            if (m.replyToId != null) {
+                                                // An accent bar plus the original's name and text: no box inside the bubble.
+                                                Row(
+                                                    Modifier.padding(vertical = 2.dp).height(androidx.compose.foundation.layout.IntrinsicSize.Min).clickable(onClick = onQuoteClick)
+                                                ) {
+                                                    Box(Modifier.width(3.dp).fillMaxHeight().clip(androidx.compose.foundation.shape.RoundedCornerShape(2.dp)).background(accent))
+                                                    Column(Modifier.padding(start = 8.dp)) {
+                                                        Text(quotedAuthor ?: "Original message", color = accent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, style = androidx.compose.ui.text.TextStyle(textDirection = androidx.compose.ui.text.style.TextDirection.Content))
+                                                        Text(quoted?.let { bodyOf(it) } ?: "Tap to find the original", color = bubbleFg.copy(alpha = 0.8f), fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, style = androidx.compose.ui.text.TextStyle(textDirection = androidx.compose.ui.text.style.TextDirection.Content))
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }),
+                                    chips = if (!hasChips) null else ({
+                                        Box(inset) { ReactionChips(m.reactions, onToggleReaction, onShowWho, ownBubble = own) }
+                                    }),
+                                    meta = timeContent,
+                                    main = { Column { TypeContent() } }
+                                )
+                            }
+                        }
+                        // Waiting / failed delivery to the other server, and who has seen it, sit under the bubble.
+                        if (delivery != null && delivery.second != "delivered") {
+                            com.cove.chat.ui.components.DeliveryStatusLine(
+                                domain = delivery.first, state = delivery.second, error = m.deliveryError, modifier = Modifier.padding(top = 2.dp)
+                            )
+                        }
+                        if (seen != null) SeenFooter(seen, seenName, seenExpanded, onToggleSeen, avatarOf = seenAvatar)
+                    }
+                }
+            }
+        }
+    }
+
     // The outer box never moves: it carries the selected / jump / mention washes edge to edge, so the highlight stays
     // put (and adjacent selected rows join into one band) while the content slides, and it owns the drag so the
     // finger's position is not measured against a box that moves under it.
@@ -1745,12 +1981,7 @@ private fun MessageRow(
             )
     ) {
     SwipeIndicator(swipe.floatValue, trigger, sign, Modifier.matchParentSize())
-    // Seen / sent ticks stay where they are while the bubble content slides.
-    val stay = Modifier
-        .offset { androidx.compose.ui.unit.IntOffset(-swipe.floatValue.toInt(), 0) }
-        // ... and fade out before the sliding text can reach them, back in as the bubble springs home.
-        .graphicsLayer { alpha = (1f - kotlin.math.abs(swipe.floatValue) / (trigger * 0.4f)).coerceIn(0f, 1f) }
-    Box(
+    if (!bubbles) Box(
         Modifier
             .fillMaxWidth()
             .offset { androidx.compose.ui.unit.IntOffset(swipe.floatValue.toInt(), 0) }
@@ -1791,80 +2022,7 @@ private fun MessageRow(
                         }
                     }
                 }
-                val fileMeta = remember(m.id, m.ciphertext, keyVersion) { m.fileMeta()?.let { fm -> fm.copy(mime = resolveMime(fm.mime, fm.name)) } }
-                // Delivery to the other server of a federated DM (own messages only): "delivered" is the tick at the
-                // end of the last text line, "pending"/"failed" render as their own little row below the bubble.
-                val delivery = deliveryDomain?.let { d -> m.delivery.takeIf { it.isNotBlank() }?.let { s -> d to s } }
-                val plainTextFlow = fileMeta == null && m.type != "invite" && m.type != "bot" && m.type != "sticker" && m.type != "poll" &&
-                    !(m.type == "text" && com.cove.chat.emoji.StickerLogic.parseShare(text) != null) &&
-                    com.cove.chat.data.remote.ApiStandard.isKnownMessageType(m.type) &&
-                    emojiClass is com.cove.chat.emoji.EmojiMessageClass.Normal
-                if (fileMeta != null) {
-                    when (m.type) {
-                        "voice" -> VoiceBubble(m.channelId, fileMeta, keyVersion, author)
-                        "video" -> VideoBubble(m.channelId, fileMeta, keyVersion)
-                        else -> when {
-                            fileMeta.mime.startsWith("video/") -> VideoBubble(m.channelId, fileMeta, keyVersion)
-                            // Music and other audio files play inline like voice notes; "send as file" keeps the card.
-                            isInlineAudio(fileMeta.mime) && fileMeta.asDocument != true -> AudioFileBubble(m.channelId, fileMeta, keyVersion)
-                            com.cove.chat.emoji.GifLogic.opensAsGif(fileMeta.gif, fileMeta.mime, fileMeta.size, fileMeta.asDocument) -> GifBubble(m.channelId, fileMeta, keyVersion)
-                            isThemeFile(fileMeta) -> ThemeFileCard(m.channelId, fileMeta, keyVersion)
-                            else -> FileBubble(m.channelId, fileMeta, keyVersion, date = m.timeLabel())
-                        }
-                    }
-                } else if (m.type == "invite") {
-                    // An invitation is a card with a Join button, never text or a link.
-                    val inviteCode = remember(m.id, m.ciphertext, keyVersion) { parseInviteCode(CryptoManager.decryptMessage(m.channelId, m.ciphertext, m.nonce)) }
-                    if (inviteCode != null) InviteCard(inviteCode, onOpenChat, Modifier.padding(top = 6.dp))
-                    else Text("This invitation can't be shown.", color = c.textMuted, fontSize = CoveType.label.fontSize)
-                } else if (m.type == "bot") {
-                    // Text plus a glass button grid; callback buttons become interactions for the bot.
-                    val botBody = remember(m.id, m.ciphertext, m.editedAt, keyVersion) { CryptoManager.decryptMessage(m.channelId, m.ciphertext, m.nonce) }
-                    BotMessageView(botBody, onBotPress, botPendingId, botDoneId, Modifier.padding(top = 2.dp), onLongPress = onLongPress)
-                    if (m.editedAt != null) Text("(edited)", color = c.textMuted, fontSize = 10.sp)
-                } else if (m.type == "poll") {
-                    // Question and options are in the ciphertext; the settings and the tally are plaintext next to it.
-                    val pollBody = remember(m.id, m.ciphertext, keyVersion) {
-                        com.cove.chat.polls.PollLogic.decodeBody(CryptoManager.decryptMessage(m.channelId, m.ciphertext, m.nonce))
-                    }
-                    PollCard(
-                        body = pollBody, settings = m.poll, pollState = m.pollState, senderId = m.senderId, me = me, myRole = myRole,
-                        onVote = onPollVote, onRetract = onPollRetract, onClosePoll = onPollClose, onViewVotes = onPollVotes, onLongPress = onLongPress
-                    )
-                } else if (m.type == "sticker") {
-                    val sticker = remember(m.id, m.ciphertext, keyVersion) { com.cove.chat.emoji.StickerLogic.parse(CryptoManager.decryptMessage(m.channelId, m.ciphertext, m.nonce)) }
-                    if (sticker != null) StickerBubble(sticker, Modifier.padding(top = 4.dp))
-                    else Text("This sticker can't be shown.", color = c.textMuted, fontSize = CoveType.label.fontSize)
-                } else if (m.type == "text" && com.cove.chat.emoji.StickerLogic.parseShare(text) != null) {
-                    PackShareCard(com.cove.chat.emoji.StickerLogic.parseShare(text)!!)
-                } else if (!com.cove.chat.data.remote.ApiStandard.isKnownMessageType(m.type)) {
-                    // A type from a newer Cove: keep it in the timeline as a placeholder instead of showing raw data.
-                    Text("This message needs a newer version of Cove", color = c.textMuted, fontSize = CoveType.label.fontSize)
-                } else if (emojiClass !is com.cove.chat.emoji.EmojiMessageClass.Normal && m.type == "text") {
-                    // One animated emoji, or up to three jumbo ones: large, no bubble, tap replays the animation.
-                    com.cove.chat.emoji.BigEmojiMessage(emojiClass, text)
-                } else Row(verticalAlignment = Alignment.Bottom) {
-                    MessageText(
-                        text, color = c.textPrimary, fontSize = CoveType.body.fontSize, linkColor = CoveTheme.extendedColors.link,
-                        modifier = Modifier.weight(1f, fill = false), onMention = onMention, onInvite = onInvite, onLongPress = onLongPress,
-                        document = document,
-                        strongMentions = if (mentionsMe) strongMentions else emptySet(),
-                        highlightTerm = highlightTerm,
-                        endBadge = when {
-                            delivery?.second == "delivered" -> ({ Box(stay) { com.cove.chat.ui.components.DeliveryTick(delivery!!.first) } })
-                            seen != null -> ({ Box(stay) { SeenTicks(seen, onToggleSeen) } })
-                            else -> null
-                        }
-                    )
-                    if (m.editedAt != null) {
-                        Spacer(Modifier.width(6.dp))
-                        Text("(edited)", color = c.textMuted, fontSize = 10.sp)
-                    }
-                }
-                // A channel invite in the text gets a card with the channel's details and a Join / Open button.
-                if (fileMeta == null) InviteLinks.code(text)?.let { InviteCard(it, onOpenChat, Modifier.padding(top = 6.dp)) }
-                // Link preview card: decrypted from the message's own `preview` field, never fetched by the reader.
-                if (m.type == "text" && m.preview != null) MessageLinkPreview(m.channelId, text, m.preview, keyVersion, Modifier.padding(top = 6.dp))
+                TypeContent()
                 if (delivery != null && !(delivery.second == "delivered" && plainTextFlow)) {
                     com.cove.chat.ui.components.DeliveryStatusLine(
                         domain = delivery.first, state = delivery.second, error = m.deliveryError,
@@ -1877,7 +2035,7 @@ private fun MessageRow(
                 ReactionChips(m.reactions, onToggleReaction, onShowWho)
             }
         }
-    }
+    } else BubbleContent()
     }
 }
 

@@ -89,9 +89,11 @@ fun MessageText(
     strongMentions: Set<String> = emptySet(),
     // The search term to mark inside the message the search navigator is on.
     highlightTerm: String = "",
+    // Reports the text layout of a single-block message (a bubble reads its last line to tuck the time in after it).
+    onTextLayout: ((TextLayoutResult) -> Unit)? = null,
 ) {
     val blocks = remember(text, document) { parseMarkdown(text, if (document) MdMode.Document else MdMode.Chat) }
-    MessageBlocks(blocks, text, color, fontSize, linkColor, modifier, lineHeight, onMention, onInvite, onLongPress, endBadge, strongMentions, highlightTerm)
+    MessageBlocks(blocks, text, color, fontSize, linkColor, modifier, lineHeight, onMention, onInvite, onLongPress, endBadge, strongMentions, highlightTerm, onTextLayout)
 }
 
 @Composable
@@ -100,15 +102,17 @@ private fun MessageBlocks(
     lineHeight: TextUnit, onMention: (String) -> Unit, onInvite: ((String) -> Unit)?, onLongPress: (() -> Unit)?,
     endBadge: (@Composable () -> Unit)? = null,
     strongMentions: Set<String> = emptySet(),
-    highlightTerm: String = ""
+    highlightTerm: String = "",
+    onTextLayout: ((TextLayoutResult) -> Unit)? = null
 ) {
     val c = CoveTheme.extendedColors
     val single = blocks.singleOrNull()
     if (blocks.isEmpty() || single is MdBlock.Text) {
         val nodes = (single as? MdBlock.Text)?.children ?: listOf(MdInline.Text(text))
-        MessageTextBody(text, nodes, color, fontSize, linkColor, modifier, lineHeight, onMention, onInvite, onLongPress, endBadge, strongMentions, highlightTerm)
+        MessageTextBody(text, nodes, color, fontSize, linkColor, modifier, lineHeight, onMention, onInvite, onLongPress, endBadge, strongMentions, highlightTerm, onTextLayout)
         return
     }
+    
     androidx.compose.foundation.layout.Column(modifier, verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp)) {
         for (b in blocks) when (b) {
             is MdBlock.Text -> MessageTextBody(text, b.children, color, fontSize, linkColor, Modifier, lineHeight, onMention, onInvite, onLongPress, strongMentions = strongMentions, highlightTerm = highlightTerm)
@@ -146,7 +150,8 @@ private fun MessageTextBody(
     onLongPress: (() -> Unit)? = null,
     endBadge: (@Composable () -> Unit)? = null,
     strongMentions: Set<String> = emptySet(),
-    highlightTerm: String = ""
+    highlightTerm: String = "",
+    onTextLayout: ((TextLayoutResult) -> Unit)? = null
 ) {
     val c = CoveTheme.extendedColors
     val onMentionState = rememberUpdatedState(onMention)
@@ -249,7 +254,7 @@ private fun MessageTextBody(
                 textDirection = androidx.compose.ui.text.style.TextDirection.Content,
                 textAlign = if (AppLanguage.isRtl) androidx.compose.ui.text.style.TextAlign.Right else androidx.compose.ui.text.style.TextAlign.Left
             ),
-            onTextLayout = { layout = it }
+            onTextLayout = { layout = it; onTextLayout?.invoke(it) }
         )
         AnimatedVisibility(
             visible = showPill,

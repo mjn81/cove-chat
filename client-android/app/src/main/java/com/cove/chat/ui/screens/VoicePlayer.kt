@@ -265,7 +265,9 @@ fun VoiceBubble(channelId: String, meta: FileMeta, keyVersion: Int, author: Stri
 
 @Composable
 private fun VoiceBubbleBody(channelId: String, meta: FileMeta, keyVersion: Int, author: String) {
-    val c = CoveTheme.extendedColors
+    val c0 = CoveTheme.extendedColors
+    val pal = com.cove.chat.ui.components.bubblePalette()
+    val c = if (pal.inBubble) c0.copy(textMuted = pal.muted) else c0
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val ctl = VoicePlayerController
@@ -276,7 +278,7 @@ private fun VoiceBubbleBody(channelId: String, meta: FileMeta, keyVersion: Int, 
     val shownSeconds by androidx.compose.runtime.remember(active, meta.fileId) { androidx.compose.runtime.derivedStateOf { if (active && ctl.durationMs > 0) (if (ctl.positionMs > 0) ctl.positionMs / 1000 else ctl.durationMs / 1000).toInt() else meta.duration ?: 0 } }
 
     Row(
-        Modifier
+        if (pal.inBubble) Modifier.width(220.dp) else Modifier
             .padding(top = 8.dp)
             .widthIn(max = 320.dp)
             .fillMaxWidth()
@@ -288,19 +290,19 @@ private fun VoiceBubbleBody(channelId: String, meta: FileMeta, keyVersion: Int, 
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
-            Modifier.size(40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary).clickable(enabled = !thisLoading) {
+            Modifier.size(40.dp).clip(CircleShape).background(pal.accent).clickable(enabled = !thisLoading) {
                 ctl.play(context, VoiceTrack(channelId, meta, author.ifBlank { "Voice message" }))
             },
             contentAlignment = Alignment.Center
         ) {
-            if (thisLoading) CircularProgressIndicator(color = MaterialTheme.colorScheme.onPrimary, strokeWidth = 2.dp, modifier = Modifier.size(20.dp))
-            else Icon(if (thisPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (thisPlaying) "Pause" else "Play", tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(22.dp))
+            if (thisLoading) CircularProgressIndicator(color = pal.onAccent, strokeWidth = 2.dp, modifier = Modifier.size(20.dp))
+            else Icon(if (thisPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (thisPlaying) "Pause" else "Play", tint = pal.onAccent, modifier = Modifier.size(22.dp))
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (peaks != null && peaks.isNotEmpty()) {
                 // One canvas for all bars; the playback position is read in the draw lambda, so the 10 Hz position
                 // ticks redraw this strip only and never recompose the card.
-                val playedColor = MaterialTheme.colorScheme.primary
+                val playedColor = pal.accent
                 val idleColor = c.textMuted.copy(alpha = 0.3f)
                 Canvas(Modifier.fillMaxWidth().height(32.dp).padding(horizontal = 4.dp)) {
                     val gap = 1.5.dp.toPx()
