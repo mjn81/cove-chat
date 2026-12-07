@@ -1,4 +1,4 @@
-import { useInfiniteQuery } from '@tanstack/react-query';
+import { replaceEqualDeep, useInfiniteQuery } from '@tanstack/react-query';
 import { apiListMessages } from '@/api/client';
 import { decryptMessage } from '@/ws';
 import { db, type CachedMessage } from '@/lib/db';
@@ -30,8 +30,36 @@ export async function fetchMessagePage(channelId: string, pageParam?: string) {
 	return decrypted; // backend returns newest-first
 }
 
+/**
+ * Keeps the object of every message that did not change. React Query's own sharing compares arrays by position, so one
+ * message added at the front shifts every index and every later message comes out as a new object, which makes every
+ * row re-render. Matching by id keeps them.
+ */
+export function shareMessagePages(old: unknown, next: unknown): unknown {
+	const prev = old as { pages?: Record<string, unknown>[][] } | undefined;
+	const data = next as { pages?: Record<string, unknown>[][] } | undefined;
+	if (!prev?.pages || !data?.pages) return next;
+	const byId = new Map<unknown, Record<string, unknown>>();
+	for (const page of prev.pages) for (const m of page) byId.set(m.id, m);
+	let changed = false;
+	const pages = data.pages.map((page) => {
+		let pageChanged = false;
+		const items = page.map((m) => {
+			const before = byId.get(m.id);
+			const shared = before ? replaceEqualDeep(before, m) : m;
+			if (shared !== m) pageChanged = true;
+			return shared;
+		});
+		if (!pageChanged) return page;
+		changed = true;
+		return items;
+	});
+	return changed ? { ...data, pages } : next;
+}
+
 export function useMessages(channelId: string) {
 	return useInfiniteQuery({
+		structuralSharing: shareMessagePages as never,
 		queryKey: ['messages', channelId],
 		queryFn: ({ pageParam }) => fetchMessagePage(channelId, pageParam as string | undefined),
 		initialPageParam: undefined as string | undefined,

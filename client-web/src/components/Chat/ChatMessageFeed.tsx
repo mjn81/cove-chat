@@ -11,7 +11,8 @@ import { type Message, type Channel } from '@/types/api';
 import { MessageItem } from './MessageItem';
 import { buildFeedItems } from '@/domains/messages/utils/feed-items';
 import { findFirstUnread, hasUnread } from '@/domains/messages/utils/unread-divider';
-import { computeSeen, seenEnabled, type SeenReads } from '@/domains/messages/utils/seen';
+import { computeSeen, seenEnabled, stabilizeSeen, type SeenInfo, type SeenReads } from '@/domains/messages/utils/seen';
+import { useRowChannel } from '@/domains/messages/hooks/use-row-channel';
 import { useSeenStore } from '@/store/seenStore';
 import { useSeenReads } from '@/domains/messages/hooks/use-seen-reads';
 import { OverlayScrollbar } from '@/components/ui/overlay-scrollbar';
@@ -111,10 +112,15 @@ export const ChatMessageFeed = memo(
 		useSeenReads(channel);
 		const seenOn = seenEnabled(channel, user?.send_read_receipts);
 		const reads = useSeenStore((s) => s.reads[channel.id]) ?? NO_READS;
-		const seenByMessage = useMemo(
-			() => (seenOn && user ? computeSeen(messages, user.id, reads) : null),
-			[seenOn, user, messages, reads],
-		);
+		// Rows only see a new `seen` object when their own state changed (memo(MessageItem) relies on that).
+		const previousSeen = useRef<Map<string, SeenInfo> | null>(null);
+		const seenByMessage = useMemo(() => {
+			const next = seenOn && user ? stabilizeSeen(previousSeen.current, computeSeen(messages, user.id, reads)) : null;
+			previousSeen.current = next;
+			return next;
+		}, [seenOn, user, messages, reads]);
+		// Rows get the channel without its volatile preview/counter fields, so a new message does not re-render all of them.
+		const rowChannel = useRowChannel(channel);
 		// Reply quotes are looked up by id instead of scanning the whole list once per visible row.
 		const messagesRef = useRef(messages);
 		messagesRef.current = messages;
@@ -486,7 +492,7 @@ export const ChatMessageFeed = memo(
 							) : (
 								<MessageItem
 									msg={item.msg}
-									channel={channel}
+									channel={rowChannel}
 									grouped={item.grouped}
 									last={item.last}
 									layout={messageLayout}
