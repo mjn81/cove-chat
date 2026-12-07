@@ -87,9 +87,11 @@ fun MessageText(
     endBadge: (@Composable () -> Unit)? = null,
     // Mention names (lower case, no `@`) that address the reader; those tokens are drawn stronger.
     strongMentions: Set<String> = emptySet(),
+    // The search term to mark inside the message the search navigator is on.
+    highlightTerm: String = "",
 ) {
     val blocks = remember(text, document) { parseMarkdown(text, if (document) MdMode.Document else MdMode.Chat) }
-    MessageBlocks(blocks, text, color, fontSize, linkColor, modifier, lineHeight, onMention, onInvite, onLongPress, endBadge, strongMentions)
+    MessageBlocks(blocks, text, color, fontSize, linkColor, modifier, lineHeight, onMention, onInvite, onLongPress, endBadge, strongMentions, highlightTerm)
 }
 
 @Composable
@@ -97,22 +99,23 @@ private fun MessageBlocks(
     blocks: List<MdBlock>, text: String, color: Color, fontSize: TextUnit, linkColor: Color, modifier: Modifier,
     lineHeight: TextUnit, onMention: (String) -> Unit, onInvite: ((String) -> Unit)?, onLongPress: (() -> Unit)?,
     endBadge: (@Composable () -> Unit)? = null,
-    strongMentions: Set<String> = emptySet()
+    strongMentions: Set<String> = emptySet(),
+    highlightTerm: String = ""
 ) {
     val c = CoveTheme.extendedColors
     val single = blocks.singleOrNull()
     if (blocks.isEmpty() || single is MdBlock.Text) {
         val nodes = (single as? MdBlock.Text)?.children ?: listOf(MdInline.Text(text))
-        MessageTextBody(text, nodes, color, fontSize, linkColor, modifier, lineHeight, onMention, onInvite, onLongPress, endBadge, strongMentions)
+        MessageTextBody(text, nodes, color, fontSize, linkColor, modifier, lineHeight, onMention, onInvite, onLongPress, endBadge, strongMentions, highlightTerm)
         return
     }
     androidx.compose.foundation.layout.Column(modifier, verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp)) {
         for (b in blocks) when (b) {
-            is MdBlock.Text -> MessageTextBody(text, b.children, color, fontSize, linkColor, Modifier, lineHeight, onMention, onInvite, onLongPress, strongMentions = strongMentions)
+            is MdBlock.Text -> MessageTextBody(text, b.children, color, fontSize, linkColor, Modifier, lineHeight, onMention, onInvite, onLongPress, strongMentions = strongMentions, highlightTerm = highlightTerm)
             is MdBlock.Code -> MdCodeBlock(b.value, b.lang, color, fontSize)
             is MdBlock.Quote -> Row(Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Min)) {
                 Box(Modifier.width(3.dp).fillMaxHeight().background(linkColor.copy(alpha = 0.6f)))
-                MessageBlocks(b.children, text, color.copy(alpha = 0.85f), fontSize, linkColor, Modifier.padding(start = 10.dp), lineHeight, onMention, onInvite, onLongPress, strongMentions = strongMentions)
+                MessageBlocks(b.children, text, color.copy(alpha = 0.85f), fontSize, linkColor, Modifier.padding(start = 10.dp), lineHeight, onMention, onInvite, onLongPress, strongMentions = strongMentions, highlightTerm = highlightTerm)
             }
             // Headings, lists and rules only appear in document mode (system notices): render them like the
             // release-notes screen does.
@@ -142,7 +145,8 @@ private fun MessageTextBody(
     onInvite: ((code: String) -> Unit)? = null,
     onLongPress: (() -> Unit)? = null,
     endBadge: (@Composable () -> Unit)? = null,
-    strongMentions: Set<String> = emptySet()
+    strongMentions: Set<String> = emptySet(),
+    highlightTerm: String = ""
 ) {
     val c = CoveTheme.extendedColors
     val onMentionState = rememberUpdatedState(onMention)
@@ -159,6 +163,17 @@ private fun MessageTextBody(
             if (endBadge != null) {
                 append("\u00A0\u00A0")
                 appendInlineContent(END_BADGE_ID, " ")
+            }
+        }
+    }
+    // The matched word inside the message the search navigator is on is marked (same offsets, only styles are added).
+    val shown = remember(body, highlightTerm) {
+        if (highlightTerm.isBlank()) body else androidx.compose.ui.text.buildAnnotatedString {
+            append(body)
+            var i = body.text.indexOf(highlightTerm, 0, ignoreCase = true)
+            while (i >= 0) {
+                addStyle(androidx.compose.ui.text.SpanStyle(background = linkColor.copy(alpha = 0.45f)), i, i + highlightTerm.length)
+                i = body.text.indexOf(highlightTerm, i + highlightTerm.length, ignoreCase = true)
             }
         }
     }
@@ -226,7 +241,7 @@ private fun MessageTextBody(
             }
     ) {
         androidx.compose.material3.Text(
-            text = body, color = color, fontSize = fontSize, lineHeight = lineHeight,
+            text = shown, color = color, fontSize = fontSize, lineHeight = lineHeight,
             inlineContent = inlineContent,
             // A message reads in the direction of its own text, so an English line in an Arabic UI keeps its punctuation.
             style = androidx.compose.material3.LocalTextStyle.current.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Content),

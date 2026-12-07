@@ -1170,6 +1170,7 @@ fun ChatScreen(
                         document = channel?.isSystemChat == true,
                         mentionsMe = MentionLogic.mentionsMe(m, me),
                         strongMentions = strongMentionNames,
+                        highlightTerm = if (searchHitId == m.id) filters.query.trim() else "",
                         onOpenChat = onOpenChat,
                         onInvite = { inviteDialog = it },
                         onMention = { u -> mentionMembers.firstOrNull { it.username.equals(u, ignoreCase = true) }?.let { profileMention = it } },
@@ -1656,7 +1657,8 @@ private fun MessageRow(
     document: Boolean = false,
     // The message mentions the reader (named, @everyone or @here): tinted row with an accent bar, own @name drawn stronger.
     mentionsMe: Boolean = false,
-    strongMentions: Set<String> = emptySet()
+    strongMentions: Set<String> = emptySet(),
+    highlightTerm: String = ""
 ) {
     val c = CoveTheme.extendedColors
     // keyVersion forces a re-decrypt once the channel key has arrived over the socket.
@@ -1826,6 +1828,7 @@ private fun MessageRow(
                         modifier = Modifier.weight(1f, fill = false), onMention = onMention, onInvite = onInvite, onLongPress = onLongPress,
                         document = document,
                         strongMentions = if (mentionsMe) strongMentions else emptySet(),
+                        highlightTerm = highlightTerm,
                         endBadge = when {
                             delivery?.second == "delivered" -> ({ com.cove.chat.ui.components.DeliveryTick(delivery!!.first) })
                             seen != null -> ({ SeenTicks(seen, onToggleSeen) })
