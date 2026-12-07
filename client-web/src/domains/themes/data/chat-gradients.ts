@@ -25,16 +25,16 @@ export interface ChatWallpaper {
 
 export const CHAT_WALLPAPERS: Record<'cove' | 'telegram', Record<ThemeMode, ChatWallpaper>> = {
 	cove: {
-		// Terracotta, amber and plum through the doodles, on a soft warm paper base.
-		light: { base: '36 36% 93%', fill: ['14 58% 56%', '34 80% 55%', '330 34% 56%', '10 56% 52%'], opacity: 0.3 },
+		// Deep terracotta, bright amber, magenta-plum and a teal corner through the doodles ("calm": muted, 40-55% saturation, about 1.3-1.8:1 against the base), on a soft warm paper base.
+		light: { base: '36 36% 93%', fill: ['12 52% 50%', '36 55% 50%', '326 40% 52%', '176 40% 42%'], opacity: 0.42 },
 		// On the near-black warm charcoal the app already uses.
-		dark: { base: '24 16% 6%', fill: ['16 72% 52%', '36 82% 52%', '330 38% 50%', '12 62% 46%'], opacity: 0.2 },
+		dark: { base: '24 16% 6%', fill: ['14 54% 44%', '38 55% 42%', '326 40% 44%', '176 42% 38%'], opacity: 0.34 },
 	},
 	telegram: {
 		// Greens and teals on a pale green base.
-		light: { base: '104 30% 88%', fill: ['120 42% 40%', '170 46% 38%', '86 46% 42%', '150 40% 40%'], opacity: 0.32 },
+		light: { base: '104 30% 88%', fill: ['128 40% 36%', '172 42% 36%', '96 40% 40%', '190 40% 40%'], opacity: 0.42 },
 		// Blue to purple on near-black blue.
-		dark: { base: '240 22% 8%', fill: ['240 62% 62%', '270 56% 60%', '214 70% 56%', '290 46% 56%'], opacity: 0.24 },
+		dark: { base: '240 22% 8%', fill: ['240 46% 52%', '276 42% 50%', '210 52% 48%', '310 40% 48%'], opacity: 0.32 },
 	},
 };
 

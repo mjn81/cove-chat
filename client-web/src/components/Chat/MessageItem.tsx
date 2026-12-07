@@ -350,6 +350,11 @@ export const MessageItem = memo(
 		/** Text flows its own time at the end of the last line; everything else gets a footer row. */
 		const flowsMeta = hasText && !isEditing && !packShareId && !bigEmoji;
 		const showFooter = !flowsMeta && !claim && !isEditing;
+		const hasReactions = !msg.pending && !!msg.reactions && msg.reactions.length > 0;
+		/** With reactions, the time and ticks share their row (trailing end) instead of following the text. */
+		const metaInReactions = bubble && hasReactions && !claim && (flowsMeta || showFooter);
+		/** Telegram: own bubbles show the meta in the bubble's text colour at about 70%, incoming ones in the muted colour. */
+		const metaTone = isOwn ? 'text-message-own-foreground/70 dark:text-message-own-foreground' : 'text-muted-foreground';
 		const clock = <bdi dir="ltr">{formatTime(msg.sent_at)}</bdi>;
 		const renderMeta = (tone: 'bubble' | 'overlay') => (
 			<>
@@ -446,7 +451,13 @@ export const MessageItem = memo(
 								)}
 								{/* The delivery tick sits at the end of the last text line, WhatsApp-style, instead of on its own row below. */}
 								{bubble ? (
-									<span className="float-end ms-3 mt-[7px] inline-flex select-none items-center gap-1 text-[11px] leading-none opacity-80">{renderMeta('bubble')}</span>
+									hasReactions ? null : (
+										<>
+											{/* Trailing spacer: an invisible copy of the meta keeps the last line clear of it. */}
+											<span aria-hidden="true" className="invisible ms-2 inline-flex select-none items-center gap-1 text-[11px] leading-none">{renderMeta('bubble')}</span>
+											<span className={`absolute bottom-[3px] end-0 inline-flex select-none items-center gap-1 text-[11px] leading-none ${metaTone}`}>{renderMeta('bubble')}</span>
+										</>
+									)
 								) : (
 									<span className="swipe-fixed inline-block align-baseline">{isOwn && otherServers(channel).length > 0 && !msg.pending && (
 									<DeliveryStatus msg={msg} domain={otherServers(channel).join(', ')} />
@@ -498,12 +509,12 @@ export const MessageItem = memo(
 					<VideoMessageBubble msg={msg} />
 				)}
 				{!msg.pending && msg.reactions && msg.reactions.length > 0 && (
-<div className={claim === 'bleed' ? 'px-3.5 pb-2.5 pt-1' : ''}><ReactionChips reactions={msg.reactions} names={channel.member_names} onToggle={react} /></div>
+<div className={claim === 'bleed' ? 'px-3.5 pb-2.5 pt-1' : ''}><ReactionChips reactions={msg.reactions} names={channel.member_names} onToggle={react} tone={bubble && isOwn ? 'own' : 'default'} trailing={metaInReactions ? <span className={`flex items-center gap-1 ${metaTone}`}>{renderMeta('bubble')}</span> : undefined} /></div>
 )}
 					{/* Text messages carry the tick inline (above); the block form is for bubbles without a text flow. */}
 				{bubble ? (
-						showFooter && (
-							<div className={`mt-1 flex items-center justify-end gap-1 text-[11px] leading-none select-none ${bare ? 'text-muted-foreground' : 'opacity-80'}`}>{renderMeta('bubble')}</div>
+						showFooter && !metaInReactions && (
+							<div className={`mt-1 flex items-center justify-end gap-1 text-[11px] leading-none select-none ${bare ? 'text-muted-foreground' : metaTone}`}>{renderMeta('bubble')}</div>
 						)
 					) : (
 						<div className="swipe-fixed">{isOwn && otherServers(channel).length > 0 && !msg.pending && msg.type !== 'text' && (

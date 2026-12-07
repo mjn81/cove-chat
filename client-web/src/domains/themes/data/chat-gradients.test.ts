@@ -48,6 +48,16 @@ describe.each(SETS)('%s (%s) on the wallpaper', (name, mode, t) => {
 		expect(Math.abs(contrastRatio(w.base, t.background) - 1)).toBeLessThan(0.2);
 	});
 
+	it('keeps the pattern calm: visible against the base, never harsh (about 1.15 to 1.9:1, no neon stops)', () => {
+		for (const stop of w.fill) {
+			const ratio = contrastRatio(over(stop, w.base, w.opacity), w.base);
+			expect(ratio).toBeGreaterThanOrEqual(1.15);
+			expect(ratio).toBeLessThanOrEqual(1.9);
+			const [, s] = stop.split(' ');
+			expect(parseFloat(s)).toBeLessThanOrEqual(55);
+		}
+	});
+
 	it('keeps message text readable on the bubble fills', () => {
 		expect(contrastRatio(t['message-own-foreground'], t['message-own'])).toBeGreaterThanOrEqual(4.5);
 		expect(contrastRatio(t['message-incoming-foreground'], t['message-incoming'])).toBeGreaterThanOrEqual(4.5);
