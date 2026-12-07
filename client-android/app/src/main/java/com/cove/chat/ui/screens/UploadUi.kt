@@ -2,7 +2,9 @@ package com.cove.chat.ui.screens
 
 import android.graphics.Bitmap
 import android.provider.Settings
-import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -16,6 +18,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
@@ -35,44 +38,67 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.State
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.FilterQuality
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.PathOperation
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cove.chat.ui.components.Text
 import com.cove.chat.ui.components.ltr
 import com.cove.chat.ui.components.t
 import com.cove.chat.ui.theme.CoveTheme
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.pow
 import kotlin.math.roundToInt
 
 /** Live state of one outgoing file: what was picked, how many bytes went out and the time they took. */
@@ -107,33 +133,44 @@ private val Mono = FontFamily.Monospace
 private fun secLeftLabel(n: Int) = "$n ${t("sec")} ${t("left")}"
 
 /**
- * Image upload card: a white rounded card whose picture "develops" from coarse pixel blocks (grey) to the full colour
- * picture as the progress rises, with the file name in mono, the speed and time left, "1.6 of 8.4 MB" and a thin
- * progress bar with a dithered leading edge. When done it reads "Uploaded - size - dimensions" with a close button.
+ * Image upload card (the web client's re-pixel card): a rounded panel whose picture "develops" as the upload runs, 1-bit
+ * dither, grey, colour blocks, fine pixels, sharp ([Repixel]), with the file name in mono, speed and time left,
+ * "1.6 of 8.4 MB" and a thin progress bar with a dithered leading edge. When done it reads "Uploaded - size -
+ * dimensions" with a close button; closing runs the picture backwards before the card goes.
  */
 @Composable
 fun ImageUploadCard(u: UploadUi, onClose: () -> Unit, modifier: Modifier = Modifier) {
     val c = CoveTheme.extendedColors
     val reduce = rememberReduceMotion()
-    val target = u.fraction
-    // Kept as State and read only in draw lambdas (or derived state), so the animation does not recompose the card per frame.
-    val shown = animateFloatAsState(target, tween(if (reduce) 0 else 300), label = "uploadFraction")
-    val shape = RoundedCornerShape(20.dp)
-    val success = c.success
+    // Kept as State and read only in draw lambdas, so the animation does not recompose the card per frame.
+    val shown = animateFloatAsState(u.fraction, tween(if (reduce) 0 else 300), label = "uploadFraction")
+    val leave = remember { Animatable(0f) }
+    var closing by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val progress: () -> Float = { if (closing) (1f - leave.value).pow(1.5f) else shown.value }
+    val shape = RoundedCornerShape(28.dp)
     Column(
         modifier.widthIn(max = 360.dp).fillMaxWidth().shadow(8.dp, shape, clip = false).clip(shape)
-            .background(c.card).border(1.dp, c.border.copy(alpha = 0.5f), shape).padding(12.dp)
+            .background(c.popover).border(1.dp, c.border.copy(alpha = 0.5f), shape).padding(12.dp)
     ) {
-        Box(Modifier.fillMaxWidth().aspectRatio(1.6f).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.secondary)) {
+        Box(Modifier.fillMaxWidth().aspectRatio(1.6f).clip(RoundedCornerShape(20.dp)).background(c.card)) {
             val bmp = u.preview
-            if (bmp != null) RePixelImage(bmp, shown, u.done, ink = c.textPrimary, paper = c.card, gap = c.card)
+            if (bmp != null) RePixelImage(bmp, progress, reduce, ink = c.textPrimary, paper = c.card, Modifier.fillMaxSize())
             else Icon(Icons.Outlined.FileUpload, null, tint = c.textMuted, modifier = Modifier.align(Alignment.Center).size(32.dp))
         }
-        Spacer(Modifier.height(10.dp))
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Spacer(Modifier.height(12.dp))
+        Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(u.name, color = c.textPrimary, fontFamily = Mono, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             if (u.done) {
-                Box(Modifier.size(28.dp).clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.secondary).clickable(onClick = onClose), contentAlignment = Alignment.Center) {
+                Box(
+                    Modifier.size(28.dp).clip(RoundedCornerShape(8.dp)).background(c.accent).clickable(enabled = !closing) {
+                        if (reduce) onClose() else {
+                            closing = true
+                            scope.launch { leave.animateTo(1f, tween(420, easing = LinearEasing)); onClose() }
+                        }
+                    },
+                    contentAlignment = Alignment.Center
+                ) {
                     Icon(Icons.Outlined.Close, t("Close"), tint = c.textMuted, modifier = Modifier.size(16.dp))
                 }
             } else {
@@ -144,114 +181,88 @@ fun ImageUploadCard(u: UploadUi, onClose: () -> Unit, modifier: Modifier = Modif
             }
         }
         Spacer(Modifier.height(4.dp))
-        if (u.done) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Outlined.Check, null, tint = success, modifier = Modifier.size(14.dp))
-                Spacer(Modifier.width(4.dp))
+        Row(Modifier.padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (u.done) {
+                Icon(Icons.Outlined.Check, null, tint = c.success, modifier = Modifier.size(14.dp))
+                Spacer(Modifier.width(6.dp))
                 val dims = if (u.width > 0) " · " + ltr("${u.width} × ${u.height}") else ""
-                Text(t("Uploaded") + " · " + ltr(UploadLogic.sizeLabel(u.total)) + dims, color = success, fontSize = 12.sp)
+                Text(t("Uploaded") + " · " + ltr(UploadLogic.sizeLabel(u.total)) + dims, color = c.success, fontSize = 12.sp)
+            } else {
+                Text(ltr("${UploadLogic.mb(u.sent)} ${t("of")} ${UploadLogic.mb(u.total)} MB"), color = c.textMuted, fontSize = 12.sp)
             }
-        } else {
-            Text(ltr("${UploadLogic.mb(u.sent)} ${t("of")} ${UploadLogic.mb(u.total)} MB"), color = c.textMuted, fontSize = 12.sp)
         }
-        Spacer(Modifier.height(8.dp))
-        DitheredBar({ shown.value }, Modifier.fillMaxWidth().height(6.dp))
-    }
-}
-
-/** Mosaics of the picture, built off the draw path: average-colour blocks, a grey copy and a 1-bit copy. */
-private object UploadMosaic {
-    /** The picture at working size (at most 480 px wide) so the mosaics stay cheap. */
-    fun working(src: Bitmap): Bitmap {
-        if (src.width <= 480) return src
-        return Bitmap.createScaledBitmap(src, 480, maxOf(1, (src.height * 480f / src.width).roundToInt()), true)
-    }
-
-    /** One pixel per [block] x [block] square: the average colour of that square (two halving passes keep it an average). */
-    fun mosaic(src: Bitmap, block: Int): Bitmap {
-        if (block <= 1) return src
-        val w = maxOf(1, src.width / block); val h = maxOf(1, src.height / block)
-        val mid = Bitmap.createScaledBitmap(src, w * 2, h * 2, true)
-        return Bitmap.createScaledBitmap(mid, w, h, true)
-    }
-
-    fun grey(src: Bitmap): Bitmap {
-        val out = Bitmap.createBitmap(src.width, src.height, Bitmap.Config.ARGB_8888)
-        val paint = android.graphics.Paint().apply { colorFilter = android.graphics.ColorMatrixColorFilter(android.graphics.ColorMatrix().apply { setSaturation(0f) }) }
-        android.graphics.Canvas(out).drawBitmap(src, 0f, 0f, paint)
-        return out
-    }
-
-    /** Foreground ink where the picture is darker than the middle, paper where it is lighter. */
-    fun oneBit(src: Bitmap, ink: Int, paper: Int): Bitmap {
-        val px = IntArray(src.width * src.height)
-        src.getPixels(px, 0, src.width, 0, 0, src.width, src.height)
-        for (i in px.indices) {
-            val c = px[i]
-            val l = 0.299f * android.graphics.Color.red(c) + 0.587f * android.graphics.Color.green(c) + 0.114f * android.graphics.Color.blue(c)
-            px[i] = if (l < 150f) ink else paper
-        }
-        return Bitmap.createBitmap(px, src.width, src.height, Bitmap.Config.ARGB_8888)
+        Spacer(Modifier.height(10.dp))
+        DitheredBar(progress, Modifier.padding(horizontal = 6.dp).fillMaxWidth().height(8.dp))
     }
 }
 
 /**
- * The picture "re-pixelling" as it uploads. The whole frame starts as a coarse 1-bit mosaic (foreground on card), then
- * a progress front sweeps down it: above the front the picture is a finer, coloured mosaic (finer the further the
- * upload is); below it a coarse grey mosaic remains; the two meet in an ordered-dither band. At 100% it is sharp.
- * The mosaics are small bitmaps drawn upscaled with no filtering; they are rebuilt only when the stage changes, and the
- * canvas redraws only when the front moves a step.
+ * The picture scaled to [w] x [h] pixels, cropped to fill (like `object-fit: cover`). Large pictures are halved first so
+ * the final scale is at most 2:1 and does not alias.
+ */
+internal fun coverPixels(bmp: Bitmap, w: Int, h: Int): Pixels {
+    var src = bmp
+    val k = max(w.toFloat() / bmp.width, h.toFloat() / bmp.height)
+    if (k < 0.5f) src = Bitmap.createScaledBitmap(bmp, max(1, (bmp.width * k * 2).roundToInt()), max(1, (bmp.height * k * 2).roundToInt()), true)
+    val s = max(w.toFloat() / src.width, h.toFloat() / src.height)
+    val dw = src.width * s
+    val dh = src.height * s
+    val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+    val canvas = android.graphics.Canvas(out)
+    canvas.drawColor(android.graphics.Color.WHITE)
+    canvas.drawBitmap(src, null, android.graphics.RectF((w - dw) / 2f, (h - dh) / 2f, (w + dw) / 2f, (h + dh) / 2f), android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG))
+    val px = IntArray(w * h)
+    out.getPixels(px, 0, w, 0, 0, w, h)
+    out.recycle()
+    for (i in px.indices) px[i] = px[i] or (0xFF shl 24)
+    return Pixels(w, h, px)
+}
+
+private fun Pixels.toImage(): ImageBitmap = Bitmap.createBitmap(data, width, height, Bitmap.Config.ARGB_8888).asImageBitmap()
+
+/**
+ * The picture "re-pixelling" as it uploads ([Repixel]). The 1-bit first look is built synchronously so the card is never
+ * blank; the other looks are built off the main thread (Dispatchers.Default); a frame is composed, also off the main
+ * thread, only when the front moves to a new whole percent, and the canvas redraws only then.
  */
 @Composable
-private fun RePixelImage(bmp: Bitmap, fraction: State<Float>, done: Boolean, ink: Color, paper: Color, gap: Color) {
-    val work = remember(bmp) { UploadMosaic.working(bmp) }
-    val stage by remember { derivedStateOf { UploadLogic.mosaicStage(fraction.value) } }
-    val frontStep by remember { derivedStateOf { UploadLogic.frontStep(fraction.value) } }
-    val coarse = remember(work) { UploadMosaic.mosaic(work, UploadLogic.MOSAIC_STEPS[0]) }
-    val coarseGrey = remember(coarse) { UploadMosaic.grey(coarse).asImageBitmap() }
-    val coarseBits = remember(coarse, ink, paper) { UploadMosaic.oneBit(coarse, ink.toArgb(), paper.toArgb()).asImageBitmap() }
-    val fine = remember(work, stage) { UploadMosaic.mosaic(work, UploadLogic.MOSAIC_STEPS[stage]).asImageBitmap() }
-    val full = remember(work) { work.asImageBitmap() }
-    Canvas(Modifier.fillMaxWidth().aspectRatio(1.6f)) {
-        // Cover-crop of a mosaic to the frame: the source rectangle and the destination are the same for every layer.
-        fun cover(img: androidx.compose.ui.graphics.ImageBitmap, quality: FilterQuality) {
-            val frame = size.width / size.height
-            val sw = img.width.toFloat(); val sh = img.height.toFloat()
-            val srcW: Float; val srcH: Float
-            if (sw / sh > frame) { srcH = sh; srcW = sh * frame } else { srcW = sw; srcH = sw / frame }
-            drawImage(
-                img, IntOffset(((sw - srcW) / 2f).roundToInt(), ((sh - srcH) / 2f).roundToInt()),
-                IntSize(srcW.roundToInt().coerceAtLeast(1), srcH.roundToInt().coerceAtLeast(1)),
-                IntOffset.Zero, IntSize(size.width.roundToInt(), size.height.roundToInt()), filterQuality = quality
-            )
-        }
-        val fr = frontStep / UploadLogic.FRONT_STEPS.toFloat()
-        if (done) { cover(full, FilterQuality.Medium); return@Canvas }
-        if (fr < UploadLogic.ONE_BIT_UNTIL) { cover(coarseBits, FilterQuality.None); return@Canvas }
-        cover(coarseGrey, FilterQuality.None)
-        val frontY = size.height * fr
-        clipRect(0f, 0f, size.width, frontY) {
-            cover(fine, FilterQuality.None)
-            // The fine part reads as a pixel grid with gaps while its blocks are still big enough to show them.
-            val cell = size.width / minOf(fine.width.toFloat(), fine.height * (size.width / size.height))
-            if (cell >= 4.dp.toPx() && cell < 11.dp.toPx()) {
-                val line = gap.copy(alpha = 0.4f); val w = 1.dp.toPx()
-                var x = cell; while (x < size.width) { drawLine(line, Offset(x, 0f), Offset(x, frontY), w); x += cell }
-                var y = cell; while (y < frontY) { drawLine(line, Offset(0f, y), Offset(size.width, y), w); y += cell }
+private fun RePixelImage(bmp: Bitmap, progress: () -> Float, reduce: Boolean, ink: Color, paper: Color, modifier: Modifier) {
+    var size by remember { mutableStateOf(IntSize.Zero) }
+    val scale = LocalDensity.current.density
+    val inkArgb = ink.toArgb()
+    val paperArgb = paper.toArgb()
+    val base = remember(bmp, size) { if (size.width > 0 && size.height > 0) coverPixels(bmp, size.width, size.height) else null }
+    val first = remember(base, inkArgb, paperArgb) { base?.let { Repixel.buildFirst(it, inkArgb, paperArgb, scale) } }
+    var frame by remember(first) { mutableStateOf(first?.toImage()) }
+    val stages by produceState<List<Pixels>?>(null, base, inkArgb, paperArgb, reduce) {
+        value = null
+        if (base != null && !reduce) value = withContext(Dispatchers.Default) { Repixel.buildStages(base, inkArgb, paperArgb, scale) }
+    }
+    val sharp = remember(base) { base?.toImage() }
+    LaunchedEffect(stages) {
+        val st = stages ?: return@LaunchedEffect
+        val b = base ?: return@LaunchedEffect
+        val w = b.width
+        val h = b.height
+        val out = IntArray(w * h)
+        // Two bitmaps taking turns, so the one being drawn is never the one being written.
+        val bitmaps = arrayOf(Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888), Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888))
+        var flip = 0
+        snapshotFlow { UploadLogic.frontStep(progress()) }.distinctUntilChanged().collectLatest { step ->
+            val bm = bitmaps[flip]
+            withContext(Dispatchers.Default) {
+                Repixel.composeFrame(st, out, w, h, step / UploadLogic.FRONT_STEPS.toFloat(), scale)
+                bm.setPixels(out, 0, w, 0, 0, w, h)
             }
+            frame = bm.asImageBitmap()
+            flip = flip xor 1
         }
-        // Ordered-dither band: cells of the fine picture thin out over the next stretch below the front.
-        val cell = 6.dp.toPx(); val rows = 5
-        val cols = (size.width / cell).toInt() + 1
-        for (r in 0 until rows) {
-            val top = frontY + r * cell
-            if (top >= size.height) break
-            val density = 1f - (r + 0.5f) / rows
-            for (cx in 0 until cols) {
-                if (UploadLogic.bayer(cx, r) < density) {
-                    clipRect(cx * cell, top, cx * cell + cell, top + cell) { cover(fine, FilterQuality.None) }
-                }
-            }
+    }
+    Canvas(modifier.onSizeChanged { size = it }) {
+        if (reduce) {
+            sharp?.let { drawImage(it, alpha = 0.25f + 0.75f * progress().coerceIn(0f, 1f), filterQuality = FilterQuality.None) }
+        } else {
+            frame?.let { drawImage(it, filterQuality = FilterQuality.None) }
         }
     }
 }
@@ -261,146 +272,295 @@ private fun RePixelImage(bmp: Bitmap, fraction: State<Float>, done: Boolean, ink
 private fun DitheredBar(fractionOf: () -> Float, modifier: Modifier) {
     val track = CoveTheme.extendedColors.border.copy(alpha = 0.5f)
     val ink = MaterialTheme.colorScheme.primary
-    val dots = CoveTheme.extendedColors.textPrimary
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     Canvas(modifier) {
-        val fraction = fractionOf()
-        drawRoundRect(track, size = size, cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.height / 2))
-        val w = size.width * fraction
-        drawRect(ink, Offset.Zero, Size(w, size.height))
-        if (fraction in 0.001f..0.999f) {
-            val dot = size.height / 3f
-            val span = minOf(size.width - w, 28.dp.toPx())
-            var x = w
-            var col = 0
-            while (x < w + span) {
-                val density = 1f - (x - w) / span
-                var row = 0
-                var y = 0f
-                while (y < size.height) {
-                    if (((col + row) % 2 == 0) && ((col * 7 + row * 3) % 10) / 10f < density) drawRect(dots, Offset(x, y), Size(dot, dot))
-                    y += dot; row++
+        val fraction = fractionOf().coerceIn(0f, 1f)
+        val mirror = if (rtl) -1f else 1f
+        scale(mirror, 1f, Offset(size.width / 2f, size.height / 2f)) {
+            drawRoundRect(track, size = size, cornerRadius = CornerRadius(2.dp.toPx()))
+            val edge = if (fraction >= 1f) 0f else 18.dp.toPx()
+            val solid = (size.width * fraction - edge).coerceAtLeast(0f)
+            drawRoundRect(ink, Offset.Zero, Size(solid, size.height), CornerRadius(2.dp.toPx()))
+            if (edge > 0f && fraction > 0f) {
+                val dot = size.height / 3f
+                val span = min(edge, size.width - solid)
+                var x = solid
+                var col = 0
+                while (x < solid + span) {
+                    val density = 1f - (x - solid) / span
+                    var row = 0
+                    var y = 0f
+                    while (y < size.height) {
+                        if (((col + row) % 2 == 0) && ((col * 7 + row * 3) % 10) / 10f < density) drawRect(ink, Offset(x, y), Size(dot, dot))
+                        y += dot; row++
+                    }
+                    x += dot; col++
                 }
-                x += dot; col++
             }
         }
     }
 }
 
+// ---------------------------------------------------------------------------------------------------------------------
+// File pill
+// ---------------------------------------------------------------------------------------------------------------------
+
+private val PILL_H = 60.dp
+private val PILL_BLOB = 52.dp
+private val PILL_ICON_W = 30.dp
+private val PILL_SEGMENT = 44.dp
+private val PILL_INSET = 7.dp
+private const val PILL_LABEL_SP = 14
+
 /**
- * File upload pill: a capsule with a cloud-upload segment and a label segment. A document icon with its type badge
- * slides along the pill with the percentage above it (amber near the end). On completion the pill fills green from the
- * start edge, then shrinks to a compact "Uploaded" pill with a small bubble burst. Under reduced motion it just
- * switches between states.
+ * The capsule and the bulges around the document as ONE outline: the capsule united with a bump above and below
+ * [centre] (the web's goo filter, drawn as a merged path, no blur per frame). A rounded bulb sits on the document and a
+ * flared foot on each flat side melts it into the capsule; near a rounded end of the capsule the bulb alone is used.
+ *
+ * @param bumpTop height of the bump above the capsule, 0 for none.
+ * @param bumpBottom height of the bump below the capsule.
+ */
+internal fun pillOutline(w: Float, h: Float, centre: Float, blob: Float, bumpTop: Float, bumpBottom: Float): Path {
+    val r = h / 2f
+    val capsule = Path().apply { addRoundRect(androidx.compose.ui.geometry.RoundRect(0f, 0f, w, h, CornerRadius(r))) }
+    if (bumpTop <= 0.5f && bumpBottom <= 0.5f) return capsule
+    val bw = blob * 0.55f
+    val sw = blob * 0.9f
+    // A flared foot is only used where it lands on the flat part of the capsule.
+    val leftFoot = centre - bw >= r * 0.6f
+    val rightFoot = centre + bw <= w - r * 0.6f
+    fun bump(height: Float, down: Boolean): Path {
+        // The bump below the capsule is the one above, mirrored about the middle of the capsule.
+        fun y(v: Float) = if (down) h - v else v
+        val bulb = Path().apply {
+            addRoundRect(androidx.compose.ui.geometry.RoundRect(centre - sw / 2f, min(y(-height), r), centre + sw / 2f, max(y(-height), r), CornerRadius(sw / 2f)))
+        }
+        var out = bulb
+        if (leftFoot) {
+            val x0 = centre - bw
+            out = Path.combine(PathOperation.Union, out, Path().apply {
+                moveTo(x0, y(0f))
+                cubicTo(x0 + bw * 0.5f, y(0f), centre - bw * 0.3f, y(-height), centre, y(-height))
+                lineTo(centre, r); lineTo(x0, r); close()
+            })
+        }
+        if (rightFoot) {
+            val x1 = centre + bw
+            out = Path.combine(PathOperation.Union, out, Path().apply {
+                moveTo(centre, y(-height))
+                cubicTo(centre + bw * 0.3f, y(-height), x1 - bw * 0.5f, y(0f), x1, y(0f))
+                lineTo(x1, r); lineTo(centre, r); close()
+            })
+        }
+        return out
+    }
+    var out = capsule
+    if (bumpTop > 0.5f) out = Path.combine(PathOperation.Union, out, bump(bumpTop, false))
+    if (bumpBottom > 0.5f) out = Path.combine(PathOperation.Union, out, bump(bumpBottom, true))
+    return out
+}
+
+private fun DrawScope.pillSurface(path: Path, fill: Color, edge: Color, glow: Color) {
+    // Soft drop shadow: a few strokes of growing width, shifted down, at low alpha (cheaper than a blur).
+    translate(top = 7.dp.toPx()) {
+        for (k in 1..6) drawPath(path, glow.copy(alpha = glow.alpha * 0.10f), style = Stroke(k * 2.dp.toPx(), join = StrokeJoin.Round))
+        drawPath(path, glow.copy(alpha = glow.alpha * 0.18f))
+    }
+    drawPath(path, fill)
+    drawPath(path, edge, style = Stroke(0.75.dp.toPx()))
+}
+
+private val EaseOutBack = CubicBezierEasing(0.34f, 1.4f, 0.64f, 1f)
+private val EaseOutSoft = CubicBezierEasing(0f, 0f, 0.58f, 1f)
+
+/**
+ * File upload pill (the web client's), while uploading ONE capsule with no divider. The document bulges out of the
+ * outline and slides along it with the progress, under the file name, which sits start-aligned after the cloud glyph; the
+ * percentage rides above it (muted, warning from 70%, success at 100%). At 100% the bulb reaches the end, then the success
+ * colour fills the capsule from the start side with a check, and it settles into a compact "Uploaded" pill with a few
+ * bubbles. Under reduced motion the states just switch. Mirrors in right-to-left layouts.
  */
 @Composable
 fun FileUploadPill(u: UploadUi, modifier: Modifier = Modifier) {
     val c = CoveTheme.extendedColors
     val reduce = rememberReduceMotion()
-    val shown = animateFloatAsState(u.fraction, tween(if (reduce) 0 else 250), label = "pillFraction")
-    var compact by remember(u) { mutableStateOf(false) }
-    val fill = animateFloatAsState(if (u.done) 1f else 0f, tween(if (reduce) 0 else 450, easing = FastOutSlowInEasing), label = "pillFill")
-    // Derived so the pill recomposes when the whole percent or the phase changes, not on every animation frame.
-    val percent by remember { derivedStateOf { UploadLogic.percent(shown.value) } }
-    val tone by remember { derivedStateOf { UploadLogic.percentTone(shown.value) } }
-    val travelling by remember { derivedStateOf { fill.value < 1f } }
-    LaunchedEffect(u.done) { if (u.done) { kotlinx.coroutines.delay(if (reduce) 400 else 900); compact = true } }
-    val ringShape = RoundedCornerShape(50)
-    val sheet = MaterialTheme.colorScheme.surface
-    val track = MaterialTheme.colorScheme.secondary
-    val success = c.success
-    val warning = c.warning
-    Box(modifier.padding(vertical = 14.dp)) {
-        if (compact) {
-            Box {
-                Row(
-                    Modifier.shadow(6.dp, ringShape, clip = false).clip(ringShape).background(sheet).padding(3.dp).clip(ringShape).background(success).padding(horizontal = 16.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(Icons.Outlined.Check, null, tint = Color.White, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(t("Uploaded"), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val progress = animateFloatAsState(u.fraction, tween(if (reduce) 0 else 260, easing = LinearEasing), label = "pillFraction")
+    val hold = remember { Animatable(0f) }
+    LaunchedEffect(u.done) { hold.animateTo(if (u.done) 0f else 1f, tween(if (reduce) 0 else 500, easing = EaseOutBack)) }
+    val fill = animateFloatAsState(if (u.done) 1f else 0f, tween(if (reduce) 0 else 600, easing = EaseOutSoft), label = "pillFill")
+    var shrunk by remember(u) { mutableStateOf(false) }
+    LaunchedEffect(u.done) { if (u.done) { delay(if (reduce) 0 else 650); shrunk = true } }
+    val shrink = animateFloatAsState(if (shrunk) 1f else 0f, tween(if (reduce) 0 else 450, easing = CubicBezierEasing(0.34f, 1.3f, 0.64f, 1f)), label = "pillShrink")
+    val nameAlpha = animateFloatAsState(if (u.done || u.fraction >= 1f) 0f else 1f, tween(if (reduce) 0 else 300), label = "pillName")
+    val bubbles = remember(u) { List(PILL_BUBBLES.size) { Animatable(0f) } }
+    LaunchedEffect(shrunk) {
+        if (shrunk && !reduce) PILL_BUBBLES.forEachIndexed { i, b -> launch { delay(b.delay.toLong()); bubbles[i].animateTo(1f, tween(900, easing = EaseOutSoft)) } }
+    }
+    val percent by remember { androidx.compose.runtime.derivedStateOf { UploadLogic.percent(progress.value) } }
+    val tone by remember { androidx.compose.runtime.derivedStateOf { UploadLogic.percentTone(progress.value) } }
+    val surface = c.card
+    val segment = MaterialTheme.colorScheme.secondary
+
+    BoxWithConstraints(modifier.fillMaxWidth().padding(top = 30.dp, bottom = 14.dp), contentAlignment = Alignment.Center) {
+        val full = min(maxWidth.value, 280f)
+        val width = (full + (150f - full) * shrink.value).dp
+        val labelStyle = TextStyle(fontSize = PILL_LABEL_SP.sp)
+        Box(Modifier.width(width).height(PILL_H)) {
+            // Outline layer: capsule and bulges fused into one path, then the inner segment (a single capsule, no divider).
+            Box(Modifier.fillMaxSize().drawBehind {
+                val w = size.width
+                val h = size.height
+                val blob = PILL_BLOB.toPx()
+                val travel = max(0f, w - blob) * progress.value.coerceIn(0f, 1f)
+                val bump = (h * 0.2f).roundToInt() * hold.value.coerceIn(0f, 1.3f)
+                val path = pillOutline(w, h, blob / 2f + travel, blob, bump, bump)
+                scale(if (rtl) -1f else 1f, 1f, Offset(w / 2f, h / 2f)) {
+                    pillSurface(path, surface, c.border, c.textPrimary.copy(alpha = 0.16f))
+                    val inset = PILL_INSET.toPx()
+                    val a = 1f - shrink.value
+                    if (a > 0f) drawRoundRect(segment.copy(alpha = a), Offset(inset, inset), Size(w - inset * 2, h - inset * 2), CornerRadius((h - inset * 2) / 2f))
                 }
-                if (!reduce) BubbleBurst(Modifier.align(Alignment.TopEnd), success)
+            })
+            // The upload glyph at the start of the capsule.
+            Box(
+                Modifier.align(Alignment.CenterStart).padding(start = PILL_INSET).width(PILL_SEGMENT)
+                    .graphicsLayer { alpha = (1f - shrink.value) * (1f - fill.value) },
+                contentAlignment = Alignment.Center
+            ) { Icon(Icons.Outlined.CloudUpload, null, tint = c.textPrimary, modifier = Modifier.size(17.dp)) }
+            // The document and its percentage, sliding along the capsule (under the file name).
+            Box(
+                Modifier.align(Alignment.CenterStart).width(PILL_BLOB)
+                    .offset { IntOffset((max(0f, width.toPx() - PILL_BLOB.toPx()) * progress.value.coerceIn(0f, 1f)).roundToInt(), 0) },
+                contentAlignment = Alignment.Center
+            ) {
+                // Separate layers: a faded layer is clipped to its own bounds, and the percentage sits outside the capsule.
+                Text(
+                    "$percent%", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false,
+                    color = when (tone) { UploadLogic.PercentTone.Success -> c.success; UploadLogic.PercentTone.Warning -> c.warning; else -> c.textMuted },
+                    style = TextStyle(textDirection = TextDirection.Ltr),
+                    modifier = Modifier.offset(y = (-34).dp).graphicsLayer { alpha = hold.value.coerceIn(0f, 1f) }
+                )
+                DocumentIcon(
+                    u.name,
+                    Modifier.width(PILL_ICON_W).height(PILL_ICON_W * 1.25f)
+                        .graphicsLayer { alpha = 0.62f * hold.value.coerceIn(0f, 1f); translationY = -(1f - hold.value.coerceIn(0f, 1f)) * 1.2f * PILL_ICON_W.toPx() }
+                )
             }
-        } else {
-            BoxWithConstraints(Modifier.fillMaxWidth().widthIn(max = 360.dp)) {
-                val barW = maxWidth
-                val iconW = 34.dp
-                Row(
-                    Modifier.fillMaxWidth().shadow(6.dp, ringShape, clip = false).clip(ringShape).background(sheet).padding(4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+            // The file name, start-aligned just after the cloud glyph, above the document.
+            Text(
+                u.name, color = c.textPrimary, fontSize = PILL_LABEL_SP.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                style = labelStyle.copy(textDirection = TextDirection.Content),
+                modifier = Modifier.align(Alignment.CenterStart).padding(start = PILL_INSET + PILL_SEGMENT + 20.dp, end = PILL_INSET + 20.dp)
+                    .graphicsLayer { alpha = nameAlpha.value * (1f - shrink.value) }
+            )
+            // Success fill, growing from the start side; the "Uploaded" label shows once the pill has shrunk.
+            Box(Modifier.fillMaxSize().padding(PILL_INSET).clip(CircleShape)) {
+                Box(
+                    Modifier.fillMaxSize().graphicsLayer {
+                        transformOrigin = TransformOrigin(if (rtl) 1f else 0f, 0.5f)
+                        if (reduce) alpha = fill.value else scaleX = fill.value
+                    }.background(c.success),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Box(Modifier.size(width = 52.dp, height = 44.dp).clip(RoundedCornerShape(topStartPercent = 50, bottomStartPercent = 50, topEndPercent = 20, bottomEndPercent = 20)).background(track), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Outlined.CloudUpload, null, tint = c.textPrimary, modifier = Modifier.size(20.dp))
-                    }
-                    Box(Modifier.weight(1f).height(44.dp).clip(RoundedCornerShape(topStartPercent = 20, bottomStartPercent = 20, topEndPercent = 50, bottomEndPercent = 50)).background(track), contentAlignment = Alignment.CenterStart) {
-                        // Green sweep on completion, drawn behind the label without recomposing.
-                        Box(Modifier.matchParentSize().drawBehind { drawRect(success, size = Size(size.width * fill.value, size.height)) })
-                        Text(u.name, color = c.textPrimary, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 20.dp).graphicsLayer { alpha = 1f - fill.value })
-                        // The big check that replaces the name once the pill is solid success.
-                        Icon(Icons.Outlined.Check, null, tint = Color.White, modifier = Modifier.align(Alignment.Center).size(30.dp).graphicsLayer { alpha = fill.value })
+                    Row(Modifier.graphicsLayer { alpha = shrink.value }, verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Outlined.Check, null, tint = c.successForeground, modifier = Modifier.size(15.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(t("Uploaded"), color = c.successForeground, fontSize = PILL_LABEL_SP.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                     }
                 }
-                // The right end swells into a bulb as the upload nears 100% (success once it is done).
-                Box(Modifier.matchParentSize().drawBehind {
-                    val b = UploadLogic.bulb(shown.value)
-                    if (b > 0f) {
-                        val r = 10.dp.toPx() + 14.dp.toPx() * b
-                        val centre = Offset(size.width - 30.dp.toPx(), size.height / 2f)
-                        drawCircle(sheet, r + 4.dp.toPx(), centre)
-                        drawCircle(if (fill.value > 0f) success else track, r, centre)
-                    }
-                })
-                if (travelling) {
-                    val travel = barW - iconW - 16.dp
-                    Column(
-                        Modifier.offset { androidx.compose.ui.unit.IntOffset((8.dp + travel * shown.value).roundToPx(), (-14).dp.roundToPx()) }
-                            .graphicsLayer { alpha = 1f - fill.value },
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(
-                            "$percent%", fontSize = 11.sp, fontWeight = FontWeight.Medium,
-                            color = when (tone) { UploadLogic.PercentTone.Success -> success; UploadLogic.PercentTone.Warning -> warning; else -> c.textMuted }, modifier = Modifier.width(iconW), textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                        )
-                        Box(Modifier.offset(y = 2.dp)) { DocumentIcon(u.name, Modifier.size(width = iconW, height = 44.dp)) }
-                    }
+            }
+            // The big check that pops in while the fill is solid and the pill has not shrunk yet.
+            Icon(
+                Icons.Outlined.Check, null, tint = c.successForeground,
+                modifier = Modifier.align(Alignment.Center).size(24.dp).graphicsLayer {
+                    val k = fill.value * (1f - shrink.value)
+                    alpha = k; scaleX = 0.5f + 0.5f * k; scaleY = 0.5f + 0.5f * k
+                }
+            )
+            // Bubbles that rise off the compact pill.
+            if (shrunk) Canvas(Modifier.fillMaxSize()) {
+                PILL_BUBBLES.forEachIndexed { i, b ->
+                    val t = bubbles[i].value
+                    if (t <= 0f) return@forEachIndexed
+                    val alpha = if (t < 0.25f) t / 0.25f else 1f - (t - 0.25f) / 0.75f
+                    val x = size.width * b.x / 100f
+                    val centre = Offset(if (rtl) size.width - x else x, -1.dp.toPx() + (6f - 40f * t).dp.toPx() + b.size.dp.toPx() / 2f)
+                    val radius = b.size.dp.toPx() / 2f * (0.4f + 0.6f * t)
+                    drawCircle(c.success.copy(alpha = 0.2f * alpha), radius, centre)
+                    drawCircle(c.success.copy(alpha = 0.6f * alpha), radius, centre, style = Stroke(1.dp.toPx()))
                 }
             }
         }
     }
 }
 
-/** Little bubbles rising off the corner of the finished pill. */
+private class PillBubble(val x: Float, val delay: Int, val size: Float)
+
+private val PILL_BUBBLES = listOf(PillBubble(78f, 0, 9f), PillBubble(88f, 90, 6f), PillBubble(70f, 170, 5f))
+
+/** Theme colours of a document icon's badge: background and text, by file kind (the web `badgeClass`). */
 @Composable
-private fun BubbleBurst(modifier: Modifier, color: Color) {
-    val t = animateFloatAsState(1f, tween(900), label = "burst")
-    Box(modifier.size(24.dp).offset(x = 4.dp, y = (-14).dp)) {
-        listOf(Triple(2.dp, 12f, 6.dp), Triple(10.dp, 22f, 9.dp), Triple(16.dp, 8f, 5.dp)).forEach { (x, rise, d) ->
-            Box(
-                Modifier.offset(x = x).size(d).graphicsLayer { translationY = -rise * t.value * density; alpha = 1f - t.value * 0.8f }.clip(CircleShape)
-                    .background(color.copy(alpha = 0.25f)).border(1.dp, color, CircleShape)
-            )
-        }
+private fun badgeColors(kind: UploadLogic.Kind): Pair<Color, Color> {
+    val c = CoveTheme.extendedColors
+    val scheme = MaterialTheme.colorScheme
+    return when (kind) {
+        UploadLogic.Kind.Pdf -> scheme.error to scheme.onError
+        UploadLogic.Kind.Doc -> scheme.primary to scheme.onPrimary
+        UploadLogic.Kind.Sheet -> c.success to c.successForeground
+        UploadLogic.Kind.Slides -> c.warning to (if (c.warning.luminance() > 0.5f) Color(0xFF1A1200) else Color.White)
+        UploadLogic.Kind.Other -> c.textMuted to c.chatCanvas
     }
 }
+
+private fun Color.luminance(): Float = 0.299f * red + 0.587f * green + 0.114f * blue
 
 /**
- * A document icon: a white sheet with grey text lines and a type-coloured badge showing the extension. Used by the pill,
- * the pending preview and the document bubbles.
+ * A document icon (the web `FileTypeIcon`): a 4:5 page with a folded corner, grey text lines and a badge showing the
+ * extension, coloured by file kind from theme tokens. Used by the pill, the pending preview and the document bubbles.
  */
 @Composable
 fun DocumentIcon(name: String, modifier: Modifier = Modifier) {
-    val color = Color(UploadLogic.typeColor(name))
-    val ink = CoveTheme.extendedColors.textMuted.copy(alpha = 0.35f)
-    Box(modifier.clip(RoundedCornerShape(6.dp)).background(Color.White).border(1.dp, Color.Black.copy(alpha = 0.12f), RoundedCornerShape(6.dp))) {
-        Column(Modifier.padding(start = 5.dp, top = 6.dp, end = 5.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Box(Modifier.fillMaxWidth(0.8f).height(2.dp).background(ink))
-            Box(Modifier.fillMaxWidth().height(2.dp).background(ink))
-            Box(Modifier.fillMaxWidth(0.6f).height(2.dp).background(ink))
+    val c = CoveTheme.extendedColors
+    val (badgeBg, badgeFg) = badgeColors(UploadLogic.kind(name))
+    val page = c.popover
+    val edge = c.border
+    val lines = c.textMuted.copy(alpha = 0.25f)
+    BoxWithConstraints(modifier) {
+        val w = maxWidth
+        val h = maxHeight
+        Canvas(Modifier.fillMaxSize()) {
+            val k = size.width / 44f
+            scale(k, k, Offset.Zero) {
+                val outline = Path().apply {
+                    moveTo(5f, 1.5f); lineTo(29.5f, 1.5f); lineTo(42.5f, 14.5f); lineTo(42.5f, 50f)
+                    arcTo(Rect(35.5f, 46.5f, 42.5f, 53.5f), 0f, 90f, false)
+                    lineTo(5f, 53.5f)
+                    arcTo(Rect(1.5f, 46.5f, 8.5f, 53.5f), 90f, 90f, false)
+                    lineTo(1.5f, 5f)
+                    arcTo(Rect(1.5f, 1.5f, 8.5f, 8.5f), 180f, 90f, false)
+                    close()
+                }
+                translate(top = 1f) { drawPath(outline, Color.Black.copy(alpha = 0.10f)) }
+                drawPath(outline, page)
+                drawPath(outline, edge, style = Stroke(1.5f))
+                val fold = Path().apply {
+                    moveTo(29.5f, 1.5f); lineTo(29.5f, 11f)
+                    arcTo(Rect(29.5f, 7.5f, 36.5f, 14.5f), 180f, -90f, false)
+                    lineTo(42.5f, 14.5f)
+                }
+                drawPath(fold, edge, style = Stroke(1.5f))
+                drawRoundRect(lines, Offset(8f, 14f), Size(19f, 3f), CornerRadius(1.5f))
+                drawRoundRect(lines, Offset(8f, 21f), Size(26f, 3f), CornerRadius(1.5f))
+                drawRoundRect(lines, Offset(8f, 28f), Size(15f, 3f), CornerRadius(1.5f))
+            }
         }
+        val fontSp = max(6f, (w.value * 0.2f).roundToInt().toFloat())
         Text(
-            UploadLogic.badge(name), color = Color.White, fontSize = 7.sp, fontWeight = FontWeight.Bold, maxLines = 1,
-            modifier = Modifier.align(Alignment.BottomStart).padding(start = 3.dp, bottom = 4.dp).clip(RoundedCornerShape(3.dp)).background(color).padding(horizontal = 3.dp, vertical = 1.dp)
+            UploadLogic.badge(name), color = badgeFg, fontSize = fontSp.sp, lineHeight = fontSp.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false,
+            letterSpacing = 0.4.sp, style = TextStyle(textDirection = TextDirection.Ltr),
+            modifier = Modifier.align(Alignment.BottomStart).padding(start = w * 0.12f, bottom = h * 0.10f)
+                .clip(RoundedCornerShape(3.dp)).background(badgeBg).padding(horizontal = (fontSp * 0.28f).dp, vertical = (fontSp * 0.08f).dp)
         )
     }
 }
@@ -439,6 +599,6 @@ private fun Modifier.drawDots(dot: Color, dash: Color): Modifier = this.drawBehi
     }
     drawRoundRect(
         dash, style = Stroke(1.2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()))),
-        cornerRadius = androidx.compose.ui.geometry.CornerRadius(14.dp.toPx())
+        cornerRadius = CornerRadius(14.dp.toPx())
     )
 }

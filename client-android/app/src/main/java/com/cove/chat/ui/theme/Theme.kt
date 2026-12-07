@@ -64,6 +64,8 @@ data class CoveExtendedColors(
     val dark: Boolean = true,
     /** Primary-foreground, for text on solid primary pills. */
     val primaryForeground: Color = Color.White,
+    /** Text and icons on a solid success fill. */
+    val successForeground: Color = Color.White,
 )
 
 private val DarkExtendedColors = CoveExtendedColors(
@@ -275,7 +277,7 @@ private fun extendedColorsFor(r: ResolvedTheme): CoveExtendedColors {
         link = c("link"), tick = c("tick"),
         messageOwn = c("message-own"), messageOwnForeground = c("message-own-foreground"),
         messageIncoming = c("message-incoming"), messageIncomingForeground = c("message-incoming-foreground"),
-        input = c("input"), ring = c("ring"), dark = r.mode == ThemeMode.Dark, primaryForeground = c("primary-foreground"),
+        input = c("input"), ring = c("ring"), dark = r.mode == ThemeMode.Dark, primaryForeground = c("primary-foreground"), successForeground = c("success-foreground"),
     )
 }
 
