@@ -1,10 +1,10 @@
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, ImageIcon, Upload, X } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 import { useUploadStats } from '../hooks/use-upload-stats';
-import { usePointerOver } from '../hooks/use-pointer-over';
+import { usePointerOver, type DragPoint } from '../hooks/use-pointer-over';
 import { formatBytes, formatEta, formatLoadedOfTotal, formatSpeed, middleEllipsis } from '../utils/upload-format';
 import { DitherCanvas } from './dither-canvas';
 import { DotGrid } from './dot-grid';
@@ -165,8 +165,12 @@ export const ImageDropCard = ({ maxMB, onBrowse, onFiles, dragging = false, drag
 	const { t } = useTranslation();
 	const ref = useRef<HTMLDivElement>(null);
 	const panelRef = useRef<HTMLDivElement>(null);
-	const point = usePointerOver(panelRef, dragging || !!onFiles);
-	const over = !!point?.over;
+	const chip = useRef<HTMLDivElement>(null);
+	// The drag chip follows the pointer by moving its transform, once per frame, without re-rendering the card.
+	const moveChip = useCallback((p: DragPoint | null) => {
+		if (p && chip.current) chip.current.style.transform = `translate3d(${Math.round(p.x + 18)}px, ${Math.round(p.y + 12)}px, 0) rotate(-4deg)`;
+	}, []);
+	const { over, point } = usePointerOver(panelRef, dragging || !!onFiles, 0, moveChip);
 	const [ownOver, setOwnOver] = useState(false);
 
 	return (
@@ -205,7 +209,7 @@ export const ImageDropCard = ({ maxMB, onBrowse, onFiles, dragging = false, drag
 					)}
 				>
 					<div className="absolute inset-0 overflow-hidden rounded-[19px]">
-						<DotGrid pointer={point?.over ? { x: point.x, y: point.y } : null} className="block text-foreground" />
+						<DotGrid point={point} active={over} className="block text-foreground" />
 					</div>
 					<div className="absolute inset-0 flex flex-col items-center justify-center gap-0 px-4 text-center">
 						<span className="mb-4 flex h-[52px] w-[52px] items-center justify-center rounded-2xl bg-popover text-foreground shadow-[0_2px_10px_rgba(0,0,0,0.12)]">
@@ -228,10 +232,15 @@ export const ImageDropCard = ({ maxMB, onBrowse, onFiles, dragging = false, drag
 							· {typesLabel ?? t('uploads.image_types')}, {t('uploads.up_to', { size: maxMB })}
 						</span>
 					</div>
-					{over && point && (
+					{over && (
 						<div
-							className="pointer-events-none absolute z-20 flex -rotate-[4deg] items-center gap-2 rounded-lg bg-popover py-1.5 pe-3 ps-1.5 shadow-[0_6px_20px_rgba(0,0,0,0.22)] ring-1 ring-border/60 animate-in fade-in zoom-in-95 duration-150 motion-reduce:animate-none"
-							style={{ left: point.x + 18, top: point.y + 12 }}
+							ref={(el) => {
+								chip.current = el;
+								// First frame: place it where the pointer already is, before the next move arrives.
+								if (el) moveChip(point.current);
+							}}
+							className="pointer-events-none absolute top-0 z-20 flex items-center gap-2 rounded-lg bg-popover py-1.5 pe-3 ps-1.5 shadow-[0_6px_20px_rgba(0,0,0,0.22)] ring-1 ring-border/60 will-change-transform"
+							style={{ left: 0 }}
 							data-testid="drag-chip"
 						>
 							<span className="flex h-7 w-7 items-center justify-center rounded-md bg-muted text-muted-foreground">

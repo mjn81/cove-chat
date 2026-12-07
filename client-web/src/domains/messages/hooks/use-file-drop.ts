@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { classifyDrop, dragHasFiles, type DropKind } from '@/domains/uploads/utils/drop-routing';
 
@@ -18,25 +18,44 @@ export function useFileDrop(onFiles: (files: File[]) => void) {
 	const [isDragging, setIsDragging] = useState(false);
 	const [kind, setKind] = useState<DropKind>('file');
 	const [mime, setMime] = useState('');
+	// dragover fires every few milliseconds. Mirror the state in a ref and set it only on change, so a long drag
+	// re-renders the chat once, not on every event.
+	const seen = useRef({ dragging: false, kind: 'file' as DropKind, mime: '' });
 
 	useEffect(() => {
 		const onDragOver = (e: DragEvent) => {
 			if (!dragHasFiles(e.dataTransfer?.types) || inOwnZone(e)) return;
 			e.preventDefault();
-			setIsDragging(true);
-			if (e.dataTransfer?.items) {
+			const cur = seen.current;
+			if (!cur.dragging) {
+				cur.dragging = true;
+				setIsDragging(true);
+			}
+			if (e.dataTransfer?.items && e.dataTransfer.items.length) {
 				const items = Array.from(e.dataTransfer.items);
-				setKind(classifyDrop(items));
-				setMime(items.find((i) => i.kind === 'file')?.type ?? '');
+				const nextKind = classifyDrop(items);
+				const nextMime = items.find((i) => i.kind === 'file')?.type ?? '';
+				if (nextKind !== cur.kind) {
+					cur.kind = nextKind;
+					setKind(nextKind);
+				}
+				if (nextMime !== cur.mime) {
+					cur.mime = nextMime;
+					setMime(nextMime);
+				}
 			}
 		};
 		// relatedTarget is null only when the pointer leaves the window itself.
 		const onDragLeave = (e: DragEvent) => {
-			if (e.relatedTarget === null) setIsDragging(false);
+			if (e.relatedTarget === null) {
+				seen.current.dragging = false;
+				setIsDragging(false);
+			}
 		};
 		const onDrop = (e: DragEvent) => {
 			if (inOwnZone(e)) return;
 			e.preventDefault();
+			seen.current.dragging = false;
 			setIsDragging(false);
 			if (e.dataTransfer?.files?.length) onFiles(Array.from(e.dataTransfer.files));
 		};

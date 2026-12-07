@@ -25,7 +25,7 @@ interface Props {
 export const UploadDropOverlay = ({ kind, mime = '', target, maxMB }: Props) => {
 	const { t } = useTranslation();
 	const slot = useRef<HTMLDivElement>(null);
-	const point = usePointerOver(slot, true, kind === 'file' ? 36 : 0);
+	const { over } = usePointerOver(slot, true, kind === 'file' ? 36 : 0);
 
 	return (
 		<div
@@ -37,7 +37,7 @@ export const UploadDropOverlay = ({ kind, mime = '', target, maxMB }: Props) => 
 				{kind === 'image' ? (
 					<ImageDropCard maxMB={maxMB} dragging />
 				) : (
-					<FileDropPill phase={point?.over ? 'over' : 'idle'} iconName={`file.${extFromMime(mime)}`} hint={t('uploads.release')} />
+					<FileDropPill phase={over ? 'over' : 'idle'} iconName={`file.${extFromMime(mime)}`} hint={t('uploads.release')} />
 				)}
 			</div>
 			{target && <p className="text-[13px] font-medium text-muted-foreground">{t('composer.upload_to', { target })}</p>}

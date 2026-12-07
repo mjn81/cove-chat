@@ -26,6 +26,8 @@ export const DitherCanvas = ({ src, progress, onSize, className }: DitherCanvasP
 	const ref = useRef<HTMLCanvasElement>(null);
 	const img = useRef<HTMLImageElement | null>(null);
 	const scaled = useRef<ImageData | null>(null);
+	const output = useRef<ImageData | null>(null);
+	const raf = useRef(0);
 	const latest = useRef(progress);
 	const paintRef = useRef<() => void>(() => {});
 
@@ -49,6 +51,8 @@ export const DitherCanvas = ({ src, progress, onSize, className }: DitherCanvasP
 			const dpr = Math.min(window.devicePixelRatio || 1, 2);
 			const w = Math.round(canvas.clientWidth * dpr);
 			const h = Math.round(canvas.clientHeight * dpr);
+			// Same size as already prepared (the observer also fires for position changes): nothing to redo.
+			if (scaled.current && canvas.width === w && canvas.height === h) return;
 			canvas.width = w;
 			canvas.height = h;
 			const scale = Math.max(w / image.naturalWidth, h / image.naturalHeight);
@@ -56,9 +60,11 @@ export const DitherCanvas = ({ src, progress, onSize, className }: DitherCanvasP
 			const dh = image.naturalHeight * scale;
 			ctx.drawImage(image, (w - dw) / 2, (h - dh) / 2, dw, dh);
 			scaled.current = ctx.getImageData(0, 0, w, h);
+			// One output buffer per size, reused by every frame instead of allocating a few MB per progress tick.
+			output.current = ctx.createImageData(w, h);
 		};
 
-		paintRef.current = () => {
+		const draw = () => {
 			const base = scaled.current;
 			if (!base) return;
 			const p = latest.current / 100;
@@ -67,9 +73,19 @@ export const DitherCanvas = ({ src, progress, onSize, className }: DitherCanvasP
 				canvas.style.opacity = String(0.25 + 0.75 * p);
 				return;
 			}
-			const out = ctx.createImageData(base.width, base.height);
+			const out = output.current;
+			if (!out) return;
 			developFrame(base, out, p, toRgb(getComputedStyle(canvas).color));
 			ctx.putImageData(out, 0, 0);
+		};
+		// Progress can arrive faster than frames: paint at most once per frame, with the newest value.
+		paintRef.current = () => {
+			if (!raf.current) {
+				raf.current = requestAnimationFrame(() => {
+					raf.current = 0;
+					draw();
+				});
+			}
 		};
 
 		const image = new Image();
@@ -89,9 +105,12 @@ export const DitherCanvas = ({ src, progress, onSize, className }: DitherCanvasP
 		ro.observe(canvas);
 		return () => {
 			alive = false;
+			cancelAnimationFrame(raf.current);
+			raf.current = 0;
 			ro.disconnect();
 			img.current = null;
 			scaled.current = null;
+			output.current = null;
 			paintRef.current = () => {};
 		};
 		// onSize is read once, at load.

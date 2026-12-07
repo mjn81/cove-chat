@@ -61,6 +61,9 @@ export const FileDropPill = ({ phase, fileName = '', iconName, kind, progress = 
 	const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
 	const gooId = `cove-goo-${useId().replace(/\W/g, '')}`;
 	const [compactDone, setCompactDone] = useState(false);
+	// The goo filter re-rasterises its layer every frame it moves, so it is on only while the blob exists: from the
+	// moment a file is held until the retract transition has finished. Idle and finished pills carry no filter.
+	const [gooOn, setGooOn] = useState(false);
 
 	useEffect(() => {
 		if (phase !== 'done') return;
@@ -74,6 +77,16 @@ export const FileDropPill = ({ phase, fileName = '', iconName, kind, progress = 
 	const shrunk = phase === 'done' && compactDone;
 	const filled = phase === 'done';
 	const holding = phase === 'over' || phase === 'uploading';
+
+	useEffect(() => {
+		if (holding) {
+			// eslint-disable-next-line react-hooks/set-state-in-effect
+			setGooOn(true);
+			return;
+		}
+		const timer = setTimeout(() => setGooOn(false), reduced ? 0 : 600);
+		return () => clearTimeout(timer);
+	}, [holding, reduced]);
 	const slide = phase === 'uploading' ? Math.min(100, Math.max(0, progress)) / 100 : 0;
 	const pill = compact ? { h: 60, icon: 30, blob: 52, text: 'text-[14px]' } : { h: 84, icon: 42, blob: 70, text: 'text-[21px]' };
 	const iconW = pill.icon;
@@ -99,7 +112,7 @@ export const FileDropPill = ({ phase, fileName = '', iconName, kind, progress = 
 					className="absolute inset-0"
 					style={{ filter: 'drop-shadow(0 0 0.75px hsl(var(--border))) drop-shadow(0 8px 14px hsl(var(--foreground) / 0.16))' }}
 				>
-					<div className="absolute inset-0" style={{ filter: `url(#${gooId})` }}>
+					<div className="absolute inset-0" style={{ filter: gooOn || holding ? `url(#${gooId})` : undefined }}>
 						<div className="absolute inset-0 rounded-full bg-popover dark:bg-card" />
 						<div
 							className={cn('absolute rounded-full bg-popover dark:bg-card', motion)}
