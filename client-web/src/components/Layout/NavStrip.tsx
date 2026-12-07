@@ -52,7 +52,7 @@ export function NavStrip({ activeTab, onChange, orientation = 'vertical' }: NavS
 								type="button"
 								onClick={() => onChange(id)}
 								className={`
-									relative flex items-center justify-center rounded-xl
+									relative flex items-center justify-center rounded-md
 									transition-all duration-200 cursor-pointer group
 									${
 										isHorizontal
@@ -62,7 +62,7 @@ export function NavStrip({ activeTab, onChange, orientation = 'vertical' }: NavS
 									${
 										activeTab === id
 											? 'bg-primary/15 text-primary'
-											: 'text-muted-foreground hover:bg-accent/60 hover:text-foreground'
+											: 'text-muted-foreground hover:bg-hover-card hover:text-foreground'
 									}
 								`}
 							>

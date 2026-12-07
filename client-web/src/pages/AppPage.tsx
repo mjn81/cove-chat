@@ -102,6 +102,16 @@ export default function AppPage() {
 		}
 	}, [activeChannel?.id, isMobile, setLeftSidebarOpen, setRightSidebarOpen]);
 
+	// Esc closes the members drawer on mobile, like any sheet. A dialog or menu that already handled Esc keeps it.
+	useEffect(() => {
+		if (!isMobile || !isRightSidebarOpen) return;
+		const onKeyDown = (e: KeyboardEvent) => {
+			if (e.key === 'Escape' && !e.defaultPrevented) setRightSidebarOpen(false);
+		};
+		window.addEventListener('keydown', onKeyDown);
+		return () => window.removeEventListener('keydown', onKeyDown);
+	}, [isMobile, isRightSidebarOpen, setRightSidebarOpen]);
+
 	const toggleLeftCollapse = () => {
 		const panel = leftPanelRef.current;
 		if (!panel) return;

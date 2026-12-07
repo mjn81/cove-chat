@@ -72,7 +72,7 @@ function keepInView(card: HTMLElement | null) {
 	card.style.translate = dx ? `${dx}px 0` : '0 0';
 }
 
-const ITEM = 'cursor-pointer gap-3 rounded-lg px-3 py-2 text-[14px]';
+const ITEM = 'cursor-pointer gap-3 rounded-md px-3 py-2 text-[14px]';
 
 /**
  * Telegram-style message menu: right-click, long-press, the Menu key or Shift+F10 opens a card with a strip of quick

@@ -180,10 +180,10 @@ export const ChannelRow = memo(
 			'flex w-full cursor-pointer select-none items-center rounded-md transition-colors duration-150',
 			isCollapsed ? 'justify-center p-1.5' : 'gap-3 px-2 py-2',
 			isActive
-				? 'bg-accent text-foreground'
+				? 'bg-selected-popover text-foreground'
 				: isBlocked
-					? 'text-muted-foreground/60 opacity-60 hover:bg-accent/40 hover:text-foreground'
-					: 'text-muted-foreground hover:bg-accent/50 hover:text-foreground',
+					? 'text-muted-foreground/60 opacity-60 hover:bg-hover-popover hover:text-foreground'
+					: 'text-muted-foreground hover:bg-hover-popover hover:text-foreground',
 		);
 
 		const row = isCollapsed ? (

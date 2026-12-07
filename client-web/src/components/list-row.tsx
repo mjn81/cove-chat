@@ -38,8 +38,8 @@ export const ListRow: React.FC<ListRowProps> = ({
 }) => {
 	const classes = cn(
 		'flex w-full items-center gap-3 rounded-md px-2 py-1.5 text-start',
-		onClick && 'cursor-pointer transition-colors hover:bg-accent',
-		selected && 'bg-accent',
+		onClick && 'cursor-pointer transition-colors hover:bg-hover',
+		selected && 'bg-selected',
 		className,
 	);
 	const content = (
