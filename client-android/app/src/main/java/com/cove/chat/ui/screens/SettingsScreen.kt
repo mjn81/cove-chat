@@ -201,9 +201,13 @@ fun SettingsScreen(onClose: () -> Unit, onLogout: () -> Unit, onOpenChat: (Strin
             }
             SectionDivider()
             }
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp)) {
-                Text(current.title, color = c.textPrimary, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(24.dp))
+            val compact = current == SettingsPage.Account
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(if (compact) 16.dp else 24.dp)) {
+                // The top bar already names the page; the account page drops the second title to save space.
+                if (!compact) {
+                    Text(current.title, color = c.textPrimary, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(24.dp))
+                }
                 when (current) {
                     SettingsPage.Appearance -> AppearancePage()
                     SettingsPage.Friends -> FriendsPage(onOpenChat, onStartWhisper)

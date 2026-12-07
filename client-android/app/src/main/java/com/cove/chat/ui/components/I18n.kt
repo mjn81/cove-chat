@@ -154,7 +154,7 @@ object Translations {
     private fun word(s: String, lang: String) = table(lang)?.get(s) ?: s
 
     val patterns = listOf(
-        p("Message ([#@].*)", { "پیام به ${it.groupValues[1]}" }, { "رسالة إلى ${it.groupValues[1]}" },
+        p("Message ([#@].*)", { "پیام به ${ltr(it.groupValues[1])}" }, { "رسالة إلى ${ltr(it.groupValues[1])}" },
             { "Написать ${if (it.groupValues[1].startsWith("#")) "в " else ""}${it.groupValues[1]}" },
             { "${it.groupValues[1]} hedefine mesaj" }),
         p("Download (\\d+(?:[.,]\\d+)?\\s?(?:B|KB|MB|GB))", { "دانلود ${it.groupValues[1]}" }, { "تنزيل ${it.groupValues[1]}" },
