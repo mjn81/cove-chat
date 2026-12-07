@@ -642,9 +642,10 @@ class ApiClient(private val prefs: PreferencesManager) {
     }
 
     /** Uploads an unencrypted, channel-less file (profile avatars are public to signed-in users). */
-    suspend fun uploadAvatar(bytes: ByteArray, mime: String): Result<UploadedFile> = runCatching {
+    suspend fun uploadAvatar(bytes: ByteArray, mime: String, onProgress: ((Long, Long) -> Unit)? = null): Result<UploadedFile> = runCatching {
         client.post(url("/api/files")) {
             bearer()
+            if (onProgress != null) onUpload { sent, total -> onProgress(sent, total ?: 0L) }
             setBody(MultiPartFormDataContent(formData {
                 append("file", bytes, Headers.build {
                     append(HttpHeaders.ContentType, mime)

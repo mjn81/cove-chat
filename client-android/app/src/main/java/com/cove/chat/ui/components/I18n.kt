@@ -237,7 +237,7 @@ object Translations {
         p("Sent a file: (.+)", { "فایل فرستاد: ${it.groupValues[1]}" }, { "أرسل ملفًا: ${it.groupValues[1]}" },
             { "Отправлен файл: ${it.groupValues[1]}" },
             { "Bir dosya gönderdi: ${it.groupValues[1]}" }),
-        p("You: (.*)", { "شما: ${it.groupValues[1].let(::t)}" }, { "أنت: ${it.groupValues[1].let(::t)}" },
+        p("You: (.*)", { "شما: ${isolate(it.groupValues[1].let(::t))}" }, { "أنت: ${isolate(it.groupValues[1].let(::t))}" },
             { "Вы: ${it.groupValues[1].let(::t)}" },
             { "Siz: ${it.groupValues[1].let(::t)}" }),
         p("Sent a (voice|video) message \\(play it on the web or desktop client\\)",

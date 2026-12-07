@@ -183,6 +183,9 @@ fun UserAvatar(userId: String, size: Dp = 36.dp, modifier: Modifier = Modifier, 
  * Keeps [text] (a @username, a version, a time, "3 of 12") in left-to-right order inside right-to-left text. Without
  * the isolate the bidi algorithm moves the neutral "@" or ":" to the wrong end ("name@").
  */
+/** First-strong isolate (FSI ... PDI): the text takes its own direction and its edge punctuation stays with it. */
+fun isolate(text: String): String = "${Char(0x2068)}$text${Char(0x2069)}"
+
 fun ltr(text: String): String = "${Char(0x2066)}$text${Char(0x2069)}"
 
 /**

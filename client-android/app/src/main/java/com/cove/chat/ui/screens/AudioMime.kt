@@ -31,6 +31,13 @@ private val audioAliases = mapOf(
     "audio/x-aac" to "audio/aac",
 )
 
+/** Image and video types by extension, for providers that report nothing: a picked photo must never fall to the file card. */
+private val mediaExtensions = mapOf(
+    "png" to "image/png", "jpg" to "image/jpeg", "jpeg" to "image/jpeg", "webp" to "image/webp", "gif" to "image/gif",
+    "heic" to "image/heic", "heif" to "image/heif", "bmp" to "image/bmp", "avif" to "image/avif",
+    "mp4" to "video/mp4", "m4v" to "video/mp4", "mov" to "video/quicktime", "webm" to "video/webm", "mkv" to "video/x-matroska", "3gp" to "video/3gpp",
+).toMap()
+
 /**
  * Picks the MIME type to send for a picked file. Content providers often report nothing or
  * `application/octet-stream` for music, which made songs show up as plain files, so the extension fills the gap.
@@ -43,7 +50,7 @@ fun resolveMime(reported: String?, fileName: String): String {
     audioAliases[mime]?.let { return it }
     if (mime.isNotEmpty() && mime != "application/octet-stream") return mime
     val ext = fileName.substringAfterLast('.', "").lowercase()
-    return audioExtensions[ext] ?: reported ?: "application/octet-stream"
+    return audioExtensions[ext] ?: mediaExtensions[ext] ?: reported ?: "application/octet-stream"
 }
 
 /** True when a file of this MIME type is shown as an audio player in the chat instead of a file card. */

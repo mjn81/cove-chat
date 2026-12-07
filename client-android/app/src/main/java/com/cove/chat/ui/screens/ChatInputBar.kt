@@ -606,7 +606,7 @@ private fun ReplyBanner(ctx: InputContext, palette: ComposerPalette, onCancel: (
                 if (ctx.isEdit) "Editing message" else "Replying to ${ctx.author}",
                 color = palette.accent, fontSize = CoveType.label.fontSize, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis
             )
-            Text(ctx.snippet, color = palette.text.copy(alpha = 0.8f), fontSize = CoveType.label.fontSize, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(ctx.snippet, color = palette.text.copy(alpha = 0.8f), fontSize = CoveType.label.fontSize, maxLines = 1, overflow = TextOverflow.Ellipsis, style = androidx.compose.ui.text.TextStyle(textDirection = androidx.compose.ui.text.style.TextDirection.Content))
         }
         CoveIconButton(Icons.Outlined.Close, "Cancel", onCancel, tint = palette.muted, size = 36.dp, iconSize = 18.dp)
     }

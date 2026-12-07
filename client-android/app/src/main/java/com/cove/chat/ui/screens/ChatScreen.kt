@@ -97,6 +97,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
@@ -1745,7 +1746,10 @@ private fun MessageRow(
     ) {
     SwipeIndicator(swipe.floatValue, trigger, sign, Modifier.matchParentSize())
     // Seen / sent ticks stay where they are while the bubble content slides.
-    val stay = Modifier.offset { androidx.compose.ui.unit.IntOffset(-swipe.floatValue.toInt(), 0) }
+    val stay = Modifier
+        .offset { androidx.compose.ui.unit.IntOffset(-swipe.floatValue.toInt(), 0) }
+        // ... and fade out before the sliding text can reach them, back in as the bubble springs home.
+        .graphicsLayer { alpha = (1f - kotlin.math.abs(swipe.floatValue) / (trigger * 0.4f)).coerceIn(0f, 1f) }
     Box(
         Modifier
             .fillMaxWidth()
@@ -1782,12 +1786,12 @@ private fun MessageRow(
                         Box(Modifier.width(3.dp).fillMaxHeight().background(MaterialTheme.colorScheme.primary))
                         Spacer(Modifier.width(8.dp))
                         Column(Modifier.padding(vertical = 6.dp)) {
-                            Text(quotedAuthor ?: "Original message", color = MaterialTheme.colorScheme.primary, fontSize = CoveType.caption.fontSize, fontWeight = FontWeight.Bold, maxLines = 1)
-                            Text(quoted?.let { bodyOf(it) } ?: "Tap to find the original", color = c.textMuted, fontSize = CoveType.caption.fontSize, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(quotedAuthor ?: "Original message", color = MaterialTheme.colorScheme.primary, fontSize = CoveType.caption.fontSize, fontWeight = FontWeight.Bold, maxLines = 1, style = androidx.compose.ui.text.TextStyle(textDirection = androidx.compose.ui.text.style.TextDirection.Content))
+                            Text(quoted?.let { bodyOf(it) } ?: "Tap to find the original", color = c.textMuted, fontSize = CoveType.caption.fontSize, maxLines = 1, overflow = TextOverflow.Ellipsis, style = androidx.compose.ui.text.TextStyle(textDirection = androidx.compose.ui.text.style.TextDirection.Content))
                         }
                     }
                 }
-                val fileMeta = remember(m.id, m.ciphertext, keyVersion) { m.fileMeta() }
+                val fileMeta = remember(m.id, m.ciphertext, keyVersion) { m.fileMeta()?.let { fm -> fm.copy(mime = resolveMime(fm.mime, fm.name)) } }
                 // Delivery to the other server of a federated DM (own messages only): "delivered" is the tick at the
                 // end of the last text line, "pending"/"failed" render as their own little row below the bubble.
                 val delivery = deliveryDomain?.let { d -> m.delivery.takeIf { it.isNotBlank() }?.let { s -> d to s } }

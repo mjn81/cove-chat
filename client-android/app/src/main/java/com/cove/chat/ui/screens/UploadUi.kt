@@ -85,6 +85,12 @@ class UploadUi(val name: String, val total: Long, val isImage: Boolean, val prev
     fun report(s: Long, t: Long) { sent = if (t > 0) (s.toDouble() / t * total).toLong().coerceAtMost(total) else s }
 }
 
+/** The progress card model of a cropped avatar / icon about to be uploaded: its bytes, size and dimensions. */
+fun avatarUploadUi(name: String, bytes: ByteArray): UploadUi {
+    val bmp = android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+    return UploadUi(name, bytes.size.toLong(), isImage = true, preview = bmp, width = bmp?.width ?: 0, height = bmp?.height ?: 0)
+}
+
 @Composable
 private fun rememberReduceMotion(): Boolean {
     val ctx = LocalContext.current

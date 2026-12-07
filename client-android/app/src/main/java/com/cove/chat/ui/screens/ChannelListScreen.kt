@@ -82,7 +82,8 @@ internal fun previewFor(ch: Channel, me: String?): String {
         !ch.isDirectMessage -> (ch.memberNames[sender]?.let { "$it: " } ?: "")
         else -> ""
     }
-    return prefix + body
+    // The sender prefix and the body are separate bidi runs, so an English body keeps its punctuation in an Arabic row.
+    return if (prefix.isNotEmpty() && prefix != "You: ") prefix + com.cove.chat.ui.components.isolate(body) else prefix + body
 }
 
 /**

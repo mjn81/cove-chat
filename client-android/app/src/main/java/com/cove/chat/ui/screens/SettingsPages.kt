@@ -119,6 +119,8 @@ fun AccountSettings(onLogout: () -> Unit) {
     var saving by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var avatarBusy by remember { mutableStateOf(false) }
+    // The developing-image card of the photo being uploaded.
+    var photoUpload by remember { mutableStateOf<UploadUi?>(null) }
     var avatarId by remember { mutableStateOf(prefs.avatarId) }
     // Profile photos, main one first (up to 5, same as the web client).
     var gallery by remember { mutableStateOf<List<String>>(emptyList()) }
@@ -159,15 +161,19 @@ fun AccountSettings(onLogout: () -> Unit) {
 
     fun uploadCropped(bytes: ByteArray) {
         avatarBusy = true
+        val ui = avatarUploadUi("avatar.webp", bytes)
+        photoUpload = ui
         scope.launch {
             val result = withContext(Dispatchers.IO) {
                 runCatching {
-                    val uploaded = api.uploadAvatar(bytes, "image/webp").getOrThrow()
+                    val uploaded = api.uploadAvatar(bytes, "image/webp", onProgress = { s, t -> ui.report(s, t) }).getOrThrow()
+                    ui.done = true
                     api.updateProfile(UpdateProfileRequest(avatarIds = galleryAfterUpload(gallery, uploaded.id))).getOrThrow()
                 }
             }
-            result.onSuccess { apply(it) }.onFailure { toast(it.message ?: "Couldn't update your photo.") }
+            result.onSuccess { apply(it) }.onFailure { photoUpload = null; toast(it.message ?: "Couldn't update your photo.") }
             avatarBusy = false
+            if (photoUpload === ui && ui.done) { kotlinx.coroutines.delay(2500); if (photoUpload === ui) photoUpload = null }
         }
     }
 
@@ -217,6 +223,8 @@ fun AccountSettings(onLogout: () -> Unit) {
                 }
             }
         }
+        photoUpload?.let { ImageUploadCard(it, onClose = { photoUpload = null }) }
+        if (gallery.isEmpty() && photoUpload == null) ImagePickerCard(onClick = { pickAvatar.launch("image/*") })
         // Banner colour preview, as on the web profile card
         Box(Modifier.fillMaxWidth().height(36.dp).clip(CoveShapes.md).background(parseColor(banner, MaterialTheme.colorScheme.primary)))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
