@@ -5,10 +5,11 @@ export interface PixelBuffer {
 	data: Uint8ClampedArray;
 }
 
-/** RGB colour of the card behind the image: pixels not yet "developed" show it. */
+/** RGB colour of a theme token, 0-255 per channel. */
 export type Paper = readonly [number, number, number];
+type Rgb = Paper;
 
-/** 8x8 Bayer matrix, values 0-63: the order blocks are revealed in, spread evenly over the picture. */
+/** 8x8 Bayer matrix, values 0-63: the order cells switch on in an ordered dither. */
 const BAYER8 = [
 	0, 32, 8, 40, 2, 34, 10, 42,
 	48, 16, 56, 24, 50, 18, 58, 26,
@@ -20,101 +21,155 @@ const BAYER8 = [
 	63, 31, 55, 23, 61, 29, 53, 21,
 ];
 
-/** Above this progress the picture is shown as is. */
-const DONE_AT = 0.97;
-const MAX_BLOCK = 24;
-
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
-const smoothstep = (a: number, b: number, v: number) => {
-	const t = clamp01((v - a) / (b - a));
-	return t * t * (3 - 2 * t);
-};
+const bayer = (cx: number, cy: number) => (BAYER8[(cy & 7) * 8 + (cx & 7)] + 0.5) / 64;
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+
+/** Number of looks a picture goes through: 1-bit, grey dither, colour blocks, fine colour pixels, the photo itself. */
+export const STAGE_COUNT = 5;
+/** How far the lower part of the picture lags behind the top (0 = the whole picture moves in step). */
+const LAG = 0.6;
+/** Size in CSS pixels of one block in the four mosaic looks. */
+const BLOCKS = [10, 7, 5, 3] as const;
+/** Size in CSS pixels of the cells the transition between two looks is dithered in. */
+const TRANSITION_CELL = 4;
 
 /**
- * Size in pixels of one block at a given progress: coarse at the start, single pixels near the end.
+ * Where a row of the picture is in its development: a float from 0 (1-bit) to 4 (the photo). The top leads and the
+ * bottom lags, so one horizontal front sweeps down the picture as `progress` goes from 0 to 1.
  *
  * @param progress - 0 to 1.
+ * @param y - Row position, 0 (top) to 1 (bottom).
  */
-export function blockSizeFor(progress: number): number {
-	const p = clamp01(progress);
-	return Math.max(1, Math.round(MAX_BLOCK * (1 - p) ** 1.6));
+export function stageAt(progress: number, y: number): number {
+	return (STAGE_COUNT - 1) * clamp01(clamp01(progress) * (1 + LAG) - clamp01(y) * LAG);
 }
 
-/** Share of blocks that are shown at a given progress. Reaches 1 before the end so the last stretch only sharpens. */
-export function revealFraction(progress: number): number {
-	return clamp01(clamp01(progress) * 1.5);
-}
+type Shade = (r: number, g: number, b: number, bx: number, by: number) => Rgb;
 
-/** How far the grey blocks have turned to full colour (0 = monochrome, 1 = colour). */
-export function colourAmount(progress: number): number {
-	return smoothstep(0.25, 0.85, clamp01(progress));
-}
-
-/**
- * Draws the "developing" look: the image appears as coarse, dithered, monochrome blocks that shrink and gain colour
- * as `progress` rises, until at the end it is the original.
- *
- * @param src - The image, already scaled to the output size.
- * @param out - Receives the frame; must be the same size as `src`.
- * @param progress - 0 to 1.
- * @param paper - Colour of the pixels that are not shown yet.
- */
-export function developFrame(src: PixelBuffer, out: PixelBuffer, progress: number, paper: Paper): void {
+/** Fills `out` with `src` averaged over square blocks, each coloured by `shade`; `gap` pixels of each block show paper. */
+function mosaic(src: PixelBuffer, out: PixelBuffer, block: number, shade: Shade, gap: number, paper: Rgb, gapMix: number): void {
 	const { width, height } = src;
 	const s = src.data;
 	const o = out.data;
-	if (progress >= DONE_AT) {
-		o.set(s);
-		return;
-	}
-	const block = blockSizeFor(progress);
-	const reveal = revealFraction(progress);
-	const colour = colourAmount(progress);
-	const ink = 28;
-
 	for (let by = 0; by < height; by += block) {
 		for (let bx = 0; bx < width; bx += block) {
 			const bw = Math.min(block, width - bx);
 			const bh = Math.min(block, height - by);
-			const threshold = BAYER8[((by / block) % 8 | 0) * 8 + ((bx / block) % 8 | 0)] / 64;
-			const shown = threshold < reveal;
-			let r = paper[0];
-			let g = paper[1];
-			let b = paper[2];
-			if (shown) {
-				let sr = 0;
-				let sg = 0;
-				let sb = 0;
-				for (let y = 0; y < bh; y++) {
-					let i = ((by + y) * width + bx) * 4;
-					for (let x = 0; x < bw; x++, i += 4) {
-						sr += s[i];
-						sg += s[i + 1];
-						sb += s[i + 2];
-					}
-				}
-				const n = bw * bh;
-				sr /= n;
-				sg /= n;
-				sb /= n;
-				// Monochrome level: a few steps between ink and paper, nudged by the dither pattern.
-				const lum = (0.299 * sr + 0.587 * sg + 0.114 * sb) / 255;
-				const nudged = clamp01(lum + (threshold - 0.5) * 0.5 * (1 - colour));
-				const level = Math.round(nudged * 3) / 3;
-				const grey = (level * (255 - ink)) + ink;
-				r = grey + (sr - grey) * colour;
-				g = grey + (sg - grey) * colour;
-				b = grey + (sb - grey) * colour;
-			}
+			let sr = 0;
+			let sg = 0;
+			let sb = 0;
 			for (let y = 0; y < bh; y++) {
 				let i = ((by + y) * width + bx) * 4;
 				for (let x = 0; x < bw; x++, i += 4) {
-					o[i] = r;
-					o[i + 1] = g;
-					o[i + 2] = b;
+					sr += s[i];
+					sg += s[i + 1];
+					sb += s[i + 2];
+				}
+			}
+			const n = bw * bh;
+			const c = shade(sr / n, sg / n, sb / n, bx / block, by / block);
+			for (let y = 0; y < bh; y++) {
+				let i = ((by + y) * width + bx) * 4;
+				for (let x = 0; x < bw; x++, i += 4) {
+					const inGap = gap > 0 && block > gap + 1 && (x >= bw - gap || y >= bh - gap);
+					o[i] = inGap ? mix(c[0], paper[0], gapMix) : c[0];
+					o[i + 1] = inGap ? mix(c[1], paper[1], gapMix) : c[1];
+					o[i + 2] = inGap ? mix(c[2], paper[2], gapMix) : c[2];
 					o[i + 3] = 255;
 				}
 			}
+		}
+	}
+}
+
+/**
+ * Renders the looks a picture passes through while it uploads, once, so each frame only has to pick between them:
+ *
+ * 0. 1-bit: big blocks, ink or paper by an ordered dither of how dark the block is.
+ * 1. Grey: smaller blocks in five levels between paper and ink.
+ * 2. Colour blocks with a gap between them, like a pixel grid.
+ * 3. Fine colour pixels.
+ * 4. The picture itself.
+ *
+ * @param src - The picture, already scaled to the output size.
+ * @param ink - Colour of the darkest level (the theme's text colour).
+ * @param paper - Colour of the lightest level (the card).
+ * @param scale - Device pixels per CSS pixel; block sizes are multiplied by it.
+ */
+export function buildStages(src: PixelBuffer, ink: Rgb, paper: Rgb, scale: number): PixelBuffer[] {
+	const blank = (): PixelBuffer => ({ width: src.width, height: src.height, data: new Uint8ClampedArray(src.data.length) });
+	const size = (css: number) => Math.max(1, Math.round(css * scale));
+	// Ink goes where the picture is dark when ink is the darker colour, and where it is bright when ink is the lighter one
+	// (light text on a dark card), so the picture always reads the right way round.
+	const lumOf = (c: Rgb) => 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2];
+	const lightInk = lumOf(ink) > lumOf(paper);
+	const darkness = (r: number, g: number, b: number) => {
+		const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+		return lightInk ? lum : 1 - lum;
+	};
+	const gap = Math.max(1, Math.round(scale));
+
+	const bit = blank();
+	mosaic(src, bit, size(BLOCKS[0]), (r, g, b, cx, cy) => (darkness(r, g, b) * 1.7 - 0.4 > bayer(cx, cy) ? ink : paper), 0, paper, 0);
+	const grey = blank();
+	mosaic(
+		src,
+		grey,
+		size(BLOCKS[1]),
+		(r, g, b, cx, cy) => {
+			const level = clamp01(Math.floor(darkness(r, g, b) * 1.15 * 4 + bayer(cx, cy)) / 4) * 0.92;
+			return [mix(paper[0], ink[0], level), mix(paper[1], ink[1], level), mix(paper[2], ink[2], level)];
+		},
+		0,
+		paper,
+		0,
+	);
+	const blocks = blank();
+	mosaic(src, blocks, size(BLOCKS[2]), (r, g, b) => [r, g, b], gap, paper, 0.55);
+	const fine = blank();
+	mosaic(src, fine, size(BLOCKS[3]), (r, g, b) => [r, g, b], gap, paper, 0.18);
+	return [bit, grey, blocks, fine, src];
+}
+
+/**
+ * Composes one frame from the prepared looks: each row takes the look for its development (see {@link stageAt}), and
+ * rows between two looks mix them in coarse ordered-dither cells, which gives the dithered front. A faint scan line
+ * marks the front.
+ *
+ * @param stages - Output of {@link buildStages}.
+ * @param out - Receives the frame; same size as the stages.
+ * @param progress - 0 to 1.
+ * @param line - Colour of the scan line.
+ * @param scale - Device pixels per CSS pixel.
+ */
+export function composeFrame(stages: PixelBuffer[], out: PixelBuffer, progress: number, line: Rgb, scale: number): void {
+	const { width, height } = out;
+	const dst = new Uint32Array(out.data.buffer, out.data.byteOffset, width * height);
+	const views = stages.map((st) => new Uint32Array(st.data.buffer, st.data.byteOffset, width * height));
+	const cell = Math.max(1, Math.round(TRANSITION_CELL * scale));
+	for (let y = 0; y < height; y++) {
+		const s = stageAt(progress, height > 1 ? y / (height - 1) : 0);
+		const lower = Math.min(STAGE_COUNT - 1, Math.floor(s));
+		const frac = s - lower;
+		const row = y * width;
+		if (frac === 0 || lower >= STAGE_COUNT - 1) {
+			dst.set(views[lower].subarray(row, row + width), row);
+			continue;
+		}
+		const cy = Math.floor(y / cell);
+		const a = views[lower];
+		const b = views[lower + 1];
+		for (let x = 0; x < width; x++) dst[row + x] = bayer(Math.floor(x / cell), cy) < frac ? b[row + x] : a[row + x];
+	}
+	if (progress > 0 && progress < 1) {
+		const y = Math.min(height - 1, Math.round(progress * (height - 1)));
+		const o = out.data;
+		for (let x = 0; x < width; x++) {
+			const i = (y * width + x) * 4;
+			o[i] = mix(o[i], line[0], 0.55);
+			o[i + 1] = mix(o[i + 1], line[1], 0.55);
+			o[i + 2] = mix(o[i + 2], line[2], 0.55);
 		}
 	}
 }

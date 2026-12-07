@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 
-import { developFrame, type Paper } from '../utils/dither';
+import { buildStages, composeFrame, type Paper, type PixelBuffer } from '../utils/dither';
 
 interface DitherCanvasProps {
 	src: string;
@@ -26,6 +26,9 @@ export const DitherCanvas = ({ src, progress, onSize, className }: DitherCanvasP
 	const ref = useRef<HTMLCanvasElement>(null);
 	const img = useRef<HTMLImageElement | null>(null);
 	const scaled = useRef<ImageData | null>(null);
+	const stages = useRef<PixelBuffer[] | null>(null);
+	const colours = useRef<{ ink: Paper; paper: Paper } | null>(null);
+	const pixelRatio = useRef(1);
 	const output = useRef<ImageData | null>(null);
 	const raf = useRef(0);
 	const latest = useRef(progress);
@@ -60,8 +63,25 @@ export const DitherCanvas = ({ src, progress, onSize, className }: DitherCanvasP
 			const dh = image.naturalHeight * scale;
 			ctx.drawImage(image, (w - dw) / 2, (h - dh) / 2, dw, dh);
 			scaled.current = ctx.getImageData(0, 0, w, h);
+			pixelRatio.current = dpr;
+			// The looks are rendered once per size and colour pair (see `ensureStages`); frames only choose between them.
+			stages.current = null;
 			// One output buffer per size, reused by every frame instead of allocating a few MB per progress tick.
 			output.current = ctx.createImageData(w, h);
+		};
+
+		const ensureStages = () => {
+			const base = scaled.current;
+			if (!base) return null;
+			const style = getComputedStyle(canvas);
+			const ink = toRgb(style.color);
+			const paper = toRgb(style.backgroundColor);
+			const known = colours.current;
+			if (!stages.current || !known || known.ink.some((v, i) => v !== ink[i]) || known.paper.some((v, i) => v !== paper[i])) {
+				stages.current = buildStages(base, ink, paper, pixelRatio.current);
+				colours.current = { ink, paper };
+			}
+			return colours.current;
 		};
 
 		const draw = () => {
@@ -75,7 +95,11 @@ export const DitherCanvas = ({ src, progress, onSize, className }: DitherCanvasP
 			}
 			const out = output.current;
 			if (!out) return;
-			developFrame(base, out, p, toRgb(getComputedStyle(canvas).color));
+			const c = ensureStages();
+			if (!c || !stages.current) return;
+			const lum = (v: Paper) => 0.299 * v[0] + 0.587 * v[1] + 0.114 * v[2];
+			// The scan line is the lighter of the two theme colours, so it reads as a highlight in light and dark themes.
+			composeFrame(stages.current, out, p, lum(c.ink) > lum(c.paper) ? c.ink : c.paper, pixelRatio.current);
 			ctx.putImageData(out, 0, 0);
 		};
 		// Progress can arrive faster than frames: paint at most once per frame, with the newest value.
@@ -110,6 +134,8 @@ export const DitherCanvas = ({ src, progress, onSize, className }: DitherCanvasP
 			ro.disconnect();
 			img.current = null;
 			scaled.current = null;
+			stages.current = null;
+			colours.current = null;
 			output.current = null;
 			paintRef.current = () => {};
 		};

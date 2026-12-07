@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { blockSizeFor, colourAmount, developFrame, dotAlpha, dotRadius, revealFraction, type PixelBuffer } from './dither';
+import { buildStages, composeFrame, dotAlpha, dotRadius, stageAt, STAGE_COUNT, type PixelBuffer } from './dither';
 import { classifyDrop, classifyFiles, dragHasFiles } from './drop-routing';
 import { badgeLabel, extFromMime, extensionOf, fileKind, isAudioFile } from './file-kind';
 import { audioDisplayTitle, parseId3 } from './id3';
@@ -178,48 +178,59 @@ describe('id3 tags', () => {
 	});
 });
 
-describe('develop effect', () => {
-	const make = (w: number, h: number, fill: (i: number) => [number, number, number]): PixelBuffer => {
+describe('re-pixel effect', () => {
+	const make = (w: number, h: number, fill: (x: number, y: number) => [number, number, number]): PixelBuffer => {
 		const data = new Uint8ClampedArray(w * h * 4);
-		for (let i = 0; i < w * h; i++) {
-			const [r, g, b] = fill(i);
-			data.set([r, g, b, 255], i * 4);
-		}
+		for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) data.set([...fill(x, y), 255], (y * w + x) * 4);
 		return { width: w, height: h, data };
 	};
-	const src = make(40, 30, (i) => [(i * 7) % 256, (i * 13) % 256, (i * 29) % 256]);
+	// A warm gradient with a dark disc: something with both light and dark areas and real colour.
+	const src = make(120, 90, (x, y) => (Math.hypot(x - 60, y - 45) < 20 ? [20, 40, 30] : [215 + (x % 40), 200 + (y % 30), 190]));
+	const ink = [20, 20, 20] as const;
 	const paper = [240, 238, 232] as const;
+	const stages = buildStages(src, ink, paper, 1);
 	const frame = (p: number) => {
-		const out = make(40, 30, () => [0, 0, 0]);
-		developFrame(src, out, p, paper);
+		const out = make(120, 90, () => [0, 0, 0]);
+		composeFrame(stages, out, p, paper, 1);
 		return out;
 	};
+	const colours = (b: PixelBuffer, from: number, to: number) => {
+		const seen = new Set<number>();
+		for (let y = from; y < to; y++) for (let x = 0; x < b.width; x++) seen.add(b.data[(y * b.width + x) * 4] * 65536 + b.data[(y * b.width + x) * 4 + 1] * 256 + b.data[(y * b.width + x) * 4 + 2]);
+		return seen;
+	};
 
-	it('block size shrinks and colour grows with progress', () => {
-		expect(blockSizeFor(0)).toBeGreaterThan(blockSizeFor(0.5));
-		expect(blockSizeFor(0.5)).toBeGreaterThan(blockSizeFor(0.9));
-		expect(blockSizeFor(1)).toBe(1);
-		expect(colourAmount(0)).toBe(0);
-		expect(colourAmount(1)).toBe(1);
-		expect(revealFraction(0)).toBe(0);
-		expect(revealFraction(0.7)).toBe(1);
+	it('the front moves down: the top is ahead of the bottom and both only move forward', () => {
+		expect(stageAt(0, 0)).toBe(0);
+		expect(stageAt(1, 1)).toBe(STAGE_COUNT - 1);
+		expect(stageAt(0.5, 0)).toBeGreaterThan(stageAt(0.5, 1));
+		expect(stageAt(0.3, 0.5)).toBeLessThan(stageAt(0.6, 0.5));
 	});
 
-	it('shows only paper at 0 and the exact image at 1', () => {
-		const start = frame(0).data;
-		for (let i = 0; i < start.length; i += 4) expect([start[i], start[i + 1], start[i + 2]]).toEqual([...paper]);
+	it('starts as a 1-bit picture of the photo: only ink and paper, with the dark disc in ink', () => {
+		const b = frame(0);
+		expect(colours(b, 0, 90).size).toBe(2);
+		const at = (x: number, y: number) => b.data[(y * 120 + x) * 4];
+		expect(at(60, 45)).toBe(ink[0]);
+		expect(at(3, 3)).toBe(paper[0]);
+	});
+
+	it('adds grey levels, then real colour, with the top resolving before the bottom', () => {
+		const bottomEarly = colours(frame(0.35), 70, 90).size;
+		const topEarly = colours(frame(0.35), 0, 20).size;
+		expect(topEarly).toBeGreaterThan(bottomEarly);
+		expect(colours(frame(0.6), 0, 20).size).toBeGreaterThan(colours(frame(0.35), 0, 20).size);
+	});
+
+	it('ends as the exact photo', () => {
 		expect(Array.from(frame(1).data)).toEqual(Array.from(src.data));
 	});
 
-	it('reveals more of the picture as progress rises', () => {
-		const shown = (p: number) => {
-			const d = frame(p).data;
-			let n = 0;
-			for (let i = 0; i < d.length; i += 4) if (d[i] !== paper[0] || d[i + 1] !== paper[1]) n++;
-			return n;
-		};
-		expect(shown(0.1)).toBeLessThan(shown(0.3));
-		expect(shown(0.3)).toBeLessThan(shown(0.6));
+	it('uses the ink and paper it is given, not fixed black and white', () => {
+		const other = buildStages(src, [200, 10, 10], [10, 10, 200], 1);
+		const out = make(120, 90, () => [0, 0, 0]);
+		composeFrame(other, out, 0, [10, 10, 200], 1);
+		expect(colours(out, 0, 90)).toEqual(new Set([200 * 65536 + 10 * 256 + 10, 10 * 65536 + 10 * 256 + 200]));
 	});
 
 	it('grid dots swell and darken near the pointer', () => {

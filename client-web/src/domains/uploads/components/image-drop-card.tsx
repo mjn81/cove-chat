@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, ImageIcon, Upload, X } from 'lucide-react';
 
@@ -40,12 +40,12 @@ const DitherBar = ({ percent }: { percent: number }) => {
 	return (
 		<div className="relative h-2 w-full overflow-hidden rounded-[2px] bg-muted" role="presentation">
 			<div
-				className="absolute inset-y-0 start-0 bg-foreground/85 transition-[width] duration-200 ease-out motion-reduce:transition-none"
+				className="absolute inset-y-0 start-0 bg-primary transition-[width] duration-200 ease-out motion-reduce:transition-none"
 				style={{ width: `calc(${p}% - ${edge}px)`, maxWidth: '100%' }}
 			/>
 			{edge > 0 && p > 0 && (
 				<div
-					className="absolute inset-y-0 w-[18px] bg-foreground/85 transition-[inset-inline-start] duration-200 ease-out motion-reduce:transition-none rtl:-scale-x-100"
+					className="absolute inset-y-0 w-[18px] bg-primary transition-[inset-inline-start] duration-200 ease-out motion-reduce:transition-none rtl:-scale-x-100"
 					style={{
 						insetInlineStart: `max(0px, calc(${p}% - ${edge}px))`,
 						WebkitMaskImage: 'radial-gradient(circle, #000 46%, transparent 52%), linear-gradient(to right, #000, transparent)',
@@ -68,11 +68,30 @@ const DitherBar = ({ percent }: { percent: number }) => {
 export const ImageUploadPanel = ({ upload, onRemove, compact, className }: PanelProps) => {
 	const { t } = useTranslation();
 	const [natural, setNatural] = useState<{ w: number; h: number } | null>(null);
+	// Removing runs the picture backwards (fine pixels, then coarse 1-bit blocks) before the card empties.
+	const [leaving, setLeaving] = useState<number | null>(null);
+	const leaveFrame = useRef(0);
+	useEffect(() => () => cancelAnimationFrame(leaveFrame.current), []);
+	const remove = () => {
+		if (!onRemove) return;
+		if (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+			onRemove();
+			return;
+		}
+		const start = performance.now();
+		const step = (now: number) => {
+			const k = Math.min(1, (now - start) / 420);
+			setLeaving(100 * (1 - k) ** 1.5);
+			if (k < 1) leaveFrame.current = requestAnimationFrame(step);
+			else onRemove();
+		};
+		leaveFrame.current = requestAnimationFrame(step);
+	};
 	const done = upload.status === 'done';
 	const failed = upload.status === 'failed';
 	const sending = upload.status === 'uploading';
 	const stats = useUploadStats(upload.progress, upload.size, sending);
-	const shownProgress = done ? 100 : upload.status === 'encrypting' ? 0 : upload.progress;
+	const shownProgress = leaving ?? (done ? 100 : upload.status === 'encrypting' ? 0 : upload.progress);
 	const width = upload.width ?? natural?.w;
 	const height = upload.height ?? natural?.h;
 	const sizeText = formatLoadedOfTotal(stats.loaded, upload.size);
@@ -80,12 +99,12 @@ export const ImageUploadPanel = ({ upload, onRemove, compact, className }: Panel
 
 	return (
 		<div className={cn('w-full', className)} data-testid="image-upload-panel">
-			<div className={cn('relative overflow-hidden bg-muted', compact ? 'h-[132px] rounded-xl' : 'h-[260px] rounded-[20px]')}>
+			<div className={cn('relative overflow-hidden bg-card', compact ? 'h-[132px] rounded-xl' : 'h-[260px] rounded-[20px]')}>
 				<DitherCanvas
 					src={upload.previewUrl}
 					progress={shownProgress}
 					onSize={(w, h) => setNatural({ w, h })}
-					className="block h-full w-full text-muted"
+					className="block h-full w-full bg-card text-foreground"
 				/>
 				{done && <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-popover/70" />}
 			</div>
@@ -97,7 +116,7 @@ export const ImageUploadPanel = ({ upload, onRemove, compact, className }: Panel
 					{done && onRemove ? (
 						<button
 							type="button"
-							onClick={onRemove}
+							onClick={remove}
 							aria-label={t('uploads.remove')}
 							className="-my-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground transition hover:text-foreground"
 						>
@@ -209,7 +228,7 @@ export const ImageDropCard = ({ maxMB, onBrowse, onFiles, dragging = false, drag
 					)}
 				>
 					<div className="absolute inset-0 overflow-hidden rounded-[19px]">
-						<DotGrid point={point} active={over} className="block text-foreground" />
+						<DotGrid point={point} active={over} className="block text-muted-foreground" />
 					</div>
 					<div className="absolute inset-0 flex flex-col items-center justify-center gap-0 px-4 text-center">
 						<span className="mb-4 flex h-[52px] w-[52px] items-center justify-center rounded-2xl bg-popover text-foreground shadow-[0_2px_10px_rgba(0,0,0,0.12)]">

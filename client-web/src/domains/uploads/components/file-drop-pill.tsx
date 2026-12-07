@@ -108,6 +108,31 @@ export const FileDropPill = ({ phase, fileName = '', iconName, kind, progress = 
 	const pill = compact ? { h: 60, icon: 30, blob: 52, text: 'text-[14px]' } : { h: 84, icon: 42, blob: 70, text: 'text-[21px]' };
 	const iconW = pill.icon;
 	const travelX = Math.round(Math.max(0, lane.width - pill.blob) * slide * (lane.rtl ? -1 : 1));
+	const over = phase === 'over';
+	const uploading = phase === 'uploading';
+	// While a file is held over the pill the surfaces take a light tint of the primary colour.
+	const surface = over ? 'bg-[color-mix(in_srgb,hsl(var(--primary))_22%,hsl(var(--card)))]' : 'bg-card';
+	const segment = over ? 'bg-primary/10' : 'bg-secondary';
+	// The dashed outline, bulging over the left segment like the blob under it. Mirrored for right-to-left.
+	const W = Math.max(lane.width, pill.blob * 2);
+	const H = pill.h;
+	const r = H / 2;
+	const cx = pill.blob / 2;
+	const bw = pill.blob * 0.55;
+	// Where the bump leaves the capsule: on the flat top, or on the rounded end when the bump starts before it.
+	const x0 = Math.max(3, cx - bw);
+	const y0 = x0 < r ? r - Math.sqrt(r * r - (r - x0) ** 2) : 0;
+	const bh = Math.round(H * 0.2);
+	const outline = [
+		`M ${x0} ${y0}`,
+		`C ${x0 + bw * 0.5} ${y0} ${cx - bw * 0.3} ${-bh} ${cx} ${-bh}`,
+		`C ${cx + bw * 0.3} ${-bh} ${cx + bw * 0.5} 0 ${cx + bw} 0`,
+		`H ${W - r}`,
+		`A ${r} ${r} 0 0 1 ${W - r} ${H}`,
+		`H ${r}`,
+		`A ${r} ${r} 0 0 1 ${x0} ${y0}`,
+		'Z',
+	].join(' ');
 	const motion = reduced ? '' : 'transition-all duration-500 ease-[cubic-bezier(0.34,1.4,0.64,1)]';
 
 	return (
@@ -130,15 +155,15 @@ export const FileDropPill = ({ phase, fileName = '', iconName, kind, progress = 
 					style={{ filter: 'drop-shadow(0 0 0.75px hsl(var(--border))) drop-shadow(0 8px 14px hsl(var(--foreground) / 0.16))' }}
 				>
 					<div className="absolute inset-0" style={{ filter: gooOn || holding ? `url(#${gooId})` : undefined }}>
-						<div className="absolute inset-0 rounded-full bg-popover dark:bg-card" />
+						<div className={cn('absolute inset-0 rounded-full transition-colors duration-200', surface)} />
 						<div
-							className={cn('absolute rounded-full bg-popover dark:bg-card', motion)}
+							className={cn('absolute rounded-full transition-colors duration-200', surface, motion)}
 							style={{
 								insetInlineStart: 0,
 								width: pill.blob,
 								transform: `translateX(${travelX}px)`,
 								top: holding ? -Math.round(pill.h * 0.2) : Math.round(pill.h * 0.3),
-								bottom: holding ? -Math.round(pill.h * 0.2) : Math.round(pill.h * 0.3),
+								bottom: uploading ? -Math.round(pill.h * 0.2) : Math.round(pill.h * 0.3),
 								opacity: holding ? 1 : 0,
 								transitionProperty: reduced ? 'opacity' : phase === 'uploading' ? 'transform, opacity' : 'all',
 								transitionDuration: phase === 'uploading' ? '260ms' : undefined,
@@ -148,22 +173,34 @@ export const FileDropPill = ({ phase, fileName = '', iconName, kind, progress = 
 					</div>
 				</div>
 
+				{/* Dashed outline while a file is held over the pill. */}
+				<svg
+					aria-hidden
+					width={W}
+					height={H}
+					viewBox={`0 0 ${W} ${H}`}
+					className={cn('pointer-events-none absolute start-0 top-0 overflow-visible transition-opacity duration-200', over ? 'opacity-100' : 'opacity-0', lane.rtl && '-scale-x-100')}
+				>
+					<path d={outline} fill="none" strokeWidth="1.5" strokeDasharray="5 4" className="stroke-primary" />
+				</svg>
+
 				{/* Inner segments. */}
 				<div className={cn('absolute inset-[7px] flex gap-[7px] transition-opacity duration-300', shrunk && 'opacity-0')}>
 					<div
-						className="flex items-center justify-center rounded-s-full rounded-e-[14px] bg-muted text-foreground dark:bg-accent"
+						className={cn('flex items-center justify-center rounded-s-full rounded-e-[14px] text-foreground transition-colors duration-200', over && 'text-primary', segment)}
 						style={{ width: compact ? 44 : 72 }}
 					>
 						<CloudUpload size={compact ? 17 : 22} strokeWidth={1.8} />
 					</div>
-					<div className={cn('relative flex min-w-0 flex-1 items-center rounded-s-[14px] rounded-e-full bg-muted px-5 dark:bg-accent font-medium text-foreground', pill.text)}>
+					<div className={cn('relative flex min-w-0 flex-1 items-center rounded-s-[14px] rounded-e-full px-5 font-medium text-foreground transition-colors duration-200', segment, pill.text)}>
 						{phase === 'idle' && <span className="truncate">{t('uploads.drop_file')}</span>}
-						{holding && fileName && (
-							<span className="min-w-0 flex-1 truncate text-center" dir="auto" style={{ paddingInlineStart: 0 }}>
+						{over && <span className="truncate">{t('uploads.release')}</span>}
+						{uploading && fileName && (
+							<span className={cn('relative z-30 min-w-0 flex-1 truncate text-center transition-opacity duration-300', progress >= 100 && 'opacity-0')} dir="auto">
 								{fileName}
 							</span>
 						)}
-						{holding && !fileName && hint && (
+						{uploading && !fileName && hint && (
 							<span className="min-w-0 flex-1 truncate text-center text-[0.6em] font-normal text-muted-foreground animate-in fade-in duration-300 motion-reduce:animate-none">
 								{hint}
 							</span>
@@ -190,8 +227,8 @@ export const FileDropPill = ({ phase, fileName = '', iconName, kind, progress = 
 					</div>
 				</div>
 				{filled && !shrunk && (
-					<span className="pointer-events-none absolute inset-[7px] flex items-center ps-[22px] text-success-foreground">
-						<CloudUpload size={compact ? 17 : 22} strokeWidth={1.8} />
+					<span className="pointer-events-none absolute inset-[7px] flex items-center justify-center text-success-foreground animate-in zoom-in-50 duration-300 motion-reduce:animate-none">
+						<Check size={compact ? 24 : 34} strokeWidth={2.2} />
 					</span>
 				)}
 
@@ -202,8 +239,8 @@ export const FileDropPill = ({ phase, fileName = '', iconName, kind, progress = 
 						insetInlineStart: 0,
 						width: pill.blob,
 						top: '50%',
-						transform: `translateX(${travelX}px) translateY(${holding ? '-50%' : '-170%'})`,
-						opacity: holding ? 0.62 : 0,
+						transform: `translateX(${travelX}px) translateY(${uploading ? '-50%' : '-170%'})`,
+						opacity: uploading ? 0.62 : 0,
 						transitionProperty: reduced ? 'opacity' : phase === 'uploading' ? 'opacity, transform' : 'all',
 						transitionDuration: phase === 'uploading' ? '260ms' : undefined,
 						transitionTimingFunction: phase === 'uploading' ? 'linear' : undefined,
@@ -213,7 +250,7 @@ export const FileDropPill = ({ phase, fileName = '', iconName, kind, progress = 
 						<span
 							className={cn(
 								'absolute -top-7 whitespace-nowrap text-[15px] font-semibold tabular-nums',
-								progress >= 70 ? 'text-warning' : 'text-muted-foreground',
+								progress >= 100 ? 'text-success' : progress >= 70 ? 'text-warning' : 'text-muted-foreground',
 							)}
 							data-testid="pill-percent"
 						>
