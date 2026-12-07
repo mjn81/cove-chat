@@ -2227,7 +2227,11 @@
 		"no_results": "No messages match.",
 		"scanning": "Searching…",
 		"scan_older": "Search older messages",
-		"not_found": "That message is no longer available."
+		"not_found": "That message is no longer available.",
+		"position": "{{current}} of {{total}}",
+		"none": "No results",
+		"previous": "Previous match",
+		"next": "Next match"
 	},
 	"topbar": {
 		"view_profile": "View profile",

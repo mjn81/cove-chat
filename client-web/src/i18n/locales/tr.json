@@ -2227,7 +2227,11 @@
 		"no_results": "Eşleşen mesaj yok.",
 		"scanning": "Aranıyor…",
 		"scan_older": "Daha eski mesajlarda ara",
-		"not_found": "Bu mesaj artık mevcut değil."
+		"not_found": "Bu mesaj artık mevcut değil.",
+		"position": "{{current}} / {{total}}",
+		"none": "Sonuç yok",
+		"previous": "Önceki eşleşme",
+		"next": "Sonraki eşleşme"
 	},
 	"topbar": {
 		"view_profile": "Profili görüntüle",

@@ -1,3 +1,4 @@
+import { clearTextHighlight, highlightTextIn } from '@/lib/dom-highlight';
 import { FeedSkeleton } from './FeedSkeleton';
 import { useTranslation } from 'react-i18next';
 import { formatClockTime } from '@/utils/datetime';
@@ -37,6 +38,10 @@ interface ChatMessageFeedProps {
 	historyFresh?: boolean;
 	/** Scroll to this message (loading older pages until it is there); `n` lets the same message be asked for twice. */
 	jumpTo?: { id: string; n: number } | null;
+	/** The in-chat search match the user is on; stays highlighted while the search is open. */
+	searchHighlightId?: string | null;
+	/** The search text: highlighted inside the message at `searchHighlightId`. */
+	searchTerm?: string;
 	/** The jump finished: `found` is false when the message is not in this chat's history any more. */
 	onJumpDone?: (found: boolean) => void;
 	/** "X pinned a message" lines drawn among the messages (not stored messages: see domains/pins). */
@@ -57,6 +62,8 @@ export const ChatMessageFeed = memo(
 		historyLoaded,
 		historyFresh,
 		jumpTo,
+		searchHighlightId,
+		searchTerm = '',
 		onJumpDone,
 		pinEvents,
 		onJumpToMessage,
@@ -205,6 +212,25 @@ export const ChatMessageFeed = memo(
 			const timer = window.setTimeout(() => setHighlightId(null), 1800);
 			return () => window.clearTimeout(timer);
 		}, [highlightId]);
+
+		// The matched words inside the message the search stepped to (the whole row is tinted separately).
+		useEffect(() => {
+			if (!searchHighlightId || !searchTerm.trim()) {
+				clearTextHighlight();
+				return;
+			}
+			const apply = () => {
+				const row = feedRef.current?.querySelector(`[data-msg-id="${CSS.escape(searchHighlightId)}"]`);
+				if (row) highlightTextIn(row, searchTerm);
+			};
+			apply();
+			// The row may not be rendered yet (a long jump) or may still be settling; look again shortly.
+			const timers = [window.setTimeout(apply, 120), window.setTimeout(apply, 400)];
+			return () => {
+				timers.forEach((id) => window.clearTimeout(id));
+				clearTextHighlight();
+			};
+		}, [searchHighlightId, searchTerm, renderedItems]);
 
 		// The chat opens on the divider instead of the bottom: older pages are loaded until the first unread message is
 		// there, then the feed scrolls to it once. The next open starts again from the new read marker.
@@ -418,9 +444,10 @@ export const ChatMessageFeed = memo(
 						<div
 							key={virtualRow.key}
 							data-index={virtualRow.index}
+							data-msg-id={item.type === 'msg' ? item.msg.id : undefined}
 							ref={virtualizer.measureElement}
 							className={`w-full shrink-0 transition-colors duration-500 ${
-								item.type === 'msg' && item.msg.id === highlightId ? 'rounded-md bg-primary/15' : ''
+								item.type === 'msg' && (item.msg.id === highlightId || item.msg.id === searchHighlightId) ? 'rounded-md bg-primary/15' : ''
 							}`}
 						>
 							{item.type === 'date' ? (

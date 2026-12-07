@@ -1,13 +1,13 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Bot, Compass, Globe, Hash, Loader2, Plus, Search, User, X } from 'lucide-react';
+import { Bot, Compass, Globe, Hash, Loader2, Plus, Search, User } from 'lucide-react';
 
 import { Avatar, ChannelAvatar, SavedAvatar } from '@/components/Avatar';
 import { isSavedChannel } from '@/utils/channel';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { EmptyState } from '@/components/empty-state';
-import { IconButton } from '@/components/icon-button';
+import { SearchField } from '@/components/ui/search-field';
 import { RemoteBadge } from '@/domains/federation/components/remote-badge';
 import { formatFederatedAddress } from '@/domains/federation/utils/federation';
 import { ModalShell } from '@/components/modal-shell';
@@ -48,7 +48,8 @@ export const ConversationSearchDialog: React.FC<ConversationSearchDialogProps> =
 			title={t('search.title')}
 			size="lg"
 			chromeless
-			className="top-[25%] sm:top-[30%]"
+			hideClose
+			className="top-[36%] sm:top-[40%]"
 			bodyClassName="max-h-none overflow-visible"
 		>
 			{/* Mounted only while open, so query and selection reset on every open. */}
@@ -96,26 +97,15 @@ const SearchPanel = ({
 
 	return (
 		<div onKeyDown={s.handleKeyDown}>
-			<div className="flex items-center gap-3 border-b border-border/60 bg-secondary/30 px-4 py-3.5">
-				<Search className="h-5 w-5 shrink-0 text-muted-foreground" />
-				<input
+			<div className="border-b border-border/60 p-2.5">
+				<SearchField
 					autoFocus
-					type="text"
 					value={s.search}
-					onChange={(e) => s.setSearch(e.target.value)}
+					onValueChange={s.setSearch}
 					placeholder={t('search.placeholder')}
 					aria-label={t('search.placeholder')}
-					className="flex-1 border-none bg-transparent p-0 text-[15px] text-foreground shadow-none outline-none placeholder:text-muted-foreground/70 focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0"
-					autoComplete="off"
-					autoCorrect="off"
-					autoCapitalize="none"
-					spellCheck={false}
+					clearLabel={t('friends.clear')}
 				/>
-				{s.search && (
-					<IconButton label={t('friends.clear')} onClick={() => s.setSearch('')} className="h-7 w-7">
-						<X className="h-4 w-4" />
-					</IconButton>
-				)}
 			</div>
 
 			<div className="flex items-center gap-1.5 border-b border-border/40 bg-secondary/15 px-4 py-2 text-xs" role="tablist">
