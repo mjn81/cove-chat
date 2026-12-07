@@ -228,7 +228,7 @@ export const ChannelRow = memo(
 						dir={draft ? undefined : 'auto'}
 						className={cn(
 							'mt-0.5 align-ui-start truncate text-[11px] leading-tight',
-							hasVoice ? 'font-medium text-success' : 'text-muted-foreground/80',
+							hasVoice ? 'font-medium text-success' : isActive ? 'text-foreground/75' : 'text-muted-foreground/80',
 						)}
 					>
 						{/* Previews are plain text; emoji go through the same renderer as chat messages so they never show as boxes. */}

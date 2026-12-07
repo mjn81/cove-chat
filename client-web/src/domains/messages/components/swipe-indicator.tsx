@@ -1,36 +1,52 @@
 // guardrail-allow physicalClass: the swipe gesture is physical (left replies, right forwards), so its edges are too.
+import { useRef } from 'react';
 import { CornerUpRight, Reply } from 'lucide-react';
 
-import { cn } from '@/lib/utils';
-import { indicatorLook, swipeAction } from '../utils/swipe-reply';
+import { swipeAction, SWIPE_THRESHOLD } from '../utils/swipe-reply';
 
 interface SwipeIndicatorProps {
-	/** The finger's horizontal offset: negative toward the left (reply), positive toward the right (forward). */
+	/** The row's horizontal offset: negative toward the left (reply), positive toward the right (forward). */
 	dx: number;
 }
 
 /**
- * The small round icon a message reveals while it is dragged: reply on the right edge (swipe left), forward on the
- * left edge (swipe right). It fades and scales in with the drag and turns into the accent colour once releasing would
- * commit the action. The gesture direction is physical, so the edges are too (not mirrored in RTL).
+ * The strip a message reveals while it is dragged, like an iOS swipe action: a solid, full-height fill that grows
+ * edge to edge with the drag (reply on the right edge, forward on the left), with a plain white icon on it. At the
+ * threshold the icon gives a small scale bump. When the row springs back the fill shrinks with it. The gesture is
+ * physical, so the revealed side always matches the drag direction, in RTL too.
  */
 export function SwipeIndicator({ dx }: SwipeIndicatorProps) {
-	if (dx === 0) return null;
-	const toReply = dx < 0;
-	const { opacity, scale } = indicatorLook(dx);
+	// Remember the side while the strip shrinks back to nothing, so it collapses toward the same edge.
+	const side = useRef<'reply' | 'forward'>('reply');
+	if (dx !== 0) side.current = dx < 0 ? 'reply' : 'forward';
+	const toReply = side.current === 'reply';
 	const armed = swipeAction(dx) !== null;
 	const Icon = toReply ? Reply : CornerUpRight;
+	const progress = Math.min(1, Math.abs(dx) / SWIPE_THRESHOLD);
 	return (
-		<div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden data-testid="swipe-indicator" data-armed={armed ? 'true' : 'false'}>
+		<div
+			className="pointer-events-none absolute inset-y-0 z-20 overflow-hidden"
+			style={{
+				[toReply ? 'right' : 'left']: 0,
+				width: Math.abs(dx),
+				background: toReply ? 'hsl(var(--swipe-reply))' : 'hsl(var(--swipe-forward))',
+				transition: dx === 0 ? 'width 200ms ease-out' : undefined,
+			}}
+			aria-hidden
+			data-testid="swipe-indicator"
+			data-side={toReply ? 'reply' : 'forward'}
+			data-armed={armed ? 'true' : 'false'}
+		>
 			<div
-				className={cn(
-					'absolute top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full transition-[background-color,color,box-shadow] duration-150',
-					toReply ? 'right-3' : 'left-3',
-					armed ? 'bg-primary text-primary-foreground shadow-md' : 'bg-foreground/10 text-foreground/70',
-				)}
-				style={{ opacity, transform: `translateY(-50%) scale(${armed ? 1.08 : scale})` }}
+				className={`absolute inset-y-0 flex items-center justify-center text-overlay-foreground ${toReply ? 'left-0' : 'right-0'}`}
+				style={{ width: SWIPE_THRESHOLD }}
 			>
-				<Icon size={16} strokeWidth={2.25} />
+				<span
+					className="flex transition-transform duration-150 ease-out"
+					style={{ opacity: Math.min(1, progress / 0.6), transform: `scale(${armed ? 1.25 : 0.7 + 0.3 * progress})` }}
+				>
+					<Icon size={20} strokeWidth={2.25} />
+				</span>
 			</div>
 		</div>
 	);

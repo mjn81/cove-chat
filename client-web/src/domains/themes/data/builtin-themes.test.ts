@@ -17,9 +17,9 @@ const VARIANTS = BUILTIN_THEMES.flatMap((t) => {
 });
 
 describe('built-in registry', () => {
-	it('ships the eleven planned themes with Cove first and the default', () => {
+	it('ships the thirteen planned themes with Cove first and the default', () => {
 		expect(BUILTIN_THEMES.map((t) => t.id)).toEqual([
-			'cove', 'violet-night', 'skyline', 'crimson', 'nord', 'catppuccin', 'dracula', 'solarized', 'gruvbox', 'amoled-black', 'paper',
+			'cove', 'cove-sand', 'cove-rose', 'violet-night', 'skyline', 'crimson', 'nord', 'catppuccin', 'dracula', 'solarized', 'gruvbox', 'amoled-black', 'paper',
 		]);
 		expect(DEFAULT_THEME_ID).toBe('cove');
 		expect(getBuiltinTheme('nord')?.name.en).toBe('Nord');

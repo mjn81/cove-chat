@@ -66,27 +66,27 @@ function tokensFrom(p: Palette): TokenSet {
 	};
 }
 
-/** Cove dark: copied verbatim from `index.css` (a test keeps them in sync). */
+/** Cove dark: warm charcoal, copied verbatim from `index.css` (a test keeps them in sync). */
 const COVE_DARK: TokenSet = {
-	background: '240 3% 12%',
-	foreground: '30 14% 95%',
-	card: '240 3% 17%',
-	'card-foreground': '30 14% 95%',
-	popover: '240 3% 9%',
-	'popover-foreground': '30 14% 95%',
-	primary: '12 86% 64%',
+	background: '30 10% 12%',
+	foreground: '33 27% 94%',
+	card: '26 8% 16%',
+	'card-foreground': '33 27% 94%',
+	popover: '30 9% 9%',
+	'popover-foreground': '33 27% 94%',
+	primary: '14 86% 63%',
 	'primary-foreground': '12 60% 8%',
-	secondary: '240 3% 17%',
-	'secondary-foreground': '30 14% 95%',
-	muted: '240 3% 17%',
-	'muted-foreground': '240 4% 68%',
-	accent: '240 3% 22%',
-	'accent-foreground': '30 14% 95%',
+	secondary: '26 8% 16%',
+	'secondary-foreground': '33 27% 94%',
+	muted: '26 8% 16%',
+	'muted-foreground': '33 10% 65%',
+	accent: '30 9% 22%',
+	'accent-foreground': '33 27% 94%',
 	destructive: '355 83% 66%',
 	'destructive-foreground': '0 0% 100%',
-	border: '240 3% 25%',
-	input: '240 3% 25%',
-	ring: '12 86% 64%',
+	border: '30 10% 24%',
+	input: '30 10% 24%',
+	ring: '14 86% 63%',
 	'mention-background': '38 44% 16%',
 	'mention-foreground': '39 88% 68%',
 	'mention-border': '39 88% 68%',
@@ -98,27 +98,27 @@ const COVE_DARK: TokenSet = {
 	'overlay-foreground': '0 0% 100%',
 };
 
-/** Cove light: copied verbatim from `index.css`. */
+/** Cove light: warm paper and stone, copied verbatim from `index.css`. */
 const COVE_LIGHT: TokenSet = {
-	background: '0 0% 100%',
-	foreground: '20 20% 9%',
-	card: '240 10% 96%',
-	'card-foreground': '20 20% 9%',
-	popover: '0 0% 100%',
-	'popover-foreground': '20 20% 9%',
-	primary: '12 76% 44%',
+	background: '45 17% 95%',
+	foreground: '30 18% 11%',
+	card: '40 14% 91%',
+	'card-foreground': '30 18% 11%',
+	popover: '40 27% 98%',
+	'popover-foreground': '30 18% 11%',
+	primary: '12 78% 40%',
 	'primary-foreground': '0 0% 100%',
-	secondary: '240 10% 96%',
-	'secondary-foreground': '20 20% 9%',
-	muted: '240 10% 96%',
-	'muted-foreground': '240 4% 38%',
-	accent: '240 8% 89%',
-	'accent-foreground': '20 20% 9%',
+	secondary: '40 14% 91%',
+	'secondary-foreground': '30 18% 11%',
+	muted: '40 14% 91%',
+	'muted-foreground': '33 10% 36%',
+	accent: '40 14% 83%',
+	'accent-foreground': '30 18% 11%',
 	destructive: '0 68% 48%',
 	'destructive-foreground': '0 0% 100%',
-	border: '240 8% 86%',
-	input: '240 8% 86%',
-	ring: '12 76% 44%',
+	border: '39 14% 80%',
+	input: '39 14% 80%',
+	ring: '12 78% 40%',
 	'mention-background': '45 100% 88%',
 	'mention-foreground': '39 100% 27%',
 	'mention-border': '39 100% 27%',
@@ -152,6 +152,35 @@ function theme(
 /** All built-in themes, default first. */
 export const BUILTIN_THEMES: readonly ThemeDefinition[] = [
 	theme('cove', { en: 'Cove', fa: 'کاو', ar: 'كوف', ru: 'Cove', tr: 'Cove' }, 'dark', COVE_DARK, COVE_LIGHT),
+
+	// Two warm alternatives to the default, for the owner to compare.
+	theme(
+		'cove-sand',
+		{ en: 'Cove Sand', fa: 'کاو شنی', ar: 'كوف رملي', ru: 'Cove Песок', tr: 'Cove Kum' },
+		'dark',
+		tokensFrom({
+			background: '#1F1B15', card: '#2B261E', popover: '#16130E', foreground: '#F4EEDF', mutedForeground: '#B3A78F',
+			primary: '#F0A23C', accent: '#3C3529', border: '#40382B', destructive: '#F0616D', success: '#58C48A', warning: '#F5C265',
+		}),
+		tokensFrom({
+			background: '#F7F3EA', card: '#EDE6D6', popover: '#FFFCF5', foreground: '#2A2217', mutedForeground: '#6A5D49',
+			primary: '#B04A0A', accent: '#DDD3BD', border: '#D6CBB2', destructive: '#C62828', success: '#1F7A3F', warning: '#8A5A00',
+		}),
+	),
+
+	theme(
+		'cove-rose',
+		{ en: 'Cove Rose', fa: 'کاو گل‌رز', ar: 'كوف وردي', ru: 'Cove Роза', tr: 'Cove Gül' },
+		'dark',
+		tokensFrom({
+			background: '#231D1C', card: '#2F2726', popover: '#1A1514', foreground: '#F5EDEA', mutedForeground: '#B5A8A3',
+			primary: '#F0708F', accent: '#403635', border: '#453A38', destructive: '#F0616D', success: '#58C48A', warning: '#F5C265',
+		}),
+		tokensFrom({
+			background: '#F7F2EF', card: '#EDE4DF', popover: '#FDFAF8', foreground: '#271B1A', mutedForeground: '#6B5A56',
+			primary: '#B02A55', accent: '#DDD0C9', border: '#D7C9C1', destructive: '#C62828', success: '#1F7A3F', warning: '#8A5A00',
+		}),
+	),
 
 	theme(
 		'violet-night',
