@@ -69,6 +69,13 @@ function effectiveMode(mode: ThemeMode, themeId: string, customTheme: ThemeDefin
 	return resolveTheme(definitionFor(themeId, customTheme), mode).mode;
 }
 
+/** Brings stored settings of an older version up to date. */
+export function migrateSettings(persisted: unknown, fromVersion: number): object {
+	const old = { ...((persisted as object | null) ?? {}) } as { chatBackground?: unknown };
+	if (fromVersion < 2 && old.chatBackground === 'none') old.chatBackground = 'theme';
+	return { ...old, ...normalizeThemeSettings(old) };
+}
+
 export const useAppStore = create<AppSlice>()(
 	persist(
 		(set, get) => ({
@@ -131,8 +138,10 @@ export const useAppStore = create<AppSlice>()(
 		{
 			name: 'app-settings',
 			// v1: `theme: 'dark' | 'light'` became `mode` plus a selected `themeId` (see `normalizeThemeSettings`).
-			version: 1,
-			migrate: (persisted) => ({ ...(persisted as object), ...normalizeThemeSettings(persisted) }),
+			// v2: the chat wallpaper became a theme setting ('theme' is the default). A stored 'none' from an older version was
+			// only the old default, not a choice, so it moves to 'theme' once; a 'none' picked later is kept.
+			version: 2,
+			migrate: (persisted, fromVersion) => migrateSettings(persisted, fromVersion),
 			partialize: (s) => ({
 				mode: s.mode,
 				themeId: s.themeId,
