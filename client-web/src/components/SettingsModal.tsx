@@ -82,7 +82,7 @@ export default function SettingsModal({ onClose, initialTab = 'account' }: Setti
 					)}
 
 					{(!isMobile || isViewingContent) && (
-						<div className="flex min-w-0 flex-1 flex-col bg-background relative animate-in slide-in-from-right-4 duration-200">
+						<div className="flex min-w-0 flex-1 flex-col bg-background relative animate-in slide-in-from-right-4 rtl:slide-in-from-left-4 duration-200">
 							{isMobile && (
 								<div className="flex items-center gap-2 p-2 border-b border-border bg-secondary/30 pt-safe">
 									<button

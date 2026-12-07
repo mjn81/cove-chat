@@ -57,7 +57,7 @@ export const NotificationsTab = () => {
 	};
 
 	return (
-		<div className="mx-auto w-full max-w-[500px] animate-in fade-in slide-in-from-right-4 duration-300">
+		<div className="mx-auto w-full max-w-[500px] animate-in fade-in slide-in-from-right-4 rtl:slide-in-from-left-4 duration-300">
 			<h2 className="text-2xl font-semibold tracking-tight text-foreground mb-5">{t('settings.notifications')}</h2>
 			<div className="space-y-6">
 				<div className="divide-y divide-border/60 overflow-hidden rounded-xl bg-card px-4">

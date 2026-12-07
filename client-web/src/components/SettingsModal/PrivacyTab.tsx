@@ -75,7 +75,7 @@ export const PrivacyTab = () => {
 	};
 
 	return (
-		<div className="w-full max-w-[560px] mx-auto animate-in fade-in slide-in-from-right-4 duration-300 pb-8">
+		<div className="w-full max-w-[560px] mx-auto animate-in fade-in slide-in-from-right-4 rtl:slide-in-from-left-4 duration-300 pb-8">
 			<div className="flex items-center justify-between mb-6">
 				<div className="flex items-center gap-2.5">
 					<div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">

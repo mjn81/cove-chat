@@ -179,12 +179,12 @@ export default function AppPage() {
 					{/* Mobile App Navigation Logic */}
 					{!activeChannel ? (
 						// Mode 1: Chat Selector (Main Page)
-						<div className="flex-1 flex flex-col overflow-hidden animate-in fade-in slide-in-from-left-4 duration-300">
+						<div className="flex-1 flex flex-col overflow-hidden animate-in fade-in slide-in-from-left-4 rtl:slide-in-from-right-4 duration-300">
 							{renderLeftSidebar()}
 						</div>
 					) : (
 						// Mode 2: Dedicated Chat View
-						<div className="flex-1 flex flex-col overflow-hidden animate-in fade-in slide-in-from-right-4 duration-300">
+						<div className="flex-1 flex flex-col overflow-hidden animate-in fade-in slide-in-from-right-4 rtl:slide-in-from-left-4 duration-300">
 							{renderChatArea()}
 						</div>
 					)}

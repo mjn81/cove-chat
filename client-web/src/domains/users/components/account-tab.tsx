@@ -79,7 +79,7 @@ export const AccountTab = () => {
 	const openViewer = (index: number) => setViewerIndex(Math.max(0, index));
 
 	return (
-		<div className="mx-auto w-full max-w-[500px] pb-8 animate-in fade-in slide-in-from-right-4 duration-300">
+		<div className="mx-auto w-full max-w-[500px] pb-8 animate-in fade-in slide-in-from-right-4 rtl:slide-in-from-left-4 duration-300">
 			<h2 className="mb-6 text-2xl font-semibold tracking-tight text-foreground">{t('settings.my_account')}</h2>
 
 			{/* Profile card */}

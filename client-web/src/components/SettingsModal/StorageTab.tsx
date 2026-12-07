@@ -79,7 +79,7 @@ export const StorageTab = () => {
 	};
 
 	return (
-		<div className="w-full max-w-[540px] mx-auto animate-in fade-in slide-in-from-right-4 duration-300 select-none pb-8">
+		<div className="w-full max-w-[540px] mx-auto animate-in fade-in slide-in-from-right-4 rtl:slide-in-from-left-4 duration-300 select-none pb-8">
 			<div className="flex items-center justify-between mb-2">
 				<h2 className="text-2xl font-semibold tracking-tight text-foreground">
 					{t('settings.storage')}

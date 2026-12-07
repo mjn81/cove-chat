@@ -51,7 +51,7 @@ export const FriendsTab = ({ onCloseModal }: FriendsTabProps) => {
 	const triggerClass = 'min-w-0 flex-1 gap-1.5 px-1.5 text-xs sm:px-3';
 
 	return (
-		<div className="mx-auto w-full max-w-[540px] pb-8 animate-in fade-in slide-in-from-right-4 duration-300">
+		<div className="mx-auto w-full max-w-[540px] pb-8 animate-in fade-in slide-in-from-right-4 rtl:slide-in-from-left-4 duration-300">
 			<AddFriendPanel onAccept={(userId) => act(userId, 'accept')} />
 
 			<Tabs value={tab} onValueChange={(v) => setTab(v as SubTab)}>
