@@ -113,8 +113,13 @@ export const MessageItem = memo(
 		const isDM = isDirectMessage(channel);
 		// Set by a picture or video that fills the whole bubble (see bubble-context).
 		const [claim, setClaim] = useState<BubbleClaim | null>(null);
+		// The moving body and its revealed strip are painted by the swipe hook directly (no re-render per pointer move).
+		const swipeBodyRef = useRef<HTMLDivElement>(null);
+		const swipeStripRef = useRef<HTMLDivElement>(null);
 		// Swipe left to reply, right to forward: touch, mouse and trackpad (pointer events).
-		const { dragX, handlers: swipeHandlers } = useSwipeGesture({
+		const { handlers: swipeHandlers } = useSwipeGesture({
+				bodyRef: swipeBodyRef,
+				stripRef: swipeStripRef,
 			enabled: !selecting && !isEditing && !msg.pending,
 			onCommit: (action) => (action === 'reply' ? onReply?.(msg) : onForward?.(msg)),
 		});
@@ -525,7 +530,7 @@ export const MessageItem = memo(
 				onClick={() => {
 					if (selecting) toggleSelect(channel.id, msg.id);
 				}}
-				className={`group flex -mx-4 px-4 transition-colors relative select-none outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/60 ${
+				className={`group flex -mx-4 px-4 overflow-x-clip transition-colors relative select-none outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/60 ${
 					// In selection mode the spacing between rows becomes padding, so neighbouring selected rows (grouped
 					// ones included) paint one continuous band instead of striped boxes with margin gaps. The totals match
 					// the normal margins, so entering the mode does not move anything. The pointer cursor and no text
@@ -542,7 +547,7 @@ export const MessageItem = memo(
 				}`}
 				style={{ touchAction: 'pan-y' }}
 			>
-				<SwipeIndicator dx={dragX} />
+				<SwipeIndicator ref={swipeStripRef} />
 
 				{selecting && (
 					<span
@@ -555,9 +560,9 @@ export const MessageItem = memo(
 					</span>
 				)}
 				<div
-					className={`flex flex-1 min-w-0 relative z-10 ${bubble ? `items-end gap-2 ${isOwn ? 'justify-end' : 'justify-start'}` : ''} ${dragX === 0 ? 'transition-transform duration-200 ease-out' : ''}`}
-					data-swiping={dragX !== 0 ? 'true' : 'false'}
-					style={{ transform: `translateX(${dragX}px)`, ['--swipe-x' as string]: `${dragX}px` }}
+					ref={swipeBodyRef}
+					className={`flex flex-1 min-w-0 relative z-10 ${bubble ? `items-end gap-2 ${isOwn ? 'justify-end' : 'justify-start'}` : ''}`}
+					data-swiping="false"
 				>
 					{/* The one hover affordance: a quiet "more" button that opens the same menu as a right-click. */}
 					{canAct && !isMobile && (

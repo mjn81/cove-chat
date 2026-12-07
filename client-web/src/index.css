@@ -5,6 +5,13 @@
 @font-face {
   font-family: 'Vazirmatn';
   src: url('/Vazirmatn-VariableFont_wght.ttf') format('truetype');
+  /* Vazirmatn's vertical metrics (ascent 1.025em, descent 0.537em) put capital letters 0.12em above the middle of a
+     line box, so text looked high in every fixed-height control (the composer was 2px high at 15px). These overrides
+     keep the same total height but split it so the cap height is centred: ascent = (S + cap) / 2, descent =
+     (S - cap) / 2 with S = 1.562em and cap = 0.719em. */
+  ascent-override: 114.05%;
+  descent-override: 42.15%;
+  line-gap-override: 0%;
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
@@ -531,4 +538,32 @@ html[data-app-idle] :is(.animate-spin, .animate-pulse, .animate-bounce, .animate
 }
 [data-bubble='own'] .text-muted-foreground {
   opacity: 0.8;
+}
+
+/* The swipe strip (see SwipeIndicator and paintSwipe): a fixed-width fill that slides in by transform only. */
+.swipe-strip {
+  background: hsl(var(--swipe-reply));
+}
+.swipe-strip[data-side='reply'] {
+  right: 0;
+}
+.swipe-strip[data-side='forward'] {
+  left: 0;
+  background: hsl(var(--swipe-forward));
+}
+.swipe-strip-icon {
+  transition: opacity 150ms ease-out, transform 150ms ease-out;
+}
+.swipe-strip[data-side='reply'] .swipe-strip-icon {
+  left: 0;
+}
+.swipe-strip[data-side='forward'] .swipe-strip-icon {
+  right: 0;
+}
+.swipe-strip[data-side='forward'] .swipe-icon-reply,
+.swipe-strip[data-side='reply'] .swipe-icon-forward {
+  display: none;
+}
+.swipe-strip[data-side='forward'] .swipe-icon-forward {
+  display: flex;
 }
