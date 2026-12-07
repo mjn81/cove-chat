@@ -1,25 +1,30 @@
-import { useState } from 'react';
+import { useState, type ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Circle, EyeOff, MinusCircle, Moon, Sparkles } from 'lucide-react';
 
 import { useAuthStore } from '@/store/store';
 import { cn } from '@/lib/utils';
 
 interface StatusOption {
 	id: 'auto' | 'online' | 'away' | 'dnd' | 'offline';
-	/** Dot colour token; `auto` shows an "A" instead. */
-	dot: string;
+	icon: ComponentType<{ size?: number; className?: string }>;
+	/** Icon colour token. */
+	tone: string;
 	labelKey: string;
 }
 
 const OPTIONS: StatusOption[] = [
-	{ id: 'auto', dot: 'bg-primary', labelKey: 'account.status_auto' },
-	{ id: 'online', dot: 'bg-success', labelKey: 'status.online' },
-	{ id: 'away', dot: 'bg-warning', labelKey: 'account.status_idle' },
-	{ id: 'dnd', dot: 'bg-destructive', labelKey: 'status.dnd' },
-	{ id: 'offline', dot: 'bg-muted-foreground', labelKey: 'account.status_invisible' },
+	{ id: 'auto', icon: Sparkles, tone: 'text-link', labelKey: 'account.status_auto' },
+	{ id: 'online', icon: Circle, tone: 'fill-success text-success', labelKey: 'status.online' },
+	{ id: 'away', icon: Moon, tone: 'fill-warning text-warning', labelKey: 'account.status_idle' },
+	{ id: 'dnd', icon: MinusCircle, tone: 'text-destructive', labelKey: 'status.dnd' },
+	{ id: 'offline', icon: EyeOff, tone: 'text-muted-foreground', labelKey: 'account.status_invisible' },
 ];
 
-/** Row of presence choices (auto, online, idle, do-not-disturb, invisible) saved to the account immediately. */
+/**
+ * Presence as a labelled segmented control (auto, online, idle, do-not-disturb, invisible) saved to the account
+ * immediately. Every option shows its icon and its name, so it reads without hovering.
+ */
 export const StatusPicker = () => {
 	const { t } = useTranslation();
 	const preference = useAuthStore((s) => s.user?.status_preference) || 'auto';
@@ -36,13 +41,18 @@ export const StatusPicker = () => {
 	};
 
 	return (
-		<div className="border-t border-border/40 pt-3">
-			<div className="mb-2.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+		<section className="space-y-2">
+			<h3 className="px-1 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
 				{t('account.online_status')}
-			</div>
-			<div className="flex gap-2" role="radiogroup" aria-label={t('account.online_status')}>
+			</h3>
+			<div
+				className="grid grid-cols-5 gap-1 rounded-xl bg-secondary/50 p-1"
+				role="radiogroup"
+				aria-label={t('account.online_status')}
+			>
 				{OPTIONS.map((s) => {
 					const selected = preference === s.id;
+					const Icon = s.icon;
 					return (
 						<button
 							key={s.id}
@@ -51,22 +61,19 @@ export const StatusPicker = () => {
 							aria-checked={selected}
 							disabled={isUpdating}
 							onClick={() => choose(s.id)}
-							title={t(s.labelKey)}
-							aria-label={t(s.labelKey)}
 							className={cn(
-								'flex h-8 w-8 cursor-pointer items-center justify-center rounded-md transition-all disabled:cursor-not-allowed disabled:opacity-50',
-								selected ? 'bg-primary/20 ring-1 ring-primary' : 'bg-secondary/40 hover:bg-secondary/60',
+								'flex min-w-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-[11px] font-medium leading-tight transition-colors disabled:cursor-not-allowed disabled:opacity-50 sm:text-xs',
+								selected
+									? 'bg-card text-foreground shadow-sm ring-1 ring-primary/40'
+									: 'text-muted-foreground hover:bg-card/60 hover:text-foreground',
 							)}
 						>
-							{s.id === 'auto' ? (
-								<span className="text-[10px] font-bold text-link">A</span>
-							) : (
-								<span className={cn('h-3 w-3 rounded-full', s.dot)} />
-							)}
+							<Icon size={14} className={cn('shrink-0', s.tone)} />
+							<span className="min-w-0 max-w-full text-center [overflow-wrap:anywhere]">{t(s.labelKey)}</span>
 						</button>
 					);
 				})}
 			</div>
-		</div>
+		</section>
 	);
 };
