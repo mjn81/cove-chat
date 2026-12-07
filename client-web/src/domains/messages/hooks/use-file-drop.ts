@@ -17,13 +17,18 @@ function inOwnZone(e: Event): boolean {
 export function useFileDrop(onFiles: (files: File[]) => void) {
 	const [isDragging, setIsDragging] = useState(false);
 	const [kind, setKind] = useState<DropKind>('file');
+	const [mime, setMime] = useState('');
 
 	useEffect(() => {
 		const onDragOver = (e: DragEvent) => {
 			if (!dragHasFiles(e.dataTransfer?.types) || inOwnZone(e)) return;
 			e.preventDefault();
 			setIsDragging(true);
-			if (e.dataTransfer?.items) setKind(classifyDrop(Array.from(e.dataTransfer.items)));
+			if (e.dataTransfer?.items) {
+				const items = Array.from(e.dataTransfer.items);
+				setKind(classifyDrop(items));
+				setMime(items.find((i) => i.kind === 'file')?.type ?? '');
+			}
 		};
 		// relatedTarget is null only when the pointer leaves the window itself.
 		const onDragLeave = (e: DragEvent) => {
@@ -46,5 +51,5 @@ export function useFileDrop(onFiles: (files: File[]) => void) {
 		};
 	}, [onFiles]);
 
-	return { isDragging, kind };
+	return { isDragging, kind, mime };
 }

@@ -19,6 +19,8 @@ interface FileDropPillProps {
 	phase: PillPhase;
 	/** Shown beside the document while it is over or uploading. */
 	fileName?: string;
+	/** Name the document icon takes its extension badge from, when the file name is not known yet. */
+	iconName?: string;
 	/** Used for the document icon's badge when the name has no extension. */
 	kind?: FileKind;
 	/** 0 to 100. */
@@ -54,7 +56,7 @@ const BUBBLES = [
  * along with the percentage above it; on completion the pill fills green and shrinks to "Uploaded". Positions use
  * logical offsets, so it mirrors in right-to-left layouts. Under reduced motion everything fades instead.
  */
-export const FileDropPill = ({ phase, fileName = '', kind, progress = 0, hint, compact, className }: FileDropPillProps) => {
+export const FileDropPill = ({ phase, fileName = '', iconName, kind, progress = 0, hint, compact, className }: FileDropPillProps) => {
 	const { t } = useTranslation();
 	const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
 	const gooId = `cove-goo-${useId().replace(/\W/g, '')}`;
@@ -184,7 +186,7 @@ export const FileDropPill = ({ phase, fileName = '', kind, progress = 0, hint, c
 							<bdi dir="ltr">{Math.round(progress)}%</bdi>
 						</span>
 					)}
-					<FileTypeIcon name={fileName || 'file'} kind={kind} size={iconW} className="shrink-0" />
+					<FileTypeIcon name={fileName || iconName || 'file'} kind={kind} size={iconW} className="shrink-0" />
 				</div>
 
 				{/* Bubbles that rise off the compact pill. */}

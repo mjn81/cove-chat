@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { blockSizeFor, colourAmount, developFrame, dotAlpha, dotRadius, revealFraction, type PixelBuffer } from './dither';
 import { classifyDrop, classifyFiles, dragHasFiles } from './drop-routing';
-import { badgeLabel, extensionOf, fileKind, isAudioFile } from './file-kind';
+import { badgeLabel, extFromMime, extensionOf, fileKind, isAudioFile } from './file-kind';
 import { audioDisplayTitle, parseId3 } from './id3';
 import {
 	createSpeedTracker,
@@ -126,6 +126,14 @@ describe('file kinds', () => {
 		expect(fileKind('a.xlsx', '')).toBe('sheet');
 		expect(fileKind('a.zip', 'application/zip')).toBe('archive');
 		expect(fileKind('noext', '')).toBe('other');
+	});
+
+	it('guesses an extension from a MIME type for the drag preview', () => {
+		expect(extFromMime('application/pdf')).toBe('pdf');
+		expect(extFromMime('audio/mpeg')).toBe('mp3');
+		expect(extFromMime('image/png')).toBe('png');
+		expect(extFromMime('application/octet-stream')).toBe('');
+		expect(extFromMime('')).toBe('');
 	});
 
 	it('builds badge labels', () => {

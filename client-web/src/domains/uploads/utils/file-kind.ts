@@ -39,6 +39,30 @@ export function fileKind(name: string, type: string): FileKind {
 	return 'other';
 }
 
+const EXT_BY_MIME: Record<string, string> = {
+	'application/pdf': 'pdf',
+	'application/zip': 'zip',
+	'application/x-zip-compressed': 'zip',
+	'application/msword': 'doc',
+	'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'docx',
+	'application/vnd.ms-excel': 'xls',
+	'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'xlsx',
+	'application/vnd.ms-powerpoint': 'ppt',
+	'application/vnd.openxmlformats-officedocument.presentationml.presentation': 'pptx',
+	'text/plain': 'txt',
+	'audio/mpeg': 'mp3',
+};
+
+/**
+ * A file extension for a MIME type, for showing a document icon before the file's name is known (browsers hide names
+ * until the drop). Falls back to the subtype, or an empty string.
+ */
+export function extFromMime(mime: string): string {
+	if (EXT_BY_MIME[mime]) return EXT_BY_MIME[mime];
+	const sub = mime.split('/')[1] ?? '';
+	return /^[a-z0-9]{1,4}$/.test(sub) ? sub : '';
+}
+
 /** True for audio files (mp3, m4a, ogg, wav, flac ...), including ones the browser gave no type. */
 export function isAudioFile(file: { name: string; type: string }): boolean {
 	return fileKind(file.name, file.type) === 'audio';

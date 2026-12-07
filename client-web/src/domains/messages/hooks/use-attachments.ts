@@ -12,7 +12,7 @@ import { ID3_READ_BYTES, parseId3 } from '@/domains/uploads/utils/id3';
 import { readMediaInfo } from '@/domains/uploads/utils/media-info';
 
 /** How long a finished file stays in the strip so its "Uploaded" animation can play. */
-const DONE_LINGER_MS = 1600;
+const DONE_LINGER_MS = 2600;
 
 export type AttachmentStatus = 'idle' | 'encrypting' | 'uploading' | 'done' | 'failed';
 

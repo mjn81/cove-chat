@@ -146,7 +146,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 	const shortcodes = useShortcodeAutocomplete();
 	const slash = useSlashCommands(channel, inputText);
 	const botKeyboard = useChannelKeyboard(channel.id);
-	const { isDragging, kind: dropKind } = useFileDrop(attachments.add);
+	const { isDragging, kind: dropKind, mime: dropMime } = useFileDrop(attachments.add);
 	const { sendVoice, sendVideo } = useSendMedia({
 		channel,
 		channelKey,
@@ -376,7 +376,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 			)}
 		>
 			<TypingIndicator channel={channel} />
-			{isDragging && <UploadDropOverlay kind={dropKind} target={target} maxMB={serverInfo?.max_file_size_mb ?? 100} />}
+			{isDragging && <UploadDropOverlay kind={dropKind} mime={dropMime} target={target} maxMB={serverInfo?.max_file_size_mb ?? 100} />}
 
 			<SlowModeHint state={slow} />
 			{sendError && <SendErrorBanner message={sendError} onDismiss={() => setSendError(null)} />}
