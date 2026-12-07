@@ -19,7 +19,8 @@ internal val OwnerUiFa: Map<String, String> = mapOf(
     "Done" to "تمام",
     "Search filters" to "فیلترهای جستجو",
     "Close search" to "بستن جستجو",
-    "Uploaded" to "بارگذاری شد", "of" to "از", "left" to "مانده", "sec" to "ث", "Tap to choose an image" to "برای انتخاب تصویر ضربه بزنید"
+    "Uploaded" to "بارگذاری شد", "of" to "از", "left" to "مانده", "sec" to "ث", "Tap to choose an image" to "برای انتخاب تصویر ضربه بزنید",
+    "LAYOUT DIRECTION" to "جهت چیدمان", "Match language" to "مطابق زبان", "Left to right" to "چپ به راست", "Right to left" to "راست به چپ", "Changes the layout only. Messages always follow their own language." to "فقط چیدمان را تغییر می‌دهد. پیام‌ها همیشه از زبان خودشان پیروی می‌کنند."
 )
 
 internal val OwnerUiAr: Map<String, String> = mapOf(
@@ -35,7 +36,8 @@ internal val OwnerUiAr: Map<String, String> = mapOf(
     "Done" to "تم",
     "Search filters" to "عوامل تصفية البحث",
     "Close search" to "إغلاق البحث",
-    "Uploaded" to "تم الرفع", "of" to "من", "left" to "متبقية", "sec" to "ث", "Tap to choose an image" to "اضغط لاختيار صورة"
+    "Uploaded" to "تم الرفع", "of" to "من", "left" to "متبقية", "sec" to "ث", "Tap to choose an image" to "اضغط لاختيار صورة",
+    "LAYOUT DIRECTION" to "اتجاه التخطيط", "Match language" to "مطابقة اللغة", "Left to right" to "من اليسار إلى اليمين", "Right to left" to "من اليمين إلى اليسار", "Changes the layout only. Messages always follow their own language." to "يغيّر التخطيط فقط. الرسائل تتبع دائمًا لغتها."
 )
 
 internal val OwnerUiRu: Map<String, String> = mapOf(
@@ -51,7 +53,8 @@ internal val OwnerUiRu: Map<String, String> = mapOf(
     "Done" to "Готово",
     "Search filters" to "Фильтры поиска",
     "Close search" to "Закрыть поиск",
-    "Uploaded" to "Загружено", "of" to "из", "left" to "осталось", "sec" to "с", "Tap to choose an image" to "Нажмите, чтобы выбрать изображение"
+    "Uploaded" to "Загружено", "of" to "из", "left" to "осталось", "sec" to "с", "Tap to choose an image" to "Нажмите, чтобы выбрать изображение",
+    "LAYOUT DIRECTION" to "НАПРАВЛЕНИЕ ИНТЕРФЕЙСА", "Match language" to "Как в языке", "Left to right" to "Слева направо", "Right to left" to "Справа налево", "Changes the layout only. Messages always follow their own language." to "Меняет только макет. Сообщения всегда следуют своему языку."
 )
 
 internal val OwnerUiTr: Map<String, String> = mapOf(
@@ -67,7 +70,8 @@ internal val OwnerUiTr: Map<String, String> = mapOf(
     "Done" to "Tamam",
     "Search filters" to "Arama filtreleri",
     "Close search" to "Aramayı kapat",
-    "Uploaded" to "Yüklendi", "of" to "/", "left" to "kaldı", "sec" to "sn", "Tap to choose an image" to "Resim seçmek için dokunun"
+    "Uploaded" to "Yüklendi", "of" to "/", "left" to "kaldı", "sec" to "sn", "Tap to choose an image" to "Resim seçmek için dokunun",
+    "LAYOUT DIRECTION" to "DÜZEN YÖNÜ", "Match language" to "Dile uy", "Left to right" to "Soldan sağa", "Right to left" to "Sağdan sola", "Changes the layout only. Messages always follow their own language." to "Yalnızca düzeni değiştirir. Mesajlar her zaman kendi dilini izler."
 )
 
 /** "3 of 12": the position in the in-chat search results. */

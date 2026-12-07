@@ -245,6 +245,22 @@ private fun AppearancePage() {
             )
         }
     }
+    Spacer(Modifier.height(32.dp))
+    Text("LAYOUT DIRECTION", color = c.textMuted, fontSize = CoveType.caption.fontSize, fontWeight = FontWeight.Bold)
+    Spacer(Modifier.height(4.dp))
+    Text("Changes the layout only. Messages always follow their own language.", color = c.textMuted, fontSize = CoveType.caption.fontSize)
+    Spacer(Modifier.height(12.dp))
+    Column(Modifier.fillMaxWidth().clip(CoveShapes.md).border(1.dp, c.border, CoveShapes.md).padding(4.dp)) {
+        listOf(Triple("auto", "Match language", ""), Triple("ltr", "Left to right", ""), Triple("rtl", "Right to left", "")).forEach { (value, name, hint) ->
+            val on = AppLanguage.direction == value
+            CoveListRow(
+                title = name, subtitle = hint.ifEmpty { null }, selected = on,
+                onClick = { AppLanguage.direction = value; prefs.direction = value },
+                contentPadding = PaddingValues(Spacing.md),
+                trailing = if (on) ({ Icon(Icons.Outlined.Check, null, tint = MaterialTheme.colorScheme.primary) }) else null
+            )
+        }
+    }
 }
 
 @Composable

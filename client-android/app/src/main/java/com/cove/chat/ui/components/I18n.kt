@@ -28,7 +28,20 @@ object AppLanguage {
     /** "en", "fa", "ar", "ru" or "tr". Reading this inside a composable makes it recompose when the language changes. */
     var code by mutableStateOf("en")
 
-    val isRtl: Boolean get() = code == "ar"
+    /** Layout direction choice: "auto" (follow the language), "ltr" or "rtl". Independent of the language. */
+    var direction by mutableStateOf("auto")
+
+    /** The one resolver every layout-direction decision goes through. */
+    val isRtl: Boolean get() = resolveRtl(direction, code)
+
+    /** True when the language's own direction is right-to-left (Arabic only; Farsi stays left-to-right). */
+    fun languageIsRtl(code: String): Boolean = code == "ar"
+
+    fun resolveRtl(direction: String, code: String): Boolean = when (direction) {
+        "rtl" -> true
+        "ltr" -> false
+        else -> languageIsRtl(code)
+    }
 
     /** [text] upper-cased by the rules of the app language: Turkish keeps the dot, so "Gizlilik" becomes "GİZLİLİK". */
     fun uppercase(text: String): String = text.uppercase(java.util.Locale.forLanguageTag(code))

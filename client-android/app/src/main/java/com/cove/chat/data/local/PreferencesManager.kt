@@ -159,6 +159,11 @@ class PreferencesManager(context: Context) {
         get() = prefs.getString("language", "en") ?: "en"
         set(value) = prefs.edit().putString("language", value).apply()
 
+    /** Layout direction: "auto" (follow the language), "ltr" or "rtl". */
+    var direction: String
+        get() = prefs.getString("direction", "auto") ?: "auto"
+        set(value) = prefs.edit().putString("direction", value).apply()
+
     var authToken: String?
         get() = prefs.getString("auth_token", null)
         set(value) = prefs.edit().putString("auth_token", value).apply()
