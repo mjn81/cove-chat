@@ -548,3 +548,11 @@ html[data-app-idle] :is(.animate-spin, .animate-pulse, .animate-bounce, .animate
 .swipe-strip[data-side='forward'] .swipe-icon-forward {
   display: flex;
 }
+
+/* While a theme switch lands (two frames, set by the theme engine) nothing animates its colours. */
+.theme-switching,
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
+}
