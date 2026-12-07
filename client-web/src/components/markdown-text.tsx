@@ -101,7 +101,7 @@ function renderInline(
 			case 'url':
 			case 'email':
 				return (
-					<a key={key} href={n.href} target="_blank" rel="noopener noreferrer nofollow" dir="ltr" className="text-link hover:underline break-all [unicode-bidi:isolate]">
+					<a key={key} href={n.href} target="_blank" rel="noopener noreferrer nofollow" dir="ltr" className="text-link hover:underline [overflow-wrap:anywhere] [unicode-bidi:isolate]">
 						{n.value}
 					</a>
 				);

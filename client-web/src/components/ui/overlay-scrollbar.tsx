@@ -32,26 +32,51 @@ interface OverlayScrollbarProps {
  * scrolling, fades after a moment, and can be dragged. Place it inside the scroller's `relative` parent.
  */
 export function OverlayScrollbar({ scrollRef, reverse = false, className }: OverlayScrollbarProps) {
-	const [geo, setGeo] = React.useState<{ size: number; offset: number } | null>(null);
+	// Only the thumb's size is React state (it changes when content grows). Its position is written straight to the
+	// element once per frame while scrolling, so scrolling never re-renders anything.
+	const [geo, setGeo] = React.useState<{ size: number } | null>(null);
 	const [active, setActive] = React.useState(false);
 	const [hot, setHot] = React.useState(false);
 	const hideTimer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 	const trackRef = React.useRef<HTMLDivElement>(null);
+	const thumbRef = React.useRef<HTMLDivElement>(null);
+	const frame = React.useRef(0);
+	const offsetRef = React.useRef(0);
+
+	const paintOffset = React.useCallback(() => {
+		const thumb = thumbRef.current;
+		const size = thumb ? Number(thumb.dataset.size) : 0;
+		if (thumb && size > 0) thumb.style.transform = `translate3d(0, ${(offsetRef.current / size) * 100}%, 0)`;
+	}, []);
+
+	// A thumb that has just (re)appeared or changed size gets its position straight away.
+	const thumbSize = geo?.size;
+	React.useLayoutEffect(() => {
+		paintOffset();
+	}, [thumbSize, paintOffset]);
 
 	const measure = React.useCallback(() => {
 		const el = scrollRef.current;
 		if (!el) return;
 		const next = thumbGeometry(el.scrollTop, el.scrollHeight, el.clientHeight, reverse);
-		setGeo((prev) =>
-			prev && next && Math.abs(prev.size - next.size) < 0.001 && Math.abs(prev.offset - next.offset) < 0.001 ? prev : next,
-		);
-	}, [scrollRef, reverse]);
+		offsetRef.current = next?.offset ?? 0;
+		setGeo((prev) => (prev && next && Math.abs(prev.size - next.size) < 0.001 ? prev : next ? { size: next.size } : null));
+		if (thumbRef.current && next) {
+			thumbRef.current.dataset.size = String(next.size);
+			paintOffset();
+		}
+	}, [scrollRef, reverse, paintOffset]);
 
 	React.useEffect(() => {
 		const el = scrollRef.current;
 		if (!el) return;
 		const onScroll = () => {
-			measure();
+			if (!frame.current) {
+				frame.current = requestAnimationFrame(() => {
+					frame.current = 0;
+					measure();
+				});
+			}
 			setActive(true);
 			clearTimeout(hideTimer.current);
 			hideTimer.current = setTimeout(() => setActive(false), 900);
@@ -66,6 +91,7 @@ export function OverlayScrollbar({ scrollRef, reverse = false, className }: Over
 			el.removeEventListener('scroll', onScroll);
 			ro?.disconnect();
 			clearInterval(tick);
+			if (frame.current) cancelAnimationFrame(frame.current);
 			clearTimeout(hideTimer.current);
 		};
 	}, [scrollRef, measure]);
@@ -103,6 +129,8 @@ export function OverlayScrollbar({ scrollRef, reverse = false, className }: Over
 			className={cn('pointer-events-none absolute inset-y-1 end-0.5 z-20 w-2.5', className)}
 		>
 			<div
+				ref={thumbRef}
+				data-size={geo.size}
 				onPointerDown={onThumbPointerDown}
 				onPointerEnter={() => setHot(true)}
 				onPointerLeave={() => setHot(false)}
@@ -110,7 +138,7 @@ export function OverlayScrollbar({ scrollRef, reverse = false, className }: Over
 					'pointer-events-auto absolute end-0 w-1.5 rounded-full bg-muted-foreground/45 transition-[opacity,width] duration-200 hover:w-2 hover:bg-muted-foreground/65',
 					visible ? 'opacity-100' : 'opacity-0',
 				)}
-				style={{ height: `${geo.size * 100}%`, top: `${geo.offset * 100}%` }}
+				style={{ height: `${geo.size * 100}%`, top: 0, willChange: active ? 'transform' : undefined }}
 			/>
 		</div>
 	);

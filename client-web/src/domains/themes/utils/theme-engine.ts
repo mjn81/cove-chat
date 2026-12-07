@@ -45,8 +45,27 @@ export function createThemeEngine(root: HTMLElement): ThemeEngine {
 	const listeners = new Set<() => void>();
 	const notify = () => listeners.forEach((l) => l());
 
+	/**
+	 * A theme switch repaints every element at once. Colour transitions on thousands of nodes would then animate for
+	 * 150 ms and re-style them on every frame, so they are switched off (CSS `.theme-switching`) for the two frames
+	 * the switch takes to land.
+	 */
+	let settle = 0;
+	function suppressTransitions() {
+		if (typeof requestAnimationFrame !== 'function') return;
+		root.classList.add('theme-switching');
+		if (settle) cancelAnimationFrame(settle);
+		settle = requestAnimationFrame(() => {
+			settle = requestAnimationFrame(() => {
+				settle = 0;
+				root.classList.remove('theme-switching');
+			});
+		});
+	}
+
 	function paint(theme: ThemeDefinition, mode: ThemeMode): ResolvedTheme {
 		const resolved = resolveTheme(theme, mode);
+		suppressTransitions();
 		root.classList.remove('dark', 'light');
 		root.classList.add(resolved.mode);
 

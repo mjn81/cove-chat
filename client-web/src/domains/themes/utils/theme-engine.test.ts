@@ -157,3 +157,13 @@ describe('BUILTIN_THEMES apply without leaving stray properties', () => {
 		}
 	});
 });
+
+describe('theme switch', () => {
+	it('turns colour transitions off for the frames the switch lands in, then back on', async () => {
+		const engine = createThemeEngine(root);
+		engine.apply(nord, 'dark');
+		expect(root.classList.contains('theme-switching')).toBe(true);
+		await vi.advanceTimersByTimeAsync(100);
+		expect(root.classList.contains('theme-switching')).toBe(false);
+	});
+});
