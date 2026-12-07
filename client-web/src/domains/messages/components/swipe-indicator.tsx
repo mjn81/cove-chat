@@ -1,5 +1,5 @@
 // guardrail-allow physicalClass: the swipe gesture is physical (left replies, right forwards), so its edges are too.
-import { useRef } from 'react';
+import { useState } from 'react';
 import { CornerUpRight, Reply } from 'lucide-react';
 
 import { swipeAction, SWIPE_THRESHOLD } from '../utils/swipe-reply';
@@ -17,9 +17,10 @@ interface SwipeIndicatorProps {
  */
 export function SwipeIndicator({ dx }: SwipeIndicatorProps) {
 	// Remember the side while the strip shrinks back to nothing, so it collapses toward the same edge.
-	const side = useRef<'reply' | 'forward'>('reply');
-	if (dx !== 0) side.current = dx < 0 ? 'reply' : 'forward';
-	const toReply = side.current === 'reply';
+	const [side, setSide] = useState<'reply' | 'forward'>('reply');
+	const wanted = dx === 0 ? side : dx < 0 ? 'reply' : 'forward';
+	if (wanted !== side) setSide(wanted);
+	const toReply = wanted === 'reply';
 	const armed = swipeAction(dx) !== null;
 	const Icon = toReply ? Reply : CornerUpRight;
 	const progress = Math.min(1, Math.abs(dx) / SWIPE_THRESHOLD);
@@ -34,7 +35,7 @@ export function SwipeIndicator({ dx }: SwipeIndicatorProps) {
 			}}
 			aria-hidden
 			data-testid="swipe-indicator"
-			data-side={toReply ? 'reply' : 'forward'}
+			data-side={wanted}
 			data-armed={armed ? 'true' : 'false'}
 		>
 			<div

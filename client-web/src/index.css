@@ -24,7 +24,7 @@
     --popover: 30 9% 9%; /* #181614 sidebars, menus */
     --popover-foreground: 33 27% 94%;
 
-    --primary: 14 86% 63%; /* #F2744F terracotta, 6.5:1 with --primary-foreground */
+    --primary: 12 86% 64%; /* #F2744F terracotta, 6.5:1 with --primary-foreground */
     --primary-foreground: 12 60% 8%; /* #210D08 */
 
     --secondary: 26 8% 16%;
@@ -42,7 +42,7 @@
 
     --border: 30 10% 24%; /* #423C36 */
     --input: 30 10% 24%;
-    --ring: 14 86% 63%;
+    --ring: 12 86% 64%;
 
     --state-hover-mix: 10%; /* share of --foreground mixed into a surface for its hover / selected tokens, see below */
     --state-selected-mix: 17%;
@@ -171,12 +171,12 @@
   --selected-card: color-mix(in srgb, hsl(var(--foreground)) var(--state-selected-mix), hsl(var(--card)));
   --selected-popover: color-mix(in srgb, hsl(var(--foreground)) var(--state-selected-mix), hsl(var(--popover)));
   /* Message swipe fills (white icon on top): reply follows the accent, forward is a second, cooler colour. */
-  --swipe-reply: 14 78% 47%; /* the accent hue, deep enough for a white icon in both modes */
+  --swipe-reply: 12 78% 47%; /* the accent hue, deep enough for a white icon in both modes */
   --swipe-forward: 212 82% 46%;
 }
 /* Whisper mode's accent is near-white, which would hide the white icon. */
 .whisper-mode {
-  --swipe-reply: 14 70% 46%;
+  --swipe-reply: 12 70% 46%;
 }
 
 @layer base {
@@ -236,6 +236,26 @@
   [aria-disabled="true"] * {
     cursor: not-allowed !important;
   }
+
+  /* A message row is "disabled" for its context menu while selecting, but it is not a dead control: it is the
+     click target that toggles the selection, so it shows the pointer, never the not-allowed block. */
+  [data-message-row][data-disabled],
+  [data-message-row][data-disabled] * {
+    cursor: default !important;
+  }
+  [data-message-row][data-selecting],
+  [data-message-row][data-selecting] * {
+    cursor: pointer !important;
+  }
+
+  /* The seen / delivery tick stays put while its message is swiped: it cancels the row's own offset. The spring
+     back animates with the row (the row only has a transition when it is not being dragged). */
+  .swipe-fixed {
+    transform: translateX(calc(var(--swipe-x, 0px) * -1));
+  }
+  [data-swiping='false'] .swipe-fixed {
+    transition: transform 200ms ease-out;
+  }
 }
 
 /* Slim scrollbars: invisible track, thumb that darkens on hover. Chromium/WebView2 use the -webkit rules;
@@ -275,14 +295,11 @@
 
 /*
  * User text (`dir="auto"`) keeps its own paragraph direction, so Latin sentences keep their final punctuation at the
- * end, but the block still aligns to the side the UI starts on: the right in Arabic, where the sender name and
- * avatar sit, instead of snapping to the left because the text happens to be Latin.
+ * end, and aligns by that direction: an English message in an Arabic UI is left to right and left-aligned, Arabic
+ * text is right-aligned. Only the message's placement (avatar, name, side) follows the UI direction.
  */
 .align-ui-start {
-  text-align: left;
-}
-html[dir='rtl'] .align-ui-start {
-  text-align: right;
+  text-align: start; /* with dir="auto": Latin text aligns left, Arabic text right, whatever the UI language */
 }
 
 /* Hides the native scrollbar so content spans the full width; pair with <OverlayScrollbar />. Unlayered on purpose,

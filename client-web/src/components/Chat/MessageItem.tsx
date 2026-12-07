@@ -13,6 +13,7 @@ import { toast } from 'sonner';
 import { ReactionMorePicker } from '@/domains/reactions/components/reaction-picker';
 import { MessageContextMenu, type MessageMenuAction } from '@/domains/messages/components/message-context-menu';
 import { openMenuFromKeyboard } from '@/domains/messages/utils/message-menu-keys';
+import { textDirection } from '@/utils/text-direction';
 import { SwipeIndicator } from '@/domains/messages/components/swipe-indicator';
 import { useSwipeGesture } from '@/domains/messages/hooks/use-swipe-gesture';
 import { ReactionChips } from '@/domains/reactions/components/reaction-chips';
@@ -241,13 +242,13 @@ export const MessageItem = memo(
 			return (
 				<span
 					key={key}
-					role="button"
+					role="button" dir="ltr"
 					tabIndex={0}
 					onClick={open}
 					onKeyDown={(e) => {
 						if (e.key === 'Enter') open();
 					}}
-					className={`rounded-[3px] px-[2px] font-medium transition-colors cursor-pointer ${
+					className={`[unicode-bidi:isolate] rounded-[3px] px-[2px] font-medium transition-colors cursor-pointer ${
 						isMe
 							? 'bg-primary/20 text-primary hover:bg-primary hover:text-primary-foreground'
 							: 'text-primary hover:underline'
@@ -286,8 +287,8 @@ export const MessageItem = memo(
 
 		const canAct = !isEditing && !msg.pending && !selecting;
 		const actions: MessageMenuAction[] = [];
-		if (onReply) actions.push({ id: 'reply', label: t('chat.action_reply'), icon: <Reply size={16} />, onSelect: () => onReply(msg) });
-		if (onForward) actions.push({ id: 'forward', label: t('chat.menu.forward'), icon: <Forward size={16} />, onSelect: () => onForward(msg) });
+		if (onReply) actions.push({ id: 'reply', label: t('chat.action_reply'), icon: <Reply size={16} className="rtl:-scale-x-100" />, onSelect: () => onReply(msg) });
+		if (onForward) actions.push({ id: 'forward', label: t('chat.menu.forward'), icon: <Forward size={16} className="rtl:-scale-x-100" />, onSelect: () => onForward(msg) });
 		if (msg.type === 'text' && msg.text) {
 			actions.push({ id: 'copy', label: t('chat.menu.copy'), icon: <Copy size={16} />, onSelect: () => void copy(menuTarget.selection ?? msg.text) });
 		}
@@ -330,6 +331,7 @@ export const MessageItem = memo(
 			>
 			<div
 				data-message-row
+				data-selecting={selecting ? '' : undefined}
 				tabIndex={canAct ? -1 : undefined}
 				onKeyDown={(e) => {
 					if (canAct) openMenuFromKeyboard(e);
@@ -369,7 +371,8 @@ export const MessageItem = memo(
 				)}
 				<div
 					className={`flex flex-1 min-w-0 relative z-10 ${dragX === 0 ? 'transition-transform duration-200 ease-out' : ''}`}
-					style={{ transform: `translateX(${dragX}px)` }}
+					data-swiping={dragX !== 0 ? 'true' : 'false'}
+					style={{ transform: `translateX(${dragX}px)`, ['--swipe-x' as string]: `${dragX}px` }}
 				>
 					{/* The one hover affordance: a quiet "more" button that opens the same menu as a right-click. */}
 					{canAct && !isMobile && (
@@ -445,7 +448,7 @@ export const MessageItem = memo(
 											replyTarget.sender_id
 										: t('chat.unknown_user')}
 								</span>
-								<span className="text-[13px] truncate text-muted-foreground/80 hover:text-foreground cursor-pointer italic max-w-[60%]">
+								<span dir={textDirection(replyTarget?.type === 'text' ? replyTarget.text : undefined)} className="text-[13px] truncate text-muted-foreground/80 hover:text-foreground cursor-pointer italic max-w-[60%]">
 									{replyTarget
 										? replyTarget.type === 'text'
 											? <EmojiText text={stripMarkdown(replyTarget.text ?? '')} em={1.25} />
@@ -550,10 +553,10 @@ export const MessageItem = memo(
 										</span>
 									)}
 									{/* The delivery tick sits at the end of the last text line, WhatsApp-style, instead of on its own row below. */}
-									{isOwn && otherServers(channel).length > 0 && !msg.pending && (
+									<span className="swipe-fixed inline-block align-baseline">{isOwn && otherServers(channel).length > 0 && !msg.pending && (
 										<DeliveryStatus msg={msg} domain={otherServers(channel).join(', ')} />
 									)}
-									{isOwn && seen && !msg.pending && <SeenTicks info={seen} nameOf={seenName} />}
+									{isOwn && seen && !msg.pending && <SeenTicks info={seen} nameOf={seenName} />}</span>
 								</div>
 							)}
 							{msg.type === 'text' && msg.preview && !isEditing && (
@@ -602,10 +605,10 @@ export const MessageItem = memo(
 							<ReactionChips reactions={msg.reactions} names={channel.member_names} onToggle={react} />
 						)}
 						{/* Text messages carry the tick inline (above); the block form is for bubbles without a text flow. */}
-					{isOwn && otherServers(channel).length > 0 && !msg.pending && msg.type !== 'text' && (
+					<div className="swipe-fixed">{isOwn && otherServers(channel).length > 0 && !msg.pending && msg.type !== 'text' && (
 						<DeliveryStatus msg={msg} domain={otherServers(channel).join(', ')} inline={false} />
 					)}
-					{isOwn && seen && !msg.pending && msg.type !== 'text' && <SeenTicks info={seen} nameOf={seenName} inline={false} />}
+					{isOwn && seen && !msg.pending && msg.type !== 'text' && <SeenTicks info={seen} nameOf={seenName} inline={false} />}</div>
 					{isOwn && seen?.summary && !msg.pending && <SeenSummary info={seen} nameOf={seenName} avatarOf={(id) => channel.member_avatars?.[id]} />}
 				</div>
 			</div>

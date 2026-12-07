@@ -71,7 +71,7 @@ export const VoicePlayer: React.FC = () => {
 	return (
 		<div
 			key={track.fileId}
-			className="relative z-20 flex h-[52px] shrink-0 items-center gap-2 border-b border-border/50 bg-background/95 px-3 backdrop-blur-md animate-in slide-in-from-top-1 duration-200 select-none"
+			dir="ltr" className="relative z-20 flex h-[52px] shrink-0 items-center gap-2 border-b border-border/50 bg-background/95 px-3 backdrop-blur-md animate-in slide-in-from-top-1 duration-200 select-none"
 		>
 			{/* Play / Pause */}
 			<button
@@ -96,7 +96,7 @@ export const VoicePlayer: React.FC = () => {
 					{track.label && !/^voice-message/i.test(track.label) ? track.label : t('chat.voice_message')}
 				</div>
 				<div className="text-xs tabular-nums text-muted-foreground">
-					{formatTime(displayTime)} / {formatTime(duration)}
+					<bdi dir="ltr">{formatTime(displayTime)} / {formatTime(duration)}</bdi>
 				</div>
 			</div>
 

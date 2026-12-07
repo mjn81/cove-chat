@@ -299,6 +299,7 @@ export const CustomVideoPlayer: React.FC<CustomVideoPlayerProps> = ({
 
 	return (
 		<div
+			dir="ltr"
 			ref={containerRef}
 			tabIndex={0}
 			onKeyDown={handleKeyDown}
