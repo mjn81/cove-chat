@@ -1,6 +1,5 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { toast } from 'sonner';
 import { Loader2, Palette } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -8,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { StepUpDialog } from '@/domains/admin/components/step-up-dialog';
 import { FormField } from '@/components/form-field';
-import { ImageEditor } from '@/components/ImageEditor';
+import { ImageUploadDialog } from '@/domains/uploads/components/image-upload-dialog';
 import { ProfilePhotoViewerModal } from '@/components/ProfilePhotoViewerModal';
 import { useAuthStore } from '@/store/store';
 import { logger } from '@/utils/logger';
@@ -38,24 +37,10 @@ export const AccountTab = () => {
 
 	const [showColorPicker, setShowColorPicker] = useState(false);
 	const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-	const [cropFile, setCropFile] = useState<File | null>(null);
-	const [showCrop, setShowCrop] = useState(false);
+	const [pickerOpen, setPickerOpen] = useState(false);
 	const [viewerIndex, setViewerIndex] = useState<number | null>(null);
-	const fileInputRef = useRef<HTMLInputElement>(null);
 
 	if (!user) return null;
-
-	const handleFileChosen = (e: React.ChangeEvent<HTMLInputElement>) => {
-		const file = e.target.files?.[0];
-		e.target.value = '';
-		if (!file) return;
-		if (file.size > MAX_AVATAR_MB * 1024 * 1024) {
-			toast.error(t('errors.image_too_large', { size: MAX_AVATAR_MB }));
-			return;
-		}
-		setCropFile(file);
-		setShowCrop(true);
-	};
 
 	const handleSave = async () => {
 		if (await profile.save()) setShowColorPicker(false);
@@ -102,16 +87,9 @@ export const AccountTab = () => {
 							userId={user.id}
 							primaryId={user.avatar_id}
 							isUploading={photos.isUploading}
-							onPickFile={() => fileInputRef.current?.click()}
+							onPickFile={() => setPickerOpen(true)}
 							onView={() => openViewer(photos.gallery.indexOf(user.avatar_id ?? ''))}
 							onRemovePrimary={() => user.avatar_id && photos.remove(user.avatar_id)}
-						/>
-						<input
-							type="file"
-							ref={fileInputRef}
-							className="hidden"
-							accept="image/*,.svg"
-							onChange={handleFileChosen}
 						/>
 					</div>
 
@@ -121,7 +99,7 @@ export const AccountTab = () => {
 						onMakePrimary={photos.makePrimary}
 						onView={openViewer}
 						onDelete={photos.remove}
-						onAdd={() => fileInputRef.current?.click()}
+						onAdd={() => setPickerOpen(true)}
 					/>
 
 					<div className="flex items-center gap-1.5 text-lg font-bold leading-tight text-foreground">
@@ -270,14 +248,12 @@ export const AccountTab = () => {
 				/>
 			</div>
 
-			<ImageEditor
-				open={showCrop}
-				onOpenChange={setShowCrop}
-				file={cropFile}
-				onSave={photos.upload}
-				aspectRatio={1}
-				circularCrop={true}
-				maxSizeMB={MAX_AVATAR_MB}
+			<ImageUploadDialog
+				open={pickerOpen}
+				onOpenChange={setPickerOpen}
+				title={t('account.change_avatar')}
+				maxMB={MAX_AVATAR_MB}
+				upload={photos.upload}
 			/>
 
 			<ProfilePhotoViewerModal

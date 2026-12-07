@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Lock, Globe, Camera, X, Loader2 } from 'lucide-react';
 
@@ -9,7 +9,7 @@ import { FormField } from '@/components/form-field';
 import { ModalShell } from '@/components/modal-shell';
 import { SettingRow } from '@/components/setting-row';
 import { ChannelInitialsAvatar } from '@/components/Avatar';
-import { ImageEditor } from './ImageEditor';
+import { ImageUploadDialog } from '@/domains/uploads/components/image-upload-dialog';
 import { useAuthStore, useChannelStore } from '@/store/store';
 import { apiUploadFile } from '@/api/client';
 import { logger } from '@/utils/logger';
@@ -35,10 +35,8 @@ export default function NewChannelModal({ onClose }: NewChannelModalProps) {
 	// Avatar State
 	const [avatarId, setAvatarId] = useState<string | null>(null);
 	const [avatarPreviewUrl, setAvatarPreviewUrl] = useState<string | null>(null);
-	const [showCropModal, setShowCropModal] = useState(false);
-	const [cropFile, setCropFile] = useState<File | null>(null);
+	const [avatarPickerOpen, setAvatarPickerOpen] = useState(false);
 	const [uploadingAvatar, setUploadingAvatar] = useState(false);
-	const avatarInputRef = useRef<HTMLInputElement | null>(null);
 
 	const [error, setError] = useState('');
 	const [loading, setLoading] = useState(false);
@@ -51,30 +49,18 @@ export default function NewChannelModal({ onClose }: NewChannelModalProps) {
 		};
 	}, [avatarPreviewUrl]);
 
-	const handleAvatarFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-		const file = e.target.files?.[0];
-		if (!file) return;
-		if (file.size > 5 * 1024 * 1024) {
-			setError(t('channel.new.avatar_too_large', { size: 5 }));
-			return;
-		}
-		setCropFile(file);
-		setShowCropModal(true);
-		e.target.value = '';
-	};
-
-	const handleSaveAvatarCrop = async (blob: Blob, mime: string) => {
-		setShowCropModal(false);
+	const handleSaveAvatarCrop = async (blob: Blob, mime: string, onProgress: (percent: number) => void) => {
 		setUploadingAvatar(true);
 		try {
 			const ext = mime === 'image/svg+xml' ? 'svg' : mime.split('/')[1] || 'png';
 			const file = new File([blob], `channel_avatar.${ext}`, { type: mime });
-			const res = await apiUploadFile(file, mime);
+			const res = await apiUploadFile(file, mime, undefined, undefined, (e) => onProgress(Math.round(((e.loaded as number) * 100) / ((e.total as number) || 1))));
 			setAvatarId(res.id);
 			setAvatarPreviewUrl(URL.createObjectURL(blob));
 		} catch (err) {
 			logger.error('Failed to upload channel avatar', { error: String(err) });
 			setError(t('channel.new.avatar_upload_failed'));
+			throw err;
 		} finally {
 			setUploadingAvatar(false);
 		}
@@ -143,17 +129,10 @@ export default function NewChannelModal({ onClose }: NewChannelModalProps) {
 										)}
 									</div>
 
-									<input
-										ref={avatarInputRef}
-										type="file"
-										accept="image/*,.svg"
-										className="hidden"
-										onChange={handleAvatarFileSelect}
-									/>
 
 									<button
 										type="button"
-										onClick={() => avatarInputRef.current?.click()}
+										onClick={() => setAvatarPickerOpen(true)}
 										disabled={uploadingAvatar}
 										className="absolute inset-0 flex cursor-pointer flex-col items-center justify-center rounded-full bg-overlay/50 text-[10px] font-medium text-overlay-foreground opacity-0 transition-opacity group-hover:opacity-100"
 										title={t('channel.new.upload_avatar')}
@@ -251,17 +230,13 @@ export default function NewChannelModal({ onClose }: NewChannelModalProps) {
 				</div>
 			</ModalShell>
 
-			{showCropModal && cropFile && (
-				<ImageEditor
-					open={showCropModal}
-					onOpenChange={(open) => setShowCropModal(open)}
-					file={cropFile}
-					onSave={handleSaveAvatarCrop}
-					aspectRatio={1}
-					circularCrop={true}
-					maxSizeMB={5}
-				/>
-			)}
+			<ImageUploadDialog
+				open={avatarPickerOpen}
+				onOpenChange={setAvatarPickerOpen}
+				title={t('channel.new.upload_avatar')}
+				maxMB={5}
+				upload={handleSaveAvatarCrop}
+			/>
 		</>
 	);
 }

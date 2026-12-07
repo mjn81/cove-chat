@@ -39,7 +39,8 @@ import { TypingIndicator } from './typing-indicator';
 import { AttachMenu } from '@/components/attach-menu';
 import { useFilePicker } from '@/hooks/use-file-picker';
 import { AttachmentPreviews } from './attachment-previews';
-import { DropOverlay, ReplyPreview, SendErrorBanner } from './composer-banners';
+import { ReplyPreview, SendErrorBanner } from './composer-banners';
+import { UploadDropOverlay } from '@/domains/uploads/components/upload-drop-overlay';
 import { MentionPopup } from './mention-popup';
 import { ComposerEmojiPanel } from './composer-emoji-panel';
 import { preloadComposerEmojiPanel, preloadComposerEmojiPanelWhenIdle } from '../utils/emoji-panel-loader';
@@ -145,7 +146,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 	const shortcodes = useShortcodeAutocomplete();
 	const slash = useSlashCommands(channel, inputText);
 	const botKeyboard = useChannelKeyboard(channel.id);
-	const isDragging = useFileDrop(attachments.add);
+	const { isDragging, kind: dropKind, mime: dropMime } = useFileDrop(attachments.add);
 	const { sendVoice, sendVideo } = useSendMedia({
 		channel,
 		channelKey,
@@ -375,7 +376,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 			)}
 		>
 			<TypingIndicator channel={channel} />
-			{isDragging && <DropOverlay target={target} compact={isSmall} />}
+			{isDragging && <UploadDropOverlay kind={dropKind} mime={dropMime} target={target} maxMB={serverInfo?.max_file_size_mb ?? 100} />}
 
 			<SlowModeHint state={slow} />
 			{sendError && <SendErrorBanner message={sendError} onDismiss={() => setSendError(null)} />}

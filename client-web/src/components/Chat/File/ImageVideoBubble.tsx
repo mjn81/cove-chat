@@ -14,6 +14,7 @@ import { MediaViewer } from '@/components/media-viewer';
 import { CustomVideoPlayer } from './CustomVideoPlayer';
 import { GifImage } from '@/domains/gifs/components/gif-image';
 import { formatPercent } from '@/utils/locale';
+import { formatDuration } from '@/domains/uploads/utils/upload-format';
 
 interface ImageVideoBubbleProps {
 	meta: any;
@@ -72,6 +73,12 @@ export const ImageVideoBubble: React.FC<ImageVideoBubbleProps> = ({
 						<bdi dir="ltr">{animated ? `${t('gifs.badge')} · ` : ''}{(meta.size / 1024).toFixed(0)} KB</bdi>
 					</span>
 				)}
+
+				{isVideo && meta.duration ? (
+					<span className="pointer-events-none absolute bottom-2 start-2 z-20 rounded bg-overlay/60 px-1.5 py-0.5 text-[10px] font-medium leading-none tabular-nums text-overlay-foreground backdrop-blur-sm" data-testid="video-duration">
+						<bdi dir="ltr">{formatDuration(meta.duration)}</bdi>
+					</span>
+				) : null}
 
 				{/* Media element: blurred when unopened, crisp and clean frame overview when opened */}
 				<div className="relative overflow-hidden w-full max-h-[350px] flex items-center justify-center bg-overlay/20">

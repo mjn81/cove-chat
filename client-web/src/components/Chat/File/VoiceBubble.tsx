@@ -3,6 +3,8 @@ import { Play, Pause, Loader2, Download } from 'lucide-react';
 import { voicePlayer } from '@/lib/voicePlayer';
 import { useVoicePlayer } from '@/hooks/useVoicePlayer';
 import { useTranslation } from 'react-i18next';
+import { audioDisplayTitle } from '@/domains/uploads/utils/id3';
+import { formatBytes } from '@/domains/uploads/utils/upload-format';
 
 interface FileMetadata {
 	file_id: string;
@@ -13,6 +15,8 @@ interface FileMetadata {
 	nonce: string;
 	thumb_ciphertext?: string;
 	thumb_nonce?: string;
+	title?: string;
+	artist?: string;
 }
 
 interface VoiceBubbleProps {
@@ -20,6 +24,8 @@ interface VoiceBubbleProps {
 	channelId: string;
 	waveform: number[] | null;
 	handleDownload: () => void;
+	/** A recorded voice note; anything else is an audio file and also shows its title and size. */
+	isVoiceNote?: boolean;
 }
 
 export const VoiceBubble: React.FC<VoiceBubbleProps> = ({
@@ -27,6 +33,7 @@ export const VoiceBubble: React.FC<VoiceBubbleProps> = ({
 	channelId,
 	waveform,
 	handleDownload,
+	isVoiceNote = true,
 }) => {
 		const { t } = useTranslation();
 	const { track, isPlaying, isLoading, currentTime, duration } =
@@ -87,6 +94,11 @@ export const VoiceBubble: React.FC<VoiceBubbleProps> = ({
 
 				{/* Waveform (progress-only, no seek) */}
 				<div className="flex flex-col flex-1 min-w-0 gap-1.5">
+					{!isVoiceNote && (
+						<bdi dir="auto" className="truncate text-[13px] font-medium text-foreground" data-testid="audio-title">
+							{audioDisplayTitle({ title: meta.title, artist: meta.artist }, meta.name || t('chat.media.file'))}
+						</bdi>
+					)}
 					<div className="flex items-end gap-[1.5px] h-8 px-1">
 						{waveform ? (
 							waveform.map((peak, i) => {
@@ -112,9 +124,12 @@ export const VoiceBubble: React.FC<VoiceBubbleProps> = ({
 					{/* Time + download */}
 					<div className="flex justify-between items-center px-0.5">
 						<span className="text-[11px] font-medium text-muted-foreground tabular-nums">
-							{isActive && currentTime > 0
-								? formatTime(currentTime)
-								: formatTime(displayDuration)}
+							{!isVoiceNote
+								? `${formatTime(isActive ? currentTime : 0)} / ${formatTime(displayDuration)}`
+								: isActive && currentTime > 0
+									? formatTime(currentTime)
+									: formatTime(displayDuration)}
+							{!isVoiceNote && meta.size > 0 && <bdi dir="ltr"> · {formatBytes(meta.size)}</bdi>}
 						</span>
 						<button
 							onClick={(e) => {

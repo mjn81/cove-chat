@@ -16,13 +16,20 @@ export function useAvatarGallery() {
 	const gallery = getGallery(user);
 
 	const upload = useCallback(
-		async (blob: Blob, mime: string) => {
+		async (blob: Blob, mime: string, onProgress?: (percent: number) => void) => {
 			setIsUploading(true);
 			try {
-				const { id } = await apiUploadFile(blob, mime);
+				const { id } = await apiUploadFile(
+					blob,
+					mime,
+					undefined,
+					undefined,
+					onProgress ? (e) => onProgress(Math.round(((e.loaded as number) * 100) / (e.total as number || 1))) : undefined,
+				);
 				await updateUser({ avatar_id: id, avatar_ids: galleryAfterUpload(getGallery(user), id) });
 			} catch (err) {
 				logger.error('Failed to upload avatar', { error: String(err) });
+				throw err;
 			} finally {
 				setIsUploading(false);
 			}

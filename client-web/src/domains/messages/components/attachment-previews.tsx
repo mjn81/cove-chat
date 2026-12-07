@@ -1,11 +1,17 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AlertCircle, FileIcon, Loader2, Lock, X } from 'lucide-react';
+import { AlertCircle, Play, X } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
+import { AudioAttachmentCard } from '@/domains/uploads/components/audio-attachment-card';
+import { FileDropPill, type PillPhase } from '@/domains/uploads/components/file-drop-pill';
+import { FileTypeIcon } from '@/domains/uploads/components/file-type-icon';
+import { ImageUploadPanel } from '@/domains/uploads/components/image-drop-card';
+import { fileKind } from '@/domains/uploads/utils/file-kind';
+import { formatBytes, formatDuration } from '@/domains/uploads/utils/upload-format';
 import type { QueuedAttachment } from '../hooks/use-attachments';
 
-/** Object URL for an image file, revoked when the preview goes away (the old inline version leaked one per render). */
+/** Object URL for a file, revoked when the preview goes away (the old inline version leaked one per render). */
 function useObjectUrl(file: File, enabled: boolean) {
 	const [url, setUrl] = useState<string | null>(null);
 	useEffect(() => {
@@ -25,72 +31,167 @@ interface PreviewProps {
 	onRetry: (id: string) => void;
 }
 
-const AttachmentPreview = ({ item, onRemove, onRetry }: PreviewProps) => {
+/** Remove button shared by every preview. */
+const RemoveButton = ({ onClick, className }: { onClick: () => void; className?: string }) => {
 	const { t } = useTranslation();
-	const isImage = !item.asDocument && item.file.type.startsWith('image/');
-	const previewUrl = useObjectUrl(item.file, isImage);
-	const busy = item.status !== 'idle' && item.status !== 'done';
-
 	return (
-		<div className="group relative flex h-24 w-24 shrink-0 flex-col items-center justify-center rounded-md bg-accent/30 p-2">
-			<button
-				type="button"
-				onClick={() => onRemove(item.id)}
-				aria-label={t('composer.remove_file')}
-				className="absolute -end-1 -top-1 z-20 rounded-full bg-destructive p-0.5 text-destructive-foreground opacity-0 transition-opacity group-hover:opacity-100"
-			>
+		<button
+			type="button"
+			onClick={onClick}
+			aria-label={t('composer.remove_file')}
+			className={cn(
+				'z-20 flex h-6 w-6 items-center justify-center rounded-full bg-overlay/70 text-overlay-foreground backdrop-blur transition hover:bg-destructive hover:text-destructive-foreground',
+				className,
+			)}
+		>
+			<X size={13} />
+		</button>
+	);
+};
+
+/** Red overlay with a retry button for a file that failed to send. */
+const FailedRow = ({ item, onRemove, onRetry }: PreviewProps) => {
+	const { t } = useTranslation();
+	return (
+		<div className="flex w-full max-w-[320px] items-center gap-3 rounded-xl border border-destructive/40 bg-destructive/10 p-2.5" data-testid="attachment-failed">
+			<AlertCircle size={18} className="shrink-0 text-destructive" />
+			<div className="min-w-0 flex-1">
+				<bdi dir="auto" className="block truncate text-[13px] font-medium text-foreground">{item.file.name}</bdi>
+				<span className="block truncate text-[11px] text-destructive">{item.error || t('composer.retry_hint')}</span>
+			</div>
+			<button type="button" onClick={() => onRetry(item.id)} className="rounded-md px-2 py-1 text-xs font-semibold text-destructive hover:underline">
+				{t('composer.retry')}
+			</button>
+			<button type="button" onClick={() => onRemove(item.id)} aria-label={t('composer.remove_file')} className="text-muted-foreground hover:text-foreground">
 				<X size={14} />
 			</button>
-
-			{isImage && previewUrl ? (
-				<img
-					src={previewUrl}
-					alt={t('composer.preview_alt')}
-					className={cn('h-full w-full rounded object-cover', busy && 'opacity-50 blur-sm')}
-				/>
-			) : (
-				<div className="flex flex-col items-center gap-1">
-					<FileIcon size={32} className="text-muted-foreground" />
-					<span className="w-20 truncate text-center text-[10px] text-muted-foreground">
-						{item.file.name}
-					</span>
-				</div>
-			)}
-
-			{item.status === 'failed' ? (
-				<button
-					type="button"
-					onClick={() => onRetry(item.id)}
-					className="group/retry absolute inset-0 flex cursor-pointer flex-col items-center justify-center gap-1 rounded-md bg-destructive/20 p-2"
-					title={item.error || t('composer.retry_hint')}
-				>
-					<AlertCircle size={16} className="text-destructive" />
-					<span className="text-[9px] font-semibold text-destructive group-hover/retry:underline">
-						{t('composer.retry')}
-					</span>
-				</button>
-			) : (
-				busy && (
-					<div className="absolute inset-0 flex flex-col items-center justify-center rounded-md bg-background/80 p-2">
-						{item.status === 'encrypting' ? (
-							<Lock size={16} className="animate-pulse text-primary" />
-						) : (
-							<Loader2 size={16} className="animate-spin text-foreground" />
-						)}
-						<div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-muted">
-							<div
-								className="h-full bg-primary transition-all duration-300"
-								style={{ width: `${item.progress}%` }}
-							/>
-						</div>
-					</div>
-				)
-			)}
 		</div>
 	);
 };
 
-/** Horizontal strip of queued attachments with progress, remove and retry. */
+/** A picture waiting to be sent: a real thumbnail at its own aspect ratio. */
+const ImageTile = ({ item, onRemove }: PreviewProps) => {
+	const { t } = useTranslation();
+	const url = useObjectUrl(item.file, true);
+	return (
+		<div className="group relative h-28 shrink-0 overflow-hidden rounded-xl bg-muted" data-testid="attachment-image">
+			{url && <img src={url} alt={t('composer.preview_alt')} className="h-full w-auto min-w-[72px] max-w-[220px] object-cover" />}
+			<RemoveButton onClick={() => onRemove(item.id)} className="absolute end-1.5 top-1.5 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100" />
+		</div>
+	);
+};
+
+/** A video waiting to be sent: its first frame as the poster, a play badge and the length. */
+const VideoTile = ({ item, onRemove }: PreviewProps) => {
+	const url = useObjectUrl(item.file, true);
+	const [length, setLength] = useState<number | null>(null);
+	return (
+		<div className="group relative h-28 shrink-0 overflow-hidden rounded-xl bg-muted" data-testid="attachment-video">
+			{url && (
+				<video
+					src={`${url}#t=0.1`}
+					preload="metadata"
+					muted
+					playsInline
+					onLoadedMetadata={(e) => setLength(e.currentTarget.duration)}
+					className="pointer-events-none h-full w-auto min-w-[96px] max-w-[220px] object-cover"
+				/>
+			)}
+			<span className="pointer-events-none absolute inset-0 flex items-center justify-center">
+				<span className="flex h-9 w-9 items-center justify-center rounded-full bg-overlay/60 text-overlay-foreground backdrop-blur-sm">
+					<Play size={16} fill="currentColor" className="rtl:-scale-x-100" />
+				</span>
+			</span>
+			{length !== null && Number.isFinite(length) && (
+				<span className="pointer-events-none absolute bottom-1.5 start-1.5 rounded bg-overlay/70 px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-overlay-foreground">
+					<bdi dir="ltr">{formatDuration(length)}</bdi>
+				</span>
+			)}
+			<RemoveButton onClick={() => onRemove(item.id)} className="absolute end-1.5 top-1.5 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100" />
+		</div>
+	);
+};
+
+/** Any other file: a type-coloured document icon with its extension, the name, size and date. */
+const DocumentRow = ({ item, onRemove }: PreviewProps) => {
+	const date = item.file.lastModified ? new Date(item.file.lastModified).toLocaleDateString() : '';
+	return (
+		<div className="relative flex w-full max-w-[320px] items-center gap-3 rounded-xl border border-border bg-secondary p-2.5 pe-9" data-testid="attachment-document">
+			<FileTypeIcon name={item.file.name} type={item.file.type} size={36} />
+			<div className="min-w-0 flex-1">
+				<bdi dir="auto" className="block truncate text-[13px] font-medium text-foreground" title={item.file.name}>{item.file.name}</bdi>
+				<span className="block truncate text-[11px] text-muted-foreground">
+					<bdi dir="ltr">{formatBytes(item.file.size)}{date ? ` · ${date}` : ''}</bdi>
+				</span>
+			</div>
+			<RemoveButton onClick={() => onRemove(item.id)} className="absolute end-2 top-2" />
+		</div>
+	);
+};
+
+/** Audio waiting to be sent: the inline player. */
+const AudioRow = ({ item, onRemove }: PreviewProps) => {
+	const url = useObjectUrl(item.file, true);
+	return (
+		<div className="relative w-full max-w-[320px]">
+			{url && <AudioAttachmentCard file={item.file} url={url} />}
+			<RemoveButton onClick={() => onRemove(item.id)} className="absolute -end-1.5 -top-1.5" />
+		</div>
+	);
+};
+
+/** What a file shows while it is encrypting, uploading or has just finished: the upload card or pill. */
+const BusyPreview = ({ item, isImage }: { item: QueuedAttachment; isImage: boolean }) => {
+	const url = useObjectUrl(item.file, isImage);
+	if (isImage) {
+		if (!url) return null;
+		return (
+			<div className="w-[300px] min-w-[280px] max-w-full shrink-0 rounded-2xl bg-popover p-2.5 shadow-sm ring-1 ring-border/50">
+				<ImageUploadPanel
+					compact
+					upload={{
+						previewUrl: url,
+						name: item.file.name,
+						size: item.file.size,
+						progress: item.progress,
+						status: item.status === 'done' ? 'done' : item.status === 'encrypting' ? 'encrypting' : 'uploading',
+					}}
+				/>
+			</div>
+		);
+	}
+	const phase: PillPhase = item.status === 'done' ? 'done' : 'uploading';
+	return (
+		<div className="w-[300px] max-w-full shrink-0 pt-6">
+			<FileDropPill
+				compact
+				phase={phase}
+				fileName={item.file.name}
+				kind={fileKind(item.file.name, item.file.type)}
+				progress={item.status === 'encrypting' ? 0 : item.progress}
+			/>
+		</div>
+	);
+};
+
+const AttachmentPreview = (props: PreviewProps) => {
+	const { item } = props;
+	const kind = item.asDocument ? 'other' : fileKind(item.file.name, item.file.type);
+	const busy = item.status === 'encrypting' || item.status === 'uploading' || item.status === 'done';
+	if (item.status === 'failed') return <FailedRow {...props} />;
+	if (busy) return <BusyPreview item={item} isImage={kind === 'image'} />;
+	if (item.asDocument && kind !== 'audio') return <DocumentRow {...props} />;
+	if (kind === 'image') return <ImageTile {...props} />;
+	if (kind === 'video') return <VideoTile {...props} />;
+	if (kind === 'audio') return <AudioRow {...props} />;
+	return <DocumentRow {...props} />;
+};
+
+/**
+ * The composer's strip of files waiting to be sent: thumbnails at their own aspect ratio (several pictures wrap into
+ * a grid), video posters with a duration, an inline player for audio and a typed document icon for everything else.
+ * While a file is being sent it turns into the upload card (pictures) or pill (other files).
+ */
 export const AttachmentPreviews = ({
 	items,
 	onRemove,
@@ -100,7 +201,7 @@ export const AttachmentPreviews = ({
 	onRemove: (id: string) => void;
 	onRetry: (id: string) => void;
 }) => (
-	<div className="flex gap-3 overflow-x-auto border-b border-border p-3">
+	<div className="flex max-h-[46vh] flex-wrap items-start gap-2.5 overflow-y-auto border-b border-border p-3" data-testid="attachment-previews">
 		{items.map((item) => (
 			<AttachmentPreview key={item.id} item={item} onRemove={onRemove} onRetry={onRetry} />
 		))}
