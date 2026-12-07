@@ -394,6 +394,7 @@ export const ChatMessageFeed = memo(
 								key={virtualRow.key}
 								data-index={virtualRow.index}
 								ref={virtualizer.measureElement}
+								data-chat-intro
 								className="py-12 px-4 mb-8 border-b border-border/50"
 							>
 								{isSaved ? (

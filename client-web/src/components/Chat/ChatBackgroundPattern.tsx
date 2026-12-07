@@ -40,8 +40,10 @@ export const ChatBackgroundPattern: React.FC<ChatBackgroundPatternProps> = ({ va
 		if (!isImage || variant !== 'chat') return;
 		const root = document.documentElement;
 		root.style.setProperty('--chat-pill-alpha', '0.92');
+			root.dataset.chatPhoto = '';
 		return () => {
 			root.style.removeProperty('--chat-pill-alpha');
+				delete root.dataset.chatPhoto;
 		};
 	}, [isImage, variant]);
 

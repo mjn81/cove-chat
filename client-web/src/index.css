@@ -448,6 +448,12 @@ input::-ms-clear {
  * muted surface where backdrop-filter is missing or the user prefers reduced transparency.
  */
 @layer components {
+  /* The "beginning of this chat" block is plain text, so over a photo background it sits on a card-coloured panel. */
+  [data-chat-photo] [data-chat-intro] {
+    background-color: hsl(var(--card) / var(--chat-pill-alpha, 0.92));
+    border-radius: 1.25rem;
+    border-bottom-width: 0;
+  }
   .bot-glass {
     background-color: hsl(var(--foreground) / 0.09);
     -webkit-backdrop-filter: blur(14px) saturate(1.4);
