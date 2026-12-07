@@ -228,6 +228,8 @@ private fun MessageTextBody(
         androidx.compose.material3.Text(
             text = body, color = color, fontSize = fontSize, lineHeight = lineHeight,
             inlineContent = inlineContent,
+            // A message reads in the direction of its own text, so an English line in an Arabic UI keeps its punctuation.
+            style = androidx.compose.material3.LocalTextStyle.current.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Content),
             onTextLayout = { layout = it }
         )
         AnimatedVisibility(

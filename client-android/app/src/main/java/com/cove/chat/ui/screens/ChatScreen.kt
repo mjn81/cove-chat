@@ -1134,7 +1134,7 @@ fun ChatScreen(
                 val sameBlock = older != null && !newDay && older.senderId == m.senderId &&
                     ((parseInstant(m.sentAt)?.epochSecond ?: 0) - (parseInstant(older.sentAt)?.epochSecond ?: 0)) < 300
                 Column(Modifier.fillMaxWidth()) {
-                    if (newDay) m.localDate()?.let { DaySeparator(dayLabel(it)) }
+                    if (newDay) m.localDate()?.let { DaySeparator(dayLabel(it).let { s -> if (s == "Today" || s == "Yesterday") s else com.cove.chat.ui.components.ltr(s) }) }
                     val startsUnread = firstUnread?.id == m.id
                     if (startsUnread) unreadAnchor?.let { UnreadDivider(it.count) }
                     MessageRow(
@@ -1745,7 +1745,7 @@ private fun MessageRow(
                         if (isBot) { Spacer(Modifier.width(6.dp)); com.cove.chat.ui.components.BotBadge(Modifier.align(Alignment.CenterVertically)) }
                         if (remoteDomain != null) { Spacer(Modifier.width(6.dp)); com.cove.chat.ui.components.RemoteBadge(remoteDomain, Modifier.align(Alignment.CenterVertically)) }
                         Spacer(Modifier.width(8.dp))
-                        Text(m.timeLabel(), color = c.textMuted, fontSize = CoveType.caption.fontSize)
+                        Text(com.cove.chat.ui.components.ltr(m.timeLabel()), color = c.textMuted, fontSize = CoveType.caption.fontSize)
                     }
                 }
                 if (m.replyToId != null) {

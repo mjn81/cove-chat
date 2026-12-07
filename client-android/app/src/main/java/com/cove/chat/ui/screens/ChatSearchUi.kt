@@ -177,7 +177,7 @@ fun ChatSearchNavigator(
                     }
                     SearchNavLogic.Status.Empty -> Text("No results", color = c.textMuted, fontSize = 14.sp, maxLines = 1)
                     SearchNavLogic.Status.Results -> {
-                        Text(ltr(t(SearchNavLogic.label(position, total))), color = c.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+                        Text(t(SearchNavLogic.label(position, total)), color = c.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1)
                         if (scanning) {
                             Spacer(Modifier.width(10.dp))
                             CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(14.dp))
