@@ -18,7 +18,8 @@ internal val OwnerUiFa: Map<String, String> = mapOf(
     "Media type" to "نوع رسانه",
     "Done" to "تمام",
     "Search filters" to "فیلترهای جستجو",
-    "Close search" to "بستن جستجو"
+    "Close search" to "بستن جستجو",
+    "Uploaded" to "بارگذاری شد", "of" to "از", "left" to "مانده", "sec" to "ث", "Tap to choose an image" to "برای انتخاب تصویر ضربه بزنید"
 )
 
 internal val OwnerUiAr: Map<String, String> = mapOf(
@@ -33,7 +34,8 @@ internal val OwnerUiAr: Map<String, String> = mapOf(
     "Media type" to "نوع الوسائط",
     "Done" to "تم",
     "Search filters" to "عوامل تصفية البحث",
-    "Close search" to "إغلاق البحث"
+    "Close search" to "إغلاق البحث",
+    "Uploaded" to "تم الرفع", "of" to "من", "left" to "متبقية", "sec" to "ث", "Tap to choose an image" to "اضغط لاختيار صورة"
 )
 
 internal val OwnerUiRu: Map<String, String> = mapOf(
@@ -48,7 +50,8 @@ internal val OwnerUiRu: Map<String, String> = mapOf(
     "Media type" to "Тип вложения",
     "Done" to "Готово",
     "Search filters" to "Фильтры поиска",
-    "Close search" to "Закрыть поиск"
+    "Close search" to "Закрыть поиск",
+    "Uploaded" to "Загружено", "of" to "из", "left" to "осталось", "sec" to "с", "Tap to choose an image" to "Нажмите, чтобы выбрать изображение"
 )
 
 internal val OwnerUiTr: Map<String, String> = mapOf(
@@ -63,7 +66,8 @@ internal val OwnerUiTr: Map<String, String> = mapOf(
     "Media type" to "Ortam türü",
     "Done" to "Tamam",
     "Search filters" to "Arama filtreleri",
-    "Close search" to "Aramayı kapat"
+    "Close search" to "Aramayı kapat",
+    "Uploaded" to "Yüklendi", "of" to "/", "left" to "kaldı", "sec" to "sn", "Tap to choose an image" to "Resim seçmek için dokunun"
 )
 
 /** "3 of 12": the position in the in-chat search results. */

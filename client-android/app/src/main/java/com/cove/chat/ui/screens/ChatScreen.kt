@@ -827,14 +827,24 @@ fun ChatScreen(
     LaunchedEffect(showJump) { if (!showJump) newCount = 0 }
 
     var uploading by remember { mutableStateOf(false) }
+    // The picked file's progress card above the composer: shown while it uploads and for a moment once it is done.
+    var pendingUpload by remember { mutableStateOf<UploadUi?>(null) }
     fun upload(uri: android.net.Uri?, asPhoto: Boolean) {
         if (uri == null) return
         uploading = true
         val reply = replyTo
         scope.launch {
-            sendAttachment(context, uri, channelId, asPhoto, replyToId = reply?.id)
-                .onSuccess { replyTo = null }
-                .onFailure { toast(it.message ?: "Couldn't send the file.") }
+            val ui = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { describePick(context, uri) }
+            pendingUpload = ui
+            sendAttachment(context, uri, channelId, asPhoto, replyToId = reply?.id, onProgress = { s, t -> ui.report(s, t) })
+                .onSuccess {
+                    replyTo = null
+                    ui.done = true
+                    uploading = false
+                    delay(if (ui.isImage) 3500 else 2600)
+                    if (pendingUpload === ui) pendingUpload = null
+                }
+                .onFailure { pendingUpload = null; toast(it.message ?: "Couldn't send the file.") }
             uploading = false
         }
     }
@@ -1316,6 +1326,11 @@ fun ChatScreen(
         if (typingText.isNotEmpty()) TypingIndicatorRow(typingText)
         LinkPreviewChip(composerPreview.state, onDismiss = { composerPreview.dismiss() })
         if (com.cove.chat.data.model.SlowModeLogic.isOn(channel) && channel?.isSystemChat != true) SlowModeHint(channel?.slowModeSeconds ?: 0, slowRemaining)
+        pendingUpload?.let { u ->
+            Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), contentAlignment = Alignment.Center) {
+                if (u.isImage) ImageUploadCard(u, onClose = { pendingUpload = null }) else FileUploadPill(u)
+            }
+        }
 
         if (channel?.isSystemChat == true) {
             androidx.compose.foundation.layout.Box(
@@ -1785,10 +1800,10 @@ private fun MessageRow(
                         else -> when {
                             fileMeta.mime.startsWith("video/") -> VideoBubble(m.channelId, fileMeta, keyVersion)
                             // Music and other audio files play inline like voice notes; "send as file" keeps the card.
-                            isInlineAudio(fileMeta.mime) && fileMeta.asDocument != true -> VoiceBubble(m.channelId, fileMeta, keyVersion, fileMeta.name)
+                            isInlineAudio(fileMeta.mime) && fileMeta.asDocument != true -> AudioFileBubble(m.channelId, fileMeta, keyVersion)
                             com.cove.chat.emoji.GifLogic.opensAsGif(fileMeta.gif, fileMeta.mime, fileMeta.size, fileMeta.asDocument) -> GifBubble(m.channelId, fileMeta, keyVersion)
                             isThemeFile(fileMeta) -> ThemeFileCard(m.channelId, fileMeta, keyVersion)
-                            else -> FileBubble(m.channelId, fileMeta, keyVersion)
+                            else -> FileBubble(m.channelId, fileMeta, keyVersion, date = m.timeLabel())
                         }
                     }
                 } else if (m.type == "invite") {

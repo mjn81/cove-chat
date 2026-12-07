@@ -12,6 +12,7 @@ class OwnerUiStringsTest {
         "Mute notifications", "Mute…", "No results", "Previous result", "Next result", "Show results as a list", "Show in chat",
         "Date", "Media type", "Done", "Search filters", "Close search",
         // Reused by the redesign, must stay translated.
+        "Uploaded", "of", "left", "sec", "Tap to choose an image", "Close", "Download", "Pause", "Play",
         "Filters", "Sender", "Anyone", "From", "To", "Link", "File", "Media", "Voice", "Clear filters", "Searching…",
         "Type a word or pick a filter to search this chat.", "No messages match.", "Search older messages", "Load more", "Clear"
     )
