@@ -30,12 +30,8 @@ describe('the chat wallpaper hooks in index.css', () => {
 		expect(css).toMatch(/\[data-cove-theme\]\s*\{\s*--chat-background: hsl\(var\(--background\)\);\s*--chat-pattern-fill: initial;/);
 	});
 
-	it('turns the default pattern on for Cove and Telegram only', () => {
-		for (const th of BUILTIN_THEMES) {
-			const bg = th.chat?.background;
-			if (th.id === 'cove' || th.id === 'telegram') expect(bg).toEqual({ type: 'pattern', pattern: DEFAULT_CHAT_PATTERN });
-			else expect(bg).toBeUndefined();
-		}
+	it('gives every built-in theme the default pattern', () => {
+		for (const th of BUILTIN_THEMES) expect(th.chat?.background).toEqual({ type: 'pattern', pattern: DEFAULT_CHAT_PATTERN });
 	});
 });
 

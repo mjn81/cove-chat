@@ -14,7 +14,7 @@ describe('resolveChatBackground', () => {
 		const nord = getBuiltinTheme('nord')!;
 		expect(resolveChatBackground('none', nord)).toEqual({ type: 'none' });
 		expect(resolveChatBackground('space', nord)).toEqual({ type: 'pattern', pattern: 'space' });
-		expect(resolveChatBackground('theme', nord)).toEqual({ type: 'none' });
+		expect(resolveChatBackground('theme', nord)).toEqual({ type: 'pattern', pattern: 'nature' });
 		expect(resolveChatBackground('theme', withBg({ type: 'color', color: '1 2% 3%' }))).toEqual({ type: 'color', color: '1 2% 3%' });
 	});
 });

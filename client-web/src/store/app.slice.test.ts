@@ -102,8 +102,9 @@ describe('actions', () => {
 		};
 		useAppStore.getState().selectTheme(withBg);
 		expect(useAppStore.getState().chatBackground).toBe('theme');
+		// Every theme carries at least the default pattern, so the choice stays "the theme's".
 		useAppStore.getState().selectTheme(getBuiltinTheme('nord')!);
-		expect(useAppStore.getState().chatBackground).toBe('none');
+		expect(useAppStore.getState().chatBackground).toBe('theme');
 	});
 });
 

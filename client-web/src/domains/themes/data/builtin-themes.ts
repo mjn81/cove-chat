@@ -6,7 +6,7 @@
  * module load. Foreground colours that sit on a coloured surface are chosen automatically for contrast, and a unit
  * test checks the contrast of every pair for every theme.
  */
-import type { ChatPatternId, PartialTokenSet, ThemeDefinition, TokenSet } from '../types/themes.types';
+import type { ChatBackgroundConfig, ChatPatternId, PartialTokenSet, ThemeDefinition, TokenSet } from '../types/themes.types';
 import { hexToHslTriplet, mixHex, pickForeground, shiftLightness, tripletToHsl, visibleBorder } from '../utils/color';
 import { BUBBLE_BORDER_CONTRAST, FIELD_BORDER_CONTRAST } from '../utils/tokens';
 import { suggestForeground } from '../utils/contrast-fix';
@@ -353,10 +353,16 @@ const RAW_THEMES: readonly ThemeDefinition[] = [
 /** The doodle pattern Cove and Telegram show by default, with their gradient running through it (see `chat-gradients.ts`). */
 export const DEFAULT_CHAT_PATTERN: ChatPatternId = 'nature';
 
-/** All built-in themes, default first. Cove and Telegram carry the default doodle pattern as their chat background. */
-export const BUILTIN_THEMES: readonly ThemeDefinition[] = RAW_THEMES.map((t) =>
-	t.id === 'cove' || t.id === 'telegram' ? { ...t, chat: { background: { type: 'pattern', pattern: DEFAULT_CHAT_PATTERN } } } : t,
-);
+/** All built-in themes, default first. Every one carries the default doodle pattern as its chat background. */
+export const BUILTIN_THEMES: readonly ThemeDefinition[] = RAW_THEMES.map((t) => ({ ...t, chat: t.chat ?? { background: { type: 'pattern', pattern: DEFAULT_CHAT_PATTERN } } }));
+
+/**
+ * The chat background a theme brings: its own, or the default doodle pattern (whose gradient is derived from the theme's
+ * palette, see `deriveWallpaper`). Custom themes made in the editor carry none until they set one.
+ */
+export function themeBackground(theme: ThemeDefinition): ChatBackgroundConfig {
+	return theme.chat?.background ?? { type: 'pattern', pattern: DEFAULT_CHAT_PATTERN };
+}
 
 const BY_ID = new Map(BUILTIN_THEMES.map((t) => [t.id, t]));
 

@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { themeBackground } from '../data/builtin-themes';
 import type { ChatBackgroundConfig, ThemeDefinition } from '../types/themes.types';
 import type { ChatBackgroundChoice } from './chat-backgrounds';
 import { isChatPatternId } from './chat-backgrounds';
@@ -10,7 +11,7 @@ import { isChatPatternId } from './chat-backgrounds';
  * @param theme The active theme.
  */
 export function resolveChatBackground(choice: ChatBackgroundChoice, theme: ThemeDefinition): ChatBackgroundConfig {
-	if (choice === 'theme') return theme.chat?.background ?? { type: 'none' };
+	if (choice === 'theme') return themeBackground(theme);
 	if (isChatPatternId(choice)) return { type: 'pattern', pattern: choice };
 	return { type: 'none' };
 }

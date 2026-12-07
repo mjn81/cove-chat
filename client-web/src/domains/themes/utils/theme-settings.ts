@@ -1,4 +1,4 @@
-import { DEFAULT_THEME_ID, getBuiltinTheme, isBuiltinThemeId } from '../data/builtin-themes';
+import { DEFAULT_CHAT_PATTERN, DEFAULT_THEME_ID, getBuiltinTheme, isBuiltinThemeId, themeBackground } from '../data/builtin-themes';
 import type { ThemeDefinition, ThemeMode } from '../types/themes.types';
 import { isChatBackgroundChoice, type ChatBackgroundChoice } from './chat-backgrounds';
 import { revalidateThemeDefinition } from './covetheme';
@@ -46,7 +46,7 @@ export function normalizeThemeSettings(persisted: unknown): ThemeSettings {
 	// A theme's own background (Cove and Telegram carry the default doodle pattern) is the default; "theme" is only kept
 	// while the active theme really has one. A stored choice, including "none", is never overridden.
 	const active = customTheme ?? getBuiltinTheme(themeId);
-	const themeHasBackground = Boolean(active?.chat?.background && active.chat.background.type !== 'none');
+	const themeHasBackground = Boolean(active && themeBackground(active).type !== 'none');
 	let chatBackground: ChatBackgroundChoice =
 		p.chatBackground === undefined ? (themeHasBackground ? 'theme' : 'none') : isChatBackgroundChoice(p.chatBackground) ? p.chatBackground : 'none';
 	if (chatBackground === 'theme' && !themeHasBackground) chatBackground = 'none';
@@ -61,9 +61,12 @@ export function normalizeThemeSettings(persisted: unknown): ThemeSettings {
  * @param next The newly selected theme.
  */
 export function backgroundAfterThemeChange(current: ChatBackgroundChoice, next: ThemeDefinition): ChatBackgroundChoice {
-	const bg = next.chat?.background;
-	if (bg && bg.type !== 'none') return 'theme';
-	return current === 'theme' ? 'none' : current;
+	// A theme with a background of its own (a colour, gradient or image) is adopted; the default pattern every theme
+	// carries is not, so a pattern the user picked, or "none", stays.
+	const own = next.chat?.background;
+	if (own && own.type !== 'none' && !(own.type === 'pattern' && own.pattern === DEFAULT_CHAT_PATTERN)) return 'theme';
+	if (current === 'theme') return themeBackground(next).type !== 'none' ? 'theme' : 'none';
+	return current;
 }
 
 /**

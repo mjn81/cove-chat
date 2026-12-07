@@ -1,4 +1,5 @@
 import type { ThemeMode } from '../types/themes.types';
+import { contrastRatio, hexToHslTriplet, hslToTriplet, mixHex, tripletToHex, tripletToHsl } from '../utils/color';
 
 /**
  * The Telegram-style chat wallpaper: a calm, near-solid base, with the multi-colour gradient showing ONLY through the
@@ -47,4 +48,88 @@ export function patternFillCss(w: ChatWallpaper): string {
 /** The base surface as the CSS value `--chat-background` holds. */
 export function chatBaseCss(w: ChatWallpaper): string {
 	return `hsl(${w.base})`;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Every other theme (built-in and custom) gets its wallpaper derived from its own palette.
+
+/** Per-theme corrections for a derived wallpaper, where the automatic result looks off. */
+export interface WallpaperTuning {
+	/** Replaces the hue of the first stop (the others follow it). */
+	hue?: number;
+	/** Replaces the computed opacity. */
+	opacity?: number;
+}
+export const WALLPAPER_TUNING: Record<string, Partial<Record<ThemeMode, WallpaperTuning>>> = {};
+
+const clampN = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
+/** The stroke-vs-base contrast the derived wallpapers aim for ("calm": clearly visible, never harsh). */
+export const WALLPAPER_TARGET_CONTRAST = 1.5;
+
+/** The tokens a wallpaper is derived from (`H S% L%` triplets). `card` and `muted-foreground` let it keep the pills readable. */
+export interface WallpaperTokens {
+	background: string;
+	primary: string;
+	link: string;
+	card?: string;
+	'muted-foreground'?: string;
+}
+
+/** Lightness steps tried, in order, for the stroke colour of a light and a dark theme. */
+const LIGHTNESS: Record<ThemeMode, readonly number[]> = { light: [47, 43, 39, 35, 51, 55], dark: [52, 56, 60, 48, 64, 44] };
+
+/**
+ * Derives a calm wallpaper from a theme's palette: the primary hue, its two analogous neighbours and, last and far
+ * away in the corner, the complementary hue; saturation 38 to 52%; and a stroke lightness (first of a few tried) and
+ * opacity such that the strongest stroke reaches about 1.5:1 against the base (1.2 to 1.8, opacity 0.2 to 0.6) without
+ * making the translucent date and unread pills harder to read than they are on the plain base.
+ *
+ * @param tokens The resolved palette.
+ * @param mode The mode the palette was resolved for.
+ * @param tuning Optional per-theme corrections.
+ */
+export function deriveWallpaper(tokens: WallpaperTokens, mode: ThemeMode, tuning?: WallpaperTuning): ChatWallpaper {
+	const [ph, ps] = tripletToHsl(tokens.primary);
+	// A grey primary has no hue worth following: use the link colour, then a neutral warm hue.
+	const [lh, ls] = tripletToHsl(tokens.link);
+	const hue = tuning?.hue ?? (ps >= 12 ? ph : ls >= 12 ? lh : 30);
+	const sat = clampN(ps >= 12 ? ps * 0.8 : 40, 38, 52);
+	const hues = [hue, hue + 34, hue - 34, hue + 180].map((h) => (h + 360) % 360);
+	const base = tokens.background;
+	const baseHex = tripletToHex(base);
+	const pixel = (c: string, alpha: number) => hexToHslTriplet(mixHex(baseHex, tripletToHex(c), alpha));
+	const pillText = (px: string) => {
+		if (!tokens.card || !tokens['muted-foreground']) return Infinity;
+		const pill = hexToHslTriplet(mixHex(tripletToHex(px), tripletToHex(tokens.card), 0.7));
+		return contrastRatio(tokens['muted-foreground'], pill);
+	};
+	const floor = Math.min(4.5, pillText(base)) - 0.25;
+
+	let best: ChatWallpaper | null = null;
+	let bestGap = Infinity;
+	for (const light of LIGHTNESS[mode]) {
+		const fill = hues.map((h) => hslToTriplet(h, sat, light));
+		const strongest = (alpha: number) => Math.max(...fill.map((c) => contrastRatio(pixel(c, alpha), base)));
+		let opacity = tuning?.opacity;
+		if (opacity === undefined) {
+			let lo = 0.2;
+			let hi = 0.6;
+			for (let k = 0; k < 12; k++) {
+				const mid = (lo + hi) / 2;
+				if (strongest(mid) < WALLPAPER_TARGET_CONTRAST) lo = mid;
+				else hi = mid;
+			}
+			opacity = Math.round(((lo + hi) / 2) * 100) / 100;
+		}
+		const ratio = strongest(opacity);
+		const readable = Math.min(...fill.map((c) => pillText(pixel(c, opacity)))) >= floor;
+		const candidate = { base, fill, opacity };
+		const gap = Math.abs(ratio - WALLPAPER_TARGET_CONTRAST) + (readable ? 0 : 10);
+		if (gap < bestGap) {
+			best = candidate;
+			bestGap = gap;
+		}
+		if (ratio >= 1.15 && ratio <= 1.8 && readable) return candidate;
+	}
+	return best as ChatWallpaper;
 }

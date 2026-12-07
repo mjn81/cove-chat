@@ -1,4 +1,5 @@
-import { COVE_TOKENS, DEFAULT_THEME_ID } from '../data/builtin-themes';
+import { COVE_TOKENS, DEFAULT_THEME_ID, themeBackground } from '../data/builtin-themes';
+import { deriveWallpaper, patternFillCss, WALLPAPER_TUNING } from '../data/chat-gradients';
 import type { ResolvedTheme, ThemeDefinition, ThemeMode } from '../types/themes.types';
 import { parseColorValue } from './color';
 import { resolveTheme } from './resolve-theme';
@@ -39,6 +40,8 @@ export interface ThemeEngine {
  *
  * @param root The element that carries the mode class and the inline custom properties.
  */
+const WALLPAPER_PROPERTIES = ['--chat-pattern-fill', '--chat-pattern-opacity'] as const;
+
 export function createThemeEngine(root: HTMLElement): ThemeEngine {
 	let applied: { theme: ThemeDefinition; mode: ThemeMode } | null = null;
 	let previewing: { token: symbol; timer: ReturnType<typeof setTimeout> | undefined } | null = null;
@@ -68,6 +71,7 @@ export function createThemeEngine(root: HTMLElement): ThemeEngine {
 		suppressTransitions();
 		root.classList.remove('dark', 'light');
 		root.classList.add(resolved.mode);
+		for (const name of WALLPAPER_PROPERTIES) root.style.removeProperty(name);
 
 		if (theme.id === DEFAULT_THEME_ID) {
 			// Cove is the stylesheet's own palette: removing the overrides keeps the default look exactly as shipped.
@@ -81,6 +85,12 @@ export function createThemeEngine(root: HTMLElement): ThemeEngine {
 			root.style.setProperty(`--${name}`, parsed ? parsed.value : COVE_TOKENS[resolved.mode][name]);
 		}
 		root.setAttribute('data-cove-theme', theme.id);
+		// The wallpaper of every theme but Cove and Telegram (which carry theirs in the stylesheet) is derived from its palette.
+		if (theme.id !== 'telegram' && themeBackground(theme).type === 'pattern') {
+			const wp = deriveWallpaper(resolved.tokens, resolved.mode, WALLPAPER_TUNING[theme.id]?.[resolved.mode]);
+			root.style.setProperty('--chat-pattern-fill', patternFillCss(wp));
+			root.style.setProperty('--chat-pattern-opacity', String(wp.opacity));
+		}
 		return resolved;
 	}
 
