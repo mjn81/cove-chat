@@ -53,7 +53,7 @@ fun AttachmentSheet(actions: List<AttachAction>, container: Color, accent: Color
         ) {
             items(actions) { a ->
                 Column(
-                    Modifier.clip(CoveShapes.lg).clickable { onDismiss(); a.run() }.padding(Spacing.sm).heightIn(min = 88.dp),
+                    Modifier.clip(CoveShapes.inset).clickable { onDismiss(); a.run() }.padding(Spacing.sm).heightIn(min = 88.dp),
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center
                 ) {
                     Box(Modifier.size(56.dp).clip(CircleShape).background(a.tint ?: accent.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {

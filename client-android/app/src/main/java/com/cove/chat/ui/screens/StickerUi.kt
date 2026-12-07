@@ -86,7 +86,7 @@ fun StickerGrid(items: List<PackItem>, onPick: (PackItem) -> Unit, modifier: Mod
         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp, vertical = 4.dp)
     ) {
         items(items, key = { it.id }) { item ->
-            Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(CoveShapes.lg).clickable { onPick(item) }.padding(6.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(CoveShapes.inset).clickable { onPick(item) }.padding(6.dp), contentAlignment = Alignment.Center) {
                 StickerImage(item, Modifier.fillMaxWidth())
             }
         }

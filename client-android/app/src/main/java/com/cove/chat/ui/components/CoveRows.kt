@@ -60,6 +60,8 @@ fun CoveListRow(
     onLongClick: (() -> Unit)? = null,
     selected: Boolean = false,
     compact: Boolean = false,
+    /** The row runs edge to edge (the chat list): its pressed and selected wash has no rounded corners to cut it off. */
+    fullBleed: Boolean = false,
     titleColor: Color = Color.Unspecified,
     titleIcon: ImageVector? = null,
     titleIconTint: Color = Color.Unspecified,
@@ -73,7 +75,7 @@ fun CoveListRow(
     trailing: (@Composable RowScope.() -> Unit)? = null
 ) {
     val c = CoveTheme.extendedColors
-    val shape = CoveShapes.md
+    val shape = if (fullBleed) CoveShapes.fullBleed else CoveShapes.inset
     Row(
         modifier
             .fillMaxWidth()
@@ -227,7 +229,10 @@ fun CoveChip(label: String, selected: Boolean, onClick: () -> Unit, modifier: Mo
     ) {
         icon?.let { Icon(it, null, tint = tint, modifier = Modifier.size(14.dp)); Spacer(Modifier.width(6.dp)) }
         Text(label, color = tint, style = CoveType.caption, fontWeight = FontWeight.Medium, maxLines = 1)
-        count?.let { Spacer(Modifier.width(6.dp)); Text(it.toString(), color = tint.copy(alpha = 0.75f), fontSize = 10.sp) }
+        count?.let {
+            Spacer(Modifier.width(6.dp))
+            BadgeBox(BadgeLogic.text(it), if (selected) scheme.onPrimary.copy(alpha = 0.24f) else c.textMuted.copy(alpha = 0.2f), tint)
+        }
     }
 }
 

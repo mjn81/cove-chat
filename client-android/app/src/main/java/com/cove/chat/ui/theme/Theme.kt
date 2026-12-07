@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+
 package com.cove.chat.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -164,8 +166,11 @@ fun WhisperTheme(content: @Composable () -> Unit) {
             }
         }
     }
-    CompositionLocalProvider(LocalCoveExtendedColors provides WhisperExtendedColors) {
-        MaterialTheme(colorScheme = WhisperColorScheme, typography = coveTypography(), content = content)
+    CompositionLocalProvider(
+        LocalCoveExtendedColors provides WhisperExtendedColors,
+        androidx.compose.material3.LocalRippleConfiguration provides rippleFor(WhisperExtendedColors)
+    ) {
+        MaterialTheme(colorScheme = WhisperColorScheme, typography = coveTypography(), shapes = coveShapes, content = content)
     }
 }
 
@@ -270,12 +275,32 @@ fun CoveTheme(
     val direction = if (com.cove.chat.ui.components.AppLanguage.isRtl) androidx.compose.ui.unit.LayoutDirection.Rtl else androidx.compose.ui.unit.LayoutDirection.Ltr
     CompositionLocalProvider(
         LocalCoveExtendedColors provides extendedColors,
-        androidx.compose.ui.platform.LocalLayoutDirection provides direction
+        androidx.compose.ui.platform.LocalLayoutDirection provides direction,
+        androidx.compose.material3.LocalRippleConfiguration provides rippleFor(extendedColors)
     ) {
         MaterialTheme(
             colorScheme = colorScheme,
             typography = coveTypography(),
+            shapes = coveShapes,
             content = content
         )
     }
 }
+
+/**
+ * Menus, dropdowns and sheets take their corner from here, so a menu has the same radius as the inset rows, chips and
+ * tabs it holds (Radius.md); the default Material menu is a sharper 4dp.
+ */
+private val coveShapes = androidx.compose.material3.Shapes(
+    extraSmall = CoveShapes.md, small = CoveShapes.md, medium = CoveShapes.lg, large = CoveShapes.lg, extraLarge = CoveShapes.lg
+)
+
+/**
+ * Press / hover / focus feedback of every clickable. The Material default (about 10% of the content colour) all but
+ * vanishes on the dark card tones, so the wash is stronger and drawn in the text colour: dark on light, light on dark.
+ */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+private fun rippleFor(c: CoveExtendedColors) = androidx.compose.material3.RippleConfiguration(
+    color = c.textPrimary,
+    rippleAlpha = androidx.compose.material.ripple.RippleAlpha(draggedAlpha = 0.18f, focusedAlpha = 0.16f, hoveredAlpha = 0.12f, pressedAlpha = 0.20f)
+)

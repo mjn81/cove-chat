@@ -277,6 +277,10 @@ fun ChatScreen(
     // In-chat search: the text, the filters (sender, dates, has link/file/media/voice) and whether their fields are shown.
     var filters by remember { mutableStateOf(com.cove.chat.data.model.SearchFilters()) }
     var filtersOpen by remember { mutableStateOf(false) }
+    // Which hit the navigator is on (0 = the newest) and whether the hits are listed instead of shown in the chat.
+    var resultPos by remember { mutableStateOf(0) }
+    var showSearchList by remember { mutableStateOf(false) }
+    var searchRun by remember { mutableStateOf(0) }
     // A message to scroll to once the search results (or settings dialog) it was picked from are gone.
     var pendingJump by remember { mutableStateOf<String?>(null) }
     var showMembers by remember { mutableStateOf(false) }
@@ -298,6 +302,23 @@ fun ChatScreen(
     val pageSize = 50
 
     fun toast(msg: String) = I18nToast.make(context, msg, Toast.LENGTH_SHORT).show()
+
+    // Mute from the chat menu and the DM profile: the lengths come from the shared MuteSheet.
+    var muteSheet by remember { mutableStateOf(false) }
+    val chatMuted = channel?.let { ChatListLogic.isMuted(it, System.currentTimeMillis()) } == true
+    /** Mutes for [durationMillis] (null = always), or lifts the mute when [unmute]. */
+    fun saveMute(durationMillis: Long?, unmute: Boolean = false) {
+        val ch = channel ?: return
+        val body = if (unmute) com.cove.chat.data.model.prefsPatchBody(clearMute = true)
+            else com.cove.chat.data.model.prefsPatchBody(
+                mutedUntil = if (durationMillis == null) ChatListLogic.MUTED_ALWAYS else ChatListLogic.muteUntil(System.currentTimeMillis(), durationMillis)
+            )
+        scope.launch {
+            api.updateChannelPrefs(ch.id, body)
+                .onSuccess { p -> channel = channel?.withPrefs(p) }
+                .onFailure { toast(it.message ?: "Couldn't save.") }
+        }
+    }
 
     /** Adds my [emoji] to [m], or takes it back when I already reacted with it. The chip changes on the server's echo. */
     fun reactTo(m: Message, emoji: String) {
@@ -667,7 +688,18 @@ fun ChatScreen(
     val pinEvents = remember(messages, pins) { com.cove.chat.data.model.PinLogic.eventsByMessage(messages, pins) }
 
     val shown = messages
-    val searchPanelOpen = searching && (filtersOpen || filters.isActive)
+    val searchPanelOpen = searching && showSearchList
+    // The on-device history index feeds the hits (cached entries at once, the scan fills in older ones).
+    val searchIndex = rememberHistoryIndex(channelId, searchRun, enabled = searching)
+    val searchResults = remember(searchIndex.entries, filters, searching) {
+        if (searching && filters.isActive) com.cove.chat.data.model.filterIndexed(searchIndex.entries, filters) else emptyList()
+    }
+    val searchPos = com.cove.chat.data.model.SearchNavLogic.clamp(resultPos, searchResults.size)
+    // The hit the navigator is on stays highlighted in the chat for as long as the search is open.
+    val searchHitId = if (searching) searchResults.getOrNull(searchPos)?.id else null
+    fun closeSearch() { searching = false; filters = com.cove.chat.data.model.SearchFilters(); filtersOpen = false; showSearchList = false; resultPos = 0 }
+    androidx.activity.compose.BackHandler(enabled = searching && !selecting) { if (showSearchList) showSearchList = false else closeSearch() }
+    LaunchedEffect(filters) { resultPos = 0 }
 
     /** Scrolls to a message and flashes it, loading older pages first when it is further back than what is shown. */
     fun jumpTo(id: String, onResult: ((found: Boolean) -> Unit)? = null) {
@@ -701,6 +733,11 @@ fun ChatScreen(
     LaunchedEffect(pendingJump, searchPanelOpen) {
         val id = pendingJump
         if (id != null && !searchPanelOpen) { pendingJump = null; jumpTo(id) }
+    }
+    // The navigator (and the first hit of a new query) scrolls the chat to the hit; typing waits a moment first.
+    LaunchedEffect(searchHitId, showSearchList) {
+        val id = searchHitId
+        if (id != null && !showSearchList) { delay(250); jumpTo(id) }
     }
 
     /** Saves [batch] to Saved Messages (created on first use) with an attribution line, reusing the forward machinery. */
@@ -986,11 +1023,14 @@ fun ChatScreen(
                 onSave = if (isSaved) null else ({ val batch = selectedMessages; selectedIds = emptySet(); saveToSaved(batch) }),
                 onEdit = { val target = selectedMessages.first(); editing = target; replyTo = null; input = bodyOf(target); selectedIds = emptySet() },
                 onDelete = { confirmDelete = true }
+            ) else if (searching) ChatSearchTopBar(
+                filters = filters, onQuery = { filters = filters.copy(query = it) },
+                onFilters = { filtersOpen = true }, onClose = ::closeSearch
             ) else Row(
                 Modifier.fillMaxWidth().height(56.dp).padding(end = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(Modifier.size(40.dp).clickable(onClick = onBack), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(48.dp).clip(CircleShape).clickable(onClick = onBack), contentAlignment = Alignment.Center) {
                     Icon(Icons.Outlined.ChevronLeft, "Back", tint = c.textPrimary, modifier = Modifier.size(26.dp).mirrorInRtl())
                 }
                 // Avatar + title open the profile (person for a DM, group profile otherwise), like the web header.
@@ -1015,11 +1055,12 @@ fun ChatScreen(
                     if (!isDm && !isSaved) Text("${channel?.members?.size ?: 0} members", color = c.textMuted, fontSize = CoveType.caption.fontSize, lineHeight = 1.2.em, maxLines = 1)
                 }
                 }
-                CoveIconButton(Icons.Outlined.Search, "Search", { searching = !searching; if (!searching) { filters = com.cove.chat.data.model.SearchFilters(); filtersOpen = false } }, iconSize = 21.dp)
+                CoveIconButton(Icons.Outlined.Search, "Search", { searching = true }, size = 48.dp, iconSize = 22.dp)
                 val botPeer = channel?.takeIf { it.isDirectMessage }?.members?.firstOrNull { it != me }?.takeIf { channel?.memberBots?.get(it) == true }
                 if (botPeer != null) Box {
                     CoveIconButton(Icons.Outlined.MoreVert, "Bot chat options", { botMenuOpen = true }, size = 48.dp, iconSize = 21.dp)
                     DropdownMenu(expanded = botMenuOpen, onDismissRequest = { botMenuOpen = false }) {
+                        DropdownMenuItem(text = { Text(if (chatMuted) "Unmute" else "Mute…") }, onClick = { botMenuOpen = false; if (chatMuted) saveMute(null, unmute = true) else muteSheet = true })
                         DropdownMenuItem(text = { Text("Export chat") }, onClick = { botMenuOpen = false; showExport = true })
                         DropdownMenuItem(text = { Text("Clear history") }, onClick = { botMenuOpen = false; botConfirm = "clear" })
                         DropdownMenuItem(text = { Text("Remove conversation") }, onClick = { botMenuOpen = false; botConfirm = "remove" })
@@ -1030,6 +1071,7 @@ fun ChatScreen(
                 if (botPeer == null && !isSaved && channel != null) Box {
                     CoveIconButton(Icons.Outlined.MoreVert, "Chat options", { exportMenuOpen = true }, size = 48.dp, iconSize = 21.dp)
                     DropdownMenu(expanded = exportMenuOpen, onDismissRequest = { exportMenuOpen = false }) {
+                        DropdownMenuItem(text = { Text(if (chatMuted) "Unmute" else "Mute…") }, onClick = { exportMenuOpen = false; if (chatMuted) saveMute(null, unmute = true) else muteSheet = true })
                         DropdownMenuItem(text = { Text("Export chat") }, onClick = { exportMenuOpen = false; showExport = true })
                     }
                 }
@@ -1047,14 +1089,15 @@ fun ChatScreen(
         }
 
         if (searching) {
-            Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                CoveTextField(filters.query, { filters = filters.copy(query = it) }, Modifier.weight(1f), placeholder = "Search...", height = 36.dp)
-                CoveButton(
-                    if (filters.count > 0) com.cove.chat.ui.components.t("Filters") + " (${filters.count})" else "Filters", { filtersOpen = !filtersOpen },
-                    variant = if (filtersOpen || filters.count > 0) ButtonVariant.Default else ButtonVariant.Secondary, size = ButtonSize.Sm
-                )
-            }
-            if (filtersOpen) MessageSearchFilters(channel, me, ::nameOf, filters, onChange = { filters = it })
+            ChatSearchNavigator(
+                filters = filters, total = searchResults.size, position = searchPos, scanning = searchIndex.scanning, listOpen = showSearchList,
+                onOlder = { resultPos = com.cove.chat.data.model.SearchNavLogic.older(searchPos, searchResults.size) },
+                onNewer = { resultPos = com.cove.chat.data.model.SearchNavLogic.newer(searchPos, searchResults.size) },
+                onToggleList = { showSearchList = !showSearchList }
+            )
+            if (filtersOpen) ChatSearchFilterSheet(
+                channel, ::nameOf, { channel?.memberAvatars?.get(it) }, filters, onChange = { filters = it }, onDismiss = { filtersOpen = false }
+            )
         }
 
         // Persistent voice-note player (shown while a voice note is loaded), like the web top player bar
@@ -1119,7 +1162,7 @@ fun ChatScreen(
                         onToggleSeen = { seenOpenId = if (seenOpenId == m.id) null else m.id },
                         selected = m.id in selectedIds,
                         selecting = selecting,
-                        highlighted = highlightId == m.id,
+                        highlighted = highlightId == m.id || searchHitId == m.id,
                         quoted = m.replyToId?.let { rid -> messages.firstOrNull { it.id == rid } },
                         quotedAuthor = m.replyToId?.let { rid -> messages.firstOrNull { it.id == rid }?.let { nameOf(it.senderId) } },
                         keyVersion = keyVersion,
@@ -1235,9 +1278,12 @@ fun ChatScreen(
             else ReactionWhoDialog(live, ::nameOf) { whoTarget = null }
         }
         if (searchPanelOpen) {
-            MessageSearchResults(
-                channelId, filters, ::nameOf,
-                onJump = { id -> pendingJump = id; searching = false; filtersOpen = false; filters = com.cove.chat.data.model.SearchFilters() },
+            ChatSearchResultList(
+                results = searchResults, current = searchPos, filters = filters, scanning = searchIndex.scanning,
+                complete = searchIndex.complete, failed = searchIndex.failed,
+                nameOf = ::nameOf, avatarOf = { channel?.memberAvatars?.get(it) },
+                onPick = { i -> resultPos = i; showSearchList = false },
+                onScanOlder = { searchRun++ },
                 modifier = Modifier.fillMaxSize()
             )
         }
@@ -1367,6 +1413,7 @@ fun ChatScreen(
     reportTarget?.let { m ->
         ReportDialog(onDismiss = { reportTarget = null }, channel = channel, message = m, chatMessages = messages)
     }
+    if (muteSheet && !showProfile) MuteSheet(onDismiss = { muteSheet = false }, onPick = { d -> saveMute(d) })
     if (showExport) channel?.let { ch -> com.cove.chat.ui.screens.ExportChatDialog(ch, me, onDismiss = { showExport = false }) }
     if (showProfile) {
         val peer = channel?.members?.firstOrNull { it != me }
@@ -1383,16 +1430,8 @@ fun ChatScreen(
                 onCall = { video -> showProfile = false; onCallIn(channelId, title, video) },
                 onWhisper = { showProfile = false; onStartWhisper(peer, title) },
                 onSearch = { showProfile = false; searching = true },
-                onToggleMute = {
-                    val ch = channel
-                    if (ch != null) scope.launch {
-                        val body = if (com.cove.chat.ui.screens.ChatListLogic.isMuted(ch, System.currentTimeMillis())) com.cove.chat.data.model.prefsPatchBody(clearMute = true)
-                            else com.cove.chat.data.model.prefsPatchBody(mutedUntil = com.cove.chat.ui.screens.ChatListLogic.MUTED_ALWAYS)
-                        api.updateChannelPrefs(ch.id, body)
-                            .onSuccess { p -> channel = channel?.withPrefs(p) }
-                            .onFailure { toast(it.message ?: "Couldn't save.") }
-                    }
-                },
+                onMute = { d -> saveMute(d) },
+                onUnmute = { saveMute(null, unmute = true) },
                 onExport = { showProfile = false; showExport = true },
                 // The app removes or clears a conversation only for bots.
                 onClearHistory = if (peerIsBot) ({ showProfile = false; botConfirm = "clear" }) else null,
@@ -1627,7 +1666,9 @@ private fun MessageRow(
     val density = androidx.compose.ui.platform.LocalDensity.current
     val trigger = with(density) { 64.dp.toPx() }
     val maxDrag = with(density) { 96.dp.toPx() }
-    val swipe = remember { androidx.compose.animation.core.Animatable(0f) }
+    // The pull is plain state written the moment a drag event arrives (not through a coroutine): letting go reads the
+    // value the finger actually left, and the spring back starts from it.
+    val swipe = remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
     val swipeScope = rememberCoroutineScope()
     val sign = if (com.cove.chat.ui.components.AppLanguage.isRtl) -1f else 1f
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
@@ -1637,40 +1678,13 @@ private fun MessageRow(
         if (highlighted) primary.copy(alpha = 0.2f) else Color.Transparent,
         androidx.compose.animation.core.tween(350), label = "jumpFlash"
     )
-    Box(Modifier.fillMaxWidth()) {
-    SwipeIndicator(swipe.value, trigger, sign, Modifier.matchParentSize())
+    // The outer box never moves: it carries the selected / jump / mention washes edge to edge, so the highlight stays
+    // put (and adjacent selected rows join into one band) while the content slides, and it owns the drag so the
+    // finger's position is not measured against a box that moves under it.
     Box(
         Modifier
             .fillMaxWidth()
-            .offset { androidx.compose.ui.unit.IntOffset(swipe.value.toInt(), 0) }
-            .pointerInput(sign) {
-                detectHorizontalDragGestures(
-                    onDragEnd = {
-                        val action = SwipeLogic.action(swipe.value, trigger, sign)
-                        crossed = false
-                        swipeScope.launch {
-                            when (action) {
-                                SwipeLogic.Action.Reply -> onReply()
-                                SwipeLogic.Action.Forward -> onForward()
-                                SwipeLogic.Action.None -> Unit
-                            }
-                            swipe.animateTo(0f)
-                        }
-                    },
-                    onDragCancel = { crossed = false; swipeScope.launch { swipe.animateTo(0f) } }
-                ) { change, drag ->
-                    change.consume()
-                    swipeScope.launch {
-                        val next = (swipe.value + drag * 0.7f).coerceIn(-maxDrag, maxDrag)
-                        swipe.snapTo(next)
-                        // One tick per crossing of the point where letting go triggers reply / forward.
-                        val over = SwipeLogic.isPast(next, trigger)
-                        if (SwipeLogic.crossedUp(crossed, over)) haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
-                        crossed = over
-                    }
-                }
-            }
-            .background(if (selected) c.accent.copy(alpha = 0.35f) else flash)
+            .background(if (selected) primary.copy(alpha = 0.16f) else flash)
             .then(
                 if (!mentionsMe) Modifier else Modifier.drawBehind {
                     drawRect(MENTION_ROW_COLOR.copy(alpha = 0.12f))
@@ -1679,6 +1693,44 @@ private fun MessageRow(
                     drawRect(MENTION_ROW_COLOR, topLeft = androidx.compose.ui.geometry.Offset(x, 0f), size = androidx.compose.ui.geometry.Size(bar, size.height))
                 }
             )
+            .then(
+                // No swipe while picking messages: a tap toggles, a drag would only fight the selection.
+                if (selecting) Modifier else Modifier.pointerInput(sign, trigger) {
+                    detectHorizontalDragGestures(
+                        onDragStart = { crossed = false },
+                        onDragEnd = {
+                            val action = SwipeLogic.action(swipe.floatValue, trigger, sign)
+                            crossed = false
+                            swipeScope.launch {
+                                when (action) {
+                                    SwipeLogic.Action.Reply -> onReply()
+                                    SwipeLogic.Action.Forward -> onForward()
+                                    SwipeLogic.Action.None -> Unit
+                                }
+                                androidx.compose.animation.core.animate(swipe.floatValue, 0f, animationSpec = androidx.compose.animation.core.spring(stiffness = androidx.compose.animation.core.Spring.StiffnessMedium)) { v, _ -> swipe.floatValue = v }
+                            }
+                        },
+                        onDragCancel = {
+                            crossed = false
+                            swipeScope.launch { androidx.compose.animation.core.animate(swipe.floatValue, 0f) { v, _ -> swipe.floatValue = v } }
+                        }
+                    ) { change, drag ->
+                        change.consume()
+                        val next = SwipeLogic.next(swipe.floatValue, drag, maxDrag)
+                        swipe.floatValue = next
+                        // One tick per crossing of the point where letting go triggers reply / forward.
+                        val over = SwipeLogic.isPast(next, trigger)
+                        if (SwipeLogic.crossedUp(crossed, over)) haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                        crossed = over
+                    }
+                }
+            )
+    ) {
+    SwipeIndicator(swipe.floatValue, trigger, sign, Modifier.matchParentSize())
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .offset { androidx.compose.ui.unit.IntOffset(swipe.floatValue.toInt(), 0) }
             .combinedClickable(onClick = onTap, onLongClick = onLongPress)
             .padding(horizontal = 16.dp, vertical = if (showHeader) 6.dp else 1.dp)
     ) {

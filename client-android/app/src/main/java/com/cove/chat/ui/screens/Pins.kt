@@ -59,7 +59,7 @@ internal fun PinnedBar(
     Column(Modifier.fillMaxWidth().background(c.chatCanvas)) {
         Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Row(
-                Modifier.weight(1f).clip(androidx.compose.foundation.shape.RoundedCornerShape(8.dp)).clickable(onClick = onTap).padding(horizontal = 10.dp, vertical = 6.dp),
+                Modifier.weight(1f).clip(com.cove.chat.ui.theme.CoveShapes.inset).clickable(onClick = onTap).padding(horizontal = 10.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(Modifier.width(2.dp).height(32.dp).background(androidx.compose.material3.MaterialTheme.colorScheme.primary))

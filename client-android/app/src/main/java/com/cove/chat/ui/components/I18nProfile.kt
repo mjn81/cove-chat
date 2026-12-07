@@ -28,7 +28,7 @@ internal val ProfileRu: Map<String, String> = mapOf(
 )
 
 internal val ProfileTr: Map<String, String> = mapOf(
-    "More" to "Daha fazla",
+    "More" to "Diğer",
     "Info" to "Bilgi",
     "Actions" to "İşlemler",
     "About" to "Hakkında"

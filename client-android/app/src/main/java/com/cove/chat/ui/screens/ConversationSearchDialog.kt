@@ -240,7 +240,7 @@ fun ConversationSearchDialog(
     CoveDialog(onDismiss = onDismiss, size = DialogSize.Lg, alignTop = true, showClose = false, container = c.card) {
         // Search input
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = 14.dp),
+            Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = Spacing.lg, vertical = Spacing.sm),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(Icons.Outlined.Search, null, tint = c.textMuted, modifier = Modifier.size(20.dp))
@@ -257,7 +257,12 @@ fun ConversationSearchDialog(
                 )
             }
             if (query.isNotEmpty()) {
-                Icon(Icons.Outlined.Close, "Clear", tint = c.textMuted, modifier = Modifier.padding(start = Spacing.sm).size(18.dp).clickable { query = "" })
+                // A round 32dp button (the glyph alone was an 18dp target): clears the text and keeps the keyboard.
+                Box(
+                    Modifier.padding(start = Spacing.sm).size(32.dp).clip(CircleShape).background(c.textMuted.copy(alpha = 0.18f))
+                        .clickable { query = "" },
+                    contentAlignment = Alignment.Center
+                ) { Icon(Icons.Outlined.Close, com.cove.chat.ui.components.t("Clear"), tint = c.textMuted, modifier = Modifier.size(16.dp)) }
             }
         }
         SectionDivider()

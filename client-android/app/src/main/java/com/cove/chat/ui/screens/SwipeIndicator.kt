@@ -43,14 +43,14 @@ internal fun SwipeIndicator(drag: Float, trigger: Float, sign: Float, modifier: 
     Box(modifier, contentAlignment = if (reply) Alignment.CenterStart else Alignment.CenterEnd) {
         Box(
             Modifier
-                .padding(horizontal = 14.dp)
-                .size(32.dp)
+                .padding(horizontal = 12.dp)
+                .size(36.dp)
                 .graphicsLayer { this.alpha = alpha; scaleX = scale; scaleY = scale }
                 .clip(CircleShape)
                 .background(bg),
             contentAlignment = Alignment.Center
         ) {
-            Icon(if (reply) Icons.AutoMirrored.Outlined.Reply else Icons.AutoMirrored.Outlined.Forward, null, tint = tint, modifier = Modifier.size(18.dp))
+            Icon(if (reply) Icons.AutoMirrored.Outlined.Reply else Icons.AutoMirrored.Outlined.Forward, null, tint = tint, modifier = Modifier.size(20.dp))
         }
     }
 }

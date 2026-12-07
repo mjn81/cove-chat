@@ -1,0 +1,78 @@
+package com.cove.chat.ui.components
+
+/*
+ * Text added by the owner UI pass: the mute sheet, the redesigned in-chat search (result navigator, filter sheet) and the
+ * shorter profile tile label. Same shape as the other tables: English source text maps to the translation, and the
+ * strings with a number are the patterns at the bottom.
+ */
+
+internal val OwnerUiFa: Map<String, String> = mapOf(
+    "Mute notifications" to "بی‌صدا کردن اعلان‌ها",
+    "Mute…" to "بی‌صدا کردن…",
+    "No results" to "نتیجه‌ای نیست",
+    "Previous result" to "نتیجهٔ قبلی",
+    "Next result" to "نتیجهٔ بعدی",
+    "Show results as a list" to "نمایش نتایج به‌صورت فهرست",
+    "Show in chat" to "نمایش در گفتگو",
+    "Date" to "تاریخ",
+    "Media type" to "نوع رسانه",
+    "Done" to "تمام",
+    "Search filters" to "فیلترهای جستجو",
+    "Close search" to "بستن جستجو"
+)
+
+internal val OwnerUiAr: Map<String, String> = mapOf(
+    "Mute notifications" to "كتم الإشعارات",
+    "Mute…" to "كتم…",
+    "No results" to "لا توجد نتائج",
+    "Previous result" to "النتيجة السابقة",
+    "Next result" to "النتيجة التالية",
+    "Show results as a list" to "عرض النتائج كقائمة",
+    "Show in chat" to "عرض في المحادثة",
+    "Date" to "التاريخ",
+    "Media type" to "نوع الوسائط",
+    "Done" to "تم",
+    "Search filters" to "عوامل تصفية البحث",
+    "Close search" to "إغلاق البحث"
+)
+
+internal val OwnerUiRu: Map<String, String> = mapOf(
+    "Mute notifications" to "Отключить уведомления",
+    "Mute…" to "Отключить звук…",
+    "No results" to "Ничего не найдено",
+    "Previous result" to "Предыдущий результат",
+    "Next result" to "Следующий результат",
+    "Show results as a list" to "Показать результаты списком",
+    "Show in chat" to "Показать в чате",
+    "Date" to "Дата",
+    "Media type" to "Тип вложения",
+    "Done" to "Готово",
+    "Search filters" to "Фильтры поиска",
+    "Close search" to "Закрыть поиск"
+)
+
+internal val OwnerUiTr: Map<String, String> = mapOf(
+    "Mute notifications" to "Bildirimleri sessize al",
+    "Mute…" to "Sessize al…",
+    "No results" to "Sonuç yok",
+    "Previous result" to "Önceki sonuç",
+    "Next result" to "Sonraki sonuç",
+    "Show results as a list" to "Sonuçları liste olarak göster",
+    "Show in chat" to "Sohbette göster",
+    "Date" to "Tarih",
+    "Media type" to "Ortam türü",
+    "Done" to "Tamam",
+    "Search filters" to "Arama filtreleri",
+    "Close search" to "Aramayı kapat"
+)
+
+/** "3 of 12": the position in the in-chat search results. */
+internal val OwnerUiPatterns = listOf(
+    localizedPattern(
+        Regex("(\\d+) of (\\d+)"),
+        { "${it.groupValues[1]} از ${it.groupValues[2]}" },
+        { "${it.groupValues[1]} من ${it.groupValues[2]}" },
+        { "${it.groupValues[1]} из ${it.groupValues[2]}" },
+        { "${it.groupValues[1]} / ${it.groupValues[2]}" }
+    )
+)

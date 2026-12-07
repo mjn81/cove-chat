@@ -144,7 +144,7 @@ fun EmojiStickerPanel(
         Row(Modifier.fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically) {
             if (searching) {
                 Box(Modifier.size(44.dp).clickable { searching = false; query = "" }, contentAlignment = Alignment.Center) {
-                    Icon(Icons.AutoMirrored.Outlined.ArrowBack, "Close search", tint = c.textMuted, modifier = Modifier.size(20.dp).mirrorInRtl())
+                    Icon(Icons.AutoMirrored.Outlined.ArrowBack, "Close search", tint = c.textMuted, modifier = Modifier.size(20.dp))
                 }
                 Box(Modifier.weight(1f)) {
                     if (query.isEmpty()) Text(if (tab == "stickers") "Search stickers" else "Search emoji", color = c.textMuted, fontSize = 14.sp)
@@ -358,7 +358,7 @@ private fun StickerTab(onSticker: (String, PackItem) -> Unit, query: String) {
 @Composable
 private fun TabCell(on: Boolean, onClick: () -> Unit, content: @Composable () -> Unit) {
     Box(
-        Modifier.size(44.dp).clip(RoundedCornerShape(10.dp)).background(if (on) CoveTheme.extendedColors.accent else androidx.compose.ui.graphics.Color.Transparent).clickable(onClick = onClick),
+        Modifier.size(44.dp).clip(com.cove.chat.ui.theme.CoveShapes.inset).background(if (on) CoveTheme.extendedColors.accent else androidx.compose.ui.graphics.Color.Transparent).clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) { content() }
 }

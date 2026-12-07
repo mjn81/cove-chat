@@ -46,7 +46,7 @@ internal val ChatPrefsRu: Map<String, String> = mapOf(
     "Mute for 8 hours" to "Отключить звук на 8 часов",
     "Mute for 1 day" to "Отключить звук на 1 день",
     "Mute always" to "Отключить звук навсегда",
-    "Unmute" to "Включить звук",
+    "Unmute" to "Вкл. звук",
     "Pin" to "Закрепить",
     "Unpin" to "Открепить",
     "Pinned" to "Закреплён",

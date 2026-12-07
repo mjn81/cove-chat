@@ -211,7 +211,7 @@ fun ChannelListScreen(
                     Modifier
                         .weight(1f)
                         .height(36.dp)
-                        .clip(CoveShapes.lg)
+                        .clip(CoveShapes.inset)
                         .background(if (active) MaterialTheme.colorScheme.primary.copy(alpha = 0.2f) else androidx.compose.ui.graphics.Color.Transparent)
                         .clickable { tab = t },
                     contentAlignment = Alignment.Center
@@ -229,16 +229,17 @@ fun ChannelListScreen(
         ) {
             // Opens the full search / explore dialog (same as the web sidebar search box).
             Row(
-                Modifier.weight(1f).height(32.dp).clip(CoveShapes.md).background(if (ThemeSettings.dark) c.popover else c.chatCanvas)
+                Modifier.weight(1f).height(36.dp).clip(CoveShapes.inset).background(if (ThemeSettings.dark) c.popover else c.card)
                     .clickable { showSearch = true }.padding(horizontal = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(Icons.Outlined.Search, null, tint = c.textMuted, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("Search...", color = c.textMuted, fontSize = CoveType.body.fontSize)
+                Text("Search...", color = c.textMuted, fontSize = CoveType.body.fontSize, maxLines = 1, modifier = Modifier.weight(1f))
             }
+            Spacer(Modifier.width(4.dp))
             Box(
-                Modifier.size(40.dp).clickable { showNew = true },
+                Modifier.size(48.dp).clip(CoveShapes.inset).clickable { showNew = true },
                 contentAlignment = Alignment.Center
             ) {
                 Icon(Icons.Outlined.Add, contentDescription = "New conversation", tint = c.textMuted)
@@ -301,10 +302,10 @@ fun ChannelListScreen(
                     Text(if (connected) "Online" else "Offline", color = c.textMuted, fontSize = CoveType.caption.fontSize)
                 }
             }
-            Box(Modifier.size(40.dp).clickable(onClick = ::openSavedMessages), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(48.dp).clip(CoveShapes.inset).clickable(onClick = ::openSavedMessages), contentAlignment = Alignment.Center) {
                 Icon(Icons.Outlined.Bookmark, contentDescription = com.cove.chat.ui.components.t("Saved Messages"), tint = c.textMuted)
             }
-            Box(Modifier.size(40.dp).clickable(onClick = onOpenSettings), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(48.dp).clip(CoveShapes.inset).clickable(onClick = onOpenSettings), contentAlignment = Alignment.Center) {
                 Icon(Icons.Outlined.Settings, contentDescription = "Settings", tint = c.textMuted)
             }
         }

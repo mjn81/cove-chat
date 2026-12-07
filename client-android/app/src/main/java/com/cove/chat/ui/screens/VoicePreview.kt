@@ -188,7 +188,7 @@ internal fun VoicePreview(
             contentAlignment = Alignment.Center
         ) {
             if (sending) CircularProgressIndicator(color = palette.onAccent, strokeWidth = 2.dp, modifier = Modifier.size(22.dp))
-            else Icon(Icons.AutoMirrored.Outlined.Send, "Send voice message", tint = palette.onAccent, modifier = Modifier.size(22.dp).mirrorInRtl())
+            else Icon(Icons.AutoMirrored.Outlined.Send, "Send voice message", tint = palette.onAccent, modifier = Modifier.size(22.dp))
         }
     }
 }

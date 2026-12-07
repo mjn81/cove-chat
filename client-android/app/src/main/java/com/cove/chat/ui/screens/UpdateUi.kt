@@ -77,7 +77,7 @@ fun UpdateSettingsEntry(onClick: () -> Unit) {
     if (!updates.enabled || offer == null) return
     val c = CoveTheme.extendedColors
     Row(
-        Modifier.fillMaxWidth().clip(CoveShapes.lg).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 14.dp),
+        Modifier.fillMaxWidth().clip(CoveShapes.inset).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(Icons.Outlined.SystemUpdate, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))

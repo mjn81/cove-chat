@@ -31,7 +31,7 @@ import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.outlined.Send
+import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -226,7 +226,7 @@ fun ThemesSection() {
                     Text(t.definition.localName(), color = c.textPrimary, style = CoveType.body, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     t.definition.author?.let { Text("by $it", color = c.textMuted, fontSize = CoveType.caption.fontSize) }
                 }
-                SmallIcon(Icons.Outlined.Send, "Share to chat") { ThemeState.exportBytes(t.definition)?.let { shareTarget = it } }
+                SmallIcon(Icons.AutoMirrored.Outlined.Send, "Share to chat") { ThemeState.exportBytes(t.definition)?.let { shareTarget = it } }
                 SmallIcon(Icons.Outlined.FileDownload, "Export current theme") { ThemeState.exportBytes(t.definition)?.let { (n, b) -> shareThemeFile(context, n, b) } }
                 SmallIcon(Icons.Outlined.Delete, "Delete", tint = MaterialTheme.colorScheme.error) { toDelete = t }
             }
