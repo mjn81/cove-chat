@@ -93,6 +93,45 @@ describe('parseCoveTheme: valid themes', () => {
 		if (again.ok) expect(again.theme).toEqual(first.theme);
 	});
 
+	it('round-trips an image background with dim, position and kept doodles through a .covetheme file', () => {
+		const bg = { type: 'image', asset: 'assets/bg.jpg', opacity: 1, blur: 12, fit: 'cover', dim: 0.4, position: { x: 25, y: 75 }, pattern: true };
+		const first = parse([themeJsonEntry(validThemeJson({ chat: { background: bg } })), { name: 'assets/bg.jpg', data: makeJpeg(640, 360) }]);
+		expect(first.ok).toBe(true);
+		if (!first.ok) return;
+		expect(first.theme.chat?.background).toEqual(bg);
+		const again = parseCoveTheme(buildCoveTheme(first.theme, first.assets));
+		expect(again.ok).toBe(true);
+		if (!again.ok) return;
+		expect(again.theme).toEqual(first.theme);
+		expect(again.assets['assets/bg.jpg'].bytes).toEqual(first.assets['assets/bg.jpg'].bytes);
+	});
+
+	it('clamps dim to 80 percent, position to 0-100 and drops dim when it is zero', () => {
+		const r = parse([
+			themeJsonEntry(validThemeJson({ chat: { background: { type: 'image', asset: 'assets/bg.jpg', dim: 5, position: { x: -20, y: 400 } } } })),
+			{ name: 'assets/bg.jpg', data: makeJpeg(10, 10) },
+		]);
+		expect(r.ok).toBe(true);
+		if (!r.ok) return;
+		const bg = r.theme.chat?.background;
+		expect(bg).toMatchObject({ dim: 0.8, position: { x: 0, y: 100 } });
+		const none = parse([
+			themeJsonEntry(validThemeJson({ chat: { background: { type: 'image', asset: 'assets/bg.jpg', dim: 0 } } })),
+			{ name: 'assets/bg.jpg', data: makeJpeg(10, 10) },
+		]);
+		expect(none.ok && (none.theme.chat?.background as { dim?: number }).dim).toBeUndefined();
+	});
+
+	it('round-trips a gradient with up to four stops and ignores extra ones', () => {
+		const g = { type: 'gradient', from: '220 30% 30%', to: '260 30% 40%', angle: 135, mid: ['240 30% 35%', '250 30% 38%', '255 30% 39%'] };
+		const first = parseJson(validThemeJson({ chat: { background: g } }));
+		expect(first.ok).toBe(true);
+		if (!first.ok) return;
+		expect(first.theme.chat?.background).toEqual({ ...g, mid: g.mid.slice(0, 2) });
+		const again = parseCoveTheme(buildCoveTheme(first.theme, first.assets));
+		expect(again.ok && again.theme).toEqual(first.theme);
+	});
+
 	it('round-trips image assets', () => {
 		const first = parse([
 			themeJsonEntry(validThemeJson({ chat: { background: { type: 'image', asset: 'assets/bg.jpg' } } })),

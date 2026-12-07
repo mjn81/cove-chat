@@ -17,6 +17,7 @@ import { COVETHEME_MIME } from '../utils/covetheme';
 import { issueMessage } from '../utils/issue-message';
 import {
 	addLightVariant,
+	draftAssets,
 	draftFromTheme,
 	draftIssues,
 	draftToTheme,
@@ -123,6 +124,7 @@ export function ThemeEditor({ source, onClose }: ThemeEditorProps) {
 	function preview() {
 		startThemePreview({
 			theme: draftToTheme(draft),
+			assets: draftAssets(draft),
 			apply: async () => {
 				const result = await saveDraft(draft);
 				if (!result.ok) return false;

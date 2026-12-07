@@ -59,16 +59,18 @@ export function chatBackgroundStyle(config: ChatBackgroundConfig, input: Backgro
 		case 'color':
 			return { backgroundColor: `hsl(${config.color})` };
 		case 'gradient':
-			return { backgroundImage: `linear-gradient(${config.angle}deg, hsl(${config.from}), hsl(${config.to}))` };
+			return {
+				backgroundImage: `linear-gradient(${config.angle}deg, ${[config.from, ...(config.mid ?? []), config.to].map((c) => `hsl(${c})`).join(', ')})`,
+			};
 		case 'image': {
 			if (!input.imageUrl || !/^blob:[A-Za-z0-9:/._-]+$/.test(input.imageUrl)) return null;
 			return {
 				backgroundImage: `url("${input.imageUrl}")`,
 				backgroundSize: config.fit === 'tile' ? 'auto' : config.fit,
 				backgroundRepeat: config.fit === 'tile' ? 'repeat' : 'no-repeat',
-				backgroundPosition: 'center',
+				backgroundPosition: config.position ? `${config.position.x}% ${config.position.y}%` : 'center',
 				opacity: config.opacity,
-				...(config.blur > 0 ? { filter: `blur(${config.blur}px)` } : {}),
+				// Blur and dimming are baked into the picture once (render-backdrop.ts): no live `filter` on this layer.
 			};
 		}
 	}

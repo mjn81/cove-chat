@@ -141,6 +141,9 @@ export function setDraftImage(draft: ThemeDraft, image: ThemeAsset | null): Them
 			opacity: previous?.opacity ?? 1,
 			blur: previous?.blur ?? 0,
 			fit: previous?.fit ?? 'cover',
+			...(previous?.dim ? { dim: previous.dim } : {}),
+			...(previous?.position ? { position: previous.position } : {}),
+			...(previous?.pattern ? { pattern: true } : {}),
 		},
 	};
 }

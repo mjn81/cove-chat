@@ -1,4 +1,5 @@
-import type { ThemeDefinition, ThemeMode } from '../types/themes.types';
+import type { ThemeAsset, ThemeDefinition, ThemeMode } from '../types/themes.types';
+import { setPreviewBackground } from './preview-background';
 import { getThemeEngine, type ThemeEngine, type ThemePreviewHandle } from './theme-engine';
 
 /** How long a preview stays on screen before it reverts by itself (plan 1.4). */
@@ -7,6 +8,8 @@ export const PREVIEW_TIMEOUT_MS = 60_000;
 /** What is being previewed and how to make it permanent. */
 export interface PreviewRequest {
 	theme: ThemeDefinition;
+	/** Images the theme ships (keyed by archive path), for a chat background picture that is not installed yet. */
+	assets?: Record<string, ThemeAsset>;
 	/**
 	 * Makes the theme the persistent look (installing it first when it is not installed yet).
 	 *
@@ -51,6 +54,7 @@ export function createPreviewSession(engine: ThemeEngine, getMode: () => ThemeMo
 		if (active && !engine.isPreviewing()) {
 			active = null;
 			handle = null;
+			setPreviewBackground(null);
 			notify();
 		}
 	});
@@ -59,6 +63,7 @@ export function createPreviewSession(engine: ThemeEngine, getMode: () => ThemeMo
 		start(request) {
 			handle = engine.preview(request.theme, getMode(), { timeoutMs: PREVIEW_TIMEOUT_MS });
 			active = { ...request, expiresAt: Date.now() + PREVIEW_TIMEOUT_MS };
+			setPreviewBackground({ theme: request.theme, assets: request.assets ?? {} });
 			notify();
 		},
 		revert() {
