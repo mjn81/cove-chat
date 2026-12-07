@@ -72,7 +72,7 @@ export default function LoginPage() {
 							</Label>
 							<Input
 								id="login-username"
-								className="bg-popover border-none text-[15px] h-10 text-foreground focus-visible:ring-0 focus-visible:ring-offset-0"
+								className="text-[15px]"
 								value={username}
 								onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
 									setUsername(e.target.value)
@@ -96,7 +96,7 @@ export default function LoginPage() {
 								<Input
 									id="login-password"
 									type={showPassword ? 'text' : 'password'}
-									className="bg-popover border-none text-[15px] h-10 text-foreground focus-visible:ring-0 focus-visible:ring-offset-0 pe-10"
+									className="text-[15px] pe-10"
 									value={password}
 									onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
 										setPassword(e.target.value)
@@ -132,7 +132,7 @@ export default function LoginPage() {
 						{t('auth.need_account')}{' '}
 						<Link
 							to="/register"
-							className="text-primary hover:underline font-medium"
+							className="text-link hover:underline font-medium"
 						>
 							{t('auth.register_link')}
 						</Link>
@@ -145,7 +145,7 @@ export default function LoginPage() {
 							<span>{t('auth.connecting_to', { url: BASE_URL })}</span>
 							<Link
 								to="/connect"
-								className="text-primary hover:underline not-italic font-medium"
+								className="text-link hover:underline not-italic font-medium"
 							>
 								{t('auth.change_server')}
 							</Link>

@@ -34,7 +34,7 @@ interface ComposerActionButtonProps {
 const HOLD_MS = 450;
 
 const buttonClass =
-	'group relative flex shrink-0 cursor-pointer select-none items-center justify-center rounded-full p-1 text-muted-foreground transition [-webkit-touch-callout:none] [touch-action:manipulation] hover:bg-secondary/80 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent disabled:hover:text-muted-foreground';
+	'group relative flex shrink-0 cursor-pointer select-none items-center justify-center h-9 min-w-9 rounded-full text-muted-foreground transition [-webkit-touch-callout:none] [touch-action:manipulation] hover:bg-hover hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent disabled:hover:text-muted-foreground';
 
 /**
  * The composer's single action button, like the Android client: with nothing to send it records
@@ -80,7 +80,7 @@ export function ComposerActionButton({
 				type="button"
 				onClick={onSend}
 				disabled={disabled || sending || Boolean(waitLabel)}
-				className={cn(buttonClass, 'text-primary hover:text-primary', waitLabel && 'px-2 text-xs font-medium tabular-nums text-muted-foreground')}
+				className={cn(buttonClass, 'text-link hover:text-link', waitLabel && 'px-2 text-xs font-medium tabular-nums text-muted-foreground')}
 				title={sendLabel}
 				aria-label={sendLabel}
 				{...(onSchedule && !sending
@@ -94,7 +94,7 @@ export function ComposerActionButton({
 					: {})}
 			>
 				{sending ? (
-					<Loader2 size={size} className="animate-spin text-primary" />
+					<Loader2 size={size} className="animate-spin text-link" />
 				) : waitLabel ? (
 					<span data-testid="send-wait">{waitLabel}</span>
 				) : (
@@ -113,7 +113,7 @@ export function ComposerActionButton({
 							// Keep the caret in the composer when the button is pressed.
 							onMouseDown={(e) => e.preventDefault()}
 							disabled={disabled}
-							className="-ms-0.5 flex h-6 w-4 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition hover:bg-secondary/80 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+							className="-ms-0.5 flex h-9 w-5 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition hover:bg-hover hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
 							title={moreLabel}
 							aria-label={moreLabel}
 						>
@@ -173,7 +173,7 @@ export function ComposerActionButton({
 						strokeWidth="1.5"
 						strokeLinecap="round"
 						strokeDasharray="88"
-						className="text-primary/70 hold-ring"
+						className="text-link/70 hold-ring"
 						style={{ animationDuration: `${HOLD_MS}ms` }}
 					/>
 				</svg>

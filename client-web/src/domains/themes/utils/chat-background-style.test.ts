@@ -14,7 +14,7 @@ describe('resolveChatBackground', () => {
 		const nord = getBuiltinTheme('nord')!;
 		expect(resolveChatBackground('none', nord)).toEqual({ type: 'none' });
 		expect(resolveChatBackground('space', nord)).toEqual({ type: 'pattern', pattern: 'space' });
-		expect(resolveChatBackground('theme', nord)).toEqual({ type: 'none' });
+		expect(resolveChatBackground('theme', nord)).toEqual({ type: 'pattern', pattern: 'nature' });
 		expect(resolveChatBackground('theme', withBg({ type: 'color', color: '1 2% 3%' }))).toEqual({ type: 'color', color: '1 2% 3%' });
 	});
 });
@@ -26,10 +26,11 @@ describe('chatBackgroundStyle', () => {
 		expect(chatBackgroundStyle({ type: 'image', asset: 'assets/a.png', opacity: 1, blur: 0, fit: 'cover' }, { strength: 0.05 })).toBeNull();
 	});
 
-	it('draws a pattern as a tinted mask of the foreground token', () => {
+	it('draws a pattern as a mask filled by the theme pattern fill (foreground tint by default)', () => {
 		const s = chatBackgroundStyle({ type: 'pattern', pattern: 'space' }, { strength: 0.05, patternUrl: '/p.svg' })!;
 		expect(s.maskImage).toBe('url(/p.svg)');
-		expect(s.backgroundColor).toBe('hsl(var(--foreground) / 0.05)');
+		expect(s.background).toBe('var(--chat-pattern-fill, hsl(var(--foreground) / 0.05))');
+		expect(s.opacity).toBe('var(--chat-pattern-opacity, 1)');
 	});
 
 	it('draws colours and gradients from validated triplets', () => {
@@ -39,7 +40,7 @@ describe('chatBackgroundStyle', () => {
 		);
 	});
 
-	it('draws an image from a blob URL with fit, opacity and blur', () => {
+	it('draws an image from a blob URL with fit and opacity, and no live filter', () => {
 		const s = chatBackgroundStyle(
 			{ type: 'image', asset: 'assets/a.png', opacity: 0.5, blur: 6, fit: 'tile' },
 			{ strength: 0, imageUrl: 'blob:abc' },
@@ -47,10 +48,21 @@ describe('chatBackgroundStyle', () => {
 		expect(s.backgroundImage).toBe('url("blob:abc")');
 		expect(s.backgroundRepeat).toBe('repeat');
 		expect(s.opacity).toBe(0.5);
-		expect(s.filter).toBe('blur(6px)');
+		// Blur is baked into the picture once, never applied as a live filter on the full-screen layer.
+		expect(s.filter).toBeUndefined();
 		const cover = chatBackgroundStyle({ type: 'image', asset: 'a', opacity: 1, blur: 0, fit: 'cover' }, { strength: 0, imageUrl: 'blob:abc' })!;
 		expect(cover.backgroundSize).toBe('cover');
 		expect(cover.filter).toBeUndefined();
+	});
+
+	it('positions the picture and draws gradients with up to four stops', () => {
+		const img = chatBackgroundStyle(
+			{ type: 'image', asset: 'a', opacity: 1, blur: 4, fit: 'cover', position: { x: 20, y: 80 } },
+			{ strength: 0, imageUrl: 'blob:abc' },
+		)!;
+		expect(img.backgroundPosition).toBe('20% 80%');
+		const g = chatBackgroundStyle({ type: 'gradient', from: '0 0% 10%', to: '0 0% 90%', angle: 90, mid: ['10 50% 50%', '200 50% 50%'] }, { strength: 0 })!;
+		expect(g.backgroundImage).toBe('linear-gradient(90deg, hsl(0 0% 10%), hsl(10 50% 50%), hsl(200 50% 50%), hsl(0 0% 90%))');
 	});
 
 	it('refuses image URLs that are not blob URLs (a theme can never point at the network)', () => {

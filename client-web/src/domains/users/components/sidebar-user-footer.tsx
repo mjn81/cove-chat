@@ -93,7 +93,7 @@ export const SidebarUserFooter = ({
 								<DropdownMenuTrigger asChild>
 									<button
 										type="button"
-										className="relative cursor-pointer rounded-md p-0.5 transition-colors hover:bg-accent"
+										className="relative cursor-pointer rounded-md p-0.5 transition-colors hover:bg-hover-card"
 										aria-label={t('sidebar.account_menu')}
 									>
 										<UserAvatarWithStatus user={user} size={32} />
@@ -146,7 +146,7 @@ export const SidebarUserFooter = ({
 		<div className={cn('relative z-10 flex shrink-0 items-center gap-2 border-t border-border/50 bg-secondary px-2', BOTTOM_BAR_HEIGHT_CLASS)}>
 			<DropdownMenu>
 				<DropdownMenuTrigger asChild>
-					<div className="flex h-10 min-w-0 flex-1 cursor-pointer select-none items-center gap-2 rounded-md p-1 transition-colors hover:bg-accent">
+					<div className="flex h-10 min-w-0 flex-1 cursor-pointer select-none items-center gap-2 rounded-md p-1 transition-colors hover:bg-hover-card">
 						<UserAvatarWithStatus user={user} size={32} />
 						<div className="pointer-events-none flex min-w-0 flex-1 select-none flex-col leading-tight">
 							<span className="truncate text-[13px] font-bold text-foreground">{user?.username}</span>

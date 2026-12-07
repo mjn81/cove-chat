@@ -1,25 +1,10 @@
 import { useTranslation } from 'react-i18next';
-import { AlertCircle, Plus, Reply as ReplyIcon, X } from 'lucide-react';
+import { AlertCircle, Reply as ReplyIcon, X } from 'lucide-react';
 
 import { IconButton } from '@/components/icon-button';
 import type { Message } from '@/types/api';
 import { EmojiText } from '@/domains/emoji/components/emoji';
 import { stripMarkdown } from '@/lib/markdown';
-
-/** Full-screen "drop files to upload" overlay shown while dragging over the window. */
-export const DropOverlay = ({ target, compact }: { target: string; compact: boolean }) => {
-	const { t } = useTranslation();
-	return (
-		<div className="pointer-events-none fixed inset-0 z-[999] flex items-center justify-center border-4 border-dashed border-primary bg-primary/20 backdrop-blur-sm transition-all animate-in fade-in duration-200">
-			<div className="flex flex-col items-center gap-2 rounded-2xl border border-primary/30 bg-background p-8">
-				<Plus size={compact ? 32 : 48} className="text-primary" />
-				<span className={compact ? 'text-lg font-bold text-foreground' : 'text-xl font-bold text-foreground'}>
-					{t('composer.upload_to', { target })}
-				</span>
-			</div>
-		</div>
-	);
-};
 
 /** Dismissible red strip above the composer for send failures. */
 export const SendErrorBanner = ({ message, onDismiss }: { message: string; onDismiss: () => void }) => {

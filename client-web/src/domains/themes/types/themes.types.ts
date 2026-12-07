@@ -30,7 +30,15 @@ export type ThemeTokenName =
 	| 'warning'
 	| 'warning-foreground'
 	| 'overlay'
-	| 'overlay-foreground';
+	| 'overlay-foreground'
+	| 'link'
+	| 'message-own'
+	| 'message-own-foreground'
+	| 'message-incoming'
+	| 'message-incoming-foreground'
+	| 'message-incoming-border'
+	| 'message-own-border'
+	| 'tick';
 
 /** Token values as canonical `H S% L%` triplets. Possibly incomplete until completed against a fallback. */
 export type PartialTokenSet = Partial<Record<ThemeTokenName, string>>;
@@ -68,7 +76,14 @@ export type ChatBackgroundConfig =
 	| { type: 'none' }
 	| { type: 'pattern'; pattern: ChatPatternId }
 	| { type: 'color'; color: string }
-	| { type: 'gradient'; from: string; to: string; angle: number }
+	| {
+			type: 'gradient';
+			from: string;
+			to: string;
+			angle: number;
+			/** Up to two more stops between `from` and `to` (so a gradient has 2 to 4 stops). */
+			mid?: string[];
+	  }
 	| {
 			type: 'image';
 			/** Path inside the archive, `assets/<name>`. */
@@ -78,6 +93,12 @@ export type ChatBackgroundConfig =
 			/** Blur radius in px, 0 to 20. */
 			blur: number;
 			fit: ChatImageFit;
+			/** Black veil over the picture, 0 to 0.8 (baked in once, see `render-backdrop.ts`). */
+			dim?: number;
+			/** Which part of the picture stays in view, percent from the top-left; default the centre. */
+			position?: { x: number; y: number };
+			/** Keep the doodle pattern drawn over the picture. */
+			pattern?: boolean;
 	  };
 
 /** Chat-specific look a theme can carry. */

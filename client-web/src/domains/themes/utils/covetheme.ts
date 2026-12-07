@@ -155,14 +155,27 @@ function parseBackground(value: unknown, ctx: Ctx): ChatBackgroundConfig | undef
 			return color ? { type: 'color', color } : undefined;
 		}
 		case 'gradient': {
-			warnUnknownKeys(value, ['type', 'from', 'to', 'angle'], 'chat.background.', ctx.warnings);
+			warnUnknownKeys(value, ['type', 'from', 'to', 'angle', 'mid'], 'chat.background.', ctx.warnings);
 			const from = parseColorField(value.from, 'chat.background.from', ctx);
 			const to = parseColorField(value.to, 'chat.background.to', ctx);
 			if (!from || !to) return undefined;
-			return { type: 'gradient', from, to, angle: Math.round(num(value.angle, 180, 0, 360)) };
+			const mid: string[] = [];
+			if (Array.isArray(value.mid)) {
+				for (const [i, c] of value.mid.slice(0, 2).entries()) {
+					const parsed = parseColorField(c, `chat.background.mid.${i}`, ctx);
+					if (parsed) mid.push(parsed);
+				}
+			}
+			return {
+				type: 'gradient',
+				from,
+				to,
+				angle: Math.round(num(value.angle, 180, 0, 360)),
+				...(mid.length ? { mid } : {}),
+			};
 		}
 		case 'image': {
-			warnUnknownKeys(value, ['type', 'asset', 'opacity', 'blur', 'fit'], 'chat.background.', ctx.warnings);
+			warnUnknownKeys(value, ['type', 'asset', 'opacity', 'blur', 'fit', 'dim', 'position', 'pattern'], 'chat.background.', ctx.warnings);
 			const asset = value.asset;
 			if (typeof asset !== 'string' || !Object.hasOwn(ctx.assets, asset)) {
 				ctx.errors.push({ code: 'missing_asset', detail: typeof asset === 'string' ? asset.slice(0, 80) : 'asset' });
@@ -175,6 +188,11 @@ function parseBackground(value: unknown, ctx: Ctx): ChatBackgroundConfig | undef
 				opacity: num(value.opacity, 1, 0, 1),
 				blur: num(value.blur, 0, 0, 20),
 				fit,
+				...(num(value.dim, 0, 0, 0.8) > 0 ? { dim: Math.round(num(value.dim, 0, 0, 0.8) * 100) / 100 } : {}),
+				...(isRecord(value.position)
+					? { position: { x: Math.round(num(value.position.x, 50, 0, 100)), y: Math.round(num(value.position.y, 50, 0, 100)) } }
+					: {}),
+				...(value.pattern === true ? { pattern: true } : {}),
 			};
 		}
 		default:
@@ -281,7 +299,7 @@ export function validateThemeJson(
 	// Text sits on top of a flat or gradient chat background: it must stay readable in every variant.
 	const bg = chat?.background;
 	if (bg && (bg.type === 'color' || bg.type === 'gradient')) {
-		const surfaces = bg.type === 'color' ? [bg.color] : [bg.from, bg.to];
+		const surfaces = bg.type === 'color' ? [bg.color] : [bg.from, ...(bg.mid ?? []), bg.to];
 		const foregrounds = [main.tokens.foreground, light?.foreground].filter((f): f is string => f !== undefined);
 		if (surfaces.some((s) => foregrounds.some((f) => contrastRatio(f, s) < MIN_CONTRAST_HARD))) {
 			ctx.errors.push({ code: 'low_contrast', detail: 'chat-background' });

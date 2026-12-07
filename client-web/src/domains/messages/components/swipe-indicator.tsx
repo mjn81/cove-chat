@@ -1,37 +1,36 @@
 // guardrail-allow physicalClass: the swipe gesture is physical (left replies, right forwards), so its edges are too.
+import { forwardRef } from 'react';
 import { CornerUpRight, Reply } from 'lucide-react';
 
-import { cn } from '@/lib/utils';
-import { indicatorLook, swipeAction } from '../utils/swipe-reply';
-
-interface SwipeIndicatorProps {
-	/** The finger's horizontal offset: negative toward the left (reply), positive toward the right (forward). */
-	dx: number;
-}
+import { SWIPE_ICON_CELL, SWIPE_STRIP_WIDTH } from '../utils/swipe-paint';
 
 /**
- * The small round icon a message reveals while it is dragged: reply on the right edge (swipe left), forward on the
- * left edge (swipe right). It fades and scales in with the drag and turns into the accent colour once releasing would
- * commit the action. The gesture direction is physical, so the edges are too (not mirrored in RTL).
+ * The strip a message reveals while it is dragged, like an iOS swipe action: a solid, full-height fill that slides in
+ * from the edge with the drag (reply on the right edge, forward on the left), with a plain white icon on it. It is
+ * painted imperatively by `paintSwipe` (through the ref), not from React state, so a drag never re-renders the
+ * message. Both icons are in the DOM; the stylesheet shows the one for the side (`data-side`), and the strip rests
+ * off the edge, clipped by the row. The gesture is physical, so the revealed side always matches the drag direction,
+ * in RTL too.
  */
-export function SwipeIndicator({ dx }: SwipeIndicatorProps) {
-	if (dx === 0) return null;
-	const toReply = dx < 0;
-	const { opacity, scale } = indicatorLook(dx);
-	const armed = swipeAction(dx) !== null;
-	const Icon = toReply ? Reply : CornerUpRight;
+export const SwipeIndicator = forwardRef<HTMLDivElement>(function SwipeIndicator(_props, ref) {
 	return (
-		<div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden data-testid="swipe-indicator" data-armed={armed ? 'true' : 'false'}>
-			<div
-				className={cn(
-					'absolute top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full transition-[background-color,color,box-shadow] duration-150',
-					toReply ? 'right-3' : 'left-3',
-					armed ? 'bg-primary text-primary-foreground shadow-md' : 'bg-foreground/10 text-foreground/70',
-				)}
-				style={{ opacity, transform: `translateY(-50%) scale(${armed ? 1.08 : scale})` }}
-			>
-				<Icon size={16} strokeWidth={2.25} />
+		<div
+			ref={ref}
+			className="swipe-strip pointer-events-none absolute inset-y-0 z-20"
+			style={{ width: SWIPE_STRIP_WIDTH, transform: `translate3d(${SWIPE_STRIP_WIDTH}px, 0, 0)` }}
+			aria-hidden
+			data-testid="swipe-indicator"
+			data-side="reply"
+			data-armed="false"
+		>
+			<div className="swipe-strip-icon absolute inset-y-0 flex items-center justify-center text-overlay-foreground" style={{ width: SWIPE_ICON_CELL, opacity: 0 }}>
+				<span className="swipe-icon-reply flex">
+					<Reply size={20} strokeWidth={2.25} />
+				</span>
+				<span className="swipe-icon-forward hidden">
+					<CornerUpRight size={20} strokeWidth={2.25} />
+				</span>
 			</div>
 		</div>
 	);
-}
+});

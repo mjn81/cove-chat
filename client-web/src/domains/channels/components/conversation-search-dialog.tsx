@@ -2,7 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Bot, Compass, Globe, Hash, Loader2, Plus, Search, User } from 'lucide-react';
 
-import { Avatar, ChannelAvatar, SavedAvatar } from '@/components/Avatar';
+import { Avatar, ChannelAvatar, IconAvatar, SavedAvatar } from '@/components/Avatar';
 import { isSavedChannel } from '@/utils/channel';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -19,7 +19,7 @@ import { cn } from '@/lib/utils';
 import type { Channel } from '@/types/api';
 import { useConversationSearch } from '../hooks/use-conversation-search';
 import type { SearchFilter } from '../utils/conversation-search';
-import { KeyCap, SearchRow, SearchSectionTitle, UnreadBadge } from './search-rows';
+import { HashMark, KeyCap, SearchRow, SearchSectionTitle, UnreadBadge } from './search-rows';
 import { BotsExplore } from '@/domains/bots/components/bots-explore';
 import { useBotsSupported } from '@/domains/bots/hooks/use-bots';
 
@@ -195,7 +195,7 @@ const SearchPanel = ({
 						{people.length > 0 && (
 							<Section
 								title={t('search.section_people')}
-								aside={s.isSearchingUsers && <Loader2 className="h-3 w-3 animate-spin text-primary" />}
+								aside={s.isSearchingUsers && <Loader2 className="h-3 w-3 animate-spin text-link" />}
 							>
 								{people.map((u) => {
 									const index = indexOfUser(u.id);
@@ -210,7 +210,7 @@ const SearchPanel = ({
 											subtitle={t(`status.${normalizeStatus(u.status)}`)}
 											trailing={
 												s.startingDmId === u.id ? (
-													<Loader2 className="h-4 w-4 animate-spin text-primary" />
+													<Loader2 className="h-4 w-4 animate-spin text-link" />
 												) : (
 													<span className="text-xs text-muted-foreground">{t('search.message_user')}</span>
 												)
@@ -227,12 +227,12 @@ const SearchPanel = ({
 									selected={s.selectedIndex === addressIndex}
 									onClick={() => s.messageAddress(address)}
 									onHover={() => s.setSelectedIndex(addressIndex)}
-									leading={<Globe className="h-9 w-9 rounded-full bg-muted p-2 text-muted-foreground" />}
+									leading={<IconAvatar icon={Globe} size={36} className="bg-muted text-muted-foreground" />}
 									title={<span dir="ltr">{formatFederatedAddress(address.name, address.domain)}</span>}
 									subtitle={t('federation.search.hint', { domain: address.domain })}
 									trailing={
 										s.lookingUp ? (
-											<Loader2 className="h-4 w-4 animate-spin text-primary" />
+											<Loader2 className="h-4 w-4 animate-spin text-link" />
 										) : (
 											<span className="text-xs text-muted-foreground">{t('search.message_user')}</span>
 										)
@@ -259,9 +259,7 @@ const SearchPanel = ({
 												)
 											}
 											titleIcon={
-												isSavedChannel(ch) ? undefined : (
-													<Hash className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-												)
+												isSavedChannel(ch) ? undefined : <HashMark />
 											}
 											title={isSavedChannel(ch) ? t('savedMessages.title') : ch.name}
 											subtitle={
@@ -279,7 +277,7 @@ const SearchPanel = ({
 						{(s.filter === 'all' || s.filter === 'explore') && (publicChannels.length > 0 || s.isExploring) && (
 							<Section
 								title={t('search.section_public')}
-								aside={s.isExploring && <Loader2 className="h-3 w-3 animate-spin text-primary" />}
+								aside={s.isExploring && <Loader2 className="h-3 w-3 animate-spin text-link" />}
 							>
 								{publicChannels.map((ch) => {
 									const index = indexOf('explore', ch.id);
@@ -290,7 +288,7 @@ const SearchPanel = ({
 											onClick={() => s.joinChannel(ch)}
 											onHover={() => s.setSelectedIndex(index)}
 											leading={<ChannelAvatar id={ch.id} name={ch.name} avatarId={ch.avatar_id} size={36} />}
-											titleIcon={<Compass className="h-3.5 w-3.5 shrink-0 text-primary" />}
+											titleIcon={<Compass className="me-1.5 h-3.5 w-3.5 shrink-0 self-center text-link" />}
 											title={ch.name}
 											subtitle={ch.description || t('sidebar.members_count', { count: ch.member_count ?? 0 })}
 											trailing={

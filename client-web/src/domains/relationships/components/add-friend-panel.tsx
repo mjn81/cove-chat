@@ -30,7 +30,7 @@ export const AddFriendPanel = ({ onAccept }: AddFriendPanelProps) => {
 	return (
 		<div className="mb-6">
 			<h3 className="mb-1 flex items-center gap-2 text-sm font-bold text-foreground">
-				<UserPlus className="h-4 w-4 text-primary" />
+				<UserPlus className="h-4 w-4 text-link" />
 				{t('friends.add_title')}
 			</h3>
 			<p className="mb-3 text-xs text-muted-foreground">{t('friends.add_desc')}</p>
@@ -57,7 +57,7 @@ export const AddFriendPanel = ({ onAccept }: AddFriendPanelProps) => {
 							spellCheck={false}
 						/>
 						{add.isSearching ? (
-							<Loader2 className="absolute end-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 animate-spin text-primary" />
+							<Loader2 className="absolute end-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 animate-spin text-link" />
 						) : add.username ? (
 							<IconButton
 								label={t('friends.clear')}
@@ -81,7 +81,7 @@ export const AddFriendPanel = ({ onAccept }: AddFriendPanelProps) => {
 					<div className="absolute inset-x-0 top-full z-30 mt-1 overflow-hidden rounded-lg border border-border bg-popover">
 						{add.isSearching && add.results.length === 0 ? (
 							<div className="flex items-center justify-center gap-2 py-3 text-xs text-muted-foreground">
-								<Loader2 className="h-4 w-4 animate-spin text-primary" />
+								<Loader2 className="h-4 w-4 animate-spin text-link" />
 								<span>{t('friends.searching_directory')}</span>
 							</div>
 						) : add.results.length > 0 ? (
@@ -109,7 +109,7 @@ export const AddFriendPanel = ({ onAccept }: AddFriendPanelProps) => {
 														{target.username}
 													</div>
 													<div className="truncate text-[11px] text-muted-foreground">
-														~{target.domain || 'localhost'}
+														<bdi dir="ltr">~{target.domain || 'localhost'}</bdi>
 														{target.custom_msg && ` • "${target.custom_msg}"`}
 													</div>
 												</div>

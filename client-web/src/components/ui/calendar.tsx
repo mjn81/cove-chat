@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useLayoutDirection } from '@/lib/use-layout-direction';
 
 import {
 	addDays,
@@ -52,7 +53,7 @@ const NAV_BTN =
 export function Calendar({ value, onSelect, min, max, defaultMonth, autoFocus, className }: CalendarProps) {
 	const { t, i18n } = useTranslation();
 	const locale = i18n.language || 'en';
-	const rtl = i18n.dir() === 'rtl';
+	const rtl = useLayoutDirection() === 'rtl';
 	const today = React.useMemo(() => startOfDay(new Date()), []);
 
 	const [active, setActive] = React.useState(() => clampDay(value ?? defaultMonth ?? today, min, max));
@@ -181,7 +182,7 @@ export function Calendar({ value, onSelect, min, max, defaultMonth, autoFocus, c
 												'mx-auto flex h-9 w-9 items-center justify-center rounded-md text-sm transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
 												'hover:bg-accent hover:text-accent-foreground',
 												outside && 'text-muted-foreground',
-												isToday && !selected && 'border border-primary font-semibold text-primary',
+												isToday && !selected && 'border border-primary font-semibold text-link',
 												selected && 'bg-primary font-semibold text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground',
 												disabled && 'pointer-events-none opacity-40',
 											)}

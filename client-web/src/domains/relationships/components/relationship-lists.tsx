@@ -1,4 +1,5 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
+import { ltrIsolate } from '@/utils/locale';
 import { useTranslation } from 'react-i18next';
 import { Check, MessageSquare, Search, UserMinus, X } from 'lucide-react';
 
@@ -57,7 +58,7 @@ export const FriendsList = ({
 							userId={f.to_user_id}
 							avatarId={f.user?.avatar_id}
 							name={f.user?.username || t('friends.unknown_user')}
-							subtitle={`~${f.user?.domain || 'localhost'}${f.user?.custom_msg ? ` • "${f.user.custom_msg}"` : ''}`}
+							subtitle={`${ltrIsolate(`~${f.user?.domain || 'localhost'}`)}${f.user?.custom_msg ? ` â€¢ "${f.user.custom_msg}"` : ''}`}
 							status={f.user?.status}
 							actions={
 								<>
@@ -103,7 +104,7 @@ export const PendingRequests = ({ items, loadingId, onAction }: ListProps) => {
 					userId={req.from_user_id}
 					avatarId={req.user?.avatar_id}
 					name={req.user?.username || t('friends.unknown_user')}
-					subtitle={`${t('friends.incoming')} • ~${req.user?.domain || 'localhost'}`}
+					subtitle={`${t('friends.incoming')} â€¢ ${ltrIsolate(`~${req.user?.domain || 'localhost'}`)}`}
 					actions={
 						<>
 							<Button
@@ -148,7 +149,7 @@ export const SentRequests = ({ items, loadingId, onAction }: ListProps) => {
 					userId={req.to_user_id}
 					avatarId={req.user?.avatar_id}
 					name={req.user?.username || t('friends.unknown_user')}
-					subtitle={`${t('friends.pending_response')} • ~${req.user?.domain || 'localhost'}`}
+					subtitle={`${t('friends.pending_response')} â€¢ ${ltrIsolate(`~${req.user?.domain || 'localhost'}`)}`}
 					actions={
 						<Button
 							type="button"

@@ -13,8 +13,9 @@ import { toast } from 'sonner';
 import { ReactionMorePicker } from '@/domains/reactions/components/reaction-picker';
 import { MessageContextMenu, type MessageMenuAction } from '@/domains/messages/components/message-context-menu';
 import { openMenuFromKeyboard } from '@/domains/messages/utils/message-menu-keys';
+import { textDirection } from '@/utils/text-direction';
 import { SwipeIndicator } from '@/domains/messages/components/swipe-indicator';
-import { swipeAction, swipeOffset } from '@/domains/messages/utils/swipe-reply';
+import { useSwipeGesture } from '@/domains/messages/hooks/use-swipe-gesture';
 import { ReactionChips } from '@/domains/reactions/components/reaction-chips';
 import { myReaction, reactionBlock, reactionErrorKey, reactionToggle } from '@/domains/reactions/utils/reactions';
 import { RetryButton } from '@/domains/messages/components/retry-button';
@@ -47,7 +48,12 @@ import { BotMessage } from '@/domains/bots/components/bot-message';
 import { parsePackShare } from '@/domains/stickers/utils/pack-share';
 import { useEmojiMessageClass } from '@/domains/emoji/hooks/use-emoji-message-class';
 import { useSaveMessage } from '@/domains/messages/hooks/use-save-message';
-import { isSavedChannel } from '@/utils/channel';
+import { isDirectMessage, isSavedChannel } from '@/utils/channel';
+import { senderHue } from '@/domains/messages/utils/sender-color';
+import { BubbleTail } from './BubbleTail';
+import { bubbleCorners } from './bubble-corners';
+import { BubbleContext, type BubbleClaim } from '@/domains/messages/components/bubble-context';
+import type { MessageLayout } from '@/store/app.slice';
 
 /** The first line of a saved message: `↪ Saved from #channel · date`, then the saved text. */
 const SAVED_ATTRIBUTION = /^↪ ([^\n]*)(?:\n([\s\S]*))?$/;
@@ -64,6 +70,10 @@ interface MessageItemProps {
 	seen?: SeenInfo;
 	/** The chat's loaded messages, read only when someone reports a message (a getter keeps the row memoised). */
 	getReportContext?: () => (Message & { text?: string })[];
+/** Chat bubbles (own messages on the trailing side) or flat full-width rows. Rows when omitted. */
+layout?: MessageLayout;
+/** The newest message of its sender block: it gets the avatar and the bubble tail. */
+last?: boolean;
 }
 
 export const MessageItem = memo(
@@ -77,6 +87,8 @@ export const MessageItem = memo(
 		replyTarget,
 		seen,
 		getReportContext,
+		layout = 'rows',
+		last = true,
 	}: MessageItemProps) => {
 		const user = useAuthStore((state) => state.user);
 		const seenName = useCallback((id: string) => channel.member_names?.[id] ?? id, [channel.member_names]);
@@ -94,15 +106,25 @@ export const MessageItem = memo(
 		const [showReport, setShowReport] = useState(false);
 		// The full emoji picker opens where the context menu was (the "+" of its quick strip).
 		const [picker, setPicker] = useState<{ x: number; y: number } | null>(null);
-		const [dragX, setDragX] = useState(0);
 		const isOwn = user?.id === msg.sender_id;
 		const packShareId = msg.type === 'text' ? parsePackShare(msg.text) : null;
 		const emojiClass = useEmojiMessageClass(msg.type === 'text' ? msg.text : undefined);
 
 		const isMobile = useMediaQuery('(max-width: 768px)');
-		const dragStart = useRef<{ x: number; y: number } | null>(null);
-		const dragLock = useRef<'h' | 'v' | null>(null);
-		const armed = useRef(false);
+		const bubble = layout === 'bubbles';
+		const isDM = isDirectMessage(channel);
+		// Set by a picture or video that fills the whole bubble (see bubble-context).
+		const [claim, setClaim] = useState<BubbleClaim | null>(null);
+		// The moving body and its revealed strip are painted by the swipe hook directly (no re-render per pointer move).
+		const swipeBodyRef = useRef<HTMLDivElement>(null);
+		const swipeStripRef = useRef<HTMLDivElement>(null);
+		// Swipe left to reply, right to forward: touch, mouse and trackpad (pointer events).
+		const { handlers: swipeHandlers } = useSwipeGesture({
+				bodyRef: swipeBodyRef,
+				stripRef: swipeStripRef,
+			enabled: !selecting && !isEditing && !msg.pending,
+			onCommit: (action) => (action === 'reply' ? onReply?.(msg) : onForward?.(msg)),
+		});
 		// What the menu was opened on: a link under the pointer, or text the user had selected in this message.
 		const [menuTarget, setMenuTarget] = useState<{ link?: string; selection?: string }>({});
 		const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -123,40 +145,6 @@ export const MessageItem = memo(
 			el.style.height = 'auto';
 			el.style.height = `${el.scrollHeight}px`;
 		}, [editValue, isEditing]);
-
-		// Touch-only swipe: left replies, right forwards. A mostly vertical start is a scroll and is left alone.
-		const handleDragStart = (x: number, y: number, target: EventTarget) => {
-			if (selecting || isEditing || msg.pending) return;
-			if ((target as Element).closest?.('[data-no-swipe]')) return;
-			dragStart.current = { x, y };
-			dragLock.current = null;
-			armed.current = false;
-		};
-
-		const handleDragMove = (x: number, y: number) => {
-			const start = dragStart.current;
-			if (!start) return;
-			const dx = x - start.x;
-			const dy = y - start.y;
-			if (!dragLock.current && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) dragLock.current = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'h' : 'v';
-			if (dragLock.current !== 'h') return;
-			const offset = swipeOffset(dx);
-			setDragX(offset);
-			const nowArmed = swipeAction(offset) !== null;
-			// A light tick where releasing would commit (browsers without vibration support ignore it).
-			if (nowArmed && !armed.current) navigator.vibrate?.(8);
-			armed.current = nowArmed;
-		};
-
-		const handleDragEnd = () => {
-			const action = dragLock.current === 'h' ? swipeAction(dragX) : null;
-			if (action === 'reply') onReply?.(msg);
-			else if (action === 'forward') onForward?.(msg);
-			setDragX(0);
-			dragStart.current = null;
-			dragLock.current = null;
-			armed.current = false;
-		};
 
 		useEffect(() => {
 			const handler = (e: any) => {
@@ -274,16 +262,16 @@ export const MessageItem = memo(
 			return (
 				<span
 					key={key}
-					role="button"
+					role="button" dir="ltr"
 					tabIndex={0}
 					onClick={open}
 					onKeyDown={(e) => {
 						if (e.key === 'Enter') open();
 					}}
-					className={`rounded-[3px] px-[2px] font-medium transition-colors cursor-pointer ${
+					className={`[unicode-bidi:isolate] rounded-[3px] px-[2px] font-medium transition-colors cursor-pointer ${
 						isMe
-							? 'bg-primary/20 text-primary hover:bg-primary hover:text-primary-foreground'
-							: 'text-primary hover:underline'
+							? 'bg-primary/20 text-link hover:bg-primary hover:text-primary-foreground'
+							: 'text-link hover:underline'
 					}`}
 				>
 					{value}
@@ -319,8 +307,8 @@ export const MessageItem = memo(
 
 		const canAct = !isEditing && !msg.pending && !selecting;
 		const actions: MessageMenuAction[] = [];
-		if (onReply) actions.push({ id: 'reply', label: t('chat.action_reply'), icon: <Reply size={16} />, onSelect: () => onReply(msg) });
-		if (onForward) actions.push({ id: 'forward', label: t('chat.menu.forward'), icon: <Forward size={16} />, onSelect: () => onForward(msg) });
+		if (onReply) actions.push({ id: 'reply', label: t('chat.action_reply'), icon: <Reply size={16} className="rtl:-scale-x-100" />, onSelect: () => onReply(msg) });
+		if (onForward) actions.push({ id: 'forward', label: t('chat.menu.forward'), icon: <Forward size={16} className="rtl:-scale-x-100" />, onSelect: () => onForward(msg) });
 		if (msg.type === 'text' && msg.text) {
 			actions.push({ id: 'copy', label: t('chat.menu.copy'), icon: <Copy size={16} />, onSelect: () => void copy(menuTarget.selection ?? msg.text) });
 		}
@@ -354,6 +342,189 @@ export const MessageItem = memo(
 			actions.push({ id: 'report', label: t('reports.report'), icon: <Flag size={16} />, tone: 'danger', onSelect: () => setShowReport(true) });
 		}
 
+		const hasText = msg.type === 'text';
+		const bigEmoji = hasText && !isEditing && !packShareId && emojiClass.kind !== 'normal' && !!msg.text;
+		/** Stickers and big emoji sit on the chat bare, without a bubble. */
+		const bare = bubble && (msg.type === 'sticker' || bigEmoji);
+			const bareBubble = bare || claim === 'bare';
+		/** Text flows its own time at the end of the last line; everything else gets a footer row. */
+		const flowsMeta = hasText && !isEditing && !packShareId && !bigEmoji;
+		const showFooter = !flowsMeta && !claim && !isEditing;
+		const hasReactions = !msg.pending && !!msg.reactions && msg.reactions.length > 0;
+		/** With reactions, the time and ticks share their row (trailing end) instead of following the text. */
+		const metaInReactions = bubble && hasReactions && !claim && (flowsMeta || showFooter);
+		/** Telegram: own bubbles show the meta in the bubble's text colour at about 70%, incoming ones in the muted colour. */
+		const metaTone = isOwn ? 'text-message-own-foreground/70 dark:text-message-own-foreground' : 'text-muted-foreground';
+		const clock = <bdi dir="ltr">{formatTime(msg.sent_at)}</bdi>;
+		const renderMeta = (tone: 'bubble' | 'overlay') => (
+			<>
+				{tone === 'bubble' && msg.edited_at && <span>{t('chat.edited')}</span>}
+				{clock}
+				{isOwn && otherServers(channel).length > 0 && !msg.pending && (
+					<DeliveryStatus msg={msg} domain={otherServers(channel).join(', ')} inline={false} tone={tone} />
+				)}
+				{isOwn && seen && !msg.pending && <SeenTicks info={seen} nameOf={seenName} inline={false} tone={tone} />}
+			</>
+		);
+		const senderName = channel.member_names?.[msg.sender_id] || msg.sender_id;
+		const showName = bubble && !isOwn && !grouped && !isDM;
+		const hasHeader = showName || !!msg.reply_to_id;
+		const bubbleCtx = { time: <span className="flex items-center gap-1">{renderMeta('overlay')}</span>, claim: setClaim, hasHeader, own: isOwn };
+		const replyName = replyTarget ? channel.member_names?.[replyTarget.sender_id] || replyTarget.sender_id : t('chat.unknown_user');
+		const replySnippet = replyTarget
+			? replyTarget.type === 'text'
+				? <EmojiText text={stripMarkdown(replyTarget.text ?? '')} em={1.25} />
+				: `[${replyTarget.type}]`
+			: t('chat.reply_missing');
+		const body = (
+			<>
+				{msg.type === 'text' && (
+					<>
+						{isEditing ? (
+							<div className="mt-1">
+								<div className="bg-secondary rounded-lg px-3 py-2 border border-primary/30">
+									<textarea
+										ref={textareaRef}
+										autoFocus
+										value={editValue}
+										onChange={(e) => setEditValue(e.target.value)}
+										onKeyDown={(e) => {
+											if (e.key === 'Enter' && !e.shiftKey) {
+												e.preventDefault();
+												handleEdit();
+											} else if (e.key === 'Escape') {
+												cancelEditing();
+											}
+										}}
+										className="w-full bg-transparent border-none outline-none text-[15px] resize-none overflow-hidden"
+										rows={1}
+									/>
+								</div>
+								<div className="flex gap-2 mt-1.5 text-[11px]">
+									<span className="text-muted-foreground">
+										{t('chat.edit_escape')}{' '}
+										<span
+											className="text-link hover:underline cursor-pointer"
+											onClick={cancelEditing}
+										>
+											{t('chat.edit_cancel')}
+										</span>
+									</span>
+									<span className="text-muted-foreground">•</span>
+									<span className="text-muted-foreground">
+										{t('chat.edit_enter')}{' '}
+										<span
+											className="text-link hover:underline cursor-pointer"
+											onClick={handleEdit}
+										>
+											{t('chat.edit_save')}
+										</span>
+									</span>
+								</div>
+							</div>
+						) : packShareId ? (
+							<PackShareCard packId={packShareId} />
+						) : emojiClass.kind !== 'normal' && msg.text ? (
+							<div className={msg.pending ? 'opacity-60' : ''}>
+								<BigEmoji text={msg.text} classification={emojiClass} />
+							</div>
+						) : (
+							<div
+								className={`relative align-ui-start text-[15px] ${bubble ? '' : 'text-foreground/90 flex-1'} leading-[22px] whitespace-pre-wrap break-words min-w-0 rounded-sm ${isMobile ? '' : 'select-text cursor-text [@media(pointer:coarse)]:select-none'} ${msg.pending ? 'opacity-60' : ''} ${copied ? 'animate-copy-flash' : ''}`}
+								dir="auto"
+								data-selectable={isMobile ? undefined : ''}
+							>
+								{copied && (
+									<span
+										role="status"
+										className="animate-copy-pop pointer-events-none absolute -top-7 start-0 z-30 flex items-center gap-1 rounded-md border border-border bg-popover px-2 py-1 text-xs font-medium text-foreground"
+									>
+										<Check size={12} className="text-success" />
+										{t('chat.copied')}
+									</span>
+								)}
+								{msg.text ? renderBody(msg.text) : t('chat.encrypted_placeholder')}
+								{!bubble && msg.edited_at && (
+									<span className="text-[10px] text-muted-foreground ms-1 inline-block select-none">
+										{t('chat.edited')}
+									</span>
+								)}
+								{/* The delivery tick sits at the end of the last text line, WhatsApp-style, instead of on its own row below. */}
+								{bubble ? (
+									hasReactions ? null : (
+										<>
+											{/* Trailing spacer: an invisible copy of the meta keeps the last line clear of it. */}
+											<span aria-hidden="true" className="invisible ms-2 inline-flex select-none items-center gap-1 text-[11px] leading-none">{renderMeta('bubble')}</span>
+											<span className={`absolute bottom-[3px] end-0 inline-flex select-none items-center gap-1 text-[11px] leading-none ${metaTone}`}>{renderMeta('bubble')}</span>
+										</>
+									)
+								) : (
+									<span className="swipe-fixed inline-block align-baseline">{isOwn && otherServers(channel).length > 0 && !msg.pending && (
+									<DeliveryStatus msg={msg} domain={otherServers(channel).join(', ')} />
+								)}
+								{isOwn && seen && !msg.pending && <SeenTicks info={seen} nameOf={seenName} />}</span>
+								)}
+							</div>
+						)}
+						{msg.type === 'text' && msg.preview && !isEditing && (
+							<LinkPreviewCard channelId={channel.id} blob={msg.preview} text={msg.text} />
+						)}
+						{msg.type === 'text' && !msg.preview && !isEditing && !msg.pending && msg.text && (
+							<FetchedLinkPreviewCard text={msg.text} />
+						)}
+						{msg.pending === 'sending' && (
+							<div className="flex items-center gap-1 text-[10px] text-muted-foreground mt-0.5">
+								<Loader2 size={10} className="animate-spin" />
+								<span>{t('chat.sending')}</span>
+							</div>
+						)}
+						{msg.pending === 'failed' && (
+							<div className="flex items-center gap-1.5 text-[10px] text-destructive mt-0.5">
+								<AlertCircle size={10} />
+								<span>{t('chat.send_failed')}</span>
+								<RetryButton onRetry={(msg as any)._retry} notBefore={msg.retry_not_before} />
+							</div>
+						)}
+						{joinCode && !isEditing && <JoinPreview inviteCode={joinCode} />}
+					</>
+				)}
+				{msg.type === 'invite' && <InviteMessage text={msg.text} />}
+			{msg.type === 'sticker' && <StickerMessage text={msg.text} />}
+				{msg.type === 'poll' && <PollMessage msg={msg} channel={channel} />}
+				{msg.type === 'bot' && (
+					<BotMessage
+						text={msg.text}
+						messageId={msg.id}
+						channelId={channel.id}
+						botId={msg.sender_id}
+						botName={channel.member_names?.[msg.sender_id] ?? ''}
+						pending={!!msg.pending}
+					/>
+				)}
+				{!isKnownMessageType(msg.type) && <UnknownMessage />}
+				{(msg.type === 'file' || msg.type === 'voice') && (
+					<FileBubble msg={msg} />
+				)}
+				{msg.type === 'video' && (
+					<VideoMessageBubble msg={msg} />
+				)}
+				{!msg.pending && msg.reactions && msg.reactions.length > 0 && (
+<div className={claim === 'bleed' ? 'px-3.5 pb-2.5 pt-1' : ''}><ReactionChips reactions={msg.reactions} names={channel.member_names} onToggle={react} tone={bubble && isOwn ? 'own' : 'default'} trailing={metaInReactions ? <span className={`flex items-center gap-1 ${metaTone}`}>{renderMeta('bubble')}</span> : undefined} /></div>
+)}
+					{/* Text messages carry the tick inline (above); the block form is for bubbles without a text flow. */}
+				{bubble ? (
+						showFooter && !metaInReactions && (
+							<div className={`mt-1 flex items-center justify-end gap-1 text-[11px] leading-none select-none ${bare ? 'text-muted-foreground' : metaTone}`}>{renderMeta('bubble')}</div>
+						)
+					) : (
+						<div className="swipe-fixed">{isOwn && otherServers(channel).length > 0 && !msg.pending && msg.type !== 'text' && (
+					<DeliveryStatus msg={msg} domain={otherServers(channel).join(', ')} inline={false} />
+				)}
+				{isOwn && seen && !msg.pending && msg.type !== 'text' && <SeenTicks info={seen} nameOf={seenName} inline={false} />}</div>
+					)}
+			</>
+		);
+
 		return (
 			<MessageContextMenu
 				actions={actions}
@@ -363,29 +534,33 @@ export const MessageItem = memo(
 			>
 			<div
 				data-message-row
+				data-selecting={selecting ? '' : undefined}
 				tabIndex={canAct ? -1 : undefined}
 				onKeyDown={(e) => {
 					if (canAct) openMenuFromKeyboard(e);
 				}}
-				onTouchStart={(e) => handleDragStart(e.touches[0].clientX, e.touches[0].clientY, e.target)}
-				onTouchMove={(e) => handleDragMove(e.touches[0].clientX, e.touches[0].clientY)}
-				onTouchEnd={handleDragEnd}
-				onTouchCancel={handleDragEnd}
+				{...swipeHandlers}
 				onClick={() => {
 					if (selecting) toggleSelect(channel.id, msg.id);
 				}}
-				className={`group flex mb-0.5 -mx-4 px-4 py-0.5 transition-colors relative select-none cursor-default outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/60 ${
-					!grouped ? (isMobile ? 'mt-2' : 'mt-4') : ''
+				className={`group flex -mx-4 px-4 overflow-x-clip transition-colors relative select-none outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/60 ${
+					// In selection mode the spacing between rows becomes padding, so neighbouring selected rows (grouped
+					// ones included) paint one continuous band instead of striped boxes with margin gaps. The totals match
+					// the normal margins, so entering the mode does not move anything. The pointer cursor and no text
+					// selection apply to the whole row, text included (the global .cursor-pointer rule covers children).
+					selecting
+						? `cursor-pointer [&_*]:!select-none ${bubble ? `pb-[3px] ${grouped ? 'pt-[3px]' : 'pt-[7px]'}` : `pb-1 ${grouped ? 'pt-0.5' : isMobile ? 'pt-2.5' : 'pt-[18px]'}`}`
+						: `cursor-default ${bubble ? 'py-[3px]' : 'mb-0.5 py-0.5'} ${!grouped ? (bubble ? 'mt-1' : isMobile ? 'mt-2' : 'mt-4') : ''}`
 				} ${
 					selected
-						? 'bg-primary/10 border-s-2 border-transparent'
-						: isMentioned
+						? 'bg-selected border-s-2 border-transparent'
+						: isMentioned && !bubble
 						? 'bg-mention border-s-2 border-mention-border hover:opacity-90'
-						: 'hover:bg-accent/30 border-s-2 border-transparent'
+						: 'hover:bg-hover-chat border-s-2 border-transparent'
 				}`}
 				style={{ touchAction: 'pan-y' }}
 			>
-				<SwipeIndicator dx={dragX} />
+				<SwipeIndicator ref={swipeStripRef} />
 
 				{selecting && (
 					<span
@@ -398,8 +573,9 @@ export const MessageItem = memo(
 					</span>
 				)}
 				<div
-					className={`flex flex-1 min-w-0 relative z-10 ${dragX === 0 ? 'transition-transform duration-200 ease-out' : ''}`}
-					style={{ transform: `translateX(${dragX}px)` }}
+					ref={swipeBodyRef}
+					className={`flex flex-1 min-w-0 relative z-10 ${bubble ? `items-end gap-2 ${isOwn ? 'justify-end' : 'justify-start'}` : ''}`}
+					data-swiping="false"
 				>
 					{/* The one hover affordance: a quiet "more" button that opens the same menu as a right-click. */}
 					{canAct && !isMobile && (
@@ -432,6 +608,62 @@ export const MessageItem = memo(
 					variant="danger"
 				/>
 
+					{bubble ? (
+						<>
+							{/* Others sit on the leading side; in groups the avatar stands beside the last bubble of a block. */}
+							{!isOwn && !isDM && (
+								<div className={`flex shrink-0 self-end ${isMobile ? 'w-8' : 'w-10'}`}>
+									{last && <Avatar userId={msg.sender_id} avatarId={channel.member_avatars?.[msg.sender_id]} size={isMobile ? 32 : 40} />}
+								</div>
+							)}
+							<div className={`flex min-w-0 flex-col ${isOwn ? 'items-end' : 'items-start'} ${isMobile ? 'max-w-[85%]' : 'max-w-[68%]'}`}>
+								<BubbleContext.Provider value={bubbleCtx}>
+<div className="relative min-w-0 max-w-full">
+<div
+	data-bubble={isOwn ? 'own' : 'incoming'}
+	data-bare={bareBubble ? '' : undefined}
+	className={`relative min-w-0 max-w-full ${
+		bareBubble
+			? 'overflow-visible'
+			: `overflow-hidden shadow-bubble ${bubbleCorners(isOwn, grouped, last && claim !== 'bleed')} ${claim === 'bleed' ? '' : 'px-3.5 py-2.5'} ${isOwn ? 'bg-message-own text-message-own-foreground' : 'bg-message-incoming text-message-incoming-foreground'}`
+	} ${claim === 'bleed' ? 'w-[360px]' : ''} ${isMentioned && !isOwn ? 'ring-1 ring-mention-border' : ''}`}
+>
+											{showName && (
+												<div className={`mb-0.5 flex flex-nowrap items-center gap-1.5 ${claim === 'bleed' ? 'px-3.5 pt-2.5' : ''}`}>
+													<span
+														className="truncate text-[13px] font-semibold leading-[18px] text-[hsl(var(--name-h)_58%_33%)] dark:text-[hsl(var(--name-h)_70%_74%)]"
+														style={{ ['--name-h' as string]: senderHue(msg.sender_id) }}
+													>
+														{senderName}
+													</span>
+													{channel.member_bots?.[msg.sender_id] && <BotBadge className="self-center" />}
+													{channel.member_remote?.[msg.sender_id] && (
+														<RemoteBadge domain={channel.member_domains?.[msg.sender_id] || channel.federated_domain || ''} className="self-center" />
+													)}
+												</div>
+											)}
+											{msg.reply_to_id && (
+												<div className={claim === 'bleed' ? 'px-3.5 pb-1 pt-1.5' : ''}>
+													<div
+														className={`mb-1 flex min-w-0 select-none flex-col rounded-e-md border-s-[3px] bg-[color-mix(in_srgb,currentColor_8%,transparent)] px-2 py-0.5 text-[13px] leading-[18px] ${isOwn ? 'border-current' : 'border-link'}`}
+													>
+														<span className={`truncate font-semibold ${isOwn ? '' : 'text-link'}`}>{replyName}</span>
+														<span dir={textDirection(replyTarget?.type === 'text' ? replyTarget.text : undefined)} className="align-ui-start truncate opacity-80">
+															{replySnippet}
+														</span>
+													</div>
+												</div>
+											)}
+											{body}
+</div>
+{last && !bareBubble && claim !== 'bleed' && <BubbleTail own={isOwn} />}
+</div>
+								</BubbleContext.Provider>
+								{isOwn && seen?.summary && !msg.pending && <SeenSummary info={seen} nameOf={seenName} avatarOf={(id) => channel.member_avatars?.[id]} />}
+							</div>
+						</>
+					) : (
+						<>
 				<div
 					className={`flex shrink-0 ${isMobile ? 'w-[40px]' : 'w-[55px]'} pt-1`}
 				>
@@ -475,7 +707,7 @@ export const MessageItem = memo(
 											replyTarget.sender_id
 										: t('chat.unknown_user')}
 								</span>
-								<span className="text-[13px] truncate text-muted-foreground/80 hover:text-foreground cursor-pointer italic max-w-[60%]">
+								<span dir={textDirection(replyTarget?.type === 'text' ? replyTarget.text : undefined)} className="text-[13px] truncate text-muted-foreground/80 hover:text-foreground cursor-pointer italic max-w-[60%]">
 									{replyTarget
 										? replyTarget.type === 'text'
 											? <EmojiText text={stripMarkdown(replyTarget.text ?? '')} em={1.25} />
@@ -508,137 +740,13 @@ export const MessageItem = memo(
 							</span>
 						</div>
 					)}
-					{msg.type === 'text' && (
-						<>
-							{isEditing ? (
-								<div className="mt-1">
-									<div className="bg-secondary rounded-lg px-3 py-2 border border-primary/30">
-										<textarea
-											ref={textareaRef}
-											autoFocus
-											value={editValue}
-											onChange={(e) => setEditValue(e.target.value)}
-											onKeyDown={(e) => {
-												if (e.key === 'Enter' && !e.shiftKey) {
-													e.preventDefault();
-													handleEdit();
-												} else if (e.key === 'Escape') {
-													cancelEditing();
-												}
-											}}
-											className="w-full bg-transparent border-none outline-none text-[15px] resize-none overflow-hidden"
-											rows={1}
-										/>
-									</div>
-									<div className="flex gap-2 mt-1.5 text-[11px]">
-										<span className="text-muted-foreground">
-											{t('chat.edit_escape')}{' '}
-											<span
-												className="text-primary hover:underline cursor-pointer"
-												onClick={cancelEditing}
-											>
-												{t('chat.edit_cancel')}
-											</span>
-										</span>
-										<span className="text-muted-foreground">•</span>
-										<span className="text-muted-foreground">
-											{t('chat.edit_enter')}{' '}
-											<span
-												className="text-primary hover:underline cursor-pointer"
-												onClick={handleEdit}
-											>
-												{t('chat.edit_save')}
-											</span>
-										</span>
-									</div>
-								</div>
-							) : packShareId ? (
-								<PackShareCard packId={packShareId} />
-							) : emojiClass.kind !== 'normal' && msg.text ? (
-								<div className={msg.pending ? 'opacity-60' : ''}>
-									<BigEmoji text={msg.text} classification={emojiClass} />
-								</div>
-							) : (
-								<div
-									className={`relative text-[15px] text-foreground/90 leading-[22px] whitespace-pre-wrap break-words flex-1 min-w-0 rounded-sm ${isMobile ? '' : 'select-text cursor-text [@media(pointer:coarse)]:select-none'} ${msg.pending ? 'opacity-60' : ''} ${copied ? 'animate-copy-flash' : ''}`}
-									dir="auto"
-									data-selectable={isMobile ? undefined : ''}
-								>
-									{copied && (
-										<span
-											role="status"
-											className="animate-copy-pop pointer-events-none absolute -top-7 start-0 z-30 flex items-center gap-1 rounded-md border border-border bg-popover px-2 py-1 text-xs font-medium text-foreground"
-										>
-											<Check size={12} className="text-success" />
-											{t('chat.copied')}
-										</span>
-									)}
-									{msg.text ? renderBody(msg.text) : t('chat.encrypted_placeholder')}
-									{msg.edited_at && (
-										<span className="text-[10px] text-muted-foreground ms-1 inline-block select-none">
-											{t('chat.edited')}
-										</span>
-									)}
-									{/* The delivery tick sits at the end of the last text line, WhatsApp-style, instead of on its own row below. */}
-									{isOwn && otherServers(channel).length > 0 && !msg.pending && (
-										<DeliveryStatus msg={msg} domain={otherServers(channel).join(', ')} />
-									)}
-									{isOwn && seen && !msg.pending && <SeenTicks info={seen} nameOf={seenName} />}
-								</div>
-							)}
-							{msg.type === 'text' && msg.preview && !isEditing && (
-								<LinkPreviewCard channelId={channel.id} blob={msg.preview} text={msg.text} />
-							)}
-							{msg.type === 'text' && !msg.preview && !isEditing && !msg.pending && msg.text && (
-								<FetchedLinkPreviewCard text={msg.text} />
-							)}
-							{msg.pending === 'sending' && (
-								<div className="flex items-center gap-1 text-[10px] text-muted-foreground mt-0.5">
-									<Loader2 size={10} className="animate-spin" />
-									<span>{t('chat.sending')}</span>
-								</div>
-							)}
-							{msg.pending === 'failed' && (
-								<div className="flex items-center gap-1.5 text-[10px] text-destructive mt-0.5">
-									<AlertCircle size={10} />
-									<span>{t('chat.send_failed')}</span>
-									<RetryButton onRetry={(msg as any)._retry} notBefore={msg.retry_not_before} />
-								</div>
-							)}
-							{joinCode && !isEditing && <JoinPreview inviteCode={joinCode} />}
-						</>
-					)}
-					{msg.type === 'invite' && <InviteMessage text={msg.text} />}
-				{msg.type === 'sticker' && <StickerMessage text={msg.text} />}
-					{msg.type === 'poll' && <PollMessage msg={msg} channel={channel} />}
-					{msg.type === 'bot' && (
-						<BotMessage
-							text={msg.text}
-							messageId={msg.id}
-							channelId={channel.id}
-							botId={msg.sender_id}
-							botName={channel.member_names?.[msg.sender_id] ?? ''}
-							pending={!!msg.pending}
-						/>
-					)}
-					{!isKnownMessageType(msg.type) && <UnknownMessage />}
-					{(msg.type === 'file' || msg.type === 'voice') && (
-						<FileBubble msg={msg} />
-					)}
-					{msg.type === 'video' && (
-						<VideoMessageBubble msg={msg} />
-					)}
-					{!msg.pending && msg.reactions && msg.reactions.length > 0 && (
-							<ReactionChips reactions={msg.reactions} names={channel.member_names} onToggle={react} />
-						)}
-						{/* Text messages carry the tick inline (above); the block form is for bubbles without a text flow. */}
-					{isOwn && otherServers(channel).length > 0 && !msg.pending && msg.type !== 'text' && (
-						<DeliveryStatus msg={msg} domain={otherServers(channel).join(', ')} inline={false} />
-					)}
-					{isOwn && seen && !msg.pending && msg.type !== 'text' && <SeenTicks info={seen} nameOf={seenName} inline={false} />}
+						{body}
 					{isOwn && seen?.summary && !msg.pending && <SeenSummary info={seen} nameOf={seenName} avatarOf={(id) => channel.member_avatars?.[id]} />}
 				</div>
-			</div>
+
+						</>
+					)}
+				</div>
 			{picker && (
 				<ReactionMorePicker
 					point={picker}

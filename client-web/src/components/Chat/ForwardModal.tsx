@@ -176,7 +176,7 @@ export const ForwardModal: React.FC<ForwardModalProps> = ({ messages = [], outgo
 							}
 							trailing={
 								isSelected ? (
-									<CheckCircle2 size={20} className="text-primary" />
+									<CheckCircle2 size={20} className="text-link" />
 								) : (
 									<Circle size={20} className="text-muted-foreground opacity-40" />
 								)

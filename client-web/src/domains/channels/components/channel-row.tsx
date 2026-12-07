@@ -38,6 +38,7 @@ import { useTypingStore } from '@/store/typingStore';
 import { activeTypers } from '@/lib/typing';
 import { getChannelDisplayName } from '@/store/store';
 import { cn } from '@/lib/utils';
+import { ROW_GAP_CLASS, ROW_TEXT_CLASS } from '@/components/list-row';
 import { useChatPrefsActions } from '../hooks/use-chat-prefs-actions';
 import { useComposerDrafts } from '@/domains/messages/store/composer-drafts.store';
 import { rowDraftPreview } from '@/domains/drafts/utils/drafts';
@@ -178,12 +179,12 @@ export const ChannelRow = memo(
 
 		const rowClassName = cn(
 			'flex w-full cursor-pointer select-none items-center rounded-md transition-colors duration-150',
-			isCollapsed ? 'justify-center p-1.5' : 'gap-3 px-2 py-2',
+			isCollapsed ? 'justify-center p-1.5' : `${ROW_GAP_CLASS} px-2 py-2`,
 			isActive
-				? 'bg-accent text-foreground'
+				? 'bg-selected-popover text-foreground'
 				: isBlocked
-					? 'text-muted-foreground/60 opacity-60 hover:bg-accent/40 hover:text-foreground'
-					: 'text-muted-foreground hover:bg-accent/50 hover:text-foreground',
+					? 'text-muted-foreground/60 opacity-60 hover:bg-hover-popover hover:text-foreground'
+					: 'text-muted-foreground hover:bg-hover-popover hover:text-foreground',
 		);
 
 		const row = isCollapsed ? (
@@ -205,9 +206,9 @@ export const ChannelRow = memo(
 		) : (
 			<div onClick={() => onSelect(ch)} className={rowClassName}>
 				{avatarNode}
-				<div className="pointer-events-none flex min-w-0 flex-1 select-none flex-col justify-center">
+				<div className={cn('pointer-events-none select-none', ROW_TEXT_CLASS)}>
 					<div className="flex items-center gap-2">
-						<span className="truncate text-[14px] font-medium leading-tight"><EmojiText text={display} em={1.25} /></span>
+						<span className="truncate text-[14px] font-medium leading-5"><EmojiText text={display} em={1.25} /></span>
 						{muted && (
 							<BellOff
 								className="h-3 w-3 shrink-0 text-muted-foreground/70"
@@ -227,8 +228,8 @@ export const ChannelRow = memo(
 						// prefix and isolates the typed text (bdi) instead.
 						dir={draft ? undefined : 'auto'}
 						className={cn(
-							'mt-0.5 truncate text-[11px] leading-tight',
-							hasVoice ? 'font-medium text-success' : 'text-muted-foreground/80',
+							'mt-0.5 align-ui-start truncate text-xs leading-4',
+							hasVoice ? 'font-medium text-success' : isActive ? 'text-foreground/75' : 'text-muted-foreground/80',
 						)}
 					>
 						{/* Previews are plain text; emoji go through the same renderer as chat messages so they never show as boxes. */}

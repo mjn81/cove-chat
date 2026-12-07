@@ -83,7 +83,7 @@ export const VoiceChatPanel: React.FC<VoiceChatPanelProps> = ({ channel, members
 						<div className="relative min-h-0 flex-1 overflow-hidden rounded-xl bg-black">
 							<StreamVideo stream={screen} objectFit="contain" className="h-full w-full" />
 							<div className="pointer-events-none absolute start-2 top-2 flex items-center gap-1.5 rounded-md bg-popover/80 px-2 py-0.5 text-xs font-medium text-foreground">
-								<Monitor size={12} className="text-primary" />
+								<Monitor size={12} className="text-link" />
 								<span>{t('call.live')}</span>
 							</div>
 						</div>

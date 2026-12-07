@@ -71,7 +71,7 @@ export const VoicePlayer: React.FC = () => {
 	return (
 		<div
 			key={track.fileId}
-			className="absolute top-[48px] left-0 right-0 z-20 flex items-center gap-2 px-3 py-2 border-b border-border bg-background/95 backdrop-blur-md animate-in slide-in-from-top-1 duration-200 select-none"
+			dir="ltr" className="relative z-20 flex h-[52px] shrink-0 items-center gap-2 border-b border-border/50 bg-background/95 px-3 backdrop-blur-md animate-in slide-in-from-top-1 duration-200 select-none"
 		>
 			{/* Play / Pause */}
 			<button
@@ -96,7 +96,7 @@ export const VoicePlayer: React.FC = () => {
 					{track.label && !/^voice-message/i.test(track.label) ? track.label : t('chat.voice_message')}
 				</div>
 				<div className="text-xs tabular-nums text-muted-foreground">
-					{formatTime(displayTime)} / {formatTime(duration)}
+					<bdi dir="ltr">{formatTime(displayTime)} / {formatTime(duration)}</bdi>
 				</div>
 			</div>
 
@@ -137,10 +137,10 @@ export const VoicePlayer: React.FC = () => {
 				<button
 					type="button"
 					onClick={() => setShowSpeedSlider((v) => !v)}
-					className="flex items-center justify-center w-12 h-7 rounded-md hover:bg-muted transition-colors cursor-pointer shrink-0"
+					className="flex items-center justify-center w-12 h-8 rounded-md hover:bg-hover transition-colors cursor-pointer shrink-0"
 					title={t('chat.playback_speed')}
 				>
-					<span className="text-xs font-bold font-mono tabular-nums text-primary">
+					<span className="text-xs font-bold font-mono tabular-nums text-link">
 						{speed.toFixed(1)}x
 					</span>
 				</button>
@@ -169,7 +169,7 @@ export const VoicePlayer: React.FC = () => {
 									thumbClassName="h-3.5 w-3.5 bg-primary border-none shadow-sm rounded-full"
 								/>
 							</div>
-							<span className="text-[10px] font-bold font-mono tabular-nums text-primary">
+							<span className="text-[10px] font-bold font-mono tabular-nums text-link">
 								{speed.toFixed(1)}x
 							</span>
 						</div>
@@ -189,15 +189,15 @@ export const VoicePlayer: React.FC = () => {
 				<button
 					type="button"
 					onClick={() => setVolume(volume > 0 ? 0 : 1)}
-					className="flex items-center justify-center w-7 h-7 rounded-md hover:bg-muted transition-colors cursor-pointer"
+					className="flex items-center justify-center w-8 h-8 rounded-md hover:bg-hover transition-colors cursor-pointer"
 					title={volume === 0 ? t('call.unmute') : t('call.mute')}
 				>
 					{volume === 0 ? (
 						<VolumeX size={16} className="text-muted-foreground" />
 					) : volume < 0.5 ? (
-						<Volume1 size={16} className="text-primary" />
+						<Volume1 size={16} className="text-link" />
 					) : (
-						<Volume2 size={16} className="text-primary" />
+						<Volume2 size={16} className="text-link" />
 					)}
 				</button>
 
@@ -237,10 +237,10 @@ export const VoicePlayer: React.FC = () => {
 			<button
 				type="button"
 				onClick={cycleRepeat}
-				className={`flex items-center justify-center w-7 h-7 rounded-md transition-colors cursor-pointer shrink-0 ${
+				className={`flex items-center justify-center w-8 h-8 rounded-md transition-colors cursor-pointer shrink-0 ${
 					repeatMode !== 'none'
-						? 'text-primary bg-primary/15'
-						: 'text-muted-foreground hover:text-foreground hover:bg-muted'
+						? 'text-link bg-primary/15'
+						: 'text-muted-foreground hover:text-foreground hover:bg-hover'
 				}`}
 				title={
 					repeatMode === 'once'
@@ -258,8 +258,8 @@ export const VoicePlayer: React.FC = () => {
 				<button
 					type="button"
 					onClick={() => setShowPlaylist((v) => !v)}
-					className={`flex items-center justify-center w-7 h-7 rounded-md transition-colors cursor-pointer shrink-0 ${
-						showPlaylist ? 'text-primary bg-primary/15' : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+					className={`flex items-center justify-center w-8 h-8 rounded-md transition-colors cursor-pointer shrink-0 ${
+						showPlaylist ? 'text-link bg-primary/15' : 'text-muted-foreground hover:text-foreground hover:bg-hover'
 					}`}
 					title={t('chat.playlist')}
 					aria-label={t('chat.playlist')}
@@ -269,7 +269,7 @@ export const VoicePlayer: React.FC = () => {
 			)}
 
 			{showPlaylist && queue.length > 1 && (
-				<div className="absolute right-2 top-full z-50 mt-1 max-h-64 w-72 max-w-[calc(100%-1rem)] overflow-y-auto rounded-lg border border-border bg-popover p-1 shadow-md animate-in fade-in zoom-in-95 duration-150">
+				<div className="absolute end-2 top-full z-50 mt-1 max-h-64 w-72 max-w-[calc(100%-1rem)] overflow-y-auto rounded-lg border border-border bg-popover p-1 shadow-md animate-in fade-in zoom-in-95 duration-150">
 					{queue.map((item) => {
 						const current = item.fileId === track.fileId;
 						return (
@@ -278,8 +278,8 @@ export const VoicePlayer: React.FC = () => {
 								type="button"
 								onClick={() => (current ? togglePlay() : play(item))}
 								className={cn(
-									'flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-start text-sm transition-colors hover:bg-accent',
-									current && 'bg-primary/10 text-primary',
+									'flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-start text-sm transition-colors hover:bg-hover-popover',
+									current && 'bg-primary/10 text-link',
 								)}
 							>
 								<span className="flex h-6 w-6 shrink-0 items-center justify-center">
@@ -296,7 +296,7 @@ export const VoicePlayer: React.FC = () => {
 			<button
 				type="button"
 				onClick={close}
-				className="text-muted-foreground hover:text-foreground transition shrink-0 p-1"
+				className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition hover:bg-hover hover:text-foreground"
 				title={t('chat.close_player')}
 			>
 				<X size={14} />

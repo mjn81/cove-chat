@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState, Profiler } from 'react';
+import { CountBadge } from '@/components/ui/count-badge';
 import { EmojiText } from '@/domains/emoji/components/emoji';
 import { statusDotClass } from '@/domains/users/utils/status';
 import { logProfiler } from '@/utils/profiler';
@@ -336,7 +337,7 @@ export const ChatTopbar: React.FC<ChatTopbarProps> = ({
 								!isFriend
 									? 'opacity-40 cursor-not-allowed text-muted-foreground'
 									: hasIncomingInviteForPeer
-									? 'bg-primary/20 text-primary border border-primary/50 hover:bg-primary/30 shadow-sm'
+									? 'bg-primary/20 text-link border border-primary/50 hover:bg-primary/30 shadow-sm'
 									: isWhisperActiveHere
 									? 'bg-foreground/15 text-foreground border border-foreground/30 hover:bg-foreground/20 shadow-sm'
 									: hasSessionForPeer
@@ -367,7 +368,7 @@ export const ChatTopbar: React.FC<ChatTopbarProps> = ({
 							type="button"
 							onClick={() => setRightSidebarOpen(!isRightSidebarOpen)}
 							className={`w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-lg hover:bg-secondary/60 hover:text-foreground transition-colors cursor-pointer ${
-								isRightSidebarOpen ? 'text-primary bg-primary/10' : 'text-muted-foreground'
+								isRightSidebarOpen ? 'text-link bg-primary/10' : 'text-muted-foreground'
 							}`}
 							title={t('topbar.show_members')}
 						>
@@ -415,9 +416,7 @@ export const ChatTopbar: React.FC<ChatTopbarProps> = ({
 							title={callsBlocked ? t('calls.nativeRequiredTitle') : t('topbar.voice_join', { count: participantCount })}
 						>
 							<PhoneCall size={18} className="animate-pulse" />
-							<span className="absolute -top-1 -end-1 min-w-4 h-4 px-1 rounded-full bg-success text-success-foreground text-[10px] font-bold flex items-center justify-center border-2 border-background tabular-nums">
-								{participantCount}
-							</span>
+<CountBadge count={participantCount} tone="success" className="absolute -top-1.5 -end-1.5 h-4 min-w-4 border-2 border-background text-[10px]" />
 						</button>
 					) : (
 						<button

@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
  * (the sidebar's Ctrl+K box): a slim 36px pill on the secondary surface, like Telegram's.
  */
 export const searchFieldClass =
-	'flex h-9 min-w-0 items-center gap-2 rounded-full bg-secondary px-3 text-sm text-foreground transition-shadow focus-within:ring-1 focus-within:ring-primary/50';
+	'flex h-9 min-w-0 items-center gap-2 rounded-full border border-field hover:border-input bg-secondary px-3 text-sm text-foreground transition-shadow focus-within:border-ring focus-within:ring-1 focus-within:ring-ring';
 
 export interface SearchFieldProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'onChange' | 'value' | 'type'> {
 	value: string;

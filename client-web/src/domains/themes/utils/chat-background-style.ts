@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { themeBackground } from '../data/builtin-themes';
 import type { ChatBackgroundConfig, ThemeDefinition } from '../types/themes.types';
 import type { ChatBackgroundChoice } from './chat-backgrounds';
 import { isChatPatternId } from './chat-backgrounds';
@@ -10,7 +11,7 @@ import { isChatPatternId } from './chat-backgrounds';
  * @param theme The active theme.
  */
 export function resolveChatBackground(choice: ChatBackgroundChoice, theme: ThemeDefinition): ChatBackgroundConfig {
-	if (choice === 'theme') return theme.chat?.background ?? { type: 'none' };
+	if (choice === 'theme') return themeBackground(theme);
 	if (isChatPatternId(choice)) return { type: 'pattern', pattern: choice };
 	return { type: 'none' };
 }
@@ -50,23 +51,26 @@ export function chatBackgroundStyle(config: ChatBackgroundConfig, input: Backgro
 				WebkitMaskSize: PATTERN_SIZE,
 				maskRepeat: 'repeat',
 				WebkitMaskRepeat: 'repeat',
-				// A tint of the foreground token melts into the background in every theme (light on dark, dark on light).
-				backgroundColor: `hsl(var(--foreground) / ${input.strength})`,
+				// The theme's pattern fill (a gradient for Cove and Telegram), else a tint of the foreground token, which melts into the background in every theme.
+				background: `var(--chat-pattern-fill, hsl(var(--foreground) / ${input.strength}))`,
+				opacity: 'var(--chat-pattern-opacity, 1)',
 			};
 		}
 		case 'color':
 			return { backgroundColor: `hsl(${config.color})` };
 		case 'gradient':
-			return { backgroundImage: `linear-gradient(${config.angle}deg, hsl(${config.from}), hsl(${config.to}))` };
+			return {
+				backgroundImage: `linear-gradient(${config.angle}deg, ${[config.from, ...(config.mid ?? []), config.to].map((c) => `hsl(${c})`).join(', ')})`,
+			};
 		case 'image': {
 			if (!input.imageUrl || !/^blob:[A-Za-z0-9:/._-]+$/.test(input.imageUrl)) return null;
 			return {
 				backgroundImage: `url("${input.imageUrl}")`,
 				backgroundSize: config.fit === 'tile' ? 'auto' : config.fit,
 				backgroundRepeat: config.fit === 'tile' ? 'repeat' : 'no-repeat',
-				backgroundPosition: 'center',
+				backgroundPosition: config.position ? `${config.position.x}% ${config.position.y}%` : 'center',
 				opacity: config.opacity,
-				...(config.blur > 0 ? { filter: `blur(${config.blur}px)` } : {}),
+				// Blur and dimming are baked into the picture once (render-backdrop.ts): no live `filter` on this layer.
 			};
 		}
 	}

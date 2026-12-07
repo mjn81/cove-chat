@@ -1,0 +1,23 @@
+/*
+ * Layout direction forced against the language (AppDirection sets html[data-layout-mismatch]).
+ * The layout direction flips the UI, but a string must still read in its own language: "Search..." and "1 member"
+ * must not be reordered by the bidi algorithm just because <html dir> says otherwise. So every text container
+ * takes its paragraph direction from its own content (plaintext), and text that fills its box is aligned to the
+ * layout's start side explicitly, because plaintext would otherwise align it by the content's direction.
+ * Elements that set their own alignment (.text-center, .text-end, ...) are left alone. So is everything at or inside a
+ * [dir="auto"] element, and quotes: that is user content (message text and markdown, link preview text, poll text, the
+ * composer), which follows its own content direction whatever the layout direction is.
+ * Inactive unless the attribute is set, so Match language is unchanged.
+ */
+html[data-layout-mismatch] :where(span, p, h1, h2, h3, h4, h5, h6, label, button, a, li, td, th, div, input, textarea) {
+	unicode-bidi: plaintext;
+}
+html[data-layout-mismatch][dir=rtl] :where(span, p, h1, h2, h3, h4, h5, h6, label, button, a, li, td, th, div, input, textarea):not(:has(div, p, ul, ol, li, table, h1, h2, h3, h4, h5, h6, form, section)):not(.text-center, .text-center *, .text-start, .text-start *, .text-end, .text-end *, .text-left, .text-left *, .text-right, .text-right *):not([dir="auto"], [dir="auto"] *, blockquote, blockquote *) {
+	text-align: right;
+}
+html[data-layout-mismatch][dir=ltr] :where(span, p, h1, h2, h3, h4, h5, h6, label, button, a, li, td, th, div, input, textarea):not(:has(div, p, ul, ol, li, table, h1, h2, h3, h4, h5, h6, form, section)):not(.text-center, .text-center *, .text-start, .text-start *, .text-end, .text-end *, .text-left, .text-left *, .text-right, .text-right *):not([dir="auto"], [dir="auto"] *, blockquote, blockquote *) {
+	text-align: left;
+}
+html[data-layout-mismatch] ::placeholder {
+	unicode-bidi: plaintext;
+}

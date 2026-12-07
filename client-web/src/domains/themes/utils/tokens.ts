@@ -1,5 +1,11 @@
 import type { PartialTokenSet, ThemeTokenName, TokenSet } from '../types/themes.types';
-import { contrastRatio, parseColorValue } from './color';
+import { contrastRatio, parseColorValue, shiftLightness, tripletToHsl, visibleBorder } from './color';
+
+/** How clearly a bubble's outline must stand out from its fill and the chat area (it only has to be seen, not read). */
+export const BUBBLE_BORDER_CONTRAST = 1.5;
+
+/** WCAG 2.2 SC 1.4.11: the boundary of a field, search box or switch against the surface next to it. */
+export const FIELD_BORDER_CONTRAST = 3.05;
 
 /** A problem found while validating theme data. `code` is stable (UI maps it to a message); `detail` names the item. */
 export interface ThemeIssue {
@@ -44,6 +50,14 @@ export const OPTIONAL_TOKEN_NAMES = [
 	'warning-foreground',
 	'overlay',
 	'overlay-foreground',
+	'link',
+	'message-own',
+	'message-own-foreground',
+	'message-incoming',
+	'message-incoming-foreground',
+	'message-incoming-border',
+	'message-own-border',
+	'tick',
 ] as const satisfies readonly ThemeTokenName[];
 
 /**
@@ -156,6 +170,27 @@ export function completeTokens(tokens: PartialTokenSet, fallback: TokenSet): Tok
 	for (const name of THEME_TOKEN_NAMES) {
 		const v = tokens[name];
 		if (v !== undefined) out[name] = v;
+	}
+	// Message and link colours a theme leaves out follow that theme's own surfaces and brand colour, not Cove's.
+	const own = (name: ThemeTokenName, from: ThemeTokenName) => {
+		if (tokens[name] === undefined) out[name] = out[from];
+	};
+	own('link', 'primary');
+	own('tick', 'primary');
+	own('message-own', 'accent');
+	own('message-own-foreground', 'accent-foreground');
+	own('message-incoming', 'card');
+	own('message-incoming-foreground', 'card-foreground');
+	if (tokens.input === undefined) {
+		out.input = visibleBorder(out.border, [out.card, out.popover, out.secondary, out.muted, out.background], FIELD_BORDER_CONTRAST);
+	}
+	// Bubble outlines: seen against the bubble's fill and the chat area. Own is a deeper shade of its fill.
+	if (tokens['message-incoming-border'] === undefined) {
+		out['message-incoming-border'] = visibleBorder(out.border, [out['message-incoming'], out.background], BUBBLE_BORDER_CONTRAST);
+	}
+	if (tokens['message-own-border'] === undefined) {
+		const deeper = shiftLightness(out['message-own'], tripletToHsl(out.background)[2] >= 50 ? -14 : -16);
+		out['message-own-border'] = visibleBorder(deeper, [out['message-own'], out.background], BUBBLE_BORDER_CONTRAST);
 	}
 	return out;
 }

@@ -28,7 +28,7 @@ import { ListRow } from '@/components/list-row';
 import { ModalShell } from '@/components/modal-shell';
 import { Avatar, ChannelInitialsAvatar } from '../Avatar';
 import { ConfirmModal } from '../ConfirmModal';
-import { ImageEditor } from '../ImageEditor';
+import { ImageUploadDialog } from '@/domains/uploads/components/image-upload-dialog';
 import { FriendPickerModal } from '../FriendPickerModal';
 import { currentInviteUrl } from '@/domains/channels/utils/invite-link';
 import { type Channel, type User } from '@/types/api';
@@ -87,8 +87,7 @@ export const GroupSettingsModal: React.FC<GroupSettingsModalProps> = ({
 	// Tracks the link locally so the field updates the moment it is rotated.
 	const [inviteLink, setInviteLink] = useState(channel.invite_link);
 	const regenerateInvite = useRegenerateInvite();
-	const [showCropModal, setShowCropModal] = useState(false);
-	const [cropFile, setCropFile] = useState<File | null>(null);
+	const [avatarPickerOpen, setAvatarPickerOpen] = useState(false);
 	const [uploadingAvatar, setUploadingAvatar] = useState(false);
 	const [addMemberNotice, setAddMemberNotice] = useState<string | null>(null);
 
@@ -145,31 +144,17 @@ export const GroupSettingsModal: React.FC<GroupSettingsModalProps> = ({
 		setSelectedUsers((prev) => prev.filter((u) => u.id !== userId));
 	};
 
-	const avatarInputRef = React.useRef<HTMLInputElement | null>(null);
-
-	const handleAvatarFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-		const file = e.target.files?.[0];
-		if (!file) return;
-		if (file.size > 2 * 1024 * 1024) {
-			toast.error(t('channel.settings.avatar_too_large', { size: 2 }));
-			return;
-		}
-		setCropFile(file);
-		setShowCropModal(true);
-		e.target.value = '';
-	};
-
-	const handleSaveAvatarCrop = async (blob: Blob, mime: string) => {
-		setShowCropModal(false);
+	const handleSaveAvatarCrop = async (blob: Blob, mime: string, onProgress: (percent: number) => void) => {
 		setUploadingAvatar(true);
 		try {
 			const ext = mime === 'image/svg+xml' ? 'svg' : mime.split('/')[1] || 'png';
 			const file = new File([blob], `channel_avatar.${ext}`, { type: mime });
-			const res = await apiUploadFile(file, mime);
+			const res = await apiUploadFile(file, mime, undefined, undefined, (e) => onProgress(Math.round(((e.loaded as number) * 100) / ((e.total as number) || 1))));
 			setAvatarId(res.id);
 		} catch (err) {
 			logger.error('Failed to upload channel avatar', { error: String(err) });
 			toast.error(err instanceof Error ? err.message : t('channel.new.avatar_upload_failed'));
+			throw err;
 		} finally {
 			setUploadingAvatar(false);
 		}
@@ -314,16 +299,9 @@ export const GroupSettingsModal: React.FC<GroupSettingsModalProps> = ({
 
 							{isAdmin && (
 								<>
-									<input
-										ref={avatarInputRef}
-										type="file"
-										accept="image/*,.svg"
-										className="hidden"
-										onChange={handleAvatarFileSelect}
-									/>
 									<button
 										type="button"
-										onClick={() => avatarInputRef.current?.click()}
+										onClick={() => setAvatarPickerOpen(true)}
 										disabled={uploadingAvatar}
 										className="absolute inset-0 flex cursor-pointer flex-col items-center justify-center rounded-full bg-overlay/50 text-[11px] font-medium text-overlay-foreground opacity-0 transition-opacity group-hover:opacity-100"
 										title={t('channel.settings.change_avatar')}
@@ -413,7 +391,7 @@ export const GroupSettingsModal: React.FC<GroupSettingsModalProps> = ({
 							value={retentionDays}
 							onChange={(e) => setRetentionDays(Number(e.target.value))}
 							disabled={!isAdmin}
-							className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground disabled:opacity-60"
+							className="h-10 w-full rounded-md border border-field hover:border-input bg-background px-3 text-sm text-foreground disabled:opacity-60"
 						>
 							<option value={0}>{t('channel.retention.inherit')}</option>
 							<option value={-1}>{t('channel.retention.forever')}</option>
@@ -433,7 +411,7 @@ export const GroupSettingsModal: React.FC<GroupSettingsModalProps> = ({
 							value={slowMode}
 							onChange={(e) => setSlowMode(Number(e.target.value))}
 							disabled={!isAdmin || sharedWith.length > 0}
-							className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground disabled:opacity-60"
+							className="h-10 w-full rounded-md border border-field hover:border-input bg-background px-3 text-sm text-foreground disabled:opacity-60"
 						>
 							{SLOW_MODE_OPTIONS.map((s) => (
 								<option key={s} value={s}>
@@ -504,7 +482,7 @@ export const GroupSettingsModal: React.FC<GroupSettingsModalProps> = ({
 									/>
 									{isSearching && (
 										<Loader2
-											className="absolute end-3 top-1/2 -translate-y-1/2 animate-spin text-primary"
+											className="absolute end-3 top-1/2 -translate-y-1/2 animate-spin text-link"
 											size={16}
 										/>
 									)}
@@ -516,7 +494,7 @@ export const GroupSettingsModal: React.FC<GroupSettingsModalProps> = ({
 											onClick={addByAddress}
 											leading={
 												lookingUp ? (
-													<Loader2 size={20} className="animate-spin text-primary" />
+													<Loader2 size={20} className="animate-spin text-link" />
 												) : (
 													<Globe size={20} className="text-muted-foreground" />
 												)
@@ -665,15 +643,13 @@ export const GroupSettingsModal: React.FC<GroupSettingsModalProps> = ({
 				/>
 			)}
 
-			{showCropModal && (
-				<ImageEditor
-					open={showCropModal}
-					onOpenChange={setShowCropModal}
-					file={cropFile}
-					onSave={handleSaveAvatarCrop}
-					maxSizeMB={2}
-				/>
-			)}
+			<ImageUploadDialog
+				open={avatarPickerOpen}
+				onOpenChange={setAvatarPickerOpen}
+				title={t('channel.settings.change_avatar')}
+				maxMB={2}
+				upload={handleSaveAvatarCrop}
+			/>
 		</>
 	);
 };

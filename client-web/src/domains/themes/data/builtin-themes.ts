@@ -6,8 +6,10 @@
  * module load. Foreground colours that sit on a coloured surface are chosen automatically for contrast, and a unit
  * test checks the contrast of every pair for every theme.
  */
-import type { PartialTokenSet, ThemeDefinition, TokenSet } from '../types/themes.types';
-import { hexToHslTriplet, mixHex, pickForeground } from '../utils/color';
+import type { ChatBackgroundConfig, ChatPatternId, PartialTokenSet, ThemeDefinition, TokenSet } from '../types/themes.types';
+import { hexToHslTriplet, mixHex, pickForeground, shiftLightness, tripletToHsl, visibleBorder } from '../utils/color';
+import { BUBBLE_BORDER_CONTRAST, FIELD_BORDER_CONTRAST } from '../utils/tokens';
+import { suggestForeground } from '../utils/contrast-fix';
 
 /** The few colours a variant needs; everything else is derived. */
 interface Palette {
@@ -26,6 +28,19 @@ interface Palette {
 	secondary?: string;
 	muted?: string;
 	primaryForeground?: string;
+	/** Link / icon colour when the primary is too light or too dark to read as text; defaults to the primary. */
+	link?: string;
+	/** Own and incoming message colours (and their text); default to a primary tint and the bar colour. */
+	messageOwn?: string;
+	messageOwnForeground?: string;
+	messageIncoming?: string;
+	/** Bubble outlines as `H S% L%` triplets; default to a visible shade derived from the border / own colour. */
+	messageIncomingBorder?: string;
+	messageOwnBorder?: string;
+	/** Field / search / switch boundary as a triplet; defaults to the border colour walked to 3:1 on the surfaces it touches. */
+	input?: string;
+	/** Read ticks; defaults to the link colour. */
+	tick?: string;
 }
 
 const h = hexToHslTriplet;
@@ -34,6 +49,11 @@ const h = hexToHslTriplet;
 function tokensFrom(p: Palette): TokenSet {
 	const fg = h(p.foreground);
 	const warn = h(p.warning);
+	// Link text: the brand colour nudged, only if needed, to 4.5:1 on both the bars and the chat area.
+	const linkColor = suggestForeground(suggestForeground(h(p.link ?? p.primary), h(p.card)), h(p.background));
+	const own = h(p.messageOwn ?? mixHex(p.background, p.primary, 0.2));
+	const incoming = h(p.messageIncoming ?? p.card);
+	const area = h(p.background);
 	return {
 		background: h(p.background),
 		foreground: fg,
@@ -52,7 +72,7 @@ function tokensFrom(p: Palette): TokenSet {
 		destructive: h(p.destructive),
 		'destructive-foreground': pickForeground(h(p.destructive)),
 		border: h(p.border),
-		input: h(p.border),
+		input: p.input ?? visibleBorder(h(p.border), [h(p.card), h(p.popover), h(p.secondary ?? p.card), h(p.muted ?? p.card), area], FIELD_BORDER_CONTRAST),
 		ring: h(p.primary),
 		'mention-background': hexToHslTriplet(mixHex(p.background, p.warning, 0.22)),
 		'mention-foreground': warn,
@@ -63,30 +83,39 @@ function tokensFrom(p: Palette): TokenSet {
 		'warning-foreground': pickForeground(warn),
 		overlay: '0 0% 0%',
 		'overlay-foreground': '0 0% 100%',
+		link: linkColor,
+		'message-own': own,
+		'message-own-foreground': p.messageOwnForeground ? h(p.messageOwnForeground) : fg,
+		'message-incoming': incoming,
+		'message-incoming-foreground': fg,
+		'message-incoming-border': p.messageIncomingBorder ?? visibleBorder(h(p.border), [incoming, area], BUBBLE_BORDER_CONTRAST),
+		'message-own-border':
+			p.messageOwnBorder ?? visibleBorder(shiftLightness(own, tripletToHsl(area)[2] >= 50 ? -14 : -16), [own, area], BUBBLE_BORDER_CONTRAST),
+		tick: p.tick ? h(p.tick) : linkColor,
 	};
 }
 
-/** Cove dark: copied verbatim from `index.css` (a test keeps them in sync). */
+/** Cove dark: terracotta on warm charcoal, copied verbatim from `index.css` (a test keeps them in sync). */
 const COVE_DARK: TokenSet = {
-	background: '20 5% 12%',
-	foreground: '25 10% 92%',
-	card: '20 5% 16%',
-	'card-foreground': '25 10% 92%',
-	popover: '20 5% 9%',
-	'popover-foreground': '25 10% 92%',
-	primary: '13 62% 66%',
-	'primary-foreground': '14 53% 11%',
-	secondary: '20 5% 16%',
-	'secondary-foreground': '25 10% 92%',
-	muted: '20 5% 16%',
-	'muted-foreground': '22 6% 68%',
-	accent: '20 5% 21%',
-	'accent-foreground': '25 10% 92%',
+	background: '24 16% 6%',
+	foreground: '33 27% 94%',
+	card: '30 10% 12%',
+	'card-foreground': '33 27% 94%',
+	popover: '30 10% 12%',
+	'popover-foreground': '33 27% 94%',
+	primary: '15 33% 48%',
+	'primary-foreground': '0 0% 100%',
+	secondary: '30 10% 15%',
+	'secondary-foreground': '33 27% 94%',
+	muted: '30 10% 15%',
+	'muted-foreground': '33 10% 65%',
+	accent: '33 9% 19%',
+	'accent-foreground': '33 27% 94%',
 	destructive: '355 83% 66%',
 	'destructive-foreground': '0 0% 100%',
-	border: '20 4% 25%',
-	input: '20 4% 25%',
-	ring: '13 62% 66%',
+	border: '30 10% 19%',
+	input: '30 10% 44%',
+	ring: '13 59% 63%',
 	'mention-background': '38 44% 16%',
 	'mention-foreground': '39 88% 68%',
 	'mention-border': '39 88% 68%',
@@ -96,29 +125,37 @@ const COVE_DARK: TokenSet = {
 	'warning-foreground': '40 100% 8%',
 	overlay: '0 0% 0%',
 	'overlay-foreground': '0 0% 100%',
+	link: '13 59% 63%',
+	'message-own': '13 33% 49%',
+	'message-own-foreground': '0 0% 100%',
+	'message-incoming': '30 10% 12%',
+	'message-incoming-foreground': '33 27% 94%',
+	'message-incoming-border': '30 10% 29%',
+	'message-own-border': '13 33% 33%',
+	tick: '0 0% 100%',
 };
 
-/** Cove light: copied verbatim from `index.css`. */
+/** Cove light: terracotta on warm paper with white bars, copied verbatim from `index.css`. */
 const COVE_LIGHT: TokenSet = {
-	background: '0 0% 100%',
-	foreground: '24 16% 11%',
-	card: '30 20% 96%',
-	'card-foreground': '24 16% 11%',
+	background: '45 17% 95%',
+	foreground: '30 18% 11%',
+	card: '0 0% 100%',
+	'card-foreground': '30 18% 11%',
 	popover: '0 0% 100%',
-	'popover-foreground': '24 16% 11%',
-	primary: '12 58% 45%',
+	'popover-foreground': '30 18% 11%',
+	primary: '12 44% 49%',
 	'primary-foreground': '0 0% 100%',
-	secondary: '30 20% 96%',
-	'secondary-foreground': '24 16% 11%',
-	muted: '30 20% 96%',
-	'muted-foreground': '26 9% 40%',
-	accent: '30 18% 92%',
-	'accent-foreground': '24 16% 11%',
+	secondary: '40 16% 93%',
+	'secondary-foreground': '30 18% 11%',
+	muted: '40 16% 93%',
+	'muted-foreground': '33 10% 36%',
+	accent: '38 18% 88%',
+	'accent-foreground': '30 18% 11%',
 	destructive: '0 68% 48%',
 	'destructive-foreground': '0 0% 100%',
-	border: '30 16% 88%',
-	input: '30 16% 88%',
-	ring: '12 58% 45%',
+	border: '39 14% 80%',
+	input: '39 14% 50%',
+	ring: '13 42% 43%',
 	'mention-background': '45 100% 88%',
 	'mention-foreground': '39 100% 27%',
 	'mention-border': '39 100% 27%',
@@ -128,6 +165,14 @@ const COVE_LIGHT: TokenSet = {
 	'warning-foreground': '0 0% 100%',
 	overlay: '0 0% 0%',
 	'overlay-foreground': '0 0% 100%',
+	link: '13 42% 43%',
+	'message-own': '14 50% 88%',
+	'message-own-foreground': '30 18% 11%',
+	'message-incoming': '0 0% 100%',
+	'message-incoming-foreground': '30 18% 11%',
+	'message-incoming-border': '39 14% 62%',
+	'message-own-border': '14 50% 67%',
+	tick: '13 42% 43%',
 };
 
 /** Id of the default theme. */
@@ -150,8 +195,30 @@ function theme(
 }
 
 /** All built-in themes, default first. */
-export const BUILTIN_THEMES: readonly ThemeDefinition[] = [
+const RAW_THEMES: readonly ThemeDefinition[] = [
 	theme('cove', { en: 'Cove', fa: 'کاو', ar: 'كوف', ru: 'Cove', tr: 'Cove' }, 'dark', COVE_DARK, COVE_LIGHT),
+
+	// A blue, Telegram-like palette; the dark variant is the purple "Night" look. Accents are darkened only where
+	// white text sits on them (4.5:1), and the link colour carries the original hue.
+	theme(
+		'telegram',
+		{ en: 'Telegram', fa: 'تلگرام', ar: 'تيليجرام', ru: 'Telegram', tr: 'Telegram' },
+		'dark',
+		tokensFrom({
+			background: '#0F0F0F', card: '#212121', popover: '#212121', foreground: '#FFFFFF', mutedForeground: '#AAAAAA',
+			primary: '#7765C8', primaryForeground: '#FFFFFF', link: '#8774E1', accent: '#303030', border: '#303030',
+			secondary: '#2B2B2B', muted: '#2B2B2B', messageOwn: '#7569C6', messageOwnForeground: '#FFFFFF',
+			messageIncoming: '#212121', tick: '#FFFFFF', messageIncomingBorder: '0 0% 27.8%', messageOwnBorder: '247.7 44.9% 43.4%', input: '0 0% 45.8%',
+			destructive: '#EC3942', success: '#4FAE4E', warning: '#F5C265',
+		}),
+		tokensFrom({
+			background: '#F4F4F5', card: '#FFFFFF', popover: '#FFFFFF', foreground: '#000000', mutedForeground: '#696E72',
+			primary: '#2975C2', primaryForeground: '#FFFFFF', link: '#256EB6', accent: '#E4E6E8', border: '#DADCE0',
+			secondary: '#F0F1F2', muted: '#F0F1F2', messageOwn: '#CFEDB1', messageOwnForeground: '#000000',
+			messageIncoming: '#FFFFFF', tick: '#3D9A3E', messageIncomingBorder: '220 8.8% 62.7%', messageOwnBorder: '90 62.5% 42.2%', input: '220 8.8% 51.7%',
+			destructive: '#C62828', success: '#1F7A3F', warning: '#8A5A00',
+		}),
+	),
 
 	theme(
 		'violet-night',
@@ -282,6 +349,20 @@ export const BUILTIN_THEMES: readonly ThemeDefinition[] = [
 		}),
 	),
 ];
+
+/** The doodle pattern Cove and Telegram show by default, with their gradient running through it (see `chat-gradients.ts`). */
+export const DEFAULT_CHAT_PATTERN: ChatPatternId = 'nature';
+
+/** All built-in themes, default first. Every one carries the default doodle pattern as its chat background. */
+export const BUILTIN_THEMES: readonly ThemeDefinition[] = RAW_THEMES.map((t) => ({ ...t, chat: t.chat ?? { background: { type: 'pattern', pattern: DEFAULT_CHAT_PATTERN } } }));
+
+/**
+ * The chat background a theme brings: its own, or the default doodle pattern (whose gradient is derived from the theme's
+ * palette, see `deriveWallpaper`). Custom themes made in the editor carry none until they set one.
+ */
+export function themeBackground(theme: ThemeDefinition): ChatBackgroundConfig {
+	return theme.chat?.background ?? { type: 'pattern', pattern: DEFAULT_CHAT_PATTERN };
+}
 
 const BY_ID = new Map(BUILTIN_THEMES.map((t) => [t.id, t]));
 

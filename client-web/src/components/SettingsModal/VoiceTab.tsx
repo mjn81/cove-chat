@@ -106,7 +106,7 @@ export const VoiceTab = () => {
 	};
 
 	return (
-		<div className="w-full max-w-[500px] mx-auto animate-in fade-in slide-in-from-right-4 duration-300">
+		<div className="w-full max-w-[500px] mx-auto animate-in fade-in slide-in-from-right-4 rtl:slide-in-from-left-4 duration-300">
 			<h2 className="text-2xl font-semibold tracking-tight text-foreground mb-5">
 				{t('settings.voice_video')}
 			</h2>
@@ -152,7 +152,7 @@ export const VoiceTab = () => {
 							className={`flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-md transition-all ${
 								isTesting 
 									? 'bg-destructive/10 text-destructive hover:bg-destructive/20' 
-									: 'bg-primary/10 text-primary hover:bg-primary/20'
+									: 'bg-primary/10 text-link hover:bg-primary/20'
 							}`}
 						>
 							{isTesting ? <Square size={12} fill="currentColor" /> : <Play size={12} fill="currentColor" />}
@@ -196,7 +196,7 @@ export const VoiceTab = () => {
 				<section className="bg-primary/5 rounded-xl p-4">
 					<div className="flex gap-3">
 						<div className="mt-0.5">
-							<Mic className="text-primary" size={20} />
+							<Mic className="text-link" size={20} />
 						</div>
 						<div className="space-y-1">
 							<h4 className="text-sm font-bold text-foreground">

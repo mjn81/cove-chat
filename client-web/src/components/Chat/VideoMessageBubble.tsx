@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useBubble, useClaimBubble } from '@/domains/messages/components/bubble-context';
 import {
 	Play,
 	Volume2,
@@ -172,6 +173,8 @@ export const VideoMessageBubble: React.FC<VideoMessageBubbleProps> = ({ msg }) =
 	};
 
 	const progress = duration > 0 ? currentTime / duration : 0;
+	const bubble = useBubble();
+	useClaimBubble(bubble, "bare");
 
 	// Ring is inset 4px inside the 32px-radius tile, so its corner radius is 32 - 4 = 28 to stay concentric with the edge.
 	const w = 248;
@@ -181,10 +184,10 @@ export const VideoMessageBubble: React.FC<VideoMessageBubbleProps> = ({ msg }) =
 	const sqDashoffset = sqPerimeter * (1 - progress);
 
 	return (
-		<div className="relative inline-block select-none my-1">
+		<div className={`relative inline-block select-none ${bubble ? "" : "my-1"}`}>
 			{/* Squircle (rounded-square) video wrapper */}
 			<div
-				className="relative w-64 h-64 rounded-[32px] overflow-hidden bg-black shadow-lg cursor-pointer group border border-border/50 hover:border-primary/50 transition-all hover:scale-[1.01]"
+				className={`relative w-64 h-64 rounded-[32px] overflow-hidden bg-black cursor-pointer group ${bubble ? "" : "shadow-lg border border-border/50 hover:border-primary/50 transition-all hover:scale-[1.01]"}`}
 				onClick={handleBubbleClick}
 				title={t('chat.play_video')}
 			>
@@ -213,13 +216,13 @@ export const VideoMessageBubble: React.FC<VideoMessageBubbleProps> = ({ msg }) =
 				) : (
 					<div className="w-full h-full bg-secondary/80 flex items-center justify-center">
 						{isLoading ? (
-							<div className="flex flex-col items-center gap-2 text-primary">
+							<div className="flex flex-col items-center gap-2 text-link">
 								<Loader2 size={32} className="animate-spin" />
 								<span className="text-[11px] font-mono">{formatPercent(downloadProgress)}</span>
 							</div>
 						) : isProcessing ? (
 							<div className="flex flex-col items-center gap-2 text-muted-foreground p-4 text-center">
-								<Loader2 size={28} className="animate-spin text-primary" />
+								<Loader2 size={28} className="animate-spin text-link" />
 								<span className="text-xs font-medium">{t('chat.processing_video')}</span>
 							</div>
 						) : (
@@ -275,6 +278,9 @@ export const VideoMessageBubble: React.FC<VideoMessageBubbleProps> = ({ msg }) =
 					)}
 				</svg>
 
+				{bubble && (
+					<div className="pointer-events-none absolute end-3 top-3 z-10 flex items-center gap-1 rounded-full bg-black/60 px-2 py-0.5 text-[11px] leading-4 text-white">{bubble.time}</div>
+				)}
 				{/* Bottom Controls Overlay */}
 				<div className="absolute bottom-3 inset-x-0 flex items-center justify-between px-4 pointer-events-none">
 					{/* Duration Pill */}

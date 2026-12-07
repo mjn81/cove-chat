@@ -56,7 +56,7 @@ interface InfoRowProps {
 const InfoRow: React.FC<InfoRowProps> = ({ icon, label, children }) => (
 	<div className="flex items-center justify-between gap-3 py-3 text-sm">
 		<div className="flex items-center gap-2.5 text-muted-foreground">
-			<span className="shrink-0 text-primary">{icon}</span>
+			<span className="shrink-0 text-link">{icon}</span>
 			<span className="font-medium">{label}</span>
 		</div>
 		<div className="font-medium text-foreground">{children}</div>
@@ -71,7 +71,7 @@ const ActionRow: React.FC<{ icon: React.ReactNode; onClick: () => void; testId?:
 		data-testid={testId}
 		className="flex w-full items-center gap-3 py-3 text-start text-sm text-foreground transition-colors hover:bg-accent/50"
 	>
-		<span className="shrink-0 text-primary">{icon}</span>
+		<span className="shrink-0 text-link">{icon}</span>
 		<span className="min-w-0 flex-1 truncate">{children}</span>
 	</button>
 );
@@ -205,7 +205,7 @@ export const ChannelInfoModal: React.FC<ChannelInfoModalProps> = ({
 						{displayName}
 					</h2>
 					{liveChannel.description ? (
-						<p dir="auto" className="whitespace-pre-wrap break-words text-sm leading-relaxed text-muted-foreground">
+						<p dir="auto" className="align-ui-start whitespace-pre-wrap break-words text-sm leading-relaxed text-muted-foreground">
 							{liveChannel.description}
 						</p>
 					) : (
@@ -270,7 +270,7 @@ export const ChannelInfoModal: React.FC<ChannelInfoModalProps> = ({
 								<div className="flex w-full min-w-0 flex-col gap-2 py-3">
 									<div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
 										<span className="flex items-center gap-1.5">
-											<Share2 size={13} className="text-primary" />
+											<Share2 size={13} className="text-link" />
 											<span>{t('channel.info.invite_title')}</span>
 										</span>
 										<span className="text-[11px]">{t('channel.info.share_hint')}</span>

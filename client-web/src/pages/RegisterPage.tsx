@@ -132,7 +132,7 @@ export default function RegisterPage() {
 							</Label>
 							<Input
 								id="reg-username"
-								className="bg-popover border-none text-[15px] h-10 text-foreground focus-visible:ring-0 focus-visible:ring-offset-0"
+								className="text-[15px]"
 								value={username}
 								onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
 									setUsername(e.target.value)
@@ -156,7 +156,7 @@ export default function RegisterPage() {
 								<Input
 									id="reg-password"
 									type={showPassword ? 'text' : 'password'}
-									className="bg-popover border-none text-[15px] h-10 text-foreground focus-visible:ring-0 focus-visible:ring-offset-0 pe-10"
+									className="text-[15px] pe-10"
 									value={password}
 									onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
 										setPassword(e.target.value)
@@ -190,7 +190,7 @@ export default function RegisterPage() {
 								</Label>
 								<Input
 									id="reg-invite"
-									className="bg-popover border-none text-[15px] h-10 text-foreground focus-visible:ring-0 focus-visible:ring-offset-0"
+									className="text-[15px]"
 									value={inviteCode}
 									onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
 										setInviteCode(e.target.value)
@@ -217,7 +217,7 @@ export default function RegisterPage() {
 									<button
 										type="button"
 										onClick={() => setNoticeOpen(true)}
-										className="text-primary hover:underline font-medium"
+										className="text-link hover:underline font-medium"
 									>
 										{t('auth.privacy.read')}
 									</button>
@@ -237,7 +237,7 @@ export default function RegisterPage() {
 					<div className="text-sm text-muted-foreground mt-4 text-center">
 						<Link
 							to="/login"
-							className="text-primary hover:underline font-medium"
+							className="text-link hover:underline font-medium"
 						>
 							{t('auth.have_account')}
 						</Link>
@@ -250,7 +250,7 @@ export default function RegisterPage() {
 							<span>{t('auth.connecting_to', { url: BASE_URL })}</span>
 							<Link
 								to="/connect"
-								className="text-primary hover:underline not-italic font-medium"
+								className="text-link hover:underline not-italic font-medium"
 							>
 								{t('auth.change_server')}
 							</Link>

@@ -11,12 +11,14 @@ import { type Message, type Channel } from '@/types/api';
 import { MessageItem } from './MessageItem';
 import { buildFeedItems } from '@/domains/messages/utils/feed-items';
 import { findFirstUnread, hasUnread } from '@/domains/messages/utils/unread-divider';
-import { computeSeen, seenEnabled, type SeenReads } from '@/domains/messages/utils/seen';
+import { computeSeen, seenEnabled, stabilizeSeen, type SeenInfo, type SeenReads } from '@/domains/messages/utils/seen';
+import { useRowChannel } from '@/domains/messages/hooks/use-row-channel';
 import { useSeenStore } from '@/store/seenStore';
 import { useSeenReads } from '@/domains/messages/hooks/use-seen-reads';
+import { OverlayScrollbar } from '@/components/ui/overlay-scrollbar';
 import { Avatar, SavedAvatar } from '../Avatar';
 import { isDirectMessage, isSavedChannel } from '@/utils/channel';
-import { getChannelDisplayName, useAuthStore, useChannelStore } from '@/store/store';
+import { getChannelDisplayName, useAppStore, useAuthStore, useChannelStore } from '@/store/store';
 
 // In flex-col-reverse, scrollTop is 0 exactly at the bottom (newest message).
 const AT_BOTTOM_THRESHOLD = 100;
@@ -69,6 +71,7 @@ export const ChatMessageFeed = memo(
 		onJumpToMessage,
 	}: ChatMessageFeedProps) => {
 		const { t } = useTranslation();
+		const messageLayout = useAppStore((s) => s.messageLayout);
 		const feedRef = useRef<HTMLDivElement>(null);
 		const dayLabels = useMemo(
 			() => ({ today: t('chat.today'), yesterday: t('chat.yesterday') }),
@@ -109,10 +112,15 @@ export const ChatMessageFeed = memo(
 		useSeenReads(channel);
 		const seenOn = seenEnabled(channel, user?.send_read_receipts);
 		const reads = useSeenStore((s) => s.reads[channel.id]) ?? NO_READS;
-		const seenByMessage = useMemo(
-			() => (seenOn && user ? computeSeen(messages, user.id, reads) : null),
-			[seenOn, user, messages, reads],
-		);
+		// Rows only see a new `seen` object when their own state changed (memo(MessageItem) relies on that).
+		const previousSeen = useRef<Map<string, SeenInfo> | null>(null);
+		const seenByMessage = useMemo(() => {
+			const next = seenOn && user ? stabilizeSeen(previousSeen.current, computeSeen(messages, user.id, reads)) : null;
+			previousSeen.current = next;
+			return next;
+		}, [seenOn, user, messages, reads]);
+		// Rows get the channel without its volatile preview/counter fields, so a new message does not re-render all of them.
+		const rowChannel = useRowChannel(channel);
 		// Reply quotes are looked up by id instead of scanning the whole list once per visible row.
 		const messagesRef = useRef(messages);
 		messagesRef.current = messages;
@@ -333,7 +341,7 @@ export const ChatMessageFeed = memo(
 			<div className="flex-1 relative z-10 min-h-0">
 			{loadingHistory && <FeedSkeleton />}
 			<div
-				className={`absolute inset-0 overflow-y-auto overflow-x-hidden px-4 py-6 flex flex-col-reverse ${loadingHistory ? 'invisible' : ''}`}
+				className={`scrollbar-none absolute inset-0 overflow-y-auto overflow-x-hidden px-4 py-6 flex flex-col-reverse ${loadingHistory ? 'invisible' : ''}`}
 				ref={feedRef}
 				id="messages-feed"
 				tabIndex={0}
@@ -386,6 +394,7 @@ export const ChatMessageFeed = memo(
 								key={virtualRow.key}
 								data-index={virtualRow.index}
 								ref={virtualizer.measureElement}
+								data-chat-intro
 								className="py-12 px-4 mb-8 border-b border-border/50"
 							>
 								{isSaved ? (
@@ -402,7 +411,7 @@ export const ChatMessageFeed = memo(
 									</div>
 								) : (
 									<div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-4">
-										<span className="text-3xl text-primary font-bold">#</span>
+										<span className="text-3xl text-link font-bold">#</span>
 									</div>
 								)}
 								<h1 className="text-3xl font-bold mb-2">
@@ -430,10 +439,12 @@ export const ChatMessageFeed = memo(
 								<div
 									role="separator"
 									data-testid="unread-divider"
-									className="flex items-center gap-3 select-none text-xs font-semibold text-primary"
+									className="flex items-center gap-3 select-none text-xs font-semibold text-link"
 								>
 									<div className="flex-1 border-t border-primary/40" />
-									<span className="px-1">{t('seen.new_messages', { count: item.count })}</span>
+									<span className={messageLayout === 'bubbles' ? 'rounded-full border border-border/40 bg-card/[var(--chat-pill-alpha,0.85)] px-3 py-0.5' : 'px-1'}>
+										{t('seen.new_messages', { count: item.count })}
+									</span>
 									<div className="flex-1 border-t border-primary/40" />
 								</div>
 							</div>
@@ -452,10 +463,19 @@ export const ChatMessageFeed = memo(
 						>
 							{item.type === 'date' ? (
 								<div className="flex items-center justify-center my-6 relative select-none">
-									<div className="absolute inset-0 flex items-center">
-										<div className="w-full border-t border-border/50"></div>
-									</div>
-									<div className="relative flex justify-center items-center text-xs font-semibold text-muted-foreground bg-background px-3 py-0.5 rounded-full border border-border/50">
+									{messageLayout !== 'bubbles' && (
+										<div className="absolute inset-0 flex items-center">
+											<div className="w-full border-t border-border/50"></div>
+										</div>
+									)}
+									{/* On the chat gradient the pill is a translucent card, not the flat background colour. */}
+									<div
+										className={`relative flex justify-center items-center text-xs font-semibold px-3 py-0.5 rounded-full border ${
+											messageLayout === 'bubbles'
+												? 'bg-card/[var(--chat-pill-alpha,0.85)] text-foreground/70 border-border/40'
+												: 'text-muted-foreground bg-background border-border/50'
+										}`}
+									>
 										<bdi>{item.label}</bdi>
 									</div>
 								</div>
@@ -463,7 +483,7 @@ export const ChatMessageFeed = memo(
 								<button
 									type="button"
 									onClick={() => onJumpToMessage?.(item.event.messageId)}
-									className="mx-auto my-2 flex max-w-full items-center justify-center gap-1.5 rounded-full bg-secondary/70 px-3 py-1 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+									className={`mx-auto my-2 flex max-w-full items-center justify-center gap-1.5 rounded-full ${messageLayout === 'bubbles' ? 'border border-border/40 bg-card/[var(--chat-pill-alpha,0.85)]' : 'bg-secondary/70'} px-3 py-1 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground`}
 								>
 									<Pin size={12} className="shrink-0" />
 									<span className="truncate">
@@ -473,8 +493,10 @@ export const ChatMessageFeed = memo(
 							) : (
 								<MessageItem
 									msg={item.msg}
-									channel={channel}
+									channel={rowChannel}
 									grouped={item.grouped}
+									last={item.last}
+									layout={messageLayout}
 									formatTime={formatClockTime}
 									onReply={onReply}
 									onForward={onForward}
@@ -512,6 +534,7 @@ export const ChatMessageFeed = memo(
 					{hasNextPage && <span className="spinner small" />}
 				</div>
 			</div>
+			<OverlayScrollbar scrollRef={feedRef} reverse />
 
 			{showUnreadPill && anchor && (
 				<button

@@ -7,6 +7,12 @@ import { playNotificationSound } from '@/utils/notifications';
 import { logger } from '@/utils/logger';
 import { wsSendMessage } from '@/ws';
 import { useComposerDrafts } from '../store/composer-drafts.store';
+import { isAudioFile, fileKind } from '@/domains/uploads/utils/file-kind';
+import { ID3_READ_BYTES, parseId3 } from '@/domains/uploads/utils/id3';
+import { readMediaInfo } from '@/domains/uploads/utils/media-info';
+
+/** How long a finished file stays in the strip so its "Uploaded" animation can play. */
+const DONE_LINGER_MS = 2600;
 
 export type AttachmentStatus = 'idle' | 'encrypting' | 'uploading' | 'done' | 'failed';
 
@@ -23,6 +29,25 @@ export interface QueuedAttachment {
 	/** Send as a plain document even if it is an image. */
 	asDocument?: boolean;
 	error?: string;
+}
+
+/** Length (audio, video) and ID3 title and artist (audio) to send along, so the message can show them. Best effort. */
+async function describeMedia(file: File, asDocument?: boolean): Promise<{ duration?: number; title?: string; artist?: string }> {
+	if (asDocument && !isAudioFile(file)) return {};
+	try {
+		if (isAudioFile(file)) {
+			const [info, head] = await Promise.all([
+				readMediaInfo(file, 'audio'),
+				file.slice(0, ID3_READ_BYTES).arrayBuffer(),
+			]);
+			const tags = parseId3(new Uint8Array(head));
+			return { duration: info.duration, title: tags.title, artist: tags.artist };
+		}
+		if (fileKind(file.name, file.type) === 'video') return { duration: (await readMediaInfo(file, 'video')).duration };
+	} catch {
+		// metadata is optional
+	}
+	return {};
 }
 
 /**
@@ -77,6 +102,7 @@ export function useAttachments(channelId: string) {
 	const sendAll = useCallback(
 		async (channelId: string, channelKey: Uint8Array) => {
 			for (const f of files) {
+				if (f.status === 'done') continue;
 				try {
 					const uploaded = await encryptAndUploadFile({
 						file: f.file,
@@ -92,8 +118,14 @@ export function useAttachments(channelId: string) {
 						continue;
 					}
 
-					await wsSendMessage(channelId, uploaded.metadata(), 'file', 'zstd');
-					update(f.id, 'done', 100);
+					await wsSendMessage(channelId, uploaded.metadata(await describeMedia(f.file, f.asDocument)), 'file', 'zstd');
+					// The sent picture is now in the feed. A picture's card goes at once, so the chat never shows the same image twice
+					// (a card below the message); other files keep their compact "Uploaded" pill for a moment.
+					if (!f.asDocument && fileKind(f.file.name, f.file.type) === 'image') {
+						setFiles((prev) => prev.filter((x) => x.id !== f.id));
+					} else {
+						update(f.id, 'done', 100);
+					}
 					playNotificationSound('file-upload');
 				} catch (err) {
 					logger.error('Failed to send file', { error: String(err) });
@@ -101,8 +133,8 @@ export function useAttachments(channelId: string) {
 				}
 			}
 
-			// Drop successfully-sent files, keep failed ones visible for retry.
-			setFiles((prev) => prev.filter((f) => f.status === 'failed'));
+			// Finished files leave once their "Uploaded" state has been seen; failed ones stay for retry.
+			setTimeout(() => setFiles((prev) => prev.filter((f) => f.status !== 'done')), DONE_LINGER_MS);
 		},
 		[files, update, setFiles, t],
 	);

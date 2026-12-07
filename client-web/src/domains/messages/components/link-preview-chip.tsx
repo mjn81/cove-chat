@@ -27,7 +27,7 @@ export const LinkPreviewChip: React.FC<LinkPreviewChipProps> = ({ url, status, p
 			) : (
 				<Link2 size={14} className="shrink-0" aria-hidden />
 			)}
-			<span className="min-w-0 flex-1 truncate" dir="auto">
+			<span className="align-ui-start min-w-0 flex-1 truncate" dir="auto">
 				{status === 'loading' ? t('linkPreview.loading') : title}
 			</span>
 			<button

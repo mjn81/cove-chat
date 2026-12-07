@@ -11,6 +11,7 @@ import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
 import { bytesToBase64 } from '@/ws';
 import { useAuthStore } from '@/store/store';
+import { useBubble } from '@/domains/messages/components/bubble-context';
 
 
 import { VoiceBubble } from './File/VoiceBubble';
@@ -40,6 +41,8 @@ interface FileMetadata {
 	thumb_ciphertext?: string;
 	thumb_nonce?: string;
 	as_document?: boolean;
+	title?: string;
+	artist?: string;
 	/** A GIF from the GIF picker: opened automatically and shown as a looping animation. */
 	gif?: boolean;
 }
@@ -57,6 +60,7 @@ const isAutoOpenAnimated = (m: FileMetadata) =>
 	m.size <= MAX_AUTO_OPEN_BYTES;
 
 export const FileBubble = memo(({ msg }: FileBubbleProps) => {
+	const bubble = useBubble();
 	const { t } = useTranslation();
 	const [meta, setMeta] = useState<FileMetadata | null>(null);
 	const [thumbUrl, setThumbUrl] = useState<string | null>(null);
@@ -324,13 +328,14 @@ export const FileBubble = memo(({ msg }: FileBubbleProps) => {
 	const isVideo = !isDocument && meta.mime.startsWith('video/');
 
 	return (
-		<div className="mt-2 group/bubble max-w-[400px]">
+		<div className={bubble ? 'group/bubble' : 'mt-2 group/bubble max-w-[400px]'}>
 			{isAudio ? (
 				<VoiceBubble
 					meta={meta}
 					channelId={msg.channel_id}
 					waveform={waveform}
 					handleDownload={handleDownload}
+					isVoiceNote={msg.type === 'voice'}
 				/>
 			) : isImage || isVideo ? (
 				<ImageVideoBubble
@@ -357,6 +362,7 @@ export const FileBubble = memo(({ msg }: FileBubbleProps) => {
 					isDecrypting={isDecrypting}
 					progress={progress}
 					handleDownload={handleDownload}
+					sentAt={msg.sent_at}
 				/>
 			)}
 

@@ -3,6 +3,7 @@ import { act, render, screen } from '@testing-library/react';
 import { useDirection } from '@radix-ui/react-direction';
 
 import i18n from '@/i18n';
+import { useAppStore } from '@/store/app.slice';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { AppDirection } from './app-direction';
 
@@ -60,5 +61,24 @@ describe('AppDirection', () => {
 		expect(screen.getByTestId('dir')).toHaveTextContent('rtl');
 		await act(() => i18n.changeLanguage('en'));
 		expect(screen.getByTestId('dir')).toHaveTextContent('ltr');
+	});
+
+	it('applies a forced layout direction instantly to Radix and <html dir>, whatever the language', async () => {
+		render(
+			<AppDirection>
+				<Probe />
+			</AppDirection>,
+		);
+		await act(async () => useAppStore.getState().setLayoutDirection('rtl'));
+		expect(screen.getByTestId('dir')).toHaveTextContent('rtl');
+		expect(document.documentElement.dir).toBe('rtl');
+		await act(() => i18n.changeLanguage('ar'));
+		await act(async () => useAppStore.getState().setLayoutDirection('ltr'));
+		expect(screen.getByTestId('dir')).toHaveTextContent('ltr');
+		expect(document.documentElement.dir).toBe('ltr');
+		await act(async () => useAppStore.getState().setLayoutDirection('language'));
+		expect(document.documentElement.dir).toBe('rtl');
+		await act(() => i18n.changeLanguage('en'));
+		expect(document.documentElement.dir).toBe('ltr');
 	});
 });

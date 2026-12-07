@@ -299,6 +299,7 @@ export const CustomVideoPlayer: React.FC<CustomVideoPlayerProps> = ({
 
 	return (
 		<div
+			dir="ltr"
 			ref={containerRef}
 			tabIndex={0}
 			onKeyDown={handleKeyDown}
@@ -482,7 +483,7 @@ export const CustomVideoPlayer: React.FC<CustomVideoPlayerProps> = ({
 									className="flex items-center justify-center w-12 h-7 rounded-md hover:bg-white/15 transition-colors cursor-pointer text-white"
 									title={t('chat.playback_speed')}
 								>
-									<span className="text-xs font-bold font-mono tabular-nums text-primary">
+									<span className="text-xs font-bold font-mono tabular-nums text-link">
 										{playbackRate.toFixed(1)}x
 									</span>
 								</button>
@@ -511,7 +512,7 @@ export const CustomVideoPlayer: React.FC<CustomVideoPlayerProps> = ({
 													thumbClassName="h-3.5 w-3.5 bg-primary border-none shadow-sm rounded-full"
 												/>
 											</div>
-											<span className="text-[10px] font-bold font-mono tabular-nums text-primary">
+											<span className="text-[10px] font-bold font-mono tabular-nums text-link">
 												{playbackRate.toFixed(1)}x
 											</span>
 										</div>

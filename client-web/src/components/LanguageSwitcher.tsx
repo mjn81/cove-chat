@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { RTL_LANGUAGES } from '@/i18n';
+import { languageDirection } from '@/i18n/direction';
 
 const LANGUAGES = [
 	{ code: 'en', label: 'English', flag: '🇬🇧' },
@@ -38,10 +38,10 @@ export default function LanguageSwitcher() {
 						fontSize: '13px',
 						color:
 							i18n.language === lang.code
-								? 'var(--color-text-primary)'
+								? 'var(--color-text-link)'
 								: 'var(--color-text-muted)',
 						transition: 'all var(--transition)',
-						direction: RTL_LANGUAGES.has(lang.code) ? 'rtl' : 'ltr',
+						direction: languageDirection(lang.code),
 					}}
 				>
 					{lang.flag} {lang.code.toUpperCase()}

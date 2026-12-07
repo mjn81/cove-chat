@@ -5,6 +5,13 @@
 @font-face {
   font-family: 'Vazirmatn';
   src: url('/Vazirmatn-VariableFont_wght.ttf') format('truetype');
+  /* Vazirmatn's vertical metrics (ascent 1.025em, descent 0.537em) put capital letters 0.12em above the middle of a
+     line box, so text looked high in every fixed-height control (the composer was 2px high at 15px). These overrides
+     keep the same total height but split it so the cap height is centred: ascent = (S + cap) / 2, descent =
+     (S - cap) / 2 with S = 1.562em and cap = 0.719em. */
+  ascent-override: 114.05%;
+  descent-override: 42.15%;
+  line-gap-override: 0%;
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
@@ -14,34 +21,44 @@
   :root,
   .dark {
     color-scheme: dark;
-    --background: 20 5% 12%; /* #201E1D */
-    --foreground: 25 10% 92%; /* #EDEAE8 */
+    /* Warm charcoal surfaces (brown-grey, not blue-grey) in three clearly separated steps: sidebars (popover) < chat (background) < bars and cards. */
+    --background: 24 16% 6%; /* #120F0D chat area */
+    --foreground: 33 27% 94%; /* #F3EFEA */
 
-    --card: 20 5% 16%; /* #2B2827 */
-    --card-foreground: 25 10% 92%; /* #EDEAE8 */
+    --card: 30 10% 12%; /* #211E1B bars, footers, cards */
+    --card-foreground: 33 27% 94%;
 
-    --popover: 20 5% 9%; /* #181716 */
-    --popover-foreground: 25 10% 92%; /* #EDEAE8 */
+    --popover: 30 10% 12%; /* #211E1B sidebars, menus */
+    --popover-foreground: 33 27% 94%;
 
-    --primary: 13 62% 66%; /* #DE8A73 terracotta, 6.6:1 with --primary-foreground */
-    --primary-foreground: 14 53% 11%; /* #2A140D */
+    --primary: 15 33% 48%; /* #A36753 badges and buttons, 4.5:1 with white */
+    --primary-foreground: 0 0% 100%; /* #FFFFFF */
 
-    --secondary: 20 5% 16%; /* #2B2827 */
-    --secondary-foreground: 25 10% 92%; /* #EDEAE8 */
+    --secondary: 30 10% 15%; /* #2B2723 */
+    --secondary-foreground: 33 27% 94%;
 
-    --muted: 20 5% 16%; /* #2B2827 */
-    --muted-foreground: 22 6% 68%; /* #B2ACA9 */
+    --muted: 30 10% 15%; /* #2B2723 */
+    --muted-foreground: 33 10% 65%; /* #B0A89E */
 
-    --accent: 20 5% 21%; /* #383533 */
-    --accent-foreground: 25 10% 92%; /* #EDEAE8 */
+    --accent: 33 9% 19%; /* #35312C hover; at least 1.15:1 against every surface above */
+    --accent-foreground: 33 27% 94%;
 
     --destructive: 355 83% 66%; /* #F0616D */
     --draft: var(--destructive); /* "Draft:" prefix in the chat list; follows the theme danger colour so it keeps its contrast */
     --destructive-foreground: 0 0% 100%;
 
-    --border: 20 4% 25%; /* #434140 */
-    --input: 20 4% 25%; /* #434140 */
-    --ring: 13 62% 66%;
+    --border: 30 10% 19%; /* #36312C */
+    --input: 30 10% 44%; /* field / search / switch boundary: 3:1 against every surface it touches (WCAG 1.4.11) */
+    --ring: 13 59% 63%; /* #D9826A */
+
+    /* Resting edge of fields and bubbles: the solid --input / --*-border token at this alpha (a soft hairline). Hover and focus use the solid token and the ring, which carry WCAG 1.4.11. */
+    --field-edge-alpha: 0.45;
+    /* Telegram Web A bubble depth: box-shadow 0 1px 2px var(--color-default-shadow), #1010109c in the dark theme (themes.json:36, message-content.scss:458). */
+    --bubble-shadow: 0 1px 2px rgb(16 16 16 / 0.612);
+
+    --state-hover-mix: 12%; /* share of --foreground mixed into a surface for its hover / selected tokens, see below */
+    --state-hover-chat-mix: 6%; /* translucent hover of a chat message row, so the wallpaper stays visible through it */
+    --state-selected-mix: 22%;
 
     --mention-background: 38 44% 16%; /* #3B2E17 */
     --mention-foreground: 39 88% 68%; /* #F5C265 */
@@ -53,40 +70,53 @@
     --warning-foreground: 40 100% 8%;
     --overlay: 0 0% 0%; /* scrim / controls drawn over video and images; use with an opacity suffix, e.g. bg-overlay/60 */
     --overlay-foreground: 0 0% 100%;
+    --link: 13 59% 63%; /* #D9826A links and icons on the dark surfaces */
+    --message-own: 13 33% 49%; /* #A66654 */
+    --message-own-foreground: 0 0% 100%;
+    --message-incoming: 30 10% 12%; /* #211E1B */
+    --message-incoming-foreground: 33 27% 94%;
+    --message-incoming-border: 30 10% 29%; /* 1px outline of an incoming bubble: clear against its fill and the chat background */
+    --message-own-border: 13 33% 33%; /* 1px outline of an own bubble: a deeper shade of its fill */
+    --tick: 0 0% 100%; /* read ticks */
 
     --radius: 0.625rem;
   }
 
   .light {
     color-scheme: light;
-    --background: 0 0% 100%; /* #FFFFFF */
-    --foreground: 24 16% 11%; /* #201B17 */
+    --background: 45 17% 95%; /* #F5F4F1 chat area */
+    --foreground: 30 18% 11%; /* #211C17 warm near-black */
 
-    --card: 30 20% 96%; /* #F7F5F3 sidebar / panels */
-    --card-foreground: 24 16% 11%;
+    --card: 0 0% 100%; /* #FFFFFF bars / panels */
+    --card-foreground: 30 18% 11%;
 
-    --popover: 0 0% 100%; /* #FFFFFF */
-    --popover-foreground: 24 16% 11%;
+    --popover: 0 0% 100%; /* #FFFFFF sidebars, menus */
+    --popover-foreground: 30 18% 11%;
 
-    --primary: 12 58% 45%; /* #B54B30 terracotta, 4.8:1 with white; also readable as link text on --background and --card */
+    --primary: 12 44% 49%; /* #B45C46 terracotta, 4.6:1 with white (buttons, badges) */
     --primary-foreground: 0 0% 100%; /* #FFFFFF */
 
-    --secondary: 30 20% 96%; /* #F7F5F3 */
-    --secondary-foreground: 24 16% 11%;
+    --secondary: 40 16% 93%; /* #F0EEEA */
+    --secondary-foreground: 30 18% 11%;
 
-    --muted: 30 20% 96%; /* #F7F5F3 */
-    --muted-foreground: 26 9% 40%; /* #6F655D */
+    --muted: 40 16% 93%; /* #F0EEEA */
+    --muted-foreground: 33 10% 36%; /* #665E54 */
 
-    --accent: 30 18% 92%; /* #EEEBE7 hover */
-    --accent-foreground: 24 16% 11%;
+    --accent: 38 18% 88%; /* #E6E2DB hover; at least 1.15:1 against every surface above */
+    --accent-foreground: 30 18% 11%;
 
     --destructive: 0 68% 48%; /* #CE2727 */
     --draft: var(--destructive); /* "Draft:" prefix in the chat list; follows the theme danger colour so it keeps its contrast */
     --destructive-foreground: 0 0% 100%;
 
-    --border: 30 16% 88%; /* #E5E1DC */
-    --input: 30 16% 88%;
-    --ring: 12 58% 45%;
+    --border: 39 14% 80%; /* #D3CEC5 */
+    --input: 39 14% 50%; /* field / search / switch boundary: 3:1 against every surface it touches (WCAG 1.4.11) */
+    --ring: 13 42% 43%; /* #9C5440 */
+
+    --state-hover-mix: 12%;
+    --state-hover-chat-mix: 5%;
+    --bubble-shadow: 0 1px 2px rgb(114 114 114 / 0.25); /* #72727240, Telegram light (_variables.scss:250) */
+    --state-selected-mix: 22%;
 
     --mention-background: 45 100% 88%; /* #FFF0C2 */
     --mention-foreground: 39 100% 27%; /* #8A5A00 */
@@ -98,6 +128,14 @@
     --warning-foreground: 0 0% 100%;
     --overlay: 0 0% 0%; /* scrim / controls drawn over video and images; use with an opacity suffix, e.g. bg-overlay/60 */
     --overlay-foreground: 0 0% 100%;
+    --link: 13 42% 43%; /* #9C5440 links and icons: the accent darkened to 4.5:1 on the chat area */
+    --message-own: 14 50% 88%; /* #F0D9D2, 1.2:1 against the chat area so it reads as a bubble */
+    --message-own-foreground: 30 18% 11%;
+    --message-incoming: 0 0% 100%; /* #FFFFFF */
+    --message-incoming-foreground: 30 18% 11%;
+    --message-incoming-border: 39 14% 62%; /* 1px outline of an incoming bubble: clear against its fill and the chat background */
+    --message-own-border: 14 50% 67%; /* 1px outline of an own bubble: a deeper shade of its fill */
+    --tick: 13 42% 43%; /* read ticks */
   }
 
   .whisper-mode {
@@ -118,8 +156,16 @@
     --destructive: 359 83% 66%;
     --draft: var(--destructive); /* "Draft:" prefix in the chat list; follows the theme danger colour so it keeps its contrast */
     --destructive-foreground: 0 0% 100%;
+    --link: 0 0% 95%;
+    --tick: 0 0% 95%;
+    --message-own: 0 0% 20%;
+    --message-own-foreground: 0 0% 93%;
+    --message-incoming: 0 0% 11%;
+    --message-incoming-foreground: 0 0% 93%;
+    --message-incoming-border: 0 0% 28%; /* 1px outline of an incoming bubble: clear against its fill and the chat background */
+    --message-own-border: 0 0% 36%; /* 1px outline of an own bubble: a deeper shade of its fill */
     --border: 0 0% 20%; /* #333333 */
-    --input: 0 0% 20%;
+    --input: 0 0% 46%;
     --ring: 0 0% 40%;
   }
 
@@ -141,10 +187,44 @@
     --destructive: 359 83% 66%;
     --draft: var(--destructive); /* "Draft:" prefix in the chat list; follows the theme danger colour so it keeps its contrast */
     --destructive-foreground: 0 0% 100%;
+    --link: 0 0% 95%;
+    --tick: 0 0% 95%;
+    --message-own: 0 0% 22%;
+    --message-own-foreground: 0 0% 93%;
+    --message-incoming: 0 0% 13%;
+    --message-incoming-foreground: 0 0% 93%;
+    --message-incoming-border: 0 0% 30%; /* 1px outline of an incoming bubble: clear against its fill and the chat background */
+    --message-own-border: 0 0% 38%; /* 1px outline of an own bubble: a deeper shade of its fill */
     --border: 0 0% 22%;
-    --input: 0 0% 22%;
+    --input: 0 0% 46%;
     --ring: 0 0% 40%;
   }
+}
+
+/*
+ * Hover and selected fills, one pair per surface, derived from the live theme tokens so every theme (and whisper
+ * mode) gets a step that is visible on that surface: the foreground colour is mixed into the surface. The mix shares
+ * are set per mode above and checked by hover-tokens.test.ts (at least 1.15:1 against the surface).
+ * Use: hover:bg-hover-popover on sidebars and menus, hover:bg-hover-card on bars, hover:bg-hover-chat (translucent, the wallpaper shows through) on message rows, hover:bg-hover elsewhere in the chat.
+ */
+:root,
+.dark,
+.light,
+.whisper-mode {
+  --hover: color-mix(in srgb, hsl(var(--foreground)) var(--state-hover-mix), hsl(var(--background)));
+  --hover-chat: color-mix(in srgb, hsl(var(--foreground)) var(--state-hover-chat-mix, 5%), transparent);
+  --hover-card: color-mix(in srgb, hsl(var(--foreground)) var(--state-hover-mix), hsl(var(--card)));
+  --hover-popover: color-mix(in srgb, hsl(var(--foreground)) var(--state-hover-mix), hsl(var(--popover)));
+  --selected: color-mix(in srgb, hsl(var(--foreground)) var(--state-selected-mix), hsl(var(--background)));
+  --selected-card: color-mix(in srgb, hsl(var(--foreground)) var(--state-selected-mix), hsl(var(--card)));
+  --selected-popover: color-mix(in srgb, hsl(var(--foreground)) var(--state-selected-mix), hsl(var(--popover)));
+  /* Message swipe fills (white icon on top): reply follows the accent, forward is a second, cooler colour. */
+  --swipe-reply: var(--primary); /* the accent, which carries white text in every built-in palette */
+  --swipe-forward: 212 82% 46%;
+}
+/* Whisper mode's accent is near-white, which would hide the white icon. */
+.whisper-mode {
+  --swipe-reply: 12 70% 46%;
 }
 
 @layer base {
@@ -204,6 +284,26 @@
   [aria-disabled="true"] * {
     cursor: not-allowed !important;
   }
+
+  /* A message row is "disabled" for its context menu while selecting, but it is not a dead control: it is the
+     click target that toggles the selection, so it shows the pointer, never the not-allowed block. */
+  [data-message-row][data-disabled],
+  [data-message-row][data-disabled] * {
+    cursor: default !important;
+  }
+  [data-message-row][data-selecting],
+  [data-message-row][data-selecting] * {
+    cursor: pointer !important;
+  }
+
+  /* The seen / delivery tick stays put while its message is swiped: it cancels the row's own offset. The spring
+     back animates with the row (the row only has a transition when it is not being dragged). */
+  .swipe-fixed {
+    transform: translateX(calc(var(--swipe-x, 0px) * -1));
+  }
+  [data-swiping='false'] .swipe-fixed {
+    transition: transform 200ms ease-out;
+  }
 }
 
 /* Slim scrollbars: invisible track, thumb that darkens on hover. Chromium/WebView2 use the -webkit rules;
@@ -239,6 +339,25 @@
   .safe-bottom {
     padding-bottom: env(safe-area-inset-bottom);
   }
+}
+
+/*
+ * User text (`dir="auto"`) keeps its own paragraph direction, so Latin sentences keep their final punctuation at the
+ * end, and aligns by that direction: an English message in an Arabic UI is left to right and left-aligned, Arabic
+ * text is right-aligned. Only the message's placement (avatar, name, side) follows the UI direction.
+ */
+.align-ui-start {
+  text-align: start; /* with dir="auto": Latin text aligns left, Arabic text right, whatever the UI language */
+}
+
+/* Hides the native scrollbar so content spans the full width; pair with <OverlayScrollbar />. Unlayered on purpose,
+   so it beats the `*` fallback above in Firefox. */
+.scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
 }
 
 /* Hide scrollbars on mobile for a cleaner look */
@@ -332,6 +451,12 @@ input::-ms-clear {
  * muted surface where backdrop-filter is missing or the user prefers reduced transparency.
  */
 @layer components {
+  /* The "beginning of this chat" block is plain text, so over a photo background it sits on a card-coloured panel. */
+  [data-chat-photo] [data-chat-intro] {
+    background-color: hsl(var(--card) / var(--chat-pill-alpha, 0.92));
+    border-radius: 1.25rem;
+    border-bottom-width: 0;
+  }
   .bot-glass {
     background-color: hsl(var(--foreground) / 0.09);
     -webkit-backdrop-filter: blur(14px) saturate(1.4);
@@ -417,4 +542,92 @@ html[data-app-idle] :is(.animate-spin, .animate-pulse, .animate-bounce, .animate
 ::highlight(search-match) {
   background-color: hsl(var(--primary) / 0.25);
   color: inherit;
+}
+
+/*
+ * Links and mentions inside the user's own bubble use the bubble's text colour: the link colour is tuned for the
+ * page and bars, and would not reach contrast on the own-message colour. Unlayered, so it beats the utilities.
+ */
+[data-bubble='own'] a,
+[data-bubble='own'] .text-link {
+  color: inherit;
+}
+[data-bubble='own'] a {
+  text-decoration: underline;
+}
+[data-bubble='own'] .text-foreground,
+[data-bubble='own'] .text-muted-foreground {
+  color: inherit;
+}
+[data-bubble='own'] .text-muted-foreground {
+  opacity: 0.8;
+}
+
+/* The swipe strip (see SwipeIndicator and paintSwipe): a fixed-width fill that slides in by transform only. */
+.swipe-strip {
+  background: hsl(var(--swipe-reply));
+}
+.swipe-strip[data-side='reply'] {
+  right: 0;
+}
+.swipe-strip[data-side='forward'] {
+  left: 0;
+  background: hsl(var(--swipe-forward));
+}
+.swipe-strip-icon {
+  transition: opacity 150ms ease-out, transform 150ms ease-out;
+}
+.swipe-strip[data-side='reply'] .swipe-strip-icon {
+  left: 0;
+}
+.swipe-strip[data-side='forward'] .swipe-strip-icon {
+  right: 0;
+}
+.swipe-strip[data-side='forward'] .swipe-icon-reply,
+.swipe-strip[data-side='reply'] .swipe-icon-forward {
+  display: none;
+}
+.swipe-strip[data-side='forward'] .swipe-icon-forward {
+  display: flex;
+}
+
+/* While a theme switch lands (two frames, set by the theme engine) nothing animates its colours. */
+.theme-switching,
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
+}
+
+/* The chat wallpaper (see ChatBackgroundPattern), three hooks a theme can set to any CSS background value:
+     --chat-background       the base layer (a calm near-solid colour, a gradient or an image)
+     --chat-pattern-fill     what the doodle pattern shapes are filled with (the gradient shows through the doodles only)
+     --chat-pattern-opacity  how strongly the filled pattern shows (0 to 1)
+   Cove and Telegram carry a gradient; every other theme paints its flat background and the foreground tint it always had.
+   The values are mirrored in domains/themes/data/chat-gradients.ts (a test keeps them in sync). */
+:root,
+.dark {
+  --chat-background: hsl(24 16% 6%);
+  --chat-pattern-fill: linear-gradient(135deg, hsl(14 54% 44%) 0%, hsl(38 55% 42%) 33%, hsl(326 40% 44%) 67%, hsl(176 42% 38%) 100%);
+  --chat-pattern-opacity: 0.34;
+}
+.light {
+  --chat-background: hsl(36 36% 93%);
+  --chat-pattern-fill: linear-gradient(135deg, hsl(12 52% 50%) 0%, hsl(36 55% 50%) 33%, hsl(326 40% 52%) 67%, hsl(176 40% 42%) 100%);
+  --chat-pattern-opacity: 0.42;
+}
+[data-cove-theme] {
+  --chat-background: hsl(var(--background));
+  --chat-pattern-fill: initial;
+  --chat-pattern-opacity: initial;
+}
+.dark[data-cove-theme='telegram'] {
+  --chat-background: hsl(240 22% 8%);
+  --chat-pattern-fill: linear-gradient(135deg, hsl(240 46% 52%) 0%, hsl(276 42% 50%) 33%, hsl(210 52% 48%) 67%, hsl(310 40% 48%) 100%);
+  --chat-pattern-opacity: 0.32;
+}
+.light[data-cove-theme='telegram'] {
+  --chat-background: hsl(104 30% 88%);
+  --chat-pattern-fill: linear-gradient(135deg, hsl(128 40% 36%) 0%, hsl(172 42% 36%) 33%, hsl(96 40% 40%) 67%, hsl(190 40% 40%) 100%);
+  --chat-pattern-opacity: 0.42;
 }

@@ -208,7 +208,7 @@ export const VoiceCallStage: React.FC<VoiceCallStageProps> = ({ channel }) => {
 								</div>
 							</ScreenContextMenu>
 							<div className="pointer-events-none absolute start-3 top-3 flex items-center gap-2 rounded-md bg-popover/80 px-2.5 py-1 text-xs font-medium text-foreground">
-								<Monitor size={13} className="text-primary" />
+								<Monitor size={13} className="text-link" />
 								<span className="truncate">{activeSpotlight.username}</span>
 								{!activeSpotlight.isLocal && participantTrackStates[activeSpotlight.userId]?.audio === false && (
 									<MicOff size={12} className="text-destructive" />

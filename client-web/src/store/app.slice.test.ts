@@ -16,6 +16,22 @@ beforeEach(() => {
 });
 
 describe('persisted settings migration', () => {
+	it('moves the old default wallpaper "none" of version 1 to the theme wallpaper, once', async () => {
+		await loadFromStorage({ state: { mode: 'dark', themeId: 'cove', chatBackground: 'none' }, version: 1 });
+		expect(useAppStore.getState().chatBackground).toBe('theme');
+	});
+
+	it('keeps a "none" chosen on the current version', async () => {
+		await loadFromStorage({ state: { mode: 'dark', themeId: 'cove', chatBackground: 'none' }, version: 2 });
+		expect(useAppStore.getState().chatBackground).toBe('none');
+	});
+
+	it('keeps a real wallpaper choice of an older version', async () => {
+		await loadFromStorage({ state: { mode: 'dark', themeId: 'cove', chatBackground: 'space' }, version: 1 });
+		expect(useAppStore.getState().chatBackground).toBe('space');
+	});
+
+
 	it('keeps an existing light user light, on Cove, with their wallpaper', async () => {
 		await loadFromStorage({ state: { theme: 'light', chatBackground: 'space', preferredMicId: 'abc' }, version: 0 });
 		const s = useAppStore.getState();
@@ -55,7 +71,7 @@ describe('persisted settings migration', () => {
 	it('writes the new shape and no longer the old `theme` field', async () => {
 		useAppStore.getState().setMode('light');
 		const stored = JSON.parse(localStorage.getItem(KEY) ?? '{}') as { state: Record<string, unknown>; version: number };
-		expect(stored.version).toBe(1);
+		expect(stored.version).toBe(2);
 		expect(stored.state.mode).toBe('light');
 		expect(stored.state).not.toHaveProperty('theme');
 	});
@@ -86,8 +102,9 @@ describe('actions', () => {
 		};
 		useAppStore.getState().selectTheme(withBg);
 		expect(useAppStore.getState().chatBackground).toBe('theme');
-		useAppStore.getState().selectTheme(getBuiltinTheme('cove')!);
-		expect(useAppStore.getState().chatBackground).toBe('none');
+		// Every theme carries at least the default pattern, so the choice stays "the theme's".
+		useAppStore.getState().selectTheme(getBuiltinTheme('nord')!);
+		expect(useAppStore.getState().chatBackground).toBe('theme');
 	});
 });
 
@@ -98,6 +115,6 @@ describe('resetTheme', () => {
 		useAppStore.getState().setChatBackground('space');
 		useAppStore.getState().resetTheme();
 		const s = useAppStore.getState();
-		expect([s.themeId, s.customTheme, s.chatBackground, s.mode, s.theme]).toEqual(['cove', null, 'none', 'light', 'light']);
+		expect([s.themeId, s.customTheme, s.chatBackground, s.mode, s.theme]).toEqual(['cove', null, 'theme', 'light', 'light']);
 	});
 });

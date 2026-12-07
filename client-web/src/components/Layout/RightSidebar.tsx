@@ -435,7 +435,7 @@ const MemberRow = memo(
 		const roleColor = isOwner(member.role)
 			? 'text-warning'
 			: member.role === ChannelRole.ADMIN
-				? 'text-primary'
+				? 'text-link'
 				: 'text-foreground';
 
 		return (
@@ -460,10 +460,10 @@ const MemberRow = memo(
 										/>
 									</div>
 									{!isCollapsed && (
-										<div className="flex flex-col flex-1 min-w-0">
+										<div className="flex flex-col flex-1 min-w-0 justify-center">
 											<div className="flex items-center gap-1.5 min-w-0">
 												<span
-													className={`text-[14px] font-medium leading-tight truncate ${member.status !== 'offline' ? roleColor : 'text-muted-foreground/50'}`}
+													className={`text-[14px] font-medium leading-5 truncate ${member.status !== 'offline' ? roleColor : 'text-muted-foreground/50'}`}
 												>
 													{member.username}
 												</span>
@@ -497,7 +497,7 @@ const MemberRow = memo(
 									className="gap-2 cursor-pointer"
 									onClick={() => onUpdateRole(member.id, ChannelRole.ADMIN)}
 								>
-									<Shield size={16} className="text-primary" />
+									<Shield size={16} className="text-link" />
 									{t('members.promote')}
 								</ContextMenuItem>
 							)}

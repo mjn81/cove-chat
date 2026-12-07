@@ -20,3 +20,8 @@ export function upperForUi(text: string): string {
 export function formatPercent(value: number): string {
 	return formatLocale() === 'tr-TR' ? `%${value}` : `${value}%`;
 }
+
+/** Keeps a left-to-right token (a domain, a version, a number) in reading order inside right-to-left text. */
+export function ltrIsolate(text: string): string {
+	return `\u2066${text}\u2069`;
+}

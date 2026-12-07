@@ -32,9 +32,9 @@ export const RelationshipCard = ({
 					<StatusDot status={status} className="absolute bottom-0 end-0 border-2 border-card" />
 				)}
 			</div>
-			<div className="min-w-0">
-				<div className="truncate text-sm font-bold text-foreground">{name}</div>
-				<div className="truncate text-xs text-muted-foreground">{subtitle}</div>
+			<div className="flex min-w-0 flex-col justify-center">
+				<div className="truncate text-sm font-bold leading-5 text-foreground">{name}</div>
+				<div className="mt-0.5 truncate text-xs leading-4 text-muted-foreground">{subtitle}</div>
 			</div>
 		</div>
 		<div className="flex shrink-0 items-center gap-1.5">{actions}</div>

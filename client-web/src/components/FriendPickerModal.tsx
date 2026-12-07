@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
+import { ltrIsolate } from '@/utils/locale';
 import { findDirectChannel } from '@/domains/channels/utils/direct-message';
 import { useTranslation } from 'react-i18next';
 import { Search, Send, Check, Loader2 } from 'lucide-react';
@@ -181,7 +182,7 @@ export const FriendPickerModal: React.FC<FriendPickerModalProps> = ({
 										/>
 									}
 									title={f.user?.username || t('channel.invite.friend_fallback')}
-									subtitle={`~${f.user?.domain || 'localhost'}`}
+									subtitle={ltrIsolate(`~${f.user?.domain || 'localhost'}`)}
 									trailing={
 										<span
 											aria-hidden="true"

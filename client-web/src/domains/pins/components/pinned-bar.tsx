@@ -44,7 +44,7 @@ export const PinnedBar = memo(function PinnedBar({ channel, onJump }: PinnedBarP
 
 	return (
 		<>
-			<div className="relative z-10 flex shrink-0 items-center gap-1 border-b border-border/50 bg-background/95 ps-1 pe-2">
+			<div className="relative z-10 flex h-[52px] shrink-0 items-center gap-1 border-b border-border/50 bg-background/95 pe-3">
 				<button
 					type="button"
 					onClick={() => {
@@ -52,14 +52,14 @@ export const PinnedBar = memo(function PinnedBar({ channel, onJump }: PinnedBarP
 						setIndex(nextPinIndex(current, pins.length));
 					}}
 					aria-label={t('chat.pins.jump')}
-					className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5 text-start transition-colors hover:bg-accent"
+					className="flex h-full min-w-0 flex-1 items-center gap-2 ps-3 text-start transition-colors hover:bg-hover"
 				>
 					<span className="h-8 w-0.5 shrink-0 rounded-full bg-primary" aria-hidden />
 					<span className="min-w-0 flex-1">
-						<span className="block text-xs font-medium text-primary">
+						<span className="block text-xs font-medium text-link">
 							{t('chat.pins.counter', { current: pos.current, total: pos.total })}
 						</span>
-						<span dir="auto" className="block truncate text-sm text-foreground">
+						<span dir="auto" className="align-ui-start block truncate text-sm text-foreground">
 							<EmojiText text={label(shown)} />
 						</span>
 					</span>
@@ -113,9 +113,9 @@ export function PinnedList({ channel, pins, open, onOpenChange, onJump }: Pinned
 							<button
 								type="button"
 								onClick={() => onJump(p.message_id)}
-								className="min-w-0 flex-1 rounded-md text-start transition-colors hover:bg-accent"
+								className="min-w-0 flex-1 rounded-md text-start transition-colors hover:bg-hover-popover"
 							>
-								<span dir="auto" className="block truncate text-sm text-foreground">
+								<span dir="auto" className="align-ui-start block truncate text-sm text-foreground">
 									<EmojiText text={label(p)} />
 								</span>
 								<span className="block truncate text-xs text-muted-foreground">

@@ -153,7 +153,17 @@ describe('BUILTIN_THEMES apply without leaving stray properties', () => {
 		engine.apply(t, 'light');
 		for (let i = 0; i < root.style.length; i++) {
 			expect(root.style[i]).toMatch(/^--(?:[a-z-]+)$/);
-			expect(THEME_TOKEN_NAMES).toContain(root.style[i].slice(2));
+			if (!root.style[i].startsWith('--chat-pattern-')) expect(THEME_TOKEN_NAMES).toContain(root.style[i].slice(2));
 		}
+	});
+});
+
+describe('theme switch', () => {
+	it('turns colour transitions off for the frames the switch lands in, then back on', async () => {
+		const engine = createThemeEngine(root);
+		engine.apply(nord, 'dark');
+		expect(root.classList.contains('theme-switching')).toBe(true);
+		await vi.advanceTimersByTimeAsync(100);
+		expect(root.classList.contains('theme-switching')).toBe(false);
 	});
 });

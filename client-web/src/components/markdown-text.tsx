@@ -62,7 +62,7 @@ export const CodeBlock: React.FC<{ value: string; lang?: string }> = ({ value, l
 					<span>{copied ? t('chat.copied') : t('chat.copy_code')}</span>
 				</button>
 			</div>
-			<pre className="m-0 overflow-x-auto px-2.5 pb-2 pt-1 font-mono text-[13px] leading-[18px] whitespace-pre select-text">
+			<pre dir="ltr" className="m-0 overflow-x-auto px-2.5 pb-2 pt-1 font-mono text-[13px] leading-[18px] whitespace-pre select-text">
 				<code>{value}</code>
 			</pre>
 		</div>
@@ -94,14 +94,14 @@ function renderInline(
 			case 'link':
 				// noopener/noreferrer: the target page must not reach window.opener or learn which chat linked it.
 				return (
-					<a key={key} href={n.href} target="_blank" rel="noopener noreferrer nofollow" className="text-primary hover:underline break-words">
+					<a key={key} href={n.href} target="_blank" rel="noopener noreferrer nofollow" dir="ltr" className="text-link hover:underline break-words [unicode-bidi:isolate]">
 						{renderInline(n.children, props, `${key}.`)}
 					</a>
 				);
 			case 'url':
 			case 'email':
 				return (
-					<a key={key} href={n.href} target="_blank" rel="noopener noreferrer nofollow" className="text-primary hover:underline break-all">
+					<a key={key} href={n.href} target="_blank" rel="noopener noreferrer nofollow" dir="ltr" className="text-link hover:underline [overflow-wrap:anywhere] [unicode-bidi:isolate]">
 						{n.value}
 					</a>
 				);
@@ -109,7 +109,7 @@ function renderInline(
 				return props.renderMention ? (
 					props.renderMention(n.value, key)
 				) : (
-					<span key={key} className="font-medium text-primary">
+					<span key={key} className="font-medium text-link">
 						{n.value}
 					</span>
 				);

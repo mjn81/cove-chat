@@ -23,7 +23,7 @@ export function BotMessage({ text, messageId, channelId, botId, botName, pending
 	return (
 		<div className={pending ? 'opacity-60' : ''}>
 			{body.text && (
-				<div className="whitespace-pre-wrap break-words text-[15px] leading-[22px] text-foreground/90" dir="auto">
+				<div className="align-ui-start whitespace-pre-wrap break-words text-[15px] leading-[22px] text-foreground/90" dir="auto">
 					<EmojiText text={body.text} em={1.25} />
 				</div>
 			)}

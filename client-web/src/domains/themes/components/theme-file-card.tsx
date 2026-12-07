@@ -63,7 +63,7 @@ export function ThemeFileCard({ fileName, size, loadBytes, onDownload, downloadi
 	if (state.status === 'loading') {
 		return (
 			<div className="flex w-full items-center gap-3 rounded-md border border-border bg-secondary p-3 text-sm text-muted-foreground">
-				<Loader2 size={18} className="shrink-0 animate-spin text-primary" />
+				<Loader2 size={18} className="shrink-0 animate-spin text-link" />
 				<span className="truncate">{t('themes.card.checking', { name: fileName })}</span>
 			</div>
 		);
@@ -106,7 +106,7 @@ export function ThemeFileCard({ fileName, size, loadBytes, onDownload, downloadi
 	return (
 		<div className="w-full space-y-3 rounded-md border border-border bg-secondary p-3">
 			<div className="flex items-start gap-2">
-				<Palette size={18} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
+				<Palette size={18} className="mt-0.5 shrink-0 text-link" aria-hidden="true" />
 				<div className="min-w-0 flex-1">
 					<div className="truncate text-sm font-semibold text-foreground">{name}</div>
 					<div className="truncate text-[11px] text-muted-foreground">

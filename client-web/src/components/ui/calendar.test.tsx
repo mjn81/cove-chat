@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 
 import i18n from '@/i18n';
+import { useAppStore } from '@/store/app.slice';
 import { Calendar } from './calendar';
 
 const day = (name: RegExp | string) => screen.getByRole('gridcell', { name });
@@ -118,10 +119,13 @@ describe('Calendar', () => {
 
 	describe('RTL languages', () => {
 		afterEach(async () => {
+			useAppStore.setState({ layoutDirection: 'language' });
 			await i18n.changeLanguage('en');
 		});
 
 		it('lays out right-to-left, swaps the horizontal arrows and localises names (Persian, Saturday first)', async () => {
+			// Farsi stays LTR on "Match language", so the RTL layout is the user's explicit choice here.
+			useAppStore.setState({ layoutDirection: 'rtl' });
 			await i18n.changeLanguage('fa');
 			const { container } = render(<Calendar value={new Date(2026, 9, 28)} onSelect={() => {}} autoFocus />);
 			expect(container.querySelector('[data-slot="calendar"]')).toHaveAttribute('dir', 'rtl');
@@ -136,5 +140,12 @@ describe('Calendar', () => {
 				new Intl.DateTimeFormat('fa-u-ca-gregory', { dateStyle: 'full' }).format(new Date(2026, 9, 29)),
 			);
 		}, 30_000);
+
+		it('follows the forced layout direction, not the language', async () => {
+			useAppStore.setState({ layoutDirection: 'ltr' });
+			await i18n.changeLanguage('ar');
+			const { container } = render(<Calendar value={new Date(2026, 9, 28)} onSelect={() => {}} />);
+			expect(container.querySelector('[data-slot="calendar"]')).toHaveAttribute('dir', 'ltr');
+		});
 	});
 });

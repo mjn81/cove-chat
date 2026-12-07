@@ -35,7 +35,7 @@ export function ChannelLinksList({ rows, memberNames, scanning, complete, failed
 						<div key={`${r.message.id}:${r.url}`} data-testid="link-row" className="flex min-w-0 items-center gap-3 py-2.5">
 							<span
 								aria-hidden
-								className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-base font-semibold text-primary"
+								className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-base font-semibold text-link"
 							>
 								{linkInitial(r.domain)}
 							</span>
@@ -46,8 +46,8 @@ export function ChannelLinksList({ rows, memberNames, scanning, complete, failed
 								title={t('channel.files.links_open')}
 								className="min-w-0 flex-1 text-start"
 							>
-								<span dir="auto" className="block truncate text-sm font-medium text-foreground hover:underline">{linkTitle(r)}</span>
-								<span dir="ltr" className="block truncate text-start text-xs text-primary">{r.domain}</span>
+								<span dir="auto" className="align-ui-start block truncate text-sm font-medium text-foreground hover:underline">{linkTitle(r)}</span>
+								<span dir="ltr" className="block truncate text-start text-xs text-link">{r.domain}</span>
 								<span className="block truncate text-xs text-muted-foreground">
 									{memberNames?.[r.message.sender_id] || r.message.sender_id}
 									{' · '}
