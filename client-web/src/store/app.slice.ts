@@ -12,6 +12,7 @@ import {
 } from '@/domains/themes/utils/theme-settings';
 
 export type SidebarTab = 'all' | 'dms' | 'channels';
+export type MessageLayout = 'bubbles' | 'rows';
 
 export interface AppSlice {
 	appVersion: string;
@@ -28,6 +29,8 @@ export interface AppSlice {
 	/** Snapshot of the selected installed theme (null for built-ins); see `ThemeSettings.customTheme`. */
 	customTheme: ThemeDefinition | null;
 	chatBackground: ChatBackgroundChoice;
+	/** How messages are drawn: chat bubbles (own on the trailing side) or flat full-width rows. */
+	messageLayout: MessageLayout;
 
 	isLeftSidebarOpen: boolean;
 	isRightSidebarOpen: boolean;
@@ -52,6 +55,7 @@ export interface AppSlice {
 	/** Back to the Cove theme and no chat background; the light/dark preference is kept. */
 	resetTheme: () => void;
 	setChatBackground: (bg: ChatBackgroundChoice) => void;
+	setMessageLayout: (layout: MessageLayout) => void;
 	setLeftSidebarOpen: (open: boolean) => void;
 	setRightSidebarOpen: (open: boolean) => void;
 	setSidebarTab: (tab: SidebarTab) => void;
@@ -75,6 +79,7 @@ export const useAppStore = create<AppSlice>()(
 			themeId: 'cove',
 			customTheme: null,
 			chatBackground: 'none',
+			messageLayout: 'bubbles',
 			isLeftSidebarOpen: false,
 			isRightSidebarOpen: false,
 			sidebarTab: 'all',
@@ -103,6 +108,7 @@ export const useAppStore = create<AppSlice>()(
 				set({ themeId: DEFAULT_THEME_ID, customTheme: null, theme: effectiveMode(mode, DEFAULT_THEME_ID, null), chatBackground: 'none' });
 			},
 			setChatBackground: (chatBackground) => set({ chatBackground }),
+			setMessageLayout: (messageLayout) => set({ messageLayout }),
 			setLeftSidebarOpen: (isLeftSidebarOpen) => set({ isLeftSidebarOpen }),
 			setRightSidebarOpen: (isRightSidebarOpen) => set({ isRightSidebarOpen }),
 			setSidebarTab: (sidebarTab) => set({ sidebarTab }),
@@ -132,6 +138,7 @@ export const useAppStore = create<AppSlice>()(
 				themeId: s.themeId,
 				customTheme: s.customTheme,
 				chatBackground: s.chatBackground,
+				messageLayout: s.messageLayout,
 				enableDesktopNotifications: s.enableDesktopNotifications,
 				enableNotificationSounds: s.enableNotificationSounds,
 				notifyEveryoneInMuted: s.notifyEveryoneInMuted,
@@ -144,6 +151,7 @@ export const useAppStore = create<AppSlice>()(
 					...current,
 					...(persisted as object),
 					...themeSettings,
+					messageLayout: (persisted as { messageLayout?: unknown } | null)?.messageLayout === 'rows' ? 'rows' : 'bubbles',
 					theme: effectiveMode(themeSettings.mode, themeSettings.themeId, themeSettings.customTheme),
 				};
 			},

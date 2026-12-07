@@ -2,6 +2,7 @@ import React from 'react';
 import { FileIcon, Loader2, Download } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { upperForUi } from '@/utils/locale';
+import { useBubble, useClaimBubble } from '@/domains/messages/components/bubble-context';
 
 interface GenericFileBubbleProps {
 	meta: any;
@@ -17,6 +18,30 @@ export const GenericFileBubble: React.FC<GenericFileBubbleProps> = ({
 	handleDownload,
 }) => {
 	const { t } = useTranslation();
+	const bubble = useBubble();
+	useClaimBubble(bubble, 'inline');
+	if (bubble) {
+		// Inside a bubble the file is plain content: an icon, the name and size, and the time at the bottom corner.
+		return (
+			<div className="relative flex w-[280px] max-w-full cursor-pointer items-center gap-3 select-none" onClick={() => handleDownload()} data-testid="file-bubble">
+				<div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${bubble.own ? 'bg-message-own-foreground text-message-own' : 'bg-primary text-primary-foreground'}`}>
+					{isDecrypting ? <Loader2 size={20} className="animate-spin" /> : <FileIcon size={20} />}
+				</div>
+				<div className="flex min-w-0 flex-1 flex-col gap-0.5">
+					<span className="truncate text-[15px] font-medium leading-5">{meta.name || t('chat.encrypted_file')}</span>
+					<span className="flex items-center gap-2 text-[12px] leading-4 opacity-80">
+						<span className="min-w-0 truncate"><bdi dir="ltr">{(meta.size / 1024).toFixed(1)} KB</bdi> • {meta.mime.split('/')[1]?.toUpperCase() || upperForUi(t('chat.media.file'))}</span>
+						<span className="ms-auto flex shrink-0 items-center gap-1 text-[11px]">{bubble.time}</span>
+					</span>
+				</div>
+				{isDecrypting && (
+					<div className="absolute -bottom-1 start-0 end-0 h-0.5 bg-[color-mix(in_srgb,currentColor_20%,transparent)]">
+						<div className="h-full bg-current transition-all" style={{ width: `${progress}%` }} />
+					</div>
+				)}
+			</div>
+		);
+	}
 	return (
 		<div
 			className="relative flex items-center gap-4 bg-secondary border border-border rounded-md p-3 w-full hover:bg-accent transition cursor-pointer group overflow-hidden"

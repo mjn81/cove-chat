@@ -9,6 +9,7 @@ import type { FetchedPage } from '../utils/link-preview-fetch';
 import { domainOf } from '@/lib/link-extract';
 import { safeHref } from '@/lib/markdown';
 import { useCryptoStore } from '@/store/crypto.slice';
+import { useBubble } from './bubble-context';
 
 interface LinkPreviewCardProps {
 	channelId: string;
@@ -71,8 +72,9 @@ export const LinkPreviewCard: React.FC<LinkPreviewCardProps> = ({ channelId, blo
 };
 
 /** The card itself: site name, title, description and an optional thumbnail, linking to the previewed page. */
-const PreviewCardView: React.FC<{ preview: LinkPreview; thumb: string | null }> = ({ preview, thumb }) => {
+export const PreviewCardView: React.FC<{ preview: LinkPreview; thumb: string | null }> = ({ preview, thumb }) => {
 	const { t } = useTranslation();
+	const inBubble = useBubble() !== null;
 	const href = safeHref(preview.url);
 	if (!href) return null;
 	const site = preview.site || domainOf(preview.url);
@@ -83,10 +85,15 @@ const PreviewCardView: React.FC<{ preview: LinkPreview; thumb: string | null }> 
 			rel="noopener noreferrer nofollow"
 			aria-label={t('linkPreview.card_label', { title: preview.title || site })}
 			data-testid="link-preview-card"
-			className="mt-1.5 flex max-w-[360px] min-w-0 gap-3 overflow-hidden rounded-lg border-s-4 border-primary/70 bg-black/5 p-2 text-start no-underline hover:bg-black/10 dark:bg-white/5 dark:hover:bg-white/10"
+			className={
+				inBubble
+					? // The bubble is the card: an accent bar, the text and the picture, no box of its own.
+						'mt-1 flex max-w-[360px] min-w-0 gap-3 border-s-[3px] border-link ps-2.5 text-start no-underline'
+					: 'mt-1.5 flex max-w-[360px] min-w-0 gap-3 overflow-hidden rounded-lg border-s-4 border-primary/70 bg-black/5 p-2 text-start no-underline hover:bg-black/10 dark:bg-white/5 dark:hover:bg-white/10'
+			}
 		>
 			<span className="flex min-w-0 flex-1 flex-col gap-0.5">
-				<span dir="auto" className="align-ui-start truncate text-xs font-medium text-primary">{site}</span>
+				<span dir="auto" className="align-ui-start truncate text-xs font-medium text-link">{site}</span>
 				{preview.title && <span dir="auto" className="align-ui-start line-clamp-2 break-words text-sm font-semibold text-foreground">{preview.title}</span>}
 				{preview.desc && <span dir="auto" className="align-ui-start line-clamp-3 break-words text-xs text-muted-foreground">{preview.desc}</span>}
 			</span>

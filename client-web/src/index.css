@@ -112,7 +112,7 @@
     --overlay: 0 0% 0%; /* scrim / controls drawn over video and images; use with an opacity suffix, e.g. bg-overlay/60 */
     --overlay-foreground: 0 0% 100%;
     --link: 13 42% 43%; /* #9C5440 links and icons: the accent darkened to 4.5:1 on the chat area */
-    --message-own: 11 44% 93%; /* #F5E8E5 */
+    --message-own: 14 50% 88%; /* #F0D9D2, 1.2:1 against the chat area so it reads as a bubble */
     --message-own-foreground: 30 18% 11%;
     --message-incoming: 0 0% 100%; /* #FFFFFF */
     --message-incoming-foreground: 30 18% 11%;
@@ -512,4 +512,23 @@ html[data-app-idle] :is(.animate-spin, .animate-pulse, .animate-bounce, .animate
 ::highlight(search-match) {
   background-color: hsl(var(--primary) / 0.25);
   color: inherit;
+}
+
+/*
+ * Links and mentions inside the user's own bubble use the bubble's text colour: the link colour is tuned for the
+ * page and bars, and would not reach contrast on the own-message colour. Unlayered, so it beats the utilities.
+ */
+[data-bubble='own'] a,
+[data-bubble='own'] .text-link {
+  color: inherit;
+}
+[data-bubble='own'] a {
+  text-decoration: underline;
+}
+[data-bubble='own'] .text-foreground,
+[data-bubble='own'] .text-muted-foreground {
+  color: inherit;
+}
+[data-bubble='own'] .text-muted-foreground {
+  opacity: 0.8;
 }

@@ -3,6 +3,8 @@ import { Play, Pause, Loader2, Download } from 'lucide-react';
 import { voicePlayer } from '@/lib/voicePlayer';
 import { useVoicePlayer } from '@/hooks/useVoicePlayer';
 import { useTranslation } from 'react-i18next';
+import { useBubble, useClaimBubble } from '@/domains/messages/components/bubble-context';
+import { placeholderWaveform } from '@/domains/messages/utils/placeholder-waveform';
 
 interface FileMetadata {
 	file_id: string;
@@ -63,6 +65,46 @@ export const VoiceBubble: React.FC<VoiceBubbleProps> = ({
 
 	const displayDuration =
 		isActive && duration > 0 ? duration : meta.duration || 0;
+
+	const bubble = useBubble();
+	useClaimBubble(bubble, 'inline');
+	if (bubble) {
+		const bars = waveform ?? placeholderWaveform(meta.file_id);
+		return (
+			<div className="flex w-[260px] max-w-full select-none flex-col gap-1" onClick={(e) => e.stopPropagation()} data-testid="voice-bubble">
+				<div dir="ltr" className="flex items-center gap-3">
+					<button
+						onClick={handleClick}
+						disabled={thisLoading}
+						className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition active:scale-95 ${bubble.own ? 'bg-message-own-foreground text-message-own' : 'bg-primary text-primary-foreground'}`}
+					>
+						{thisLoading ? <Loader2 size={20} className="animate-spin" /> : thisPlaying ? <Pause size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" className="ms-0.5" />}
+					</button>
+					<div className="flex h-8 min-w-0 flex-1 items-center gap-[2px]">
+						{bars.map((peak, i) => {
+							const played = isActive && progress > i / bars.length;
+							return (
+								<div
+									key={i}
+									className={`w-[3px] flex-1 rounded-full transition-colors duration-75 ${played ? (bubble.own ? 'bg-message-own-foreground' : 'bg-link') : 'bg-current opacity-30'}`}
+									style={{ height: `${Math.max(15, peak)}%` }}
+								/>
+							);
+						})}
+					</div>
+				</div>
+				<div className="flex items-center gap-2 ps-14 text-[11px] leading-none">
+					<span className="font-medium tabular-nums opacity-80">
+						<bdi dir="ltr">{formatTime(isActive && currentTime > 0 ? currentTime : displayDuration)}</bdi>
+					</span>
+					<button onClick={(e) => { e.stopPropagation(); handleDownload(); }} className="opacity-70 transition hover:opacity-100" title={t('chat.download_voice')}>
+						<Download size={13} />
+					</button>
+					<span className="ms-auto flex items-center gap-1 opacity-80">{bubble.time}</span>
+				</div>
+			</div>
+		);
+	}
 
 	return (
 		<div

@@ -14,17 +14,20 @@ export function DeliveryStatus({
 	msg,
 	domain,
 	inline = true,
+	tone,
 }: {
 	msg: Pick<Message, 'delivery' | 'delivery_error'>;
 	domain: string;
 	inline?: boolean;
+	/** Inside a message bubble or over a picture: the colour follows the surrounding text. */
+	tone?: 'bubble' | 'overlay';
 }) {
 	const { t } = useTranslation();
 	if (msg.delivery === 'delivered') {
 		const label = t('federation.delivery.delivered', { domain });
 		return (
 			<span
-				className={`text-muted-foreground/70 ${inline ? 'float-end relative top-[2px] ms-1 inline-flex select-none' : 'mt-0.5 flex'}`}
+				className={`${tone ? (tone === 'bubble' ? 'opacity-70' : '') : 'text-muted-foreground/70'} ${inline ? 'float-end relative top-[2px] ms-1 inline-flex select-none' : tone ? 'flex' : 'mt-0.5 flex'}`}
 				title={label}
 			>
 				<CheckCheck size={12} aria-hidden />
@@ -35,7 +38,7 @@ export function DeliveryStatus({
 	if (msg.delivery === 'pending') {
 		return (
 			<span
-				className={`text-[10px] text-muted-foreground ${inline ? 'float-end relative top-[1px] ms-1 inline-flex max-w-[70%] select-none items-center gap-1' : 'mt-0.5 flex items-center gap-1'}`}
+				className={`text-[10px] ${tone ? '' : 'text-muted-foreground'} ${inline ? 'float-end relative top-[1px] ms-1 inline-flex max-w-[70%] select-none items-center gap-1' : 'mt-0.5 flex items-center gap-1'}`}
 				title={t('federation.delivery.pending', { domain })}
 			>
 				<Clock size={10} aria-hidden className="shrink-0" />

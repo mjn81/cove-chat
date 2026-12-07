@@ -1,10 +1,13 @@
 import { useTranslation } from 'react-i18next';
 import { Check } from 'lucide-react';
+import { useAppStore } from '@/store/store';
 import { ChatBackgroundPicker } from '@/domains/themes/components/chat-background-picker';
 import { ThemesSection } from '@/domains/themes/components/themes-section';
 
 export const AppearanceTab = () => {
 	const { t, i18n } = useTranslation();
+	const messageLayout = useAppStore((s) => s.messageLayout);
+	const setMessageLayout = useAppStore((s) => s.setMessageLayout);
 
 	const changeLanguage = (lng: string) => {
 		i18n.changeLanguage(lng);
@@ -26,6 +29,31 @@ export const AppearanceTab = () => {
 					</h3>
 					<ChatBackgroundPicker />
 					<p className="text-[11px] text-muted-foreground mt-2">{t('settings.chat_bg_hint')}</p>
+				</section>
+
+				{/* Message layout */}
+				<section>
+					<h3 className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider mb-3">
+						{t('settings.message_layout')}
+					</h3>
+					<div role="radiogroup" aria-label={t('settings.message_layout')} className="grid grid-cols-2 gap-1 rounded-xl bg-card p-1">
+						{(['bubbles', 'rows'] as const).map((id) => (
+							<button
+								key={id}
+								type="button"
+								role="radio"
+								aria-checked={messageLayout === id}
+								data-testid={`layout-${id}`}
+								onClick={() => setMessageLayout(id)}
+								className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors cursor-pointer select-none ${
+									messageLayout === id ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:bg-hover-card hover:text-foreground'
+								}`}
+							>
+								{t(`settings.layout_${id}`)}
+							</button>
+						))}
+					</div>
+					<p className="text-[11px] text-muted-foreground mt-2">{t('settings.layout_hint')}</p>
 				</section>
 
 				{/* Language Section */}

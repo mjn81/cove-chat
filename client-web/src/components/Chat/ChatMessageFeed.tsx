@@ -17,7 +17,7 @@ import { useSeenReads } from '@/domains/messages/hooks/use-seen-reads';
 import { OverlayScrollbar } from '@/components/ui/overlay-scrollbar';
 import { Avatar, SavedAvatar } from '../Avatar';
 import { isDirectMessage, isSavedChannel } from '@/utils/channel';
-import { getChannelDisplayName, useAuthStore, useChannelStore } from '@/store/store';
+import { getChannelDisplayName, useAppStore, useAuthStore, useChannelStore } from '@/store/store';
 
 // In flex-col-reverse, scrollTop is 0 exactly at the bottom (newest message).
 const AT_BOTTOM_THRESHOLD = 100;
@@ -70,6 +70,7 @@ export const ChatMessageFeed = memo(
 		onJumpToMessage,
 	}: ChatMessageFeedProps) => {
 		const { t } = useTranslation();
+		const messageLayout = useAppStore((s) => s.messageLayout);
 		const feedRef = useRef<HTMLDivElement>(null);
 		const dayLabels = useMemo(
 			() => ({ today: t('chat.today'), yesterday: t('chat.yesterday') }),
@@ -476,6 +477,8 @@ export const ChatMessageFeed = memo(
 									msg={item.msg}
 									channel={channel}
 									grouped={item.grouped}
+									last={item.last}
+									layout={messageLayout}
 									formatTime={formatClockTime}
 									onReply={onReply}
 									onForward={onForward}
