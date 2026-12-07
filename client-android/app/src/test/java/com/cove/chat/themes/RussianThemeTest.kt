@@ -14,7 +14,7 @@ class RussianThemeTest {
     @Test fun builtInThemesHaveRussianNames() {
         assertEquals(
             listOf(
-                "Cove", "Фиолетовая ночь", "Горизонт", "Багрянец", "Nord", "Catppuccin", "Dracula", "Solarized",
+                "Cove", "Telegram", "Фиолетовая ночь", "Горизонт", "Багрянец", "Nord", "Catppuccin", "Dracula", "Solarized",
                 "Gruvbox", "Черный AMOLED", "Бумага",
             ),
             BuiltinThemes.ALL.map { it.name.forLanguage("ru") },

@@ -204,7 +204,7 @@ object LinkCardLayout {
 fun LinkPreviewCard(channelId: String, card: LinkPreview, modifier: Modifier = Modifier) {
     val c = CoveTheme.extendedColors
     val uri = LocalUriHandler.current
-    val accent = MaterialTheme.colorScheme.primary
+    val accent = c.link
     val thumb = rememberThumb(channelId, card.img)
     val site = card.site?.takeIf { it.isNotBlank() } ?: domainOf(card.url)
     val summary = card.title?.takeIf { it.isNotBlank() } ?: site

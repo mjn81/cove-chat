@@ -57,7 +57,7 @@ fun SeenTicks(info: SeenLogic.Info, onClick: () -> Unit, modifier: Modifier = Mo
     Icon(
         if (seen) Icons.Outlined.DoneAll else Icons.Outlined.Done,
         contentDescription = label,
-        tint = if (seen) MaterialTheme.colorScheme.primary else c.textMuted.copy(alpha = 0.7f),
+        tint = if (seen) c.tick else c.textMuted.copy(alpha = 0.7f),
         modifier = modifier.size(12.dp).clickable(onClick = onClick)
     )
 }

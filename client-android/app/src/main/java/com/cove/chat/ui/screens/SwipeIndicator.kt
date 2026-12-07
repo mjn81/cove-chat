@@ -40,7 +40,7 @@ internal fun SwipeIndicator(drag: Float, trigger: Float, sign: Float, modifier: 
     if (drag == 0f) return
     val past = SwipeLogic.isPast(drag, trigger)
     val reply = SwipeLogic.isReplySide(drag, sign)
-    val replyColor = lerp(MaterialTheme.colorScheme.primary, Color.Black, 0.18f)
+    val replyColor = MaterialTheme.colorScheme.primary
     val forwardColor = Color(0xFF2F7F8F)
     val fill by animateColorAsState(if (reply) replyColor else forwardColor, tween(120), label = "swipeFill")
     val bump by animateFloatAsState(if (past) 1.25f else 1f, spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium), label = "swipeBump")

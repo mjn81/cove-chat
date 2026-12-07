@@ -1845,7 +1845,7 @@ private fun MessageRow(
                     com.cove.chat.emoji.BigEmojiMessage(emojiClass, text)
                 } else Row(verticalAlignment = Alignment.Bottom) {
                     MessageText(
-                        text, color = c.textPrimary, fontSize = CoveType.body.fontSize, linkColor = MaterialTheme.colorScheme.primary,
+                        text, color = c.textPrimary, fontSize = CoveType.body.fontSize, linkColor = CoveTheme.extendedColors.link,
                         modifier = Modifier.weight(1f, fill = false), onMention = onMention, onInvite = onInvite, onLongPress = onLongPress,
                         document = document,
                         strongMentions = if (mentionsMe) strongMentions else emptySet(),

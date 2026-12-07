@@ -49,7 +49,10 @@ data class CoveExtendedColors(
     val warning: Color,
     val overlay: Color,
     val onOverlay: Color,
-    val mediaBackground: Color
+    val mediaBackground: Color,
+    /** Links and link-like icons (never the primary), and the read-tick colour. */
+    val link: Color = Color.Unspecified,
+    val tick: Color = Color.Unspecified
 )
 
 private val DarkExtendedColors = CoveExtendedColors(
@@ -70,7 +73,9 @@ private val DarkExtendedColors = CoveExtendedColors(
     warning = CoveWarningDark,
     overlay = CoveOverlay,
     onOverlay = CoveOnOverlay,
-    mediaBackground = CoveMediaBackground
+    mediaBackground = CoveMediaBackground,
+    link = Color(0xFFD9826A),
+    tick = Color(0xFFFFFFFF)
 )
 
 private val LightExtendedColors = CoveExtendedColors(
@@ -91,7 +96,9 @@ private val LightExtendedColors = CoveExtendedColors(
     warning = CoveWarningLight,
     overlay = CoveOverlay,
     onOverlay = CoveOnOverlay,
-    mediaBackground = CoveMediaBackground
+    mediaBackground = CoveMediaBackground,
+    link = Color(0xFF9C5440),
+    tick = Color(0xFF9C5440)
 )
 
 val LocalCoveExtendedColors = staticCompositionLocalOf { DarkExtendedColors }
@@ -104,7 +111,9 @@ private val WhisperExtendedColors = DarkExtendedColors.copy(
     accent = CoveWhisperAccent,
     textPrimary = Color(0xFFEDEDED),
     textMuted = CoveWhisperTextMuted,
-    border = Color(0xFF333333)
+    border = Color(0xFF333333),
+    link = Color(0xFFF2F2F2),
+    tick = Color(0xFFF2F2F2)
 )
 
 private val WhisperColorScheme = darkColorScheme(
@@ -230,6 +239,7 @@ private fun extendedColorsFor(r: ResolvedTheme): CoveExtendedColors {
         mentionBg = c("mention-background"), mentionBorder = c("mention-border"),
         success = c("success"), warning = c("warning"),
         overlay = c("overlay").copy(alpha = 0.6f), onOverlay = c("overlay-foreground"), mediaBackground = CoveMediaBackground,
+        link = c("link"), tick = c("tick"),
     )
 }
 

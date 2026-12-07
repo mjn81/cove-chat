@@ -3,7 +3,7 @@ package com.cove.chat.themes
 import com.cove.chat.themes.ThemeColor.hexToTriplet as h
 
 /**
- * The eleven built-in themes, in the same tokens as `client-web/src/domains/themes/data/builtin-themes.ts`. The
+ * The twelve built-in themes, in the same tokens as `client-web/src/domains/themes/data/builtin-themes.ts`. The
  * palettes below are copied from that file, so a theme looks the same on every platform; a test checks the contrast
  * of every pair like the web test does.
  */
@@ -14,18 +14,22 @@ object BuiltinThemes {
     private class Palette(
         val background: String, val card: String, val popover: String, val foreground: String, val mutedForeground: String,
         val primary: String, val accent: String, val border: String, val destructive: String, val success: String, val warning: String,
+        val secondary: String? = null, val primaryForeground: String? = null, val link: String? = null,
+        val messageOwn: String? = null, val messageOwnForeground: String? = null, val tick: String? = null,
     )
 
     private fun tokensFrom(p: Palette): Map<String, String> {
         val fg = h(p.foreground)
         val warn = h(p.warning)
+        // Link text: the brand colour nudged, only if needed, to 4.5:1 on both the bars and the chat area (as on the web).
+        val link = ThemeColor.suggestForeground(ThemeColor.suggestForeground(h(p.link ?: p.primary), h(p.card)), h(p.background))
         return linkedMapOf(
             "background" to h(p.background), "foreground" to fg,
             "card" to h(p.card), "card-foreground" to fg,
             "popover" to h(p.popover), "popover-foreground" to fg,
-            "primary" to h(p.primary), "primary-foreground" to ThemeColor.pickForeground(h(p.primary)),
-            "secondary" to h(p.card), "secondary-foreground" to fg,
-            "muted" to h(p.card), "muted-foreground" to h(p.mutedForeground),
+            "primary" to h(p.primary), "primary-foreground" to (p.primaryForeground?.let { h(it) } ?: ThemeColor.pickForeground(h(p.primary))),
+            "secondary" to h(p.secondary ?: p.card), "secondary-foreground" to fg,
+            "muted" to h(p.secondary ?: p.card), "muted-foreground" to h(p.mutedForeground),
             "accent" to h(p.accent), "accent-foreground" to fg,
             "destructive" to h(p.destructive), "destructive-foreground" to ThemeColor.pickForeground(h(p.destructive)),
             "border" to h(p.border), "input" to h(p.border), "ring" to h(p.primary),
@@ -34,6 +38,11 @@ object BuiltinThemes {
             "success" to h(p.success), "success-foreground" to ThemeColor.pickForeground(h(p.success)),
             "warning" to warn, "warning-foreground" to ThemeColor.pickForeground(warn),
             "overlay" to "0 0% 0%", "overlay-foreground" to "0 0% 100%",
+            "link" to link,
+            "message-own" to h(p.messageOwn ?: ThemeColor.mixHex(p.background, p.primary, 0.2)),
+            "message-own-foreground" to (p.messageOwnForeground?.let { h(it) } ?: fg),
+            "message-incoming" to h(p.card), "message-incoming-foreground" to fg,
+            "tick" to (p.tick?.let { h(it) } ?: link),
         )
     }
 
@@ -42,28 +51,32 @@ object BuiltinThemes {
         destructive: String, success: String, warning: String,
     ) = tokensFrom(Palette(bg, card, pop, fg, muted, primary, accent, border, destructive, success, warning))
 
-    /** Cove dark: verbatim from `index.css` (the old hard-coded constants in `Color.kt` are these same colours). */
+    /** Cove dark: terracotta on warm charcoal, verbatim from `client-web/src/index.css`. */
     val COVE_DARK: Map<String, String> = linkedMapOf(
-        "background" to "30 7% 12%", "foreground" to "36 25% 94%", "card" to "30 7% 17%", "card-foreground" to "36 25% 94%",
-        "popover" to "30 8% 9%", "popover-foreground" to "36 25% 94%", "primary" to "12 86% 64%", "primary-foreground" to "12 60% 8%",
-        "secondary" to "30 7% 17%", "secondary-foreground" to "36 25% 94%", "muted" to "30 7% 17%", "muted-foreground" to "32 9% 68%",
-        "accent" to "30 6% 23%", "accent-foreground" to "36 25% 94%", "destructive" to "355 83% 66%", "destructive-foreground" to "0 0% 100%",
-        "border" to "30 6% 26%", "input" to "30 6% 26%", "ring" to "12 86% 64%",
+        "background" to "24 16% 6%", "foreground" to "33 27% 94%", "card" to "30 10% 12%", "card-foreground" to "33 27% 94%",
+        "popover" to "30 10% 12%", "popover-foreground" to "33 27% 94%", "primary" to "15 33% 48%", "primary-foreground" to "0 0% 100%",
+        "secondary" to "30 10% 15%", "secondary-foreground" to "33 27% 94%", "muted" to "30 10% 15%", "muted-foreground" to "33 10% 65%",
+        "accent" to "33 9% 19%", "accent-foreground" to "33 27% 94%", "destructive" to "355 83% 66%", "destructive-foreground" to "0 0% 100%",
+        "border" to "30 10% 19%", "input" to "30 10% 19%", "ring" to "13 59% 63%",
         "mention-background" to "38 44% 16%", "mention-foreground" to "39 88% 68%", "mention-border" to "39 88% 68%",
         "success" to "148 48% 56%", "success-foreground" to "149 53% 9%", "warning" to "39 88% 68%", "warning-foreground" to "40 100% 8%",
         "overlay" to "0 0% 0%", "overlay-foreground" to "0 0% 100%",
+        "link" to "13 59% 63%", "message-own" to "13 33% 49%", "message-own-foreground" to "0 0% 100%",
+        "message-incoming" to "30 10% 12%", "message-incoming-foreground" to "33 27% 94%", "tick" to "0 0% 100%",
     )
 
-    /** Cove light: verbatim from `index.css`. */
+    /** Cove light: terracotta on warm paper with white bars, verbatim from `client-web/src/index.css`. */
     val COVE_LIGHT: Map<String, String> = linkedMapOf(
-        "background" to "40 14% 95%", "foreground" to "25 22% 9%", "card" to "0 0% 100%", "card-foreground" to "25 22% 9%",
-        "popover" to "0 0% 100%", "popover-foreground" to "25 22% 9%", "primary" to "12 76% 44%", "primary-foreground" to "0 0% 100%",
-        "secondary" to "0 0% 100%", "secondary-foreground" to "25 22% 9%", "muted" to "0 0% 100%", "muted-foreground" to "30 8% 38%",
-        "accent" to "40 12% 91%", "accent-foreground" to "25 22% 9%", "destructive" to "0 68% 48%", "destructive-foreground" to "0 0% 100%",
-        "border" to "38 12% 84%", "input" to "38 12% 84%", "ring" to "12 76% 44%",
+        "background" to "45 17% 95%", "foreground" to "30 18% 11%", "card" to "0 0% 100%", "card-foreground" to "30 18% 11%",
+        "popover" to "0 0% 100%", "popover-foreground" to "30 18% 11%", "primary" to "12 44% 49%", "primary-foreground" to "0 0% 100%",
+        "secondary" to "40 16% 93%", "secondary-foreground" to "30 18% 11%", "muted" to "40 16% 93%", "muted-foreground" to "33 10% 36%",
+        "accent" to "38 18% 88%", "accent-foreground" to "30 18% 11%", "destructive" to "0 68% 48%", "destructive-foreground" to "0 0% 100%",
+        "border" to "39 14% 80%", "input" to "39 14% 80%", "ring" to "13 42% 43%",
         "mention-background" to "45 100% 88%", "mention-foreground" to "39 100% 27%", "mention-border" to "39 100% 27%",
         "success" to "142 54% 39%", "success-foreground" to "0 0% 100%", "warning" to "39 100% 27%", "warning-foreground" to "0 0% 100%",
         "overlay" to "0 0% 0%", "overlay-foreground" to "0 0% 100%",
+        "link" to "13 42% 43%", "message-own" to "14 50% 88%", "message-own-foreground" to "30 18% 11%",
+        "message-incoming" to "0 0% 100%", "message-incoming-foreground" to "30 18% 11%", "tick" to "13 42% 43%",
     )
 
     /** Cove's complete palettes by mode: the fallback for any token a theme omits. */
@@ -76,6 +89,11 @@ object BuiltinThemes {
     /** All built-in themes, default first. */
     val ALL: List<ThemeDefinition> = listOf(
         theme("cove", "Cove", "کاو", "كوف", "Cove", "Cove", ThemeMode.Dark, COVE_DARK, COVE_LIGHT),
+        theme("telegram", "Telegram", "تلگرام", "تيليجرام", "Telegram", "Telegram", ThemeMode.Dark,
+            tokensFrom(Palette("#0F0F0F", "#212121", "#212121", "#FFFFFF", "#AAAAAA", "#7765C8", "#303030", "#303030", "#EC3942", "#4FAE4E", "#F5C265",
+                secondary = "#2B2B2B", primaryForeground = "#FFFFFF", link = "#8774E1", messageOwn = "#7569C6", messageOwnForeground = "#FFFFFF", tick = "#FFFFFF")),
+            tokensFrom(Palette("#F4F4F5", "#FFFFFF", "#FFFFFF", "#000000", "#696E72", "#2975C2", "#E4E6E8", "#DADCE0", "#C62828", "#1F7A3F", "#8A5A00",
+                secondary = "#F0F1F2", primaryForeground = "#FFFFFF", link = "#256EB6", messageOwn = "#CFEDB1", messageOwnForeground = "#000000", tick = "#3D9A3E"))),
         theme("violet-night", "Violet Night", "شب بنفش", "ليل بنفسجي", "Фиолетовая ночь", "Menekşe Gece", ThemeMode.Dark,
             pal("#313338", "#2b2d31", "#1e1f22", "#dbdee1", "#9da1a8", "#5865f2", "#3f4147", "#3f4147", "#f23f43", "#3ba55d", "#f0b232"),
             pal("#ffffff", "#f2f3f5", "#ffffff", "#313338", "#5c5f66", "#4752c4", "#e3e5e8", "#d7d9dc", "#c9302c", "#1f7a3f", "#8a5a00")),

@@ -158,7 +158,7 @@ fun UpdatePage() {
             Text("Cove ${offer.version}", color = c.textPrimary, fontSize = CoveType.title.fontSize, fontWeight = FontWeight.Bold)
             if (offer.notes.isNotBlank()) {
                 com.cove.chat.ui.components.MarkdownDocument(
-                    offer.notes.take(4000), color = c.textMuted, linkColor = MaterialTheme.colorScheme.primary, fontSize = CoveType.label.fontSize
+                    offer.notes.take(4000), color = c.textMuted, linkColor = CoveTheme.extendedColors.link, fontSize = CoveType.label.fontSize
                 )
             }
             when (val s = state) {

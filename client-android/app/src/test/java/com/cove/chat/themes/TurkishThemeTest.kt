@@ -12,7 +12,7 @@ class TurkishThemeTest {
     @Test fun builtInThemesHaveTurkishNames() {
         assertEquals(
             listOf(
-                "Cove", "Menekşe Gece", "Ufuk Çizgisi", "Kızıl", "Nord", "Catppuccin", "Dracula", "Solarized",
+                "Cove", "Telegram", "Menekşe Gece", "Ufuk Çizgisi", "Kızıl", "Nord", "Catppuccin", "Dracula", "Solarized",
                 "Gruvbox", "AMOLED Siyah", "Kağıt",
             ),
             BuiltinThemes.ALL.map { it.name.forLanguage("tr") },

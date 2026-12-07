@@ -115,6 +115,35 @@ object ThemeColor {
         return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
     }
 
+    private fun hsl(triplet: String): DoubleArray {
+        val m = requireNotNull(TRIPLET_RE.find(triplet.trim())) { "invalid HSL triplet: $triplet" }
+        return doubleArrayOf(m.groupValues[1].toDouble(), m.groupValues[2].toDouble(), m.groupValues[3].toDouble())
+    }
+
+    private fun hslToTriplet(h: Double, s: Double, l: Double) = "${fmt(clamp(h, 0.0, 360.0))} ${fmt(clamp(s, 0.0, 100.0))}% ${fmt(clamp(l, 0.0, 100.0))}%"
+
+    /**
+     * A text colour that reads on [surface] (port of `suggestForeground`): keeps the hue and saturation of [foreground] and
+     * walks the lightness away from the surface until [target] is met; black or white if the hue cannot get there.
+     */
+    fun suggestForeground(foreground: String, surface: String, target: Double = 4.5): String {
+        if (contrast(foreground, surface) >= target) return foreground
+        val (h, s, l) = hsl(foreground).toList()
+        val direction = if (hsl(surface)[2] >= 50) -1 else 1
+        var best = foreground
+        var bestRatio = contrast(foreground, surface)
+        for (step in 1..100) {
+            val next = min(100.0, max(0.0, l + direction * step))
+            val candidate = hslToTriplet(h, s, next)
+            val ratio = contrast(candidate, surface)
+            if (ratio > bestRatio) { best = candidate; bestRatio = ratio }
+            if (ratio >= target) return candidate
+            if (next == 0.0 || next == 100.0) break
+        }
+        val plain = pickForeground(surface)
+        return if (contrast(plain, surface) > bestRatio) plain else best
+    }
+
     private const val NEAR_BLACK = "0 0% 4%"
     private const val WHITE = "0 0% 100%"
 

@@ -164,7 +164,7 @@ fun LoginScreen(onLoginSuccess: () -> Unit, onChangeServer: () -> Unit) {
                     Text(notice.version, color = c.textMuted, fontSize = CoveType.caption.fontSize)
                 }
                 Spacer(Modifier.height(8.dp))
-                MarkdownDocument(notice.text.take(70_000), color = c.textPrimary, linkColor = MaterialTheme.colorScheme.primary, fontSize = CoveType.label.fontSize)
+                MarkdownDocument(notice.text.take(70_000), color = c.textPrimary, linkColor = CoveTheme.extendedColors.link, fontSize = CoveType.label.fontSize)
             }
         }
     }

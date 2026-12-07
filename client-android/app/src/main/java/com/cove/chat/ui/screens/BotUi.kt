@@ -196,7 +196,7 @@ fun BotMessageView(
     Column(modifier) {
         if (body.text.isNotBlank()) {
             MessageText(
-                body.text, color = c.textPrimary, fontSize = CoveType.body.fontSize, linkColor = MaterialTheme.colorScheme.primary,
+                body.text, color = c.textPrimary, fontSize = CoveType.body.fontSize, linkColor = CoveTheme.extendedColors.link,
                 onMention = {}, onInvite = {}, onLongPress = onLongPress
             )
         }

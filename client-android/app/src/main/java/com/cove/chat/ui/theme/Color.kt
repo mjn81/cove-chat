@@ -3,16 +3,16 @@ package com.cove.chat.ui.theme
 import androidx.compose.ui.graphics.Color
 
 // ── Cove Dark Mode Tokens (mirrors client-web/src/index.css) ─────────────
-val CoveBackgroundDark = Color(0xFF211F1C)         // --background (Main chat canvas)
-val CoveCardDark = Color(0xFF2E2B28)               // --card / --secondary (Channels, sidebar)
-val CovePopoverDark = Color(0xFF191715)            // --popover (Server rail, inputs, dialogs)
-val CovePrimary = Color(0xFFF2744F)                // --primary (Terracotta (dark mode), 6.7:1 with CovePrimaryForeground)
-val CovePrimaryForeground = Color(0xFF210D08)      // --primary-foreground
-val CoveAccentDark = Color(0xFF3E3B37)             // --accent (Hover / active item)
+val CoveBackgroundDark = Color(0xFF120F0D)         // --background (Main chat canvas)
+val CoveCardDark = Color(0xFF221F1C)               // --card / --secondary (Channels, sidebar)
+val CovePopoverDark = Color(0xFF221F1C)            // --popover (Server rail, inputs, dialogs)
+val CovePrimary = Color(0xFFA36652)                // --primary (Terracotta (dark mode), 6.7:1 with CovePrimaryForeground)
+val CovePrimaryForeground = Color(0xFFFFFFFF)      // --primary-foreground
+val CoveAccentDark = Color(0xFF35312C)             // --accent (Hover / active item)
 val CoveTextPrimaryDark = Color(0xFFF4F0EC)        // --foreground
-val CoveTextMutedDark = Color(0xFFB5AEA6)          // --muted-foreground (Placeholders, subtle)
-val CoveDestructive = Color(0xFFE5707A)            // --destructive (Red / end call / danger)
-val CoveBorderDark = Color(0xFF46423E)             // --border
+val CoveTextMutedDark = Color(0xFFAFA79D)          // --muted-foreground (Placeholders, subtle)
+val CoveDestructive = Color(0xFFF0616D)            // --destructive (Red / end call / danger)
+val CoveBorderDark = Color(0xFF35302C)             // --border
 
 // ── Status Indicators ─────────────────────────────────────────────────────────
 val CoveStatusOnline = Color(0xFF23A55A)           // Online green
@@ -25,13 +25,13 @@ val CoveMentionBg = Color(0xFF3B2E17)
 val CoveMentionBorder = Color(0xFFF5C265)
 
 // ── Cove Light Mode Tokens ────────────────────────────────────────────────
-val CoveBackgroundLight = Color(0xFFF4F3F0)        // --background
+val CoveBackgroundLight = Color(0xFFF5F4F1)        // --background
 val CoveCardLight = Color(0xFFFFFFFF)              // --card / --secondary
 val CovePopoverLight = Color(0xFFFFFFFF)           // --popover
-val CoveTextPrimaryLight = Color(0xFF1C1612)       // --foreground
-val CoveTextMutedLight = Color(0xFF696159)         // --muted-foreground
-val CoveAccentLight = Color(0xFFEBE9E5)            // --accent
-val CoveBorderLight = Color(0xFFDBD8D1)            // --border
+val CoveTextPrimaryLight = Color(0xFF211C17)       // --foreground
+val CoveTextMutedLight = Color(0xFF665E54)         // --muted-foreground
+val CoveAccentLight = Color(0xFFE6E2DB)            // --accent
+val CoveBorderLight = Color(0xFFD3CEC5)            // --border
 
 // ── Whisper Mode (Zero-Persistence E2EE Pitch Black) ─────────────────────────
 val CoveWhisperBg = Color(0xFF121212)
@@ -42,7 +42,7 @@ val CoveWhisperPrimary = Color(0xFFF2F2F2)
 val CoveWhisperTextMuted = Color(0xFF8C8C8C)
 
 // ── Light-mode brand colours (white text on the deeper terracotta stays legible) ─
-val CovePrimaryLight = Color(0xFFC63E1B)           // --primary (light): #C63E1B, 5.1:1 with white
+val CovePrimaryLight = Color(0xFFB45C46)           // --primary (light): #B45C46, 4.6:1 with white
 val CovePrimaryForegroundLight = Color(0xFFFFFFFF)
 val CoveDestructiveLight = Color(0xFFCE2727)
 

@@ -482,7 +482,7 @@ private fun WhisperRow(m: WhisperMessage, mine: Boolean, author: String, avatarI
             }
             if (m.file != null) WhisperFileBubble(m, mine)
             if (!m.text.isNullOrEmpty()) {
-                MessageText(m.text, color = c.textPrimary, fontSize = CoveType.body.fontSize, linkColor = MaterialTheme.colorScheme.primary)
+                MessageText(m.text, color = c.textPrimary, fontSize = CoveType.body.fontSize, linkColor = CoveTheme.extendedColors.link)
             }
             val exp = m.expiresAt
             if (exp != null) {

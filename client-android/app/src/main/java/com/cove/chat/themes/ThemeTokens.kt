@@ -13,6 +13,7 @@ object ThemeTokens {
     val OPTIONAL = listOf(
         "mention-background", "mention-foreground", "mention-border", "success", "success-foreground",
         "warning", "warning-foreground", "overlay", "overlay-foreground",
+        "link", "message-own", "message-own-foreground", "message-incoming", "message-incoming-foreground", "tick",
     )
 
     val ALL: List<String> = CORE + OPTIONAL
@@ -75,6 +76,9 @@ object ThemeTokens {
     fun complete(tokens: Map<String, String>, fallback: Map<String, String>): Map<String, String> {
         val out = LinkedHashMap(fallback)
         for (name in ALL) tokens[name]?.let { out[name] = it }
+        // A theme that sets its own primary but no link keeps links readable in its own colour, not Cove's.
+        if (tokens["link"] == null) tokens["primary"]?.let { out["link"] = it }
+        if (tokens["tick"] == null) out["tick"] = out.getValue("link")
         return out
     }
 }

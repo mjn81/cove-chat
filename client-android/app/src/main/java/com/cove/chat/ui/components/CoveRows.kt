@@ -174,8 +174,8 @@ fun BadgeBox(text: String, background: Color, foreground: Color, modifier: Modif
 @Composable
 fun CoveBadge(count: Int, modifier: Modifier = Modifier, muted: Boolean = false) {
     val scheme = MaterialTheme.colorScheme
-    val bg = if (muted) scheme.onSurfaceVariant.copy(alpha = 0.55f) else scheme.primary
-    val fg = if (muted) scheme.surface else scheme.onPrimary
+    val bg = if (muted) scheme.onSurfaceVariant else scheme.primary
+    val fg = if (muted) scheme.background else scheme.onPrimary
     BadgeBox(BadgeLogic.text(count), bg, fg, modifier)
 }
 

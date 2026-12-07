@@ -283,7 +283,7 @@ private fun ReleaseNotes(info: ServerUpdateInfo) {
         Text(adm("admin.update.notes", "version" to info.latestVersion), color = c.textPrimary, style = CoveType.label, fontWeight = FontWeight.Medium)
         com.cove.chat.ui.components.MarkdownDocument(
             if (expanded) previewReleaseNotes(info.releaseNotes, 4000) else previewReleaseNotes(info.releaseNotes),
-            color = c.textMuted, linkColor = MaterialTheme.colorScheme.primary, fontSize = CoveType.caption.fontSize,
+            color = c.textMuted, linkColor = CoveTheme.extendedColors.link, fontSize = CoveType.caption.fontSize,
             modifier = Modifier.padding(top = Spacing.xs)
         )
         if (info.releaseNotes.trim().length > 280) {
