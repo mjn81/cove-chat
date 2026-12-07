@@ -26,10 +26,11 @@ describe('chatBackgroundStyle', () => {
 		expect(chatBackgroundStyle({ type: 'image', asset: 'assets/a.png', opacity: 1, blur: 0, fit: 'cover' }, { strength: 0.05 })).toBeNull();
 	});
 
-	it('draws a pattern as a tinted mask of the foreground token', () => {
+	it('draws a pattern as a mask filled by the theme pattern fill (foreground tint by default)', () => {
 		const s = chatBackgroundStyle({ type: 'pattern', pattern: 'space' }, { strength: 0.05, patternUrl: '/p.svg' })!;
 		expect(s.maskImage).toBe('url(/p.svg)');
-		expect(s.backgroundColor).toBe('hsl(var(--foreground) / 0.05)');
+		expect(s.background).toBe('var(--chat-pattern-fill, hsl(var(--foreground) / 0.05))');
+		expect(s.opacity).toBe('var(--chat-pattern-opacity, 1)');
 	});
 
 	it('draws colours and gradients from validated triplets', () => {

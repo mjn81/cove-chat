@@ -86,7 +86,7 @@ describe('actions', () => {
 		};
 		useAppStore.getState().selectTheme(withBg);
 		expect(useAppStore.getState().chatBackground).toBe('theme');
-		useAppStore.getState().selectTheme(getBuiltinTheme('cove')!);
+		useAppStore.getState().selectTheme(getBuiltinTheme('nord')!);
 		expect(useAppStore.getState().chatBackground).toBe('none');
 	});
 });
@@ -98,6 +98,6 @@ describe('resetTheme', () => {
 		useAppStore.getState().setChatBackground('space');
 		useAppStore.getState().resetTheme();
 		const s = useAppStore.getState();
-		expect([s.themeId, s.customTheme, s.chatBackground, s.mode, s.theme]).toEqual(['cove', null, 'none', 'light', 'light']);
+		expect([s.themeId, s.customTheme, s.chatBackground, s.mode, s.theme]).toEqual(['cove', null, 'theme', 'light', 'light']);
 	});
 });

@@ -78,7 +78,7 @@ export const useAppStore = create<AppSlice>()(
 			mode: 'dark',
 			themeId: 'cove',
 			customTheme: null,
-			chatBackground: 'none',
+			chatBackground: 'theme',
 			messageLayout: 'bubbles',
 			isLeftSidebarOpen: false,
 			isRightSidebarOpen: false,
@@ -105,7 +105,7 @@ export const useAppStore = create<AppSlice>()(
 			},
 			resetTheme: () => {
 				const { mode } = get();
-				set({ themeId: DEFAULT_THEME_ID, customTheme: null, theme: effectiveMode(mode, DEFAULT_THEME_ID, null), chatBackground: 'none' });
+				set({ themeId: DEFAULT_THEME_ID, customTheme: null, theme: effectiveMode(mode, DEFAULT_THEME_ID, null), chatBackground: 'theme' });
 			},
 			setChatBackground: (chatBackground) => set({ chatBackground }),
 			setMessageLayout: (messageLayout) => set({ messageLayout }),

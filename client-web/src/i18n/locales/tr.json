@@ -2009,6 +2009,8 @@
 			"message-own-foreground": "Kendi mesajı metni",
 			"message-incoming": "Gelen mesaj",
 			"message-incoming-foreground": "Gelen mesaj metni",
+			"message-incoming-border": "Gelen mesaj çerçevesi",
+			"message-own-border": "Kendi mesaj çerçevem",
 			"tick": "Okundu işaretleri"
 		},
 		"issues": {

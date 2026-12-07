@@ -36,6 +36,8 @@ export type ThemeTokenName =
 	| 'message-own-foreground'
 	| 'message-incoming'
 	| 'message-incoming-foreground'
+	| 'message-incoming-border'
+	| 'message-own-border'
 	| 'tick';
 
 /** Token values as canonical `H S% L%` triplets. Possibly incomplete until completed against a fallback. */

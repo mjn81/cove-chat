@@ -33,20 +33,33 @@ export const ChatBackgroundPattern: React.FC<ChatBackgroundPatternProps> = ({ va
 		patternUrl: config.type === 'pattern' ? CHAT_PATTERN_URLS[config.pattern] : undefined,
 		imageUrl,
 	});
-	if (!style) return null;
-
 	return (
-		<div
-			className="absolute top-0 start-0 pointer-events-none z-0 overflow-hidden"
-			style={{
-				width: '100vw',
-				height: '100vh',
-				transform: 'translateZ(0)',
-				willChange: 'transform',
-				contain: 'strict',
-				...style,
-			}}
-		/>
+		<>
+			{/*
+			  The chat background hook: `--chat-background` (a colour, gradient or image value, set by the theme in
+			  index.css or inline on <html>). One fixed layer behind the feed: it sits outside the scrolling element,
+			  so scrolling never repaints it, and it is its own compositor layer.
+			*/}
+			<div
+				aria-hidden
+				data-chat-backdrop
+				className="absolute inset-0 pointer-events-none z-0 overflow-hidden"
+				style={{ background: 'var(--chat-background, hsl(var(--background)))', contain: 'strict', transform: 'translateZ(0)' }}
+			/>
+			{style && (
+				<div
+					className="absolute top-0 start-0 pointer-events-none z-0 overflow-hidden"
+					style={{
+						width: '100vw',
+						height: '100vh',
+						transform: 'translateZ(0)',
+						willChange: 'transform',
+						contain: 'strict',
+						...style,
+					}}
+				/>
+			)}
+		</>
 	);
 };
 

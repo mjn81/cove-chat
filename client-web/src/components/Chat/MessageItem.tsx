@@ -611,7 +611,7 @@ export const MessageItem = memo(
 											className={`relative min-w-0 max-w-full rounded-[14px] ${bareBubble ? 'overflow-visible' : 'overflow-hidden'} ${
 												bareBubble
 													? ''
-													: `${claim === 'bleed' ? '' : 'px-3 py-2'} shadow-[0_1px_2px_hsl(var(--foreground)/0.14)] ${isOwn ? 'bg-message-own text-message-own-foreground' : 'bg-message-incoming text-message-incoming-foreground'}`
+													: `${claim === 'bleed' ? '' : 'px-3 py-2'} border ${isOwn ? 'border-message-own-border bg-message-own text-message-own-foreground' : 'border-message-incoming-border bg-message-incoming text-message-incoming-foreground'}`
 											} ${last && !bareBubble ? (isOwn ? 'rounded-ee-[4px]' : 'rounded-es-[4px]') : ''} ${claim === 'bleed' ? 'w-[360px]' : ''} ${
 												isMentioned && !isOwn ? 'ring-1 ring-mention-border' : ''
 											}`}

@@ -2009,6 +2009,8 @@
       "message-own-foreground": "متن پیام‌های من",
       "message-incoming": "پیام‌های دریافتی",
       "message-incoming-foreground": "متن پیام‌های دریافتی",
+      "message-incoming-border": "حاشیه پیام‌های دریافتی",
+      "message-own-border": "حاشیه پیام‌های من",
       "tick": "تیک‌های خوانده‌شدن"
     },
     "issues": {

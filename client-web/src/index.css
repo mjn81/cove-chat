@@ -48,11 +48,11 @@
     --destructive-foreground: 0 0% 100%;
 
     --border: 30 10% 19%; /* #36312C */
-    --input: 30 10% 19%;
+    --input: 30 10% 44%; /* field / search / switch boundary: 3:1 against every surface it touches (WCAG 1.4.11) */
     --ring: 13 59% 63%; /* #D9826A */
 
-    --state-hover-mix: 10%; /* share of --foreground mixed into a surface for its hover / selected tokens, see below */
-    --state-selected-mix: 17%;
+    --state-hover-mix: 12%; /* share of --foreground mixed into a surface for its hover / selected tokens, see below */
+    --state-selected-mix: 22%;
 
     --mention-background: 38 44% 16%; /* #3B2E17 */
     --mention-foreground: 39 88% 68%; /* #F5C265 */
@@ -69,6 +69,8 @@
     --message-own-foreground: 0 0% 100%;
     --message-incoming: 30 10% 12%; /* #211E1B */
     --message-incoming-foreground: 33 27% 94%;
+    --message-incoming-border: 30 10% 29%; /* 1px outline of an incoming bubble: clear against its fill and the chat background */
+    --message-own-border: 13 33% 33%; /* 1px outline of an own bubble: a deeper shade of its fill */
     --tick: 0 0% 100%; /* read ticks */
 
     --radius: 0.625rem;
@@ -102,11 +104,11 @@
     --destructive-foreground: 0 0% 100%;
 
     --border: 39 14% 80%; /* #D3CEC5 */
-    --input: 39 14% 80%;
+    --input: 39 14% 50%; /* field / search / switch boundary: 3:1 against every surface it touches (WCAG 1.4.11) */
     --ring: 13 42% 43%; /* #9C5440 */
 
-    --state-hover-mix: 10%;
-    --state-selected-mix: 17%;
+    --state-hover-mix: 12%;
+    --state-selected-mix: 22%;
 
     --mention-background: 45 100% 88%; /* #FFF0C2 */
     --mention-foreground: 39 100% 27%; /* #8A5A00 */
@@ -123,6 +125,8 @@
     --message-own-foreground: 30 18% 11%;
     --message-incoming: 0 0% 100%; /* #FFFFFF */
     --message-incoming-foreground: 30 18% 11%;
+    --message-incoming-border: 39 14% 62%; /* 1px outline of an incoming bubble: clear against its fill and the chat background */
+    --message-own-border: 14 50% 67%; /* 1px outline of an own bubble: a deeper shade of its fill */
     --tick: 13 42% 43%; /* read ticks */
   }
 
@@ -150,8 +154,10 @@
     --message-own-foreground: 0 0% 93%;
     --message-incoming: 0 0% 11%;
     --message-incoming-foreground: 0 0% 93%;
+    --message-incoming-border: 0 0% 28%; /* 1px outline of an incoming bubble: clear against its fill and the chat background */
+    --message-own-border: 0 0% 36%; /* 1px outline of an own bubble: a deeper shade of its fill */
     --border: 0 0% 20%; /* #333333 */
-    --input: 0 0% 20%;
+    --input: 0 0% 46%;
     --ring: 0 0% 40%;
   }
 
@@ -179,8 +185,10 @@
     --message-own-foreground: 0 0% 93%;
     --message-incoming: 0 0% 13%;
     --message-incoming-foreground: 0 0% 93%;
+    --message-incoming-border: 0 0% 30%; /* 1px outline of an incoming bubble: clear against its fill and the chat background */
+    --message-own-border: 0 0% 38%; /* 1px outline of an own bubble: a deeper shade of its fill */
     --border: 0 0% 22%;
-    --input: 0 0% 22%;
+    --input: 0 0% 46%;
     --ring: 0 0% 40%;
   }
 }
@@ -574,4 +582,37 @@ html[data-app-idle] :is(.animate-spin, .animate-pulse, .animate-bounce, .animate
 .theme-switching *::before,
 .theme-switching *::after {
   transition: none !important;
+}
+
+/* The chat wallpaper (see ChatBackgroundPattern), three hooks a theme can set to any CSS background value:
+     --chat-background       the base layer (a calm near-solid colour, a gradient or an image)
+     --chat-pattern-fill     what the doodle pattern shapes are filled with (the gradient shows through the doodles only)
+     --chat-pattern-opacity  how strongly the filled pattern shows (0 to 1)
+   Cove and Telegram carry a gradient; every other theme paints its flat background and the foreground tint it always had.
+   The values are mirrored in domains/themes/data/chat-gradients.ts (a test keeps them in sync). */
+:root,
+.dark {
+  --chat-background: hsl(24 16% 6%);
+  --chat-pattern-fill: linear-gradient(135deg, hsl(16 72% 52%) 0%, hsl(36 82% 52%) 33%, hsl(330 38% 50%) 67%, hsl(12 62% 46%) 100%);
+  --chat-pattern-opacity: 0.2;
+}
+.light {
+  --chat-background: hsl(36 36% 93%);
+  --chat-pattern-fill: linear-gradient(135deg, hsl(14 58% 56%) 0%, hsl(34 80% 55%) 33%, hsl(330 34% 56%) 67%, hsl(10 56% 52%) 100%);
+  --chat-pattern-opacity: 0.3;
+}
+[data-cove-theme] {
+  --chat-background: hsl(var(--background));
+  --chat-pattern-fill: initial;
+  --chat-pattern-opacity: initial;
+}
+.dark[data-cove-theme='telegram'] {
+  --chat-background: hsl(240 22% 8%);
+  --chat-pattern-fill: linear-gradient(135deg, hsl(240 62% 62%) 0%, hsl(270 56% 60%) 33%, hsl(214 70% 56%) 67%, hsl(290 46% 56%) 100%);
+  --chat-pattern-opacity: 0.24;
+}
+.light[data-cove-theme='telegram'] {
+  --chat-background: hsl(104 30% 88%);
+  --chat-pattern-fill: linear-gradient(135deg, hsl(120 42% 40%) 0%, hsl(170 46% 38%) 33%, hsl(86 46% 42%) 67%, hsl(150 40% 40%) 100%);
+  --chat-pattern-opacity: 0.32;
 }

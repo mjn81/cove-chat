@@ -43,10 +43,13 @@ export function normalizeThemeSettings(persisted: unknown): ThemeSettings {
 		}
 	}
 
-	let chatBackground: ChatBackgroundChoice = isChatBackgroundChoice(p.chatBackground) ? p.chatBackground : 'none';
-	if (chatBackground === 'theme' && !(customTheme?.chat?.background && customTheme.chat.background.type !== 'none')) {
-		chatBackground = 'none';
-	}
+	// A theme's own background (Cove and Telegram carry the default doodle pattern) is the default; "theme" is only kept
+	// while the active theme really has one. A stored choice, including "none", is never overridden.
+	const active = customTheme ?? getBuiltinTheme(themeId);
+	const themeHasBackground = Boolean(active?.chat?.background && active.chat.background.type !== 'none');
+	let chatBackground: ChatBackgroundChoice =
+		p.chatBackground === undefined ? (themeHasBackground ? 'theme' : 'none') : isChatBackgroundChoice(p.chatBackground) ? p.chatBackground : 'none';
+	if (chatBackground === 'theme' && !themeHasBackground) chatBackground = 'none';
 	return { mode, themeId, customTheme, chatBackground };
 }
 

@@ -23,11 +23,11 @@ describe('normalizeThemeSettings: legacy settings keep working', () => {
 	});
 
 	it('defaults for empty, missing or hostile input', () => {
-		const dflt = { mode: 'dark', themeId: 'cove', customTheme: null, chatBackground: 'none' };
+		const dflt = { mode: 'dark', themeId: 'cove', customTheme: null, chatBackground: 'theme' };
 		expect(normalizeThemeSettings(undefined)).toEqual(dflt);
 		expect(normalizeThemeSettings(null)).toEqual(dflt);
 		expect(normalizeThemeSettings('x')).toEqual(dflt);
-		expect(normalizeThemeSettings({ theme: 'purple', mode: 5, chatBackground: 'nope' })).toEqual(dflt);
+		expect(normalizeThemeSettings({ theme: 'purple', mode: 5, chatBackground: 'nope' })).toEqual({ ...dflt, chatBackground: 'none' });
 	});
 
 	it('prefers the new `mode` over the legacy `theme`', () => {

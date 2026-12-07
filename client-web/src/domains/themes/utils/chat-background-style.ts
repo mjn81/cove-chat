@@ -50,8 +50,9 @@ export function chatBackgroundStyle(config: ChatBackgroundConfig, input: Backgro
 				WebkitMaskSize: PATTERN_SIZE,
 				maskRepeat: 'repeat',
 				WebkitMaskRepeat: 'repeat',
-				// A tint of the foreground token melts into the background in every theme (light on dark, dark on light).
-				backgroundColor: `hsl(var(--foreground) / ${input.strength})`,
+				// The theme's pattern fill (a gradient for Cove and Telegram), else a tint of the foreground token, which melts into the background in every theme.
+				background: `var(--chat-pattern-fill, hsl(var(--foreground) / ${input.strength}))`,
+				opacity: 'var(--chat-pattern-opacity, 1)',
 			};
 		}
 		case 'color':

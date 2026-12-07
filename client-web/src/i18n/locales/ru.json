@@ -2027,6 +2027,8 @@
 			"message-own-foreground": "Текст своих сообщений",
 			"message-incoming": "Входящие сообщения",
 			"message-incoming-foreground": "Текст входящих сообщений",
+			"message-incoming-border": "Контур входящих сообщений",
+			"message-own-border": "Контур своих сообщений",
 			"tick": "Галочки прочтения"
 		},
 		"issues": {

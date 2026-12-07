@@ -2009,6 +2009,8 @@
 			"message-own-foreground": "Text on own message",
 			"message-incoming": "Incoming message",
 			"message-incoming-foreground": "Text on incoming message",
+			"message-incoming-border": "Incoming message outline",
+			"message-own-border": "Own message outline",
 			"tick": "Read ticks"
 		},
 		"issues": {

@@ -2013,6 +2013,8 @@
       "message-own-foreground": "نص رسائلي",
       "message-incoming": "الرسائل الواردة",
       "message-incoming-foreground": "نص الرسائل الواردة",
+      "message-incoming-border": "حدّ الرسائل الواردة",
+      "message-own-border": "حدّ رسائلي",
       "tick": "علامات القراءة"
     },
     "issues": {
