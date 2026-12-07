@@ -30,6 +30,8 @@ interface PanelProps {
 	onRemove?: () => void;
 	/** Shorter picture, for the composer strip. */
 	compact?: boolean;
+	/** Called once the picture has its first frame. */
+	onReady?: () => void;
 	className?: string;
 }
 
@@ -65,7 +67,7 @@ const DitherBar = ({ percent }: { percent: number }) => {
  * The upload state of the image card: the picture developing from coarse monochrome blocks to full colour, the file
  * name, speed and time left, a dithered progress bar, and at the end the green "Uploaded" line with a remove button.
  */
-export const ImageUploadPanel = ({ upload, onRemove, compact, className }: PanelProps) => {
+export const ImageUploadPanel = ({ upload, onRemove, compact, onReady, className }: PanelProps) => {
 	const { t } = useTranslation();
 	const [natural, setNatural] = useState<{ w: number; h: number } | null>(null);
 	// Removing runs the picture backwards (fine pixels, then coarse 1-bit blocks) before the card empties.
@@ -104,6 +106,7 @@ export const ImageUploadPanel = ({ upload, onRemove, compact, className }: Panel
 					src={upload.previewUrl}
 					progress={shownProgress}
 					onSize={(w, h) => setNatural({ w, h })}
+					onReady={onReady}
 					className="block h-full w-full bg-card text-foreground"
 				/>
 				{done && <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-popover/70" />}

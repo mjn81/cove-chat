@@ -9,6 +9,8 @@ interface DitherCanvasProps {
 	progress: number;
 	/** Called once the picture has loaded, with its real pixel size. */
 	onSize?: (width: number, height: number) => void;
+	/** Called once, after the first frame is on the canvas (so a card can stay hidden until it has something to show). */
+	onReady?: () => void;
 	className?: string;
 }
 
@@ -23,7 +25,7 @@ function toRgb(css: string): Paper {
  * Draws a picture "developing" as it uploads: coarse dithered monochrome blocks at the start, shrinking and turning
  * to colour as `progress` rises. Under reduced motion it fades in instead.
  */
-export const DitherCanvas = ({ src, progress, onSize, className }: DitherCanvasProps) => {
+export const DitherCanvas = ({ src, progress, onSize, onReady, className }: DitherCanvasProps) => {
 	const ref = useRef<HTMLCanvasElement>(null);
 	const img = useRef<HTMLImageElement | null>(null);
 	const scaled = useRef<ImageData | null>(null);
@@ -35,6 +37,11 @@ export const DitherCanvas = ({ src, progress, onSize, className }: DitherCanvasP
 	const raf = useRef(0);
 	const latest = useRef(progress);
 	const paintRef = useRef<() => void>(() => {});
+	const readyRef = useRef(onReady);
+	const announced = useRef(false);
+	useEffect(() => {
+		readyRef.current = onReady;
+	});
 
 	useEffect(() => {
 		latest.current = progress;
@@ -94,6 +101,11 @@ export const DitherCanvas = ({ src, progress, onSize, className }: DitherCanvasP
 			return colours.current;
 		};
 
+		const announce = () => {
+			if (announced.current) return;
+			announced.current = true;
+			readyRef.current?.();
+		};
 		const draw = () => {
 			const base = scaled.current;
 			if (!base) return;
@@ -101,6 +113,7 @@ export const DitherCanvas = ({ src, progress, onSize, className }: DitherCanvasP
 			if (reduced) {
 				ctx.putImageData(base, 0, 0);
 				canvas.style.opacity = String(0.25 + 0.75 * p);
+				announce();
 				return;
 			}
 			const out = output.current;
@@ -117,10 +130,12 @@ export const DitherCanvas = ({ src, progress, onSize, className }: DitherCanvasP
 				}
 				out.data.set(firstLook.current.buffer.data);
 				ctx.putImageData(out, 0, 0);
+				announce();
 				return;
 			}
 			composeFrame(stages.current, out, p, pixelRatio.current);
 			ctx.putImageData(out, 0, 0);
+			announce();
 		};
 		// Progress can arrive faster than frames: paint at most once per frame, with the newest value.
 		paintRef.current = () => {

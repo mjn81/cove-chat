@@ -143,12 +143,21 @@ const AudioRow = ({ item, onRemove }: PreviewProps) => {
 /** What a file shows while it is encrypting, uploading or has just finished: the upload card or pill. */
 const BusyPreview = ({ item, isImage }: { item: QueuedAttachment; isImage: boolean }) => {
 	const url = useObjectUrl(item.file, isImage);
+	// The card stays invisible (but keeps its size, so nothing moves later) until its picture has a first frame: never an empty card.
+	const [ready, setReady] = useState(false);
 	if (isImage) {
-		if (!url) return null;
 		return (
-			<div className="w-[300px] min-w-[280px] max-w-full shrink-0 rounded-2xl bg-popover p-2.5 shadow-sm ring-1 ring-border/50">
+			<div
+				className={cn(
+					'min-h-[218px] w-[300px] min-w-[280px] max-w-full shrink-0 rounded-2xl bg-popover p-2.5 shadow-sm ring-1 ring-border/50 transition-opacity duration-150 motion-reduce:transition-none',
+					url && ready ? 'opacity-100' : 'opacity-0',
+				)}
+				aria-hidden={url && ready ? undefined : true}
+			>
+				{url && (
 				<ImageUploadPanel
 					compact
+					onReady={() => setReady(true)}
 					upload={{
 						previewUrl: url,
 						name: item.file.name,
@@ -157,6 +166,7 @@ const BusyPreview = ({ item, isImage }: { item: QueuedAttachment; isImage: boole
 						status: item.status === 'done' ? 'done' : item.status === 'encrypting' ? 'encrypting' : 'uploading',
 					}}
 				/>
+				)}
 			</div>
 		);
 	}
@@ -200,10 +210,36 @@ export const AttachmentPreviews = ({
 	items: QueuedAttachment[];
 	onRemove: (id: string) => void;
 	onRetry: (id: string) => void;
-}) => (
-	<div className="flex max-h-[46vh] flex-wrap items-start gap-2.5 overflow-y-auto border-b border-border p-3" data-testid="attachment-previews">
-		{items.map((item) => (
-			<AttachmentPreview key={item.id} item={item} onRemove={onRemove} onRetry={onRetry} />
-		))}
-	</div>
-);
+}) => {
+	// When the last file goes (a picture is removed the moment it is sent) the strip folds up over a short moment instead of
+	// vanishing, so the feed above grows smoothly and the message that replaced the card does not jump.
+	const open = items.length > 0;
+	// The last non-empty list is kept for the fold-up; `gone` flips after it has played.
+	const [snapshot, setSnapshot] = useState(items);
+	const [gone, setGone] = useState(!open);
+	if (open && snapshot !== items) setSnapshot(items);
+	if (open && gone) setGone(false);
+	useEffect(() => {
+		if (open) return;
+		const timer = setTimeout(() => setGone(true), 220);
+		return () => clearTimeout(timer);
+	}, [open]);
+	const shown = open ? items : snapshot;
+	if (gone || shown.length === 0) return null;
+	return (
+		<div
+			className={cn(
+				'grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none',
+				open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0',
+			)}
+		>
+			<div className="min-h-0 overflow-hidden">
+				<div className="flex max-h-[46vh] flex-wrap items-start gap-2.5 overflow-y-auto border-b border-border p-3" data-testid="attachment-previews">
+					{shown.map((item) => (
+						<AttachmentPreview key={item.id} item={item} onRemove={onRemove} onRetry={onRetry} />
+					))}
+				</div>
+			</div>
+		</div>
+	);
+};

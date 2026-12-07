@@ -408,7 +408,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 					{t('bots.composer.usage', { usage: slash.hint })}
 				</div>
 			)}
-				{attachments.files.length > 0 && (
+				{(
 					<AttachmentPreviews
 						items={attachments.files}
 						onRemove={attachments.remove}

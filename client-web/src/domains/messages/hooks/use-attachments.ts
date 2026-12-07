@@ -119,7 +119,13 @@ export function useAttachments(channelId: string) {
 					}
 
 					await wsSendMessage(channelId, uploaded.metadata(await describeMedia(f.file, f.asDocument)), 'file', 'zstd');
-					update(f.id, 'done', 100);
+					// The sent picture is now in the feed. A picture's card goes at once, so the chat never shows the same image twice
+					// (a card below the message); other files keep their compact "Uploaded" pill for a moment.
+					if (!f.asDocument && fileKind(f.file.name, f.file.type) === 'image') {
+						setFiles((prev) => prev.filter((x) => x.id !== f.id));
+					} else {
+						update(f.id, 'done', 100);
+					}
 					playNotificationSound('file-upload');
 				} catch (err) {
 					logger.error('Failed to send file', { error: String(err) });
