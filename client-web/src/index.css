@@ -459,3 +459,9 @@ html[data-app-idle] :is(.animate-spin, .animate-pulse, .animate-bounce, .animate
 html[data-app-idle] :is(.animate-spin, .animate-pulse, .animate-bounce, .animate-ping, .spinner)::after {
   animation-play-state: paused !important;
 }
+
+/* The words an in-chat search matched inside the message it jumped to; same tint as the results list. */
+::highlight(search-match) {
+  background-color: hsl(var(--primary) / 0.25);
+  color: inherit;
+}

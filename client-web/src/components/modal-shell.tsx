@@ -48,6 +48,8 @@ export interface ModalShellProps extends VariantProps<typeof modalContentVariant
 	chromeless?: boolean;
 	/** Classes for the scrolling body, e.g. to drop the default padding. */
 	bodyClassName?: string;
+	/** Hides the corner close button (Escape and a click outside still close); for dialogs that bring their own control. */
+	hideClose?: boolean;
 	children: React.ReactNode;
 }
 
@@ -72,6 +74,7 @@ export const ModalShell: React.FC<ModalShellProps> = ({
 	className,
 	chromeless,
 	bodyClassName,
+	hideClose,
 	children,
 }) => {
 	const bare = chromeless || size === 'media';
@@ -82,7 +85,9 @@ export const ModalShell: React.FC<ModalShellProps> = ({
 				className={cn(modalContentVariants({ size }), className)}
 				// Chromeless dialogs put a banner under the close button: give it its own surface so it reads on any colour.
 				closeClassName={
-					chromeless
+					hideClose
+						? 'sr-only'
+						: chromeless
 						? 'z-30 flex h-8 w-8 items-center justify-center rounded-full bg-background/90 text-foreground opacity-100 shadow-sm hover:bg-background data-[state=open]:bg-background/90 data-[state=open]:text-foreground'
 						: undefined
 				}
