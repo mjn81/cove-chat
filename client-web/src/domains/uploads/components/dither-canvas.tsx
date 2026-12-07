@@ -1,0 +1,102 @@
+import { useEffect, useRef } from 'react';
+
+import { developFrame, type Paper } from '../utils/dither';
+
+interface DitherCanvasProps {
+	src: string;
+	/** 0 to 100. */
+	progress: number;
+	/** Called once the picture has loaded, with its real pixel size. */
+	onSize?: (width: number, height: number) => void;
+	className?: string;
+}
+
+/** Reads a computed CSS colour (comma or `color(srgb ...)` form) as 0-255 channels. */
+function toRgb(css: string): Paper {
+	const n = css.match(/-?\d*\.?\d+/g)?.map(Number) ?? [];
+	if (n.length < 3) return [240, 238, 232];
+	return css.startsWith('color(') ? [n[0] * 255, n[1] * 255, n[2] * 255] : [n[0], n[1], n[2]];
+}
+
+/**
+ * Draws a picture "developing" as it uploads: coarse dithered monochrome blocks at the start, shrinking and turning
+ * to colour as `progress` rises. Under reduced motion it fades in instead.
+ */
+export const DitherCanvas = ({ src, progress, onSize, className }: DitherCanvasProps) => {
+	const ref = useRef<HTMLCanvasElement>(null);
+	const img = useRef<HTMLImageElement | null>(null);
+	const scaled = useRef<ImageData | null>(null);
+	const latest = useRef(progress);
+	const paintRef = useRef<() => void>(() => {});
+
+	useEffect(() => {
+		latest.current = progress;
+		paintRef.current();
+	}, [progress]);
+
+	useEffect(() => {
+		const canvas = ref.current;
+		if (!canvas) return;
+		const ctx = canvas.getContext('2d', { willReadFrequently: true });
+		if (!ctx) return;
+		const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		let alive = true;
+
+		/** Scales the picture to the canvas, cropping to fill like `object-fit: cover`. */
+		const prepare = () => {
+			const image = img.current;
+			if (!image || !canvas.clientWidth) return;
+			const dpr = Math.min(window.devicePixelRatio || 1, 2);
+			const w = Math.round(canvas.clientWidth * dpr);
+			const h = Math.round(canvas.clientHeight * dpr);
+			canvas.width = w;
+			canvas.height = h;
+			const scale = Math.max(w / image.naturalWidth, h / image.naturalHeight);
+			const dw = image.naturalWidth * scale;
+			const dh = image.naturalHeight * scale;
+			ctx.drawImage(image, (w - dw) / 2, (h - dh) / 2, dw, dh);
+			scaled.current = ctx.getImageData(0, 0, w, h);
+		};
+
+		paintRef.current = () => {
+			const base = scaled.current;
+			if (!base) return;
+			const p = latest.current / 100;
+			if (reduced) {
+				ctx.putImageData(base, 0, 0);
+				canvas.style.opacity = String(0.25 + 0.75 * p);
+				return;
+			}
+			const out = ctx.createImageData(base.width, base.height);
+			developFrame(base, out, p, toRgb(getComputedStyle(canvas).color));
+			ctx.putImageData(out, 0, 0);
+		};
+
+		const image = new Image();
+		image.onload = () => {
+			if (!alive) return;
+			img.current = image;
+			onSize?.(image.naturalWidth, image.naturalHeight);
+			prepare();
+			paintRef.current();
+		};
+		image.src = src;
+
+		const ro = new ResizeObserver(() => {
+			prepare();
+			paintRef.current();
+		});
+		ro.observe(canvas);
+		return () => {
+			alive = false;
+			ro.disconnect();
+			img.current = null;
+			scaled.current = null;
+			paintRef.current = () => {};
+		};
+		// onSize is read once, at load.
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [src]);
+
+	return <canvas ref={ref} className={className} style={{ width: '100%', height: '100%' }} aria-hidden />;
+};

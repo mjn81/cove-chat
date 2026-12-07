@@ -14,4 +14,6 @@ export interface PublicServerInfo {
 	gifs?: { provider: string; attribution: string };
 	/** Present when the admin enabled push notifications: the VAPID public key browsers subscribe with. */
 	push?: { vapid_public_key: string; unified_push: boolean };
+	/** Largest upload the server accepts, in MiB; the drop zones show it. */
+	max_file_size_mb?: number;
 }

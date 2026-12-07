@@ -1,0 +1,211 @@
+import { useEffect, useId, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Check, CloudUpload } from 'lucide-react';
+
+import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { cn } from '@/lib/utils';
+import { FileTypeIcon } from './file-type-icon';
+import type { FileKind } from '../utils/file-kind';
+
+/**
+ * - `idle`: "Drop file to upload".
+ * - `over`: a file is on the pill; the outline bulges around the document and the label empties.
+ * - `uploading`: the document slides along the pill with the percentage above it.
+ * - `done`: green fill from the start side, then a compact "Uploaded" pill with a few bubbles.
+ */
+export type PillPhase = 'idle' | 'over' | 'uploading' | 'done';
+
+interface FileDropPillProps {
+	phase: PillPhase;
+	/** Shown beside the document while it is over or uploading. */
+	fileName?: string;
+	/** Used for the document icon's badge when the name has no extension. */
+	kind?: FileKind;
+	/** 0 to 100. */
+	progress?: number;
+	/** Small text in the label area while a file is over the pill and its name is not known yet. */
+	hint?: string;
+	/** A shorter pill, for the composer strip. */
+	compact?: boolean;
+	className?: string;
+}
+
+/** The SVG filter that fuses the capsule and the blob around the document into one outline. Defined once per pill. */
+const Goo = ({ id }: { id: string }) => (
+	<svg width="0" height="0" className="pointer-events-none absolute" aria-hidden focusable="false">
+		<defs>
+			<filter id={id} x="-10%" y="-60%" width="120%" height="220%" colorInterpolationFilters="sRGB">
+				<feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur" />
+				<feColorMatrix in="blur" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -9" />
+			</filter>
+		</defs>
+	</svg>
+);
+
+const BUBBLES = [
+	{ x: 78, delay: 0, size: 9 },
+	{ x: 88, delay: 90, size: 6 },
+	{ x: 70, delay: 170, size: 5 },
+];
+
+/**
+ * The file drop pill: a white capsule with an upload segment and a label segment. A dragged file makes the outline
+ * bulge (a goo filter, so the shapes melt together) and the document sinks in; while uploading the document slides
+ * along with the percentage above it; on completion the pill fills green and shrinks to "Uploaded". Positions use
+ * logical offsets, so it mirrors in right-to-left layouts. Under reduced motion everything fades instead.
+ */
+export const FileDropPill = ({ phase, fileName = '', kind, progress = 0, hint, compact, className }: FileDropPillProps) => {
+	const { t } = useTranslation();
+	const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
+	const gooId = `cove-goo-${useId().replace(/\W/g, '')}`;
+	const [compactDone, setCompactDone] = useState(false);
+
+	useEffect(() => {
+		if (phase !== 'done') return;
+		const timer = setTimeout(() => setCompactDone(true), reduced ? 0 : 650);
+		return () => {
+			clearTimeout(timer);
+			setCompactDone(false);
+		};
+	}, [phase, reduced]);
+
+	const shrunk = phase === 'done' && compactDone;
+	const filled = phase === 'done';
+	const holding = phase === 'over' || phase === 'uploading';
+	const slide = phase === 'uploading' ? Math.min(100, Math.max(0, progress)) / 100 : 0;
+	const pill = compact ? { h: 60, icon: 30, blob: 52, text: 'text-[14px]' } : { h: 84, icon: 42, blob: 70, text: 'text-[21px]' };
+	const iconW = pill.icon;
+	const travel = `calc((100% - ${pill.blob}px) * ${slide})`;
+	const motion = reduced ? '' : 'transition-all duration-500 ease-[cubic-bezier(0.34,1.4,0.64,1)]';
+
+	return (
+		<div
+			data-upload-zone
+			data-testid="file-drop-pill"
+			data-phase={phase}
+			className={cn('relative mx-auto flex flex-col items-center', className)}
+			style={{ width: shrunk ? (compact ? 150 : 212) : '100%', maxWidth: compact ? 280 : 400, transition: reduced ? undefined : 'width 450ms cubic-bezier(0.34,1.3,0.64,1)' }}
+		>
+			<Goo id={gooId} />
+			<style>{`
+				@keyframes cove-bubble { 0% { transform: translateY(6px) scale(.4); opacity: 0 } 25% { opacity: 1 } 100% { transform: translateY(-34px) scale(1); opacity: 0 } }
+				@media (prefers-reduced-motion: reduce) { .cove-bubble { display: none } }
+			`}</style>
+			<div className="relative w-full" style={{ height: pill.h }}>
+				{/* Outline layer: capsule plus the blob that bulges around the document, fused by the filter. */}
+				<div className="absolute inset-0 drop-shadow-[0_8px_14px_rgba(0,0,0,0.14)]">
+					<div className="absolute inset-0" style={{ filter: `url(#${gooId})` }}>
+						<div className="absolute inset-0 rounded-full bg-popover" />
+						<div
+							className={cn('absolute rounded-full bg-popover', motion)}
+							style={{
+								insetInlineStart: travel,
+								width: pill.blob,
+								top: holding ? -Math.round(pill.h * 0.2) : Math.round(pill.h * 0.3),
+								bottom: holding ? -Math.round(pill.h * 0.2) : Math.round(pill.h * 0.3),
+								opacity: holding ? 1 : 0,
+								transitionProperty: reduced ? 'opacity' : phase === 'uploading' ? 'inset-inline-start, opacity' : 'all',
+								transitionDuration: phase === 'uploading' ? '260ms' : undefined,
+								transitionTimingFunction: phase === 'uploading' ? 'linear' : undefined,
+							}}
+						/>
+					</div>
+				</div>
+
+				{/* Inner segments. */}
+				<div className={cn('absolute inset-[7px] flex gap-[7px] transition-opacity duration-300', shrunk && 'opacity-0')}>
+					<div
+						className="flex items-center justify-center rounded-s-full rounded-e-[14px] bg-muted text-foreground"
+						style={{ width: compact ? 44 : 72 }}
+					>
+						<CloudUpload size={compact ? 17 : 22} strokeWidth={1.8} />
+					</div>
+					<div className={cn('relative flex min-w-0 flex-1 items-center rounded-s-[14px] rounded-e-full bg-muted px-5 font-medium text-foreground', pill.text)}>
+						{phase === 'idle' && <span className="truncate">{t('uploads.drop_file')}</span>}
+						{holding && fileName && (
+							<span className="min-w-0 flex-1 truncate text-center" dir="auto" style={{ paddingInlineStart: 0 }}>
+								{fileName}
+							</span>
+						)}
+						{holding && !fileName && hint && (
+							<span className="min-w-0 flex-1 truncate text-center text-[0.6em] font-normal text-muted-foreground animate-in fade-in duration-300 motion-reduce:animate-none">
+								{hint}
+							</span>
+						)}
+					</div>
+				</div>
+
+				{/* Green fill, growing from the start side. */}
+				<div className="pointer-events-none absolute inset-[7px] overflow-hidden rounded-full">
+					<div
+						className={cn(
+							'flex h-full origin-left items-center justify-center bg-success text-success-foreground rtl:origin-right',
+							reduced ? 'transition-opacity duration-300' : 'transition-transform duration-[600ms] ease-out',
+						)}
+						style={{ transform: reduced ? undefined : `scaleX(${filled ? 1 : 0})`, opacity: reduced ? (filled ? 1 : 0) : 1 }}
+					>
+						<span
+							className={cn('flex items-center gap-2 font-semibold transition-opacity duration-300', pill.text, shrunk ? 'opacity-100' : 'opacity-0')}
+							data-testid="pill-uploaded"
+						>
+							<Check size={compact ? 15 : 20} strokeWidth={2.4} />
+							{t('uploads.uploaded')}
+						</span>
+					</div>
+				</div>
+				{filled && !shrunk && (
+					<span className="pointer-events-none absolute inset-[7px] flex items-center ps-[22px] text-success-foreground">
+						<CloudUpload size={compact ? 17 : 22} strokeWidth={1.8} />
+					</span>
+				)}
+
+				{/* The document, sliding along the pill while it uploads. */}
+				<div
+					className={cn('pointer-events-none absolute z-20 flex flex-col items-center', motion)}
+					style={{
+						insetInlineStart: travel,
+						width: pill.blob,
+						top: '50%',
+						transform: `translateY(${holding ? '-50%' : '-170%'})`,
+						opacity: holding ? 0.62 : 0,
+						transitionProperty: reduced ? 'opacity' : phase === 'uploading' ? 'inset-inline-start, opacity, transform' : 'all',
+						transitionDuration: phase === 'uploading' ? '260ms' : undefined,
+						transitionTimingFunction: phase === 'uploading' ? 'linear' : undefined,
+					}}
+				>
+					{phase === 'uploading' && (
+						<span
+							className={cn(
+								'absolute -top-7 whitespace-nowrap text-[15px] font-semibold tabular-nums',
+								progress >= 70 ? 'text-warning' : 'text-muted-foreground',
+							)}
+							data-testid="pill-percent"
+						>
+							<bdi dir="ltr">{Math.round(progress)}%</bdi>
+						</span>
+					)}
+					<FileTypeIcon name={fileName || 'file'} kind={kind} size={iconW} className="shrink-0" />
+				</div>
+
+				{/* Bubbles that rise off the compact pill. */}
+				{shrunk &&
+					BUBBLES.map((b) => (
+						<span
+							key={b.x}
+							aria-hidden
+							className="cove-bubble pointer-events-none absolute -top-1 rounded-full border border-success/60 bg-success/20"
+							style={{
+								insetInlineStart: `${b.x}%`,
+								width: b.size,
+								height: b.size,
+								animation: `cove-bubble 900ms ${b.delay}ms ease-out both`,
+							}}
+						/>
+					))}
+			</div>
+			<span className="sr-only" role="status">
+				{phase === 'done' ? t('uploads.uploaded') : phase === 'uploading' ? `${Math.round(progress)}%` : ''}
+			</span>
+		</div>
+	);
+};

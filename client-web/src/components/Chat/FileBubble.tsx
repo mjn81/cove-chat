@@ -40,6 +40,8 @@ interface FileMetadata {
 	thumb_ciphertext?: string;
 	thumb_nonce?: string;
 	as_document?: boolean;
+	title?: string;
+	artist?: string;
 	/** A GIF from the GIF picker: opened automatically and shown as a looping animation. */
 	gif?: boolean;
 }
@@ -331,6 +333,7 @@ export const FileBubble = memo(({ msg }: FileBubbleProps) => {
 					channelId={msg.channel_id}
 					waveform={waveform}
 					handleDownload={handleDownload}
+					isVoiceNote={msg.type === 'voice'}
 				/>
 			) : isImage || isVideo ? (
 				<ImageVideoBubble
@@ -357,6 +360,7 @@ export const FileBubble = memo(({ msg }: FileBubbleProps) => {
 					isDecrypting={isDecrypting}
 					progress={progress}
 					handleDownload={handleDownload}
+					sentAt={msg.sent_at}
 				/>
 			)}
 

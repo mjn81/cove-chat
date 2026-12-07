@@ -32,6 +32,8 @@ type ServerInfoResponse struct {
 	Gifs *GifInfo `json:"gifs,omitempty"`
 	// Push is present when push notifications are enabled: the VAPID public key browsers subscribe with. Additive.
 	Push *PushInfo `json:"push,omitempty"`
+	// MaxFileSizeMB is the largest upload the server accepts, in MiB (config [server] max_file_size_mb). Additive.
+	MaxFileSizeMB int `json:"max_file_size_mb" example:"100"`
 }
 
 // PrivacyNoticeInfo is the privacy notice shown on the sign-up screen.
@@ -62,6 +64,7 @@ func (h *Handler) GetServerInfo(w http.ResponseWriter, r *http.Request) {
 	if h.Gifs != nil {
 		info.Gifs = &GifInfo{Provider: h.Gifs.Provider().Name(), Attribution: h.Gifs.Provider().Attribution()}
 	}
+	info.MaxFileSizeMB, _, _ = h.limits()
 	info.CaptchaRequired = h.captchaOn() && !info.NeedsOwner
 	emoji := h.emojiSettings()
 	info.EmojiStyles, info.DefaultEmojiStyle = emoji.EnabledStyles, emoji.DefaultStyle

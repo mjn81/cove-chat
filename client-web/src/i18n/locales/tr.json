@@ -1617,6 +1617,28 @@
 			"notes": "Yenilikler"
 		}
 	},
+	"uploads": {
+		"drop_image": "Yüklemek için bir görsel bırakın",
+		"or": "veya",
+		"browse": "gözat",
+		"image_types": "JPG, PNG veya HEIC",
+		"up_to": "en fazla {{size}} MB",
+		"drop_file": "Yüklemek için dosyayı bırakın",
+		"release": "Yüklemek için bırakın",
+		"uploaded": "Yüklendi",
+		"eta_s": "{{n}} sn kaldı",
+		"eta_min": "{{n}} dk kaldı",
+		"eta_h": "{{n}} sa kaldı",
+		"of_total": "{{loaded}} / {{total}} {{unit}}",
+		"remove": "Kaldır",
+		"encrypting": "Şifreleniyor…",
+		"failed": "Yükleme başarısız",
+		"play": "Oynat",
+		"pause": "Duraklat",
+		"seek": "Sar",
+		"not_an_image": "Bu dosya bir görsel değil.",
+		"dialog_hint": "Yüklemek için bir resim seçin veya bırakın."
+	},
 	"linkPreview": {
 		"setting_title": "Bağlantı önizlemeleri oluştur",
 		"setting_hint": "İlk bağlantının başlığını ve görselini bu cihazda alır ve mesajınızla birlikte şifreli olarak gönderir. Cove sunucusu bağlantıyı asla görmez.",

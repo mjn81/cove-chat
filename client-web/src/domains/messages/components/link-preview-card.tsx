@@ -1,3 +1,4 @@
+import { Play } from 'lucide-react';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -7,6 +8,7 @@ import { fetchPageForReader } from '../hooks/use-link-preview';
 import { useLinkPreviewSettings } from '../store/link-preview-settings.store';
 import type { FetchedPage } from '../utils/link-preview-fetch';
 import { domainOf } from '@/lib/link-extract';
+import { isVideoUrl, previewImageLayout } from '../utils/link-preview-layout';
 import { safeHref } from '@/lib/markdown';
 import { useCryptoStore } from '@/store/crypto.slice';
 
@@ -70,12 +72,37 @@ export const LinkPreviewCard: React.FC<LinkPreviewCardProps> = ({ channelId, blo
 	return <PreviewCardView preview={preview} thumb={thumb} />;
 };
 
-/** The card itself: site name, title, description and an optional thumbnail, linking to the previewed page. */
+/**
+ * The card itself, Telegram style: a thin accent bar on the leading edge, then site name, title, description and the
+ * picture on a very light tint of the accent (theme tokens, no box in a box). A wide picture spans the card; a square
+ * or tall one is a small thumbnail on the trailing side. Video sites get a play badge on the picture.
+ */
 const PreviewCardView: React.FC<{ preview: LinkPreview; thumb: string | null }> = ({ preview, thumb }) => {
 	const { t } = useTranslation();
+	const [size, setSize] = useState<{ w: number; h: number } | null>(null);
 	const href = safeHref(preview.url);
 	if (!href) return null;
 	const site = preview.site || domainOf(preview.url);
+	const layout = size ? previewImageLayout(size.w, size.h) : 'thumb';
+	const video = isVideoUrl(preview.url);
+	const image = thumb ? (
+		<span className={layout === 'large' ? 'relative mt-2 block overflow-hidden rounded-lg' : 'relative size-16 shrink-0 self-start overflow-hidden rounded-lg'}>
+			<img
+				src={thumb}
+				alt=""
+				loading="lazy"
+				onLoad={(e) => setSize({ w: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight })}
+				className={layout === 'large' ? 'block max-h-[220px] w-full object-cover' : 'size-full object-cover'}
+			/>
+			{video && (
+				<span className="absolute inset-0 flex items-center justify-center" data-testid="preview-play">
+					<span className="flex size-9 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm">
+						<Play size={16} fill="currentColor" className="rtl:-scale-x-100" />
+					</span>
+				</span>
+			)}
+		</span>
+	) : null;
 	return (
 		<a
 			href={href}
@@ -83,17 +110,38 @@ const PreviewCardView: React.FC<{ preview: LinkPreview; thumb: string | null }> 
 			rel="noopener noreferrer nofollow"
 			aria-label={t('linkPreview.card_label', { title: preview.title || site })}
 			data-testid="link-preview-card"
-			className="mt-1.5 flex max-w-[360px] min-w-0 gap-3 overflow-hidden rounded-lg border-s-4 border-primary/70 bg-black/5 p-2 text-start no-underline hover:bg-black/10 dark:bg-white/5 dark:hover:bg-white/10"
+			data-layout={thumb ? layout : 'text'}
+			className="relative mt-1.5 block max-w-[360px] min-w-0 overflow-hidden rounded-lg bg-primary/[0.07] py-1.5 pe-2.5 ps-3.5 text-start no-underline transition-colors hover:bg-primary/[0.12]"
 		>
-			<span className="flex min-w-0 flex-1 flex-col gap-0.5">
-				<span dir="auto" className="align-ui-start truncate text-xs font-medium text-primary">{site}</span>
-				{preview.title && <span dir="auto" className="align-ui-start line-clamp-2 break-words text-sm font-semibold text-foreground">{preview.title}</span>}
-				{preview.desc && <span dir="auto" className="align-ui-start line-clamp-3 break-words text-xs text-muted-foreground">{preview.desc}</span>}
+			<span aria-hidden className="absolute inset-y-0 start-0 w-[3px] bg-primary" />
+			<span className="flex min-w-0 gap-3">
+				<span className="flex min-w-0 flex-1 flex-col gap-0.5">
+					<span className="align-ui-start truncate text-xs font-semibold text-primary">
+						<bdi dir="ltr">{site}</bdi>
+					</span>
+					{preview.title && <span dir="auto" className="align-ui-start line-clamp-2 break-words text-sm font-bold text-foreground">{preview.title}</span>}
+					{preview.desc && <span dir="auto" className="align-ui-start line-clamp-3 break-words text-xs font-normal text-foreground/80">{preview.desc}</span>}
+				</span>
+				{layout === 'thumb' && image}
 			</span>
-			{thumb && <img src={thumb} alt="" loading="lazy" className="size-16 shrink-0 self-center rounded-md object-cover" />}
+			{layout === 'large' && image}
 		</a>
 	);
 };
+
+/** Slim placeholder while a preview is being fetched. */
+const PreviewSkeleton: React.FC = () => (
+	<div
+		aria-hidden
+		data-testid="link-preview-skeleton"
+		className="relative mt-1.5 max-w-[360px] animate-pulse overflow-hidden rounded-lg bg-primary/[0.06] py-2 pe-2.5 ps-3.5 motion-reduce:animate-none"
+	>
+		<span className="absolute inset-y-0 start-0 w-[3px] bg-primary/50" />
+		<div className="h-2.5 w-24 rounded bg-primary/20" />
+		<div className="mt-2 h-3 w-4/5 rounded bg-foreground/10" />
+		<div className="mt-1.5 h-2.5 w-3/5 rounded bg-foreground/10" />
+	</div>
+);
 
 /**
  * Card for a message that carries no preview of its own (history from before previews, or a sender that could not
@@ -108,7 +156,8 @@ export const FetchedLinkPreviewCard: React.FC<{ text: string | undefined }> = ({
 	const url = useMemo(() => (text ? firstLink(text) : null), [text]);
 	const ref = useRef<HTMLDivElement>(null);
 	const [visible, setVisible] = useState(typeof IntersectionObserver === 'undefined');
-	const [page, setPage] = useState<FetchedPage | null>(null);
+	// undefined while fetching, null when the fetch found nothing or failed (then nothing is shown).
+	const [page, setPage] = useState<FetchedPage | null | undefined>(undefined);
 	// Server route only, in the browser and the desktop app alike: fetching a received link on this device would
 	// reveal the reader's IP address and read time to whoever wrote the link.
 	const enabled = setting && serverFetch && !!url;
@@ -141,6 +190,7 @@ export const FetchedLinkPreviewCard: React.FC<{ text: string | undefined }> = ({
 	const thumb = page?.imageBase64 && page.imageMime ? `data:${page.imageMime};base64,${page.imageBase64}` : null;
 	return (
 		<div ref={ref} data-testid="fetched-link-preview">
+			{visible && page === undefined && <PreviewSkeleton />}
 			{preview && hasContent(preview) && <PreviewCardView preview={preview} thumb={thumb} />}
 		</div>
 	);
