@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils';
 import type { ChatBackgroundConfig, ThemeAsset, TokenSet } from '../types/themes.types';
 import type { ThemeMode } from '../types/themes.types';
 import { useAssetBlobUrl } from '../hooks/use-asset-blob-url';
+import { DEFAULT_CHAT_PATTERN } from '../data/builtin-themes';
 import { chatBackgroundStyle } from '../utils/chat-background-style';
 import { CHAT_PATTERN_URLS } from '../utils/chat-pattern-assets';
 import { tokensToCssVars } from '../utils/tokens';
@@ -26,12 +27,20 @@ interface ThemeEditorSampleProps {
  */
 export function ThemeEditorSample({ tokens, mode, background, image }: ThemeEditorSampleProps) {
 	const { t } = useTranslation();
-	const imageUrl = useAssetBlobUrl(background.type === 'image' ? image : null);
+	const imageUrl = useAssetBlobUrl(
+		background.type === 'image' ? image : null,
+		background.type === 'image' ? { blur: background.blur, dim: background.dim ?? 0 } : undefined,
+	);
 	const bgStyle = chatBackgroundStyle(background, {
 		strength: 0.08,
 		patternUrl: background.type === 'pattern' ? CHAT_PATTERN_URLS[background.pattern] : undefined,
 		imageUrl,
 	});
+	// Doodles kept over a picture, as in the real chat.
+	const doodles =
+		background.type === 'image' && background.pattern
+			? chatBackgroundStyle({ type: 'pattern', pattern: DEFAULT_CHAT_PATTERN }, { strength: 0.08, patternUrl: CHAT_PATTERN_URLS[DEFAULT_CHAT_PATTERN] })
+			: null;
 
 	return (
 		<div
@@ -63,7 +72,16 @@ export function ThemeEditorSample({ tokens, mode, background, image }: ThemeEdit
 					</div>
 					<div className="relative flex-1 overflow-hidden">
 						{bgStyle && <div className="pointer-events-none absolute inset-0" style={bgStyle} />}
+						{doodles && <div className="pointer-events-none absolute inset-0" style={doodles} />}
 						<div className="relative flex h-full flex-col justify-end gap-1.5 p-3">
+							<span
+								className={cn(
+									'mb-0.5 self-center rounded-full border border-border/40 px-3 py-0.5 text-[10px] text-muted-foreground',
+									background.type === 'image' ? 'bg-card/90' : 'bg-card/70',
+								)}
+							>
+								{t('chat.today')}
+							</span>
 							<div className="max-w-[80%] self-start rounded-lg rounded-es-sm bg-secondary px-2.5 py-1.5 text-xs text-secondary-foreground">
 								{t('themes.editor.sample.other')}
 							</div>
