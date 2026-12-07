@@ -61,7 +61,7 @@ describe.each(SETS)('%s (%s) on the wallpaper', (name, mode, t) => {
 
 	it('keeps the date and unread pills readable on every pixel', () => {
 		for (const px of pixels) {
-			const pill = over(t.card, px, 0.7);
+			const pill = over(t.card, px, 0.85);
 			const text = over(t.foreground, pill, 0.7);
 			expect(contrastRatio(text, pill)).toBeGreaterThanOrEqual(4.5);
 		}

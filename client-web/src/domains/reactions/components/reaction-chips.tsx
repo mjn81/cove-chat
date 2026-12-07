@@ -26,7 +26,9 @@ interface ReactionChipsProps {
  */
 const OWN_CHIP = {
 	other: 'border-message-own-foreground/60 bg-message-own-foreground/20 text-message-own-foreground hover:bg-message-own-foreground/30 dark:border-message-own-foreground/85 dark:bg-black/20 dark:hover:bg-black/30',
-	mine: 'border-message-own-foreground bg-message-own-foreground text-message-own hover:opacity-90',
+	// Dark themes: solid text colour with the bubble colour as text. Light themes: the theme's primary with its foreground
+	// (a near-black pill would be heavy on a light tint).
+	mine: 'border-primary bg-primary text-primary-foreground hover:opacity-90 dark:border-message-own-foreground dark:bg-message-own-foreground dark:text-message-own',
 };
 
 /** The chips under a message bubble: emoji and count, highlighted when I reacted. Click toggles; hover or long-press lists who reacted. */

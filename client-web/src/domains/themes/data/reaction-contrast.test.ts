@@ -41,6 +41,11 @@ describe.each(SETS)('%s: reactions inside an own bubble', (n, t) => {
 		expect(contrastRatio(fg, bubble)).toBeGreaterThanOrEqual(3);
 	});
 
+	it.runIf(!dark)('shows the chosen pill in the theme primary with its foreground (light themes), readable and distinct from the bubble', () => {
+		expect(contrastRatio(t['primary-foreground'], t.primary)).toBeGreaterThanOrEqual(4.5);
+		expect(contrastRatio(t.primary, bubble)).toBeGreaterThanOrEqual(1.5);
+	});
+
 	it('keeps the time and ticks (70%) readable on the bubble', () => {
 		expect(contrastRatio(over(fg, bubble, META), bubble)).toBeGreaterThanOrEqual(4.5);
 	});
