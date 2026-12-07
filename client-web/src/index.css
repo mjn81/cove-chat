@@ -266,6 +266,16 @@
   }
 }
 
+/* Hides the native scrollbar so content spans the full width; pair with <OverlayScrollbar />. Unlayered on purpose,
+   so it beats the `*` fallback above in Firefox. */
+.scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
 /* Hide scrollbars on mobile for a cleaner look */
 @media (max-width: 768px) {
   * {

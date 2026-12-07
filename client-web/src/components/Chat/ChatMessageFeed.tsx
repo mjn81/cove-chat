@@ -13,6 +13,7 @@ import { findFirstUnread, hasUnread } from '@/domains/messages/utils/unread-divi
 import { computeSeen, seenEnabled, type SeenReads } from '@/domains/messages/utils/seen';
 import { useSeenStore } from '@/store/seenStore';
 import { useSeenReads } from '@/domains/messages/hooks/use-seen-reads';
+import { OverlayScrollbar } from '@/components/ui/overlay-scrollbar';
 import { Avatar, SavedAvatar } from '../Avatar';
 import { isDirectMessage, isSavedChannel } from '@/utils/channel';
 import { getChannelDisplayName, useAuthStore, useChannelStore } from '@/store/store';
@@ -307,7 +308,7 @@ export const ChatMessageFeed = memo(
 			<div className="flex-1 relative z-10 min-h-0">
 			{loadingHistory && <FeedSkeleton />}
 			<div
-				className={`absolute inset-0 overflow-y-auto overflow-x-hidden px-4 py-6 flex flex-col-reverse ${loadingHistory ? 'invisible' : ''}`}
+				className={`scrollbar-none absolute inset-0 overflow-y-auto overflow-x-hidden px-4 py-6 flex flex-col-reverse ${loadingHistory ? 'invisible' : ''}`}
 				ref={feedRef}
 				id="messages-feed"
 				tabIndex={0}
@@ -485,6 +486,7 @@ export const ChatMessageFeed = memo(
 					{hasNextPage && <span className="spinner small" />}
 				</div>
 			</div>
+			<OverlayScrollbar scrollRef={feedRef} reverse />
 
 			{showUnreadPill && anchor && (
 				<button

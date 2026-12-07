@@ -14,7 +14,7 @@ import { ReactionMorePicker } from '@/domains/reactions/components/reaction-pick
 import { MessageContextMenu, type MessageMenuAction } from '@/domains/messages/components/message-context-menu';
 import { openMenuFromKeyboard } from '@/domains/messages/utils/message-menu-keys';
 import { SwipeIndicator } from '@/domains/messages/components/swipe-indicator';
-import { swipeAction, swipeOffset } from '@/domains/messages/utils/swipe-reply';
+import { useSwipeGesture } from '@/domains/messages/hooks/use-swipe-gesture';
 import { ReactionChips } from '@/domains/reactions/components/reaction-chips';
 import { myReaction, reactionBlock, reactionErrorKey, reactionToggle } from '@/domains/reactions/utils/reactions';
 import { RetryButton } from '@/domains/messages/components/retry-button';
@@ -94,15 +94,16 @@ export const MessageItem = memo(
 		const [showReport, setShowReport] = useState(false);
 		// The full emoji picker opens where the context menu was (the "+" of its quick strip).
 		const [picker, setPicker] = useState<{ x: number; y: number } | null>(null);
-		const [dragX, setDragX] = useState(0);
 		const isOwn = user?.id === msg.sender_id;
 		const packShareId = msg.type === 'text' ? parsePackShare(msg.text) : null;
 		const emojiClass = useEmojiMessageClass(msg.type === 'text' ? msg.text : undefined);
 
 		const isMobile = useMediaQuery('(max-width: 768px)');
-		const dragStart = useRef<{ x: number; y: number } | null>(null);
-		const dragLock = useRef<'h' | 'v' | null>(null);
-		const armed = useRef(false);
+		// Swipe left to reply, right to forward: touch, mouse and trackpad (pointer events).
+		const { dragX, handlers: swipeHandlers } = useSwipeGesture({
+			enabled: !selecting && !isEditing && !msg.pending,
+			onCommit: (action) => (action === 'reply' ? onReply?.(msg) : onForward?.(msg)),
+		});
 		// What the menu was opened on: a link under the pointer, or text the user had selected in this message.
 		const [menuTarget, setMenuTarget] = useState<{ link?: string; selection?: string }>({});
 		const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -123,40 +124,6 @@ export const MessageItem = memo(
 			el.style.height = 'auto';
 			el.style.height = `${el.scrollHeight}px`;
 		}, [editValue, isEditing]);
-
-		// Touch-only swipe: left replies, right forwards. A mostly vertical start is a scroll and is left alone.
-		const handleDragStart = (x: number, y: number, target: EventTarget) => {
-			if (selecting || isEditing || msg.pending) return;
-			if ((target as Element).closest?.('[data-no-swipe]')) return;
-			dragStart.current = { x, y };
-			dragLock.current = null;
-			armed.current = false;
-		};
-
-		const handleDragMove = (x: number, y: number) => {
-			const start = dragStart.current;
-			if (!start) return;
-			const dx = x - start.x;
-			const dy = y - start.y;
-			if (!dragLock.current && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) dragLock.current = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'h' : 'v';
-			if (dragLock.current !== 'h') return;
-			const offset = swipeOffset(dx);
-			setDragX(offset);
-			const nowArmed = swipeAction(offset) !== null;
-			// A light tick where releasing would commit (browsers without vibration support ignore it).
-			if (nowArmed && !armed.current) navigator.vibrate?.(8);
-			armed.current = nowArmed;
-		};
-
-		const handleDragEnd = () => {
-			const action = dragLock.current === 'h' ? swipeAction(dragX) : null;
-			if (action === 'reply') onReply?.(msg);
-			else if (action === 'forward') onForward?.(msg);
-			setDragX(0);
-			dragStart.current = null;
-			dragLock.current = null;
-			armed.current = false;
-		};
 
 		useEffect(() => {
 			const handler = (e: any) => {
@@ -367,21 +334,24 @@ export const MessageItem = memo(
 				onKeyDown={(e) => {
 					if (canAct) openMenuFromKeyboard(e);
 				}}
-				onTouchStart={(e) => handleDragStart(e.touches[0].clientX, e.touches[0].clientY, e.target)}
-				onTouchMove={(e) => handleDragMove(e.touches[0].clientX, e.touches[0].clientY)}
-				onTouchEnd={handleDragEnd}
-				onTouchCancel={handleDragEnd}
+				{...swipeHandlers}
 				onClick={() => {
 					if (selecting) toggleSelect(channel.id, msg.id);
 				}}
-				className={`group flex mb-0.5 -mx-4 px-4 py-0.5 transition-colors relative select-none cursor-default outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/60 ${
-					!grouped ? (isMobile ? 'mt-2' : 'mt-4') : ''
+				className={`group flex -mx-4 px-4 transition-colors relative select-none outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/60 ${
+					// In selection mode the spacing between rows becomes padding, so neighbouring selected rows (grouped
+					// ones included) paint one continuous band instead of striped boxes with margin gaps. The totals match
+					// the normal margins, so entering the mode does not move anything. The pointer cursor and no text
+					// selection apply to the whole row, text included (the global .cursor-pointer rule covers children).
+					selecting
+						? `cursor-pointer [&_*]:!select-none pb-1 ${grouped ? 'pt-0.5' : isMobile ? 'pt-2.5' : 'pt-[18px]'}`
+						: `cursor-default mb-0.5 py-0.5 ${!grouped ? (isMobile ? 'mt-2' : 'mt-4') : ''}`
 				} ${
 					selected
-						? 'bg-primary/10 border-s-2 border-transparent'
+						? 'bg-selected border-s-2 border-transparent'
 						: isMentioned
 						? 'bg-mention border-s-2 border-mention-border hover:opacity-90'
-						: 'hover:bg-accent/30 border-s-2 border-transparent'
+						: 'hover:bg-hover border-s-2 border-transparent'
 				}`}
 				style={{ touchAction: 'pan-y' }}
 			>
