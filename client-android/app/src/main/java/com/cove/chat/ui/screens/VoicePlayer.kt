@@ -389,7 +389,9 @@ fun VoicePlayerBar(modifier: Modifier = Modifier) {
 
     Box(modifier.fillMaxWidth().background(c.chatCanvas)) {
         Row(
-            Modifier.fillMaxWidth().padding(start = 12.dp, end = 4.dp, top = 6.dp, bottom = 10.dp),
+            // Same 52dp height as the pinned bar under it; the seek line at the bottom is the bar's only border, so
+            // the two bars stack with a single hairline between them.
+            Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
