@@ -20,28 +20,26 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
 
 /**
- * App language. The source strings are English; fa/ar/ru/tr are looked up in [Translations]. Following the web client,
- * Arabic renders right-to-left while Farsi stays left-to-right (a product decision, see client-web `RTL_LANGUAGES`);
- * Russian and Turkish are left-to-right.
+ * App language. The source strings are English; fa/ar/ru/tr are looked up in [Translations]. The language only swaps the
+ * translated text: it never flips the layout. The layout direction is the user's own setting ([direction]).
  */
 object AppLanguage {
     /** "en", "fa", "ar", "ru" or "tr". Reading this inside a composable makes it recompose when the language changes. */
     var code by mutableStateOf("en")
 
-    /** Layout direction choice: "auto" (follow the language), "ltr" or "rtl". Independent of the language. */
-    var direction by mutableStateOf("auto")
+    /** Layout direction choice: "ltr" (default) or "rtl". Independent of the language. */
+    var direction by mutableStateOf("ltr")
 
-    /** The one resolver every layout-direction decision goes through. */
-    val isRtl: Boolean get() = resolveRtl(direction, code)
+    /** The one resolver every layout-direction decision goes through: the setting only, never the language. */
+    val isRtl: Boolean get() = resolveRtl(direction)
 
-    /** True when the language's own direction is right-to-left (Arabic only; Farsi stays left-to-right). */
-    fun languageIsRtl(code: String): Boolean = code == "ar"
+    fun resolveRtl(direction: String): Boolean = direction == "rtl"
 
-    fun resolveRtl(direction: String, code: String): Boolean = when (direction) {
-        "rtl" -> true
-        "ltr" -> false
-        else -> languageIsRtl(code)
-    }
+    /** A stored direction as a valid choice: "rtl" stays, everything else (including the removed "auto") is "ltr". */
+    fun normalizeDirection(stored: String?): String = if (stored == "rtl") "rtl" else "ltr"
+
+    /** True when the language's script reads right to left. Only used to detect a layout/text mismatch, never for the layout. */
+    fun languageTextIsRtl(code: String): Boolean = code == "ar" || code == "fa" || code == "he" || code == "ur"
 
     /** [text] upper-cased by the rules of the app language: Turkish keeps the dot, so "Gizlilik" becomes "GİZLİLİK". */
     fun uppercase(text: String): String = text.uppercase(java.util.Locale.forLanguageTag(code))

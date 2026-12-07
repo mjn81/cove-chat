@@ -6,43 +6,47 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Layout direction is its own setting: Auto follows the language, LTR and RTL override it. */
+/** Layout direction is its own setting, independent of the language: Left to right (default) or Right to left. */
 class DirectionTest {
-    @After fun reset() { AppLanguage.code = "en"; AppLanguage.direction = "auto" }
+    @After fun reset() { AppLanguage.code = "en"; AppLanguage.direction = "ltr" }
 
-    @Test fun autoFollowsTheLanguageAndFarsiStaysLeftToRight() {
-        assertTrue(AppLanguage.resolveRtl("auto", "ar"))
-        assertFalse(AppLanguage.resolveRtl("auto", "fa"))
-        assertFalse(AppLanguage.resolveRtl("auto", "en"))
-        assertFalse(AppLanguage.resolveRtl("auto", "ru"))
-        assertFalse(AppLanguage.resolveRtl("auto", "tr"))
+    @Test fun resolveRtlIsExactlyTheSetting() {
+        assertTrue(AppLanguage.resolveRtl("rtl"))
+        assertFalse(AppLanguage.resolveRtl("ltr"))
     }
 
-    @Test fun anExplicitChoiceWinsOverTheLanguage() {
-        assertTrue(AppLanguage.resolveRtl("rtl", "en"))
-        assertTrue(AppLanguage.resolveRtl("rtl", "fa"))
-        assertFalse(AppLanguage.resolveRtl("ltr", "ar"))
+    @Test fun storedAutoAndUnknownValuesMapToLeftToRight() {
+        assertEquals("ltr", AppLanguage.normalizeDirection("auto"))
+        assertEquals("ltr", AppLanguage.normalizeDirection("language"))
+        assertEquals("ltr", AppLanguage.normalizeDirection("sideways"))
+        assertEquals("ltr", AppLanguage.normalizeDirection(""))
+        assertEquals("ltr", AppLanguage.normalizeDirection(null))
     }
 
-    @Test fun anUnknownValueBehavesAsAuto() {
-        assertTrue(AppLanguage.resolveRtl("sideways", "ar"))
-        assertFalse(AppLanguage.resolveRtl("", "en"))
+    @Test fun explicitChoicesAreKept() {
+        assertEquals("ltr", AppLanguage.normalizeDirection("ltr"))
+        assertEquals("rtl", AppLanguage.normalizeDirection("rtl"))
     }
 
-    @Test fun isRtlUsesTheCurrentLanguageAndDirection() {
-        AppLanguage.code = "en"; AppLanguage.direction = "rtl"
-        assertTrue(AppLanguage.isRtl)
-        AppLanguage.code = "ar"; AppLanguage.direction = "ltr"
-        assertFalse(AppLanguage.isRtl)
-        AppLanguage.direction = "auto"
-        assertTrue(AppLanguage.isRtl)
+    @Test fun theLanguageNeverFlipsTheLayout() {
+        listOf("ar", "fa", "en", "ru", "tr").forEach { lang ->
+            AppLanguage.code = lang; AppLanguage.direction = "ltr"
+            assertFalse("$lang with Left to right", AppLanguage.isRtl)
+            AppLanguage.direction = "rtl"
+            assertTrue("$lang with Right to left", AppLanguage.isRtl)
+        }
+    }
+
+    @Test fun languageTextDirectionOnlyFeedsMismatchDetection() {
+        listOf("ar", "fa", "he", "ur").forEach { assertTrue(it, AppLanguage.languageTextIsRtl(it)) }
+        listOf("en", "ru", "tr").forEach { assertFalse(it, AppLanguage.languageTextIsRtl(it)) }
     }
 
     @Test fun directionStringsAreTranslated() {
-        val keys = listOf("LAYOUT DIRECTION", "Match language", "Left to right", "Right to left", "Changes the layout only. Messages always follow their own language.")
+        val keys = listOf("LAYOUT DIRECTION", "Left to right", "Right to left", "Changes the layout only. Messages always follow their own language.")
         listOf("fa" to Translations.fa, "ar" to Translations.ar, "ru" to Translations.ru, "tr" to Translations.tr).forEach { (lang, table) ->
             keys.forEach { assertTrue("$lang is missing \"$it\"", table[it]?.isNotBlank() == true) }
+            assertFalse("$lang still has the removed option", table.containsKey("Match language"))
         }
-        assertEquals("Match language", AppLanguage.translate("Match language"))
     }
 }

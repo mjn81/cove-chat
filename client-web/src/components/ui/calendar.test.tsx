@@ -119,12 +119,12 @@ describe('Calendar', () => {
 
 	describe('RTL languages', () => {
 		afterEach(async () => {
-			useAppStore.setState({ layoutDirection: 'language' });
+			useAppStore.setState({ layoutDirection: 'ltr' });
 			await i18n.changeLanguage('en');
 		});
 
 		it('lays out right-to-left, swaps the horizontal arrows and localises names (Persian, Saturday first)', async () => {
-			// Farsi stays LTR on "Match language", so the RTL layout is the user's explicit choice here.
+			// The language never flips the layout, so the RTL layout is the user's explicit choice here.
 			useAppStore.setState({ layoutDirection: 'rtl' });
 			await i18n.changeLanguage('fa');
 			const { container } = render(<Calendar value={new Date(2026, 9, 28)} onSelect={() => {}} autoFocus />);
