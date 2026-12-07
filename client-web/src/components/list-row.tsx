@@ -2,6 +2,15 @@ import * as React from 'react';
 
 import { cn } from '@/lib/utils';
 
+/** Avatar-to-text gap of every list row (12px). */
+export const ROW_GAP_CLASS = 'gap-3';
+/** Title: 20px line. */
+export const ROW_TITLE_CLASS = 'block truncate text-sm font-medium leading-5 text-foreground';
+/** Subtitle: 16px line, 2px under the title. */
+export const ROW_SUBTITLE_CLASS = 'mt-0.5 block truncate text-xs leading-4 text-muted-foreground';
+/** Title + subtitle as one block that is centred against the avatar (the row is `items-center`). */
+export const ROW_TEXT_CLASS = 'flex min-w-0 flex-1 flex-col justify-center';
+
 export interface ListRowProps {
 	/** Avatar, icon or status indicator shown at the start. */
 	leading?: React.ReactNode;
@@ -37,19 +46,17 @@ export const ListRow: React.FC<ListRowProps> = ({
 	className,
 }) => {
 	const classes = cn(
-		'flex w-full items-center gap-3 rounded-md px-2 py-1.5 text-start',
+		`flex w-full items-center ${ROW_GAP_CLASS} rounded-md px-2 py-1.5 text-start`,
 		onClick && 'cursor-pointer transition-colors hover:bg-hover',
 		selected && 'bg-selected',
 		className,
 	);
 	const content = (
 		<>
-			{leading && <span className="shrink-0">{leading}</span>}
-			<span className="min-w-0 flex-1">
-				<span className="block truncate text-sm font-medium text-foreground">{title}</span>
-				{subtitle && (
-					<span className="block truncate text-xs text-muted-foreground">{subtitle}</span>
-				)}
+			{leading && <span className="flex shrink-0 items-center">{leading}</span>}
+			<span className={ROW_TEXT_CLASS}>
+				<span className={ROW_TITLE_CLASS}>{title}</span>
+				{subtitle && <span className={ROW_SUBTITLE_CLASS}>{subtitle}</span>}
 			</span>
 			{trailing && <span className="flex shrink-0 items-center gap-1">{trailing}</span>}
 		</>

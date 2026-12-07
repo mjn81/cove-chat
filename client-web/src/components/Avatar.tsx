@@ -1,7 +1,7 @@
 // guardrail-allow hexOrRgbLiteral: avatar/banner colours are user data stored as hex, not theme colours.
 import { useMemo, memo } from 'react';
 import { minidenticon } from 'minidenticons';
-import { Bookmark } from 'lucide-react';
+import { Bookmark, type LucideIcon, type LucideProps } from 'lucide-react';
 import { Avatar as RadixAvatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useCachedAvatar } from '@/lib/avatarCache';
 import { getFileUrl } from '@/api/client';
@@ -9,6 +9,7 @@ import { getFileUrl } from '@/api/client';
 import { SYSTEM_AVATAR_ID } from '@/domains/desktop/utils/sender-avatar';
 import i18n from '@/i18n';
 import { upperForUi } from '@/utils/locale';
+import './avatar-glyph.css';
 
 /** Sentinel avatar id the server gives its built-in Cove account; rendered from the bundled icon. */
 export { SYSTEM_AVATAR_ID };
@@ -88,6 +89,9 @@ function stringHash(str: string): number {
 	return Math.abs(hash);
 }
 
+/** Arabic, Persian, Urdu... letters (including presentation forms); they need their own optical shift. */
+const ARABIC_SCRIPT = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
+
 export function ChannelInitialsAvatar({
 	id,
 	name,
@@ -113,7 +117,8 @@ export function ChannelInitialsAvatar({
 
 	return (
 		<div
-			className={`rounded-full shrink-0 select-none overflow-hidden flex items-center justify-center font-bold text-white leading-none ${className || ''}`}
+			className={`avatar-glyph rounded-full shrink-0 select-none overflow-hidden font-bold text-white ${className || ''}`}
+			data-script={ARABIC_SCRIPT.test(text) ? 'arabic' : undefined}
 			style={{
 				width: size,
 				height: size,
@@ -121,24 +126,41 @@ export function ChannelInitialsAvatar({
 				fontSize: `${fontSize}px`,
 			}}
 		>
-			<span style={{ transform: `translateY(${Math.round(size * 0.06)}px)` }} className="leading-none select-none pointer-events-none flex items-center justify-center ">
-				{text}
-			</span>
+			<span className="pointer-events-none select-none">{text}</span>
+		</div>
+	);
+}
+
+/**
+ * Round avatar that holds a single icon (saved messages, federated address, hash...). The icon is half the circle and
+ * always an even number of pixels, so its centre lands on a whole pixel in an even-sized circle instead of blurring
+ * half a pixel off-centre.
+ */
+export function IconAvatar({
+	icon: Icon,
+	size,
+	className,
+	iconProps,
+}: {
+	icon: LucideIcon;
+	size: number;
+	className?: string;
+	iconProps?: LucideProps;
+}) {
+	return (
+		<div
+			className={`flex shrink-0 select-none items-center justify-center overflow-hidden rounded-full ${className || 'bg-primary text-primary-foreground'}`}
+			style={{ width: size, height: size }}
+			aria-hidden="true"
+		>
+			<Icon size={Math.round(size / 4) * 2} {...iconProps} />
 		</div>
 	);
 }
 
 /** Round avatar of the Saved Messages chat: a bookmark on the accent colour (no left/right assumptions, so RTL-safe). */
 export function SavedAvatar({ size, className }: { size: number; className?: string }) {
-	return (
-		<div
-			className={`flex shrink-0 select-none items-center justify-center overflow-hidden rounded-full bg-primary text-primary-foreground ${className || ''}`}
-			style={{ width: size, height: size }}
-			aria-hidden="true"
-		>
-			<Bookmark size={Math.round(size * 0.5)} fill="currentColor" />
-		</div>
-	);
+	return <IconAvatar icon={Bookmark} size={size} iconProps={{ fill: 'currentColor' }} className={`bg-primary text-primary-foreground ${className || ''}`} />;
 }
 
 /**

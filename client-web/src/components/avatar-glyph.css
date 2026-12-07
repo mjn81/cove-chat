@@ -1,0 +1,28 @@
+/*
+ * Optically centred glyphs inside round avatars (initials, "#", digits).
+ *
+ * Pure CSS, nothing is measured at runtime. The span is trimmed to its cap height (top) and baseline (bottom), so
+ * the box that grid centring works on is exactly the visible height of a capital letter, whatever the font's
+ * ascent/descent are. Without `text-box` support (older WebViews) the line box is one em high and centred, which is
+ * right for Vazirmatn because its metric overrides in index.css already put the cap height in the middle of the line.
+ */
+.avatar-glyph {
+	display: grid;
+	place-items: center;
+	line-height: 1;
+}
+
+.avatar-glyph > span {
+	display: block;
+	line-height: 1;
+	white-space: nowrap;
+	text-box: trim-both cap alphabetic;
+}
+
+/*
+ * Arabic-script letters hang below the baseline and carry their dots above the cap height, so their ink sits higher
+ * in a cap-trimmed box than a Latin capital does. This lifts/lowers them back to the middle (measured per size).
+ */
+.avatar-glyph[data-script='arabic'] > span {
+	translate: 0 0.15em;
+}

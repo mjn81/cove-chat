@@ -2,7 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Bot, Compass, Globe, Hash, Loader2, Plus, Search, User } from 'lucide-react';
 
-import { Avatar, ChannelAvatar, SavedAvatar } from '@/components/Avatar';
+import { Avatar, ChannelAvatar, IconAvatar, SavedAvatar } from '@/components/Avatar';
 import { isSavedChannel } from '@/utils/channel';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -19,7 +19,7 @@ import { cn } from '@/lib/utils';
 import type { Channel } from '@/types/api';
 import { useConversationSearch } from '../hooks/use-conversation-search';
 import type { SearchFilter } from '../utils/conversation-search';
-import { KeyCap, SearchRow, SearchSectionTitle, UnreadBadge } from './search-rows';
+import { HashMark, KeyCap, SearchRow, SearchSectionTitle, UnreadBadge } from './search-rows';
 import { BotsExplore } from '@/domains/bots/components/bots-explore';
 import { useBotsSupported } from '@/domains/bots/hooks/use-bots';
 
@@ -227,7 +227,7 @@ const SearchPanel = ({
 									selected={s.selectedIndex === addressIndex}
 									onClick={() => s.messageAddress(address)}
 									onHover={() => s.setSelectedIndex(addressIndex)}
-									leading={<Globe className="h-9 w-9 rounded-full bg-muted p-2 text-muted-foreground" />}
+									leading={<IconAvatar icon={Globe} size={36} className="bg-muted text-muted-foreground" />}
 									title={<span dir="ltr">{formatFederatedAddress(address.name, address.domain)}</span>}
 									subtitle={t('federation.search.hint', { domain: address.domain })}
 									trailing={
@@ -259,9 +259,7 @@ const SearchPanel = ({
 												)
 											}
 											titleIcon={
-												isSavedChannel(ch) ? undefined : (
-													<Hash className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-												)
+												isSavedChannel(ch) ? undefined : <HashMark />
 											}
 											title={isSavedChannel(ch) ? t('savedMessages.title') : ch.name}
 											subtitle={
@@ -290,7 +288,7 @@ const SearchPanel = ({
 											onClick={() => s.joinChannel(ch)}
 											onHover={() => s.setSelectedIndex(index)}
 											leading={<ChannelAvatar id={ch.id} name={ch.name} avatarId={ch.avatar_id} size={36} />}
-											titleIcon={<Compass className="h-3.5 w-3.5 shrink-0 text-link" />}
+											titleIcon={<Compass className="me-1.5 h-3.5 w-3.5 shrink-0 self-center text-link" />}
 											title={ch.name}
 											subtitle={ch.description || t('sidebar.members_count', { count: ch.member_count ?? 0 })}
 											trailing={
