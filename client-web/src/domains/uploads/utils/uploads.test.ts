@@ -13,6 +13,7 @@ import {
 	formatLoadedOfTotal,
 	formatSpeed,
 	loadedBytes,
+	middleEllipsis,
 } from './upload-format';
 
 describe('formatBytes and friends', () => {
@@ -47,6 +48,15 @@ describe('formatBytes and friends', () => {
 		expect(loadedBytes(50, 1000)).toBe(500);
 		expect(loadedBytes(150, 1000)).toBe(1000);
 		expect(loadedBytes(-5, 1000)).toBe(0);
+	});
+
+	it('shortens long names in the middle and keeps the extension', () => {
+		expect(middleEllipsis('short.pdf', 30)).toBe('short.pdf');
+		const out = middleEllipsis('studio-shoot-04-final-retouched-v2.jpg', 24);
+		expect([...out].length).toBeLessThanOrEqual(24);
+		expect(out.endsWith('.jpg')).toBe(true);
+		expect(out.startsWith('studio')).toBe(true);
+		expect(out).toContain('…');
 	});
 
 	it('formats durations', () => {

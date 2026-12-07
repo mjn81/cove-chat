@@ -63,6 +63,24 @@ export function formatEta(seconds: number): EtaParts {
 	return { unit: 'h', value: Math.ceil(s / 3600) };
 }
 
+/**
+ * Shortens a long file name in the middle and keeps the extension, so `report-final-v2-signed.pdf` stays recognisable.
+ *
+ * @param name - File name.
+ * @param max - Most characters to keep (at least 8).
+ */
+export function middleEllipsis(name: string, max: number): string {
+	const chars = [...name];
+	if (chars.length <= Math.max(8, max)) return name;
+	const limit = Math.max(8, max);
+	const dot = name.lastIndexOf('.');
+	const ext = dot > 0 && name.length - dot <= 6 ? [...name.slice(dot)] : [];
+	const tail = ext.length + Math.min(3, Math.max(0, limit - ext.length - 4));
+	const head = limit - tail - 1;
+	const whole = chars;
+	return `${whole.slice(0, head).join('')}…${whole.slice(whole.length - tail).join('')}`;
+}
+
 /** Bytes sent for a 0-100 progress value. */
 export function loadedBytes(percent: number, total: number): number {
 	return Math.round((Math.min(100, Math.max(0, percent)) / 100) * total);

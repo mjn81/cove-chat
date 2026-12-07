@@ -15,6 +15,9 @@ import { isSameSenderBurst } from '../utils/message-grouping';
 import { WhisperComposer } from './whisper-composer';
 import { DateDivider, WhisperIntro, WhisperMessageRow, WhisperStatusBanner } from './whisper-feed-parts';
 import { WhisperTopbar } from './whisper-topbar';
+import { useGetServerInfo } from '@/domains/auth/api/use-get-server-info';
+import { UploadDropOverlay } from '@/domains/uploads/components/upload-drop-overlay';
+import { classifyDrop, dragHasFiles, type DropKind } from '@/domains/uploads/utils/drop-routing';
 
 interface WhisperChatAreaProps {
 	channel: Channel;
@@ -39,6 +42,9 @@ export const WhisperChatArea: React.FC<WhisperChatAreaProps> = ({ channel }) => 
 
 	const [queuedFiles, setQueuedFiles] = useState<File[]>([]);
 	const [isDragging, setIsDragging] = useState(false);
+	const [dropKind, setDropKind] = useState<DropKind>('file');
+	const [dropMime, setDropMime] = useState('');
+	const { data: serverInfo } = useGetServerInfo();
 	const [now, setNow] = useState(() => Date.now());
 	const messages = activeSession?.messages ?? [];
 	const { feedRef, endRef, isAtBottom, onScroll, scrollToBottom } = useFeedScroll(messages.length);
@@ -74,16 +80,25 @@ export const WhisperChatArea: React.FC<WhisperChatAreaProps> = ({ channel }) => 
 	return (
 		<div
 			onDragOver={(e) => {
+				if (!dragHasFiles(e.dataTransfer.types)) return;
 				e.preventDefault();
 				setIsDragging(true);
+				const items = Array.from(e.dataTransfer.items);
+				setDropKind(classifyDrop(items));
+				setDropMime(items.find((i) => i.kind === 'file')?.type ?? '');
 			}}
-			onDragLeave={() => setIsDragging(false)}
+			// Moving over a child fires dragleave on the parent; only leaving the view itself ends the drag.
+			onDragLeave={(e) => {
+				if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setIsDragging(false);
+			}}
 			onDrop={handleDrop}
 			className={cn(
 				'whisper-mode relative flex h-full w-full select-text flex-col overflow-hidden overscroll-none bg-background',
-				isDragging && 'ring-2 ring-inset ring-primary',
 			)}
 		>
+			{isDragging && !isClosed && activeSession.sessionKey && (
+				<UploadDropOverlay kind={dropKind} mime={dropMime} maxMB={serverInfo?.max_file_size_mb ?? 100} />
+			)}
 			<ChatBackgroundPattern />
 
 			<WhisperTopbar

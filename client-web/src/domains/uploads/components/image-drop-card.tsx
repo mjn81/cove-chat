@@ -5,7 +5,7 @@ import { Check, ImageIcon, Upload, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useUploadStats } from '../hooks/use-upload-stats';
 import { usePointerOver } from '../hooks/use-pointer-over';
-import { formatBytes, formatEta, formatLoadedOfTotal, formatSpeed } from '../utils/upload-format';
+import { formatBytes, formatEta, formatLoadedOfTotal, formatSpeed, middleEllipsis } from '../utils/upload-format';
 import { DitherCanvas } from './dither-canvas';
 import { DotGrid } from './dot-grid';
 
@@ -91,8 +91,8 @@ export const ImageUploadPanel = ({ upload, onRemove, compact, className }: Panel
 			</div>
 			<div className={cn('px-1.5 pb-1', compact ? 'pt-2' : 'pt-3')}>
 				<div className="flex items-baseline justify-between gap-3">
-					<span dir="ltr" className={cn('min-w-0 truncate font-mono text-foreground', compact ? 'text-[11px]' : 'text-[13px]')} title={upload.name}>
-						{upload.name}
+					<span dir="ltr" className={cn('min-w-0 flex-1 whitespace-nowrap font-mono text-foreground', compact ? 'text-[11px]' : 'text-[13px]')} title={upload.name}>
+						{middleEllipsis(upload.name, compact ? 38 : 44)}
 					</span>
 					{done && onRemove ? (
 						<button
@@ -103,14 +103,6 @@ export const ImageUploadPanel = ({ upload, onRemove, compact, className }: Panel
 						>
 							<X size={13} />
 						</button>
-					) : sending ? (
-						<span className="shrink-0 whitespace-nowrap text-[11px] tabular-nums text-muted-foreground">
-							{stats.speed > 0 && eta ? (
-								<bdi dir="ltr">
-									{formatSpeed(stats.speed)} · {t(`uploads.eta_${eta.unit}`, { n: eta.value })}
-								</bdi>
-							) : null}
-						</span>
 					) : null}
 				</div>
 				<div className={cn('mt-1 flex items-center gap-1.5 tabular-nums', compact ? 'text-[11px]' : 'text-[12px]')}>
@@ -127,8 +119,13 @@ export const ImageUploadPanel = ({ upload, onRemove, compact, className }: Panel
 					) : upload.status === 'encrypting' ? (
 						<span className="text-muted-foreground">{t('uploads.encrypting')}</span>
 					) : (
-						<span className="text-muted-foreground">
+						<span className="flex w-full items-baseline justify-between gap-3 text-muted-foreground">
 							<bdi dir="ltr">{t('uploads.of_total', sizeText)}</bdi>
+							{stats.speed > 0 && eta ? (
+								<bdi dir="ltr" className="whitespace-nowrap">
+									{formatSpeed(stats.speed)} · {t(`uploads.eta_${eta.unit}`, { n: eta.value })}
+								</bdi>
+							) : null}
 						</span>
 					)}
 				</div>

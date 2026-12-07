@@ -95,11 +95,14 @@ export const FileDropPill = ({ phase, fileName = '', iconName, kind, progress = 
 			`}</style>
 			<div className="relative w-full" style={{ height: pill.h }}>
 				{/* Outline layer: capsule plus the blob that bulges around the document, fused by the filter. */}
-				<div className="absolute inset-0 drop-shadow-[0_8px_14px_rgba(0,0,0,0.14)]">
+				<div
+					className="absolute inset-0"
+					style={{ filter: 'drop-shadow(0 0 0.75px hsl(var(--border))) drop-shadow(0 8px 14px hsl(var(--foreground) / 0.16))' }}
+				>
 					<div className="absolute inset-0" style={{ filter: `url(#${gooId})` }}>
-						<div className="absolute inset-0 rounded-full bg-popover" />
+						<div className="absolute inset-0 rounded-full bg-popover dark:bg-card" />
 						<div
-							className={cn('absolute rounded-full bg-popover', motion)}
+							className={cn('absolute rounded-full bg-popover dark:bg-card', motion)}
 							style={{
 								insetInlineStart: travel,
 								width: pill.blob,
@@ -117,12 +120,12 @@ export const FileDropPill = ({ phase, fileName = '', iconName, kind, progress = 
 				{/* Inner segments. */}
 				<div className={cn('absolute inset-[7px] flex gap-[7px] transition-opacity duration-300', shrunk && 'opacity-0')}>
 					<div
-						className="flex items-center justify-center rounded-s-full rounded-e-[14px] bg-muted text-foreground"
+						className="flex items-center justify-center rounded-s-full rounded-e-[14px] bg-muted text-foreground dark:bg-accent"
 						style={{ width: compact ? 44 : 72 }}
 					>
 						<CloudUpload size={compact ? 17 : 22} strokeWidth={1.8} />
 					</div>
-					<div className={cn('relative flex min-w-0 flex-1 items-center rounded-s-[14px] rounded-e-full bg-muted px-5 font-medium text-foreground', pill.text)}>
+					<div className={cn('relative flex min-w-0 flex-1 items-center rounded-s-[14px] rounded-e-full bg-muted px-5 dark:bg-accent font-medium text-foreground', pill.text)}>
 						{phase === 'idle' && <span className="truncate">{t('uploads.drop_file')}</span>}
 						{holding && fileName && (
 							<span className="min-w-0 flex-1 truncate text-center" dir="auto" style={{ paddingInlineStart: 0 }}>

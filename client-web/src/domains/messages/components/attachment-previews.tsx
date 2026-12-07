@@ -146,7 +146,7 @@ const BusyPreview = ({ item, isImage }: { item: QueuedAttachment; isImage: boole
 	if (isImage) {
 		if (!url) return null;
 		return (
-			<div className="w-[240px] shrink-0 rounded-2xl bg-popover p-2 shadow-sm ring-1 ring-border/50">
+			<div className="w-[300px] min-w-[280px] max-w-full shrink-0 rounded-2xl bg-popover p-2.5 shadow-sm ring-1 ring-border/50">
 				<ImageUploadPanel
 					compact
 					upload={{

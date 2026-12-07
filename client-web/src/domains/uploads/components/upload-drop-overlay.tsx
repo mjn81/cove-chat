@@ -13,7 +13,7 @@ interface Props {
 	/** MIME type of the first dragged file; gives the document icon its badge before the name is known. */
 	mime?: string;
 	/** Name of the chat, shown under the component. */
-	target: string;
+	target?: string;
 	/** Largest accepted file in MB, for the card's hint. */
 	maxMB: number;
 }
@@ -40,7 +40,7 @@ export const UploadDropOverlay = ({ kind, mime = '', target, maxMB }: Props) => 
 					<FileDropPill phase={point?.over ? 'over' : 'idle'} iconName={`file.${extFromMime(mime)}`} hint={t('uploads.release')} />
 				)}
 			</div>
-			<p className="text-[13px] font-medium text-muted-foreground">{t('composer.upload_to', { target })}</p>
+			{target && <p className="text-[13px] font-medium text-muted-foreground">{t('composer.upload_to', { target })}</p>}
 		</div>
 	);
 };
