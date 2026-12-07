@@ -16,16 +16,18 @@ export default {
       },
     },
     extend: {
+      boxShadow: { bubble: "var(--bubble-shadow)" },
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
+        field: "hsl(var(--input) / var(--field-edge-alpha, 0.45))",
         ring: "hsl(var(--ring))",
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
         link: "hsl(var(--link))",
         tick: "hsl(var(--tick))",
-        "message-own": { DEFAULT: "hsl(var(--message-own))", foreground: "hsl(var(--message-own-foreground))" },
-        "message-incoming": { DEFAULT: "hsl(var(--message-incoming))", foreground: "hsl(var(--message-incoming-foreground))" },
+        "message-own": { DEFAULT: "hsl(var(--message-own))", foreground: "hsl(var(--message-own-foreground))", border: "hsl(var(--message-own-border))" },
+        "message-incoming": { DEFAULT: "hsl(var(--message-incoming))", foreground: "hsl(var(--message-incoming-foreground))", border: "hsl(var(--message-incoming-border))" },
         primary: {
           DEFAULT: "hsl(var(--primary))",
           foreground: "hsl(var(--primary-foreground))",

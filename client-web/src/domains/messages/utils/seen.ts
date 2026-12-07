@@ -69,6 +69,26 @@ export function computeSeen(
 	return out;
 }
 
+/**
+ * Keeps the previous entry of every message whose state did not change, so a row that gets `seen` as a prop is not
+ * re-rendered just because the whole map was recomputed after an unrelated new message.
+ */
+export function stabilizeSeen(prev: Map<string, SeenInfo> | null, next: Map<string, SeenInfo>): Map<string, SeenInfo> {
+	if (!prev) return next;
+	for (const [id, info] of next) {
+		const old = prev.get(id);
+		if (
+			old &&
+			old.summary === info.summary &&
+			old.seenBy.length === info.seenBy.length &&
+			old.seenBy.every((r, i) => r.userId === info.seenBy[i].userId && r.at === info.seenBy[i].at)
+		) {
+			next.set(id, old);
+		}
+	}
+	return next;
+}
+
 /** Applies a member's read time: it only ever moves forward, so a late or repeated event cannot un-see a message. */
 export function noteRead(reads: SeenReads | undefined, userId: string, iso: string): SeenReads {
 	const prev = reads?.[userId];

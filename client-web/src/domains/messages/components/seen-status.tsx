@@ -15,6 +15,8 @@ interface SeenStatusProps {
 	avatarOf?: (userId: string) => string | undefined;
 	/** Float to the end of the message's last text line (text bubbles) or sit in a block of its own. */
 	inline?: boolean;
+	/** Drawn inside a message bubble (own tick colour, text colour otherwise) or over a picture (inherits the overlay text colour). */
+	tone?: 'bubble' | 'overlay';
 }
 
 /** Wraps a name in first-strong isolates so a name in another script cannot reorder the sentence around it (RTL-safe). */
@@ -28,7 +30,7 @@ function whenLabel(at: number): string {
  * "Sent" (one tick) or "Seen" (two ticks) on one of the user's own messages in a direct message or small group.
  * Hovering the ticks lists who saw it and when.
  */
-export function SeenTicks({ info, nameOf, inline = true }: SeenStatusProps) {
+export function SeenTicks({ info, nameOf, inline = true, tone }: SeenStatusProps) {
 	const { t } = useTranslation();
 	const seen = info.seenBy.length > 0;
 	const label = seen
@@ -37,7 +39,7 @@ export function SeenTicks({ info, nameOf, inline = true }: SeenStatusProps) {
 	const Icon = seen ? CheckCheck : Check;
 	return (
 		<span
-			className={`${seen ? 'text-tick' : 'text-muted-foreground/70'} ${inline ? 'float-end relative top-[2px] ms-1 inline-flex select-none' : 'mt-0.5 flex'}`}
+			className={`${tone === 'overlay' ? '' : seen ? 'text-tick' : tone === 'bubble' ? 'opacity-70' : 'text-muted-foreground/70'} ${inline ? 'float-end relative top-[2px] ms-1 inline-flex select-none' : tone ? 'flex' : 'mt-0.5 flex'}`}
 			title={label}
 			data-testid="seen-ticks"
 			data-seen={seen ? 'true' : 'false'}
@@ -49,7 +51,7 @@ export function SeenTicks({ info, nameOf, inline = true }: SeenStatusProps) {
 }
 
 /** "Seen by Alice, Bob" (or "Seen by 5") under the newest seen message; tapping it lists who and when. */
-export function SeenSummary({ info, nameOf, avatarOf }: Omit<SeenStatusProps, 'inline'>) {
+export function SeenSummary({ info, nameOf, avatarOf }: Omit<SeenStatusProps, 'inline' | 'tone'>) {
 	const { t } = useTranslation();
 	const [open, setOpen] = useState(false);
 	const n = info.seenBy.length;

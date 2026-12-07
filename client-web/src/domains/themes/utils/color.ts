@@ -148,3 +148,32 @@ export function hslToTriplet(h: number, s: number, l: number): string {
 export function tripletToHex(triplet: string): string {
 	return '#' + hslTripletToRgb(triplet).map(toHex).join('');
 }
+
+/**
+ * A border colour that shows against every surface it touches (a bubble's fill and the chat area behind it). It keeps
+ * the hue and saturation of `base` and walks the lightness away from the chat area (darker on a light one, lighter
+ * on a dark one) until each surface reaches `min` contrast, or the end of the scale.
+ *
+ * @param base Starting colour (`H S% L%`).
+ * @param surfaces The colours the border must stand out from; the last one is the chat area and sets the direction.
+ * @param min Contrast ratio to reach against each surface (a border only has to be seen, not read).
+ */
+export function visibleBorder(base: string, surfaces: readonly string[], min = 1.3): string {
+	const [h, s, l] = tripletToHsl(base);
+	const area = surfaces[surfaces.length - 1];
+	const direction = tripletToHsl(area)[2] >= 50 ? -1 : 1;
+	let candidate = hslToTriplet(h, s, l);
+	for (let step = 0; step <= 100; step++) {
+		const next = Math.min(100, Math.max(0, l + direction * step));
+		candidate = hslToTriplet(h, s, next);
+		if (surfaces.every((surface) => contrastRatio(candidate, surface) >= min)) return candidate;
+		if (next === 0 || next === 100) break;
+	}
+	return candidate;
+}
+
+/** The same colour moved `amount` lightness points (negative = deeper). */
+export function shiftLightness(triplet: string, amount: number): string {
+	const [h, s, l] = tripletToHsl(triplet);
+	return hslToTriplet(h, s, l + amount);
+}

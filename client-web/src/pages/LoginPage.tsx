@@ -72,7 +72,7 @@ export default function LoginPage() {
 							</Label>
 							<Input
 								id="login-username"
-								className="bg-popover border-none text-[15px] h-10 text-foreground focus-visible:ring-0 focus-visible:ring-offset-0"
+								className="text-[15px]"
 								value={username}
 								onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
 									setUsername(e.target.value)
@@ -96,7 +96,7 @@ export default function LoginPage() {
 								<Input
 									id="login-password"
 									type={showPassword ? 'text' : 'password'}
-									className="bg-popover border-none text-[15px] h-10 text-foreground focus-visible:ring-0 focus-visible:ring-offset-0 pe-10"
+									className="text-[15px] pe-10"
 									value={password}
 									onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
 										setPassword(e.target.value)

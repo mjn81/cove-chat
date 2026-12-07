@@ -9,6 +9,7 @@ import { useInstallPack, usePack } from '../hooks/use-packs';
 import { packErrorMessage } from '../utils/pack-errors';
 import { PackDetailDialog } from './pack-detail-dialog';
 import { StickerImage } from './sticker-image';
+import { useBubble } from '@/domains/messages/components/bubble-context';
 
 /**
  * The "Add stickers" card for a shared pack (see `pack-share.ts` for the message format): cover, name, sticker
@@ -22,10 +23,11 @@ export function PackShareCard({ packId }: { packId: string }) {
 	const { data: pack, isLoading, isError } = usePack(packId);
 	const install = useInstallPack();
 	const [preview, setPreview] = useState(false);
+	const inBubble = useBubble() !== null;
 
 	if (isLoading) {
 		return (
-			<div className="flex h-20 w-72 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground">
+			<div className={inBubble ? "flex h-20 w-72 items-center justify-center text-muted-foreground" : "flex h-20 w-72 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground"}>
 				<Loader2 className="h-4 w-4 animate-spin" />
 			</div>
 		);
@@ -47,7 +49,7 @@ export function PackShareCard({ packId }: { packId: string }) {
 
 	return (
 		<>
-			<div className="flex w-72 max-w-full items-center gap-3 rounded-xl bg-background p-3">
+			<div className={inBubble ? "flex w-72 max-w-full items-center gap-3" : "flex w-72 max-w-full items-center gap-3 rounded-xl bg-background p-3"}>
 				<button
 					type="button"
 					onClick={() => setPreview(true)}

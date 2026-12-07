@@ -48,11 +48,16 @@
     --destructive-foreground: 0 0% 100%;
 
     --border: 30 10% 19%; /* #36312C */
-    --input: 30 10% 19%;
+    --input: 30 10% 44%; /* field / search / switch boundary: 3:1 against every surface it touches (WCAG 1.4.11) */
     --ring: 13 59% 63%; /* #D9826A */
 
-    --state-hover-mix: 10%; /* share of --foreground mixed into a surface for its hover / selected tokens, see below */
-    --state-selected-mix: 17%;
+    /* Resting edge of fields and bubbles: the solid --input / --*-border token at this alpha (a soft hairline). Hover and focus use the solid token and the ring, which carry WCAG 1.4.11. */
+    --field-edge-alpha: 0.45;
+    /* Telegram Web A bubble depth: box-shadow 0 1px 2px var(--color-default-shadow), #1010109c in the dark theme (themes.json:36, message-content.scss:458). */
+    --bubble-shadow: 0 1px 2px rgb(16 16 16 / 0.612);
+
+    --state-hover-mix: 12%; /* share of --foreground mixed into a surface for its hover / selected tokens, see below */
+    --state-selected-mix: 22%;
 
     --mention-background: 38 44% 16%; /* #3B2E17 */
     --mention-foreground: 39 88% 68%; /* #F5C265 */
@@ -69,6 +74,8 @@
     --message-own-foreground: 0 0% 100%;
     --message-incoming: 30 10% 12%; /* #211E1B */
     --message-incoming-foreground: 33 27% 94%;
+    --message-incoming-border: 30 10% 29%; /* 1px outline of an incoming bubble: clear against its fill and the chat background */
+    --message-own-border: 13 33% 33%; /* 1px outline of an own bubble: a deeper shade of its fill */
     --tick: 0 0% 100%; /* read ticks */
 
     --radius: 0.625rem;
@@ -102,11 +109,12 @@
     --destructive-foreground: 0 0% 100%;
 
     --border: 39 14% 80%; /* #D3CEC5 */
-    --input: 39 14% 80%;
+    --input: 39 14% 50%; /* field / search / switch boundary: 3:1 against every surface it touches (WCAG 1.4.11) */
     --ring: 13 42% 43%; /* #9C5440 */
 
-    --state-hover-mix: 10%;
-    --state-selected-mix: 17%;
+    --state-hover-mix: 12%;
+    --bubble-shadow: 0 1px 2px rgb(114 114 114 / 0.25); /* #72727240, Telegram light (_variables.scss:250) */
+    --state-selected-mix: 22%;
 
     --mention-background: 45 100% 88%; /* #FFF0C2 */
     --mention-foreground: 39 100% 27%; /* #8A5A00 */
@@ -123,6 +131,8 @@
     --message-own-foreground: 30 18% 11%;
     --message-incoming: 0 0% 100%; /* #FFFFFF */
     --message-incoming-foreground: 30 18% 11%;
+    --message-incoming-border: 39 14% 62%; /* 1px outline of an incoming bubble: clear against its fill and the chat background */
+    --message-own-border: 14 50% 67%; /* 1px outline of an own bubble: a deeper shade of its fill */
     --tick: 13 42% 43%; /* read ticks */
   }
 
@@ -150,8 +160,10 @@
     --message-own-foreground: 0 0% 93%;
     --message-incoming: 0 0% 11%;
     --message-incoming-foreground: 0 0% 93%;
+    --message-incoming-border: 0 0% 28%; /* 1px outline of an incoming bubble: clear against its fill and the chat background */
+    --message-own-border: 0 0% 36%; /* 1px outline of an own bubble: a deeper shade of its fill */
     --border: 0 0% 20%; /* #333333 */
-    --input: 0 0% 20%;
+    --input: 0 0% 46%;
     --ring: 0 0% 40%;
   }
 
@@ -179,8 +191,10 @@
     --message-own-foreground: 0 0% 93%;
     --message-incoming: 0 0% 13%;
     --message-incoming-foreground: 0 0% 93%;
+    --message-incoming-border: 0 0% 30%; /* 1px outline of an incoming bubble: clear against its fill and the chat background */
+    --message-own-border: 0 0% 38%; /* 1px outline of an own bubble: a deeper shade of its fill */
     --border: 0 0% 22%;
-    --input: 0 0% 22%;
+    --input: 0 0% 46%;
     --ring: 0 0% 40%;
   }
 }
@@ -521,6 +535,25 @@ html[data-app-idle] :is(.animate-spin, .animate-pulse, .animate-bounce, .animate
   color: inherit;
 }
 
+/*
+ * Links and mentions inside the user's own bubble use the bubble's text colour: the link colour is tuned for the
+ * page and bars, and would not reach contrast on the own-message colour. Unlayered, so it beats the utilities.
+ */
+[data-bubble='own'] a,
+[data-bubble='own'] .text-link {
+  color: inherit;
+}
+[data-bubble='own'] a {
+  text-decoration: underline;
+}
+[data-bubble='own'] .text-foreground,
+[data-bubble='own'] .text-muted-foreground {
+  color: inherit;
+}
+[data-bubble='own'] .text-muted-foreground {
+  opacity: 0.8;
+}
+
 /* The swipe strip (see SwipeIndicator and paintSwipe): a fixed-width fill that slides in by transform only. */
 .swipe-strip {
   background: hsl(var(--swipe-reply));
@@ -555,4 +588,37 @@ html[data-app-idle] :is(.animate-spin, .animate-pulse, .animate-bounce, .animate
 .theme-switching *::before,
 .theme-switching *::after {
   transition: none !important;
+}
+
+/* The chat wallpaper (see ChatBackgroundPattern), three hooks a theme can set to any CSS background value:
+     --chat-background       the base layer (a calm near-solid colour, a gradient or an image)
+     --chat-pattern-fill     what the doodle pattern shapes are filled with (the gradient shows through the doodles only)
+     --chat-pattern-opacity  how strongly the filled pattern shows (0 to 1)
+   Cove and Telegram carry a gradient; every other theme paints its flat background and the foreground tint it always had.
+   The values are mirrored in domains/themes/data/chat-gradients.ts (a test keeps them in sync). */
+:root,
+.dark {
+  --chat-background: hsl(24 16% 6%);
+  --chat-pattern-fill: linear-gradient(135deg, hsl(14 54% 44%) 0%, hsl(38 55% 42%) 33%, hsl(326 40% 44%) 67%, hsl(176 42% 38%) 100%);
+  --chat-pattern-opacity: 0.34;
+}
+.light {
+  --chat-background: hsl(36 36% 93%);
+  --chat-pattern-fill: linear-gradient(135deg, hsl(12 52% 50%) 0%, hsl(36 55% 50%) 33%, hsl(326 40% 52%) 67%, hsl(176 40% 42%) 100%);
+  --chat-pattern-opacity: 0.42;
+}
+[data-cove-theme] {
+  --chat-background: hsl(var(--background));
+  --chat-pattern-fill: initial;
+  --chat-pattern-opacity: initial;
+}
+.dark[data-cove-theme='telegram'] {
+  --chat-background: hsl(240 22% 8%);
+  --chat-pattern-fill: linear-gradient(135deg, hsl(240 46% 52%) 0%, hsl(276 42% 50%) 33%, hsl(210 52% 48%) 67%, hsl(310 40% 48%) 100%);
+  --chat-pattern-opacity: 0.32;
+}
+.light[data-cove-theme='telegram'] {
+  --chat-background: hsl(104 30% 88%);
+  --chat-pattern-fill: linear-gradient(135deg, hsl(128 40% 36%) 0%, hsl(172 42% 36%) 33%, hsl(96 40% 40%) 67%, hsl(190 40% 40%) 100%);
+  --chat-pattern-opacity: 0.42;
 }

@@ -109,7 +109,7 @@ export default function ServerSelectionPage() {
 							<Input
 								id="server-url"
 								placeholder={t('serverSelect.placeholder')}
-								className="bg-popover border-none text-[15px] h-10 text-foreground focus-visible:ring-0 focus-visible:ring-offset-0"
+								className="text-[15px]"
 								value={url}
 								onChange={(e) => setUrl(e.target.value)}
 								disabled={status === 'checking' || status === 'success'}

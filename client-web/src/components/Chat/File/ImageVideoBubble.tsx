@@ -15,6 +15,7 @@ import { CustomVideoPlayer } from './CustomVideoPlayer';
 import { GifImage } from '@/domains/gifs/components/gif-image';
 import { formatPercent } from '@/utils/locale';
 import { formatDuration } from '@/domains/uploads/utils/upload-format';
+import { useBubble, useClaimBubble } from '@/domains/messages/components/bubble-context';
 
 interface ImageVideoBubbleProps {
 	meta: any;
@@ -40,6 +41,8 @@ export const ImageVideoBubble: React.FC<ImageVideoBubbleProps> = ({
 }) => {
 	const { t } = useTranslation();
 	const [isFullscreenOpen, setIsFullscreenOpen] = useState(false);
+	const bubble = useBubble();
+	useClaimBubble(bubble, 'bleed');
 
 	const isVideo = meta.mime.startsWith('video/');
 	const isImage = meta.mime.startsWith('image/');
@@ -57,7 +60,12 @@ export const ImageVideoBubble: React.FC<ImageVideoBubbleProps> = ({
 	return (
 		<>
 			<div
-				className="relative rounded-lg overflow-hidden bg-secondary border border-border cursor-pointer hover:border-primary transition group select-none max-w-[400px]"
+				className={
+					bubble
+						? // Inside a bubble the picture runs edge to edge: it cancels the bubble's padding and the bubble clips the corners.
+							`relative -mx-3 -mb-1.5 cursor-pointer overflow-hidden bg-secondary group select-none ${bubble.hasHeader ? 'mt-1' : '-mt-1.5'}`
+						: 'relative rounded-lg overflow-hidden bg-secondary border border-border cursor-pointer hover:border-primary transition group select-none max-w-[400px]'
+				}
 				onClick={(e) => {
 					if (!isOpened) {
 						handleReveal(e);
@@ -203,6 +211,13 @@ export const ImageVideoBubble: React.FC<ImageVideoBubbleProps> = ({
 						>
 							<Download size={16} />
 						</button>
+					</div>
+				)}
+
+				{/* In a bubble the time (and ticks) sit on the picture, bottom trailing corner, as there is no caption. */}
+				{bubble && (
+					<div className="pointer-events-none absolute bottom-1.5 end-1.5 z-20 flex items-center gap-1 rounded-full bg-overlay/55 px-2 py-0.5 text-[11px] leading-4 text-overlay-foreground">
+						{bubble.time}
 					</div>
 				)}
 			</div>

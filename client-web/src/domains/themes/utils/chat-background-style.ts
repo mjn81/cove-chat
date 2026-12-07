@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { themeBackground } from '../data/builtin-themes';
 import type { ChatBackgroundConfig, ThemeDefinition } from '../types/themes.types';
 import type { ChatBackgroundChoice } from './chat-backgrounds';
 import { isChatPatternId } from './chat-backgrounds';
@@ -10,7 +11,7 @@ import { isChatPatternId } from './chat-backgrounds';
  * @param theme The active theme.
  */
 export function resolveChatBackground(choice: ChatBackgroundChoice, theme: ThemeDefinition): ChatBackgroundConfig {
-	if (choice === 'theme') return theme.chat?.background ?? { type: 'none' };
+	if (choice === 'theme') return themeBackground(theme);
 	if (isChatPatternId(choice)) return { type: 'pattern', pattern: choice };
 	return { type: 'none' };
 }
@@ -50,8 +51,9 @@ export function chatBackgroundStyle(config: ChatBackgroundConfig, input: Backgro
 				WebkitMaskSize: PATTERN_SIZE,
 				maskRepeat: 'repeat',
 				WebkitMaskRepeat: 'repeat',
-				// A tint of the foreground token melts into the background in every theme (light on dark, dark on light).
-				backgroundColor: `hsl(var(--foreground) / ${input.strength})`,
+				// The theme's pattern fill (a gradient for Cove and Telegram), else a tint of the foreground token, which melts into the background in every theme.
+				background: `var(--chat-pattern-fill, hsl(var(--foreground) / ${input.strength}))`,
+				opacity: 'var(--chat-pattern-opacity, 1)',
 			};
 		}
 		case 'color':

@@ -29,7 +29,7 @@ function reference(messages: Msg[], hasNextPage: boolean): FeedItem[] {
 		Math.abs(new Date(curr.sent_at).getTime() - new Date(prev.sent_at).getTime()) < 300_000;
 	const items: FeedItem[] = [];
 	messages.forEach((m, i) => {
-		items.push({ type: 'msg', msg: m, grouped: isGrouped(messages[i + 1], m), id: m.id });
+		items.push({ type: 'msg', msg: m, grouped: isGrouped(messages[i + 1], m), last: i === 0 || !isGrouped(m, messages[i - 1]), id: m.id });
 		const dateLabel = formatDayLabel(m.sent_at, labels);
 		const next = messages[i + 1];
 		const nextLabel = next ? formatDayLabel(next.sent_at, labels) : '';
@@ -51,6 +51,15 @@ function history(count: number): Msg[] {
 }
 
 describe('buildFeedItems', () => {
+	it('marks the newest message of each sender block as last', () => {
+		const at = (min: number) => new Date(Date.UTC(2026, 0, 5, 12, min)).toISOString();
+		const m = (id: string, sender: string, min: number) => ({ id, sender_id: sender, sent_at: at(min), type: 'text', channel_id: 'c' }) as never;
+		// newest first: a2 and a1 are one block (a2 newest), b1 is alone, a0 is alone
+		const items = buildFeedItems([m('a2', 'a', 30), m('a1', 'a', 29), m('b1', 'b', 20), m('a0', 'a', 10)], false, labels);
+		const lastOf = (id: string) => (items.find((i) => i.type === 'msg' && i.id === id) as { last: boolean }).last;
+		expect([lastOf('a2'), lastOf('a1'), lastOf('b1'), lastOf('a0')]).toEqual([true, false, true, true]);
+	});
+
 	it('returns nothing for an empty list, without a welcome header', () => {
 		expect(buildFeedItems([], false, labels)).toEqual([]);
 	});

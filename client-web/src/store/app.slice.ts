@@ -12,6 +12,7 @@ import {
 } from '@/domains/themes/utils/theme-settings';
 
 export type SidebarTab = 'all' | 'dms' | 'channels';
+export type MessageLayout = 'bubbles' | 'rows';
 
 export interface AppSlice {
 	appVersion: string;
@@ -28,6 +29,8 @@ export interface AppSlice {
 	/** Snapshot of the selected installed theme (null for built-ins); see `ThemeSettings.customTheme`. */
 	customTheme: ThemeDefinition | null;
 	chatBackground: ChatBackgroundChoice;
+	/** How messages are drawn: chat bubbles (own on the trailing side) or flat full-width rows. */
+	messageLayout: MessageLayout;
 
 	isLeftSidebarOpen: boolean;
 	isRightSidebarOpen: boolean;
@@ -52,6 +55,7 @@ export interface AppSlice {
 	/** Back to the Cove theme and no chat background; the light/dark preference is kept. */
 	resetTheme: () => void;
 	setChatBackground: (bg: ChatBackgroundChoice) => void;
+	setMessageLayout: (layout: MessageLayout) => void;
 	setLeftSidebarOpen: (open: boolean) => void;
 	setRightSidebarOpen: (open: boolean) => void;
 	setSidebarTab: (tab: SidebarTab) => void;
@@ -65,6 +69,13 @@ function effectiveMode(mode: ThemeMode, themeId: string, customTheme: ThemeDefin
 	return resolveTheme(definitionFor(themeId, customTheme), mode).mode;
 }
 
+/** Brings stored settings of an older version up to date. */
+export function migrateSettings(persisted: unknown, fromVersion: number): object {
+	const old = { ...((persisted as object | null) ?? {}) } as { chatBackground?: unknown };
+	if (fromVersion < 2 && old.chatBackground === 'none') old.chatBackground = 'theme';
+	return { ...old, ...normalizeThemeSettings(old) };
+}
+
 export const useAppStore = create<AppSlice>()(
 	persist(
 		(set, get) => ({
@@ -74,7 +85,8 @@ export const useAppStore = create<AppSlice>()(
 			mode: 'dark',
 			themeId: 'cove',
 			customTheme: null,
-			chatBackground: 'none',
+			chatBackground: 'theme',
+			messageLayout: 'bubbles',
 			isLeftSidebarOpen: false,
 			isRightSidebarOpen: false,
 			sidebarTab: 'all',
@@ -100,9 +112,10 @@ export const useAppStore = create<AppSlice>()(
 			},
 			resetTheme: () => {
 				const { mode } = get();
-				set({ themeId: DEFAULT_THEME_ID, customTheme: null, theme: effectiveMode(mode, DEFAULT_THEME_ID, null), chatBackground: 'none' });
+				set({ themeId: DEFAULT_THEME_ID, customTheme: null, theme: effectiveMode(mode, DEFAULT_THEME_ID, null), chatBackground: 'theme' });
 			},
 			setChatBackground: (chatBackground) => set({ chatBackground }),
+			setMessageLayout: (messageLayout) => set({ messageLayout }),
 			setLeftSidebarOpen: (isLeftSidebarOpen) => set({ isLeftSidebarOpen }),
 			setRightSidebarOpen: (isRightSidebarOpen) => set({ isRightSidebarOpen }),
 			setSidebarTab: (sidebarTab) => set({ sidebarTab }),
@@ -125,13 +138,16 @@ export const useAppStore = create<AppSlice>()(
 		{
 			name: 'app-settings',
 			// v1: `theme: 'dark' | 'light'` became `mode` plus a selected `themeId` (see `normalizeThemeSettings`).
-			version: 1,
-			migrate: (persisted) => ({ ...(persisted as object), ...normalizeThemeSettings(persisted) }),
+			// v2: the chat wallpaper became a theme setting ('theme' is the default). A stored 'none' from an older version was
+			// only the old default, not a choice, so it moves to 'theme' once; a 'none' picked later is kept.
+			version: 2,
+			migrate: (persisted, fromVersion) => migrateSettings(persisted, fromVersion),
 			partialize: (s) => ({
 				mode: s.mode,
 				themeId: s.themeId,
 				customTheme: s.customTheme,
 				chatBackground: s.chatBackground,
+				messageLayout: s.messageLayout,
 				enableDesktopNotifications: s.enableDesktopNotifications,
 				enableNotificationSounds: s.enableNotificationSounds,
 				notifyEveryoneInMuted: s.notifyEveryoneInMuted,
@@ -144,6 +160,7 @@ export const useAppStore = create<AppSlice>()(
 					...current,
 					...(persisted as object),
 					...themeSettings,
+					messageLayout: (persisted as { messageLayout?: unknown } | null)?.messageLayout === 'rows' ? 'rows' : 'bubbles',
 					theme: effectiveMode(themeSettings.mode, themeSettings.themeId, themeSettings.customTheme),
 				};
 			},

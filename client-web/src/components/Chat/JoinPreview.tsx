@@ -4,10 +4,14 @@ import { Loader2, Lock, Globe, Users } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { useBubble } from '@/domains/messages/components/bubble-context';
 import { ChannelAvatar } from '@/components/Avatar';
 import { useGetInvitePreview, useJoinInvite } from '@/domains/channels/hooks/use-invite';
 import { useChannelStore } from '@/store/store';
 import type { Channel } from '@/types/api';
+
+/** The invite card's frame inside a message bubble: the bubble is the card, so nothing is drawn around the content. */
+const FlatShell = ({ children }: { className?: string; children: React.ReactNode }) => <div className="flex w-72 max-w-full flex-col gap-3 py-0.5">{children}</div>;
 
 interface JoinPreviewProps {
 	inviteCode: string;
@@ -24,6 +28,7 @@ interface JoinPreviewProps {
  */
 export const JoinPreview: React.FC<JoinPreviewProps> = ({ inviteCode, onDone }) => {
 	const { t } = useTranslation();
+	const Shell = useBubble() ? FlatShell : Card;
 	const refreshChannels = useChannelStore((state) => state.refreshChannels);
 	const setActiveChannel = useChannelStore((state) => state.setActiveChannel);
 	const preview = useGetInvitePreview(inviteCode);
@@ -47,25 +52,25 @@ export const JoinPreview: React.FC<JoinPreviewProps> = ({ inviteCode, onDone }) 
 
 	if (preview.isLoading) {
 		return (
-			<Card className="mt-2 flex max-w-sm items-center justify-center bg-background p-4">
+			<Shell className="mt-2 flex max-w-sm items-center justify-center bg-background p-4">
 				<Loader2 size={18} className="animate-spin text-muted-foreground" />
-			</Card>
+			</Shell>
 		);
 	}
 
 	if (preview.isError || !preview.data) {
 		return (
-			<Card className="mt-2 max-w-sm border-destructive/40 bg-background p-4">
+			<Shell className="mt-2 max-w-sm border-destructive/40 bg-background p-4">
 				<span className="text-xs font-medium text-destructive">
 					{preview.error?.message || t('channel.invite.preview.load_failed')}
 				</span>
-			</Card>
+			</Shell>
 		);
 	}
 
 	const data = preview.data;
 	return (
-		<Card className="mt-2 flex max-w-sm flex-col gap-3 border-primary/20 bg-background p-4">
+		<Shell className="mt-2 flex max-w-sm flex-col gap-3 border-primary/20 bg-background p-4">
 			<div className="flex items-start gap-3">
 				<ChannelAvatar id={data.id} name={data.name} avatarId={data.avatar_id} size={40} />
 				<div className="flex min-w-0 flex-col">
@@ -104,6 +109,6 @@ export const JoinPreview: React.FC<JoinPreviewProps> = ({ inviteCode, onDone }) 
 					{join.isPending ? t('channel.invite.preview.joining') : t('channel.invite.preview.join')}
 				</Button>
 			)}
-		</Card>
+		</Shell>
 	);
 };

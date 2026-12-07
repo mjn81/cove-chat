@@ -11,6 +11,7 @@ import { domainOf } from '@/lib/link-extract';
 import { isVideoUrl, previewImageLayout } from '../utils/link-preview-layout';
 import { safeHref } from '@/lib/markdown';
 import { useCryptoStore } from '@/store/crypto.slice';
+import { useBubble } from './bubble-context';
 
 interface LinkPreviewCardProps {
 	channelId: string;
@@ -75,10 +76,12 @@ export const LinkPreviewCard: React.FC<LinkPreviewCardProps> = ({ channelId, blo
 /**
  * The card itself, Telegram style: a thin accent bar on the leading edge, then site name, title, description and the
  * picture on a very light tint of the accent (theme tokens, no box in a box). A wide picture spans the card; a square
- * or tall one is a small thumbnail on the trailing side. Video sites get a play badge on the picture.
+ * or tall one is a small thumbnail on the trailing side. Video sites get a play badge on the picture. Inside a message
+ * bubble the bubble is the card: just the accent bar, the text and the picture, with no tinted box of its own.
  */
-const PreviewCardView: React.FC<{ preview: LinkPreview; thumb: string | null }> = ({ preview, thumb }) => {
+export const PreviewCardView: React.FC<{ preview: LinkPreview; thumb: string | null }> = ({ preview, thumb }) => {
 	const { t } = useTranslation();
+	const inBubble = useBubble() !== null;
 	const [size, setSize] = useState<{ w: number; h: number } | null>(null);
 	const href = safeHref(preview.url);
 	if (!href) return null;
@@ -111,12 +114,16 @@ const PreviewCardView: React.FC<{ preview: LinkPreview; thumb: string | null }> 
 			aria-label={t('linkPreview.card_label', { title: preview.title || site })}
 			data-testid="link-preview-card"
 			data-layout={thumb ? layout : 'text'}
-			className="relative mt-1.5 block max-w-[360px] min-w-0 overflow-hidden rounded-lg bg-primary/[0.07] py-1.5 pe-2.5 ps-3.5 text-start no-underline transition-colors hover:bg-primary/[0.12]"
+			className={
+				inBubble
+					? 'relative mt-1 block max-w-[360px] min-w-0 border-s-[3px] border-link ps-2.5 text-start no-underline'
+					: 'relative mt-1.5 block max-w-[360px] min-w-0 overflow-hidden rounded-lg bg-primary/[0.07] py-1.5 pe-2.5 ps-3.5 text-start no-underline transition-colors hover:bg-primary/[0.12]'
+			}
 		>
-			<span aria-hidden className="absolute inset-y-0 start-0 w-[3px] bg-primary" />
+			{!inBubble && <span aria-hidden className="absolute inset-y-0 start-0 w-[3px] bg-primary" />}
 			<span className="flex min-w-0 gap-3">
 				<span className="flex min-w-0 flex-1 flex-col gap-0.5">
-					<span className="align-ui-start truncate text-xs font-semibold text-primary">
+					<span className={`align-ui-start truncate text-xs font-semibold ${inBubble ? 'text-link' : 'text-primary'}`}>
 						<bdi dir="ltr">{site}</bdi>
 					</span>
 					{preview.title && <span dir="auto" className="align-ui-start line-clamp-2 break-words text-sm font-bold text-foreground">{preview.title}</span>}

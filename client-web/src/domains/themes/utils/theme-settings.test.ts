@@ -23,11 +23,11 @@ describe('normalizeThemeSettings: legacy settings keep working', () => {
 	});
 
 	it('defaults for empty, missing or hostile input', () => {
-		const dflt = { mode: 'dark', themeId: 'cove', customTheme: null, chatBackground: 'none' };
+		const dflt = { mode: 'dark', themeId: 'cove', customTheme: null, chatBackground: 'theme' };
 		expect(normalizeThemeSettings(undefined)).toEqual(dflt);
 		expect(normalizeThemeSettings(null)).toEqual(dflt);
 		expect(normalizeThemeSettings('x')).toEqual(dflt);
-		expect(normalizeThemeSettings({ theme: 'purple', mode: 5, chatBackground: 'nope' })).toEqual(dflt);
+		expect(normalizeThemeSettings({ theme: 'purple', mode: 5, chatBackground: 'nope' })).toEqual({ ...dflt, chatBackground: 'none' });
 	});
 
 	it('prefers the new `mode` over the legacy `theme`', () => {
@@ -56,8 +56,8 @@ describe('normalizeThemeSettings: theme selection', () => {
 		expect(normalizeThemeSettings({ themeId: 'my-theme', customTheme: broken }).themeId).toBe('cove');
 	});
 
-	it('resets the "theme" chat background when the theme has none', () => {
-		expect(normalizeThemeSettings({ themeId: 'nord', chatBackground: 'theme' }).chatBackground).toBe('none');
+	it('keeps the "theme" chat background: every theme carries at least the default pattern', () => {
+		expect(normalizeThemeSettings({ themeId: 'nord', chatBackground: 'theme' }).chatBackground).toBe('theme');
 	});
 });
 
@@ -66,8 +66,8 @@ describe('backgroundAfterThemeChange', () => {
 		expect(backgroundAfterThemeChange('space', custom)).toBe('theme');
 	});
 
-	it('drops a stale "theme" choice, keeps a patterned one', () => {
-		expect(backgroundAfterThemeChange('theme', getBuiltinTheme('nord')!)).toBe('none');
+	it('keeps "the theme\'s" choice and a patterned one on a theme with only the default pattern', () => {
+		expect(backgroundAfterThemeChange('theme', getBuiltinTheme('nord')!)).toBe('theme');
 		expect(backgroundAfterThemeChange('space', getBuiltinTheme('nord')!)).toBe('space');
 	});
 });

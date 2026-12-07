@@ -597,6 +597,10 @@
     "chat_bg_weather": "آب‌وهوا",
     "chat_bg_theme": "از پوسته",
     "chat_bg_hint": "کاغذدیواری‌های طرح‌دار با رنگ‌های پوستهٔ شما.",
+    "message_layout": "نمای پیام‌ها",
+    "layout_bubbles": "حباب",
+    "layout_rows": "ردیف",
+    "layout_hint": "در حالت حباب پیام‌های شما در یک سو و پیام‌های دیگران در سوی دیگر است. در حالت ردیف هر پیام تمام‌عرض می‌ماند.",
     "language": "زبان",
     "microphone": "میکروفون",
     "input_device": "دستگاه ورودی",
@@ -2027,6 +2031,8 @@
       "message-own-foreground": "متن پیام‌های من",
       "message-incoming": "پیام‌های دریافتی",
       "message-incoming-foreground": "متن پیام‌های دریافتی",
+      "message-incoming-border": "حاشیه پیام‌های دریافتی",
+      "message-own-border": "حاشیه پیام‌های من",
       "tick": "تیک‌های خوانده‌شدن"
     },
     "issues": {

@@ -597,6 +597,10 @@
     "chat_bg_weather": "الطقس",
     "chat_bg_theme": "من السمة",
     "chat_bg_hint": "خلفيات مرسومة بألوان السمة الخاصة بك.",
+    "message_layout": "شكل الرسائل",
+    "layout_bubbles": "فقاعات",
+    "layout_rows": "صفوف",
+    "layout_hint": "الفقاعات تضع رسائلك في جانب ورسائل الآخرين في الجانب الآخر. الصفوف تبقي كل رسالة بعرض كامل.",
     "language": "اللغة",
     "microphone": "الميكروفون",
     "input_device": "جهاز الإدخال",
@@ -2031,6 +2035,8 @@
       "message-own-foreground": "نص رسائلي",
       "message-incoming": "الرسائل الواردة",
       "message-incoming-foreground": "نص الرسائل الواردة",
+      "message-incoming-border": "حدّ الرسائل الواردة",
+      "message-own-border": "حدّ رسائلي",
       "tick": "علامات القراءة"
     },
     "issues": {

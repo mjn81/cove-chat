@@ -612,6 +612,10 @@
 		"chat_bg_weather": "Погода",
 		"chat_bg_theme": "Из темы",
 		"chat_bg_hint": "Обои с рисунками в цветах вашей темы.",
+		"message_layout": "Вид сообщений",
+		"layout_bubbles": "Пузыри",
+		"layout_rows": "Строки",
+		"layout_hint": "Пузыри размещают ваши сообщения с одной стороны, чужие с другой. Строки оставляют каждое сообщение во всю ширину.",
 		"language": "Язык",
 		"voice_video": "Голос и видео",
 		"microphone": "Микрофон",
@@ -2045,6 +2049,8 @@
 			"message-own-foreground": "Текст своих сообщений",
 			"message-incoming": "Входящие сообщения",
 			"message-incoming-foreground": "Текст входящих сообщений",
+			"message-incoming-border": "Контур входящих сообщений",
+			"message-own-border": "Контур своих сообщений",
 			"tick": "Галочки прочтения"
 		},
 		"issues": {

@@ -391,7 +391,7 @@ export const GroupSettingsModal: React.FC<GroupSettingsModalProps> = ({
 							value={retentionDays}
 							onChange={(e) => setRetentionDays(Number(e.target.value))}
 							disabled={!isAdmin}
-							className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground disabled:opacity-60"
+							className="h-10 w-full rounded-md border border-field hover:border-input bg-background px-3 text-sm text-foreground disabled:opacity-60"
 						>
 							<option value={0}>{t('channel.retention.inherit')}</option>
 							<option value={-1}>{t('channel.retention.forever')}</option>
@@ -411,7 +411,7 @@ export const GroupSettingsModal: React.FC<GroupSettingsModalProps> = ({
 							value={slowMode}
 							onChange={(e) => setSlowMode(Number(e.target.value))}
 							disabled={!isAdmin || sharedWith.length > 0}
-							className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground disabled:opacity-60"
+							className="h-10 w-full rounded-md border border-field hover:border-input bg-background px-3 text-sm text-foreground disabled:opacity-60"
 						>
 							{SLOW_MODE_OPTIONS.map((s) => (
 								<option key={s} value={s}>
