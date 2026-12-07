@@ -370,7 +370,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 		<div
 			data-testid="composer-bar"
 			className={cn(
-				'relative flex min-h-[52px] shrink-0 flex-col justify-center border-t border-border/50 bg-secondary pb-[max(7px,env(safe-area-inset-bottom))] pt-[7px]',
+				'relative flex min-h-[52px] shrink-0 flex-col justify-center border-t border-border/50 bg-secondary pb-[max(7px,env(safe-area-inset-bottom))] pt-[6px]',
 				'px-4',
 			)}
 		>
