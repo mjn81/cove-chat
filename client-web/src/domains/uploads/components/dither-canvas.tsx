@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 
 import { buildStages, composeFrame, type Paper, type PixelBuffer } from '../utils/dither';
+import { buildStagesAsync } from '../utils/repixel-client';
 
 interface DitherCanvasProps {
 	src: string;
@@ -29,6 +30,7 @@ export const DitherCanvas = ({ src, progress, onSize, className }: DitherCanvasP
 	const stages = useRef<PixelBuffer[] | null>(null);
 	const colours = useRef<{ ink: Paper; paper: Paper } | null>(null);
 	const pixelRatio = useRef(1);
+	const firstLook = useRef<{ key: string; buffer: PixelBuffer } | null>(null);
 	const output = useRef<ImageData | null>(null);
 	const raf = useRef(0);
 	const latest = useRef(progress);
@@ -66,20 +68,28 @@ export const DitherCanvas = ({ src, progress, onSize, className }: DitherCanvasP
 			pixelRatio.current = dpr;
 			// The looks are rendered once per size and colour pair (see `ensureStages`); frames only choose between them.
 			stages.current = null;
+			buildKey = '';
 			// One output buffer per size, reused by every frame instead of allocating a few MB per progress tick.
 			output.current = ctx.createImageData(w, h);
 		};
 
+		// The looks are built in a worker, once per size and colour pair; until they arrive the card shows paper.
+		let buildKey = '';
 		const ensureStages = () => {
 			const base = scaled.current;
 			if (!base) return null;
 			const style = getComputedStyle(canvas);
 			const ink = toRgb(style.color);
 			const paper = toRgb(style.backgroundColor);
-			const known = colours.current;
-			if (!stages.current || !known || known.ink.some((v, i) => v !== ink[i]) || known.paper.some((v, i) => v !== paper[i])) {
-				stages.current = buildStages(base, ink, paper, pixelRatio.current);
-				colours.current = { ink, paper };
+			const key = `${ink}|${paper}|${base.width}x${base.height}`;
+			if (key !== buildKey) {
+				buildKey = key;
+				void buildStagesAsync(base, ink, paper, pixelRatio.current).then((built) => {
+					if (!alive || buildKey !== key) return;
+					stages.current = built;
+					colours.current = { ink, paper };
+					paintRef.current();
+				});
 			}
 			return colours.current;
 		};
@@ -96,7 +106,19 @@ export const DitherCanvas = ({ src, progress, onSize, className }: DitherCanvasP
 			const out = output.current;
 			if (!out) return;
 			const c = ensureStages();
-			if (!c || !stages.current) return;
+			if (!c || !stages.current) {
+				// The worker has not delivered yet: show the 1-bit look, which is cheap enough to build right here, so the
+				// card is never an empty rectangle.
+				const style = getComputedStyle(canvas);
+				const ink = toRgb(style.color);
+				const paper = toRgb(style.backgroundColor);
+				if (!firstLook.current || firstLook.current.key !== buildKey) {
+					firstLook.current = { key: buildKey, buffer: buildStages(base, ink, paper, pixelRatio.current, true)[0] };
+				}
+				out.data.set(firstLook.current.buffer.data);
+				ctx.putImageData(out, 0, 0);
+				return;
+			}
 			const lum = (v: Paper) => 0.299 * v[0] + 0.587 * v[1] + 0.114 * v[2];
 			// The scan line is the lighter of the two theme colours, so it reads as a highlight in light and dark themes.
 			composeFrame(stages.current, out, p, lum(c.ink) > lum(c.paper) ? c.ink : c.paper, pixelRatio.current);
@@ -135,6 +157,7 @@ export const DitherCanvas = ({ src, progress, onSize, className }: DitherCanvasP
 			img.current = null;
 			scaled.current = null;
 			stages.current = null;
+			firstLook.current = null;
 			colours.current = null;
 			output.current = null;
 			paintRef.current = () => {};

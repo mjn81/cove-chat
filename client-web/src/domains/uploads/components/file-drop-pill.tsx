@@ -185,18 +185,18 @@ export const FileDropPill = ({ phase, fileName = '', iconName, kind, progress = 
 				</svg>
 
 				{/* Inner segments. */}
-				<div className={cn('absolute inset-[7px] flex gap-[7px] transition-opacity duration-300', shrunk && 'opacity-0')}>
+				<div className={cn('absolute inset-[7px] flex transition-opacity duration-300', uploading ? 'gap-0' : 'gap-[7px]', shrunk && 'opacity-0')}>
 					<div
-						className={cn('flex items-center justify-center rounded-s-full rounded-e-[14px] text-foreground transition-colors duration-200', over && 'text-primary', segment)}
+						className={cn('flex items-center justify-center rounded-s-full text-foreground transition-colors duration-200', uploading ? 'rounded-e-none' : 'rounded-e-[14px]', over && 'text-primary', segment)}
 						style={{ width: compact ? 44 : 72 }}
 					>
-						<CloudUpload size={compact ? 17 : 22} strokeWidth={1.8} />
+						<CloudUpload key={uploading ? 'up' : 'rest'} size={compact ? 17 : 22} strokeWidth={1.8} className={cn(uploading && 'animate-in fade-in fill-mode-backwards delay-[900ms] duration-300 motion-reduce:animate-none')} />
 					</div>
-					<div className={cn('relative flex min-w-0 flex-1 items-center rounded-s-[14px] rounded-e-full px-5 font-medium text-foreground transition-colors duration-200', segment, pill.text)}>
+					<div className={cn('relative flex min-w-0 flex-1 items-center rounded-e-full px-5 font-medium text-foreground transition-colors duration-200', uploading ? 'rounded-s-none' : 'rounded-s-[14px]', segment, pill.text)}>
 						{phase === 'idle' && <span className="truncate">{t('uploads.drop_file')}</span>}
 						{over && <span className="truncate">{t('uploads.release')}</span>}
 						{uploading && fileName && (
-							<span className={cn('relative z-30 min-w-0 flex-1 truncate text-center transition-opacity duration-300', progress >= 100 && 'opacity-0')} dir="auto">
+							<span className={cn('relative z-30 min-w-0 flex-1 truncate text-start transition-opacity duration-300', progress >= 100 && 'opacity-0')} dir="auto">
 								{fileName}
 							</span>
 						)}

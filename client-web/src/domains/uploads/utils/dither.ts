@@ -33,6 +33,8 @@ const LAG = 0.6;
 const BLOCKS = [10, 7, 5, 3] as const;
 /** Size in CSS pixels of the cells the transition between two looks is dithered in. */
 const TRANSITION_CELL = 4;
+/** How strongly the dither stretches the picture around its mean (1 = as it is). */
+const CONTRAST = 3;
 
 /**
  * Where a row of the picture is in its development: a float from 0 (1-bit) to 4 (the photo). The top leads and the
@@ -96,39 +98,88 @@ function mosaic(src: PixelBuffer, out: PixelBuffer, block: number, shade: Shade,
  * @param ink - Colour of the darkest level (the theme's text colour).
  * @param paper - Colour of the lightest level (the card).
  * @param scale - Device pixels per CSS pixel; block sizes are multiplied by it.
+ * @param firstOnly - Build only the 1-bit look (returned alone).
  */
-export function buildStages(src: PixelBuffer, ink: Rgb, paper: Rgb, scale: number): PixelBuffer[] {
+export function buildStages(src: PixelBuffer, ink: Rgb, paper: Rgb, scale: number, firstOnly = false): PixelBuffer[] {
 	const blank = (): PixelBuffer => ({ width: src.width, height: src.height, data: new Uint8ClampedArray(src.data.length) });
 	const size = (css: number) => Math.max(1, Math.round(css * scale));
 	// Ink goes where the picture is dark when ink is the darker colour, and where it is bright when ink is the lighter one
 	// (light text on a dark card), so the picture always reads the right way round.
 	const lumOf = (c: Rgb) => 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2];
 	const lightInk = lumOf(ink) > lumOf(paper);
-	const darkness = (r: number, g: number, b: number) => {
+	const rawInk = (r: number, g: number, b: number) => {
 		const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
 		return lightInk ? lum : 1 - lum;
 	};
+	// The picture's own mean, sampled: the dither is centred on it, so every region holds both ink and paper cells and
+	// the picture is recognisable from the first frame (flat areas become an even checker, never empty paper).
+	let sum = 0;
+	let count = 0;
+	const step = Math.max(1, Math.floor(src.data.length / 4 / 20000)) * 4;
+	for (let i = 0; i < src.data.length; i += step) {
+		sum += rawInk(src.data[i], src.data[i + 1], src.data[i + 2]);
+		count++;
+	}
+	const mean = count ? sum / count : 0.5;
+	// Centred on a mix of the picture's mean and the mean of the blocks around, so a dark landscape or a bright sky still
+	// shows its own detail instead of one solid tone.
+	const localMeans = (block: number) => {
+		const cols = Math.ceil(src.width / block);
+		const rows = Math.ceil(src.height / block);
+		const sums = new Float32Array(cols * rows);
+		const counts = new Uint16Array(cols * rows);
+		for (let y = 0; y < src.height; y++) {
+			for (let x = 0; x < src.width; x++) {
+				const i = (y * src.width + x) * 4;
+				const c = Math.floor(y / block) * cols + Math.floor(x / block);
+				sums[c] += rawInk(src.data[i], src.data[i + 1], src.data[i + 2]);
+				counts[c]++;
+			}
+		}
+		const R = 3;
+		const out = new Float32Array(cols * rows);
+		for (let cy = 0; cy < rows; cy++) {
+			for (let cx = 0; cx < cols; cx++) {
+				let t = 0;
+				let n = 0;
+				for (let y = Math.max(0, cy - R); y <= Math.min(rows - 1, cy + R); y++) {
+					for (let x = Math.max(0, cx - R); x <= Math.min(cols - 1, cx + R); x++) {
+						t += sums[y * cols + x];
+						n += counts[y * cols + x];
+					}
+				}
+				out[cy * cols + cx] = n ? t / n : mean;
+			}
+		}
+		return (cx: number, cy: number) => out[cy * cols + cx] ?? mean;
+	};
+	const darkness = (r: number, g: number, b: number, local: number) => clamp01(0.5 + (rawInk(r, g, b) - (0.35 * mean + 0.65 * local)) * CONTRAST);
+	const local0 = localMeans(size(BLOCKS[0]));
 	const gap = Math.max(1, Math.round(scale));
 
 	const bit = blank();
-	mosaic(src, bit, size(BLOCKS[0]), (r, g, b, cx, cy) => (darkness(r, g, b) * 1.7 - 0.4 > bayer(cx, cy) ? ink : paper), 0, paper, 0);
+	mosaic(src, bit, size(BLOCKS[0]), (r, g, b, cx, cy) => (darkness(r, g, b, local0(cx, cy)) > bayer(cx, cy) ? ink : paper), 0, paper, 0);
+	// The first look alone is cheap enough to build on the page while the rest is made in a worker.
+	if (firstOnly) return [bit];
+	const local1 = localMeans(size(BLOCKS[1]));
 	const grey = blank();
 	mosaic(
 		src,
 		grey,
 		size(BLOCKS[1]),
 		(r, g, b, cx, cy) => {
-			const level = clamp01(Math.floor(darkness(r, g, b) * 1.15 * 4 + bayer(cx, cy)) / 4) * 0.92;
+			const level = clamp01(Math.floor(darkness(r, g, b, local1(cx, cy)) * 4 + bayer(cx, cy)) / 4) * 0.92;
 			return [mix(paper[0], ink[0], level), mix(paper[1], ink[1], level), mix(paper[2], ink[2], level)];
 		},
 		0,
 		paper,
 		0,
 	);
+	// Colour looks: the gap between pixels is a faint shade of the pixel itself, so it reads as pixels and not as a screen.
 	const blocks = blank();
-	mosaic(src, blocks, size(BLOCKS[2]), (r, g, b) => [r, g, b], gap, paper, 0.55);
+	mosaic(src, blocks, size(BLOCKS[2]), (r, g, b) => [r, g, b], gap, paper, 0.1);
 	const fine = blank();
-	mosaic(src, fine, size(BLOCKS[3]), (r, g, b) => [r, g, b], gap, paper, 0.18);
+	mosaic(src, fine, size(BLOCKS[3]), (r, g, b) => [r, g, b], gap, paper, 0.05);
 	return [bit, grey, blocks, fine, src];
 }
 

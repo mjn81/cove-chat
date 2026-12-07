@@ -207,12 +207,20 @@ describe('re-pixel effect', () => {
 		expect(stageAt(0.3, 0.5)).toBeLessThan(stageAt(0.6, 0.5));
 	});
 
-	it('starts as a 1-bit picture of the photo: only ink and paper, with the dark disc in ink', () => {
+	it('starts as a dense 1-bit picture of the photo: only ink and paper, both everywhere, the disc mostly ink', () => {
 		const b = frame(0);
 		expect(colours(b, 0, 90).size).toBe(2);
-		const at = (x: number, y: number) => b.data[(y * 120 + x) * 4];
-		expect(at(60, 45)).toBe(ink[0]);
-		expect(at(3, 3)).toBe(paper[0]);
+		const share = (x0: number, y0: number, x1: number, y1: number) => {
+			let n = 0;
+			let total = 0;
+			for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++, total++) if (b.data[(y * 120 + x) * 4] === ink[0]) n++;
+			return n / total;
+		};
+		// Flat areas are never empty paper: they hold a mix of both.
+		expect(share(0, 0, 40, 30)).toBeGreaterThan(0.1);
+		expect(share(0, 0, 40, 30)).toBeLessThan(0.9);
+		// The dark disc is clearly darker than the light background.
+		expect(share(50, 35, 70, 55)).toBeGreaterThan(share(0, 0, 40, 30) + 0.3);
 	});
 
 	it('adds grey levels, then real colour, with the top resolving before the bottom', () => {
