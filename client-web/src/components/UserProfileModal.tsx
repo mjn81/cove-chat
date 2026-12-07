@@ -234,7 +234,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 	const muted = liveDm ? isMuted(liveDm) : false;
 	const canCall = Boolean(liveDm) && !isMe && !targetUser?.is_remote && !isSystemChannel(liveDm as Channel);
 
-	const tile = 'flex h-[60px] w-full min-w-0 flex-col items-center justify-center gap-1 rounded-xl bg-background px-1 text-xs font-medium text-primary transition-colors hover:bg-hover disabled:opacity-50';
+	const tile = 'flex h-[60px] w-full min-w-0 flex-col items-center justify-center gap-1 rounded-xl bg-background px-1 text-xs font-medium text-link transition-colors hover:bg-hover disabled:opacity-50';
 
 	return (
 		<>

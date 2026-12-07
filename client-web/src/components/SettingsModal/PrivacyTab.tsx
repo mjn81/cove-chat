@@ -78,7 +78,7 @@ export const PrivacyTab = () => {
 		<div className="w-full max-w-[560px] mx-auto animate-in fade-in slide-in-from-right-4 rtl:slide-in-from-left-4 duration-300 pb-8">
 			<div className="flex items-center justify-between mb-6">
 				<div className="flex items-center gap-2.5">
-					<div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
+					<div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-link">
 						<Shield size={20} />
 					</div>
 					<div>
@@ -99,7 +99,7 @@ export const PrivacyTab = () => {
 				)}
 				{isSaving && (
 					<div className="flex items-center gap-1.5 text-muted-foreground text-xs font-medium">
-						<Loader2 size={14} className="animate-spin text-primary" />
+						<Loader2 size={14} className="animate-spin text-link" />
 						<span>{t('privacy.saving')}</span>
 					</div>
 				)}
@@ -109,7 +109,7 @@ export const PrivacyTab = () => {
 				{/* 1. Channel Add Permissions */}
 				<div className="bg-card rounded-xl p-4 flex flex-col gap-3">
 					<div className="flex items-start gap-3">
-						<div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0 mt-0.5">
+						<div className="w-8 h-8 rounded-lg bg-primary/10 text-link flex items-center justify-center shrink-0 mt-0.5">
 							<Users size={18} />
 						</div>
 						<div className="flex-1">
@@ -211,7 +211,7 @@ export const PrivacyTab = () => {
 				{/* 3. Friend Request Permissions */}
 				<div className="bg-card rounded-xl p-4 flex flex-col gap-3">
 					<div className="flex items-start gap-3">
-						<div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0 mt-0.5">
+						<div className="w-8 h-8 rounded-lg bg-primary/10 text-link flex items-center justify-center shrink-0 mt-0.5">
 							<UserPlus size={18} />
 						</div>
 						<div className="flex-1">

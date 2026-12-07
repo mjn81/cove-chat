@@ -140,7 +140,7 @@ export const VoicePlayer: React.FC = () => {
 					className="flex items-center justify-center w-12 h-8 rounded-md hover:bg-hover transition-colors cursor-pointer shrink-0"
 					title={t('chat.playback_speed')}
 				>
-					<span className="text-xs font-bold font-mono tabular-nums text-primary">
+					<span className="text-xs font-bold font-mono tabular-nums text-link">
 						{speed.toFixed(1)}x
 					</span>
 				</button>
@@ -169,7 +169,7 @@ export const VoicePlayer: React.FC = () => {
 									thumbClassName="h-3.5 w-3.5 bg-primary border-none shadow-sm rounded-full"
 								/>
 							</div>
-							<span className="text-[10px] font-bold font-mono tabular-nums text-primary">
+							<span className="text-[10px] font-bold font-mono tabular-nums text-link">
 								{speed.toFixed(1)}x
 							</span>
 						</div>
@@ -195,9 +195,9 @@ export const VoicePlayer: React.FC = () => {
 					{volume === 0 ? (
 						<VolumeX size={16} className="text-muted-foreground" />
 					) : volume < 0.5 ? (
-						<Volume1 size={16} className="text-primary" />
+						<Volume1 size={16} className="text-link" />
 					) : (
-						<Volume2 size={16} className="text-primary" />
+						<Volume2 size={16} className="text-link" />
 					)}
 				</button>
 
@@ -239,7 +239,7 @@ export const VoicePlayer: React.FC = () => {
 				onClick={cycleRepeat}
 				className={`flex items-center justify-center w-8 h-8 rounded-md transition-colors cursor-pointer shrink-0 ${
 					repeatMode !== 'none'
-						? 'text-primary bg-primary/15'
+						? 'text-link bg-primary/15'
 						: 'text-muted-foreground hover:text-foreground hover:bg-hover'
 				}`}
 				title={
@@ -259,7 +259,7 @@ export const VoicePlayer: React.FC = () => {
 					type="button"
 					onClick={() => setShowPlaylist((v) => !v)}
 					className={`flex items-center justify-center w-8 h-8 rounded-md transition-colors cursor-pointer shrink-0 ${
-						showPlaylist ? 'text-primary bg-primary/15' : 'text-muted-foreground hover:text-foreground hover:bg-hover'
+						showPlaylist ? 'text-link bg-primary/15' : 'text-muted-foreground hover:text-foreground hover:bg-hover'
 					}`}
 					title={t('chat.playlist')}
 					aria-label={t('chat.playlist')}
@@ -279,7 +279,7 @@ export const VoicePlayer: React.FC = () => {
 								onClick={() => (current ? togglePlay() : play(item))}
 								className={cn(
 									'flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-start text-sm transition-colors hover:bg-hover-popover',
-									current && 'bg-primary/10 text-primary',
+									current && 'bg-primary/10 text-link',
 								)}
 							>
 								<span className="flex h-6 w-6 shrink-0 items-center justify-center">

@@ -237,7 +237,7 @@ export function ChannelFilesTab({
 								onClick={() => setOpen(i)}
 								className="flex w-full items-center gap-3 py-2.5 text-start transition-colors hover:bg-hover"
 							>
-								<span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+								<span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-link">
 									<Icon size={20} />
 								</span>
 								<span className="min-w-0 flex-1">

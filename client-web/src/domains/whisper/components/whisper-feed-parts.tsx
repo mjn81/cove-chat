@@ -48,7 +48,7 @@ export const WhisperIntro = ({
 export const WhisperStatusBanner = ({ message, busy }: { message: string; busy: boolean }) => (
 	<div className="mx-auto my-4 flex max-w-md items-center justify-center gap-2 rounded-lg border border-border bg-secondary/80 px-3.5 py-2 text-center text-xs text-muted-foreground">
 		{busy ? (
-			<Loader2 size={14} className="shrink-0 animate-spin text-primary" />
+			<Loader2 size={14} className="shrink-0 animate-spin text-link" />
 		) : (
 			<AlertCircle size={14} className="shrink-0" />
 		)}
@@ -92,7 +92,7 @@ const WhisperAttachment = ({ file }: { file: WhisperMessageFile }) => {
 
 	return (
 		<div className="flex max-w-sm items-center gap-3 rounded-lg border border-border/50 bg-secondary/60 p-2.5">
-			<div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+			<div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-link">
 				<FileText size={18} />
 			</div>
 			<div className="min-w-0 flex-1">
@@ -103,7 +103,7 @@ const WhisperAttachment = ({ file }: { file: WhisperMessageFile }) => {
 				<a
 					href={file.blobUrl}
 					download={file.name}
-					className="shrink-0 cursor-pointer p-1.5 text-primary transition-colors hover:text-foreground"
+					className="shrink-0 cursor-pointer p-1.5 text-link transition-colors hover:text-foreground"
 					title={t('whisper.chat.download')}
 				>
 					<Download size={16} />
@@ -177,7 +177,7 @@ export const WhisperMessageRow = ({
 							<span><bdi dir="ltr">{formatClockTime(message.sentAt)}</bdi></span>
 							{expiryLabel && (
 								<span
-									className="flex items-center gap-0.5 text-[11px] text-primary/90"
+									className="flex items-center gap-0.5 text-[11px] text-link/90"
 									title={t('whisper.chat.countdown_title')}
 								>
 									<Clock size={11} />

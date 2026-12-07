@@ -2021,7 +2021,13 @@
       "warning": "هشدار",
       "warning-foreground": "متن روی هشدار",
       "overlay": "لایه روی رسانه",
-      "overlay-foreground": "متن لایه رسانه"
+      "overlay-foreground": "متن لایه رسانه",
+      "link": "پیوندها",
+      "message-own": "پس‌زمینه پیام‌های من",
+      "message-own-foreground": "متن پیام‌های من",
+      "message-incoming": "پیام‌های دریافتی",
+      "message-incoming-foreground": "متن پیام‌های دریافتی",
+      "tick": "تیک‌های خوانده‌شدن"
     },
     "issues": {
       "unknown": "مشکلی ناشناخته رخ داد.",

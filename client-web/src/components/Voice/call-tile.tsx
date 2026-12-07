@@ -102,7 +102,7 @@ export const CallTile: React.FC<CallTileProps> = ({
 			</ContextMenuTrigger>
 			<ContextMenuContent className="w-60 bg-popover border-border text-foreground">
 				<ContextMenuLabel className="flex items-center gap-2 text-foreground">
-					<Settings2 size={14} className="text-primary" />
+					<Settings2 size={14} className="text-link" />
 					<span className="truncate">{name}</span>
 				</ContextMenuLabel>
 				<ContextMenuSeparator className="bg-border" />
@@ -151,7 +151,7 @@ export const ScreenTile: React.FC<ScreenTileProps> = ({ name, stream, width, hei
 	>
 		<StreamVideo stream={stream} objectFit="contain" className="w-full h-full" />
 		<div className="absolute bottom-2 start-2 flex max-w-[calc(100%-1rem)] items-center gap-1.5 rounded-md bg-popover/80 px-2 py-0.5 text-xs font-medium text-foreground">
-			<Monitor size={12} className="shrink-0 text-primary" />
+			<Monitor size={12} className="shrink-0 text-link" />
 			<span className="truncate">{name}</span>
 		</div>
 	</div>

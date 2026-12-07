@@ -44,6 +44,12 @@ export const OPTIONAL_TOKEN_NAMES = [
 	'warning-foreground',
 	'overlay',
 	'overlay-foreground',
+	'link',
+	'message-own',
+	'message-own-foreground',
+	'message-incoming',
+	'message-incoming-foreground',
+	'tick',
 ] as const satisfies readonly ThemeTokenName[];
 
 /**
@@ -157,6 +163,16 @@ export function completeTokens(tokens: PartialTokenSet, fallback: TokenSet): Tok
 		const v = tokens[name];
 		if (v !== undefined) out[name] = v;
 	}
+	// Message and link colours a theme leaves out follow that theme's own surfaces and brand colour, not Cove's.
+	const own = (name: ThemeTokenName, from: ThemeTokenName) => {
+		if (tokens[name] === undefined) out[name] = out[from];
+	};
+	own('link', 'primary');
+	own('tick', 'primary');
+	own('message-own', 'accent');
+	own('message-own-foreground', 'accent-foreground');
+	own('message-incoming', 'card');
+	own('message-incoming-foreground', 'card-foreground');
 	return out;
 }
 

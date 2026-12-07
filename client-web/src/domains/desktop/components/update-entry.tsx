@@ -43,7 +43,7 @@ export function UpdateEntry({ collapsed = false }: { collapsed?: boolean }) {
 							<Button
 								variant="ghost"
 								size="icon"
-								className="relative size-8 text-primary"
+								className="relative size-8 text-link"
 								aria-label={label}
 							>
 								{busy ? <Loader2 className="size-4 animate-spin" /> : <CircleArrowDown className="size-4" />}

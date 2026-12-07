@@ -193,7 +193,7 @@ export const VideoMessageRecorderModal: React.FC<VideoMessageRecorderModalProps>
 							<div className="flex flex-col gap-1.5 px-1">
 								<div className="flex items-center justify-between text-[11px] font-medium text-overlay-foreground/70">
 									<span className="flex items-center gap-1">
-										<Scissors size={12} className="text-primary" />
+										<Scissors size={12} className="text-link" />
 										<span>{t('videoRecorder.trim')}</span>
 									</span>
 									<span dir="ltr" className="font-mono text-overlay-foreground/90">

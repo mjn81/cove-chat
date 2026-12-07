@@ -435,7 +435,7 @@ const MemberRow = memo(
 		const roleColor = isOwner(member.role)
 			? 'text-warning'
 			: member.role === ChannelRole.ADMIN
-				? 'text-primary'
+				? 'text-link'
 				: 'text-foreground';
 
 		return (
@@ -497,7 +497,7 @@ const MemberRow = memo(
 									className="gap-2 cursor-pointer"
 									onClick={() => onUpdateRole(member.id, ChannelRole.ADMIN)}
 								>
-									<Shield size={16} className="text-primary" />
+									<Shield size={16} className="text-link" />
 									{t('members.promote')}
 								</ContextMenuItem>
 							)}

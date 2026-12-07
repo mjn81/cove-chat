@@ -45,7 +45,7 @@ export const MentionPopup = ({ query, members, selectedIndex, onHover, onPick }:
 					>
 						{m.id === MENTION_EVERYONE_ID || m.id === MENTION_HERE_ID ? (
 							<>
-								<span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/20 text-primary">
+								<span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/20 text-link">
 									<AtSign size={14} />
 								</span>
 								<span className="flex min-w-0 flex-col">

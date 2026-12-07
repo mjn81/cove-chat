@@ -37,7 +37,7 @@ export function SeenTicks({ info, nameOf, inline = true }: SeenStatusProps) {
 	const Icon = seen ? CheckCheck : Check;
 	return (
 		<span
-			className={`${seen ? 'text-primary' : 'text-muted-foreground/70'} ${inline ? 'float-end relative top-[2px] ms-1 inline-flex select-none' : 'mt-0.5 flex'}`}
+			className={`${seen ? 'text-tick' : 'text-muted-foreground/70'} ${inline ? 'float-end relative top-[2px] ms-1 inline-flex select-none' : 'mt-0.5 flex'}`}
 			title={label}
 			data-testid="seen-ticks"
 			data-seen={seen ? 'true' : 'false'}
@@ -66,7 +66,7 @@ export function SeenSummary({ info, nameOf, avatarOf }: Omit<SeenStatusProps, 'i
 				title={label}
 				className="inline-flex h-[18px] cursor-pointer select-none items-center gap-1 rounded-full pe-1 text-start outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
 			>
-				<CheckCheck size={11} className="text-primary" aria-hidden />
+				<CheckCheck size={11} className="text-tick" aria-hidden />
 				<span className="flex items-center" aria-hidden>
 					{shown.map((r, i) => (
 						<Avatar

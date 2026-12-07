@@ -146,7 +146,7 @@ export const PhotoStrip = ({ photos, primaryId, onMakePrimary, onView, onDelete,
 					<button
 						type="button"
 						onClick={onAdd}
-						className="flex h-12 w-12 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-full border-2 border-dashed border-border/80 text-muted-foreground transition hover:border-primary hover:text-primary"
+						className="flex h-12 w-12 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-full border-2 border-dashed border-border/80 text-muted-foreground transition hover:border-primary hover:text-link"
 						title={t('account.add_photo', { max: MAX_AVATARS })}
 						aria-label={t('account.add_photo', { max: MAX_AVATARS })}
 					>

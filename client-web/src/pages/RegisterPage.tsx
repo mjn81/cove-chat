@@ -217,7 +217,7 @@ export default function RegisterPage() {
 									<button
 										type="button"
 										onClick={() => setNoticeOpen(true)}
-										className="text-primary hover:underline font-medium"
+										className="text-link hover:underline font-medium"
 									>
 										{t('auth.privacy.read')}
 									</button>
@@ -237,7 +237,7 @@ export default function RegisterPage() {
 					<div className="text-sm text-muted-foreground mt-4 text-center">
 						<Link
 							to="/login"
-							className="text-primary hover:underline font-medium"
+							className="text-link hover:underline font-medium"
 						>
 							{t('auth.have_account')}
 						</Link>
@@ -250,7 +250,7 @@ export default function RegisterPage() {
 							<span>{t('auth.connecting_to', { url: BASE_URL })}</span>
 							<Link
 								to="/connect"
-								className="text-primary hover:underline not-italic font-medium"
+								className="text-link hover:underline not-italic font-medium"
 							>
 								{t('auth.change_server')}
 							</Link>

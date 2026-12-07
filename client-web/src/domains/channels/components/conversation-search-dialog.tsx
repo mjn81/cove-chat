@@ -195,7 +195,7 @@ const SearchPanel = ({
 						{people.length > 0 && (
 							<Section
 								title={t('search.section_people')}
-								aside={s.isSearchingUsers && <Loader2 className="h-3 w-3 animate-spin text-primary" />}
+								aside={s.isSearchingUsers && <Loader2 className="h-3 w-3 animate-spin text-link" />}
 							>
 								{people.map((u) => {
 									const index = indexOfUser(u.id);
@@ -210,7 +210,7 @@ const SearchPanel = ({
 											subtitle={t(`status.${normalizeStatus(u.status)}`)}
 											trailing={
 												s.startingDmId === u.id ? (
-													<Loader2 className="h-4 w-4 animate-spin text-primary" />
+													<Loader2 className="h-4 w-4 animate-spin text-link" />
 												) : (
 													<span className="text-xs text-muted-foreground">{t('search.message_user')}</span>
 												)
@@ -232,7 +232,7 @@ const SearchPanel = ({
 									subtitle={t('federation.search.hint', { domain: address.domain })}
 									trailing={
 										s.lookingUp ? (
-											<Loader2 className="h-4 w-4 animate-spin text-primary" />
+											<Loader2 className="h-4 w-4 animate-spin text-link" />
 										) : (
 											<span className="text-xs text-muted-foreground">{t('search.message_user')}</span>
 										)
@@ -279,7 +279,7 @@ const SearchPanel = ({
 						{(s.filter === 'all' || s.filter === 'explore') && (publicChannels.length > 0 || s.isExploring) && (
 							<Section
 								title={t('search.section_public')}
-								aside={s.isExploring && <Loader2 className="h-3 w-3 animate-spin text-primary" />}
+								aside={s.isExploring && <Loader2 className="h-3 w-3 animate-spin text-link" />}
 							>
 								{publicChannels.map((ch) => {
 									const index = indexOf('explore', ch.id);
@@ -290,7 +290,7 @@ const SearchPanel = ({
 											onClick={() => s.joinChannel(ch)}
 											onHover={() => s.setSelectedIndex(index)}
 											leading={<ChannelAvatar id={ch.id} name={ch.name} avatarId={ch.avatar_id} size={36} />}
-											titleIcon={<Compass className="h-3.5 w-3.5 shrink-0 text-primary" />}
+											titleIcon={<Compass className="h-3.5 w-3.5 shrink-0 text-link" />}
 											title={ch.name}
 											subtitle={ch.description || t('sidebar.members_count', { count: ch.member_count ?? 0 })}
 											trailing={

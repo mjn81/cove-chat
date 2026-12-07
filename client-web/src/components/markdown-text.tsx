@@ -94,14 +94,14 @@ function renderInline(
 			case 'link':
 				// noopener/noreferrer: the target page must not reach window.opener or learn which chat linked it.
 				return (
-					<a key={key} href={n.href} target="_blank" rel="noopener noreferrer nofollow" dir="ltr" className="text-primary hover:underline break-words [unicode-bidi:isolate]">
+					<a key={key} href={n.href} target="_blank" rel="noopener noreferrer nofollow" dir="ltr" className="text-link hover:underline break-words [unicode-bidi:isolate]">
 						{renderInline(n.children, props, `${key}.`)}
 					</a>
 				);
 			case 'url':
 			case 'email':
 				return (
-					<a key={key} href={n.href} target="_blank" rel="noopener noreferrer nofollow" dir="ltr" className="text-primary hover:underline break-all [unicode-bidi:isolate]">
+					<a key={key} href={n.href} target="_blank" rel="noopener noreferrer nofollow" dir="ltr" className="text-link hover:underline [overflow-wrap:anywhere] [unicode-bidi:isolate]">
 						{n.value}
 					</a>
 				);
@@ -109,7 +109,7 @@ function renderInline(
 				return props.renderMention ? (
 					props.renderMention(n.value, key)
 				) : (
-					<span key={key} className="font-medium text-primary">
+					<span key={key} className="font-medium text-link">
 						{n.value}
 					</span>
 				);

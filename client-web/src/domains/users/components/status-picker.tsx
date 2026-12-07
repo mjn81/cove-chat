@@ -59,7 +59,7 @@ export const StatusPicker = () => {
 							)}
 						>
 							{s.id === 'auto' ? (
-								<span className="text-[10px] font-bold text-primary">A</span>
+								<span className="text-[10px] font-bold text-link">A</span>
 							) : (
 								<span className={cn('h-3 w-3 rounded-full', s.dot)} />
 							)}

@@ -51,7 +51,7 @@ export function BotsExplore({ query, onOpened }: BotsExploreProps) {
 		<div className="flex flex-col gap-1 pb-2">
 			<div className="flex items-center justify-between px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
 				{t('bots.explore.title')}
-				{isFetching && <Loader2 className="h-3 w-3 animate-spin text-primary" />}
+				{isFetching && <Loader2 className="h-3 w-3 animate-spin text-link" />}
 			</div>
 			{items.length === 0 && !isFetching && (
 				<p className="px-3 py-6 text-center text-sm text-muted-foreground">{t('bots.explore.empty')}</p>

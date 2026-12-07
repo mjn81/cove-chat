@@ -71,7 +71,7 @@ export function CaptchaField({ onPayload }: CaptchaFieldProps) {
 					{t('captcha.failed')}
 					<button
 						type="button"
-						className="font-medium text-primary hover:underline"
+						className="font-medium text-link hover:underline"
 						onClick={() => {
 							setState('solving');
 							setAttempt((n) => n + 1);

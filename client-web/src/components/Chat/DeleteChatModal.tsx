@@ -60,7 +60,7 @@ const DeleteOption: React.FC<DeleteOptionProps> = ({
 				selected
 					? destructive
 						? 'bg-destructive/15 text-destructive'
-						: 'bg-primary/15 text-primary'
+						: 'bg-primary/15 text-link'
 					: 'bg-muted text-muted-foreground',
 			)}
 		>

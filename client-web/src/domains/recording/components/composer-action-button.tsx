@@ -80,7 +80,7 @@ export function ComposerActionButton({
 				type="button"
 				onClick={onSend}
 				disabled={disabled || sending || Boolean(waitLabel)}
-				className={cn(buttonClass, 'text-primary hover:text-primary', waitLabel && 'px-2 text-xs font-medium tabular-nums text-muted-foreground')}
+				className={cn(buttonClass, 'text-link hover:text-link', waitLabel && 'px-2 text-xs font-medium tabular-nums text-muted-foreground')}
 				title={sendLabel}
 				aria-label={sendLabel}
 				{...(onSchedule && !sending
@@ -94,7 +94,7 @@ export function ComposerActionButton({
 					: {})}
 			>
 				{sending ? (
-					<Loader2 size={size} className="animate-spin text-primary" />
+					<Loader2 size={size} className="animate-spin text-link" />
 				) : waitLabel ? (
 					<span data-testid="send-wait">{waitLabel}</span>
 				) : (
@@ -173,7 +173,7 @@ export function ComposerActionButton({
 						strokeWidth="1.5"
 						strokeLinecap="round"
 						strokeDasharray="88"
-						className="text-primary/70 hold-ring"
+						className="text-link/70 hold-ring"
 						style={{ animationDuration: `${HOLD_MS}ms` }}
 					/>
 				</svg>

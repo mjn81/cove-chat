@@ -132,7 +132,7 @@ export default function LoginPage() {
 						{t('auth.need_account')}{' '}
 						<Link
 							to="/register"
-							className="text-primary hover:underline font-medium"
+							className="text-link hover:underline font-medium"
 						>
 							{t('auth.register_link')}
 						</Link>
@@ -145,7 +145,7 @@ export default function LoginPage() {
 							<span>{t('auth.connecting_to', { url: BASE_URL })}</span>
 							<Link
 								to="/connect"
-								className="text-primary hover:underline not-italic font-medium"
+								className="text-link hover:underline not-italic font-medium"
 							>
 								{t('auth.change_server')}
 							</Link>

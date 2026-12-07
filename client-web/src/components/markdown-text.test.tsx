@@ -14,6 +14,15 @@ describe('MarkdownText', () => {
 		expect(a?.getAttribute('rel')).toContain('noopener');
 	});
 
+	it('keeps a link in one piece: it moves to the next line, and only breaks mid-word when it cannot fit at all', () => {
+		const { container } = render(<MarkdownText text={'ممتاز الرابط هنا https://covechat.dev/docs وأيضا'} />);
+		const a = container.querySelector('a');
+		expect(a?.className).not.toContain('break-all');
+		expect(a?.className).toContain('[overflow-wrap:anywhere]');
+		expect(a?.getAttribute('dir')).toBe('ltr');
+		expect(a?.className).toContain('[unicode-bidi:isolate]');
+	});
+
 	it('never creates elements from raw html or unsafe links', () => {
 		const { container } = render(
 			<MarkdownText text={'<img src=x onerror=alert(1)> <script>x()</script> [x](javascript:alert(1))'} />,

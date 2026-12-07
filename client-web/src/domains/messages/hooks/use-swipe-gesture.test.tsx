@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -5,9 +6,10 @@ import { hasTextSelection, lockAxis, startsOnInteractive } from '../utils/swipe-
 import { useSwipeGesture } from './use-swipe-gesture';
 
 function Row({ onCommit, enabled = true }: { onCommit: (a: string) => void; enabled?: boolean }) {
-	const { dragX, handlers } = useSwipeGesture({ enabled, onCommit });
+	const bodyRef = useRef<HTMLDivElement>(null);
+	const { handlers } = useSwipeGesture({ enabled, onCommit, bodyRef });
 	return (
-		<div data-testid="row" data-dx={dragX} {...handlers}>
+		<div data-testid="row" ref={bodyRef} {...handlers}>
 			<span data-testid="text">hello</span>
 			<a href="https://example.com" data-testid="link">
 				link

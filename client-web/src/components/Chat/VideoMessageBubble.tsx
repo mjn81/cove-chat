@@ -213,13 +213,13 @@ export const VideoMessageBubble: React.FC<VideoMessageBubbleProps> = ({ msg }) =
 				) : (
 					<div className="w-full h-full bg-secondary/80 flex items-center justify-center">
 						{isLoading ? (
-							<div className="flex flex-col items-center gap-2 text-primary">
+							<div className="flex flex-col items-center gap-2 text-link">
 								<Loader2 size={32} className="animate-spin" />
 								<span className="text-[11px] font-mono">{formatPercent(downloadProgress)}</span>
 							</div>
 						) : isProcessing ? (
 							<div className="flex flex-col items-center gap-2 text-muted-foreground p-4 text-center">
-								<Loader2 size={28} className="animate-spin text-primary" />
+								<Loader2 size={28} className="animate-spin text-link" />
 								<span className="text-xs font-medium">{t('chat.processing_video')}</span>
 							</div>
 						) : (

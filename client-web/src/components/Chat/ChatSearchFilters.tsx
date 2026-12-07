@@ -47,7 +47,7 @@ export function ChatSearchFilters({ channel, filters, onFiltersChange }: Props) 
 					onMouseDown={(e) => e.preventDefault()}
 					className={cn(
 						'relative flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 data-[state=open]:bg-accent data-[state=open]:text-foreground',
-						count > 0 && 'text-primary',
+						count > 0 && 'text-link',
 					)}
 				>
 					<ListFilter className="h-4 w-4" aria-hidden />
@@ -108,7 +108,7 @@ export function ChatSearchFilters({ channel, filters, onFiltersChange }: Props) 
 					<button
 						type="button"
 						onClick={() => onFiltersChange({ ...NO_FILTERS, query: filters.query })}
-						className="cursor-pointer self-start rounded-md px-1 text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+						className="cursor-pointer self-start rounded-md px-1 text-xs font-medium text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
 					>
 						{t('chat_search.clear')}
 					</button>

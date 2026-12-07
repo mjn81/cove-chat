@@ -30,7 +30,13 @@ export type ThemeTokenName =
 	| 'warning'
 	| 'warning-foreground'
 	| 'overlay'
-	| 'overlay-foreground';
+	| 'overlay-foreground'
+	| 'link'
+	| 'message-own'
+	| 'message-own-foreground'
+	| 'message-incoming'
+	| 'message-incoming-foreground'
+	| 'tick';
 
 /** Token values as canonical `H S% L%` triplets. Possibly incomplete until completed against a fallback. */
 export type PartialTokenSet = Partial<Record<ThemeTokenName, string>>;

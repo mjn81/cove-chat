@@ -110,7 +110,7 @@ export function PackShareDialog({ packId, onOpenChange }: PackShareDialogProps) 
 							title={getChannelDisplayName(channel, userId)}
 							subtitle={isDM ? t('chat.forward.direct_message') : t('chat.forward.members', { count: channel.members.length })}
 							trailing={
-								isSelected ? <CheckCircle2 size={20} className="text-primary" /> : <Circle size={20} className="text-muted-foreground opacity-40" />
+								isSelected ? <CheckCircle2 size={20} className="text-link" /> : <Circle size={20} className="text-muted-foreground opacity-40" />
 							}
 						/>
 					);

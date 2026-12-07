@@ -2025,7 +2025,13 @@
       "warning": "التحذير",
       "warning-foreground": "النص على التحذير",
       "overlay": "طبقة الوسائط",
-      "overlay-foreground": "نص طبقة الوسائط"
+      "overlay-foreground": "نص طبقة الوسائط",
+      "link": "الروابط",
+      "message-own": "خلفية رسائلي",
+      "message-own-foreground": "نص رسائلي",
+      "message-incoming": "الرسائل الواردة",
+      "message-incoming-foreground": "نص الرسائل الواردة",
+      "tick": "علامات القراءة"
     },
     "issues": {
       "unknown": "مشكلة غير معروفة.",

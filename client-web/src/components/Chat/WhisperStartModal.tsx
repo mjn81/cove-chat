@@ -65,7 +65,7 @@ export const WhisperStartModal: React.FC = () => {
 			id: 'session_only',
 			title: t('whisper.start.session_title'),
 			desc: t('whisper.start.session_desc'),
-			icon: <Zap className="h-4 w-4 text-primary" />,
+			icon: <Zap className="h-4 w-4 text-link" />,
 		},
 	];
 

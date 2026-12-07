@@ -482,7 +482,7 @@ export const GroupSettingsModal: React.FC<GroupSettingsModalProps> = ({
 									/>
 									{isSearching && (
 										<Loader2
-											className="absolute end-3 top-1/2 -translate-y-1/2 animate-spin text-primary"
+											className="absolute end-3 top-1/2 -translate-y-1/2 animate-spin text-link"
 											size={16}
 										/>
 									)}
@@ -494,7 +494,7 @@ export const GroupSettingsModal: React.FC<GroupSettingsModalProps> = ({
 											onClick={addByAddress}
 											leading={
 												lookingUp ? (
-													<Loader2 size={20} className="animate-spin text-primary" />
+													<Loader2 size={20} className="animate-spin text-link" />
 												) : (
 													<Globe size={20} className="text-muted-foreground" />
 												)

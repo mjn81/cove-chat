@@ -65,7 +65,7 @@ function Chip({
 					data-mine={r.me ? 'true' : 'false'}
 					className={`animate-in fade-in zoom-in-90 inline-flex h-7 select-none items-center gap-1.5 rounded-full border ps-2 pe-2.5 text-[13px] font-medium leading-none outline-none transition-[background-color,border-color,color,transform] duration-150 [font-variant-numeric:lining-nums_tabular-nums] focus-visible:ring-2 focus-visible:ring-ring active:scale-95 ${
 						r.me
-							? 'border-primary/40 bg-primary/20 text-primary hover:bg-primary/30'
+							? 'border-primary/40 bg-primary/20 text-link hover:bg-primary/30'
 							: 'border-transparent bg-secondary text-foreground/80 hover:bg-accent'
 					}`}
 				>

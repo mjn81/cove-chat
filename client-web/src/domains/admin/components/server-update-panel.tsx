@@ -149,7 +149,7 @@ export function ServerUpdatePanel() {
 							href={info.release_url}
 							target="_blank"
 							rel="noreferrer"
-							className="mt-2 inline-flex items-center gap-1 text-xs text-primary hover:underline"
+							className="mt-2 inline-flex items-center gap-1 text-xs text-link hover:underline"
 						>
 							{t('admin.update.view_release')}
 							<ExternalLink className="size-3 rtl:-scale-x-100" />

@@ -67,7 +67,7 @@ export function BotsTab() {
 				</SettingRow>
 			)}
 
-			{isLoading && <Loader2 className="animate-spin text-primary" />}
+			{isLoading && <Loader2 className="animate-spin text-link" />}
 			{data && data.items.length === 0 && (
 				<div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-border p-8 text-muted-foreground">
 					<BotIcon size={28} />
