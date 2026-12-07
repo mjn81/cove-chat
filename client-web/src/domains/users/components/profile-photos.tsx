@@ -53,20 +53,20 @@ export const ProfileAvatar = ({
 					<button
 						type="button"
 						onClick={onView}
-						className="absolute -end-1 -top-1 z-30 cursor-pointer rounded-full border-2 border-card bg-overlay/70 p-1.5 text-overlay-foreground transition hover:bg-overlay/90"
+						className="absolute -end-1 -top-1 z-30 cursor-pointer rounded-full border-2 border-card bg-overlay/70 p-1 text-overlay-foreground hover:bg-overlay/90 opacity-0 transition focus-visible:opacity-100 group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100"
 						title={t('account.view_fullscreen')}
 						aria-label={t('account.view_fullscreen')}
 					>
-						<Maximize2 size={12} />
+						<Maximize2 size={10} />
 					</button>
 					<button
 						type="button"
 						onClick={onRemovePrimary}
-						className="absolute -bottom-1 -end-1 z-30 cursor-pointer rounded-full border-2 border-card bg-destructive p-1.5 text-destructive-foreground transition hover:bg-destructive/90"
+						className="absolute -bottom-1 -end-1 z-30 cursor-pointer rounded-full border-2 border-card bg-destructive p-1 text-destructive-foreground hover:bg-destructive/90 opacity-0 transition focus-visible:opacity-100 group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100"
 						title={t('account.remove_photo')}
 						aria-label={t('account.remove_photo')}
 					>
-						<Trash2 size={12} />
+						<Trash2 size={10} />
 					</button>
 				</>
 			)}

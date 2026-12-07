@@ -62,14 +62,14 @@ export const StatusPicker = () => {
 							disabled={isUpdating}
 							onClick={() => choose(s.id)}
 							className={cn(
-								'flex min-w-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-[11px] font-medium leading-tight transition-colors disabled:cursor-not-allowed disabled:opacity-50 sm:flex-row sm:gap-1.5 sm:px-2 sm:text-xs',
+								'flex min-w-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-[11px] font-medium leading-tight transition-colors disabled:cursor-not-allowed disabled:opacity-50 sm:text-xs',
 								selected
 									? 'bg-card text-foreground shadow-sm ring-1 ring-primary/40'
 									: 'text-muted-foreground hover:bg-card/60 hover:text-foreground',
 							)}
 						>
 							<Icon size={14} className={cn('shrink-0', s.tone)} />
-							<span className="min-w-0 max-w-full text-center sm:truncate">{t(s.labelKey)}</span>
+							<span className="min-w-0 max-w-full text-center [overflow-wrap:anywhere]">{t(s.labelKey)}</span>
 						</button>
 					);
 				})}
