@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { apiGetVersion } from '@/api/client';
+import { isLayoutDirectionChoice, type LayoutDirectionChoice } from '@/i18n/direction';
 import type { ThemeDefinition, ThemeMode } from '@/domains/themes/types/themes.types';
 import type { ChatBackgroundChoice } from '@/domains/themes/utils/chat-backgrounds';
 import { DEFAULT_THEME_ID, isBuiltinThemeId } from '@/domains/themes/data/builtin-themes';
@@ -31,6 +32,8 @@ export interface AppSlice {
 	chatBackground: ChatBackgroundChoice;
 	/** How messages are drawn: chat bubbles (own on the trailing side) or flat full-width rows. */
 	messageLayout: MessageLayout;
+	/** UI layout direction: follow the language, or force one. Layout only; message text is always per content. */
+	layoutDirection: LayoutDirectionChoice;
 
 	isLeftSidebarOpen: boolean;
 	isRightSidebarOpen: boolean;
@@ -56,6 +59,7 @@ export interface AppSlice {
 	resetTheme: () => void;
 	setChatBackground: (bg: ChatBackgroundChoice) => void;
 	setMessageLayout: (layout: MessageLayout) => void;
+	setLayoutDirection: (choice: LayoutDirectionChoice) => void;
 	setLeftSidebarOpen: (open: boolean) => void;
 	setRightSidebarOpen: (open: boolean) => void;
 	setSidebarTab: (tab: SidebarTab) => void;
@@ -90,6 +94,7 @@ export const useAppStore = create<AppSlice>()(
 			isLeftSidebarOpen: false,
 			isRightSidebarOpen: false,
 			sidebarTab: 'all',
+			layoutDirection: 'language',
 			enableDesktopNotifications: true,
 			enableNotificationSounds: true,
 			notifyEveryoneInMuted: false,
@@ -124,6 +129,7 @@ export const useAppStore = create<AppSlice>()(
 			setEnableNotificationSounds: (enableNotificationSounds) =>
 				set({ enableNotificationSounds }),
 			setNotifyEveryoneInMuted: (notifyEveryoneInMuted) => set({ notifyEveryoneInMuted }),
+			setLayoutDirection: (layoutDirection) => set({ layoutDirection }),
 			setPreferredMicId: (preferredMicId) => set({ preferredMicId }),
 
 			fetchVersion: async () => {
@@ -148,6 +154,7 @@ export const useAppStore = create<AppSlice>()(
 				customTheme: s.customTheme,
 				chatBackground: s.chatBackground,
 				messageLayout: s.messageLayout,
+				layoutDirection: s.layoutDirection,
 				enableDesktopNotifications: s.enableDesktopNotifications,
 				enableNotificationSounds: s.enableNotificationSounds,
 				notifyEveryoneInMuted: s.notifyEveryoneInMuted,
@@ -161,6 +168,9 @@ export const useAppStore = create<AppSlice>()(
 					...(persisted as object),
 					...themeSettings,
 					messageLayout: (persisted as { messageLayout?: unknown } | null)?.messageLayout === 'rows' ? 'rows' : 'bubbles',
+					layoutDirection: isLayoutDirectionChoice((persisted as { layoutDirection?: unknown } | null)?.layoutDirection)
+						? (persisted as { layoutDirection: LayoutDirectionChoice }).layoutDirection
+						: 'language',
 					theme: effectiveMode(themeSettings.mode, themeSettings.themeId, themeSettings.customTheme),
 				};
 			},
