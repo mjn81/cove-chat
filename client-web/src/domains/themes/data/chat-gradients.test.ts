@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest';
 import type { TokenSet } from '../types/themes.types';
 import { contrastRatio, hexToHslTriplet, mixHex, tripletToHex } from '../utils/color';
 import { resolveTheme } from '../utils/resolve-theme';
-import { BUBBLE_BORDER_CONTRAST } from '../utils/tokens';
 import { BUILTIN_THEMES, COVE_TOKENS, DEFAULT_CHAT_PATTERN, getBuiltinTheme } from './builtin-themes';
 import { CHAT_WALLPAPERS, chatBaseCss, patternFillCss } from './chat-gradients';
 
@@ -52,16 +51,6 @@ describe.each(SETS)('%s (%s) on the wallpaper', (name, mode, t) => {
 	it('keeps message text readable on the bubble fills', () => {
 		expect(contrastRatio(t['message-own-foreground'], t['message-own'])).toBeGreaterThanOrEqual(4.5);
 		expect(contrastRatio(t['message-incoming-foreground'], t['message-incoming'])).toBeGreaterThanOrEqual(4.5);
-	});
-
-	it('draws a clear outline against the fill, the base and the strongest pattern pixel', () => {
-		for (const [border, fill] of [
-			[t['message-incoming-border'], t['message-incoming']],
-			[t['message-own-border'], t['message-own']],
-		] as const) {
-			expect(contrastRatio(border, fill)).toBeGreaterThanOrEqual(BUBBLE_BORDER_CONTRAST);
-			for (const px of pixels) expect(contrastRatio(border, px)).toBeGreaterThanOrEqual(BUBBLE_BORDER_CONTRAST);
-		}
 	});
 
 	it('keeps the date and unread pills readable on every pixel', () => {

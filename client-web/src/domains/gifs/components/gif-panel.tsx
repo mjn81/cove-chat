@@ -152,7 +152,7 @@ export function GifPanel({ onSend }: GifPanelProps) {
 						aria-label={t('gifs.search_label')}
 						autoComplete="off"
 						spellCheck={false}
-						className="h-9 w-full rounded-full border border-input bg-background ps-9 pe-9 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-search-cancel-button]:hidden"
+						className="h-9 w-full rounded-full border border-field hover:border-input bg-background ps-9 pe-9 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-search-cancel-button]:hidden"
 					/>
 					{text && (
 						<button

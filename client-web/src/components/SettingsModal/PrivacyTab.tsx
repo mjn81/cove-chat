@@ -127,7 +127,7 @@ export const PrivacyTab = () => {
 							<DropdownMenuTrigger asChild>
 								<button
 									type="button"
-									className="w-full bg-background border border-input hover:border-primary/60 text-foreground text-sm rounded-xl px-3.5 py-2.5 outline-none transition cursor-pointer font-medium flex items-center justify-between"
+									className="w-full bg-background border border-field hover:border-input text-foreground text-sm rounded-xl px-3.5 py-2.5 outline-none transition cursor-pointer font-medium flex items-center justify-between"
 								>
 									<span className="truncate">{channelAddLabels[allowChannelAdds]}</span>
 									<ChevronDown size={16} className="text-muted-foreground ms-2 shrink-0" />
@@ -178,7 +178,7 @@ export const PrivacyTab = () => {
 							<DropdownMenuTrigger asChild>
 								<button
 									type="button"
-									className="w-full bg-background border border-input hover:border-primary/60 text-foreground text-sm rounded-xl px-3.5 py-2.5 outline-none transition cursor-pointer font-medium flex items-center justify-between"
+									className="w-full bg-background border border-field hover:border-input text-foreground text-sm rounded-xl px-3.5 py-2.5 outline-none transition cursor-pointer font-medium flex items-center justify-between"
 								>
 									<span className="truncate">{dmPermissionLabels[dmPermission]}</span>
 									<ChevronDown size={16} className="text-muted-foreground ms-2 shrink-0" />
@@ -229,7 +229,7 @@ export const PrivacyTab = () => {
 							<DropdownMenuTrigger asChild>
 								<button
 									type="button"
-									className="w-full bg-background border border-input hover:border-primary/60 text-foreground text-sm rounded-xl px-3.5 py-2.5 outline-none transition cursor-pointer font-medium flex items-center justify-between"
+									className="w-full bg-background border border-field hover:border-input text-foreground text-sm rounded-xl px-3.5 py-2.5 outline-none transition cursor-pointer font-medium flex items-center justify-between"
 								>
 									<span className="truncate">{friendRequestLabels[friendRequestPermission]}</span>
 									<ChevronDown size={16} className="text-muted-foreground ms-2 shrink-0" />

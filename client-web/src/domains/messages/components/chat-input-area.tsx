@@ -399,7 +399,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 			) : (
 			<div
 				className={cn(
-					'relative flex min-h-[38px] flex-col justify-center overflow-hidden rounded-[19px] border border-input bg-background text-flat transition-all',
+					'relative flex min-h-[38px] flex-col justify-center overflow-hidden rounded-[19px] border border-field hover:border-input bg-background text-flat transition-all',
 				)}
 			>
 			{slash.hint && (

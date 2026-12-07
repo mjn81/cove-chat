@@ -16,9 +16,11 @@ export default {
       },
     },
     extend: {
+      boxShadow: { bubble: "var(--bubble-shadow)" },
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
+        field: "hsl(var(--input) / var(--field-edge-alpha, 0.45))",
         ring: "hsl(var(--ring))",
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",

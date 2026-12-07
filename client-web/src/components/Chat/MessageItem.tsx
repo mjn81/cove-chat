@@ -50,6 +50,8 @@ import { useEmojiMessageClass } from '@/domains/emoji/hooks/use-emoji-message-cl
 import { useSaveMessage } from '@/domains/messages/hooks/use-save-message';
 import { isDirectMessage, isSavedChannel } from '@/utils/channel';
 import { senderHue } from '@/domains/messages/utils/sender-color';
+import { BubbleTail } from './BubbleTail';
+import { bubbleCorners } from './bubble-corners';
 import { BubbleContext, type BubbleClaim } from '@/domains/messages/components/bubble-context';
 import type { MessageLayout } from '@/store/app.slice';
 
@@ -496,7 +498,7 @@ export const MessageItem = memo(
 					<VideoMessageBubble msg={msg} />
 				)}
 				{!msg.pending && msg.reactions && msg.reactions.length > 0 && (
-<div className={claim === 'bleed' ? 'px-3 pb-2 pt-1' : ''}><ReactionChips reactions={msg.reactions} names={channel.member_names} onToggle={react} /></div>
+<div className={claim === 'bleed' ? 'px-3.5 pb-2.5 pt-1' : ''}><ReactionChips reactions={msg.reactions} names={channel.member_names} onToggle={react} /></div>
 )}
 					{/* Text messages carry the tick inline (above); the block form is for bubbles without a text flow. */}
 				{bubble ? (
@@ -536,8 +538,8 @@ export const MessageItem = memo(
 					// the normal margins, so entering the mode does not move anything. The pointer cursor and no text
 					// selection apply to the whole row, text included (the global .cursor-pointer rule covers children).
 					selecting
-						? `cursor-pointer [&_*]:!select-none ${bubble ? `pb-0.5 ${grouped ? 'pt-px' : 'pt-[11px]'}` : `pb-1 ${grouped ? 'pt-0.5' : isMobile ? 'pt-2.5' : 'pt-[18px]'}`}`
-						: `cursor-default ${bubble ? 'mb-px py-px' : 'mb-0.5 py-0.5'} ${!grouped ? (bubble ? 'mt-2.5' : isMobile ? 'mt-2' : 'mt-4') : ''}`
+						? `cursor-pointer [&_*]:!select-none ${bubble ? `pb-[3px] ${grouped ? 'pt-[3px]' : 'pt-[7px]'}` : `pb-1 ${grouped ? 'pt-0.5' : isMobile ? 'pt-2.5' : 'pt-[18px]'}`}`
+						: `cursor-default ${bubble ? 'py-[3px]' : 'mb-0.5 py-0.5'} ${!grouped ? (bubble ? 'mt-1' : isMobile ? 'mt-2' : 'mt-4') : ''}`
 				} ${
 					selected
 						? 'bg-selected border-s-2 border-transparent'
@@ -605,19 +607,18 @@ export const MessageItem = memo(
 							)}
 							<div className={`flex min-w-0 flex-col ${isOwn ? 'items-end' : 'items-start'} ${isMobile ? 'max-w-[85%]' : 'max-w-[68%]'}`}>
 								<BubbleContext.Provider value={bubbleCtx}>
-									<div
-										data-bubble={isOwn ? 'own' : 'incoming'}
-										data-bare={bareBubble ? '' : undefined}
-											className={`relative min-w-0 max-w-full rounded-[14px] ${bareBubble ? 'overflow-visible' : 'overflow-hidden'} ${
-												bareBubble
-													? ''
-													: `${claim === 'bleed' ? '' : 'px-3 py-2'} border ${isOwn ? 'border-message-own-border bg-message-own text-message-own-foreground' : 'border-message-incoming-border bg-message-incoming text-message-incoming-foreground'}`
-											} ${last && !bareBubble ? (isOwn ? 'rounded-ee-[4px]' : 'rounded-es-[4px]') : ''} ${claim === 'bleed' ? 'w-[360px]' : ''} ${
-												isMentioned && !isOwn ? 'ring-1 ring-mention-border' : ''
-											}`}
-										>
+<div className="relative min-w-0 max-w-full">
+<div
+	data-bubble={isOwn ? 'own' : 'incoming'}
+	data-bare={bareBubble ? '' : undefined}
+	className={`relative min-w-0 max-w-full ${
+		bareBubble
+			? 'overflow-visible'
+			: `overflow-hidden shadow-bubble ${bubbleCorners(isOwn, grouped, last && claim !== 'bleed')} ${claim === 'bleed' ? '' : 'px-3.5 py-2.5'} ${isOwn ? 'bg-message-own text-message-own-foreground' : 'bg-message-incoming text-message-incoming-foreground'}`
+	} ${claim === 'bleed' ? 'w-[360px]' : ''} ${isMentioned && !isOwn ? 'ring-1 ring-mention-border' : ''}`}
+>
 											{showName && (
-												<div className={`mb-0.5 flex flex-nowrap items-center gap-1.5 ${claim === 'bleed' ? 'px-3 pt-2' : ''}`}>
+												<div className={`mb-0.5 flex flex-nowrap items-center gap-1.5 ${claim === 'bleed' ? 'px-3.5 pt-2.5' : ''}`}>
 													<span
 														className="truncate text-[13px] font-semibold leading-[18px] text-[hsl(var(--name-h)_58%_33%)] dark:text-[hsl(var(--name-h)_70%_74%)]"
 														style={{ ['--name-h' as string]: senderHue(msg.sender_id) }}
@@ -631,7 +632,7 @@ export const MessageItem = memo(
 												</div>
 											)}
 											{msg.reply_to_id && (
-												<div className={claim === 'bleed' ? 'px-3 pb-1 pt-1.5' : ''}>
+												<div className={claim === 'bleed' ? 'px-3.5 pb-1 pt-1.5' : ''}>
 													<div
 														className={`mb-1 flex min-w-0 select-none flex-col rounded-e-md border-s-[3px] bg-[color-mix(in_srgb,currentColor_8%,transparent)] px-2 py-0.5 text-[13px] leading-[18px] ${isOwn ? 'border-current' : 'border-link'}`}
 													>
@@ -643,7 +644,9 @@ export const MessageItem = memo(
 												</div>
 											)}
 											{body}
-									</div>
+</div>
+{last && !bareBubble && claim !== 'bleed' && <BubbleTail own={isOwn} />}
+</div>
 								</BubbleContext.Provider>
 								{isOwn && seen?.summary && !msg.pending && <SeenSummary info={seen} nameOf={seenName} avatarOf={(id) => channel.member_avatars?.[id]} />}
 							</div>

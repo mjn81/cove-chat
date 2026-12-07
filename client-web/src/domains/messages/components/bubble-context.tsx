@@ -46,4 +46,4 @@ export function useClaimBubble(bubble: BubbleContextValue | null, kind: BubbleCl
 }
 
 /** Class names that make a component draw nothing of its own inside a bubble. Used by the chrome test. */
-export const BUBBLE_FORBIDDEN_CHROME = /(^|\s)(border|border-border[^\s]*|border-input|border-primary[^\s]*|shadow[^\s]*|ring|ring-[^\s]+|bg-secondary[^\s]*|bg-card[^\s]*|bg-popover[^\s]*|bg-muted[^\s]*|bg-background[^\s]*)(?=\s|$)/;
+export const BUBBLE_FORBIDDEN_CHROME = /(^|\s)(border|border-border[^\s]*|border-input|border-field|border-primary[^\s]*|shadow[^\s]*|ring|ring-[^\s]+|bg-secondary[^\s]*|bg-card[^\s]*|bg-popover[^\s]*|bg-muted[^\s]*|bg-background[^\s]*)(?=\s|$)/;

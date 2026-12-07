@@ -19,6 +19,13 @@ const SETS: ReadonlyArray<['cove' | 'telegram', 'light' | 'dark', TokenSet]> = [
 	['telegram', 'dark', resolveTheme(telegram, 'dark').tokens],
 ];
 
+/**
+ * The resting edge of a field is drawn at FIELD_EDGE_ALPHA (a soft hairline, owner request), so it is no longer the 3:1
+ * carrier. 1.4.11 is met by the other states: the hover edge is the solid token (3:1, tested below), the focus ring is
+ * 3:1 against field and surface, and the field fill is distinct from its surface. The resting hairline must still be
+ * visible, which the last tests check.
+ */
+const FIELD_EDGE_ALPHA = 0.45;
 const over = (top: string, under: string, alpha: number) => hexToHslTriplet(mixHex(tripletToHex(under), tripletToHex(top), alpha));
 
 describe.each(SETS)('%s (%s) controls', (name, mode, t) => {
@@ -28,11 +35,11 @@ describe.each(SETS)('%s (%s) controls', (name, mode, t) => {
 	/** What a field is filled with: its own background, or the secondary surface of the search pill. */
 	const fills: Record<string, string> = { background: t.background, secondary: t.secondary, card: t.card, muted: t.muted };
 
-	it.each(Object.entries(surfaces))('field boundary reaches 3:1 against %s', (_n, surface) => {
+	it.each(Object.entries(surfaces))('hover edge (solid --input) reaches 3:1 against %s', (_n, surface) => {
 		expect(contrastRatio(t.input, surface)).toBeGreaterThanOrEqual(FIELD_BORDER_CONTRAST - 0.05);
 	});
 
-	it.each(Object.entries(fills))('field boundary reaches 3:1 against a %s fill', (_n, fill) => {
+	it.each(Object.entries(fills))('hover edge (solid --input) reaches 3:1 against a %s fill', (_n, fill) => {
 		expect(contrastRatio(t.input, fill)).toBeGreaterThanOrEqual(FIELD_BORDER_CONTRAST - 0.05);
 	});
 
@@ -49,6 +56,10 @@ describe.each(SETS)('%s (%s) controls', (name, mode, t) => {
 
 	it.each(Object.entries(fills))('disabled text (50%) stays legible at 3:1 on a %s fill', (_n, fill) => {
 		expect(contrastRatio(over(t.foreground, fill, 0.5), fill)).toBeGreaterThanOrEqual(3);
+	});
+
+	it.each(Object.entries(surfaces))('resting hairline (45%% of --input) stays visible on %s', (_n, surface) => {
+		expect(contrastRatio(over(t.input, surface, FIELD_EDGE_ALPHA), surface)).toBeGreaterThanOrEqual(1.4);
 	});
 
 	it('keeps the checked switch track and the checkbox border at 3:1 on the surfaces', () => {

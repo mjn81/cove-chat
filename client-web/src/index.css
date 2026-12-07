@@ -51,6 +51,11 @@
     --input: 30 10% 44%; /* field / search / switch boundary: 3:1 against every surface it touches (WCAG 1.4.11) */
     --ring: 13 59% 63%; /* #D9826A */
 
+    /* Resting edge of fields and bubbles: the solid --input / --*-border token at this alpha (a soft hairline). Hover and focus use the solid token and the ring, which carry WCAG 1.4.11. */
+    --field-edge-alpha: 0.45;
+    /* Telegram Web A bubble depth: box-shadow 0 1px 2px var(--color-default-shadow), #1010109c in the dark theme (themes.json:36, message-content.scss:458). */
+    --bubble-shadow: 0 1px 2px rgb(16 16 16 / 0.612);
+
     --state-hover-mix: 12%; /* share of --foreground mixed into a surface for its hover / selected tokens, see below */
     --state-selected-mix: 22%;
 
@@ -108,6 +113,7 @@
     --ring: 13 42% 43%; /* #9C5440 */
 
     --state-hover-mix: 12%;
+    --bubble-shadow: 0 1px 2px rgb(114 114 114 / 0.25); /* #72727240, Telegram light (_variables.scss:250) */
     --state-selected-mix: 22%;
 
     --mention-background: 45 100% 88%; /* #FFF0C2 */
