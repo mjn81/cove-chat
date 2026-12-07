@@ -7,6 +7,7 @@ import android.content.Context
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.media.PlaybackParams
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -271,9 +272,8 @@ private fun VoiceBubbleBody(channelId: String, meta: FileMeta, keyVersion: Int, 
     val active = ctl.track?.meta?.fileId == meta.fileId
     val thisPlaying = active && ctl.isPlaying
     val thisLoading = active && ctl.isLoading
-    val progress = if (active && ctl.durationMs > 0) ctl.positionMs.toFloat() / ctl.durationMs else 0f
     val peaks = remember(meta.fileId, keyVersion) { decryptPreview(channelId, meta)?.map { (it.toInt() and 0xFF).coerceIn(0, 100) } }
-    val shownSeconds = if (active && ctl.durationMs > 0) (if (ctl.positionMs > 0) ctl.positionMs / 1000 else ctl.durationMs / 1000).toInt() else meta.duration ?: 0
+    val shownSeconds by androidx.compose.runtime.remember(active, meta.fileId) { androidx.compose.runtime.derivedStateOf { if (active && ctl.durationMs > 0) (if (ctl.positionMs > 0) ctl.positionMs / 1000 else ctl.durationMs / 1000).toInt() else meta.duration ?: 0 } }
 
     Row(
         Modifier
@@ -297,17 +297,28 @@ private fun VoiceBubbleBody(channelId: String, meta: FileMeta, keyVersion: Int, 
             else Icon(if (thisPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (thisPlaying) "Pause" else "Play", tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(22.dp))
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Row(Modifier.fillMaxWidth().height(32.dp).padding(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(1.5.dp), verticalAlignment = Alignment.Bottom) {
-                if (peaks != null && peaks.isNotEmpty()) {
+            if (peaks != null && peaks.isNotEmpty()) {
+                // One canvas for all bars; the playback position is read in the draw lambda, so the 10 Hz position
+                // ticks redraw this strip only and never recompose the card.
+                val playedColor = MaterialTheme.colorScheme.primary
+                val idleColor = c.textMuted.copy(alpha = 0.3f)
+                Canvas(Modifier.fillMaxWidth().height(32.dp).padding(horizontal = 4.dp)) {
+                    val gap = 1.5.dp.toPx()
+                    val barW = ((size.width - gap * (peaks.size - 1)) / peaks.size).coerceAtLeast(1f)
+                    val now = if (active && ctl.durationMs > 0) ctl.positionMs.toFloat() / ctl.durationMs else 0f
                     peaks.forEachIndexed { i, peak ->
-                        val played = active && progress > i.toFloat() / peaks.size
-                        Box(
-                            Modifier.weight(1f).fillMaxHeight(maxOf(15, peak) / 100f).clip(CircleShape)
-                                .background(if (played) MaterialTheme.colorScheme.primary else c.textMuted.copy(alpha = 0.3f))
+                        val h = size.height * maxOf(15, peak) / 100f
+                        drawRoundRect(
+                            if (active && now > i.toFloat() / peaks.size) playedColor else idleColor,
+                            topLeft = androidx.compose.ui.geometry.Offset(i * (barW + gap), size.height - h),
+                            size = androidx.compose.ui.geometry.Size(barW, h),
+                            cornerRadius = androidx.compose.ui.geometry.CornerRadius(barW / 2)
                         )
                     }
-                } else {
-                    Box(Modifier.fillMaxWidth().height(4.dp).align(Alignment.CenterVertically).clip(CircleShape).background(c.textMuted.copy(alpha = 0.2f)))
+                }
+            } else {
+                Box(Modifier.fillMaxWidth().height(32.dp).padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
+                    Box(Modifier.fillMaxWidth().height(4.dp).clip(CircleShape).background(c.textMuted.copy(alpha = 0.2f)))
                 }
             }
             Row(Modifier.fillMaxWidth().padding(horizontal = 2.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {

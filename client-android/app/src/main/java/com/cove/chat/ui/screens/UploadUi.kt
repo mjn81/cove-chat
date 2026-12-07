@@ -35,6 +35,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -44,6 +46,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
@@ -113,7 +116,8 @@ fun ImageUploadCard(u: UploadUi, onClose: () -> Unit, modifier: Modifier = Modif
     val c = CoveTheme.extendedColors
     val reduce = rememberReduceMotion()
     val target = u.fraction
-    val shown by animateFloatAsState(target, tween(if (reduce) 0 else 300), label = "uploadFraction")
+    // Kept as State and read only in draw lambdas (or derived state), so the animation does not recompose the card per frame.
+    val shown = animateFloatAsState(target, tween(if (reduce) 0 else 300), label = "uploadFraction")
     val shape = RoundedCornerShape(20.dp)
     Column(
         modifier.widthIn(max = 360.dp).fillMaxWidth().shadow(8.dp, shape, clip = false).clip(shape)
@@ -149,19 +153,21 @@ fun ImageUploadCard(u: UploadUi, onClose: () -> Unit, modifier: Modifier = Modif
             Text(ltr("${UploadLogic.mb(u.sent)} ${t("of")} ${UploadLogic.mb(u.total)} MB"), color = c.textMuted, fontSize = 12.sp)
         }
         Spacer(Modifier.height(8.dp))
-        DitheredBar(shown, Modifier.fillMaxWidth().height(6.dp))
+        DitheredBar({ shown.value }, Modifier.fillMaxWidth().height(6.dp))
     }
 }
 
 /** Draws [bmp] pixelated to the block size for [fraction] and fading from grey to full colour. */
 @Composable
-private fun DevelopingImage(bmp: Bitmap, fraction: Float) {
-    val block = UploadLogic.blockSize(fraction)
+private fun DevelopingImage(bmp: Bitmap, fraction: State<Float>) {
+    // Only a change of block size (a handful of steps) recomposes; the colour fade is drawn straight from the State.
+    val block by remember { derivedStateOf { UploadLogic.blockSize(fraction.value) } }
     val small = remember(bmp, block) {
         Bitmap.createScaledBitmap(bmp, maxOf(1, bmp.width / block), maxOf(1, bmp.height / block), true).asImageBitmap()
     }
-    val matrix = ColorMatrix().apply { setToSaturation(UploadLogic.saturation(fraction)) }
+    val matrix = remember { ColorMatrix() }
     Canvas(Modifier.fillMaxWidth().aspectRatio(1.6f)) {
+        matrix.setToSaturation(UploadLogic.saturation(fraction.value))
         // Cover-crop to the 1.6 frame.
         val frame = size.width / size.height
         val sw = small.width.toFloat(); val sh = small.height.toFloat()
@@ -178,10 +184,11 @@ private fun DevelopingImage(bmp: Bitmap, fraction: Float) {
 
 /** Thin progress bar: solid up to the progress, then a stipple of dots that thins out over the next stretch. */
 @Composable
-private fun DitheredBar(fraction: Float, modifier: Modifier) {
+private fun DitheredBar(fractionOf: () -> Float, modifier: Modifier) {
     val track = CoveTheme.extendedColors.border.copy(alpha = 0.5f)
     val ink = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f)
     Canvas(modifier) {
+        val fraction = fractionOf()
         drawRoundRect(track, size = size, cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.height / 2))
         val w = size.width * fraction
         drawRect(ink, Offset.Zero, Size(w, size.height))
@@ -214,9 +221,13 @@ private fun DitheredBar(fraction: Float, modifier: Modifier) {
 fun FileUploadPill(u: UploadUi, modifier: Modifier = Modifier) {
     val c = CoveTheme.extendedColors
     val reduce = rememberReduceMotion()
-    val shown by animateFloatAsState(u.fraction, tween(if (reduce) 0 else 250), label = "pillFraction")
+    val shown = animateFloatAsState(u.fraction, tween(if (reduce) 0 else 250), label = "pillFraction")
     var compact by remember(u) { mutableStateOf(false) }
-    val fill by animateFloatAsState(if (u.done) 1f else 0f, tween(if (reduce) 0 else 450, easing = FastOutSlowInEasing), label = "pillFill")
+    val fill = animateFloatAsState(if (u.done) 1f else 0f, tween(if (reduce) 0 else 450, easing = FastOutSlowInEasing), label = "pillFill")
+    // Derived so the pill recomposes when the whole percent or the phase changes, not on every animation frame.
+    val percent by remember { derivedStateOf { UploadLogic.percent(shown.value) } }
+    val amber by remember { derivedStateOf { UploadLogic.isAmber(shown.value) } }
+    val travelling by remember { derivedStateOf { fill.value < 1f } }
     LaunchedEffect(u.done) { if (u.done) { kotlinx.coroutines.delay(if (reduce) 400 else 900); compact = true } }
     val ringShape = RoundedCornerShape(50)
     val sheet = MaterialTheme.colorScheme.surface
@@ -245,20 +256,21 @@ fun FileUploadPill(u: UploadUi, modifier: Modifier = Modifier) {
                         Icon(Icons.Outlined.CloudUpload, null, tint = c.textPrimary, modifier = Modifier.size(20.dp))
                     }
                     Box(Modifier.weight(1f).height(44.dp).clip(RoundedCornerShape(topStartPercent = 20, bottomStartPercent = 20, topEndPercent = 50, bottomEndPercent = 50)).background(c.card), contentAlignment = Alignment.CenterStart) {
+                        // Green sweep on completion, drawn behind the label without recomposing.
+                        Box(Modifier.matchParentSize().drawBehind { drawRect(UploadGreen, size = Size(size.width * fill.value, size.height)) })
                         Text(u.name, color = c.textPrimary, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 20.dp))
-                        // Green sweep on completion.
-                        if (fill > 0f) Box(Modifier.fillMaxWidth(fill).height(44.dp).background(UploadGreen))
                     }
                 }
-                if (fill < 1f) {
+                if (travelling) {
                     val travel = barW - iconW - 16.dp
                     Column(
-                        Modifier.offset(x = 8.dp + travel * shown, y = (-14).dp).alpha(1f - fill),
+                        Modifier.offset { androidx.compose.ui.unit.IntOffset((8.dp + travel * shown.value).roundToPx(), (-14).dp.roundToPx()) }
+                            .graphicsLayer { alpha = 1f - fill.value },
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            "${UploadLogic.percent(shown)}%", fontSize = 11.sp, fontWeight = FontWeight.Medium,
-                            color = if (UploadLogic.isAmber(shown)) UploadAmber else c.textMuted, modifier = Modifier.width(iconW), textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                            "$percent%", fontSize = 11.sp, fontWeight = FontWeight.Medium,
+                            color = if (amber) UploadAmber else c.textMuted, modifier = Modifier.width(iconW), textAlign = androidx.compose.ui.text.style.TextAlign.Center
                         )
                         Box(Modifier.offset(y = 2.dp)) { DocumentIcon(u.name, Modifier.size(width = iconW, height = 44.dp)) }
                     }
@@ -271,11 +283,11 @@ fun FileUploadPill(u: UploadUi, modifier: Modifier = Modifier) {
 /** Little bubbles rising off the corner of the finished pill. */
 @Composable
 private fun BubbleBurst(modifier: Modifier) {
-    val t by animateFloatAsState(1f, tween(900), label = "burst")
+    val t = animateFloatAsState(1f, tween(900), label = "burst")
     Box(modifier.size(24.dp).offset(x = 4.dp, y = (-14).dp)) {
         listOf(Triple(2.dp, 12f, 6.dp), Triple(10.dp, 22f, 9.dp), Triple(16.dp, 8f, 5.dp)).forEach { (x, rise, d) ->
             Box(
-                Modifier.offset(x = x, y = (-rise * t).dp).size(d).alpha(1f - t * 0.8f).clip(CircleShape)
+                Modifier.offset(x = x).size(d).graphicsLayer { translationY = -rise * t.value * density; alpha = 1f - t.value * 0.8f }.clip(CircleShape)
                     .background(UploadGreen.copy(alpha = 0.25f)).border(1.dp, UploadGreen, CircleShape)
             )
         }
