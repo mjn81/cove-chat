@@ -90,7 +90,7 @@ function stringHash(str: string): number {
 }
 
 /** Arabic, Persian, Urdu... letters (including presentation forms); they need their own optical shift. */
-const ARABIC_SCRIPT = /[؀-ۿݐ-ݿࢠ-ࣿﭐ-﷿ﹰ-﻿]/;
+const ARABIC_SCRIPT = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
 
 export function ChannelInitialsAvatar({
 	id,
