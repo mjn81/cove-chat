@@ -250,8 +250,8 @@ export const MessageItem = memo(
 					}}
 					className={`[unicode-bidi:isolate] rounded-[3px] px-[2px] font-medium transition-colors cursor-pointer ${
 						isMe
-							? 'bg-primary/20 text-primary hover:bg-primary hover:text-primary-foreground'
-							: 'text-primary hover:underline'
+							? 'bg-primary/20 text-link hover:bg-primary hover:text-primary-foreground'
+							: 'text-link hover:underline'
 					}`}
 				>
 					{value}
@@ -507,7 +507,7 @@ export const MessageItem = memo(
 										<span className="text-muted-foreground">
 											{t('chat.edit_escape')}{' '}
 											<span
-												className="text-primary hover:underline cursor-pointer"
+												className="text-link hover:underline cursor-pointer"
 												onClick={cancelEditing}
 											>
 												{t('chat.edit_cancel')}
@@ -517,7 +517,7 @@ export const MessageItem = memo(
 										<span className="text-muted-foreground">
 											{t('chat.edit_enter')}{' '}
 											<span
-												className="text-primary hover:underline cursor-pointer"
+												className="text-link hover:underline cursor-pointer"
 												onClick={handleEdit}
 											>
 												{t('chat.edit_save')}

@@ -104,7 +104,7 @@ export const StorageTab = () => {
 			<div className="bg-secondary/60 border border-border/70 rounded-xl p-5 mb-6 shadow-sm">
 				<div className="flex items-center justify-between mb-3">
 					<div className="flex items-center gap-3">
-						<div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
+						<div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center text-link">
 							<HardDrive size={22} />
 						</div>
 						<div>
@@ -181,7 +181,7 @@ export const StorageTab = () => {
 				{/* Images */}
 				<div className="flex items-center justify-between p-3.5 bg-secondary/40 border border-border/50 rounded-lg hover:bg-secondary/60 transition">
 					<div className="flex items-center gap-3">
-						<div className="w-8 h-8 rounded-md bg-primary/10 text-primary flex items-center justify-center">
+						<div className="w-8 h-8 rounded-md bg-primary/10 text-link flex items-center justify-center">
 							<ImageIcon size={18} />
 						</div>
 						<div>
@@ -212,7 +212,7 @@ export const StorageTab = () => {
 				{/* Videos */}
 				<div className="flex items-center justify-between p-3.5 bg-secondary/40 border border-border/50 rounded-lg hover:bg-secondary/60 transition">
 					<div className="flex items-center gap-3">
-						<div className="w-8 h-8 rounded-md bg-primary/10 text-primary flex items-center justify-center">
+						<div className="w-8 h-8 rounded-md bg-primary/10 text-link flex items-center justify-center">
 							<Film size={18} />
 						</div>
 						<div>
@@ -305,7 +305,7 @@ export const StorageTab = () => {
 				{/* Messages */}
 				<div className="flex items-center justify-between p-3.5 bg-secondary/40 border border-border/50 rounded-lg hover:bg-secondary/60 transition">
 					<div className="flex items-center gap-3">
-						<div className="w-8 h-8 rounded-md bg-primary/10 text-primary flex items-center justify-center">
+						<div className="w-8 h-8 rounded-md bg-primary/10 text-link flex items-center justify-center">
 							<MessageSquare size={18} />
 						</div>
 						<div>

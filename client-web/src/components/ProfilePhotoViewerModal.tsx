@@ -124,7 +124,7 @@ export const ProfilePhotoViewerModal: React.FC<ProfilePhotoViewerModalProps> = (
 		>
 			{isLoading ? (
 				<div className="flex h-64 w-64 items-center justify-center">
-					<Loader2 size={40} className="animate-spin text-primary" />
+					<Loader2 size={40} className="animate-spin text-link" />
 				</div>
 			) : activeUrl ? (
 				<img

@@ -80,7 +80,7 @@ export function PasscodeSection() {
 	return (
 		<section className="flex flex-col gap-4" aria-labelledby="passcode-title">
 			<div className="flex items-start gap-3">
-				<div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+				<div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-link">
 					<KeyRound size={18} />
 				</div>
 				<div>

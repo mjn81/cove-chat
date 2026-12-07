@@ -57,7 +57,7 @@ export const AppearanceTab = () => {
 									</span>
 								</div>
 								{i18n.language.startsWith(lang.id) && (
-									<Check size={16} className="text-primary pointer-events-none" />
+									<Check size={16} className="text-link pointer-events-none" />
 								)}
 							</button>
 						))}

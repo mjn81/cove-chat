@@ -337,7 +337,7 @@ export const ChatTopbar: React.FC<ChatTopbarProps> = ({
 								!isFriend
 									? 'opacity-40 cursor-not-allowed text-muted-foreground'
 									: hasIncomingInviteForPeer
-									? 'bg-primary/20 text-primary border border-primary/50 hover:bg-primary/30 shadow-sm'
+									? 'bg-primary/20 text-link border border-primary/50 hover:bg-primary/30 shadow-sm'
 									: isWhisperActiveHere
 									? 'bg-foreground/15 text-foreground border border-foreground/30 hover:bg-foreground/20 shadow-sm'
 									: hasSessionForPeer
@@ -368,7 +368,7 @@ export const ChatTopbar: React.FC<ChatTopbarProps> = ({
 							type="button"
 							onClick={() => setRightSidebarOpen(!isRightSidebarOpen)}
 							className={`w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-lg hover:bg-secondary/60 hover:text-foreground transition-colors cursor-pointer ${
-								isRightSidebarOpen ? 'text-primary bg-primary/10' : 'text-muted-foreground'
+								isRightSidebarOpen ? 'text-link bg-primary/10' : 'text-muted-foreground'
 							}`}
 							title={t('topbar.show_members')}
 						>

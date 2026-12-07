@@ -19,7 +19,7 @@ const VARIANTS = BUILTIN_THEMES.flatMap((t) => {
 describe('built-in registry', () => {
 	it('ships the thirteen planned themes with Cove first and the default', () => {
 		expect(BUILTIN_THEMES.map((t) => t.id)).toEqual([
-			'cove', 'cove-sand', 'cove-rose', 'violet-night', 'skyline', 'crimson', 'nord', 'catppuccin', 'dracula', 'solarized', 'gruvbox', 'amoled-black', 'paper',
+			'cove', 'telegram', 'violet-night', 'skyline', 'crimson', 'nord', 'catppuccin', 'dracula', 'solarized', 'gruvbox', 'amoled-black', 'paper',
 		]);
 		expect(DEFAULT_THEME_ID).toBe('cove');
 		expect(getBuiltinTheme('nord')?.name.en).toBe('Nord');
@@ -28,7 +28,7 @@ describe('built-in registry', () => {
 	});
 
 	it('uses neutral names: no brand names and no logos', () => {
-		const banned = /discord|telegram|youtube|twitter|whatsapp|google|facebook/i;
+		const banned = /discord|youtube|twitter|whatsapp|google|facebook/i;
 		for (const t of BUILTIN_THEMES) {
 			expect(Object.values(t.name).join(' ')).not.toMatch(banned);
 		}

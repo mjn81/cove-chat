@@ -2017,7 +2017,13 @@
 			"warning": "Предупреждение",
 			"warning-foreground": "Текст на предупреждении",
 			"overlay": "Затемнение медиа",
-			"overlay-foreground": "Текст поверх медиа"
+			"overlay-foreground": "Текст поверх медиа",
+			"link": "Ссылки",
+			"message-own": "Фон своих сообщений",
+			"message-own-foreground": "Текст своих сообщений",
+			"message-incoming": "Входящие сообщения",
+			"message-incoming-foreground": "Текст входящих сообщений",
+			"tick": "Галочки прочтения"
 		},
 		"issues": {
 			"unknown": "Неизвестная проблема.",

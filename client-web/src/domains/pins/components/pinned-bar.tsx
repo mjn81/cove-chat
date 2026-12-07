@@ -56,7 +56,7 @@ export const PinnedBar = memo(function PinnedBar({ channel, onJump }: PinnedBarP
 				>
 					<span className="h-8 w-0.5 shrink-0 rounded-full bg-primary" aria-hidden />
 					<span className="min-w-0 flex-1">
-						<span className="block text-xs font-medium text-primary">
+						<span className="block text-xs font-medium text-link">
 							{t('chat.pins.counter', { current: pos.current, total: pos.total })}
 						</span>
 						<span dir="auto" className="align-ui-start block truncate text-sm text-foreground">

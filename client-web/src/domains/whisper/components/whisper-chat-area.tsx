@@ -51,7 +51,7 @@ export const WhisperChatArea: React.FC<WhisperChatAreaProps> = ({ channel }) => 
 	if (!activeSession) {
 		return (
 			<div className="whisper-mode flex h-full w-full flex-col items-center justify-center bg-background p-4 text-muted-foreground">
-				<Loader2 className="mb-2 h-8 w-8 animate-spin text-primary" />
+				<Loader2 className="mb-2 h-8 w-8 animate-spin text-link" />
 				<p className="text-sm">{t('whisper.chat.initializing')}</p>
 			</div>
 		);

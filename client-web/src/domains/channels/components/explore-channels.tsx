@@ -47,7 +47,7 @@ export const ExploreChannels = ({ channels, isLoading, joiningId, onJoin }: Expl
 							{joiningId === ch.id ? (
 								<span className="spinner small" />
 							) : (
-								<span className="pointer-events-none text-xs font-semibold text-primary">
+								<span className="pointer-events-none text-xs font-semibold text-link">
 									{t('sidebar.join')}
 								</span>
 							)}

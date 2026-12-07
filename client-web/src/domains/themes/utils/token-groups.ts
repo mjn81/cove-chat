@@ -13,5 +13,5 @@ export const TOKEN_GROUPS: readonly TokenGroup[] = [
 	{ id: 'brand', tokens: ['primary', 'primary-foreground', 'ring'] },
 	{ id: 'status', tokens: ['destructive', 'destructive-foreground', 'success', 'success-foreground', 'warning', 'warning-foreground'] },
 	{ id: 'lines', tokens: ['border', 'input'] },
-	{ id: 'extras', tokens: ['mention-background', 'mention-foreground', 'mention-border', 'overlay', 'overlay-foreground'] },
+	{ id: 'extras', tokens: ['mention-background', 'mention-foreground', 'mention-border', 'overlay', 'overlay-foreground', 'link', 'message-own', 'message-own-foreground', 'message-incoming', 'message-incoming-foreground', 'tick'] },
 ];

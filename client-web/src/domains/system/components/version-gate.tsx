@@ -41,7 +41,7 @@ export function VersionGate() {
 				className="fixed inset-0 z-[100] flex items-center justify-center bg-background p-6"
 			>
 				<div className="flex max-w-md flex-col items-center gap-4 text-center">
-					<TriangleAlert className="h-10 w-10 text-primary" aria-hidden />
+					<TriangleAlert className="h-10 w-10 text-link" aria-hidden />
 					<h1 id="version-gate-title" className="text-xl font-semibold text-foreground">
 						{t('apiVersion.outdated_title', { app: APP_NAME })}
 					</h1>
@@ -70,7 +70,7 @@ export function VersionGate() {
 				role="status"
 				className="pointer-events-auto flex max-w-full items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground"
 			>
-				<TriangleAlert className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden />
+				<TriangleAlert className="h-3.5 w-3.5 shrink-0 text-link" aria-hidden />
 				<span className="truncate">{t('apiVersion.soft_banner', { app: APP_NAME })}</span>
 				<button
 					type="button"

@@ -230,7 +230,7 @@ export const ImageVideoBubble: React.FC<ImageVideoBubbleProps> = ({
 					)
 				) : (
 					<div className="flex flex-col items-center gap-4">
-						<Loader2 size={48} className="animate-spin text-primary" />
+						<Loader2 size={48} className="animate-spin text-link" />
 						<div className="h-1 w-48 rounded-full bg-overlay-foreground/20">
 							<div className="h-full bg-primary transition-all" style={{ width: `${progress}%` }} />
 						</div>

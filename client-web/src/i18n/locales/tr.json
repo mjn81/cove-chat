@@ -1999,7 +1999,13 @@
 			"warning": "Uyarı",
 			"warning-foreground": "Uyarı üzerindeki metin",
 			"overlay": "Medya katmanı",
-			"overlay-foreground": "Medya katmanı metni"
+			"overlay-foreground": "Medya katmanı metni",
+			"link": "Bağlantılar",
+			"message-own": "Kendi mesajı rengi",
+			"message-own-foreground": "Kendi mesajı metni",
+			"message-incoming": "Gelen mesaj",
+			"message-incoming-foreground": "Gelen mesaj metni",
+			"tick": "Okundu işaretleri"
 		},
 		"issues": {
 			"unknown": "Bilinmeyen sorun.",

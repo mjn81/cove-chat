@@ -24,7 +24,7 @@ export const GenericFileBubble: React.FC<GenericFileBubbleProps> = ({
 		>
 			<div className="w-10 h-10 bg-background rounded flex items-center justify-center text-muted-foreground shrink-0">
 				{isDecrypting ? (
-					<Loader2 size={20} className="animate-spin text-primary" />
+					<Loader2 size={20} className="animate-spin text-link" />
 				) : (
 					<FileIcon size={20} />
 				)}

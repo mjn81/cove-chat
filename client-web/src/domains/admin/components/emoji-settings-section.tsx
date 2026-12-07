@@ -76,7 +76,7 @@ export function EmojiSettingsSection() {
 							<label htmlFor={`style-${id}`} className="flex-1 cursor-pointer text-sm text-foreground">
 								{styleName(id)}
 							</label>
-							{id === defaultStyle && <span className="text-xs font-medium text-primary">{t('admin.packs.default')}</span>}
+							{id === defaultStyle && <span className="text-xs font-medium text-link">{t('admin.packs.default')}</span>}
 						</li>
 					))}
 				</ul>

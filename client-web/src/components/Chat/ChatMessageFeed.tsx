@@ -403,7 +403,7 @@ export const ChatMessageFeed = memo(
 									</div>
 								) : (
 									<div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-4">
-										<span className="text-3xl text-primary font-bold">#</span>
+										<span className="text-3xl text-link font-bold">#</span>
 									</div>
 								)}
 								<h1 className="text-3xl font-bold mb-2">
@@ -431,7 +431,7 @@ export const ChatMessageFeed = memo(
 								<div
 									role="separator"
 									data-testid="unread-divider"
-									className="flex items-center gap-3 select-none text-xs font-semibold text-primary"
+									className="flex items-center gap-3 select-none text-xs font-semibold text-link"
 								>
 									<div className="flex-1 border-t border-primary/40" />
 									<span className="px-1">{t('seen.new_messages', { count: item.count })}</span>

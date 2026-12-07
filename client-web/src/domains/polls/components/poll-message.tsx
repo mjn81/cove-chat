@@ -93,7 +93,7 @@ export function PollMessage({ msg, channel }: PollMessageProps) {
 	return (
 		<div className="w-[min(100%,22rem)] min-w-[15rem] max-w-full py-1" dir="auto">
 			<div className="flex items-start gap-2">
-				<BarChart3 size={18} className="mt-0.5 shrink-0 text-primary" aria-hidden />
+				<BarChart3 size={18} className="mt-0.5 shrink-0 text-link" aria-hidden />
 				<p className="min-w-0 flex-1 whitespace-pre-wrap break-words text-[15px] font-semibold leading-[22px] text-foreground">{body.q}</p>
 				{(canViewVotes || canRetract || canClose) && (
 					<DropdownMenu>
@@ -158,7 +158,7 @@ export function PollMessage({ msg, channel }: PollMessageProps) {
 									className={cn('absolute inset-y-0 start-0 bg-primary/15', idle ? '' : 'transition-[width] duration-500 ease-out')}
 									style={{ width: `${pct}%` }}
 								/>
-								<Icon size={16} className={cn('relative shrink-0', mine ? 'text-primary' : 'text-muted-foreground')} aria-hidden />
+								<Icon size={16} className={cn('relative shrink-0', mine ? 'text-link' : 'text-muted-foreground')} aria-hidden />
 								<span className="relative min-w-0 flex-1 break-words" dir="auto">
 									{label}
 								</span>

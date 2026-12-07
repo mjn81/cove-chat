@@ -15,34 +15,34 @@
   .dark {
     color-scheme: dark;
     /* Warm charcoal surfaces (brown-grey, not blue-grey) in three clearly separated steps: sidebars (popover) < chat (background) < bars and cards. */
-    --background: 30 10% 12%; /* #211E1B chat */
+    --background: 24 16% 6%; /* #120F0D chat area */
     --foreground: 33 27% 94%; /* #F3EFEA */
 
-    --card: 26 8% 16%; /* #2D2926 bars, footers, cards */
+    --card: 30 10% 12%; /* #211E1B bars, footers, cards */
     --card-foreground: 33 27% 94%;
 
-    --popover: 30 9% 9%; /* #181614 sidebars, menus */
+    --popover: 30 10% 12%; /* #211E1B sidebars, menus */
     --popover-foreground: 33 27% 94%;
 
-    --primary: 12 86% 64%; /* #F2744F terracotta, 6.5:1 with --primary-foreground */
-    --primary-foreground: 12 60% 8%; /* #210D08 */
+    --primary: 15 33% 48%; /* #A36753 badges and buttons, 4.5:1 with white */
+    --primary-foreground: 0 0% 100%; /* #FFFFFF */
 
-    --secondary: 26 8% 16%;
+    --secondary: 30 10% 15%; /* #2B2723 */
     --secondary-foreground: 33 27% 94%;
 
-    --muted: 26 8% 16%;
+    --muted: 30 10% 15%; /* #2B2723 */
     --muted-foreground: 33 10% 65%; /* #B0A89E */
 
-    --accent: 30 9% 22%; /* #3D3833 hover; at least 1.15:1 against every surface above */
+    --accent: 33 9% 19%; /* #35312C hover; at least 1.15:1 against every surface above */
     --accent-foreground: 33 27% 94%;
 
     --destructive: 355 83% 66%; /* #F0616D */
     --draft: var(--destructive); /* "Draft:" prefix in the chat list; follows the theme danger colour so it keeps its contrast */
     --destructive-foreground: 0 0% 100%;
 
-    --border: 30 10% 24%; /* #423C36 */
-    --input: 30 10% 24%;
-    --ring: 12 86% 64%;
+    --border: 30 10% 19%; /* #36312C */
+    --input: 30 10% 19%;
+    --ring: 13 59% 63%; /* #D9826A */
 
     --state-hover-mix: 10%; /* share of --foreground mixed into a surface for its hover / selected tokens, see below */
     --state-selected-mix: 17%;
@@ -57,31 +57,37 @@
     --warning-foreground: 40 100% 8%;
     --overlay: 0 0% 0%; /* scrim / controls drawn over video and images; use with an opacity suffix, e.g. bg-overlay/60 */
     --overlay-foreground: 0 0% 100%;
+    --link: 13 59% 63%; /* #D9826A links and icons on the dark surfaces */
+    --message-own: 13 33% 49%; /* #A66654 */
+    --message-own-foreground: 0 0% 100%;
+    --message-incoming: 30 10% 12%; /* #211E1B */
+    --message-incoming-foreground: 33 27% 94%;
+    --tick: 0 0% 100%; /* read ticks */
 
     --radius: 0.625rem;
   }
 
   .light {
     color-scheme: light;
-    --background: 45 17% 95%; /* #F5F4F1 warm paper, chat */
+    --background: 45 17% 95%; /* #F5F4F1 chat area */
     --foreground: 30 18% 11%; /* #211C17 warm near-black */
 
-    --card: 40 14% 91%; /* #ECEAE6 warm stone, bars / panels */
+    --card: 0 0% 100%; /* #FFFFFF bars / panels */
     --card-foreground: 30 18% 11%;
 
-    --popover: 40 27% 98%; /* #FBFAF8 sidebars, menus */
+    --popover: 0 0% 100%; /* #FFFFFF sidebars, menus */
     --popover-foreground: 30 18% 11%;
 
-    --primary: 12 78% 40%; /* #B83A16 terracotta, 5.9:1 with white; also readable as link text on --background and --card */
+    --primary: 12 44% 49%; /* #B45C46 terracotta, 4.6:1 with white (buttons, badges) */
     --primary-foreground: 0 0% 100%; /* #FFFFFF */
 
-    --secondary: 40 14% 91%;
+    --secondary: 40 16% 93%; /* #F0EEEA */
     --secondary-foreground: 30 18% 11%;
 
-    --muted: 40 14% 91%;
+    --muted: 40 16% 93%; /* #F0EEEA */
     --muted-foreground: 33 10% 36%; /* #665E54 */
 
-    --accent: 40 14% 83%; /* #D9D5CD hover; at least 1.15:1 against every surface above */
+    --accent: 38 18% 88%; /* #E6E2DB hover; at least 1.15:1 against every surface above */
     --accent-foreground: 30 18% 11%;
 
     --destructive: 0 68% 48%; /* #CE2727 */
@@ -90,7 +96,7 @@
 
     --border: 39 14% 80%; /* #D3CEC5 */
     --input: 39 14% 80%;
-    --ring: 12 78% 40%;
+    --ring: 13 42% 43%; /* #9C5440 */
 
     --state-hover-mix: 10%;
     --state-selected-mix: 17%;
@@ -105,6 +111,12 @@
     --warning-foreground: 0 0% 100%;
     --overlay: 0 0% 0%; /* scrim / controls drawn over video and images; use with an opacity suffix, e.g. bg-overlay/60 */
     --overlay-foreground: 0 0% 100%;
+    --link: 13 42% 43%; /* #9C5440 links and icons: the accent darkened to 4.5:1 on the chat area */
+    --message-own: 11 44% 93%; /* #F5E8E5 */
+    --message-own-foreground: 30 18% 11%;
+    --message-incoming: 0 0% 100%; /* #FFFFFF */
+    --message-incoming-foreground: 30 18% 11%;
+    --tick: 13 42% 43%; /* read ticks */
   }
 
   .whisper-mode {
@@ -125,6 +137,12 @@
     --destructive: 359 83% 66%;
     --draft: var(--destructive); /* "Draft:" prefix in the chat list; follows the theme danger colour so it keeps its contrast */
     --destructive-foreground: 0 0% 100%;
+    --link: 0 0% 95%;
+    --tick: 0 0% 95%;
+    --message-own: 0 0% 20%;
+    --message-own-foreground: 0 0% 93%;
+    --message-incoming: 0 0% 11%;
+    --message-incoming-foreground: 0 0% 93%;
     --border: 0 0% 20%; /* #333333 */
     --input: 0 0% 20%;
     --ring: 0 0% 40%;
@@ -148,6 +166,12 @@
     --destructive: 359 83% 66%;
     --draft: var(--destructive); /* "Draft:" prefix in the chat list; follows the theme danger colour so it keeps its contrast */
     --destructive-foreground: 0 0% 100%;
+    --link: 0 0% 95%;
+    --tick: 0 0% 95%;
+    --message-own: 0 0% 22%;
+    --message-own-foreground: 0 0% 93%;
+    --message-incoming: 0 0% 13%;
+    --message-incoming-foreground: 0 0% 93%;
     --border: 0 0% 22%;
     --input: 0 0% 22%;
     --ring: 0 0% 40%;
@@ -171,7 +195,7 @@
   --selected-card: color-mix(in srgb, hsl(var(--foreground)) var(--state-selected-mix), hsl(var(--card)));
   --selected-popover: color-mix(in srgb, hsl(var(--foreground)) var(--state-selected-mix), hsl(var(--popover)));
   /* Message swipe fills (white icon on top): reply follows the accent, forward is a second, cooler colour. */
-  --swipe-reply: 12 78% 47%; /* the accent hue, deep enough for a white icon in both modes */
+  --swipe-reply: var(--primary); /* the accent, which carries white text in every built-in palette */
   --swipe-forward: 212 82% 46%;
 }
 /* Whisper mode's accent is near-white, which would hide the white icon. */

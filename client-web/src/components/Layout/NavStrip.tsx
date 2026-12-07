@@ -61,7 +61,7 @@ export function NavStrip({ activeTab, onChange, orientation = 'vertical' }: NavS
 									}
 									${
 										activeTab === id
-											? 'bg-primary/15 text-primary'
+											? 'bg-primary/15 text-link'
 											: 'text-muted-foreground hover:bg-hover-card hover:text-foreground'
 									}
 								`}

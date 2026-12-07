@@ -38,7 +38,7 @@ export default function LanguageSwitcher() {
 						fontSize: '13px',
 						color:
 							i18n.language === lang.code
-								? 'var(--color-text-primary)'
+								? 'var(--color-text-link)'
 								: 'var(--color-text-muted)',
 						transition: 'all var(--transition)',
 						direction: RTL_LANGUAGES.has(lang.code) ? 'rtl' : 'ltr',

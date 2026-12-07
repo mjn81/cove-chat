@@ -182,7 +182,7 @@ export function ChannelBotsSection({ channel }: { channel: Channel }) {
 					{t('bots.channel.add')}
 				</Button>
 			</div>
-			{isLoading && <Loader2 className="animate-spin text-primary" size={16} />}
+			{isLoading && <Loader2 className="animate-spin text-link" size={16} />}
 			{data && data.items.length === 0 && <p className="text-sm italic text-muted-foreground">{t('bots.channel.empty')}</p>}
 			{data?.items.map((cb) => (
 				<ListRow
