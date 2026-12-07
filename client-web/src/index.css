@@ -271,10 +271,10 @@
  * end, but the block still aligns to the side the UI starts on: the right in Arabic, where the sender name and
  * avatar sit, instead of snapping to the left because the text happens to be Latin.
  */
-.text-ui-start {
+.align-ui-start {
   text-align: left;
 }
-html[dir='rtl'] .text-ui-start {
+html[dir='rtl'] .align-ui-start {
   text-align: right;
 }
 

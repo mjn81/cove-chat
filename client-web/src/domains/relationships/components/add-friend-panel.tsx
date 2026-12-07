@@ -109,7 +109,7 @@ export const AddFriendPanel = ({ onAccept }: AddFriendPanelProps) => {
 														{target.username}
 													</div>
 													<div className="truncate text-[11px] text-muted-foreground">
-														~{target.domain || 'localhost'}
+														<bdi dir="ltr">~{target.domain || 'localhost'}</bdi>
 														{target.custom_msg && ` • "${target.custom_msg}"`}
 													</div>
 												</div>

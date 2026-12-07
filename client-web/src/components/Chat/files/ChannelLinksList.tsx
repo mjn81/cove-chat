@@ -46,7 +46,7 @@ export function ChannelLinksList({ rows, memberNames, scanning, complete, failed
 								title={t('channel.files.links_open')}
 								className="min-w-0 flex-1 text-start"
 							>
-								<span dir="auto" className="block truncate text-sm font-medium text-foreground hover:underline">{linkTitle(r)}</span>
+								<span dir="auto" className="align-ui-start block truncate text-sm font-medium text-foreground hover:underline">{linkTitle(r)}</span>
 								<span dir="ltr" className="block truncate text-start text-xs text-primary">{r.domain}</span>
 								<span className="block truncate text-xs text-muted-foreground">
 									{memberNames?.[r.message.sender_id] || r.message.sender_id}

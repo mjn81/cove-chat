@@ -530,7 +530,7 @@ export const MessageItem = memo(
 								</div>
 							) : (
 								<div
-									className={`relative text-ui-start text-[15px] text-foreground/90 leading-[22px] whitespace-pre-wrap break-words flex-1 min-w-0 rounded-sm ${isMobile ? '' : 'select-text cursor-text [@media(pointer:coarse)]:select-none'} ${msg.pending ? 'opacity-60' : ''} ${copied ? 'animate-copy-flash' : ''}`}
+									className={`relative align-ui-start text-[15px] text-foreground/90 leading-[22px] whitespace-pre-wrap break-words flex-1 min-w-0 rounded-sm ${isMobile ? '' : 'select-text cursor-text [@media(pointer:coarse)]:select-none'} ${msg.pending ? 'opacity-60' : ''} ${copied ? 'animate-copy-flash' : ''}`}
 									dir="auto"
 									data-selectable={isMobile ? undefined : ''}
 								>

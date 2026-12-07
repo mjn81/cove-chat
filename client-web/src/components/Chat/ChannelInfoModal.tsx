@@ -205,7 +205,7 @@ export const ChannelInfoModal: React.FC<ChannelInfoModalProps> = ({
 						{displayName}
 					</h2>
 					{liveChannel.description ? (
-						<p dir="auto" className="whitespace-pre-wrap break-words text-sm leading-relaxed text-muted-foreground">
+						<p dir="auto" className="align-ui-start whitespace-pre-wrap break-words text-sm leading-relaxed text-muted-foreground">
 							{liveChannel.description}
 						</p>
 					) : (

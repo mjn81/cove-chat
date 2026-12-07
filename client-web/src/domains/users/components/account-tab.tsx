@@ -126,7 +126,7 @@ export const AccountTab = () => {
 
 					<div className="flex items-center gap-1.5 text-lg font-bold leading-tight text-foreground">
 						{user.username}
-						<span className="text-sm font-medium text-muted-foreground">~{user.domain}</span>
+						<bdi dir="ltr" className="text-sm font-medium text-muted-foreground">~{user.domain}</bdi>
 					</div>
 
 					{showColorPicker && (

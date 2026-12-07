@@ -86,9 +86,9 @@ const PreviewCardView: React.FC<{ preview: LinkPreview; thumb: string | null }> 
 			className="mt-1.5 flex max-w-[360px] min-w-0 gap-3 overflow-hidden rounded-lg border-s-4 border-primary/70 bg-black/5 p-2 text-start no-underline hover:bg-black/10 dark:bg-white/5 dark:hover:bg-white/10"
 		>
 			<span className="flex min-w-0 flex-1 flex-col gap-0.5">
-				<span dir="auto" className="truncate text-xs font-medium text-primary">{site}</span>
-				{preview.title && <span dir="auto" className="line-clamp-2 break-words text-sm font-semibold text-foreground">{preview.title}</span>}
-				{preview.desc && <span dir="auto" className="line-clamp-3 break-words text-xs text-muted-foreground">{preview.desc}</span>}
+				<span dir="auto" className="align-ui-start truncate text-xs font-medium text-primary">{site}</span>
+				{preview.title && <span dir="auto" className="align-ui-start line-clamp-2 break-words text-sm font-semibold text-foreground">{preview.title}</span>}
+				{preview.desc && <span dir="auto" className="align-ui-start line-clamp-3 break-words text-xs text-muted-foreground">{preview.desc}</span>}
 			</span>
 			{thumb && <img src={thumb} alt="" loading="lazy" className="size-16 shrink-0 self-center rounded-md object-cover" />}
 		</a>

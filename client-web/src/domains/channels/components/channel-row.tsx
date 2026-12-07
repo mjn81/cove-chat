@@ -227,7 +227,7 @@ export const ChannelRow = memo(
 						// prefix and isolates the typed text (bdi) instead.
 						dir={draft ? undefined : 'auto'}
 						className={cn(
-							'mt-0.5 truncate text-[11px] leading-tight',
+							'mt-0.5 align-ui-start truncate text-[11px] leading-tight',
 							hasVoice ? 'font-medium text-success' : 'text-muted-foreground/80',
 						)}
 					>

@@ -59,7 +59,7 @@ export const PinnedBar = memo(function PinnedBar({ channel, onJump }: PinnedBarP
 						<span className="block text-xs font-medium text-primary">
 							{t('chat.pins.counter', { current: pos.current, total: pos.total })}
 						</span>
-						<span dir="auto" className="block truncate text-sm text-foreground">
+						<span dir="auto" className="align-ui-start block truncate text-sm text-foreground">
 							<EmojiText text={label(shown)} />
 						</span>
 					</span>
@@ -115,7 +115,7 @@ export function PinnedList({ channel, pins, open, onOpenChange, onJump }: Pinned
 								onClick={() => onJump(p.message_id)}
 								className="min-w-0 flex-1 rounded-md text-start transition-colors hover:bg-hover-popover"
 							>
-								<span dir="auto" className="block truncate text-sm text-foreground">
+								<span dir="auto" className="align-ui-start block truncate text-sm text-foreground">
 									<EmojiText text={label(p)} />
 								</span>
 								<span className="block truncate text-xs text-muted-foreground">
