@@ -31,9 +31,9 @@ class BuiltinThemesTest {
     }
 
     @Test fun coveMatchesTheOriginalHardCodedColours() {
-        // Spot check against Color.kt: --background (dark) #1F1F20, --primary (light) #C63E1B.
+        // Spot check against Color.kt: --background (dark) #211F1C, --primary (light) #C63E1B.
         val rgb = ThemeColor.tripletToRgb(BuiltinThemes.COVE_DARK["background"]!!)
-        val expected = intArrayOf(0x1F, 0x1F, 0x20)
+        val expected = intArrayOf(0x21, 0x1F, 0x1C)
         for (i in 0..2) assertTrue("channel $i: ${rgb[i]}", kotlin.math.abs(rgb[i] - expected[i]) <= 2)
         val p = ThemeColor.tripletToRgb(BuiltinThemes.COVE_LIGHT["primary"]!!)
         val ep = intArrayOf(0xC6, 0x3E, 0x1B)

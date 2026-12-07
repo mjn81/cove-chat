@@ -44,11 +44,11 @@ object BuiltinThemes {
 
     /** Cove dark: verbatim from `index.css` (the old hard-coded constants in `Color.kt` are these same colours). */
     val COVE_DARK: Map<String, String> = linkedMapOf(
-        "background" to "240 3% 12%", "foreground" to "30 14% 95%", "card" to "240 3% 17%", "card-foreground" to "30 14% 95%",
-        "popover" to "240 3% 9%", "popover-foreground" to "30 14% 95%", "primary" to "12 86% 64%", "primary-foreground" to "12 60% 8%",
-        "secondary" to "240 3% 17%", "secondary-foreground" to "30 14% 95%", "muted" to "240 3% 17%", "muted-foreground" to "240 4% 68%",
-        "accent" to "240 3% 22%", "accent-foreground" to "30 14% 95%", "destructive" to "355 83% 66%", "destructive-foreground" to "0 0% 100%",
-        "border" to "240 3% 25%", "input" to "240 3% 25%", "ring" to "12 86% 64%",
+        "background" to "30 7% 12%", "foreground" to "36 25% 94%", "card" to "30 7% 17%", "card-foreground" to "36 25% 94%",
+        "popover" to "30 8% 9%", "popover-foreground" to "36 25% 94%", "primary" to "12 86% 64%", "primary-foreground" to "12 60% 8%",
+        "secondary" to "30 7% 17%", "secondary-foreground" to "36 25% 94%", "muted" to "30 7% 17%", "muted-foreground" to "32 9% 68%",
+        "accent" to "30 6% 23%", "accent-foreground" to "36 25% 94%", "destructive" to "355 83% 66%", "destructive-foreground" to "0 0% 100%",
+        "border" to "30 6% 26%", "input" to "30 6% 26%", "ring" to "12 86% 64%",
         "mention-background" to "38 44% 16%", "mention-foreground" to "39 88% 68%", "mention-border" to "39 88% 68%",
         "success" to "148 48% 56%", "success-foreground" to "149 53% 9%", "warning" to "39 88% 68%", "warning-foreground" to "40 100% 8%",
         "overlay" to "0 0% 0%", "overlay-foreground" to "0 0% 100%",
@@ -56,11 +56,11 @@ object BuiltinThemes {
 
     /** Cove light: verbatim from `index.css`. */
     val COVE_LIGHT: Map<String, String> = linkedMapOf(
-        "background" to "0 0% 100%", "foreground" to "20 20% 9%", "card" to "240 10% 96%", "card-foreground" to "20 20% 9%",
-        "popover" to "0 0% 100%", "popover-foreground" to "20 20% 9%", "primary" to "12 76% 44%", "primary-foreground" to "0 0% 100%",
-        "secondary" to "240 10% 96%", "secondary-foreground" to "20 20% 9%", "muted" to "240 10% 96%", "muted-foreground" to "240 4% 38%",
-        "accent" to "240 8% 89%", "accent-foreground" to "20 20% 9%", "destructive" to "0 68% 48%", "destructive-foreground" to "0 0% 100%",
-        "border" to "240 8% 86%", "input" to "240 8% 86%", "ring" to "12 76% 44%",
+        "background" to "40 14% 95%", "foreground" to "25 22% 9%", "card" to "0 0% 100%", "card-foreground" to "25 22% 9%",
+        "popover" to "0 0% 100%", "popover-foreground" to "25 22% 9%", "primary" to "12 76% 44%", "primary-foreground" to "0 0% 100%",
+        "secondary" to "0 0% 100%", "secondary-foreground" to "25 22% 9%", "muted" to "0 0% 100%", "muted-foreground" to "30 8% 38%",
+        "accent" to "40 12% 91%", "accent-foreground" to "25 22% 9%", "destructive" to "0 68% 48%", "destructive-foreground" to "0 0% 100%",
+        "border" to "38 12% 84%", "input" to "38 12% 84%", "ring" to "12 76% 44%",
         "mention-background" to "45 100% 88%", "mention-foreground" to "39 100% 27%", "mention-border" to "39 100% 27%",
         "success" to "142 54% 39%", "success-foreground" to "0 0% 100%", "warning" to "39 100% 27%", "warning-foreground" to "0 0% 100%",
         "overlay" to "0 0% 0%", "overlay-foreground" to "0 0% 100%",
