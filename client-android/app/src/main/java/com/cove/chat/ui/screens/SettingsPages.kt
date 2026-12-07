@@ -190,65 +190,75 @@ fun AccountSettings(onLogout: () -> Unit) {
         }
     }
 
+    var showBanner by remember { mutableStateOf(false) }
+    val dirty = me != null && (
+        username.trim() != me?.username || customMsg.trim() != (me?.customMsg ?: "") ||
+            !banner.equals(me?.bannerColor?.takeIf { it.isNotBlank() } ?: "#5865F2", true)
+        )
+
+    fun save() {
+        saving = true
+        error = null
+        scope.launch {
+            val req = UpdateProfileRequest(
+                username = username.trim().takeIf { it != me?.username },
+                customMsg = customMsg.trim().takeIf { it != (me?.customMsg ?: "") },
+                bannerColor = banner.takeIf { !it.equals(me?.bannerColor ?: "#5865F2", true) }
+            )
+            api.updateProfile(req).fold(onSuccess = { apply(it); toast("Profile saved") }, onFailure = { error = it.message })
+            saving = false
+        }
+    }
+
+    if (showBanner) BannerColorSheet(BannerPresets, banner, { parseColor(it, Color.Gray) }, onPick = { banner = it }, onDismiss = { showBanner = false })
+
     Column(verticalArrangement = Arrangement.spacedBy(AccountSpacing.block)) {
         AccountHeader(
             userId = prefs.userId ?: "?", name = prefs.username ?: "", avatarId = avatarId,
             bannerColor = parseColor(banner, MaterialTheme.colorScheme.primary),
-            swatches = BannerPresets, selectedSwatch = banner, onSwatch = { banner = it },
             gallery = gallery, busy = avatarBusy, canAdd = gallery.size < MAX_AVATARS,
-            onAvatar = { viewerIndex = 0 }, onPhoto = { photoMenu = it }, onAdd = { pickAvatar.launch("image/*") },
-            parse = { parseColor(it, Color.Gray) }
+            onBanner = { showBanner = true }, onAvatar = { pickAvatar.launch("image/*") },
+            onView = { viewerIndex = 0 }, onRemove = { avatarId?.let { updateGallery(galleryAfterRemove(gallery, it)) } },
+            onPhoto = { photoMenu = it }, onAdd = { pickAvatar.launch("image/*") }
         )
         photoUpload?.let { ImageUploadCard(it, onClose = { photoUpload = null }) }
 
         error?.let { ErrorBanner(it) }
-        Column {
-            GroupLabel("Username")
-            FieldGroup { GroupTextRow(username, { username = it }) }
-        }
-        Column {
-            GroupLabel("About me")
-            FieldGroup { GrowingCountedField(customMsg, { customMsg = it }, max = 190, placeholder = "What's on your mind?") }
-        }
+        FieldGroup { GroupInputRow("Username", username, { username = it }) }
         Column {
             GroupLabel("Online status")
-            SegmentedChoice(StatusChoices, status) { choice ->
+            StatusPicker(StatusChoices, status) { choice ->
                 val previous = status
                 status = choice
                 scope.launch { api.updateProfile(UpdateProfileRequest(statusPreference = choice)).onFailure { status = previous; toast(it.message ?: "Couldn't change status.") } }
             }
         }
+        Column {
+            GroupLabel("About me")
+            FieldGroup { GrowingCountedField(customMsg, { customMsg = it }, max = 190, placeholder = "What's on your mind?") }
+        }
 
-        CoveButton("Save profile", modifier = Modifier.fillMaxWidth(), size = ButtonSize.Lg, loading = saving, onClick = {
-            saving = true
-            error = null
-            scope.launch {
-                val req = UpdateProfileRequest(
-                    username = username.trim().takeIf { it != me?.username },
-                    customMsg = customMsg.trim().takeIf { it != (me?.customMsg ?: "") },
-                    bannerColor = banner.takeIf { !it.equals(me?.bannerColor ?: "#5865F2", true) }
-                )
-                api.updateProfile(req).fold(onSuccess = { apply(it); toast("Profile saved") }, onFailure = { error = it.message })
-                saving = false
-            }
-        })
+        if (dirty) UnsavedStrip(saving, onReset = { me?.let { apply(it) } }, onSave = { save() })
 
         Column {
             GroupLabel("Change password")
             FieldGroup {
-                GroupTextRow(oldPassword, { oldPassword = it }, placeholder = "Current password", password = true)
+                GroupInputRow("Current password", oldPassword, { oldPassword = it }, placeholder = "Current password", password = true)
                 GroupDivider()
-                GroupTextRow(newPassword, { newPassword = it }, placeholder = "New password (min 8 characters)", password = true)
+                GroupInputRow("New password", newPassword, { newPassword = it }, placeholder = "Min 8 characters", password = true)
+                GroupDivider()
+                Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), horizontalArrangement = Arrangement.End) {
+                    CoveButton("Update password", size = ButtonSize.Sm, enabled = oldPassword.isNotBlank() && newPassword.length >= 8, onClick = {
+                        scope.launch {
+                            api.updateProfile(UpdateProfileRequest(password = newPassword, oldPassword = oldPassword)).fold(
+                                onSuccess = { oldPassword = ""; newPassword = ""; error = null; toast("Password updated") },
+                                onFailure = { error = it.message }
+                            )
+                        }
+                    })
+                }
             }
         }
-        CoveButton("Update password", modifier = Modifier.fillMaxWidth(), size = ButtonSize.Lg, enabled = oldPassword.isNotBlank() && newPassword.length >= 8, onClick = {
-            scope.launch {
-                api.updateProfile(UpdateProfileRequest(password = newPassword, oldPassword = oldPassword)).fold(
-                    onSuccess = { oldPassword = ""; newPassword = ""; error = null; toast("Password updated") },
-                    onFailure = { error = it.message }
-                )
-            }
-        })
 
         FieldLabel("Delete account")
         Text(

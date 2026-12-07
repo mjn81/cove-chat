@@ -93,7 +93,8 @@ fun Text(
 ) {
     androidx.compose.material3.Text(
         AppLanguage.translate(text), modifier, color, fontSize, fontStyle, fontWeight, fontFamily, letterSpacing,
-        textDecoration, textAlign, lineHeight, overflow, softWrap, maxLines, minLines, onTextLayout, style
+        textDecoration, textAlign, lineHeight, overflow, softWrap, maxLines, minLines, onTextLayout,
+        com.cove.chat.ui.theme.LocalUiTextBase.current.merge(style)
     )
 }
 
@@ -115,7 +116,8 @@ fun Text(
 ) {
     androidx.compose.material3.Text(
         text = text, modifier = modifier, color = color, fontSize = fontSize, fontStyle = fontStyle, fontWeight = fontWeight,
-        letterSpacing = letterSpacing, textAlign = textAlign, lineHeight = lineHeight, overflow = overflow, maxLines = maxLines, style = style
+        letterSpacing = letterSpacing, textAlign = textAlign, lineHeight = lineHeight, overflow = overflow, maxLines = maxLines,
+        style = com.cove.chat.ui.theme.LocalUiTextBase.current.merge(style)
     )
 }
 

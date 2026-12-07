@@ -209,9 +209,28 @@ val CoveFontFamily = FontFamily(
     }
 )
 
+/**
+ * When the layout direction is not the language's own (a forced direction), every UI string takes its paragraph direction
+ * from its own content, so an English sentence keeps its punctuation in a right-to-left layout and the reverse. Alignment
+ * still follows the layout start. With "Match language" this is empty, so nothing changes.
+ */
+/** The UI-string base style of the current layout direction; [com.cove.chat.ui.components.Text] merges it under its own style. */
+val LocalUiTextBase = staticCompositionLocalOf { TextStyle() }
+
+internal fun uiTextBase(): TextStyle {
+    val lang = com.cove.chat.ui.components.AppLanguage
+    val mismatch = lang.isRtl != lang.languageIsRtl(lang.code)
+    return if (!mismatch) TextStyle()
+    else TextStyle(
+        textDirection = androidx.compose.ui.text.style.TextDirection.Content,
+        textAlign = if (lang.isRtl) androidx.compose.ui.text.style.TextAlign.Right else androidx.compose.ui.text.style.TextAlign.Left
+    )
+}
+
 private fun coveTypography(): Typography {
     val base = Typography()
-    fun TextStyle.f() = copy(
+    val dir = uiTextBase()
+    fun TextStyle.f() = merge(dir).copy(
         fontFamily = CoveFontFamily,
         lineHeight = 1.35.em,
         // Vazirmatn has tall, asymmetric ascent/descent; centre glyphs in the line box so text sits centred in inputs and bars.
@@ -283,17 +302,22 @@ fun CoveTheme(
     }
 
     val direction = if (com.cove.chat.ui.components.AppLanguage.isRtl) androidx.compose.ui.unit.LayoutDirection.Rtl else androidx.compose.ui.unit.LayoutDirection.Ltr
+    val uiBase = uiTextBase()
     CompositionLocalProvider(
         LocalCoveExtendedColors provides extendedColors,
+        LocalUiTextBase provides uiBase,
         androidx.compose.ui.platform.LocalLayoutDirection provides direction,
         androidx.compose.material3.LocalRippleConfiguration provides rippleFor(extendedColors)
     ) {
         MaterialTheme(
             colorScheme = colorScheme,
             typography = coveTypography(),
-            shapes = coveShapes,
-            content = content
-        )
+            shapes = coveShapes
+        ) {
+            CompositionLocalProvider(androidx.compose.material3.LocalTextStyle provides androidx.compose.material3.LocalTextStyle.current.merge(uiTextBase())) {
+                content()
+            }
+        }
     }
 }
 
