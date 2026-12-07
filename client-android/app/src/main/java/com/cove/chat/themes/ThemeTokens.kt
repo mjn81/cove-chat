@@ -13,6 +13,7 @@ object ThemeTokens {
     val OPTIONAL = listOf(
         "mention-background", "mention-foreground", "mention-border", "success", "success-foreground",
         "warning", "warning-foreground", "overlay", "overlay-foreground",
+        "link", "message-own", "message-own-foreground", "message-incoming", "message-incoming-foreground", "tick",
     )
 
     val ALL: List<String> = CORE + OPTIONAL
@@ -24,6 +25,9 @@ object ThemeTokens {
         "primary-foreground" to "primary", "secondary-foreground" to "secondary", "muted-foreground" to "background",
         "muted-foreground" to "muted", "accent-foreground" to "accent", "destructive-foreground" to "destructive",
     )
+
+    /** WCAG 1.4.11: the boundary of a field against the surface next to it. */
+    const val FIELD_BORDER_CONTRAST = 3.05
 
     /** Below this a pair is refused. */
     const val MIN_CONTRAST_HARD = 3.0
@@ -75,6 +79,17 @@ object ThemeTokens {
     fun complete(tokens: Map<String, String>, fallback: Map<String, String>): Map<String, String> {
         val out = LinkedHashMap(fallback)
         for (name in ALL) tokens[name]?.let { out[name] = it }
+        // A theme that sets its own primary but no link keeps links readable in its own colour, not Cove's.
+        if (tokens["link"] == null) tokens["primary"]?.let { out["link"] = it }
+        if (tokens["tick"] == null) out["tick"] = out.getValue("link")
+        // A theme that sets no field boundary gets one walked to 3:1 on its own surfaces (not Cove's).
+        if (tokens["input"] == null) {
+            out["input"] = ThemeColor.visibleBorder(
+                out.getValue("border"),
+                listOf(out.getValue("card"), out.getValue("popover"), out.getValue("secondary"), out.getValue("muted"), out.getValue("background")),
+                FIELD_BORDER_CONTRAST
+            )
+        }
         return out
     }
 }

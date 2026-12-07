@@ -28,7 +28,20 @@ object AppLanguage {
     /** "en", "fa", "ar", "ru" or "tr". Reading this inside a composable makes it recompose when the language changes. */
     var code by mutableStateOf("en")
 
-    val isRtl: Boolean get() = code == "ar"
+    /** Layout direction choice: "auto" (follow the language), "ltr" or "rtl". Independent of the language. */
+    var direction by mutableStateOf("auto")
+
+    /** The one resolver every layout-direction decision goes through. */
+    val isRtl: Boolean get() = resolveRtl(direction, code)
+
+    /** True when the language's own direction is right-to-left (Arabic only; Farsi stays left-to-right). */
+    fun languageIsRtl(code: String): Boolean = code == "ar"
+
+    fun resolveRtl(direction: String, code: String): Boolean = when (direction) {
+        "rtl" -> true
+        "ltr" -> false
+        else -> languageIsRtl(code)
+    }
 
     /** [text] upper-cased by the rules of the app language: Turkish keeps the dot, so "Gizlilik" becomes "GİZLİLİK". */
     fun uppercase(text: String): String = text.uppercase(java.util.Locale.forLanguageTag(code))
@@ -80,7 +93,8 @@ fun Text(
 ) {
     androidx.compose.material3.Text(
         AppLanguage.translate(text), modifier, color, fontSize, fontStyle, fontWeight, fontFamily, letterSpacing,
-        textDecoration, textAlign, lineHeight, overflow, softWrap, maxLines, minLines, onTextLayout, style
+        textDecoration, textAlign, lineHeight, overflow, softWrap, maxLines, minLines, onTextLayout,
+        com.cove.chat.ui.theme.LocalUiTextBase.current.merge(style)
     )
 }
 
@@ -102,7 +116,8 @@ fun Text(
 ) {
     androidx.compose.material3.Text(
         text = text, modifier = modifier, color = color, fontSize = fontSize, fontStyle = fontStyle, fontWeight = fontWeight,
-        letterSpacing = letterSpacing, textAlign = textAlign, lineHeight = lineHeight, overflow = overflow, maxLines = maxLines, style = style
+        letterSpacing = letterSpacing, textAlign = textAlign, lineHeight = lineHeight, overflow = overflow, maxLines = maxLines,
+        style = com.cove.chat.ui.theme.LocalUiTextBase.current.merge(style)
     )
 }
 
@@ -141,7 +156,7 @@ object Translations {
     private fun word(s: String, lang: String) = table(lang)?.get(s) ?: s
 
     val patterns = listOf(
-        p("Message ([#@].*)", { "پیام به ${it.groupValues[1]}" }, { "رسالة إلى ${it.groupValues[1]}" },
+        p("Message ([#@].*)", { "پیام به ${ltr(it.groupValues[1])}" }, { "رسالة إلى ${ltr(it.groupValues[1])}" },
             { "Написать ${if (it.groupValues[1].startsWith("#")) "в " else ""}${it.groupValues[1]}" },
             { "${it.groupValues[1]} hedefine mesaj" }),
         p("Download (\\d+(?:[.,]\\d+)?\\s?(?:B|KB|MB|GB))", { "دانلود ${it.groupValues[1]}" }, { "تنزيل ${it.groupValues[1]}" },
@@ -237,7 +252,7 @@ object Translations {
         p("Sent a file: (.+)", { "فایل فرستاد: ${it.groupValues[1]}" }, { "أرسل ملفًا: ${it.groupValues[1]}" },
             { "Отправлен файл: ${it.groupValues[1]}" },
             { "Bir dosya gönderdi: ${it.groupValues[1]}" }),
-        p("You: (.*)", { "شما: ${it.groupValues[1].let(::t)}" }, { "أنت: ${it.groupValues[1].let(::t)}" },
+        p("You: (.*)", { "شما: ${isolate(it.groupValues[1].let(::t))}" }, { "أنت: ${isolate(it.groupValues[1].let(::t))}" },
             { "Вы: ${it.groupValues[1].let(::t)}" },
             { "Siz: ${it.groupValues[1].let(::t)}" }),
         p("Sent a (voice|video) message \\(play it on the web or desktop client\\)",
@@ -250,7 +265,7 @@ object Translations {
             { "أرسل ${mapOf("photo" to "صورة", "file" to "ملفًا", "voice message" to "رسالة صوتية", "video message" to "رسالة فيديو")[it.groupValues[1]]}" },
             { mapOf("photo" to "Отправлено фото", "file" to "Отправлен файл", "voice message" to "Отправлено голосовое сообщение", "video message" to "Отправлено видеосообщение").getValue(it.groupValues[1]) },
             { mapOf("photo" to "Bir fotoğraf gönderdi", "file" to "Bir dosya gönderdi", "voice message" to "Bir sesli mesaj gönderdi", "video message" to "Bir video mesajı gönderdi").getValue(it.groupValues[1]) })
-    ) + BotsPatterns + Phase0Patterns + FederationPatterns + TypingPatterns + SeenPatterns + ChatPrefsPatterns + ReactionsPatterns + PinsPatterns + LinkPreviewPatterns + GifsPatterns + PollsPatterns + SlowModePatterns + ExportPatterns
+    ) + BotsPatterns + Phase0Patterns + FederationPatterns + TypingPatterns + SeenPatterns + ChatPrefsPatterns + ReactionsPatterns + PinsPatterns + LinkPreviewPatterns + GifsPatterns + PollsPatterns + SlowModePatterns + ExportPatterns + OwnerUiPatterns
 
     val fa: Map<String, String> = mapOf(
         "ADMIN" to "مدیر", "OWNER" to "مالک", "MEMBER" to "عضو",
@@ -330,7 +345,7 @@ object Translations {
         "Couldn't read the image." to "خواندن تصویر ممکن نشد.", "Sent" to "ارسال شد", "Attach" to "پیوست", "Chat" to "گفتگو", "Close" to "بستن", "Change password" to "تغییر گذرواژه",
         "Cancel" to "لغو", "Waiting…" to "در انتظار…", "Safety number" to "عدد ایمنی", "Your request was declined." to "درخواست شما رد شد.", "The other person ended the session." to "طرف مقابل نشست را پایان داد.",
         "Couldn't establish the encrypted session." to "برقراری نشست رمزنگاری‌شده ممکن نشد."
-    ) + ExtraFa + ParityFa + SearchFa + TypingFa + SeenFa + ThemesEmojiFa + BotsFa + Phase0Fa + AdminFa + FedFa + ChatPrefsFa + ReactionsFa + MentionsFa + SavedFa + PinsFa + LinkPreviewFa + GifsFa + ProfileFa + PollsFa + ScheduledFa + DraftsFa + ReportsFa + SlowModeFa + ExportFa + CalendarFa + PushFa + com.cove.chat.data.remote.ApiErrors.fa
+    ) + ExtraFa + ParityFa + SearchFa + TypingFa + SeenFa + ThemesEmojiFa + BotsFa + Phase0Fa + AdminFa + FedFa + ChatPrefsFa + ReactionsFa + MentionsFa + SavedFa + PinsFa + LinkPreviewFa + GifsFa + ProfileFa + PollsFa + ScheduledFa + DraftsFa + ReportsFa + SlowModeFa + ExportFa + CalendarFa + PushFa + OwnerUiFa + com.cove.chat.data.remote.ApiErrors.fa
 
     val ar: Map<String, String> = mapOf(
         "ADMIN" to "مشرف", "OWNER" to "المالك", "MEMBER" to "عضو",
@@ -410,9 +425,9 @@ object Translations {
         "Couldn't read the image." to "تعذرت قراءة الصورة.", "Sent" to "تم الإرسال", "Attach" to "إرفاق", "Chat" to "محادثة", "Change password" to "تغيير كلمة المرور",
         "Waiting…" to "في الانتظار…", "Your request was declined." to "تم رفض طلبك.", "The other person ended the session." to "أنهى الطرف الآخر الجلسة.",
         "Couldn't establish the encrypted session." to "تعذر إنشاء الجلسة المشفرة."
-    ) + ExtraAr + ParityAr + SearchAr + TypingAr + SeenAr + ThemesEmojiAr + BotsAr + Phase0Ar + AdminAr + FedAr + ChatPrefsAr + ReactionsAr + MentionsAr + SavedAr + PinsAr + LinkPreviewAr + GifsAr + ProfileAr + PollsAr + ScheduledAr + DraftsAr + ReportsAr + SlowModeAr + ExportAr + CalendarAr + PushAr + com.cove.chat.data.remote.ApiErrors.ar
+    ) + ExtraAr + ParityAr + SearchAr + TypingAr + SeenAr + ThemesEmojiAr + BotsAr + Phase0Ar + AdminAr + FedAr + ChatPrefsAr + ReactionsAr + MentionsAr + SavedAr + PinsAr + LinkPreviewAr + GifsAr + ProfileAr + PollsAr + ScheduledAr + DraftsAr + ReportsAr + SlowModeAr + ExportAr + CalendarAr + PushAr + OwnerUiAr + com.cove.chat.data.remote.ApiErrors.ar
 
-    val ru: Map<String, String> = CoreRu + ExtraRu + ParityRu + SearchRu + TypingRu + SeenRu + ThemesEmojiRu + BotsRu + Phase0Ru + AdminRu + FedRu + ChatPrefsRu + ReactionsRu + MentionsRu + SavedRu + PinsRu + LinkPreviewRu + GifsRu + ProfileRu + PollsRu + ScheduledRu + DraftsRu + ReportsRu + SlowModeRu + ExportRu + CalendarRu + PushRu + com.cove.chat.data.remote.ApiErrors.ru
+    val ru: Map<String, String> = CoreRu + ExtraRu + ParityRu + SearchRu + TypingRu + SeenRu + ThemesEmojiRu + BotsRu + Phase0Ru + AdminRu + FedRu + ChatPrefsRu + ReactionsRu + MentionsRu + SavedRu + PinsRu + LinkPreviewRu + GifsRu + ProfileRu + PollsRu + ScheduledRu + DraftsRu + ReportsRu + SlowModeRu + ExportRu + CalendarRu + PushRu + OwnerUiRu + com.cove.chat.data.remote.ApiErrors.ru
 
-    val tr: Map<String, String> = CoreTr + ExtraTr + ParityTr + SearchTr + TypingTr + SeenTr + ThemesEmojiTr + BotsTr + Phase0Tr + AdminTr + ScreensTr + FedTr + ChatPrefsTr + ReactionsTr + MentionsTr + SavedTr + PinsTr + LinkPreviewTr + GifsTr + ProfileTr + PollsTr + ScheduledTr + DraftsTr + ReportsTr + SlowModeTr + ExportTr + CalendarTr + PushTr + com.cove.chat.data.remote.ApiErrors.tr
+    val tr: Map<String, String> = CoreTr + ExtraTr + ParityTr + SearchTr + TypingTr + SeenTr + ThemesEmojiTr + BotsTr + Phase0Tr + AdminTr + ScreensTr + FedTr + ChatPrefsTr + ReactionsTr + MentionsTr + SavedTr + PinsTr + LinkPreviewTr + GifsTr + ProfileTr + PollsTr + ScheduledTr + DraftsTr + ReportsTr + SlowModeTr + ExportTr + CalendarTr + PushTr + OwnerUiTr + com.cove.chat.data.remote.ApiErrors.tr
 }

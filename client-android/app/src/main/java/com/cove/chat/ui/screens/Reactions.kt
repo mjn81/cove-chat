@@ -93,11 +93,14 @@ internal fun ReactionChips(
     reactions: List<Reaction>,
     onToggle: (String) -> Unit,
     onWho: (Reaction) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** Inside a bubble: `true` in the user's own bubble, `false` in an incoming one, null in the Rows layout. */
+    ownBubble: Boolean? = null
 ) {
     if (reactions.isEmpty()) return
     val c = CoveTheme.extendedColors
     val primary = MaterialTheme.colorScheme.primary
+    val chipStyle = ReactionChipStyle.of(c, ownBubble, MaterialTheme.colorScheme.secondary, primary)
     FlowRow(
         modifier.padding(top = 6.dp).animateContentSize(),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -112,8 +115,8 @@ internal fun ReactionChips(
                     enter = fadeIn(tween(160)) + scaleIn(initialScale = 0.7f, animationSpec = tween(180)) + expandHorizontally(tween(180)),
                     exit = fadeOut(tween(120))
                 ) {
-                    val bg by animateColorAsState(if (r.me) primary.copy(alpha = 0.16f) else c.card, tween(180), label = "pillBg")
-                    val line by animateColorAsState(if (r.me) primary.copy(alpha = 0.5f) else c.border.copy(alpha = 0.6f), tween(180), label = "pillLine")
+                    val bg by animateColorAsState(if (r.me) chipStyle.mineFill else chipStyle.fill, tween(180), label = "pillBg")
+                    val line by animateColorAsState(if (r.me) chipStyle.mineEdge else chipStyle.edge, tween(180), label = "pillLine")
                     val label = "${r.emoji} ${r.count}"
                     Row(
                         Modifier
@@ -138,7 +141,7 @@ internal fun ReactionChips(
                             label = "pillCount"
                         ) { n ->
                             androidx.compose.material3.Text(
-                                n.toString(), color = if (r.me) primary else c.textPrimary, fontSize = CoveType.caption.fontSize,
+                                n.toString(), color = if (r.me) chipStyle.mineText else chipStyle.text, fontSize = CoveType.caption.fontSize,
                                 fontWeight = if (r.me) FontWeight.Bold else FontWeight.SemiBold,
                                 style = com.cove.chat.ui.components.badgeTextStyle(CoveType.caption.fontSize, if (r.me) FontWeight.Bold else FontWeight.SemiBold)
                             )
@@ -241,5 +244,32 @@ internal fun ReactionWhoDialog(reaction: Reaction, nameOf: (String) -> String, o
             if (more > 0) Text("and $more more", color = c.textMuted, fontSize = CoveType.body.fontSize, modifier = Modifier.padding(vertical = 4.dp))
         }
         Spacer(Modifier.height(8.dp))
+    }
+}
+
+
+/**
+ * Colours of the reaction pills. In the Rows layout and in incoming bubbles they are the app's usual pill colours; in
+ * the user's own bubble they come from the bubble's own text colour so they do not blend into the bubble (web
+ * `reaction-chips.tsx` OWN_CHIP, tested in `ReactionContrastTest`): a translucent fill at 20% (black at 20% on dark
+ * themes), an edge at 60% (85% on dark), and the pill I picked inverted: solid text colour with the bubble colour as text.
+ */
+internal class ReactionChipStyle(
+    val fill: Color, val edge: Color, val text: Color,
+    val mineFill: Color, val mineEdge: Color, val mineText: Color,
+) {
+    companion object {
+        fun of(c: com.cove.chat.ui.theme.CoveExtendedColors, ownBubble: Boolean?, secondary: Color, primary: Color): ReactionChipStyle = when (ownBubble) {
+            null -> ReactionChipStyle(c.card, c.border.copy(alpha = 0.6f), c.textPrimary, primary.copy(alpha = 0.16f), primary.copy(alpha = 0.5f), primary)
+            true -> {
+                val fg = c.messageOwnForeground
+                ReactionChipStyle(
+                    fill = if (c.dark) Color.Black.copy(alpha = 0.2f) else fg.copy(alpha = 0.2f),
+                    edge = fg.copy(alpha = if (c.dark) 0.85f else 0.6f), text = fg,
+                    mineFill = fg, mineEdge = fg, mineText = c.messageOwn
+                )
+            }
+            false -> ReactionChipStyle(secondary, Color.Transparent, c.messageIncomingForeground.copy(alpha = 0.8f), primary.copy(alpha = 0.2f), primary.copy(alpha = 0.4f), c.link)
+        }
     }
 }

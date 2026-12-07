@@ -31,7 +31,7 @@ import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.outlined.Send
+import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -80,6 +80,7 @@ import com.cove.chat.ui.components.Segment
 import com.cove.chat.ui.components.Text
 import com.cove.chat.ui.components.chatBackgroundPattern
 import com.cove.chat.ui.theme.CoveShapes
+import com.cove.chat.ui.components.embeddedCard
 import com.cove.chat.ui.theme.CoveTheme
 import com.cove.chat.ui.theme.CoveType
 import com.cove.chat.ui.theme.Spacing
@@ -226,7 +227,7 @@ fun ThemesSection() {
                     Text(t.definition.localName(), color = c.textPrimary, style = CoveType.body, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     t.definition.author?.let { Text("by $it", color = c.textMuted, fontSize = CoveType.caption.fontSize) }
                 }
-                SmallIcon(Icons.Outlined.Send, "Share to chat") { ThemeState.exportBytes(t.definition)?.let { shareTarget = it } }
+                SmallIcon(Icons.AutoMirrored.Outlined.Send, "Share to chat") { ThemeState.exportBytes(t.definition)?.let { shareTarget = it } }
                 SmallIcon(Icons.Outlined.FileDownload, "Export current theme") { ThemeState.exportBytes(t.definition)?.let { (n, b) -> shareThemeFile(context, n, b) } }
                 SmallIcon(Icons.Outlined.Delete, "Delete", tint = MaterialTheme.colorScheme.error) { toDelete = t }
             }
@@ -283,8 +284,7 @@ private fun SmallIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, lab
 @Composable
 fun ChatBackgroundSection() {
     val c = CoveTheme.extendedColors
-    val themeBg = ThemeState.active.chat?.background
-    val ids = (if (themeBg != null && themeBg !is ChatBackground.None) listOf("theme") else emptyList()) + ChatBackgroundIds
+    val ids = listOf("theme") + ChatBackgroundIds
     Text("CHAT BACKGROUND", color = c.textMuted, fontSize = CoveType.caption.fontSize, fontWeight = FontWeight.Bold)
     Spacer(Modifier.height(12.dp))
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
@@ -295,7 +295,7 @@ fun ChatBackgroundSection() {
                     .clickable { ThemeState.setChatBackground(id) }.padding(Spacing.sm),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Box(Modifier.fillMaxWidth().height(64.dp).clip(CoveShapes.md).background(c.chatCanvas).chatBackgroundPattern(id, alpha = 0.12f))
+                Box(Modifier.fillMaxWidth().height(64.dp).clip(CoveShapes.md).chatBackgroundPattern(id, alpha = 0.12f))
                 Spacer(Modifier.height(Spacing.xs))
                 Text(if (id == "theme") "Theme" else id.replaceFirstChar { it.uppercase() }, color = if (on) c.textPrimary else c.textMuted, style = CoveType.label, maxLines = 1)
             }
@@ -392,7 +392,7 @@ fun ThemePreviewBar(modifier: Modifier = Modifier) {
  */
 @Composable
 fun ThemeFileCard(channelId: String, meta: FileMeta, keyVersion: Int) {
-    val c = CoveTheme.extendedColors
+    val c = com.cove.chat.ui.components.bubbleColors(CoveTheme.extendedColors)
     val context = LocalContext.current
     var state by remember(meta.fileId) { mutableStateOf<ThemeImport?>(null) }
     var loading by remember(meta.fileId) { mutableStateOf(true) }
@@ -404,7 +404,7 @@ fun ThemeFileCard(channelId: String, meta: FileMeta, keyVersion: Int) {
     }
     val s = state
     Column(
-        Modifier.padding(top = 4.dp).fillMaxWidth(0.9f).clip(CoveShapes.md).border(1.dp, c.border, CoveShapes.md).background(c.card).padding(12.dp),
+        Modifier.padding(top = 4.dp).fillMaxWidth(0.9f).clip(CoveShapes.md).embeddedCard(CoveShapes.md, c),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         when {

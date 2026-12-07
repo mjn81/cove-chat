@@ -37,6 +37,23 @@ class SwipeLogicTest {
         assertTrue(SwipeLogic.crossedUp(false, true)) // crossing again after going back fires again
     }
 
+    @Test fun rowFollowsTheFingerWithFrictionAndStopsAtTheLimit() {
+        assertEquals(40f, SwipeLogic.next(0f, 50f, 96f), 0.0001f)
+        assertEquals(-40f, SwipeLogic.next(0f, -50f, 96f), 0.0001f)
+        assertEquals(96f, SwipeLogic.next(90f, 50f, 96f), 0.0001f)
+        assertEquals(-96f, SwipeLogic.next(-90f, -50f, 96f), 0.0001f)
+        // A drag the finger reverses comes back through zero to the other side.
+        assertEquals(-10f, SwipeLogic.next(30f, -50f, 96f), 0.0001f)
+    }
+
+    @Test fun reachingTheThresholdTakesAReasonableFingerTravel() {
+        // 64dp trigger, 0.8 friction: 80dp of finger movement, well inside one thumb swipe.
+        var x = 0f
+        var travelled = 0f
+        while (!SwipeLogic.isPast(x, 64f)) { x = SwipeLogic.next(x, 4f, 96f); travelled += 4f }
+        assertTrue(travelled <= 84f)
+    }
+
     @Test fun actionFollowsDirectionAndRtl() {
         assertEquals(SwipeLogic.Action.Reply, SwipeLogic.action(150f, trigger, 1f))
         assertEquals(SwipeLogic.Action.Forward, SwipeLogic.action(-150f, trigger, 1f))

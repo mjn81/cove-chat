@@ -54,6 +54,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import com.cove.chat.ui.components.ltr
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -84,7 +86,8 @@ private class ProfileAction(val icon: ImageVector, val label: String, val tint: 
  *
  * Lists use one level of rounded containers with the section labels outside and hairline separators.
  *
- * @param muted whether the chat is muted; [onToggleMute] mutes it (without end) or lifts the mute.
+ * @param muted whether the chat is muted; the Mute tile opens the [MuteSheet] and calls [onMute] with the picked length
+ *   (null = always), the Unmute tile calls [onUnmute].
  * @param onSearch closes the profile and opens the chat's message search.
  * @param onClearHistory / [onRemoveChat] only for bot chats, where the app has these actions; null hides the row.
  * @param onJump scrolls the chat to the message of a shared link.
@@ -103,7 +106,8 @@ fun DmProfileScreen(
     onCall: (withVideo: Boolean) -> Unit,
     onWhisper: () -> Unit,
     onSearch: () -> Unit,
-    onToggleMute: () -> Unit,
+    onMute: (durationMillis: Long?) -> Unit,
+    onUnmute: () -> Unit,
     onExport: () -> Unit,
     onClearHistory: (() -> Unit)?,
     onRemoveChat: (() -> Unit)?,
@@ -123,6 +127,7 @@ fun DmProfileScreen(
     var showReport by remember { mutableStateOf(false) }
     var showGallery by remember { mutableStateOf(false) }
     var moreOpen by remember { mutableStateOf(false) }
+    var muteSheet by remember { mutableStateOf(false) }
 
     // There is no per-user endpoint: the user search returns the same summary the web profile shows.
     LaunchedEffect(peerId) { app.apiClient.searchUsers(username).onSuccess { list -> profile = list.firstOrNull { it.id == peerId } } }
@@ -180,21 +185,26 @@ fun DmProfileScreen(
                             contentAlignment = Alignment.Center
                         ) { UserAvatar(peerId, size = 88.dp, avatarId = profile?.avatarId ?: avatarId) }
                         Spacer(Modifier.height(12.dp))
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                            Text(username, color = c.textPrimary, fontSize = 22.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                        // Everything in the header is centred and one line (a long name gets an ellipsis, with room on both
+                        // sides so it never runs under the back button); only the bio may use several lines.
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                            Text(
+                                username, color = c.textPrimary, fontSize = 22.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false)
+                            )
                             if (remoteDomain != null) {
                                 Spacer(Modifier.width(8.dp))
                                 RemoteBadge(remoteDomain)
                             }
                         }
-                        Text("@$username", color = c.textMuted, fontSize = 14.sp)
+                        Text(ltr("@$username"), color = c.textMuted, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp))
                         profile?.let { p ->
                             val online = p.status == "online"
-                            Text(p.status.replaceFirstChar { it.uppercase() }, color = if (online) c.statusOnline else c.textMuted, fontSize = 13.sp)
+                            Text(p.status.replaceFirstChar { it.uppercase() }, color = if (online) c.statusOnline else c.textMuted, fontSize = 13.sp, maxLines = 1)
                         }
                         profile?.customMsg?.takeIf { it.isNotBlank() }?.let {
                             Spacer(Modifier.height(8.dp))
-                            Text(it, color = c.textPrimary, fontSize = 14.sp, textAlign = TextAlign.Center)
+                            Text(it, color = c.textPrimary, fontSize = 14.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
                         }
                     }
                 }
@@ -203,7 +213,9 @@ fun DmProfileScreen(
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                             ActionTile(Icons.Outlined.ChatBubbleOutline, "Message", true, Modifier.weight(1f), onDismiss)
                             if (remoteDomain == null) ActionTile(Icons.Outlined.Phone, "Call", reachable, Modifier.weight(1f)) { onCall(false) }
-                            ActionTile(if (muted) Icons.Outlined.Notifications else Icons.Outlined.NotificationsOff, if (muted) "Unmute" else "Mute", true, Modifier.weight(1f), onToggleMute)
+                            ActionTile(if (muted) Icons.Outlined.Notifications else Icons.Outlined.NotificationsOff, if (muted) "Unmute" else "Mute", true, Modifier.weight(1f)) {
+                                if (muted) onUnmute() else muteSheet = true
+                            }
                             ActionTile(Icons.Outlined.Search, "Search", true, Modifier.weight(1f), onSearch)
                             if (moreHasItems) Box(Modifier.weight(1f)) {
                                 ActionTile(Icons.Outlined.MoreHoriz, "More", true, Modifier.fillMaxWidth()) { moreOpen = true }
@@ -229,7 +241,7 @@ fun DmProfileScreen(
                     Column(Modifier.fillMaxWidth()) {
                         SectionLabel("Info", upper = true)
                         InsetGroup {
-                            InfoRow("Username", "@$username")
+                            InfoRow("Username", ltr("@$username"), alignStart = true)
                             profile?.customMsg?.takeIf { it.isNotBlank() }?.let {
                                 InsetDivider()
                                 InfoRow("About", it)
@@ -249,7 +261,7 @@ fun DmProfileScreen(
                                 ) {
                                     Icon(a.icon, null, tint = a.tint, modifier = Modifier.size(22.dp))
                                     Spacer(Modifier.width(16.dp))
-                                    Text(a.label, color = a.tint, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                                    Text(a.label, color = a.tint, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                                 }
                             }
                         }
@@ -258,13 +270,14 @@ fun DmProfileScreen(
                 item(key = "tabs") { SharedTabsBar(sf.tab, { sf.tab = it }, Modifier.padding(top = 24.dp)) }
                 sharedFilesItems(sf)
             }
-            Box(Modifier.padding(8.dp).size(40.dp).clip(CircleShape).clickable(onClick = onDismiss), contentAlignment = Alignment.Center) {
+            Box(Modifier.padding(4.dp).size(48.dp).clip(CircleShape).clickable(onClick = onDismiss), contentAlignment = Alignment.Center) {
                 Icon(Icons.Outlined.ChevronLeft, "Back", tint = c.textPrimary, modifier = Modifier.size(26.dp).mirrorInRtl())
             }
         }
     }
 
     SharedFileOpened(sf)
+    if (muteSheet) MuteSheet(onDismiss = { muteSheet = false }, onPick = onMute)
     if (showGallery) AvatarGalleryViewer(photos) { showGallery = false }
     if (showReport) ReportDialog(onDismiss = { showReport = false }, channel = channel, userId = peerId)
     if (confirmBlock) {
@@ -281,10 +294,11 @@ fun DmProfileScreen(
 
 /** A row of the Info group: a small muted label over the value. */
 @Composable
-private fun InfoRow(label: String, value: String) {
+private fun InfoRow(label: String, value: String, alignStart: Boolean = false) {
     val c = CoveTheme.extendedColors
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
-        Text(value, color = c.textPrimary, fontSize = 15.sp)
-        Text(label, color = c.textMuted, fontSize = 12.sp)
+        // An isolated LTR value (a @username) sits at the start edge: the isolate would otherwise leave it at the left in RTL.
+        Text(value, color = c.textPrimary, fontSize = 15.sp, maxLines = 4, overflow = TextOverflow.Ellipsis, textAlign = if (alignStart) TextAlign.Start else null)
+        Text(label, color = c.textMuted, fontSize = 12.sp, maxLines = 1)
     }
 }

@@ -59,7 +59,6 @@ object ThemeState {
             custom != null -> setActive(custom.definition, custom.assets)
             else -> { preferences.themeId = BuiltinThemes.DEFAULT_ID; setActive(BuiltinThemes.byId(BuiltinThemes.DEFAULT_ID)!!, emptyMap()) }
         }
-        normalizeBackground()
     }
 
     private fun setActive(def: ThemeDefinition, assets: Map<String, ThemeAsset>) { active = def; activeAssets = assets }
@@ -71,9 +70,8 @@ object ThemeState {
         setActive(def, assets)
         prefs?.themeId = def.id
         val bg = def.chat?.background
-        // A theme that brings its own background gets it adopted; a stale "use the theme's" choice is dropped.
+        // A theme that brings its own background gets it adopted; "theme" otherwise means the default doodle wallpaper.
         if (bg != null && bg !is ChatBackground.None) setChatBackground("theme")
-        else if (com.cove.chat.ui.components.ChatBackgroundSettings.id == "theme") setChatBackground("none")
         endPreview()
     }
 
@@ -82,13 +80,6 @@ object ThemeState {
     fun setChatBackground(id: String) {
         com.cove.chat.ui.components.ChatBackgroundSettings.id = id
         prefs?.chatBackground = id
-    }
-
-    /** A saved "theme" background that the active theme no longer has falls back to none. */
-    private fun normalizeBackground() {
-        val chosen = com.cove.chat.ui.components.ChatBackgroundSettings.id
-        val bg = active.chat?.background
-        if (chosen == "theme" && (bg == null || bg is ChatBackground.None)) setChatBackground("none")
     }
 
     /** Installs a `.covetheme`; the result carries the refusal reason or the installed theme. */

@@ -7,6 +7,7 @@ import android.content.Context
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.media.PlaybackParams
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -260,20 +261,24 @@ object VoicePlayerController {
  * [VoicePlayerController] so the bar at the top of the chat controls it too.
  */
 @Composable
-fun VoiceBubble(channelId: String, meta: FileMeta, keyVersion: Int, author: String = "") {
-    val c = CoveTheme.extendedColors
+fun VoiceBubble(channelId: String, meta: FileMeta, keyVersion: Int, author: String = "") = LtrMedia { VoiceBubbleBody(channelId, meta, keyVersion, author) }
+
+@Composable
+private fun VoiceBubbleBody(channelId: String, meta: FileMeta, keyVersion: Int, author: String) {
+    val c0 = CoveTheme.extendedColors
+    val pal = com.cove.chat.ui.components.bubblePalette()
+    val c = if (pal.inBubble) c0.copy(textMuted = pal.muted) else c0
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val ctl = VoicePlayerController
     val active = ctl.track?.meta?.fileId == meta.fileId
     val thisPlaying = active && ctl.isPlaying
     val thisLoading = active && ctl.isLoading
-    val progress = if (active && ctl.durationMs > 0) ctl.positionMs.toFloat() / ctl.durationMs else 0f
     val peaks = remember(meta.fileId, keyVersion) { decryptPreview(channelId, meta)?.map { (it.toInt() and 0xFF).coerceIn(0, 100) } }
-    val shownSeconds = if (active && ctl.durationMs > 0) (if (ctl.positionMs > 0) ctl.positionMs / 1000 else ctl.durationMs / 1000).toInt() else meta.duration ?: 0
+    val shownSeconds by androidx.compose.runtime.remember(active, meta.fileId) { androidx.compose.runtime.derivedStateOf { if (active && ctl.durationMs > 0) (if (ctl.positionMs > 0) ctl.positionMs / 1000 else ctl.durationMs / 1000).toInt() else meta.duration ?: 0 } }
 
     Row(
-        Modifier
+        if (pal.inBubble) Modifier.width(220.dp) else Modifier
             .padding(top = 8.dp)
             .widthIn(max = 320.dp)
             .fillMaxWidth()
@@ -285,26 +290,37 @@ fun VoiceBubble(channelId: String, meta: FileMeta, keyVersion: Int, author: Stri
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
-            Modifier.size(40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary).clickable(enabled = !thisLoading) {
+            Modifier.size(40.dp).clip(CircleShape).background(pal.accent).clickable(enabled = !thisLoading) {
                 ctl.play(context, VoiceTrack(channelId, meta, author.ifBlank { "Voice message" }))
             },
             contentAlignment = Alignment.Center
         ) {
-            if (thisLoading) CircularProgressIndicator(color = MaterialTheme.colorScheme.onPrimary, strokeWidth = 2.dp, modifier = Modifier.size(20.dp))
-            else Icon(if (thisPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (thisPlaying) "Pause" else "Play", tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(22.dp))
+            if (thisLoading) CircularProgressIndicator(color = pal.onAccent, strokeWidth = 2.dp, modifier = Modifier.size(20.dp))
+            else Icon(if (thisPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (thisPlaying) "Pause" else "Play", tint = pal.onAccent, modifier = Modifier.size(22.dp))
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Row(Modifier.fillMaxWidth().height(32.dp).padding(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(1.5.dp), verticalAlignment = Alignment.Bottom) {
-                if (peaks != null && peaks.isNotEmpty()) {
+            if (peaks != null && peaks.isNotEmpty()) {
+                // One canvas for all bars; the playback position is read in the draw lambda, so the 10 Hz position
+                // ticks redraw this strip only and never recompose the card.
+                val playedColor = pal.accent
+                val idleColor = c.textMuted.copy(alpha = 0.3f)
+                Canvas(Modifier.fillMaxWidth().height(32.dp).padding(horizontal = 4.dp)) {
+                    val gap = 1.5.dp.toPx()
+                    val barW = ((size.width - gap * (peaks.size - 1)) / peaks.size).coerceAtLeast(1f)
+                    val now = if (active && ctl.durationMs > 0) ctl.positionMs.toFloat() / ctl.durationMs else 0f
                     peaks.forEachIndexed { i, peak ->
-                        val played = active && progress > i.toFloat() / peaks.size
-                        Box(
-                            Modifier.weight(1f).fillMaxHeight(maxOf(15, peak) / 100f).clip(CircleShape)
-                                .background(if (played) MaterialTheme.colorScheme.primary else c.textMuted.copy(alpha = 0.3f))
+                        val h = size.height * maxOf(15, peak) / 100f
+                        drawRoundRect(
+                            if (active && now > i.toFloat() / peaks.size) playedColor else idleColor,
+                            topLeft = androidx.compose.ui.geometry.Offset(i * (barW + gap), size.height - h),
+                            size = androidx.compose.ui.geometry.Size(barW, h),
+                            cornerRadius = androidx.compose.ui.geometry.CornerRadius(barW / 2)
                         )
                     }
-                } else {
-                    Box(Modifier.fillMaxWidth().height(4.dp).align(Alignment.CenterVertically).clip(CircleShape).background(c.textMuted.copy(alpha = 0.2f)))
+                }
+            } else {
+                Box(Modifier.fillMaxWidth().height(32.dp).padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
+                    Box(Modifier.fillMaxWidth().height(4.dp).clip(CircleShape).background(c.textMuted.copy(alpha = 0.2f)))
                 }
             }
             Row(Modifier.fillMaxWidth().padding(horizontal = 2.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -376,7 +392,11 @@ private fun SeekBar(
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun VoicePlayerBar(modifier: Modifier = Modifier) {
+fun VoicePlayerBar(modifier: Modifier = Modifier) = LtrMedia { VoicePlayerBarBody(modifier) }
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun VoicePlayerBarBody(modifier: Modifier) {
     val ctl = VoicePlayerController
     val t = ctl.track ?: return
     val c = CoveTheme.extendedColors
@@ -389,7 +409,9 @@ fun VoicePlayerBar(modifier: Modifier = Modifier) {
 
     Box(modifier.fillMaxWidth().background(c.chatCanvas)) {
         Row(
-            Modifier.fillMaxWidth().padding(start = 12.dp, end = 4.dp, top = 6.dp, bottom = 10.dp),
+            // Same 52dp height as the pinned bar under it; the seek line at the bottom is the bar's only border, so
+            // the two bars stack with a single hairline between them.
+            Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {

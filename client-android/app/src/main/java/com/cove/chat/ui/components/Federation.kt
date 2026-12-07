@@ -132,7 +132,7 @@ fun DeliveryTick(domain: String, modifier: Modifier = Modifier) {
     Icon(
         Icons.Outlined.DoneAll,
         contentDescription = t("Delivered to $domain"),
-        tint = c.textMuted.copy(alpha = 0.7f),
+        tint = LocalBubbleMeta.current ?: c.textMuted.copy(alpha = 0.7f),
         modifier = modifier.size(12.dp)
     )
 }

@@ -179,7 +179,20 @@ fun UserAvatar(userId: String, size: Dp = 36.dp, modifier: Modifier = Modifier, 
     }
 }
 
-/** Flips directional icons (back chevrons) when the UI is right-to-left. */
+/**
+ * Keeps [text] (a @username, a version, a time, "3 of 12") in left-to-right order inside right-to-left text. Without
+ * the isolate the bidi algorithm moves the neutral "@" or ":" to the wrong end ("name@").
+ */
+/** First-strong isolate (FSI ... PDI): the text takes its own direction and its edge punctuation stays with it. */
+fun isolate(text: String): String = "${Char(0x2068)}$text${Char(0x2069)}"
+
+fun ltr(text: String): String = "${Char(0x2066)}$text${Char(0x2069)}"
+
+/**
+ * Flips a directional icon that does NOT mirror by itself (back chevrons, "more" arrows) when the UI is right-to-left.
+ * Never put it on an `Icons.AutoMirrored.*` icon: those already follow the layout direction, so this would flip them
+ * back to the wrong way round.
+ */
 fun Modifier.mirrorInRtl(): Modifier = this.then(Modifier.graphicsLayer { scaleX = if (AppLanguage.isRtl) -1f else 1f })
 
 /** Presence dot (green when online) drawn with a background-colored ring like the web avatar badge. */

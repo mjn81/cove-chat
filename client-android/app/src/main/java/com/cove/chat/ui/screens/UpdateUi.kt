@@ -77,7 +77,7 @@ fun UpdateSettingsEntry(onClick: () -> Unit) {
     if (!updates.enabled || offer == null) return
     val c = CoveTheme.extendedColors
     Row(
-        Modifier.fillMaxWidth().clip(CoveShapes.lg).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 14.dp),
+        Modifier.fillMaxWidth().clip(CoveShapes.inset).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(Icons.Outlined.SystemUpdate, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
@@ -158,7 +158,7 @@ fun UpdatePage() {
             Text("Cove ${offer.version}", color = c.textPrimary, fontSize = CoveType.title.fontSize, fontWeight = FontWeight.Bold)
             if (offer.notes.isNotBlank()) {
                 com.cove.chat.ui.components.MarkdownDocument(
-                    offer.notes.take(4000), color = c.textMuted, linkColor = MaterialTheme.colorScheme.primary, fontSize = CoveType.label.fontSize
+                    offer.notes.take(4000), color = c.textMuted, linkColor = CoveTheme.extendedColors.link, fontSize = CoveType.label.fontSize
                 )
             }
             when (val s = state) {

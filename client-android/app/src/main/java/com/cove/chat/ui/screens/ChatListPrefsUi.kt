@@ -53,8 +53,6 @@ import com.cove.chat.ui.theme.CoveType
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
-private const val HOUR = 3_600_000L
-
 /**
  * Runs the mute / pin / archive actions of the chat list: updates the local list at once where it is safe, calls the
  * server, and reports failures through [toast] (the server's error texts are already localized).
@@ -116,7 +114,7 @@ class ChatPrefsController(
 
 /** The long-press menu of one chat. */
 @Composable
-fun ChatItemMenu(expanded: Boolean, onDismiss: () -> Unit, ch: Channel, now: Long, pinnedIds: List<String>, ctl: ChatPrefsController) {
+fun ChatItemMenu(expanded: Boolean, onDismiss: () -> Unit, ch: Channel, now: Long, pinnedIds: List<String>, ctl: ChatPrefsController, onMute: () -> Unit) {
     val muted = ChatListLogic.isMuted(ch, now)
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
         @Composable
@@ -127,10 +125,8 @@ fun ChatItemMenu(expanded: Boolean, onDismiss: () -> Unit, ch: Channel, now: Lon
                 onClick = { onDismiss(); action() }
             )
         if (muted) item("Unmute", Icons.Outlined.Notifications) { ctl.unmute(ch) }
-        item("Mute for 1 hour", Icons.Outlined.NotificationsOff) { ctl.mute(ch, now, HOUR) }
-        item("Mute for 8 hours", Icons.Outlined.NotificationsOff) { ctl.mute(ch, now, 8 * HOUR) }
-        item("Mute for 1 day", Icons.Outlined.NotificationsOff) { ctl.mute(ch, now, 24 * HOUR) }
-        item("Mute always", Icons.Outlined.NotificationsOff) { ctl.mute(ch, now, null) }
+        // The lengths open as a bottom sheet (MuteSheet) instead of four more rows in this small menu.
+        if (!muted) item("Mute…", Icons.Outlined.NotificationsOff) { onMute() }
         if (!ch.archived) {
             item(if (ch.pinned) "Unpin" else "Pin", Icons.Outlined.PushPin) { ctl.togglePin(ch) }
             if (ch.pinned && ChatListLogic.canMoveUp(pinnedIds, ch.id)) item("Move up", Icons.Outlined.ArrowUpward) { ctl.move(ch, -1) }
@@ -157,12 +153,14 @@ fun ChatListItem(
     val name = ch.displayName(me)
     val muted = ChatListLogic.isMuted(ch, now)
     var menu by remember { mutableStateOf(false) }
+    var muteSheet by remember { mutableStateOf(false) }
     // An unsent draft replaces the last message ("Draft: ..."), in the theme's danger colour like the web client.
     val drafts by com.cove.chat.CoveApp.instance.draftSync.drafts.collectAsState()
     val draft = com.cove.chat.data.model.DraftLogic.rowPreview(drafts[ch.id]?.text, typing)
     Box {
         CoveListRow(
             title = name,
+            fullBleed = true,
             subtitle = draft ?: preview,
             subtitlePrefix = if (draft != null) com.cove.chat.ui.components.t("Draft:") else null,
             subtitlePrefixColor = MaterialTheme.colorScheme.error,
@@ -196,7 +194,8 @@ fun ChatListItem(
                 if (ch.unreadCount > 0) CoveBadge(ch.unreadCount, muted = muted)
             }) else null
         )
-        ChatItemMenu(menu, { menu = false }, ch, now, pinnedIds, ctl)
+        ChatItemMenu(menu, { menu = false }, ch, now, pinnedIds, ctl, onMute = { muteSheet = true })
+        if (muteSheet) MuteSheet(onDismiss = { muteSheet = false }, onPick = { d -> ctl.mute(ch, now, d) })
     }
 }
 
@@ -205,6 +204,7 @@ fun ChatListItem(
 fun ArchivedRow(count: Int, unread: Int, onClick: () -> Unit) {
     CoveListRow(
         title = "Archived ($count)",
+        fullBleed = true,
         onClick = onClick,
         leading = {
             Box(

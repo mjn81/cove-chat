@@ -42,6 +42,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import com.cove.chat.ui.components.bubbleSurface
 import androidx.compose.foundation.lazy.LazyColumn
 import com.cove.chat.ui.components.chatBackgroundPattern
 import androidx.compose.foundation.lazy.items
@@ -97,6 +99,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
@@ -277,6 +280,10 @@ fun ChatScreen(
     // In-chat search: the text, the filters (sender, dates, has link/file/media/voice) and whether their fields are shown.
     var filters by remember { mutableStateOf(com.cove.chat.data.model.SearchFilters()) }
     var filtersOpen by remember { mutableStateOf(false) }
+    // Which hit the navigator is on (0 = the newest) and whether the hits are listed instead of shown in the chat.
+    var resultPos by remember { mutableStateOf(0) }
+    var showSearchList by remember { mutableStateOf(false) }
+    var searchRun by remember { mutableStateOf(0) }
     // A message to scroll to once the search results (or settings dialog) it was picked from are gone.
     var pendingJump by remember { mutableStateOf<String?>(null) }
     var showMembers by remember { mutableStateOf(false) }
@@ -298,6 +305,23 @@ fun ChatScreen(
     val pageSize = 50
 
     fun toast(msg: String) = I18nToast.make(context, msg, Toast.LENGTH_SHORT).show()
+
+    // Mute from the chat menu and the DM profile: the lengths come from the shared MuteSheet.
+    var muteSheet by remember { mutableStateOf(false) }
+    val chatMuted = channel?.let { ChatListLogic.isMuted(it, System.currentTimeMillis()) } == true
+    /** Mutes for [durationMillis] (null = always), or lifts the mute when [unmute]. */
+    fun saveMute(durationMillis: Long?, unmute: Boolean = false) {
+        val ch = channel ?: return
+        val body = if (unmute) com.cove.chat.data.model.prefsPatchBody(clearMute = true)
+            else com.cove.chat.data.model.prefsPatchBody(
+                mutedUntil = if (durationMillis == null) ChatListLogic.MUTED_ALWAYS else ChatListLogic.muteUntil(System.currentTimeMillis(), durationMillis)
+            )
+        scope.launch {
+            api.updateChannelPrefs(ch.id, body)
+                .onSuccess { p -> channel = channel?.withPrefs(p) }
+                .onFailure { toast(it.message ?: "Couldn't save.") }
+        }
+    }
 
     /** Adds my [emoji] to [m], or takes it back when I already reacted with it. The chip changes on the server's echo. */
     fun reactTo(m: Message, emoji: String) {
@@ -667,7 +691,18 @@ fun ChatScreen(
     val pinEvents = remember(messages, pins) { com.cove.chat.data.model.PinLogic.eventsByMessage(messages, pins) }
 
     val shown = messages
-    val searchPanelOpen = searching && (filtersOpen || filters.isActive)
+    val searchPanelOpen = searching && showSearchList
+    // The on-device history index feeds the hits (cached entries at once, the scan fills in older ones).
+    val searchIndex = rememberHistoryIndex(channelId, searchRun, enabled = searching)
+    val searchResults = remember(searchIndex.entries, filters, searching) {
+        if (searching && filters.isActive) com.cove.chat.data.model.filterIndexed(searchIndex.entries, filters) else emptyList()
+    }
+    val searchPos = com.cove.chat.data.model.SearchNavLogic.clamp(resultPos, searchResults.size)
+    // The hit the navigator is on stays highlighted in the chat for as long as the search is open.
+    val searchHitId = if (searching) searchResults.getOrNull(searchPos)?.id else null
+    fun closeSearch() { searching = false; filters = com.cove.chat.data.model.SearchFilters(); filtersOpen = false; showSearchList = false; resultPos = 0 }
+    androidx.activity.compose.BackHandler(enabled = searching && !selecting) { if (showSearchList) showSearchList = false else closeSearch() }
+    LaunchedEffect(filters) { resultPos = 0 }
 
     /** Scrolls to a message and flashes it, loading older pages first when it is further back than what is shown. */
     fun jumpTo(id: String, onResult: ((found: Boolean) -> Unit)? = null) {
@@ -701,6 +736,11 @@ fun ChatScreen(
     LaunchedEffect(pendingJump, searchPanelOpen) {
         val id = pendingJump
         if (id != null && !searchPanelOpen) { pendingJump = null; jumpTo(id) }
+    }
+    // The navigator (and the first hit of a new query) scrolls the chat to the hit; typing waits a moment first.
+    LaunchedEffect(searchHitId, showSearchList) {
+        val id = searchHitId
+        if (id != null && !showSearchList) { delay(250); jumpTo(id) }
     }
 
     /** Saves [batch] to Saved Messages (created on first use) with an attribution line, reusing the forward machinery. */
@@ -790,14 +830,24 @@ fun ChatScreen(
     LaunchedEffect(showJump) { if (!showJump) newCount = 0 }
 
     var uploading by remember { mutableStateOf(false) }
+    // The picked file's progress card above the composer: shown while it uploads and for a moment once it is done.
+    var pendingUpload by remember { mutableStateOf<UploadUi?>(null) }
     fun upload(uri: android.net.Uri?, asPhoto: Boolean) {
         if (uri == null) return
         uploading = true
         val reply = replyTo
         scope.launch {
-            sendAttachment(context, uri, channelId, asPhoto, replyToId = reply?.id)
-                .onSuccess { replyTo = null }
-                .onFailure { toast(it.message ?: "Couldn't send the file.") }
+            val ui = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { describePick(context, uri) }
+            pendingUpload = ui
+            sendAttachment(context, uri, channelId, asPhoto, replyToId = reply?.id, onProgress = { s, t -> ui.report(s, t) })
+                .onSuccess {
+                    replyTo = null
+                    ui.done = true
+                    uploading = false
+                    delay(if (ui.isImage) 3500 else 2600)
+                    if (pendingUpload === ui) pendingUpload = null
+                }
+                .onFailure { pendingUpload = null; toast(it.message ?: "Couldn't send the file.") }
             uploading = false
         }
     }
@@ -986,11 +1036,14 @@ fun ChatScreen(
                 onSave = if (isSaved) null else ({ val batch = selectedMessages; selectedIds = emptySet(); saveToSaved(batch) }),
                 onEdit = { val target = selectedMessages.first(); editing = target; replyTo = null; input = bodyOf(target); selectedIds = emptySet() },
                 onDelete = { confirmDelete = true }
+            ) else if (searching) ChatSearchTopBar(
+                filters = filters, onQuery = { filters = filters.copy(query = it) },
+                onFilters = { filtersOpen = true }, onClose = ::closeSearch
             ) else Row(
                 Modifier.fillMaxWidth().height(56.dp).padding(end = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(Modifier.size(40.dp).clickable(onClick = onBack), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(48.dp).clip(CircleShape).clickable(onClick = onBack), contentAlignment = Alignment.Center) {
                     Icon(Icons.Outlined.ChevronLeft, "Back", tint = c.textPrimary, modifier = Modifier.size(26.dp).mirrorInRtl())
                 }
                 // Avatar + title open the profile (person for a DM, group profile otherwise), like the web header.
@@ -1015,11 +1068,12 @@ fun ChatScreen(
                     if (!isDm && !isSaved) Text("${channel?.members?.size ?: 0} members", color = c.textMuted, fontSize = CoveType.caption.fontSize, lineHeight = 1.2.em, maxLines = 1)
                 }
                 }
-                CoveIconButton(Icons.Outlined.Search, "Search", { searching = !searching; if (!searching) { filters = com.cove.chat.data.model.SearchFilters(); filtersOpen = false } }, iconSize = 21.dp)
+                CoveIconButton(Icons.Outlined.Search, "Search", { searching = true }, size = 48.dp, iconSize = 22.dp)
                 val botPeer = channel?.takeIf { it.isDirectMessage }?.members?.firstOrNull { it != me }?.takeIf { channel?.memberBots?.get(it) == true }
                 if (botPeer != null) Box {
                     CoveIconButton(Icons.Outlined.MoreVert, "Bot chat options", { botMenuOpen = true }, size = 48.dp, iconSize = 21.dp)
                     DropdownMenu(expanded = botMenuOpen, onDismissRequest = { botMenuOpen = false }) {
+                        DropdownMenuItem(text = { Text(if (chatMuted) "Unmute" else "Mute…") }, onClick = { botMenuOpen = false; if (chatMuted) saveMute(null, unmute = true) else muteSheet = true })
                         DropdownMenuItem(text = { Text("Export chat") }, onClick = { botMenuOpen = false; showExport = true })
                         DropdownMenuItem(text = { Text("Clear history") }, onClick = { botMenuOpen = false; botConfirm = "clear" })
                         DropdownMenuItem(text = { Text("Remove conversation") }, onClick = { botMenuOpen = false; botConfirm = "remove" })
@@ -1030,6 +1084,7 @@ fun ChatScreen(
                 if (botPeer == null && !isSaved && channel != null) Box {
                     CoveIconButton(Icons.Outlined.MoreVert, "Chat options", { exportMenuOpen = true }, size = 48.dp, iconSize = 21.dp)
                     DropdownMenu(expanded = exportMenuOpen, onDismissRequest = { exportMenuOpen = false }) {
+                        DropdownMenuItem(text = { Text(if (chatMuted) "Unmute" else "Mute…") }, onClick = { exportMenuOpen = false; if (chatMuted) saveMute(null, unmute = true) else muteSheet = true })
                         DropdownMenuItem(text = { Text("Export chat") }, onClick = { exportMenuOpen = false; showExport = true })
                     }
                 }
@@ -1047,14 +1102,15 @@ fun ChatScreen(
         }
 
         if (searching) {
-            Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                CoveTextField(filters.query, { filters = filters.copy(query = it) }, Modifier.weight(1f), placeholder = "Search...", height = 36.dp)
-                CoveButton(
-                    if (filters.count > 0) com.cove.chat.ui.components.t("Filters") + " (${filters.count})" else "Filters", { filtersOpen = !filtersOpen },
-                    variant = if (filtersOpen || filters.count > 0) ButtonVariant.Default else ButtonVariant.Secondary, size = ButtonSize.Sm
-                )
-            }
-            if (filtersOpen) MessageSearchFilters(channel, me, ::nameOf, filters, onChange = { filters = it })
+            ChatSearchNavigator(
+                filters = filters, total = searchResults.size, position = searchPos, scanning = searchIndex.scanning, listOpen = showSearchList,
+                onOlder = { resultPos = com.cove.chat.data.model.SearchNavLogic.older(searchPos, searchResults.size) },
+                onNewer = { resultPos = com.cove.chat.data.model.SearchNavLogic.newer(searchPos, searchResults.size) },
+                onToggleList = { showSearchList = !showSearchList }
+            )
+            if (filtersOpen) ChatSearchFilterSheet(
+                channel, ::nameOf, { channel?.memberAvatars?.get(it) }, filters, onChange = { filters = it }, onDismiss = { filtersOpen = false }
+            )
         }
 
         // Persistent voice-note player (shown while a voice note is loaded), like the web top player bar
@@ -1079,19 +1135,29 @@ fun ChatScreen(
 
         // Messages (reversed: index 0 is the newest, drawn at the bottom)
         Box(Modifier.weight(1f).fillMaxWidth()) {
+        // The wallpaper is its own layer behind the list, baked once; it does not scroll or recompose with the messages.
+        com.cove.chat.ui.components.ChatWallpaperLayer(Modifier.fillMaxSize())
         LazyColumn(
             state = listState,
             reverseLayout = true,
-            modifier = Modifier.fillMaxSize().chatBackgroundPattern()
+            modifier = Modifier.fillMaxSize()
         ) {
             items(shown.size, key = { shown[it].id }) { i ->
                 val m = shown[i]
                 val older = shown.getOrNull(i + 1)
                 val newDay = older == null || older.localDate() != m.localDate()
+                val bubblesOn = com.cove.chat.ui.components.MessageLayoutSettings.bubbles
                 val sameBlock = older != null && !newDay && older.senderId == m.senderId &&
-                    ((parseInstant(m.sentAt)?.epochSecond ?: 0) - (parseInstant(older.sentAt)?.epochSecond ?: 0)) < 300
+                    ((parseInstant(m.sentAt)?.epochSecond ?: 0) - (parseInstant(older.sentAt)?.epochSecond ?: 0)) < 300 &&
+                    // In bubbles a reply starts a new block, like the web feed.
+                    !(bubblesOn && m.replyToId != null)
+                val newer = shown.getOrNull(i - 1)
+                val isLastOfBlock = newer == null || !(
+                    newer.senderId == m.senderId && newer.localDate() == m.localDate() && newer.replyToId == null && firstUnread?.id != newer.id &&
+                        ((parseInstant(newer.sentAt)?.epochSecond ?: 0) - (parseInstant(m.sentAt)?.epochSecond ?: 0)) < 300
+                    )
                 Column(Modifier.fillMaxWidth()) {
-                    if (newDay) m.localDate()?.let { DaySeparator(dayLabel(it)) }
+                    if (newDay) m.localDate()?.let { DaySeparator(dayLabel(it).let { s -> if (s == "Today" || s == "Yesterday") s else com.cove.chat.ui.components.ltr(s) }) }
                     val startsUnread = firstUnread?.id == m.id
                     if (startsUnread) unreadAnchor?.let { UnreadDivider(it.count) }
                     MessageRow(
@@ -1112,6 +1178,7 @@ fun ChatScreen(
                         },
                         avatarId = channel?.memberAvatars?.get(m.senderId),
                         showHeader = !sameBlock || startsUnread,
+                        bubbles = bubblesOn, isDm = isDm || isSaved, last = isLastOfBlock,
                         seen = seenInfo[m.id],
                         seenName = { id -> nameOf(id) },
                         seenAvatar = { id -> channel?.memberAvatars?.get(id) },
@@ -1119,7 +1186,7 @@ fun ChatScreen(
                         onToggleSeen = { seenOpenId = if (seenOpenId == m.id) null else m.id },
                         selected = m.id in selectedIds,
                         selecting = selecting,
-                        highlighted = highlightId == m.id,
+                        highlighted = highlightId == m.id || searchHitId == m.id,
                         quoted = m.replyToId?.let { rid -> messages.firstOrNull { it.id == rid } },
                         quotedAuthor = m.replyToId?.let { rid -> messages.firstOrNull { it.id == rid }?.let { nameOf(it.senderId) } },
                         keyVersion = keyVersion,
@@ -1127,6 +1194,7 @@ fun ChatScreen(
                         document = channel?.isSystemChat == true,
                         mentionsMe = MentionLogic.mentionsMe(m, me),
                         strongMentions = strongMentionNames,
+                        highlightTerm = if (searchHitId == m.id) filters.query.trim() else "",
                         onOpenChat = onOpenChat,
                         onInvite = { inviteDialog = it },
                         onMention = { u -> mentionMembers.firstOrNull { it.username.equals(u, ignoreCase = true) }?.let { profileMention = it } },
@@ -1235,9 +1303,12 @@ fun ChatScreen(
             else ReactionWhoDialog(live, ::nameOf) { whoTarget = null }
         }
         if (searchPanelOpen) {
-            MessageSearchResults(
-                channelId, filters, ::nameOf,
-                onJump = { id -> pendingJump = id; searching = false; filtersOpen = false; filters = com.cove.chat.data.model.SearchFilters() },
+            ChatSearchResultList(
+                results = searchResults, current = searchPos, filters = filters, scanning = searchIndex.scanning,
+                complete = searchIndex.complete, failed = searchIndex.failed,
+                nameOf = ::nameOf, avatarOf = { channel?.memberAvatars?.get(it) },
+                onPick = { i -> resultPos = i; showSearchList = false },
+                onScanOlder = { searchRun++ },
                 modifier = Modifier.fillMaxSize()
             )
         }
@@ -1269,6 +1340,11 @@ fun ChatScreen(
         if (typingText.isNotEmpty()) TypingIndicatorRow(typingText)
         LinkPreviewChip(composerPreview.state, onDismiss = { composerPreview.dismiss() })
         if (com.cove.chat.data.model.SlowModeLogic.isOn(channel) && channel?.isSystemChat != true) SlowModeHint(channel?.slowModeSeconds ?: 0, slowRemaining)
+        pendingUpload?.let { u ->
+            Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), contentAlignment = Alignment.Center) {
+                if (u.isImage) ImageUploadCard(u, onClose = { pendingUpload = null }) else FileUploadPill(u)
+            }
+        }
 
         if (channel?.isSystemChat == true) {
             androidx.compose.foundation.layout.Box(
@@ -1367,6 +1443,7 @@ fun ChatScreen(
     reportTarget?.let { m ->
         ReportDialog(onDismiss = { reportTarget = null }, channel = channel, message = m, chatMessages = messages)
     }
+    if (muteSheet && !showProfile) MuteSheet(onDismiss = { muteSheet = false }, onPick = { d -> saveMute(d) })
     if (showExport) channel?.let { ch -> com.cove.chat.ui.screens.ExportChatDialog(ch, me, onDismiss = { showExport = false }) }
     if (showProfile) {
         val peer = channel?.members?.firstOrNull { it != me }
@@ -1383,16 +1460,8 @@ fun ChatScreen(
                 onCall = { video -> showProfile = false; onCallIn(channelId, title, video) },
                 onWhisper = { showProfile = false; onStartWhisper(peer, title) },
                 onSearch = { showProfile = false; searching = true },
-                onToggleMute = {
-                    val ch = channel
-                    if (ch != null) scope.launch {
-                        val body = if (com.cove.chat.ui.screens.ChatListLogic.isMuted(ch, System.currentTimeMillis())) com.cove.chat.data.model.prefsPatchBody(clearMute = true)
-                            else com.cove.chat.data.model.prefsPatchBody(mutedUntil = com.cove.chat.ui.screens.ChatListLogic.MUTED_ALWAYS)
-                        api.updateChannelPrefs(ch.id, body)
-                            .onSuccess { p -> channel = channel?.withPrefs(p) }
-                            .onFailure { toast(it.message ?: "Couldn't save.") }
-                    }
-                },
+                onMute = { d -> saveMute(d) },
+                onUnmute = { saveMute(null, unmute = true) },
                 onExport = { showProfile = false; showExport = true },
                 // The app removes or clears a conversation only for bots.
                 onClearHistory = if (peerIsBot) ({ showProfile = false; botConfirm = "clear" }) else null,
@@ -1511,20 +1580,21 @@ fun ChatScreen(
     }
 }
 
-/** "Today" pill between two hairlines. */
+/** "Today" pill between two hairlines (Rows), or a translucent card pill that reads on the wallpaper (bubbles). */
 @Composable
 internal fun DaySeparator(label: String) {
     val c = CoveTheme.extendedColors
+    val bubbles = com.cove.chat.ui.components.MessageLayoutSettings.bubbles
     // Web: a 1px border-border/50 rule with a bg-background pill (border-border/50) centred on it.
     val hairline = c.border.copy(alpha = 0.5f)
     Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 24.dp), contentAlignment = Alignment.Center) {
-        Box(Modifier.fillMaxWidth().height(1.dp).background(hairline))
+        if (!bubbles) Box(Modifier.fillMaxWidth().height(1.dp).background(hairline))
         Text(
-            label, color = c.textMuted, fontSize = CoveType.caption.fontSize, fontWeight = FontWeight.SemiBold,
+            label, color = if (bubbles) c.textPrimary.copy(alpha = 0.7f) else c.textMuted, fontSize = CoveType.caption.fontSize, fontWeight = FontWeight.SemiBold,
             modifier = Modifier
                 .clip(CircleShape)
-                .background(c.chatCanvas)
-                .border(1.dp, hairline, CircleShape)
+                .background(if (bubbles) c.card.copy(alpha = 0.7f) else c.chatCanvas)
+                .border(1.dp, if (bubbles) c.border.copy(alpha = 0.4f) else hairline, CircleShape)
                 .padding(horizontal = 12.dp, vertical = 2.dp)
         )
     }
@@ -1591,6 +1661,10 @@ private fun MessageRow(
     onBotPress: (customId: String) -> Unit,
     avatarId: String?,
     showHeader: Boolean,
+    /** Chat bubbles instead of the flat rows; [isDm] hides names and avatars, [last] is the newest bubble of its block (avatar, tail). */
+    bubbles: Boolean = false,
+    isDm: Boolean = false,
+    last: Boolean = true,
     selected: Boolean,
     selecting: Boolean,
     highlighted: Boolean,
@@ -1617,7 +1691,8 @@ private fun MessageRow(
     document: Boolean = false,
     // The message mentions the reader (named, @everyone or @here): tinted row with an accent bar, own @name drawn stronger.
     mentionsMe: Boolean = false,
-    strongMentions: Set<String> = emptySet()
+    strongMentions: Set<String> = emptySet(),
+    highlightTerm: String = ""
 ) {
     val c = CoveTheme.extendedColors
     // keyVersion forces a re-decrypt once the channel key has arrived over the socket.
@@ -1627,7 +1702,9 @@ private fun MessageRow(
     val density = androidx.compose.ui.platform.LocalDensity.current
     val trigger = with(density) { 64.dp.toPx() }
     val maxDrag = with(density) { 96.dp.toPx() }
-    val swipe = remember { androidx.compose.animation.core.Animatable(0f) }
+    // The pull is plain state written the moment a drag event arrives (not through a coroutine): letting go reads the
+    // value the finger actually left, and the spring back starts from it.
+    val swipe = remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
     val swipeScope = rememberCoroutineScope()
     val sign = if (com.cove.chat.ui.components.AppLanguage.isRtl) -1f else 1f
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
@@ -1637,93 +1714,25 @@ private fun MessageRow(
         if (highlighted) primary.copy(alpha = 0.2f) else Color.Transparent,
         androidx.compose.animation.core.tween(350), label = "jumpFlash"
     )
-    Box(Modifier.fillMaxWidth()) {
-    SwipeIndicator(swipe.value, trigger, sign, Modifier.matchParentSize())
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .offset { androidx.compose.ui.unit.IntOffset(swipe.value.toInt(), 0) }
-            .pointerInput(sign) {
-                detectHorizontalDragGestures(
-                    onDragEnd = {
-                        val action = SwipeLogic.action(swipe.value, trigger, sign)
-                        crossed = false
-                        swipeScope.launch {
-                            when (action) {
-                                SwipeLogic.Action.Reply -> onReply()
-                                SwipeLogic.Action.Forward -> onForward()
-                                SwipeLogic.Action.None -> Unit
-                            }
-                            swipe.animateTo(0f)
-                        }
-                    },
-                    onDragCancel = { crossed = false; swipeScope.launch { swipe.animateTo(0f) } }
-                ) { change, drag ->
-                    change.consume()
-                    swipeScope.launch {
-                        val next = (swipe.value + drag * 0.7f).coerceIn(-maxDrag, maxDrag)
-                        swipe.snapTo(next)
-                        // One tick per crossing of the point where letting go triggers reply / forward.
-                        val over = SwipeLogic.isPast(next, trigger)
-                        if (SwipeLogic.crossedUp(crossed, over)) haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
-                        crossed = over
-                    }
-                }
-            }
-            .background(if (selected) c.accent.copy(alpha = 0.35f) else flash)
-            .then(
-                if (!mentionsMe) Modifier else Modifier.drawBehind {
-                    drawRect(MENTION_ROW_COLOR.copy(alpha = 0.12f))
-                    val bar = 3.dp.toPx()
-                    val x = if (layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl) size.width - bar else 0f
-                    drawRect(MENTION_ROW_COLOR, topLeft = androidx.compose.ui.geometry.Offset(x, 0f), size = androidx.compose.ui.geometry.Size(bar, size.height))
-                }
-            )
-            .combinedClickable(onClick = onTap, onLongClick = onLongPress)
-            .padding(horizontal = 16.dp, vertical = if (showHeader) 6.dp else 1.dp)
-    ) {
-        Row(Modifier.fillMaxWidth()) {
-            Box(Modifier.width(42.dp)) {
-                if (selecting) SelectCheck(selected, Modifier.padding(top = 2.dp)) else if (showHeader) UserAvatar(m.senderId, size = 32.dp, avatarId = avatarId)
-            }
-            Column(Modifier.weight(1f)) {
-                if (showHeader) {
-                    Row(verticalAlignment = Alignment.Bottom) {
-                        Text(author, color = c.textPrimary, fontSize = CoveType.body.fontSize, fontWeight = FontWeight.Bold)
-                        if (isBot) { Spacer(Modifier.width(6.dp)); com.cove.chat.ui.components.BotBadge(Modifier.align(Alignment.CenterVertically)) }
-                        if (remoteDomain != null) { Spacer(Modifier.width(6.dp)); com.cove.chat.ui.components.RemoteBadge(remoteDomain, Modifier.align(Alignment.CenterVertically)) }
-                        Spacer(Modifier.width(8.dp))
-                        Text(m.timeLabel(), color = c.textMuted, fontSize = CoveType.caption.fontSize)
-                    }
-                }
-                if (m.replyToId != null) {
-                    // Same look as the composer's reply strip; tapping jumps to the original.
-                    Row(
-                        Modifier
-                            .padding(vertical = 3.dp)
-                            .height(androidx.compose.foundation.layout.IntrinsicSize.Min)
-                            .clip(CoveShapes.md)
-                            .background(c.card)
-                            .clickable(onClick = onQuoteClick)
-                            .padding(end = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(Modifier.width(3.dp).fillMaxHeight().background(MaterialTheme.colorScheme.primary))
-                        Spacer(Modifier.width(8.dp))
-                        Column(Modifier.padding(vertical = 6.dp)) {
-                            Text(quotedAuthor ?: "Original message", color = MaterialTheme.colorScheme.primary, fontSize = CoveType.caption.fontSize, fontWeight = FontWeight.Bold, maxLines = 1)
-                            Text(quoted?.let { bodyOf(it) } ?: "Tap to find the original", color = c.textMuted, fontSize = CoveType.caption.fontSize, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
-                    }
-                }
-                val fileMeta = remember(m.id, m.ciphertext, keyVersion) { m.fileMeta() }
-                // Delivery to the other server of a federated DM (own messages only): "delivered" is the tick at the
-                // end of the last text line, "pending"/"failed" render as their own little row below the bubble.
-                val delivery = deliveryDomain?.let { d -> m.delivery.takeIf { it.isNotBlank() }?.let { s -> d to s } }
-                val plainTextFlow = fileMeta == null && m.type != "invite" && m.type != "bot" && m.type != "sticker" && m.type != "poll" &&
-                    !(m.type == "text" && com.cove.chat.emoji.StickerLogic.parseShare(text) != null) &&
-                    com.cove.chat.data.remote.ApiStandard.isKnownMessageType(m.type) &&
-                    emojiClass is com.cove.chat.emoji.EmojiMessageClass.Normal
+    val own = m.senderId == me
+    val bubbleFg = com.cove.chat.ui.components.bubbleText(c, own)
+    val bubbleLink = if (own) bubbleFg else c.link
+    val lastLine = com.cove.chat.ui.components.rememberLastLine(m.id to text)
+    val fileMeta = remember(m.id, m.ciphertext, keyVersion) { m.fileMeta()?.let { fm -> fm.copy(mime = resolveMime(fm.mime, fm.name)) } }
+    // Delivery to the other server of a federated DM (own messages only): "delivered" is the tick at the
+    // end of the last text line, "pending"/"failed" render as their own little row below the bubble.
+    val delivery = deliveryDomain?.let { d -> m.delivery.takeIf { it.isNotBlank() }?.let { s -> d to s } }
+    val plainTextFlow = fileMeta == null && m.type != "invite" && m.type != "bot" && m.type != "sticker" && m.type != "poll" &&
+        !(m.type == "text" && com.cove.chat.emoji.StickerLogic.parseShare(text) != null) &&
+        com.cove.chat.data.remote.ApiStandard.isKnownMessageType(m.type) &&
+        emojiClass is com.cove.chat.emoji.EmojiMessageClass.Normal
+    // Seen / sent ticks stay where they are while the bubble content slides.
+    val stay = Modifier
+        .offset { androidx.compose.ui.unit.IntOffset(-swipe.floatValue.toInt(), 0) }
+        // ... and fade out before the sliding text can reach them, back in as the bubble springs home.
+        .graphicsLayer { alpha = (1f - kotlin.math.abs(swipe.floatValue) / (trigger * 0.4f)).coerceIn(0f, 1f) }
+    @Composable
+    fun TypeContent() {
                 if (fileMeta != null) {
                     when (m.type) {
                         "voice" -> VoiceBubble(m.channelId, fileMeta, keyVersion, author)
@@ -1731,10 +1740,10 @@ private fun MessageRow(
                         else -> when {
                             fileMeta.mime.startsWith("video/") -> VideoBubble(m.channelId, fileMeta, keyVersion)
                             // Music and other audio files play inline like voice notes; "send as file" keeps the card.
-                            isInlineAudio(fileMeta.mime) && fileMeta.asDocument != true -> VoiceBubble(m.channelId, fileMeta, keyVersion, fileMeta.name)
+                            isInlineAudio(fileMeta.mime) && fileMeta.asDocument != true -> AudioFileBubble(m.channelId, fileMeta, keyVersion)
                             com.cove.chat.emoji.GifLogic.opensAsGif(fileMeta.gif, fileMeta.mime, fileMeta.size, fileMeta.asDocument) -> GifBubble(m.channelId, fileMeta, keyVersion)
                             isThemeFile(fileMeta) -> ThemeFileCard(m.channelId, fileMeta, keyVersion)
-                            else -> FileBubble(m.channelId, fileMeta, keyVersion)
+                            else -> FileBubble(m.channelId, fileMeta, keyVersion, date = m.timeLabel())
                         }
                     }
                 } else if (m.type == "invite") {
@@ -1768,15 +1777,26 @@ private fun MessageRow(
                 } else if (emojiClass !is com.cove.chat.emoji.EmojiMessageClass.Normal && m.type == "text") {
                     // One animated emoji, or up to three jumbo ones: large, no bubble, tap replays the animation.
                     com.cove.chat.emoji.BigEmojiMessage(emojiClass, text)
+                } else if (bubbles) {
+                    // The time and ticks are the bubble's meta (see BubbleBody), so the text carries no end badge.
+                    MessageText(
+                        text, color = bubbleFg, fontSize = CoveType.body.fontSize, linkColor = bubbleLink,
+                        onMention = onMention, onInvite = onInvite, onLongPress = onLongPress,
+                        document = document,
+                        strongMentions = if (mentionsMe) strongMentions else emptySet(),
+                        highlightTerm = highlightTerm,
+                        onTextLayout = { lastLine.layout = it }
+                    )
                 } else Row(verticalAlignment = Alignment.Bottom) {
                     MessageText(
-                        text, color = c.textPrimary, fontSize = CoveType.body.fontSize, linkColor = MaterialTheme.colorScheme.primary,
+                        text, color = c.textPrimary, fontSize = CoveType.body.fontSize, linkColor = CoveTheme.extendedColors.link,
                         modifier = Modifier.weight(1f, fill = false), onMention = onMention, onInvite = onInvite, onLongPress = onLongPress,
                         document = document,
                         strongMentions = if (mentionsMe) strongMentions else emptySet(),
+                        highlightTerm = highlightTerm,
                         endBadge = when {
-                            delivery?.second == "delivered" -> ({ com.cove.chat.ui.components.DeliveryTick(delivery!!.first) })
-                            seen != null -> ({ SeenTicks(seen, onToggleSeen) })
+                            delivery?.second == "delivered" -> ({ Box(stay) { com.cove.chat.ui.components.DeliveryTick(delivery!!.first) } })
+                            seen != null -> ({ Box(stay) { SeenTicks(seen, onToggleSeen) } })
                             else -> null
                         }
                     )
@@ -1789,19 +1809,233 @@ private fun MessageRow(
                 if (fileMeta == null) InviteLinks.code(text)?.let { InviteCard(it, onOpenChat, Modifier.padding(top = 6.dp)) }
                 // Link preview card: decrypted from the message's own `preview` field, never fetched by the reader.
                 if (m.type == "text" && m.preview != null) MessageLinkPreview(m.channelId, text, m.preview, keyVersion, Modifier.padding(top = 6.dp))
-                if (delivery != null && !(delivery.second == "delivered" && plainTextFlow)) {
-                    com.cove.chat.ui.components.DeliveryStatusLine(
-                        domain = delivery.first, state = delivery.second, error = m.deliveryError,
-                        modifier = Modifier.padding(top = 2.dp)
-                    )
+    }
+
+    @Composable
+    fun BubbleContent() {
+        val claim: com.cove.chat.ui.components.BubbleClaim? = when {
+            fileMeta != null -> when {
+                m.type == "voice" -> com.cove.chat.ui.components.BubbleClaim.Inline
+                m.type == "video" || fileMeta.mime.startsWith("video/") -> com.cove.chat.ui.components.BubbleClaim.Bare
+                isInlineAudio(fileMeta.mime) && fileMeta.asDocument != true -> com.cove.chat.ui.components.BubbleClaim.Inline
+                com.cove.chat.emoji.GifLogic.opensAsGif(fileMeta.gif, fileMeta.mime, fileMeta.size, fileMeta.asDocument) -> com.cove.chat.ui.components.BubbleClaim.Bleed
+                isThemeFile(fileMeta) -> com.cove.chat.ui.components.BubbleClaim.Inline
+                fileMeta.mime.startsWith("image/") && !fileMeta.mime.contains("svg") -> com.cove.chat.ui.components.BubbleClaim.Bleed
+                else -> com.cove.chat.ui.components.BubbleClaim.Inline
+            }
+            m.type == "invite" || m.type == "bot" || m.type == "poll" -> com.cove.chat.ui.components.BubbleClaim.Inline
+            m.type == "sticker" -> com.cove.chat.ui.components.BubbleClaim.Bare
+            m.type == "text" && com.cove.chat.emoji.StickerLogic.parseShare(text) != null -> com.cove.chat.ui.components.BubbleClaim.Inline
+            !com.cove.chat.data.remote.ApiStandard.isKnownMessageType(m.type) -> null
+            emojiClass !is com.cove.chat.emoji.EmojiMessageClass.Normal && m.type == "text" -> com.cove.chat.ui.components.BubbleClaim.Bare
+            else -> null
+        }
+        val bleed = claim == com.cove.chat.ui.components.BubbleClaim.Bleed
+        val grouped = !showHeader
+        val tail = last && claim != com.cove.chat.ui.components.BubbleClaim.Bare && !bleed
+        val shape = remember(own, grouped, tail) { com.cove.chat.ui.components.BubbleShape(own, grouped, tail) }
+        val hasChips = m.reactions.isNotEmpty()
+        val showName = !own && !isDm && showHeader
+        val hasHeader = showName || m.replyToId != null
+        val placement = when {
+            bleed -> com.cove.chat.ui.components.MetaPlacement.None
+            claim == null && plainTextFlow && m.type == "text" -> com.cove.chat.ui.components.MetaPlacement.Flow
+            else -> com.cove.chat.ui.components.MetaPlacement.Row
+        }
+        val metaColor = if (claim == com.cove.chat.ui.components.BubbleClaim.Bare) c.textMuted else com.cove.chat.ui.components.bubbleMetaColor(c, own)
+        val accent = if (own) bubbleFg else c.link
+        val timeContent: @Composable () -> Unit = {
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                val tone = com.cove.chat.ui.components.LocalBubbleMeta.current ?: metaColor
+                if (m.editedAt != null) Text("(edited)", color = tone, fontSize = 11.sp, maxLines = 1)
+                Text(com.cove.chat.ui.components.ltr(m.timeLabel()), color = tone, fontSize = 11.sp, maxLines = 1)
+                when {
+                    delivery?.second == "delivered" -> com.cove.chat.ui.components.DeliveryTick(delivery.first)
+                    seen != null -> SeenTicks(seen, onToggleSeen)
                 }
-                // Files, voice notes and the like have no text line to carry the ticks: they get a row of their own.
-                if (seen != null && !plainTextFlow) SeenTicks(seen, onToggleSeen, Modifier.padding(top = 2.dp))
-                if (seen != null) SeenFooter(seen, seenName, seenExpanded, onToggleSeen, avatarOf = seenAvatar)
-                ReactionChips(m.reactions, onToggleReaction, onShowWho)
+            }
+        }
+        val maxBubble = (androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp * 0.85f).dp
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .offset { androidx.compose.ui.unit.IntOffset(swipe.floatValue.toInt(), 0) }
+                .combinedClickable(onClick = onTap, onLongClick = onLongPress)
+                .padding(start = 8.dp, end = 8.dp, top = if (grouped) 3.dp else 7.dp, bottom = 3.dp)
+        ) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+                if (selecting) Box(Modifier.width(34.dp).padding(start = 4.dp, bottom = 6.dp)) { SelectCheck(selected) }
+                Row(
+                    Modifier.weight(1f),
+                    horizontalArrangement = if (own) Arrangement.End else Arrangement.Start,
+                    verticalAlignment = Alignment.Bottom
+                ) {
+                    // Others sit on the leading side; in groups the avatar stands beside the last bubble of a block.
+                    if (!own && !isDm) Box(Modifier.width(40.dp)) { if (last) UserAvatar(m.senderId, size = 32.dp, avatarId = avatarId) }
+                    Column(Modifier.widthIn(max = maxBubble), horizontalAlignment = if (own) Alignment.End else Alignment.Start) {
+                        Box(
+                            (if (bleed) Modifier.width(280.dp) else Modifier)
+                                .then(if (claim == com.cove.chat.ui.components.BubbleClaim.Bare) Modifier else Modifier.bubbleSurface(shape, com.cove.chat.ui.components.bubbleFill(c, own), com.cove.chat.ui.components.bubbleShadow(c)))
+                                .then(if (bleed) Modifier.clip(shape) else Modifier)
+                                .padding(com.cove.chat.ui.components.bubblePadding(claim))
+                        ) {
+                            com.cove.chat.ui.components.ProvideBubble(
+                                com.cove.chat.ui.components.BubbleScope(own, claim, hasHeader, timeContent, overlayTime = !hasChips),
+                                metaColor
+                            ) {
+                                val inset = if (bleed) Modifier.padding(horizontal = 14.dp, vertical = 8.dp) else Modifier
+                                com.cove.chat.ui.components.BubbleBody(
+                                    placement = placement, lastLine = lastLine,
+                                    header = if (!hasHeader) null else ({
+                                        Column(inset) {
+                                            if (showName) Row(verticalAlignment = Alignment.CenterVertically) {
+                                                Text(
+                                                    author, color = com.cove.chat.ui.components.senderNameColor(m.senderId, c.dark), fontSize = 13.sp,
+                                                    fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                                    style = androidx.compose.ui.text.TextStyle(textDirection = androidx.compose.ui.text.style.TextDirection.Content)
+                                                )
+                                                if (isBot) { Spacer(Modifier.width(6.dp)); com.cove.chat.ui.components.BotBadge() }
+                                                if (remoteDomain != null) { Spacer(Modifier.width(6.dp)); com.cove.chat.ui.components.RemoteBadge(remoteDomain) }
+                                            }
+                                            if (m.replyToId != null) {
+                                                // An accent bar plus the original's name and text: no box inside the bubble.
+                                                Row(
+                                                    Modifier.padding(vertical = 2.dp).height(androidx.compose.foundation.layout.IntrinsicSize.Min).clickable(onClick = onQuoteClick)
+                                                ) {
+                                                    Box(Modifier.width(3.dp).fillMaxHeight().clip(androidx.compose.foundation.shape.RoundedCornerShape(2.dp)).background(accent))
+                                                    Column(Modifier.padding(start = 8.dp)) {
+                                                        Text(quotedAuthor ?: "Original message", color = accent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, style = androidx.compose.ui.text.TextStyle(textDirection = androidx.compose.ui.text.style.TextDirection.Content))
+                                                        Text(quoted?.let { bodyOf(it) } ?: "Tap to find the original", color = bubbleFg.copy(alpha = 0.8f), fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, style = androidx.compose.ui.text.TextStyle(textDirection = androidx.compose.ui.text.style.TextDirection.Content))
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }),
+                                    chips = if (!hasChips) null else ({
+                                        Box(inset) { ReactionChips(m.reactions, onToggleReaction, onShowWho, ownBubble = own) }
+                                    }),
+                                    meta = timeContent,
+                                    main = { Column { TypeContent() } }
+                                )
+                            }
+                        }
+                        // Waiting / failed delivery to the other server, and who has seen it, sit under the bubble.
+                        if (delivery != null && delivery.second != "delivered") {
+                            com.cove.chat.ui.components.DeliveryStatusLine(
+                                domain = delivery.first, state = delivery.second, error = m.deliveryError, modifier = Modifier.padding(top = 2.dp)
+                            )
+                        }
+                        if (seen != null) SeenFooter(seen, seenName, seenExpanded, onToggleSeen, avatarOf = seenAvatar)
+                    }
+                }
             }
         }
     }
+
+    // The outer box never moves: it carries the selected / jump / mention washes edge to edge, so the highlight stays
+    // put (and adjacent selected rows join into one band) while the content slides, and it owns the drag so the
+    // finger's position is not measured against a box that moves under it.
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .background(if (selected) primary.copy(alpha = 0.16f) else flash)
+            .then(
+                if (!mentionsMe) Modifier else Modifier.drawBehind {
+                    drawRect(MENTION_ROW_COLOR.copy(alpha = 0.12f))
+                    val bar = 3.dp.toPx()
+                    val x = if (layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl) size.width - bar else 0f
+                    drawRect(MENTION_ROW_COLOR, topLeft = androidx.compose.ui.geometry.Offset(x, 0f), size = androidx.compose.ui.geometry.Size(bar, size.height))
+                }
+            )
+            .then(
+                // No swipe while picking messages: a tap toggles, a drag would only fight the selection.
+                if (selecting) Modifier else Modifier.pointerInput(sign, trigger) {
+                    detectHorizontalDragGestures(
+                        onDragStart = { crossed = false },
+                        onDragEnd = {
+                            val action = SwipeLogic.action(swipe.floatValue, trigger, sign)
+                            crossed = false
+                            swipeScope.launch {
+                                when (action) {
+                                    SwipeLogic.Action.Reply -> onReply()
+                                    SwipeLogic.Action.Forward -> onForward()
+                                    SwipeLogic.Action.None -> Unit
+                                }
+                                androidx.compose.animation.core.animate(swipe.floatValue, 0f, animationSpec = androidx.compose.animation.core.spring(stiffness = androidx.compose.animation.core.Spring.StiffnessMedium)) { v, _ -> swipe.floatValue = v }
+                            }
+                        },
+                        onDragCancel = {
+                            crossed = false
+                            swipeScope.launch { androidx.compose.animation.core.animate(swipe.floatValue, 0f) { v, _ -> swipe.floatValue = v } }
+                        }
+                    ) { change, drag ->
+                        change.consume()
+                        val next = SwipeLogic.next(swipe.floatValue, drag, maxDrag)
+                        swipe.floatValue = next
+                        // One tick per crossing of the point where letting go triggers reply / forward.
+                        val over = SwipeLogic.isPast(next, trigger)
+                        if (SwipeLogic.crossedUp(crossed, over)) haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                        crossed = over
+                    }
+                }
+            )
+    ) {
+    SwipeIndicator(swipe.floatValue, trigger, sign, Modifier.matchParentSize())
+    if (!bubbles) Box(
+        Modifier
+            .fillMaxWidth()
+            .offset { androidx.compose.ui.unit.IntOffset(swipe.floatValue.toInt(), 0) }
+            .combinedClickable(onClick = onTap, onLongClick = onLongPress)
+            .padding(horizontal = 16.dp, vertical = if (showHeader) 6.dp else 1.dp)
+    ) {
+        Row(Modifier.fillMaxWidth()) {
+            Box(Modifier.width(42.dp)) {
+                if (selecting) SelectCheck(selected, Modifier.padding(top = 2.dp)) else if (showHeader) UserAvatar(m.senderId, size = 32.dp, avatarId = avatarId)
+            }
+            Column(Modifier.weight(1f)) {
+                if (showHeader) {
+                    Row(verticalAlignment = Alignment.Bottom) {
+                        Text(author, color = c.textPrimary, fontSize = CoveType.body.fontSize, fontWeight = FontWeight.Bold)
+                        if (isBot) { Spacer(Modifier.width(6.dp)); com.cove.chat.ui.components.BotBadge(Modifier.align(Alignment.CenterVertically)) }
+                        if (remoteDomain != null) { Spacer(Modifier.width(6.dp)); com.cove.chat.ui.components.RemoteBadge(remoteDomain, Modifier.align(Alignment.CenterVertically)) }
+                        Spacer(Modifier.width(8.dp))
+                        Text(com.cove.chat.ui.components.ltr(m.timeLabel()), color = c.textMuted, fontSize = CoveType.caption.fontSize)
+                    }
+                }
+                if (m.replyToId != null) {
+                    // Same look as the composer's reply strip; tapping jumps to the original.
+                    Row(
+                        Modifier
+                            .padding(vertical = 3.dp)
+                            .height(androidx.compose.foundation.layout.IntrinsicSize.Min)
+                            .clip(CoveShapes.md)
+                            .background(c.card)
+                            .clickable(onClick = onQuoteClick)
+                            .padding(end = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(Modifier.width(3.dp).fillMaxHeight().background(MaterialTheme.colorScheme.primary))
+                        Spacer(Modifier.width(8.dp))
+                        Column(Modifier.padding(vertical = 6.dp)) {
+                            Text(quotedAuthor ?: "Original message", color = MaterialTheme.colorScheme.primary, fontSize = CoveType.caption.fontSize, fontWeight = FontWeight.Bold, maxLines = 1, style = androidx.compose.ui.text.TextStyle(textDirection = androidx.compose.ui.text.style.TextDirection.Content))
+                            Text(quoted?.let { bodyOf(it) } ?: "Tap to find the original", color = c.textMuted, fontSize = CoveType.caption.fontSize, maxLines = 1, overflow = TextOverflow.Ellipsis, style = androidx.compose.ui.text.TextStyle(textDirection = androidx.compose.ui.text.style.TextDirection.Content))
+                        }
+                    }
+                }
+                TypeContent()
+                if (delivery != null && !(delivery.second == "delivered" && plainTextFlow)) {
+                    com.cove.chat.ui.components.DeliveryStatusLine(
+                        domain = delivery.first, state = delivery.second, error = m.deliveryError,
+                        modifier = Modifier.padding(top = 2.dp).then(stay)
+                    )
+                }
+                // Files, voice notes and the like have no text line to carry the ticks: they get a row of their own.
+                if (seen != null && !plainTextFlow) SeenTicks(seen, onToggleSeen, Modifier.padding(top = 2.dp).then(stay))
+                if (seen != null) Box(stay) { SeenFooter(seen, seenName, seenExpanded, onToggleSeen, avatarOf = seenAvatar) }
+                ReactionChips(m.reactions, onToggleReaction, onShowWho)
+            }
+        }
+    } else BubbleContent()
     }
 }
 

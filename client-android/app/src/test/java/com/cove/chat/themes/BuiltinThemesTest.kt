@@ -6,8 +6,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class BuiltinThemesTest {
-    @Test fun elevenThemesWithUniqueIdsAndCoveFirst() {
-        assertEquals(11, BuiltinThemes.ALL.size)
+    @Test fun twelveThemesWithUniqueIdsAndCoveFirst() {
+        assertEquals(12, BuiltinThemes.ALL.size)
         assertEquals(BuiltinThemes.ALL.size, BuiltinThemes.ALL.map { it.id }.toSet().size)
         assertEquals("cove", BuiltinThemes.ALL.first().id)
     }
@@ -30,21 +30,48 @@ class BuiltinThemesTest {
         assertEquals(ThemeMode.Light, BuiltinThemes.resolve(BuiltinThemes.byId("paper")!!, ThemeMode.Dark).mode)
     }
 
-    @Test fun coveMatchesTheOriginalHardCodedColours() {
-        // Spot check against Color.kt: --background (dark) #201E1D, --primary (light) #B54B30.
-        val rgb = ThemeColor.tripletToRgb(BuiltinThemes.COVE_DARK["background"]!!)
-        val expected = intArrayOf(0x20, 0x1E, 0x1D)
-        for (i in 0..2) assertTrue("channel $i: ${rgb[i]}", kotlin.math.abs(rgb[i] - expected[i]) <= 2)
-        val p = ThemeColor.tripletToRgb(BuiltinThemes.COVE_LIGHT["primary"]!!)
-        val ep = intArrayOf(0xB5, 0x4B, 0x30)
-        for (i in 0..2) assertTrue("light primary channel $i: ${p[i]}", kotlin.math.abs(p[i] - ep[i]) <= 3)
+    private fun assertHex(expected: String, triplet: String, tol: Int = 2) {
+        val rgb = ThemeColor.tripletToRgb(triplet)
+        val e = intArrayOf(expected.substring(1, 3).toInt(16), expected.substring(3, 5).toInt(16), expected.substring(5, 7).toInt(16))
+        for (i in 0..2) assertTrue("$expected vs $triplet channel $i: ${rgb[i]}", kotlin.math.abs(rgb[i] - e[i]) <= tol)
     }
 
-    @Test fun coveDefaultPrimaryReachesAaWithItsForeground() {
-        for (mode in ThemeMode.values()) {
-            val t = BuiltinThemes.cove(mode)
-            val ratio = ThemeColor.contrast(t["primary"]!!, t["primary-foreground"]!!)
-            assertTrue("cove/$mode primary contrast $ratio", ratio >= 4.5)
+    @Test fun coveMatchesTheWebTokens() {
+        val d = BuiltinThemes.COVE_DARK
+        assertHex("#120F0D", d["background"]!!); assertHex("#221F1C", d["card"]!!); assertHex("#A36652", d["primary"]!!)
+        assertHex("#D88169", d["link"]!!); assertHex("#F4F0EC", d["foreground"]!!); assertHex("#AFA79D", d["muted-foreground"]!!)
+        assertHex("#2A2622", d["secondary"]!!); assertHex("#35312C", d["accent"]!!); assertHex("#35302C", d["border"]!!)
+        assertHex("#A66654", d["message-own"]!!); assertHex("#FFFFFF", d["tick"]!!)
+        val l = BuiltinThemes.COVE_LIGHT
+        assertHex("#F5F4F1", l["background"]!!); assertHex("#FFFFFF", l["card"]!!); assertHex("#B45C46", l["primary"]!!)
+        assertHex("#9C5440", l["link"]!!); assertHex("#211C17", l["foreground"]!!); assertHex("#665E54", l["muted-foreground"]!!)
+        assertHex("#F0EEEA", l["secondary"]!!); assertHex("#E6E2DB", l["accent"]!!); assertHex("#D3CEC5", l["border"]!!)
+        assertHex("#F0D9D2", l["message-own"]!!); assertHex("#9C5440", l["tick"]!!)
+    }
+
+    @Test fun telegramMatchesTheWebTokens() {
+        val t = BuiltinThemes.byId("telegram")!!
+        val d = BuiltinThemes.resolve(t, ThemeMode.Dark).tokens
+        assertHex("#0F0F0F", d["background"]!!); assertHex("#212121", d["card"]!!); assertHex("#7765C8", d["primary"]!!)
+        assertHex("#2B2B2B", d["secondary"]!!); assertHex("#7569C6", d["message-own"]!!)
+        val l = BuiltinThemes.resolve(t, ThemeMode.Light).tokens
+        assertHex("#F4F4F5", l["background"]!!); assertHex("#2975C2", l["primary"]!!); assertHex("#256EB6", l["link"]!!)
+        assertHex("#CFEDB1", l["message-own"]!!); assertHex("#3D9A3E", l["tick"]!!); assertHex("#000000", l["foreground"]!!)
+    }
+
+    @Test fun linksAndPrimaryFillsAreReadable() {
+        for (t in listOf("cove", "telegram")) for (mode in ThemeMode.values()) {
+            val tokens = BuiltinThemes.resolve(BuiltinThemes.byId(t)!!, mode).tokens
+            for (surface in listOf("background", "card")) {
+                val r = ThemeColor.contrast(tokens["link"]!!, tokens[surface]!!)
+                assertTrue("$t/$mode link on $surface $r", r >= 4.5)
+            }
+            val p = ThemeColor.contrast(tokens["primary"]!!, tokens["primary-foreground"]!!)
+            assertTrue("$t/$mode primary $p", p >= 4.5)
+            val own = ThemeColor.contrast(tokens["message-own"]!!, tokens["message-own-foreground"]!!)
+            assertTrue("$t/$mode own bubble $own", own >= 4.5)
+            val mutedBadge = ThemeColor.contrast(tokens["muted-foreground"]!!, tokens["background"]!!)
+            assertTrue("$t/$mode muted badge $mutedBadge", mutedBadge >= 4.5)
         }
     }
 

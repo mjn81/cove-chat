@@ -232,7 +232,7 @@ fun ScheduledMessagesSheet(channel: Channel, mentionMembers: List<MentionMember>
                                 Text(at?.let { formatScheduleTime(it) } ?: "", color = c.textMuted, style = CoveType.caption, modifier = Modifier.weight(1f))
                                 val enabled = busyId != item.id
                                 CoveIconButton(Icons.Outlined.Edit, "Edit", { editing = item }, enabled = enabled, size = 36.dp, iconSize = 18.dp)
-                                CoveIconButton(Icons.AutoMirrored.Outlined.Send, "Send now", { sendNow = item }, enabled = enabled, size = 36.dp, iconSize = 18.dp, mirrorInRtl = true)
+                                CoveIconButton(Icons.AutoMirrored.Outlined.Send, "Send now", { sendNow = item }, enabled = enabled, size = 36.dp, iconSize = 18.dp)
                                 CoveIconButton(Icons.Outlined.Delete, "Delete", { deleting = item }, enabled = enabled, size = 36.dp, iconSize = 18.dp, tint = MaterialTheme.colorScheme.error)
                             }
                         }

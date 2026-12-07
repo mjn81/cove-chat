@@ -3,6 +3,17 @@ package com.cove.chat.ui.screens
 import android.graphics.BitmapFactory
 import android.util.Base64
 import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -148,13 +159,21 @@ fun LinkPreviewChip(state: ChipState, onDismiss: () -> Unit, modifier: Modifier 
     }
 }
 
+/** What the preview image is doing: still loading (skeleton), loaded, or failed (nothing is drawn). */
+private sealed interface ThumbState {
+    data object Loading : ThumbState
+    data object Failed : ThumbState
+    data object None : ThumbState
+    data class Ready(val bitmap: ImageBitmap) : ThumbState
+}
+
 /** Decrypted thumbnail of a preview card; cached with the other decrypted images. */
 @Composable
-private fun rememberThumb(channelId: String, img: PreviewImage?): ImageBitmap? {
-    if (img == null) return null
+private fun rememberThumb(channelId: String, img: PreviewImage?): ThumbState {
+    if (img == null) return ThumbState.None
     val key = "preview:${img.fileId}"
-    return produceState<ImageBitmap?>(initialValue = imageCache.get(key)?.asImageBitmap(), img.fileId) {
-        if (value != null) return@produceState
+    return produceState<ThumbState>(initialValue = imageCache.get(key)?.let { ThumbState.Ready(it.asImageBitmap()) } ?: ThumbState.Loading, img.fileId) {
+        if (value is ThumbState.Ready) return@produceState
         val bmp = withContext(Dispatchers.IO) {
             val blob = CoveApp.instance.apiClient.downloadFile(img.fileId).getOrNull() ?: return@withContext null
             val nonce = runCatching { Base64.decode(img.nonce, Base64.NO_WRAP) }.getOrNull() ?: return@withContext null
@@ -162,39 +181,78 @@ private fun rememberThumb(channelId: String, img: PreviewImage?): ImageBitmap? {
             if (plain.size > 1_000_000) return@withContext null
             BitmapFactory.decodeByteArray(plain, 0, plain.size)
         }
-        if (bmp != null) { imageCache.put(key, bmp); value = bmp.asImageBitmap() }
+        value = if (bmp != null) { imageCache.put(key, bmp); ThumbState.Ready(bmp.asImageBitmap()) } else ThumbState.Failed
     }.value
 }
 
-/** The card under a message's text: site, title, description and thumbnail; tapping opens the link like a link in the text. */
+/** Layout decisions of the Telegram-style link card, pure so they can be tested. */
+object LinkCardLayout {
+    /** A wide picture spans the card; a square or small one becomes a thumbnail on the trailing side. */
+    fun isWide(w: Int, h: Int): Boolean = w >= 300 && h > 0 && w.toFloat() / h >= 1.3f
+
+    private val videoHosts = listOf("youtube.com", "youtu.be", "vimeo.com", "twitch.tv", "dailymotion.com", "tiktok.com")
+    fun isVideoLink(url: String): Boolean = domainOf(url).lowercase().removePrefix("www.").let { host -> videoHosts.any { host == it || host.endsWith(".$it") } }
+}
+
+/**
+ * The card under a message's text, Telegram style: a thin accent bar on the leading edge (no inner box), the site in
+ * the accent colour, a bold title (2 lines), the description (3 lines) and the picture - full width when it is wide, a
+ * 60dp thumbnail on the trailing side when it is square or small - on a light accent tint. A video link gets a play
+ * badge. The text follows its own direction; tapping opens the link like a link in the text.
+ */
 @Composable
 fun LinkPreviewCard(channelId: String, card: LinkPreview, modifier: Modifier = Modifier) {
-    val c = CoveTheme.extendedColors
+    val c0 = CoveTheme.extendedColors
+    val pal = com.cove.chat.ui.components.bubblePalette()
+    // Inside a bubble the card is an accent bar plus text: no tinted box, the bubble's own text colours.
+    val c = if (pal.inBubble) c0.copy(textPrimary = pal.text, textMuted = pal.muted) else c0
     val uri = LocalUriHandler.current
+    val accent = if (pal.inBubble) pal.accent.let { if (com.cove.chat.ui.components.LocalBubble.current?.own == true) it else c0.link } else c0.link
     val thumb = rememberThumb(channelId, card.img)
     val site = card.site?.takeIf { it.isNotBlank() } ?: domainOf(card.url)
     val summary = card.title?.takeIf { it.isNotBlank() } ?: site
     val described = t("Link preview: $summary")
+    val wide = card.img != null && LinkCardLayout.isWide(card.img.w, card.img.h)
+    val video = LinkCardLayout.isVideoLink(card.url)
+    val dir = androidx.compose.ui.text.TextStyle(textDirection = androidx.compose.ui.text.style.TextDirection.Content)
+    val shape = RoundedCornerShape(topStart = 4.dp, bottomStart = 4.dp, topEnd = 12.dp, bottomEnd = 12.dp)
     Row(
-        modifier.widthIn(max = 320.dp).fillMaxWidth().clip(CoveShapes.lg).background(c.card).border(1.dp, c.border, CoveShapes.lg)
+        modifier.widthIn(max = 320.dp).fillMaxWidth().height(IntrinsicSize.Min).clip(shape).then(if (pal.inBubble) Modifier else Modifier.background(accent.copy(alpha = 0.08f)))
             .clickable { runCatching { uri.openUri(card.url) } }
             .semantics(mergeDescendants = true) { contentDescription = described; role = Role.Button }
-            .padding(10.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        if (thumb != null) {
-            Box(Modifier.size(72.dp).clip(CoveShapes.md)) {
-                Image(thumb, null, contentScale = ContentScale.Crop, modifier = Modifier.size(72.dp))
+        Box(Modifier.width(3.dp).fillMaxHeight().background(accent))
+        Column(Modifier.weight(1f).padding(horizontal = 10.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    RawText(site, color = accent, fontSize = CoveType.caption.fontSize, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, style = dir)
+                    if (!card.title.isNullOrBlank()) {
+                        RawText(card.title, color = c.textPrimary, fontSize = CoveType.body.fontSize, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis, style = dir)
+                    }
+                    if (!card.desc.isNullOrBlank()) {
+                        RawText(card.desc, color = c.textMuted, fontSize = CoveType.label.fontSize, fontWeight = FontWeight.Normal, maxLines = 3, overflow = TextOverflow.Ellipsis, style = dir)
+                    }
+                }
+                // A square or small picture sits on the trailing side; nothing is drawn when it failed to load.
+                if (!wide && thumb !is ThumbState.None && thumb !is ThumbState.Failed) {
+                    PreviewPicture(thumb, video, Modifier.size(60.dp).clip(CoveShapes.md))
+                }
+            }
+            if (wide && thumb !is ThumbState.Failed) {
+                PreviewPicture(thumb, video, Modifier.padding(top = 6.dp).fillMaxWidth().aspectRatio((card.img!!.w.toFloat() / card.img.h).coerceIn(1.3f, 2.4f)).clip(CoveShapes.md))
             }
         }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            RawText(site, color = c.textMuted, fontSize = CoveType.caption.fontSize, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (!card.title.isNullOrBlank()) {
-                RawText(card.title, color = c.textPrimary, fontSize = CoveType.body.fontSize, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            }
-            if (!card.desc.isNullOrBlank()) {
-                RawText(card.desc, color = c.textMuted, fontSize = CoveType.label.fontSize, fontWeight = FontWeight.Normal, maxLines = 3, overflow = TextOverflow.Ellipsis)
-            }
+    }
+}
+
+/** The picture of a link card: a skeleton block while it loads, the image after, with a play badge for video links. */
+@Composable
+private fun PreviewPicture(state: ThumbState, video: Boolean, modifier: Modifier) {
+    val c = CoveTheme.extendedColors
+    Box(modifier.background(c.border.copy(alpha = 0.5f)), contentAlignment = Alignment.Center) {
+        if (state is ThumbState.Ready) Image(state.bitmap, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+        if (video) Box(Modifier.size(32.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.55f)), contentAlignment = Alignment.Center) {
+            Icon(Icons.Rounded.PlayArrow, null, tint = Color.White, modifier = Modifier.size(20.dp))
         }
     }
 }

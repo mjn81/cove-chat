@@ -28,6 +28,14 @@ object CoveShapes {
     val sm = RoundedCornerShape(Radius.sm)
     val md = RoundedCornerShape(Radius.md)
     val lg = RoundedCornerShape(Radius.lg)
+
+    /**
+     * The one shape of every pressed / hover / selected wash on an item that sits inset inside a container (pinned bar,
+     * menu entries, chips, tabs, action tiles): [md]. A row that runs edge to edge uses [fullBleed] (no corners), so its
+     * highlight is never rounded off at the screen edge.
+     */
+    val inset = md
+    val fullBleed: androidx.compose.ui.graphics.Shape = androidx.compose.ui.graphics.RectangleShape
 }
 
 /**

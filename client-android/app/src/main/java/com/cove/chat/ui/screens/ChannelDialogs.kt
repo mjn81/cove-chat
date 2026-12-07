@@ -229,6 +229,8 @@ fun ChannelSettingsDialog(
     var saving by remember { mutableStateOf(false) }
     var adding by remember { mutableStateOf(false) }
     var avatarBusy by remember { mutableStateOf(false) }
+    // The developing-image card of the group photo being uploaded.
+    var iconUpload by remember { mutableStateOf<UploadUi?>(null) }
     var showFriendPicker by remember { mutableStateOf(false) }
     var confirmRegenerate by remember { mutableStateOf(false) }
     var federation by remember { mutableStateOf(false) }
@@ -263,9 +265,12 @@ fun ChannelSettingsDialog(
         AvatarCropDialog(uri, onCancel = { cropUri = null }) { bytes ->
             cropUri = null
             avatarBusy = true
+            val ui = avatarUploadUi("icon.webp", bytes)
+            iconUpload = ui
             scope.launch {
-                val uploaded = withContext(Dispatchers.IO) { runCatching { api.uploadAvatar(bytes, "image/webp").getOrThrow() } }
-                uploaded.onSuccess { setAvatar(it.id) }.onFailure { error = it.message; avatarBusy = false }
+                val uploaded = withContext(Dispatchers.IO) { runCatching { api.uploadAvatar(bytes, "image/webp", onProgress = { s, t -> ui.report(s, t) }).getOrThrow() } }
+                uploaded.onSuccess { ui.done = true; setAvatar(it.id) }.onFailure { iconUpload = null; error = it.message; avatarBusy = false }
+                if (ui.done) { delay(2500); if (iconUpload === ui) iconUpload = null }
             }
         }
     }
@@ -339,6 +344,8 @@ fun ChannelSettingsDialog(
                     if (!channel.avatarId.isNullOrBlank()) CoveButton("Remove photo", { setAvatar("") }, variant = ButtonVariant.Ghost, size = ButtonSize.Sm, enabled = !avatarBusy)
                 }
             }
+            iconUpload?.let { ImageUploadCard(it, onClose = { iconUpload = null }) }
+            if (isAdmin && channel.avatarId.isNullOrBlank() && iconUpload == null) ImagePickerCard(onClick = { pickAvatar.launch("image/*") })
             error?.let { ErrorBanner(it) }
             notice?.let { Text(it, color = c.textMuted, fontSize = CoveType.label.fontSize) }
 

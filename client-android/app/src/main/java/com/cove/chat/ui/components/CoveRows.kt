@@ -60,6 +60,8 @@ fun CoveListRow(
     onLongClick: (() -> Unit)? = null,
     selected: Boolean = false,
     compact: Boolean = false,
+    /** The row runs edge to edge (the chat list): its pressed and selected wash has no rounded corners to cut it off. */
+    fullBleed: Boolean = false,
     titleColor: Color = Color.Unspecified,
     titleIcon: ImageVector? = null,
     titleIconTint: Color = Color.Unspecified,
@@ -73,7 +75,7 @@ fun CoveListRow(
     trailing: (@Composable RowScope.() -> Unit)? = null
 ) {
     val c = CoveTheme.extendedColors
-    val shape = CoveShapes.md
+    val shape = if (fullBleed) CoveShapes.fullBleed else CoveShapes.inset
     Row(
         modifier
             .fillMaxWidth()
@@ -116,7 +118,7 @@ fun CoveListRow(
                     Spacer(Modifier.width(4.dp))
                     Text(
                         subtitle, color = c.textMuted,
-                        style = if (compact) CoveType.caption else CoveType.label,
+                        style = (if (compact) CoveType.caption else CoveType.label).copy(textDirection = androidx.compose.ui.text.style.TextDirection.Content),
                         fontWeight = FontWeight.Normal,
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false)
@@ -125,7 +127,7 @@ fun CoveListRow(
             } else if (!subtitle.isNullOrBlank()) {
                 Text(
                     subtitle, color = c.textMuted,
-                    style = if (compact) CoveType.caption else CoveType.label,
+                    style = (if (compact) CoveType.caption else CoveType.label).copy(textDirection = androidx.compose.ui.text.style.TextDirection.Content),
                     fontWeight = FontWeight.Normal,
                     maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
@@ -172,8 +174,8 @@ fun BadgeBox(text: String, background: Color, foreground: Color, modifier: Modif
 @Composable
 fun CoveBadge(count: Int, modifier: Modifier = Modifier, muted: Boolean = false) {
     val scheme = MaterialTheme.colorScheme
-    val bg = if (muted) scheme.onSurfaceVariant.copy(alpha = 0.55f) else scheme.primary
-    val fg = if (muted) scheme.surface else scheme.onPrimary
+    val bg = if (muted) scheme.onSurfaceVariant else scheme.primary
+    val fg = if (muted) scheme.background else scheme.onPrimary
     BadgeBox(BadgeLogic.text(count), bg, fg, modifier)
 }
 
@@ -209,7 +211,7 @@ fun CoveSwitchRow(
             colors = SwitchDefaults.colors(
                 checkedTrackColor = MaterialTheme.colorScheme.primary, checkedThumbColor = Color.White,
                 uncheckedTrackColor = c.accent, uncheckedThumbColor = Color.White,
-                uncheckedBorderColor = Color.Transparent, checkedBorderColor = Color.Transparent
+                uncheckedBorderColor = c.input, checkedBorderColor = Color.Transparent
             )
         )
     }
@@ -226,8 +228,11 @@ fun CoveChip(label: String, selected: Boolean, onClick: () -> Unit, modifier: Mo
         verticalAlignment = Alignment.CenterVertically
     ) {
         icon?.let { Icon(it, null, tint = tint, modifier = Modifier.size(14.dp)); Spacer(Modifier.width(6.dp)) }
-        Text(label, color = tint, style = CoveType.caption, fontWeight = FontWeight.Medium, maxLines = 1)
-        count?.let { Spacer(Modifier.width(6.dp)); Text(it.toString(), color = tint.copy(alpha = 0.75f), fontSize = 10.sp) }
+        Text(label, color = tint, style = CoveType.caption.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Content), fontWeight = FontWeight.Medium, maxLines = 1)
+        count?.let {
+            Spacer(Modifier.width(6.dp))
+            BadgeBox(BadgeLogic.text(it), if (selected) scheme.onPrimary.copy(alpha = 0.24f) else c.textMuted.copy(alpha = 0.2f), tint)
+        }
     }
 }
 
@@ -243,7 +248,7 @@ fun CoveSegmented(segments: List<Segment>, selectedIndex: Int, onSelect: (Int) -
         modifier
             .fillMaxWidth()
             .clip(CoveShapes.md)
-            .border(1.dp, c.border, CoveShapes.md)
+            .border(1.dp, FieldStyle.rest(c), CoveShapes.md)
             .background(c.card)
             .padding(3.dp)
     ) {

@@ -3,6 +3,9 @@ package com.cove.chat.ui.screens
 import androidx.compose.foundation.horizontalScroll
 import com.cove.chat.ui.components.ChatBackgroundIds
 import com.cove.chat.ui.components.ChatBackgroundSettings
+import com.cove.chat.ui.components.MessageLayoutSettings
+import com.cove.chat.ui.components.CoveSegmented
+import com.cove.chat.ui.components.Segment
 import com.cove.chat.ui.components.chatBackgroundPattern
 import com.cove.chat.ui.theme.CoveShapes
 import com.cove.chat.ui.theme.CoveType
@@ -201,9 +204,13 @@ fun SettingsScreen(onClose: () -> Unit, onLogout: () -> Unit, onOpenChat: (Strin
             }
             SectionDivider()
             }
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp)) {
-                Text(current.title, color = c.textPrimary, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(24.dp))
+            val compact = current == SettingsPage.Account
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(if (compact) 16.dp else 24.dp)) {
+                // The top bar already names the page; the account page drops the second title to save space.
+                if (!compact) {
+                    Text(current.title, color = c.textPrimary, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(24.dp))
+                }
                 when (current) {
                     SettingsPage.Appearance -> AppearancePage()
                     SettingsPage.Friends -> FriendsPage(onOpenChat, onStartWhisper)
@@ -230,6 +237,15 @@ private fun AppearancePage() {
 
     ThemesSection()
     Spacer(Modifier.height(32.dp))
+    Text("MESSAGE LAYOUT", color = c.textMuted, fontSize = CoveType.caption.fontSize, fontWeight = FontWeight.Bold)
+    Spacer(Modifier.height(12.dp))
+    CoveSegmented(
+        listOf(Segment("Bubbles"), Segment("Rows")), if (MessageLayoutSettings.bubbles) 0 else 1,
+        { MessageLayoutSettings.bubbles = it == 0; prefs.messageLayout = if (it == 0) "bubbles" else "rows" }
+    )
+    Spacer(Modifier.height(8.dp))
+    Text("Bubbles put your messages on one side and others on the other. Rows keep every message full width.", color = c.textMuted, fontSize = CoveType.caption.fontSize)
+    Spacer(Modifier.height(32.dp))
     EmojiSettingsSection()
     Spacer(Modifier.height(32.dp))
     Text("LANGUAGE", color = c.textMuted, fontSize = CoveType.caption.fontSize, fontWeight = FontWeight.Bold)
@@ -240,6 +256,22 @@ private fun AppearancePage() {
             CoveListRow(
                 title = name, subtitle = native, selected = on,
                 onClick = { AppLanguage.code = code; prefs.language = code },
+                contentPadding = PaddingValues(Spacing.md),
+                trailing = if (on) ({ Icon(Icons.Outlined.Check, null, tint = MaterialTheme.colorScheme.primary) }) else null
+            )
+        }
+    }
+    Spacer(Modifier.height(32.dp))
+    Text("LAYOUT DIRECTION", color = c.textMuted, fontSize = CoveType.caption.fontSize, fontWeight = FontWeight.Bold)
+    Spacer(Modifier.height(4.dp))
+    Text("Changes the layout only. Messages always follow their own language.", color = c.textMuted, fontSize = CoveType.caption.fontSize)
+    Spacer(Modifier.height(12.dp))
+    Column(Modifier.fillMaxWidth().clip(CoveShapes.md).border(1.dp, c.border, CoveShapes.md).padding(4.dp)) {
+        listOf(Triple("auto", "Match language", ""), Triple("ltr", "Left to right", ""), Triple("rtl", "Right to left", "")).forEach { (value, name, hint) ->
+            val on = AppLanguage.direction == value
+            CoveListRow(
+                title = name, subtitle = hint.ifEmpty { null }, selected = on,
+                onClick = { AppLanguage.direction = value; prefs.direction = value },
                 contentPadding = PaddingValues(Spacing.md),
                 trailing = if (on) ({ Icon(Icons.Outlined.Check, null, tint = MaterialTheme.colorScheme.primary) }) else null
             )

@@ -65,8 +65,19 @@ class PreferencesManager(context: Context) {
 
     /** Chat background pattern id (`none`, `animals`, `space`, `games`, `sweets`, `travel`, `nature`, `food`, `music`, `tech`, `weather`), same ids as the web setting. */
     var chatBackground: String
-        get() = prefs.getString("chat_background", "none") ?: "none"
-        set(value) = prefs.edit().putString("chat_background", value).apply()
+        get() {
+            if (!prefs.getBoolean("chat_bg_v2", false)) {
+                val next = com.cove.chat.themes.ChatWallpapers.migrateBackground(prefs.getString("chat_background", null), false)
+                prefs.edit().apply { if (next != null) putString("chat_background", next); putBoolean("chat_bg_v2", true) }.apply()
+            }
+            return prefs.getString("chat_background", "theme") ?: "theme"
+        }
+        set(value) = prefs.edit().putString("chat_background", value).putBoolean("chat_bg_v2", true).apply()
+
+    /** Message layout: `bubbles` (default) or `rows` (the flat list), same ids as the web setting. */
+    var messageLayout: String
+        get() = if (prefs.getString("message_layout", "bubbles") == "rows") "rows" else "bubbles"
+        set(value) = prefs.edit().putString("message_layout", if (value == "rows") "rows" else "bubbles").apply()
 
     /** Own avatar file id (from /api/me), cached so the footer can draw it before any network call. */
     var avatarId: String?
@@ -158,6 +169,11 @@ class PreferencesManager(context: Context) {
     var language: String
         get() = prefs.getString("language", "en") ?: "en"
         set(value) = prefs.edit().putString("language", value).apply()
+
+    /** Layout direction: "auto" (follow the language), "ltr" or "rtl". */
+    var direction: String
+        get() = prefs.getString("direction", "auto") ?: "auto"
+        set(value) = prefs.edit().putString("direction", value).apply()
 
     var authToken: String?
         get() = prefs.getString("auth_token", null)

@@ -37,8 +37,10 @@ class MainActivity : ComponentActivity() {
         handleOpenIntent(intent)
 
         com.cove.chat.ui.components.ChatBackgroundSettings.id = CoveApp.instance.preferencesManager.chatBackground
+        com.cove.chat.ui.components.MessageLayoutSettings.bubbles = CoveApp.instance.preferencesManager.messageLayout == "bubbles"
         com.cove.chat.themes.ThemeState.init(applicationContext, CoveApp.instance.preferencesManager)
         com.cove.chat.ui.components.AppLanguage.code = CoveApp.instance.preferencesManager.language
+        com.cove.chat.ui.components.AppLanguage.direction = CoveApp.instance.preferencesManager.direction
 
         AppLock.init()
         applySecureFlag()

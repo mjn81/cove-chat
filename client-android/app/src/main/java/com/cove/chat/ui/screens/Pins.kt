@@ -57,9 +57,9 @@ internal fun PinnedBar(
     val current = PinLogic.clamp(index, pins.size)
     val (position, total) = PinLogic.position(current, pins.size)
     Column(Modifier.fillMaxWidth().background(c.chatCanvas)) {
-        Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(start = 4.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Row(
-                Modifier.weight(1f).clip(androidx.compose.foundation.shape.RoundedCornerShape(8.dp)).clickable(onClick = onTap).padding(horizontal = 10.dp, vertical = 6.dp),
+                Modifier.weight(1f).clip(com.cove.chat.ui.theme.CoveShapes.inset).clickable(onClick = onTap).padding(horizontal = 10.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(Modifier.width(2.dp).height(32.dp).background(androidx.compose.material3.MaterialTheme.colorScheme.primary))
@@ -123,7 +123,7 @@ internal fun PinEventLine(actor: String, onClick: () -> Unit) {
     val c = CoveTheme.extendedColors
     Box(Modifier.fillMaxWidth().padding(vertical = 6.dp), contentAlignment = Alignment.Center) {
         Row(
-            Modifier.clip(CircleShape).background(c.card).clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 4.dp),
+            Modifier.clip(CircleShape).background(if (com.cove.chat.ui.components.MessageLayoutSettings.bubbles) c.card.copy(alpha = 0.7f) else c.card).clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {

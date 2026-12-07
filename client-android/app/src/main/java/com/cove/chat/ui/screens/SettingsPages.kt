@@ -119,6 +119,8 @@ fun AccountSettings(onLogout: () -> Unit) {
     var saving by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var avatarBusy by remember { mutableStateOf(false) }
+    // The developing-image card of the photo being uploaded.
+    var photoUpload by remember { mutableStateOf<UploadUi?>(null) }
     var avatarId by remember { mutableStateOf(prefs.avatarId) }
     // Profile photos, main one first (up to 5, same as the web client).
     var gallery by remember { mutableStateOf<List<String>>(emptyList()) }
@@ -159,15 +161,19 @@ fun AccountSettings(onLogout: () -> Unit) {
 
     fun uploadCropped(bytes: ByteArray) {
         avatarBusy = true
+        val ui = avatarUploadUi("avatar.webp", bytes)
+        photoUpload = ui
         scope.launch {
             val result = withContext(Dispatchers.IO) {
                 runCatching {
-                    val uploaded = api.uploadAvatar(bytes, "image/webp").getOrThrow()
+                    val uploaded = api.uploadAvatar(bytes, "image/webp", onProgress = { s, t -> ui.report(s, t) }).getOrThrow()
+                    ui.done = true
                     api.updateProfile(UpdateProfileRequest(avatarIds = galleryAfterUpload(gallery, uploaded.id))).getOrThrow()
                 }
             }
-            result.onSuccess { apply(it) }.onFailure { toast(it.message ?: "Couldn't update your photo.") }
+            result.onSuccess { apply(it) }.onFailure { photoUpload = null; toast(it.message ?: "Couldn't update your photo.") }
             avatarBusy = false
+            if (photoUpload === ui && ui.done) { kotlinx.coroutines.delay(2500); if (photoUpload === ui) photoUpload = null }
         }
     }
 
@@ -184,89 +190,75 @@ fun AccountSettings(onLogout: () -> Unit) {
         }
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.clip(CircleShape).clickable(enabled = gallery.isNotEmpty()) { viewerIndex = 0 }, contentAlignment = Alignment.Center) {
-                UserAvatar(prefs.userId ?: "?", size = 72.dp, avatarId = avatarId)
-            }
-            Spacer(Modifier.width(16.dp))
-            Column {
-                Text(prefs.username ?: "", color = c.textPrimary, fontSize = CoveType.title.fontSize, fontWeight = FontWeight.Bold)
-                Text(prefs.serverUrl, color = c.textMuted, fontSize = CoveType.label.fontSize)
+    var showBanner by remember { mutableStateOf(false) }
+    val dirty = me != null && (
+        username.trim() != me?.username || customMsg.trim() != (me?.customMsg ?: "") ||
+            !banner.equals(me?.bannerColor?.takeIf { it.isNotBlank() } ?: "#5865F2", true)
+        )
+
+    fun save() {
+        saving = true
+        error = null
+        scope.launch {
+            val req = UpdateProfileRequest(
+                username = username.trim().takeIf { it != me?.username },
+                customMsg = customMsg.trim().takeIf { it != (me?.customMsg ?: "") },
+                bannerColor = banner.takeIf { !it.equals(me?.bannerColor ?: "#5865F2", true) }
+            )
+            api.updateProfile(req).fold(onSuccess = { apply(it); toast("Profile saved") }, onFailure = { error = it.message })
+            saving = false
+        }
+    }
+
+    if (showBanner) BannerColorSheet(BannerPresets, banner, { parseColor(it, Color.Gray) }, onPick = { banner = it }, onDismiss = { showBanner = false })
+
+    Column(verticalArrangement = Arrangement.spacedBy(AccountSpacing.block)) {
+        AccountHeader(
+            userId = prefs.userId ?: "?", name = prefs.username ?: "", avatarId = avatarId,
+            bannerColor = parseColor(banner, MaterialTheme.colorScheme.primary),
+            gallery = gallery, busy = avatarBusy, canAdd = gallery.size < MAX_AVATARS,
+            onBanner = { showBanner = true }, onAvatar = { pickAvatar.launch("image/*") },
+            onView = { viewerIndex = 0 }, onRemove = { avatarId?.let { updateGallery(galleryAfterRemove(gallery, it)) } },
+            onPhoto = { photoMenu = it }, onAdd = { pickAvatar.launch("image/*") }
+        )
+        photoUpload?.let { ImageUploadCard(it, onClose = { photoUpload = null }) }
+
+        error?.let { ErrorBanner(it) }
+        FieldGroup { GroupInputRow("Username", username, { username = it }) }
+        Column {
+            GroupLabel("Online status")
+            StatusPicker(StatusChoices, status) { choice ->
+                val previous = status
+                status = choice
+                scope.launch { api.updateProfile(UpdateProfileRequest(statusPreference = choice)).onFailure { status = previous; toast(it.message ?: "Couldn't change status.") } }
             }
         }
-        FieldLabel("Profile photos")
-        Text("Tap a photo to view it, make it your main photo, or delete it. The first one is shown to everyone.", color = c.textMuted, fontSize = CoveType.caption.fontSize)
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            gallery.forEachIndexed { i, photoId ->
-                Box(
-                    Modifier.size(72.dp).clip(CircleShape)
-                        .border(2.dp, if (i == 0) MaterialTheme.colorScheme.primary else Color.Transparent, CircleShape)
-                        .clickable(enabled = !avatarBusy) { photoMenu = photoId },
-                    contentAlignment = Alignment.Center
-                ) { UserAvatar(prefs.userId ?: "?", size = 68.dp, avatarId = photoId) }
-            }
-            if (gallery.size < MAX_AVATARS) {
-                Box(
-                    Modifier.size(72.dp).clip(CircleShape).border(1.dp, c.border, CircleShape)
-                        .clickable(enabled = !avatarBusy) { pickAvatar.launch("image/*") },
-                    contentAlignment = Alignment.Center
-                ) {
-                    if (avatarBusy) androidx.compose.material3.CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(24.dp))
-                    else androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Outlined.Add, com.cove.chat.ui.components.t("Add photo"), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp))
+        Column {
+            GroupLabel("About me")
+            FieldGroup { GrowingCountedField(customMsg, { customMsg = it }, max = 190, placeholder = "What's on your mind?") }
+        }
+
+        if (dirty) UnsavedStrip(saving, onReset = { me?.let { apply(it) } }, onSave = { save() })
+
+        Column {
+            GroupLabel("Change password")
+            FieldGroup {
+                GroupInputRow("Current password", oldPassword, { oldPassword = it }, placeholder = "Current password", password = true)
+                GroupDivider()
+                GroupInputRow("New password", newPassword, { newPassword = it }, placeholder = "Min 8 characters", password = true)
+                GroupDivider()
+                Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), horizontalArrangement = Arrangement.End) {
+                    CoveButton("Update password", size = ButtonSize.Sm, enabled = oldPassword.isNotBlank() && newPassword.length >= 8, onClick = {
+                        scope.launch {
+                            api.updateProfile(UpdateProfileRequest(password = newPassword, oldPassword = oldPassword)).fold(
+                                onSuccess = { oldPassword = ""; newPassword = ""; error = null; toast("Password updated") },
+                                onFailure = { error = it.message }
+                            )
+                        }
+                    })
                 }
             }
         }
-        // Banner colour preview, as on the web profile card
-        Box(Modifier.fillMaxWidth().height(36.dp).clip(CoveShapes.md).background(parseColor(banner, MaterialTheme.colorScheme.primary)))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            BannerPresets.forEach { hex ->
-                Box(
-                    Modifier.size(26.dp).clip(CircleShape).background(parseColor(hex, MaterialTheme.colorScheme.primary))
-                        .border(2.dp, if (hex.equals(banner, true)) c.textPrimary else Color.Transparent, CircleShape)
-                        .clickable { banner = hex }
-                )
-            }
-        }
-
-        error?.let { ErrorBanner(it) }
-        FieldLabel("Username")
-        CoveTextField(username, { username = it })
-        FieldLabel("Custom status")
-        CoveTextField(customMsg, { customMsg = it }, placeholder = "What's on your mind?")
-
-        FieldLabel("Online status")
-        CoveChoiceList(StatusChoices, status) { choice ->
-            val previous = status
-            status = choice
-            scope.launch { api.updateProfile(UpdateProfileRequest(statusPreference = choice)).onFailure { status = previous; toast(it.message ?: "Couldn't change status.") } }
-        }
-
-        CoveButton("Save profile", modifier = Modifier.fillMaxWidth(), size = ButtonSize.Lg, loading = saving, onClick = {
-            saving = true
-            error = null
-            scope.launch {
-                val req = UpdateProfileRequest(
-                    username = username.trim().takeIf { it != me?.username },
-                    customMsg = customMsg.trim().takeIf { it != (me?.customMsg ?: "") },
-                    bannerColor = banner.takeIf { !it.equals(me?.bannerColor ?: "#5865F2", true) }
-                )
-                api.updateProfile(req).fold(onSuccess = { apply(it); toast("Profile saved") }, onFailure = { error = it.message })
-                saving = false
-            }
-        })
-
-        FieldLabel("Change password")
-        CoveTextField(oldPassword, { oldPassword = it }, placeholder = "Current password", password = true)
-        CoveTextField(newPassword, { newPassword = it }, placeholder = "New password (min 8 characters)", password = true)
-        CoveButton("Update password", modifier = Modifier.fillMaxWidth(), size = ButtonSize.Lg, enabled = oldPassword.isNotBlank() && newPassword.length >= 8, onClick = {
-            scope.launch {
-                api.updateProfile(UpdateProfileRequest(password = newPassword, oldPassword = oldPassword)).fold(
-                    onSuccess = { oldPassword = ""; newPassword = ""; error = null; toast("Password updated") },
-                    onFailure = { error = it.message }
-                )
-            }
-        })
 
         FieldLabel("Delete account")
         Text(

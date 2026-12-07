@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+
 package com.cove.chat.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -47,7 +49,23 @@ data class CoveExtendedColors(
     val warning: Color,
     val overlay: Color,
     val onOverlay: Color,
-    val mediaBackground: Color
+    val mediaBackground: Color,
+    /** Links and link-like icons (never the primary), and the read-tick colour. */
+    val link: Color = Color.Unspecified,
+    val tick: Color = Color.Unspecified,
+    /** Chat bubbles: own and incoming fills and their text (the web `message-*` tokens). */
+    val messageOwn: Color = Color(0xFFA66654),
+    val messageOwnForeground: Color = Color.White,
+    val messageIncoming: Color = Color(0xFF211E1B),
+    val messageIncomingForeground: Color = Color(0xFFF4F0EC),
+    /** Field boundary (`input` token, 3:1 on its surfaces), the focus ring and whether this is a dark palette. */
+    val input: Color = Color(0xFF7A7068),
+    val ring: Color = Color(0xFFD9826A),
+    val dark: Boolean = true,
+    /** Primary-foreground, for text on solid primary pills. */
+    val primaryForeground: Color = Color.White,
+    /** Text and icons on a solid success fill. */
+    val successForeground: Color = Color.White,
 )
 
 private val DarkExtendedColors = CoveExtendedColors(
@@ -68,7 +86,9 @@ private val DarkExtendedColors = CoveExtendedColors(
     warning = CoveWarningDark,
     overlay = CoveOverlay,
     onOverlay = CoveOnOverlay,
-    mediaBackground = CoveMediaBackground
+    mediaBackground = CoveMediaBackground,
+    link = Color(0xFFD9826A),
+    tick = Color(0xFFFFFFFF)
 )
 
 private val LightExtendedColors = CoveExtendedColors(
@@ -89,7 +109,12 @@ private val LightExtendedColors = CoveExtendedColors(
     warning = CoveWarningLight,
     overlay = CoveOverlay,
     onOverlay = CoveOnOverlay,
-    mediaBackground = CoveMediaBackground
+    mediaBackground = CoveMediaBackground,
+    link = Color(0xFF9C5440),
+    tick = Color(0xFF9C5440),
+    messageOwn = Color(0xFFF0D9D2), messageOwnForeground = Color(0xFF211C17),
+    messageIncoming = Color.White, messageIncomingForeground = Color(0xFF211C17),
+    input = Color(0xFF8F8470), ring = Color(0xFF9C5440), dark = false
 )
 
 val LocalCoveExtendedColors = staticCompositionLocalOf { DarkExtendedColors }
@@ -102,7 +127,9 @@ private val WhisperExtendedColors = DarkExtendedColors.copy(
     accent = CoveWhisperAccent,
     textPrimary = Color(0xFFEDEDED),
     textMuted = CoveWhisperTextMuted,
-    border = Color(0xFF333333)
+    border = Color(0xFF333333),
+    link = Color(0xFFF2F2F2),
+    tick = Color(0xFFF2F2F2)
 )
 
 private val WhisperColorScheme = darkColorScheme(
@@ -164,8 +191,11 @@ fun WhisperTheme(content: @Composable () -> Unit) {
             }
         }
     }
-    CompositionLocalProvider(LocalCoveExtendedColors provides WhisperExtendedColors) {
-        MaterialTheme(colorScheme = WhisperColorScheme, typography = coveTypography(), content = content)
+    CompositionLocalProvider(
+        LocalCoveExtendedColors provides WhisperExtendedColors,
+        androidx.compose.material3.LocalRippleConfiguration provides rippleFor(WhisperExtendedColors)
+    ) {
+        MaterialTheme(colorScheme = WhisperColorScheme, typography = coveTypography(), shapes = coveShapes, content = content)
     }
 }
 
@@ -195,9 +225,28 @@ val CoveFontFamily = FontFamily(
     }
 )
 
+/**
+ * When the layout direction is not the language's own (a forced direction), every UI string takes its paragraph direction
+ * from its own content, so an English sentence keeps its punctuation in a right-to-left layout and the reverse. Alignment
+ * still follows the layout start. With "Match language" this is empty, so nothing changes.
+ */
+/** The UI-string base style of the current layout direction; [com.cove.chat.ui.components.Text] merges it under its own style. */
+val LocalUiTextBase = staticCompositionLocalOf { TextStyle() }
+
+internal fun uiTextBase(): TextStyle {
+    val lang = com.cove.chat.ui.components.AppLanguage
+    val mismatch = lang.isRtl != lang.languageIsRtl(lang.code)
+    return if (!mismatch) TextStyle()
+    else TextStyle(
+        textDirection = androidx.compose.ui.text.style.TextDirection.Content,
+        textAlign = if (lang.isRtl) androidx.compose.ui.text.style.TextAlign.Right else androidx.compose.ui.text.style.TextAlign.Left
+    )
+}
+
 private fun coveTypography(): Typography {
     val base = Typography()
-    fun TextStyle.f() = copy(
+    val dir = uiTextBase()
+    fun TextStyle.f() = merge(dir).copy(
         fontFamily = CoveFontFamily,
         lineHeight = 1.35.em,
         // Vazirmatn has tall, asymmetric ascent/descent; centre glyphs in the line box so text sits centred in inputs and bars.
@@ -225,6 +274,10 @@ private fun extendedColorsFor(r: ResolvedTheme): CoveExtendedColors {
         mentionBg = c("mention-background"), mentionBorder = c("mention-border"),
         success = c("success"), warning = c("warning"),
         overlay = c("overlay").copy(alpha = 0.6f), onOverlay = c("overlay-foreground"), mediaBackground = CoveMediaBackground,
+        link = c("link"), tick = c("tick"),
+        messageOwn = c("message-own"), messageOwnForeground = c("message-own-foreground"),
+        messageIncoming = c("message-incoming"), messageIncomingForeground = c("message-incoming-foreground"),
+        input = c("input"), ring = c("ring"), dark = r.mode == ThemeMode.Dark, primaryForeground = c("primary-foreground"), successForeground = c("success-foreground"),
     )
 }
 
@@ -268,14 +321,39 @@ fun CoveTheme(
     }
 
     val direction = if (com.cove.chat.ui.components.AppLanguage.isRtl) androidx.compose.ui.unit.LayoutDirection.Rtl else androidx.compose.ui.unit.LayoutDirection.Ltr
+    val uiBase = uiTextBase()
     CompositionLocalProvider(
         LocalCoveExtendedColors provides extendedColors,
-        androidx.compose.ui.platform.LocalLayoutDirection provides direction
+        LocalUiTextBase provides uiBase,
+        androidx.compose.ui.platform.LocalLayoutDirection provides direction,
+        androidx.compose.material3.LocalRippleConfiguration provides rippleFor(extendedColors)
     ) {
         MaterialTheme(
             colorScheme = colorScheme,
             typography = coveTypography(),
-            content = content
-        )
+            shapes = coveShapes
+        ) {
+            CompositionLocalProvider(androidx.compose.material3.LocalTextStyle provides androidx.compose.material3.LocalTextStyle.current.merge(uiTextBase())) {
+                content()
+            }
+        }
     }
 }
+
+/**
+ * Menus, dropdowns and sheets take their corner from here, so a menu has the same radius as the inset rows, chips and
+ * tabs it holds (Radius.md); the default Material menu is a sharper 4dp.
+ */
+private val coveShapes = androidx.compose.material3.Shapes(
+    extraSmall = CoveShapes.md, small = CoveShapes.md, medium = CoveShapes.lg, large = CoveShapes.lg, extraLarge = CoveShapes.lg
+)
+
+/**
+ * Press / hover / focus feedback of every clickable. The Material default (about 10% of the content colour) all but
+ * vanishes on the dark card tones, so the wash is stronger and drawn in the text colour: dark on light, light on dark.
+ */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+private fun rippleFor(c: CoveExtendedColors) = androidx.compose.material3.RippleConfiguration(
+    color = c.textPrimary,
+    rippleAlpha = androidx.compose.material.ripple.RippleAlpha(draggedAlpha = 0.18f, focusedAlpha = 0.16f, hoveredAlpha = 0.12f, pressedAlpha = 0.20f)
+)

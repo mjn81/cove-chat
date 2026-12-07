@@ -85,7 +85,10 @@ import java.io.File
  * pause; fullscreen opens the same player with Media3's transport controls.
  */
 @Composable
-fun VideoBubble(channelId: String, meta: FileMeta, keyVersion: Int = 0) {
+fun VideoBubble(channelId: String, meta: FileMeta, keyVersion: Int = 0) = LtrMedia { VideoBubbleBody(channelId, meta, keyVersion) }
+
+@Composable
+private fun VideoBubbleBody(channelId: String, meta: FileMeta, keyVersion: Int) {
     val c = CoveTheme.extendedColors
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -163,7 +166,7 @@ fun VideoBubble(channelId: String, meta: FileMeta, keyVersion: Int = 0) {
             .size(256.dp)
             .clip(shape)
             .background(CoveTheme.extendedColors.mediaBackground)
-            .border(1.dp, c.border.copy(alpha = 0.5f), shape)
+            .then(if (com.cove.chat.ui.components.inBubble()) Modifier else Modifier.border(1.dp, c.border.copy(alpha = 0.5f), shape))
             .clickable(enabled = !loading) { toggle() },
         contentAlignment = Alignment.Center
     ) {

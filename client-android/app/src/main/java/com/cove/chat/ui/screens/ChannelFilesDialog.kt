@@ -199,7 +199,7 @@ internal fun SharedTabsBar(selected: SharedTab, onSelect: (SharedTab) -> Unit, m
         SharedTab.entries.forEach { t ->
             val on = t == selected
             Box(
-                Modifier.weight(1f).clip(RoundedCornerShape(8.dp)).background(if (on) primary else Color.Transparent)
+                Modifier.weight(1f).clip(CoveShapes.inset).background(if (on) primary else Color.Transparent)
                     .clickable { onSelect(t) }.padding(vertical = 8.dp),
                 contentAlignment = Alignment.Center
             ) {

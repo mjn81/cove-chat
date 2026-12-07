@@ -71,6 +71,7 @@ import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.DefaultRequest
+import io.ktor.client.plugins.onUpload
 import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
@@ -489,10 +490,12 @@ class ApiClient(private val prefs: PreferencesManager) {
     /** Uploads an already compressed + encrypted blob; returns the stored file id. */
     suspend fun uploadFile(
         blob: ByteArray, mime: String, channelId: String, isVideo: Boolean = false,
-        thumbCipher: String? = null, thumbNonce: String? = null
+        thumbCipher: String? = null, thumbNonce: String? = null,
+        onProgress: ((Long, Long) -> Unit)? = null
     ): Result<UploadedFile> = runCatching {
         client.post(url("/api/files")) {
             bearer()
+            if (onProgress != null) onUpload { sent, total -> onProgress(sent, total ?: 0L) }
             setBody(MultiPartFormDataContent(formData {
                 append("channel_id", channelId)
                 if (isVideo) append("is_video", "true")
@@ -639,9 +642,10 @@ class ApiClient(private val prefs: PreferencesManager) {
     }
 
     /** Uploads an unencrypted, channel-less file (profile avatars are public to signed-in users). */
-    suspend fun uploadAvatar(bytes: ByteArray, mime: String): Result<UploadedFile> = runCatching {
+    suspend fun uploadAvatar(bytes: ByteArray, mime: String, onProgress: ((Long, Long) -> Unit)? = null): Result<UploadedFile> = runCatching {
         client.post(url("/api/files")) {
             bearer()
+            if (onProgress != null) onUpload { sent, total -> onProgress(sent, total ?: 0L) }
             setBody(MultiPartFormDataContent(formData {
                 append("file", bytes, Headers.build {
                     append(HttpHeaders.ContentType, mime)

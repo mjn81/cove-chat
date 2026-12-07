@@ -71,15 +71,21 @@ internal fun parseBanner(hex: String?): Color? {
 internal fun ActionTile(icon: ImageVector, label: String, enabled: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val c = CoveTheme.extendedColors
     val tint = if (enabled) MaterialTheme.colorScheme.primary else c.textMuted.copy(alpha = 0.5f)
+    // Every tile is the same width (the caller gives each weight 1f) and one line of label: a long Russian or Turkish
+    // word is cut with an ellipsis instead of wrapping or widening its tile.
     Column(
-        modifier.clip(CoveShapes.lg).clickable(enabled = enabled, onClick = onClick).padding(vertical = 8.dp),
+        modifier.clip(CoveShapes.inset).clickable(enabled = enabled, onClick = onClick).padding(horizontal = 2.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        Box(Modifier.size(44.dp).clip(CircleShape).background(tint.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {
-            Icon(icon, label, tint = tint, modifier = Modifier.size(22.dp))
+        Box(Modifier.size(48.dp).clip(CircleShape).background(tint.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {
+            Icon(icon, null, tint = tint, modifier = Modifier.size(22.dp))
         }
-        Text(label, color = if (enabled) c.textPrimary else c.textMuted, fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+        Text(
+            label, color = if (enabled) c.textPrimary else c.textMuted, fontSize = 12.sp, fontWeight = FontWeight.Medium,
+            maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth()
+        )
     }
 }
 

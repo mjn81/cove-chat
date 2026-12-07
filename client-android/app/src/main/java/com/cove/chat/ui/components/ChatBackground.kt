@@ -10,6 +10,9 @@ import android.graphics.Path
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffColorFilter
 import android.graphics.Shader
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,6 +34,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import com.cove.chat.themes.ChatBackground
+import com.cove.chat.themes.ChatWallpaper
+import com.cove.chat.themes.ChatWallpapers
 import com.cove.chat.themes.ImageFit
 import com.cove.chat.themes.ThemeColor
 import com.cove.chat.themes.ThemeState
@@ -43,7 +48,12 @@ val ChatBackgroundIds = listOf("none", "animals", "space", "games", "sweets", "t
 
 /** The chosen chat background id (persisted in `PreferencesManager.chatBackground`). */
 object ChatBackgroundSettings {
-    var id by mutableStateOf("none")
+    var id by mutableStateOf("theme")
+}
+
+/** Message layout choice (persisted in `PreferencesManager.messageLayout`): bubbles by default, or the flat rows. */
+object MessageLayoutSettings {
+    var bubbles by mutableStateOf(true)
 }
 
 /**
@@ -113,19 +123,38 @@ private const val THEME_BACKGROUND_ID = "theme"
  * background: a pattern, flat colour, gradient or image from its `.covetheme` assets.
  */
 @Composable
-fun Modifier.chatBackgroundPattern(id: String = ChatBackgroundSettings.id, alpha: Float = 0.035f): Modifier {
+fun Modifier.chatBackgroundPattern(id: String = ChatBackgroundSettings.id, alpha: Float = 0.035f, wallpaper: Boolean = true): Modifier {
     // While a theme preview runs, show that theme's background even if the user's own choice is a pattern.
     val effectiveId = if (id == ChatBackgroundSettings.id && ThemeState.preview != null) THEME_BACKGROUND_ID else id
-    if (effectiveId == THEME_BACKGROUND_ID) return themeBackground(alpha)
-    return patternBackground(effectiveId, alpha)
+    if (effectiveId == THEME_BACKGROUND_ID) return themeBackground(alpha, wallpaper)
+    return patternBackground(effectiveId, alpha, wallpaper)
+}
+
+/** What the "theme" choice shows: the theme's own background, else the default doodle wallpaper. */
+private fun themeConfig(): ChatBackground = ThemeState.effective.chat?.background ?: ChatBackground.Pattern(ChatWallpapers.DEFAULT_PATTERN)
+
+/** The pattern id the active choice draws as a doodle wallpaper, or null when it is a colour, gradient, image or nothing. */
+@Composable
+fun activeWallpaperPattern(id: String = ChatBackgroundSettings.id): String? {
+    val effectiveId = if (id == ChatBackgroundSettings.id && ThemeState.preview != null) THEME_BACKGROUND_ID else id
+    if (effectiveId != THEME_BACKGROUND_ID) return effectiveId.takeIf { it in ChatBackgroundIds }
+    return (themeConfig() as? ChatBackground.Pattern)?.pattern?.takeIf { it in ChatBackgroundIds }
+}
+
+/** The wallpaper colours of the theme on screen (the preview's while one runs): authored for Cove and Telegram, derived otherwise. */
+@Composable
+fun rememberWallpaper(): ChatWallpaper {
+    val resolved = ThemeState.resolved
+    val id = ThemeState.effective.id
+    return remember(id, resolved) { ChatWallpapers.forTheme(id, resolved) }
 }
 
 @Composable
-private fun Modifier.themeBackground(alpha: Float): Modifier {
-    val cfg = ThemeState.effective.chat?.background ?: return this
+private fun Modifier.themeBackground(alpha: Float, wallpaper: Boolean): Modifier {
+    val cfg = themeConfig()
     return when (cfg) {
-        ChatBackground.None -> this
-        is ChatBackground.Pattern -> patternBackground(cfg.pattern, alpha)
+        ChatBackground.None -> if (wallpaper) patternBackground("none", alpha, true) else this
+        is ChatBackground.Pattern -> patternBackground(cfg.pattern, alpha, wallpaper)
         is ChatBackground.Color -> this.background(Color(ThemeColor.tripletToArgb(cfg.color)))
         is ChatBackground.Gradient -> {
             val from = Color(ThemeColor.tripletToArgb(cfg.from))
@@ -192,8 +221,85 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawThemeImage(img:
     }
 }
 
+/**
+ * Bakes the whole wallpaper into one opaque bitmap, once: the calm base, then the doodle tile used as a mask over the
+ * multi-colour gradient (135deg, like the web's CSS), laid over the base at the wallpaper's opacity. Scrolling and
+ * recomposition afterwards cost a single image draw. Call off the main thread.
+ */
+private fun renderWallpaper(tile: Bitmap, tileScale: Float, density: Float, wPx: Int, hPx: Int, w: ChatWallpaper): Bitmap {
+    val out = Bitmap.createBitmap(wPx, hPx, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(out)
+    canvas.drawColor(ThemeColor.tripletToArgb(w.base))
+    val layer = canvas.saveLayerAlpha(0f, 0f, wPx.toFloat(), hPx.toFloat(), (w.opacity * 255).toInt().coerceIn(0, 255))
+    val mask = Paint(Paint.FILTER_BITMAP_FLAG).apply {
+        shader = BitmapShader(tile, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT)
+            .apply { setLocalMatrix(Matrix().apply { setScale(density / tileScale, density / tileScale) }) }
+    }
+    canvas.drawRect(0f, 0f, wPx.toFloat(), hPx.toFloat(), mask)
+    // CSS linear-gradient(135deg): runs towards the bottom-right; its length makes the corners hit the end stops.
+    val rad = Math.toRadians(135.0)
+    val dx = Math.sin(rad).toFloat()
+    val dy = (-Math.cos(rad)).toFloat()
+    val half = (Math.abs(wPx * dx) + Math.abs(hPx * dy)) / 2f
+    val cx = wPx / 2f
+    val cy = hPx / 2f
+    val n = w.fill.size
+    val grad = Paint().apply {
+        shader = android.graphics.LinearGradient(
+            cx - dx * half, cy - dy * half, cx + dx * half, cy + dy * half,
+            IntArray(n) { ThemeColor.tripletToArgb(w.fill[it]) }, FloatArray(n) { it.toFloat() / (n - 1) }, Shader.TileMode.CLAMP
+        )
+        xfermode = android.graphics.PorterDuffXfermode(PorterDuff.Mode.SRC_IN)
+    }
+    canvas.drawRect(0f, 0f, wPx.toFloat(), hPx.toFloat(), grad)
+    canvas.restoreToCount(layer)
+    return out
+}
+
+/** The wallpaper bitmap for a pattern at a pixel size, built on a background thread; null until ready. */
 @Composable
-private fun Modifier.patternBackground(id: String, alpha: Float): Modifier {
+private fun rememberWallpaperBitmap(id: String, wPx: Int, hPx: Int, w: ChatWallpaper): ImageBitmap? {
+    val context = LocalContext.current.applicationContext
+    val density = LocalDensity.current.density
+    val scale = minOf(density, 3f)
+    val bitmap by produceState<ImageBitmap?>(null, id, wPx, hPx, w, density) {
+        if (wPx <= 0 || hPx <= 0) return@produceState
+        value = withContext(Dispatchers.Default) {
+            PatternTiles.load(context, id, scale)?.let { renderWallpaper(it, scale, density, wPx, hPx, w).asImageBitmap() }
+        }
+    }
+    return bitmap
+}
+
+/**
+ * The chat wallpaper as its own layer behind the message list (not part of the scrolling content). Sized to the whole
+ * screen, so the keyboard resizing the chat never rebuilds it, and drawn from the top-left of the layer.
+ */
+@Composable
+fun ChatWallpaperLayer(modifier: Modifier = Modifier) {
+    val pattern = activeWallpaperPattern()
+    val w = rememberWallpaper()
+    val cfg = LocalConfiguration.current
+    val density = LocalDensity.current.density
+    val wPx = (cfg.screenWidthDp * density).toInt()
+    val hPx = (cfg.screenHeightDp * density).toInt()
+    val base = Color(ThemeColor.tripletToArgb(w.base))
+    // A colour, gradient, image or "none" keeps its modifier; only a doodle pattern is baked into a bitmap.
+    if (pattern == null) { Box(modifier.chatBackgroundPattern()); return }
+    val bmp = rememberWallpaperBitmap(pattern, wPx, hPx, w)
+    Box(modifier.background(base).drawBehind { bmp?.let { drawImage(it) } })
+}
+
+@Composable
+private fun Modifier.patternBackground(id: String, alpha: Float, wallpaper: Boolean): Modifier {
+    if (wallpaper) {
+        val w = rememberWallpaper()
+        val base = Color(ThemeColor.tripletToArgb(w.base))
+        if (id == "none" || id !in ChatBackgroundIds) return this.background(base)
+        var size by remember { mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
+        val bmp = rememberWallpaperBitmap(id, size.width, size.height, w)
+        return this.onSizeChanged { size = it }.background(base).drawBehind { bmp?.let { drawImage(it) } }
+    }
     if (id == "none" || id !in ChatBackgroundIds) return this
     val context = LocalContext.current.applicationContext
     val density = LocalDensity.current.density

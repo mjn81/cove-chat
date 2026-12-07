@@ -115,6 +115,71 @@ object ThemeColor {
         return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
     }
 
+    /** `[hue 0-360, saturation 0-100, lightness 0-100]` of a canonical triplet. */
+    fun tripletToHsl(triplet: String): DoubleArray = hsl(triplet)
+
+    /** A canonical triplet from slider numbers (clamped, one decimal). */
+    fun hslTriplet(h: Double, s: Double, l: Double): String = hslToTriplet(h, s, l)
+
+    /** A canonical triplet as `#rrggbb`. */
+    fun tripletToHex(triplet: String): String = "#" + tripletToRgb(triplet).joinToString("") { toHex(it.toDouble()) }
+
+    /** Colour of [top] drawn at [alpha] over [under] (both triplets), as a triplet. */
+    fun over(top: String, under: String, alpha: Double): String = hexToTriplet(mixHex(tripletToHex(under), tripletToHex(top), alpha))
+
+    /** The same colour moved [amount] lightness points (negative = deeper). */
+    fun shiftLightness(triplet: String, amount: Double): String {
+        val (h, s, l) = hsl(triplet).toList()
+        return hslToTriplet(h, s, l + amount)
+    }
+
+    /**
+     * A border colour that shows against every surface it touches (port of `visibleBorder`): keeps the hue and saturation of
+     * [base] and walks the lightness away from the last surface (the chat area: darker on a light one, lighter on a dark one)
+     * until each surface reaches [min] contrast, or the end of the scale.
+     */
+    fun visibleBorder(base: String, surfaces: List<String>, min: Double = 1.3): String {
+        val (h, s, l) = hsl(base).toList()
+        val direction = if (hsl(surfaces.last())[2] >= 50) -1 else 1
+        var candidate = hslToTriplet(h, s, l)
+        for (step in 0..100) {
+            val next = min(100.0, max(0.0, l + direction * step))
+            candidate = hslToTriplet(h, s, next)
+            if (surfaces.all { contrast(candidate, it) >= min }) return candidate
+            if (next == 0.0 || next == 100.0) break
+        }
+        return candidate
+    }
+
+    private fun hsl(triplet: String): DoubleArray {
+        val m = requireNotNull(TRIPLET_RE.find(triplet.trim())) { "invalid HSL triplet: $triplet" }
+        return doubleArrayOf(m.groupValues[1].toDouble(), m.groupValues[2].toDouble(), m.groupValues[3].toDouble())
+    }
+
+    private fun hslToTriplet(h: Double, s: Double, l: Double) = "${fmt(clamp(h, 0.0, 360.0))} ${fmt(clamp(s, 0.0, 100.0))}% ${fmt(clamp(l, 0.0, 100.0))}%"
+
+    /**
+     * A text colour that reads on [surface] (port of `suggestForeground`): keeps the hue and saturation of [foreground] and
+     * walks the lightness away from the surface until [target] is met; black or white if the hue cannot get there.
+     */
+    fun suggestForeground(foreground: String, surface: String, target: Double = 4.5): String {
+        if (contrast(foreground, surface) >= target) return foreground
+        val (h, s, l) = hsl(foreground).toList()
+        val direction = if (hsl(surface)[2] >= 50) -1 else 1
+        var best = foreground
+        var bestRatio = contrast(foreground, surface)
+        for (step in 1..100) {
+            val next = min(100.0, max(0.0, l + direction * step))
+            val candidate = hslToTriplet(h, s, next)
+            val ratio = contrast(candidate, surface)
+            if (ratio > bestRatio) { best = candidate; bestRatio = ratio }
+            if (ratio >= target) return candidate
+            if (next == 0.0 || next == 100.0) break
+        }
+        val plain = pickForeground(surface)
+        return if (contrast(plain, surface) > bestRatio) plain else best
+    }
+
     private const val NEAR_BLACK = "0 0% 4%"
     private const val WHITE = "0 0% 100%"
 

@@ -10,6 +10,12 @@ object SwipeLogic {
     const val APPEAR_SPAN = 0.6f
     const val MIN_SCALE = 0.6f
 
+    /** Share of a finger movement the row follows (a little resistance, like Telegram). */
+    const val FRICTION = 0.8f
+
+    /** The row offset after the finger moved by [delta]: follows with [FRICTION] and never leaves +-[maxDrag]. */
+    fun next(current: Float, delta: Float, maxDrag: Float): Float = (current + delta * FRICTION).coerceIn(-maxDrag, maxDrag)
+
     /** How far the drag has come towards the threshold, 0..1. */
     fun progress(drag: Float, trigger: Float): Float = if (trigger <= 0f) 0f else (abs(drag) / trigger).coerceIn(0f, 1f)
 

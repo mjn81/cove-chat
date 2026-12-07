@@ -157,10 +157,22 @@ class ComposerPalette(
 fun chatComposerPalette(): ComposerPalette {
     val c = CoveTheme.extendedColors
     val primary = MaterialTheme.colorScheme.primary
-    return ComposerPalette(c.card, c.border, primary.copy(alpha = 0.7f), c.textPrimary, c.textMuted, primary, MaterialTheme.colorScheme.onPrimary, c.popover)
+    return ComposerPalette(c.card, com.cove.chat.ui.components.FieldStyle.rest(c), com.cove.chat.ui.components.FieldStyle.focusRing(c), c.textPrimary, c.textMuted, primary, MaterialTheme.colorScheme.onPrimary, c.popover)
 }
 
 private val FieldShape = RoundedCornerShape(24.dp)
+
+/**
+ * The composer's one text style, shared by the field and its placeholder. The app's face (Vazirmatn) covers Persian,
+ * Arabic and Latin; other scripts fall back to the system. The line box is centred and the font padding removed so the
+ * text sits on the centre line of the 48dp icon buttons beside it.
+ */
+private val composerTextStyle = TextStyle(
+    fontFamily = com.cove.chat.ui.theme.CoveFontFamily,
+    fontSize = 16.sp, lineHeight = 24.sp, textDirection = TextDirection.Content,
+    lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
+    platformStyle = androidx.compose.ui.text.PlatformTextStyle(includeFontPadding = false)
+)
 
 /**
  * Telegram-style message composer shared by the chat and Whisper. One rounded pill holds the reply strip, the emoji
@@ -310,9 +322,15 @@ fun ChatInputBar(
                             { if (emojiOpen) { emojiOpen = false; keyboard?.show() } else { emojiOpen = true; keyboard?.hide() } },
                             tint = if (emojiOpen) palette.accent else palette.muted, size = 48.dp, iconSize = 24.dp
                         )
-                        Box(Modifier.weight(1f).padding(vertical = 12.dp).heightIn(max = 150.dp), contentAlignment = Alignment.CenterStart) {
+                        // One 48dp line like the icon buttons around it: the field, its placeholder and the icons all sit on
+                        // the same centre line. The placeholder uses exactly the field's text style (same face, 24sp line,
+                        // centred in the line box, no font padding), otherwise its glyphs sit a pixel or two off.
+                        Box(Modifier.weight(1f).heightIn(min = 48.dp, max = 174.dp).padding(vertical = 12.dp), contentAlignment = Alignment.CenterStart) {
                             if (field.text.isEmpty()) {
-                                Text(placeholder, color = palette.muted.copy(alpha = 0.7f), fontSize = 16.sp, lineHeight = 24.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(
+                                    placeholder, color = palette.muted, style = composerTextStyle,
+                                    maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth()
+                                )
                             }
                             val press = remember { MutableInteractionSource() }
                             // Tapping the field while the emoji panel is open hands the space back to the keyboard.
@@ -320,12 +338,7 @@ fun ChatInputBar(
                             BasicTextField(
                                 value = field,
                                 onValueChange = { field = it; if (it.text != synced[0]) { synced[0] = it.text; onInputChange(it.text) } },
-                                textStyle = TextStyle(
-                                    // The app's face (Vazirmatn) covers Persian, Arabic and Latin; other scripts fall back to the system.
-                                    fontFamily = com.cove.chat.ui.theme.CoveFontFamily,
-                                    color = palette.text, fontSize = 16.sp, lineHeight = 24.sp, textDirection = TextDirection.Content,
-                                    lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None)
-                                ),
+                                textStyle = composerTextStyle.copy(color = palette.text),
                                 cursorBrush = SolidColor(palette.accent),
                                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                                 maxLines = 6,
@@ -383,7 +396,7 @@ fun ChatInputBar(
                         contentAlignment = Alignment.Center
                     ) {
                         if (slowModeWaitSeconds > 0 && !recording) Text(com.cove.chat.data.model.SlowModeLogic.countdownLabel(slowModeWaitSeconds), color = palette.muted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                        else Icon(Icons.AutoMirrored.Outlined.Send, if (recording) "Send voice message" else "Send message", tint = palette.onAccent, modifier = Modifier.size(24.dp).mirrorInRtl())
+                        else Icon(Icons.AutoMirrored.Outlined.Send, if (recording) "Send voice message" else "Send message", tint = palette.onAccent, modifier = Modifier.size(24.dp))
                     }
                 }
                 if (onSchedule != null) DropdownMenu(expanded = scheduleMenu, onDismissRequest = { scheduleMenu = false }, containerColor = palette.popover) {
@@ -488,7 +501,8 @@ private fun MicButton(
         Box(
             Modifier.size(48.dp)
                 .graphicsLayer { translationX = offset.x; translationY = offset.y; scaleX = scale; scaleY = scale }
-                .clip(CircleShape).background(if (recording) MaterialTheme.colorScheme.error else palette.accent.copy(alpha = 0.16f)),
+                .clip(CircleShape).background(if (recording) MaterialTheme.colorScheme.error else palette.card)
+                .then(if (recording) Modifier else Modifier.border(1.dp, palette.border, CircleShape)),
             contentAlignment = Alignment.Center
         ) {
             Icon(Icons.Outlined.Mic, "Record voice message", tint = if (recording) MaterialTheme.colorScheme.onError else palette.accent, modifier = Modifier.size(24.dp))
@@ -582,7 +596,7 @@ private fun ReplyBanner(ctx: InputContext, palette: ComposerPalette, onCancel: (
     ) {
         Icon(
             if (ctx.isEdit) Icons.Outlined.Edit else Icons.AutoMirrored.Outlined.Reply, null,
-            tint = palette.accent, modifier = Modifier.size(22.dp).mirrorInRtl()
+            tint = palette.accent, modifier = Modifier.size(22.dp)
         )
         Spacer(Modifier.width(10.dp))
         Box(Modifier.width(3.dp).height(34.dp).clip(RoundedCornerShape(2.dp)).background(palette.accent))
@@ -592,7 +606,7 @@ private fun ReplyBanner(ctx: InputContext, palette: ComposerPalette, onCancel: (
                 if (ctx.isEdit) "Editing message" else "Replying to ${ctx.author}",
                 color = palette.accent, fontSize = CoveType.label.fontSize, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis
             )
-            Text(ctx.snippet, color = palette.text.copy(alpha = 0.8f), fontSize = CoveType.label.fontSize, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(ctx.snippet, color = palette.text.copy(alpha = 0.8f), fontSize = CoveType.label.fontSize, maxLines = 1, overflow = TextOverflow.Ellipsis, style = androidx.compose.ui.text.TextStyle(textDirection = androidx.compose.ui.text.style.TextDirection.Content))
         }
         CoveIconButton(Icons.Outlined.Close, "Cancel", onCancel, tint = palette.muted, size = 36.dp, iconSize = 18.dp)
     }

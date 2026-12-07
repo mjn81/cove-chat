@@ -164,7 +164,7 @@ fun LoginScreen(onLoginSuccess: () -> Unit, onChangeServer: () -> Unit) {
                     Text(notice.version, color = c.textMuted, fontSize = CoveType.caption.fontSize)
                 }
                 Spacer(Modifier.height(8.dp))
-                MarkdownDocument(notice.text.take(70_000), color = c.textPrimary, linkColor = MaterialTheme.colorScheme.primary, fontSize = CoveType.label.fontSize)
+                MarkdownDocument(notice.text.take(70_000), color = c.textPrimary, linkColor = CoveTheme.extendedColors.link, fontSize = CoveType.label.fontSize)
             }
         }
     }
@@ -263,7 +263,7 @@ fun LoginScreen(onLoginSuccess: () -> Unit, onChangeServer: () -> Unit) {
             if (notice != null) {
                 Spacer(Modifier.height(16.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(checked = noticeAccepted, onCheckedChange = { noticeAccepted = it }, enabled = !loading)
+                    Checkbox(checked = noticeAccepted, onCheckedChange = { noticeAccepted = it }, enabled = !loading, colors = androidx.compose.material3.CheckboxDefaults.colors(uncheckedColor = CoveTheme.extendedColors.input))
                     Text("I have read and accept the privacy notice", color = c.textPrimary, fontSize = CoveType.label.fontSize, modifier = Modifier.weight(1f))
                 }
                 Text(
