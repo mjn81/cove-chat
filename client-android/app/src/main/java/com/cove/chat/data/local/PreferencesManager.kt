@@ -170,9 +170,9 @@ class PreferencesManager(context: Context) {
         get() = prefs.getString("language", "en") ?: "en"
         set(value) = prefs.edit().putString("language", value).apply()
 
-    /** Layout direction: "auto" (follow the language), "ltr" or "rtl". */
+    /** Layout direction: "ltr" (default) or "rtl". A stored "auto" (the removed "Match language") reads as "ltr". */
     var direction: String
-        get() = prefs.getString("direction", "auto") ?: "auto"
+        get() = com.cove.chat.ui.components.AppLanguage.normalizeDirection(prefs.getString("direction", "ltr"))
         set(value) = prefs.edit().putString("direction", value).apply()
 
     var authToken: String?

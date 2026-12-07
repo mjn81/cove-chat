@@ -226,16 +226,16 @@ val CoveFontFamily = FontFamily(
 )
 
 /**
- * When the layout direction is not the language's own (a forced direction), every UI string takes its paragraph direction
+ * When the layout direction differs from the language's text direction, every UI string takes its paragraph direction
  * from its own content, so an English sentence keeps its punctuation in a right-to-left layout and the reverse. Alignment
- * still follows the layout start. With "Match language" this is empty, so nothing changes.
+ * still follows the layout start. When they agree this is empty, so nothing changes.
  */
 /** The UI-string base style of the current layout direction; [com.cove.chat.ui.components.Text] merges it under its own style. */
 val LocalUiTextBase = staticCompositionLocalOf { TextStyle() }
 
 internal fun uiTextBase(): TextStyle {
     val lang = com.cove.chat.ui.components.AppLanguage
-    val mismatch = lang.isRtl != lang.languageIsRtl(lang.code)
+    val mismatch = lang.isRtl != lang.languageTextIsRtl(lang.code)
     return if (!mismatch) TextStyle()
     else TextStyle(
         textDirection = androidx.compose.ui.text.style.TextDirection.Content,

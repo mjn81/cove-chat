@@ -14,12 +14,13 @@ function Probe() {
 describe('AppDirection with real Radix primitives', () => {
 	afterEach(async () => {
 		await act(() => i18n.changeLanguage('en'));
+		await act(async () => useAppStore.getState().setLayoutDirection('ltr'));
 	});
 
 	// Guards the silent failure where package.json and Radix resolve two copies of @radix-ui/react-direction: the
 	// provider then writes to a context Tabs never reads, and Tabs stays "ltr" in Arabic.
-	it('makes Radix Tabs rtl in Arabic and ltr again in English', async () => {
-		await act(() => i18n.changeLanguage('ar'));
+	it('makes Radix Tabs rtl with the Right to left setting and ltr again with Left to right', async () => {
+		await act(async () => useAppStore.getState().setLayoutDirection('rtl'));
 		render(
 			<AppDirection>
 				<Tabs defaultValue="a">
@@ -32,7 +33,7 @@ describe('AppDirection with real Radix primitives', () => {
 		);
 		const list = screen.getByRole('tablist');
 		expect(list.parentElement).toHaveAttribute('dir', 'rtl');
-		await act(() => i18n.changeLanguage('en'));
+		await act(async () => useAppStore.getState().setLayoutDirection('ltr'));
 		expect(list.parentElement).toHaveAttribute('dir', 'ltr');
 	});
 });
@@ -40,9 +41,10 @@ describe('AppDirection with real Radix primitives', () => {
 describe('AppDirection', () => {
 	afterEach(async () => {
 		await act(() => i18n.changeLanguage('en'));
+		await act(async () => useAppStore.getState().setLayoutDirection('ltr'));
 	});
 
-	it('hands left-to-right to Radix primitives in a left-to-right language', () => {
+	it('hands left-to-right to Radix primitives by default', () => {
 		render(
 			<AppDirection>
 				<Probe />
@@ -51,16 +53,36 @@ describe('AppDirection', () => {
 		expect(screen.getByTestId('dir')).toHaveTextContent('ltr');
 	});
 
-	it('hands right-to-left to Radix primitives in Arabic, and follows a live language change', async () => {
+	it('keeps the layout left-to-right in RTL languages (Arabic, Farsi) and flags the mismatch', async () => {
 		render(
 			<AppDirection>
 				<Probe />
 			</AppDirection>,
 		);
 		await act(() => i18n.changeLanguage('ar'));
-		expect(screen.getByTestId('dir')).toHaveTextContent('rtl');
-		await act(() => i18n.changeLanguage('en'));
 		expect(screen.getByTestId('dir')).toHaveTextContent('ltr');
+		expect(document.documentElement.dir).toBe('ltr');
+		expect(document.documentElement).toHaveAttribute('data-layout-mismatch');
+		await act(() => i18n.changeLanguage('fa'));
+		expect(document.documentElement.dir).toBe('ltr');
+		expect(document.documentElement).toHaveAttribute('data-layout-mismatch');
+		await act(() => i18n.changeLanguage('en'));
+		expect(document.documentElement).not.toHaveAttribute('data-layout-mismatch');
+	});
+
+	it('Arabic with Right to left matches (no mismatch); English with Right to left mismatches', async () => {
+		render(
+			<AppDirection>
+				<Probe />
+			</AppDirection>,
+		);
+		await act(async () => useAppStore.getState().setLayoutDirection('rtl'));
+		await act(() => i18n.changeLanguage('ar'));
+		expect(document.documentElement.dir).toBe('rtl');
+		expect(document.documentElement).not.toHaveAttribute('data-layout-mismatch');
+		await act(() => i18n.changeLanguage('en'));
+		expect(document.documentElement.dir).toBe('rtl');
+		expect(document.documentElement).toHaveAttribute('data-layout-mismatch');
 	});
 
 	it('applies a forced layout direction instantly to Radix and <html dir>, whatever the language', async () => {
@@ -75,10 +97,6 @@ describe('AppDirection', () => {
 		await act(() => i18n.changeLanguage('ar'));
 		await act(async () => useAppStore.getState().setLayoutDirection('ltr'));
 		expect(screen.getByTestId('dir')).toHaveTextContent('ltr');
-		expect(document.documentElement.dir).toBe('ltr');
-		await act(async () => useAppStore.getState().setLayoutDirection('language'));
-		expect(document.documentElement.dir).toBe('rtl');
-		await act(() => i18n.changeLanguage('en'));
 		expect(document.documentElement.dir).toBe('ltr');
 	});
 });

@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { apiGetVersion } from '@/api/client';
-import { isLayoutDirectionChoice, type LayoutDirectionChoice } from '@/i18n/direction';
+import { DEFAULT_LAYOUT_DIRECTION, isLayoutDirectionChoice, type LayoutDirectionChoice } from '@/i18n/direction';
 import type { ThemeDefinition, ThemeMode } from '@/domains/themes/types/themes.types';
 import type { ChatBackgroundChoice } from '@/domains/themes/utils/chat-backgrounds';
 import { DEFAULT_THEME_ID, isBuiltinThemeId } from '@/domains/themes/data/builtin-themes';
@@ -75,8 +75,9 @@ function effectiveMode(mode: ThemeMode, themeId: string, customTheme: ThemeDefin
 
 /** Brings stored settings of an older version up to date. */
 export function migrateSettings(persisted: unknown, fromVersion: number): object {
-	const old = { ...((persisted as object | null) ?? {}) } as { chatBackground?: unknown };
+	const old = { ...((persisted as object | null) ?? {}) } as { chatBackground?: unknown; layoutDirection?: unknown };
 	if (fromVersion < 2 && old.chatBackground === 'none') old.chatBackground = 'theme';
+	if (fromVersion < 3 && !isLayoutDirectionChoice(old.layoutDirection)) old.layoutDirection = DEFAULT_LAYOUT_DIRECTION;
 	return { ...old, ...normalizeThemeSettings(old) };
 }
 
@@ -94,7 +95,7 @@ export const useAppStore = create<AppSlice>()(
 			isLeftSidebarOpen: false,
 			isRightSidebarOpen: false,
 			sidebarTab: 'all',
-			layoutDirection: 'language',
+			layoutDirection: DEFAULT_LAYOUT_DIRECTION,
 			enableDesktopNotifications: true,
 			enableNotificationSounds: true,
 			notifyEveryoneInMuted: false,
@@ -146,7 +147,8 @@ export const useAppStore = create<AppSlice>()(
 			// v1: `theme: 'dark' | 'light'` became `mode` plus a selected `themeId` (see `normalizeThemeSettings`).
 			// v2: the chat wallpaper became a theme setting ('theme' is the default). A stored 'none' from an older version was
 			// only the old default, not a choice, so it moves to 'theme' once; a 'none' picked later is kept.
-			version: 2,
+			// v3: the layout direction no longer follows the language; a stored 'language' choice becomes 'ltr'.
+			version: 3,
 			migrate: (persisted, fromVersion) => migrateSettings(persisted, fromVersion),
 			partialize: (s) => ({
 				mode: s.mode,
@@ -170,7 +172,7 @@ export const useAppStore = create<AppSlice>()(
 					messageLayout: (persisted as { messageLayout?: unknown } | null)?.messageLayout === 'rows' ? 'rows' : 'bubbles',
 					layoutDirection: isLayoutDirectionChoice((persisted as { layoutDirection?: unknown } | null)?.layoutDirection)
 						? (persisted as { layoutDirection: LayoutDirectionChoice }).layoutDirection
-						: 'language',
+						: DEFAULT_LAYOUT_DIRECTION,
 					theme: effectiveMode(themeSettings.mode, themeSettings.themeId, themeSettings.customTheme),
 				};
 			},

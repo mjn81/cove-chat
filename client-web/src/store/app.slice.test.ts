@@ -71,9 +71,30 @@ describe('persisted settings migration', () => {
 	it('writes the new shape and no longer the old `theme` field', async () => {
 		useAppStore.getState().setMode('light');
 		const stored = JSON.parse(localStorage.getItem(KEY) ?? '{}') as { state: Record<string, unknown>; version: number };
-		expect(stored.version).toBe(2);
+		expect(stored.version).toBe(3);
 		expect(stored.state.mode).toBe('light');
 		expect(stored.state).not.toHaveProperty('theme');
+	});
+});
+
+describe('layout direction migration (v2 to v3)', () => {
+	it('maps the removed "language" choice to ltr', async () => {
+		await loadFromStorage({ state: { mode: 'dark', themeId: 'cove', layoutDirection: 'language' }, version: 2 });
+		expect(useAppStore.getState().layoutDirection).toBe('ltr');
+	});
+
+	it('keeps an explicit rtl or ltr choice', async () => {
+		await loadFromStorage({ state: { mode: 'dark', themeId: 'cove', layoutDirection: 'rtl' }, version: 2 });
+		expect(useAppStore.getState().layoutDirection).toBe('rtl');
+		await loadFromStorage({ state: { mode: 'dark', themeId: 'cove', layoutDirection: 'ltr' }, version: 2 });
+		expect(useAppStore.getState().layoutDirection).toBe('ltr');
+	});
+
+	it('defaults to ltr when nothing or garbage is stored', async () => {
+		await loadFromStorage({ state: { mode: 'dark', themeId: 'cove' }, version: 2 });
+		expect(useAppStore.getState().layoutDirection).toBe('ltr');
+		await loadFromStorage({ state: { mode: 'dark', themeId: 'cove', layoutDirection: 'auto' }, version: 3 });
+		expect(useAppStore.getState().layoutDirection).toBe('ltr');
 	});
 });
 

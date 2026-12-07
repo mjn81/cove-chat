@@ -1,27 +1,46 @@
 export type Direction = 'ltr' | 'rtl';
 
-/** The user's layout-direction setting: follow the language, or force one direction. */
-export type LayoutDirectionChoice = 'language' | Direction;
+/**
+ * The user's layout-direction setting. It is the ONLY thing that decides the layout direction: the UI language never
+ * flips the layout, it only swaps the translated text.
+ */
+export type LayoutDirectionChoice = Direction;
 
-// Farsi is deliberately NOT included: per product decision, switching to Farsi only swaps translated text and
-// does not flip the layout. A user who wants it can pick "Right to left".
-export const RTL_LANGUAGES = new Set(['ar', 'he', 'ur']);
+export const DEFAULT_LAYOUT_DIRECTION: LayoutDirectionChoice = 'ltr';
 
-export const LAYOUT_DIRECTION_CHOICES: readonly LayoutDirectionChoice[] = ['language', 'ltr', 'rtl'];
+export const LAYOUT_DIRECTION_CHOICES: readonly LayoutDirectionChoice[] = ['ltr', 'rtl'];
 
 export function isLayoutDirectionChoice(v: unknown): v is LayoutDirectionChoice {
-	return v === 'language' || v === 'ltr' || v === 'rtl';
+	return v === 'ltr' || v === 'rtl';
 }
 
-/** A language's natural layout direction (what "Match language" gives). */
-export function languageDirection(language: string | undefined): Direction {
-	return RTL_LANGUAGES.has((language ?? 'en').split('-')[0]) ? 'rtl' : 'ltr';
+/** Languages whose script is written right to left. Text direction only, never the layout (see `languageTextDirection`). */
+export const RTL_TEXT_LANGUAGES = new Set(['ar', 'he', 'ur', 'fa']);
+
+/**
+ * The direction the UI strings of a language read in. Only used to detect a layout/text mismatch
+ * (`html[data-layout-mismatch]`, styles/layout-direction.css) so those strings stay readable; it never picks the layout.
+ */
+export function languageTextDirection(language: string | undefined): Direction {
+	return RTL_TEXT_LANGUAGES.has((language ?? 'en').split('-')[0]) ? 'rtl' : 'ltr';
+}
+
+/** The layout direction: the user's setting, nothing else. Anything unrecognised is the default (LTR). */
+export function resolveDirection(choice: unknown): Direction {
+	return isLayoutDirectionChoice(choice) ? choice : DEFAULT_LAYOUT_DIRECTION;
 }
 
 /**
- * The one resolved layout direction every consumer reads: the user's explicit choice, or the language's natural
- * direction. Layout only; message text direction is always decided per content (`dir="auto"`).
+ * The layout direction saved in the persisted app settings, read straight from storage so it can be applied before the
+ * first paint (the store is not loaded yet at boot). Any stored version works: an old 'language' choice, or anything
+ * missing or unreadable, resolves to LTR.
  */
-export function resolveDirection(choice: LayoutDirectionChoice, language: string | undefined): Direction {
-	return choice === 'ltr' || choice === 'rtl' ? choice : languageDirection(language);
+export function readStoredDirection(storage: Pick<Storage, 'getItem'> | undefined = globalThis.localStorage): Direction {
+	try {
+		const raw = storage?.getItem('app-settings');
+		const parsed = raw ? (JSON.parse(raw) as { state?: { layoutDirection?: unknown } } | null) : null;
+		return resolveDirection(parsed?.state?.layoutDirection);
+	} catch {
+		return DEFAULT_LAYOUT_DIRECTION;
+	}
 }

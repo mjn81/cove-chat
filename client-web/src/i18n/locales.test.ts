@@ -4,7 +4,8 @@ import fa from './locales/fa.json';
 import ar from './locales/ar.json';
 import ru from './locales/ru.json';
 import tr from './locales/tr.json';
-import i18n, { RTL_LANGUAGES } from './index';
+import i18n from './index';
+import { RTL_TEXT_LANGUAGES } from './direction';
 
 // Regression guard for the translation-completeness finding: fa/ar previously
 // silently fell back to raw English/keys for an entire settings.* section
@@ -83,20 +84,17 @@ describe('Russian translation', () => {
 	});
 
 	it('is left-to-right', () => {
-		expect(RTL_LANGUAGES.has('ru')).toBe(false);
+		expect(RTL_TEXT_LANGUAGES.has('ru')).toBe(false);
 	});
 });
 
-describe('RTL language set', () => {
-	it('does NOT include Farsi — only translated text should change, not layout direction', () => {
-		expect(RTL_LANGUAGES.has('fa')).toBe(false);
-	});
-
-	it('still includes Arabic', () => {
-		expect(RTL_LANGUAGES.has('ar')).toBe(true);
+describe('RTL text language set (text direction only; the layout never follows the language)', () => {
+	it('includes Farsi and Arabic', () => {
+		expect(RTL_TEXT_LANGUAGES.has('fa')).toBe(true);
+		expect(RTL_TEXT_LANGUAGES.has('ar')).toBe(true);
 	});
 
 	it('does NOT include Turkish', () => {
-		expect(RTL_LANGUAGES.has('tr')).toBe(false);
+		expect(RTL_TEXT_LANGUAGES.has('tr')).toBe(false);
 	});
 });

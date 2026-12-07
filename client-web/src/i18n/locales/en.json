@@ -602,7 +602,6 @@
 		"layout_hint": "Bubbles put your messages on one side and others on the other. Rows keep every message full width.",
 		"language": "Language",
 		"layout_direction": "Layout direction",
-		"layout_direction_language": "Match language",
 		"layout_direction_ltr": "Left to right",
 		"layout_direction_rtl": "Right to left",
 		"layout_direction_hint": "Changes the layout only (sidebars, menus, buttons). Messages always follow their own language.",
