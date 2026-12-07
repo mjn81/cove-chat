@@ -64,7 +64,8 @@ export const WALLPAPER_TUNING: Record<string, Partial<Record<ThemeMode, Wallpape
 
 const clampN = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 /** The stroke-vs-base contrast the derived wallpapers aim for ("calm": clearly visible, never harsh). */
-export const WALLPAPER_TARGET_CONTRAST = 1.5;
+/** Light themes aim higher (as visible as Cove light, 1.75:1); on dark bases 1.5:1 already reads clearly. */
+export const WALLPAPER_TARGET_CONTRAST: Record<ThemeMode, number> = { light: 1.75, dark: 1.5 };
 
 /** The tokens a wallpaper is derived from (`H S% L%` triplets). `card` and `muted-foreground` let it keep the pills readable. */
 export interface WallpaperTokens {
@@ -75,20 +76,20 @@ export interface WallpaperTokens {
 	'muted-foreground'?: string;
 }
 
-/** Lightness steps tried, in order, for the stroke colour of a light and a dark theme. */
-const LIGHTNESS: Record<ThemeMode, readonly number[]> = { light: [47, 43, 39, 35, 51, 55], dark: [52, 56, 60, 48, 64, 44] };
+/** Opacities tried, in order, for the derived pattern. */
+const OPACITIES: readonly number[] = [0.4, 0.34, 0.28, 0.46, 0.52];
 
 /**
  * Derives a calm wallpaper from a theme's palette: the primary hue, its two analogous neighbours and, last and far
- * away in the corner, the complementary hue; saturation 38 to 52%; and a stroke lightness (first of a few tried) and
- * opacity such that the strongest stroke reaches about 1.5:1 against the base (1.2 to 1.8, opacity 0.2 to 0.6) without
- * making the translucent date and unread pills harder to read than they are on the plain base.
+ * away in the corner, the complementary hue; saturation 38 to 52%; each stop gets the lightness at which it reaches the
+ * target contrast against the base (1.75:1 light, 1.5:1 dark; the hues differ in luminance, so they differ in lightness),
+ * at the first opacity that leaves the translucent date and unread pills as readable as on the plain base.
  *
  * @param tokens The resolved palette.
  * @param mode The mode the palette was resolved for.
  * @param tuning Optional per-theme corrections.
  */
-export function deriveWallpaper(tokens: WallpaperTokens, mode: ThemeMode, tuning?: WallpaperTuning): ChatWallpaper {
+export function deriveWallpaper(tokens: WallpaperTokens, _mode: ThemeMode, tuning?: WallpaperTuning): ChatWallpaper {
 	const [ph, ps] = tripletToHsl(tokens.primary);
 	// A grey primary has no hue worth following: use the link colour, then a neutral warm hue.
 	const [lh, ls] = tripletToHsl(tokens.link);
@@ -100,36 +101,35 @@ export function deriveWallpaper(tokens: WallpaperTokens, mode: ThemeMode, tuning
 	const pixel = (c: string, alpha: number) => hexToHslTriplet(mixHex(baseHex, tripletToHex(c), alpha));
 	const pillText = (px: string) => {
 		if (!tokens.card || !tokens['muted-foreground']) return Infinity;
-		const pill = hexToHslTriplet(mixHex(tripletToHex(px), tripletToHex(tokens.card), 0.7));
+		const pill = hexToHslTriplet(mixHex(tripletToHex(px), tripletToHex(tokens.card), 0.85));
 		return contrastRatio(tokens['muted-foreground'], pill);
 	};
 	const floor = Math.min(4.5, pillText(base)) - 0.25;
 
+	// The base decides, not the mode: a theme can sit on a dark base in light mode (and the other way round).
+	const lightBase = contrastRatio(base, '0 0% 0%') > contrastRatio(base, '0 0% 100%');
+	const target = WALLPAPER_TARGET_CONTRAST[lightBase ? 'light' : 'dark'];
+	/** The lightness at which a stop of this hue reaches the target contrast against the base at this opacity. */
+	const solve = (h: number, alpha: number) => {
+		// Lighter strokes show more on a dark base, darker ones on a light base.
+		let lo = lightBase ? 20 : 30;
+		let hi = lightBase ? 75 : 90;
+		for (let k = 0; k < 14; k++) {
+			const mid = (lo + hi) / 2;
+			const ratio = contrastRatio(pixel(hslToTriplet(h, sat, mid), alpha), base);
+			// More contrast than wanted: move toward the base's lightness.
+			if (ratio > target === lightBase) lo = mid;
+			else hi = mid;
+		}
+		return hslToTriplet(h, sat, (lo + hi) / 2);
+	};
+
 	let best: ChatWallpaper | null = null;
-	let bestGap = Infinity;
-	for (const light of LIGHTNESS[mode]) {
-		const fill = hues.map((h) => hslToTriplet(h, sat, light));
-		const strongest = (alpha: number) => Math.max(...fill.map((c) => contrastRatio(pixel(c, alpha), base)));
-		let opacity = tuning?.opacity;
-		if (opacity === undefined) {
-			let lo = 0.2;
-			let hi = 0.6;
-			for (let k = 0; k < 12; k++) {
-				const mid = (lo + hi) / 2;
-				if (strongest(mid) < WALLPAPER_TARGET_CONTRAST) lo = mid;
-				else hi = mid;
-			}
-			opacity = Math.round(((lo + hi) / 2) * 100) / 100;
-		}
-		const ratio = strongest(opacity);
-		const readable = Math.min(...fill.map((c) => pillText(pixel(c, opacity)))) >= floor;
-		const candidate = { base, fill, opacity };
-		const gap = Math.abs(ratio - WALLPAPER_TARGET_CONTRAST) + (readable ? 0 : 10);
-		if (gap < bestGap) {
-			best = candidate;
-			bestGap = gap;
-		}
-		if (ratio >= 1.15 && ratio <= 1.8 && readable) return candidate;
+	for (const alpha of tuning?.opacity !== undefined ? [tuning.opacity] : OPACITIES) {
+		const fill = hues.map((h) => solve(h, alpha));
+		const candidate = { base, fill, opacity: alpha };
+		best ??= candidate;
+		if (Math.min(...fill.map((c) => pillText(pixel(c, alpha)))) >= floor) return candidate;
 	}
 	return best as ChatWallpaper;
 }

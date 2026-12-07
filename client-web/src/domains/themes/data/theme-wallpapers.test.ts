@@ -17,7 +17,7 @@ describe.each(CASES)('derived wallpaper of %s (%s)', (id, mode) => {
 	it('is calm: strokes visible against the base but never harsh, no neon stops', () => {
 		for (const stop of wp.fill) {
 			const ratio = contrastRatio(over(stop, wp.base, wp.opacity), wp.base);
-			expect(ratio).toBeGreaterThanOrEqual(1.1);
+			expect(ratio).toBeGreaterThanOrEqual(contrastRatio(wp.base, '0 0% 0%') > contrastRatio(wp.base, '0 0% 100%') ? 1.35 : 1.1);
 			expect(ratio).toBeLessThanOrEqual(1.9);
 			expect(tripletToHsl(stop)[1]).toBeLessThanOrEqual(55);
 		}
@@ -27,8 +27,8 @@ describe.each(CASES)('derived wallpaper of %s (%s)', (id, mode) => {
 
 	it('keeps the date and unread pills readable on every pixel', () => {
 		for (const px of pixels) {
-			const pill = over(t.card, px, 0.7);
-			const onBase = contrastRatio(t['muted-foreground'], over(t.card, wp.base, 0.7));
+			const pill = over(t.card, px, 0.85);
+			const onBase = contrastRatio(t['muted-foreground'], over(t.card, wp.base, 0.85));
 			// A stroke pixel under a pill costs at most 0.3 of the contrast the pill has on the plain base (and keeps 4.5:1 where it has headroom).
 			expect(contrastRatio(t['muted-foreground'], pill)).toBeGreaterThanOrEqual(Math.min(4.5, onBase) - 0.3);
 		}

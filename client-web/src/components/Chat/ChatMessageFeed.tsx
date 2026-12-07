@@ -441,7 +441,7 @@ export const ChatMessageFeed = memo(
 									className="flex items-center gap-3 select-none text-xs font-semibold text-link"
 								>
 									<div className="flex-1 border-t border-primary/40" />
-									<span className={messageLayout === 'bubbles' ? 'rounded-full border border-border/40 bg-card/[var(--chat-pill-alpha,0.7)] px-3 py-0.5' : 'px-1'}>
+									<span className={messageLayout === 'bubbles' ? 'rounded-full border border-border/40 bg-card/[var(--chat-pill-alpha,0.85)] px-3 py-0.5' : 'px-1'}>
 										{t('seen.new_messages', { count: item.count })}
 									</span>
 									<div className="flex-1 border-t border-primary/40" />
@@ -471,7 +471,7 @@ export const ChatMessageFeed = memo(
 									<div
 										className={`relative flex justify-center items-center text-xs font-semibold px-3 py-0.5 rounded-full border ${
 											messageLayout === 'bubbles'
-												? 'bg-card/[var(--chat-pill-alpha,0.7)] text-foreground/70 border-border/40'
+												? 'bg-card/[var(--chat-pill-alpha,0.85)] text-foreground/70 border-border/40'
 												: 'text-muted-foreground bg-background border-border/50'
 										}`}
 									>
@@ -482,7 +482,7 @@ export const ChatMessageFeed = memo(
 								<button
 									type="button"
 									onClick={() => onJumpToMessage?.(item.event.messageId)}
-									className={`mx-auto my-2 flex max-w-full items-center justify-center gap-1.5 rounded-full ${messageLayout === 'bubbles' ? 'border border-border/40 bg-card/[var(--chat-pill-alpha,0.7)]' : 'bg-secondary/70'} px-3 py-1 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground`}
+									className={`mx-auto my-2 flex max-w-full items-center justify-center gap-1.5 rounded-full ${messageLayout === 'bubbles' ? 'border border-border/40 bg-card/[var(--chat-pill-alpha,0.85)]' : 'bg-secondary/70'} px-3 py-1 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground`}
 								>
 									<Pin size={12} className="shrink-0" />
 									<span className="truncate">
