@@ -28,6 +28,10 @@ describe.each(PALETTES)('%s palette (%s)', (_name, _mode, t) => {
 		}
 	});
 
+	it('draws the own bubble visibly apart from the chat area', () => {
+		expect(contrastRatio(t['message-own'], t.background)).toBeGreaterThanOrEqual(1.15);
+	});
+
 	it('keeps message text readable on its message colour', () => {
 		expect(contrastRatio(t['message-own-foreground'], t['message-own'])).toBeGreaterThanOrEqual(4.5);
 		expect(contrastRatio(t['message-incoming-foreground'], t['message-incoming'])).toBeGreaterThanOrEqual(4.5);

@@ -119,7 +119,7 @@
     --overlay: 0 0% 0%; /* scrim / controls drawn over video and images; use with an opacity suffix, e.g. bg-overlay/60 */
     --overlay-foreground: 0 0% 100%;
     --link: 13 42% 43%; /* #9C5440 links and icons: the accent darkened to 4.5:1 on the chat area */
-    --message-own: 11 44% 93%; /* #F5E8E5 */
+    --message-own: 14 50% 88%; /* #F0D9D2, 1.2:1 against the chat area so it reads as a bubble */
     --message-own-foreground: 30 18% 11%;
     --message-incoming: 0 0% 100%; /* #FFFFFF */
     --message-incoming-foreground: 30 18% 11%;
