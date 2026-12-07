@@ -3,7 +3,8 @@ import { useAppStore } from '@/store/app.slice';
 import { useThemeAssetUrl } from '@/domains/themes/hooks/use-theme-asset-url';
 import { CHAT_PATTERN_URLS } from '@/domains/themes/utils/chat-pattern-assets';
 import { chatBackgroundStyle, resolveChatBackground } from '@/domains/themes/utils/chat-background-style';
-import { definitionFor } from '@/domains/themes/utils/theme-settings';
+import { backgroundAfterThemeChange, definitionFor } from '@/domains/themes/utils/theme-settings';
+import { usePreviewBackground } from '@/domains/themes/utils/preview-background';
 import { DEFAULT_CHAT_PATTERN } from '@/domains/themes/data/builtin-themes';
 
 /**
@@ -22,9 +23,14 @@ interface ChatBackgroundPatternProps {
  * (colour, gradient, or an image stored with the theme).
  */
 export const ChatBackgroundPattern: React.FC<ChatBackgroundPatternProps> = ({ variant = 'chat' }) => {
-	const choice = useAppStore((s) => s.chatBackground);
-	const themeId = useAppStore((s) => s.themeId);
-	const customTheme = useAppStore((s) => s.customTheme);
+	const storedChoice = useAppStore((s) => s.chatBackground);
+	const storedThemeId = useAppStore((s) => s.themeId);
+	const storedTheme = useAppStore((s) => s.customTheme);
+	// While a theme is previewed app-wide the background follows it, exactly as applying it would, and goes back after.
+	const preview = usePreviewBackground();
+	const themeId = preview ? preview.theme.id : storedThemeId;
+	const customTheme = preview ? preview.theme : storedTheme;
+	const choice = preview ? backgroundAfterThemeChange(storedChoice, preview.theme) : storedChoice;
 
 	const config = resolveChatBackground(choice, definitionFor(themeId, customTheme));
 	const isImage = config.type === 'image';
@@ -33,6 +39,7 @@ export const ChatBackgroundPattern: React.FC<ChatBackgroundPatternProps> = ({ va
 		themeId,
 		config.type === 'image' ? config.asset : null,
 		config.type === 'image' ? { blur: config.blur, dim: config.dim ?? 0 } : undefined,
+		config.type === 'image' && preview ? (preview.assets[config.asset] ?? null) : null,
 	);
 
 	// Date and system pills get a nearly solid backdrop over a photograph, where the usual 70% would let it show through.

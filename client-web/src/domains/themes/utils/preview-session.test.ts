@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getBuiltinTheme } from '../data/builtin-themes';
+import { getPreviewBackground } from './preview-background';
 import { createPreviewSession, PREVIEW_TIMEOUT_MS } from './preview-session';
 import { createThemeEngine } from './theme-engine';
 
@@ -102,5 +103,19 @@ describe('preview session', () => {
 		off();
 		session.start({ theme: nord, apply: async () => true });
 		expect(listener).toHaveBeenCalledTimes(2);
+	});
+});
+
+describe('preview background', () => {
+	it('follows the previewed theme and is cleared on revert and on timeout', () => {
+		const { session } = setup();
+		session.start({ theme: nord, apply: async () => true });
+		expect(getPreviewBackground()?.theme.id).toBe('nord');
+		session.revert();
+		expect(getPreviewBackground()).toBeNull();
+		session.start({ theme: dracula, apply: async () => true });
+		expect(getPreviewBackground()?.theme.id).toBe('dracula');
+		vi.advanceTimersByTime(PREVIEW_TIMEOUT_MS + 1);
+		expect(getPreviewBackground()).toBeNull();
 	});
 });
