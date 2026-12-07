@@ -57,6 +57,7 @@
     --bubble-shadow: 0 1px 2px rgb(16 16 16 / 0.612);
 
     --state-hover-mix: 12%; /* share of --foreground mixed into a surface for its hover / selected tokens, see below */
+    --state-hover-chat-mix: 6%; /* translucent hover of a chat message row, so the wallpaper stays visible through it */
     --state-selected-mix: 22%;
 
     --mention-background: 38 44% 16%; /* #3B2E17 */
@@ -113,6 +114,7 @@
     --ring: 13 42% 43%; /* #9C5440 */
 
     --state-hover-mix: 12%;
+    --state-hover-chat-mix: 5%;
     --bubble-shadow: 0 1px 2px rgb(114 114 114 / 0.25); /* #72727240, Telegram light (_variables.scss:250) */
     --state-selected-mix: 22%;
 
@@ -203,13 +205,14 @@
  * Hover and selected fills, one pair per surface, derived from the live theme tokens so every theme (and whisper
  * mode) gets a step that is visible on that surface: the foreground colour is mixed into the surface. The mix shares
  * are set per mode above and checked by hover-tokens.test.ts (at least 1.15:1 against the surface).
- * Use: hover:bg-hover-popover on sidebars and menus, hover:bg-hover-card on bars, hover:bg-hover on the chat.
+ * Use: hover:bg-hover-popover on sidebars and menus, hover:bg-hover-card on bars, hover:bg-hover-chat (translucent, the wallpaper shows through) on message rows, hover:bg-hover elsewhere in the chat.
  */
 :root,
 .dark,
 .light,
 .whisper-mode {
   --hover: color-mix(in srgb, hsl(var(--foreground)) var(--state-hover-mix), hsl(var(--background)));
+  --hover-chat: color-mix(in srgb, hsl(var(--foreground)) var(--state-hover-chat-mix, 5%), transparent);
   --hover-card: color-mix(in srgb, hsl(var(--foreground)) var(--state-hover-mix), hsl(var(--card)));
   --hover-popover: color-mix(in srgb, hsl(var(--foreground)) var(--state-hover-mix), hsl(var(--popover)));
   --selected: color-mix(in srgb, hsl(var(--foreground)) var(--state-selected-mix), hsl(var(--background)));

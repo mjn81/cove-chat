@@ -69,7 +69,7 @@ export default {
           foreground: "hsl(var(--overlay-foreground))",
         },
         draft: "hsl(var(--draft))",
-        hover: { DEFAULT: "var(--hover)", card: "var(--hover-card)", popover: "var(--hover-popover)" },
+        hover: { DEFAULT: "var(--hover)", chat: "var(--hover-chat)", card: "var(--hover-card)", popover: "var(--hover-popover)" },
         selected: { DEFAULT: "var(--selected)", card: "var(--selected-card)", popover: "var(--selected-popover)" },
         mention: {
           DEFAULT: "hsl(var(--mention-background))",

@@ -556,7 +556,7 @@ export const MessageItem = memo(
 						? 'bg-selected border-s-2 border-transparent'
 						: isMentioned && !bubble
 						? 'bg-mention border-s-2 border-mention-border hover:opacity-90'
-						: 'hover:bg-hover border-s-2 border-transparent'
+						: 'hover:bg-hover-chat border-s-2 border-transparent'
 				}`}
 				style={{ touchAction: 'pan-y' }}
 			>
