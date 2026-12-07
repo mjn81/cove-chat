@@ -38,6 +38,36 @@ object UploadLogic {
     /** The percentage turns amber over the last stretch. */
     fun isAmber(fraction: Float): Boolean = fraction in 0.7f..0.999f
 
+    /** Mosaic block sizes (in pixels of the working copy) the re-pixel reveal steps through, coarse to sharp. */
+    val MOSAIC_STEPS = intArrayOf(48, 32, 24, 16, 12, 8, 6, 4, 3, 2, 1)
+
+    /** The mosaic step shown above the progress front: one step per slice of progress. */
+    fun mosaicStage(fraction: Float): Int =
+        (fraction.coerceIn(0f, 1f) * (MOSAIC_STEPS.size - 1)).toInt().coerceIn(0, MOSAIC_STEPS.size - 1)
+
+    /** Below this progress the whole picture is a coarse 1-bit (foreground on card) mosaic. */
+    const val ONE_BIT_UNTIL = 0.12f
+
+    /** The front only moves in whole steps of 1/[FRONT_STEPS], so the picture redraws a bounded number of times. */
+    const val FRONT_STEPS = 40
+    fun frontStep(fraction: Float): Int = (fraction.coerceIn(0f, 1f) * FRONT_STEPS).toInt()
+
+    private val BAYER = intArrayOf(0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5)
+
+    /** 4x4 ordered-dither threshold (0..1) of cell (x, y), for the band between the fine and the coarse part. */
+    fun bayer(x: Int, y: Int): Float = (BAYER[(y and 3) * 4 + (x and 3)] + 0.5f) / 16f
+
+    /** The colour of the percentage label: muted, then warning from 70%, success at 100%. */
+    enum class PercentTone { Muted, Warning, Success }
+    fun percentTone(fraction: Float): PercentTone = when {
+        fraction >= 1f -> PercentTone.Success
+        isAmber(fraction) -> PercentTone.Warning
+        else -> PercentTone.Muted
+    }
+
+    /** How far the right end of the pill has swollen into a bulb (0 until 85%, 1 at 100%). */
+    fun bulb(fraction: Float): Float = ((fraction - 0.85f) / 0.15f).coerceIn(0f, 1f)
+
     fun extension(name: String): String = name.substringAfterLast('.', "").lowercase().take(4)
 
     /** The badge text of a document icon: the extension in capitals, "FILE" when there is none. */

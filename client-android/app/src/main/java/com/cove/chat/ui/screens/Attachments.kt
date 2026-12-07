@@ -312,7 +312,7 @@ fun FileBubble(channelId: String, meta: FileMeta, keyVersion: Int, date: String 
             Column(Modifier.weight(1f)) {
                 Text(meta.name, color = pal.text, fontSize = CoveType.label.fontSize, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, style = contentDirectionStyle())
                 Text(
-                    com.cove.chat.ui.components.ltr(listOf(UploadLogic.badge(meta.name), formatSize(meta.size), date).filter { it.isNotBlank() }.joinToString(" · ")),
+                    com.cove.chat.ui.components.ltr(listOf(UploadLogic.badge(meta.name), formatSize(meta.size), if (pal.inBubble) "" else date).filter { it.isNotBlank() }.joinToString(" · ")),
                     color = pal.muted, fontSize = CoveType.caption.fontSize, maxLines = 1
                 )
             }

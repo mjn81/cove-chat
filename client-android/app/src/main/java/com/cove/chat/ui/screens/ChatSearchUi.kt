@@ -1,6 +1,7 @@
 package com.cove.chat.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -109,7 +110,7 @@ fun ChatSearchTopBar(filters: SearchFilters, onQuery: (String) -> Unit, onFilter
     Row(Modifier.fillMaxWidth().height(56.dp).padding(end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         CoveIconButton(Icons.AutoMirrored.Outlined.ArrowBack, "Close search", onClose, size = 48.dp, iconSize = 24.dp)
         Row(
-            Modifier.weight(1f).height(40.dp).clip(CircleShape).background(if (ThemeSettings.dark) c.popover else c.card).padding(start = 12.dp, end = 4.dp),
+            Modifier.weight(1f).height(40.dp).clip(CircleShape).background(if (ThemeSettings.dark) c.popover else c.card).border(1.dp, com.cove.chat.ui.components.FieldStyle.rest(c), CircleShape).padding(start = 12.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(Icons.Outlined.Search, null, tint = c.textMuted, modifier = Modifier.size(18.dp))

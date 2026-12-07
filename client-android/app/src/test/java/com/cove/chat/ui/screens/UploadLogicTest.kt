@@ -48,4 +48,28 @@ class UploadLogicTest {
         assertEquals(0xFFC62828, UploadLogic.typeColor("x.pdf"))
         assertEquals(0xFF5F6B7A, UploadLogic.typeColor("x.unknown"))
     }
+
+    @Test fun mosaicStepsGoFromCoarseToSharpAndTheStageFollowsProgress() {
+        val s = UploadLogic.MOSAIC_STEPS
+        assertEquals(48, s.first()); assertEquals(1, s.last())
+        for (i in 1 until s.size) assertTrue(s[i] < s[i - 1])
+        assertEquals(0, UploadLogic.mosaicStage(0f))
+        assertEquals(s.size - 1, UploadLogic.mosaicStage(1f))
+        var last = 0
+        for (i in 0..40) { val st = UploadLogic.mosaicStage(i / 40f); assertTrue(st >= last); last = st }
+    }
+
+    @Test fun theFrontMovesInBoundedStepsAndTheDitherThinsOut() {
+        assertEquals(0, UploadLogic.frontStep(0f)); assertEquals(UploadLogic.FRONT_STEPS, UploadLogic.frontStep(1f))
+        val lo = (0 until 16).count { UploadLogic.bayer(it % 4, it / 4) < 0.25f }
+        val hi = (0 until 16).count { UploadLogic.bayer(it % 4, it / 4) < 0.75f }
+        assertEquals(4, lo); assertEquals(12, hi)
+    }
+
+    @Test fun percentToneIsMutedThenWarningThenSuccess() {
+        assertEquals(UploadLogic.PercentTone.Muted, UploadLogic.percentTone(0.4f))
+        assertEquals(UploadLogic.PercentTone.Warning, UploadLogic.percentTone(0.7f))
+        assertEquals(UploadLogic.PercentTone.Success, UploadLogic.percentTone(1f))
+        assertEquals(0f, UploadLogic.bulb(0.5f), 0f); assertEquals(1f, UploadLogic.bulb(1f), 1e-4f)
+    }
 }

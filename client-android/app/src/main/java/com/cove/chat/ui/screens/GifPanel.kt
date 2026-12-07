@@ -10,6 +10,7 @@ import android.util.LruCache
 import android.widget.ImageView
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -226,7 +227,7 @@ fun GifTab(info: GifInfo?, onGif: (GifResult) -> Unit) {
 
     Column(Modifier.fillMaxSize()) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp).height(40.dp).clip(CircleShape).background(c.card).padding(horizontal = 12.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp).height(40.dp).clip(CircleShape).background(c.card).border(1.dp, com.cove.chat.ui.components.FieldStyle.rest(c), CircleShape).padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(Icons.Outlined.Search, null, tint = c.textMuted, modifier = Modifier.size(18.dp))
