@@ -30,11 +30,11 @@ export const STAGE_COUNT = 5;
 /** How far the lower part of the picture lags behind the top (0 = the whole picture moves in step). */
 const LAG = 0.6;
 /** Size in CSS pixels of one block in the four mosaic looks. */
-const BLOCKS = [10, 7, 5, 3] as const;
+const BLOCKS = [4, 5, 4, 3] as const;
 /** Size in CSS pixels of the cells the transition between two looks is dithered in. */
 const TRANSITION_CELL = 4;
-/** How strongly the dither stretches the picture around its mean (1 = as it is). */
-const CONTRAST = 3;
+/** Above 1 keeps mid tones light, so flat bright areas stay mostly paper. */
+const TONE_GAMMA = 1.4;
 
 /**
  * Where a row of the picture is in its development: a float from 0 (1-bit) to 4 (the photo). The top leads and the
@@ -88,7 +88,7 @@ function mosaic(src: PixelBuffer, out: PixelBuffer, block: number, shade: Shade,
 /**
  * Renders the looks a picture passes through while it uploads, once, so each frame only has to pick between them:
  *
- * 0. 1-bit: big blocks, ink or paper by an ordered dither of how dark the block is.
+ * 0. 1-bit: small blocks, ink or paper by error diffusion of how dark the block is.
  * 1. Grey: smaller blocks in five levels between paper and ink.
  * 2. Colour blocks with a gap between them, like a pixel grid.
  * 3. Fine colour pixels.
@@ -111,64 +111,61 @@ export function buildStages(src: PixelBuffer, ink: Rgb, paper: Rgb, scale: numbe
 		const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
 		return lightInk ? lum : 1 - lum;
 	};
-	// The picture's own mean, sampled: the dither is centred on it, so every region holds both ink and paper cells and
-	// the picture is recognisable from the first frame (flat areas become an even checker, never empty paper).
-	let sum = 0;
-	let count = 0;
+	// The picture's own tonal range, sampled (5th to 95th percentile), is stretched over the ink scale: the lightest areas
+	// stay paper with sparse ink and the darkest fill in, whatever the exposure of the photo, like a photocopy of it.
+	const samples: number[] = [];
 	const step = Math.max(1, Math.floor(src.data.length / 4 / 20000)) * 4;
-	for (let i = 0; i < src.data.length; i += step) {
-		sum += rawInk(src.data[i], src.data[i + 1], src.data[i + 2]);
-		count++;
-	}
-	const mean = count ? sum / count : 0.5;
-	// Centred on a mix of the picture's mean and the mean of the blocks around, so a dark landscape or a bright sky still
-	// shows its own detail instead of one solid tone.
-	const localMeans = (block: number) => {
-		const cols = Math.ceil(src.width / block);
-		const rows = Math.ceil(src.height / block);
-		const sums = new Float32Array(cols * rows);
-		const counts = new Uint16Array(cols * rows);
-		for (let y = 0; y < src.height; y++) {
-			for (let x = 0; x < src.width; x++) {
-				const i = (y * src.width + x) * 4;
-				const c = Math.floor(y / block) * cols + Math.floor(x / block);
-				sums[c] += rawInk(src.data[i], src.data[i + 1], src.data[i + 2]);
-				counts[c]++;
-			}
-		}
-		const R = 3;
-		const out = new Float32Array(cols * rows);
-		for (let cy = 0; cy < rows; cy++) {
-			for (let cx = 0; cx < cols; cx++) {
-				let t = 0;
-				let n = 0;
-				for (let y = Math.max(0, cy - R); y <= Math.min(rows - 1, cy + R); y++) {
-					for (let x = Math.max(0, cx - R); x <= Math.min(cols - 1, cx + R); x++) {
-						t += sums[y * cols + x];
-						n += counts[y * cols + x];
-					}
-				}
-				out[cy * cols + cx] = n ? t / n : mean;
-			}
-		}
-		return (cx: number, cy: number) => out[cy * cols + cx] ?? mean;
-	};
-	const darkness = (r: number, g: number, b: number, local: number) => clamp01(0.5 + (rawInk(r, g, b) - (0.35 * mean + 0.65 * local)) * CONTRAST);
-	const local0 = localMeans(size(BLOCKS[0]));
+	for (let i = 0; i < src.data.length; i += step) samples.push(rawInk(src.data[i], src.data[i + 1], src.data[i + 2]));
+	samples.sort((x, y) => x - y);
+	const lo = samples[Math.floor(samples.length * 0.05)] ?? 0;
+	const hi = samples[Math.floor(samples.length * 0.95)] ?? 1;
+	const range = Math.max(0.08, hi - lo);
+	const amount = (r: number, g: number, b: number) => clamp01((rawInk(r, g, b) - lo) / range) ** TONE_GAMMA;
 	const gap = Math.max(1, Math.round(scale));
 
+	// 1-bit with error diffusion (Floyd-Steinberg) over the block grid: small cells that still read as the photograph.
+	const bitBlock = size(BLOCKS[0]);
+	const cols = Math.ceil(src.width / bitBlock);
+	const rows = Math.ceil(src.height / bitBlock);
+	const field = new Float32Array(cols * rows);
+	const counts = new Uint16Array(cols * rows);
+	for (let y = 0; y < src.height; y++) {
+		for (let x = 0; x < src.width; x++) {
+			const i = (y * src.width + x) * 4;
+			const c = Math.floor(y / bitBlock) * cols + Math.floor(x / bitBlock);
+			field[c] += amount(src.data[i], src.data[i + 1], src.data[i + 2]);
+			counts[c]++;
+		}
+	}
+	const inked = new Uint8Array(cols * rows);
+	for (let c = 0; c < field.length; c++) field[c] /= counts[c] || 1;
+	for (let y = 0; y < rows; y++) {
+		for (let x = 0; x < cols; x++) {
+			const c = y * cols + x;
+			const v = field[c];
+			const on = v >= 0.5 ? 1 : 0;
+			inked[c] = on;
+			const err = v - on;
+			if (x + 1 < cols) field[c + 1] += (err * 7) / 16;
+			if (y + 1 < rows) {
+				if (x > 0) field[c + cols - 1] += (err * 3) / 16;
+				field[c + cols] += (err * 5) / 16;
+				if (x + 1 < cols) field[c + cols + 1] += err / 16;
+			}
+		}
+	}
 	const bit = blank();
-	mosaic(src, bit, size(BLOCKS[0]), (r, g, b, cx, cy) => (darkness(r, g, b, local0(cx, cy)) > bayer(cx, cy) ? ink : paper), 0, paper, 0);
+	mosaic(src, bit, bitBlock, (_r, _g, _b, cx, cy) => (inked[cy * cols + cx] ? ink : paper), 0, paper, 0);
 	// The first look alone is cheap enough to build on the page while the rest is made in a worker.
 	if (firstOnly) return [bit];
-	const local1 = localMeans(size(BLOCKS[1]));
+
 	const grey = blank();
 	mosaic(
 		src,
 		grey,
 		size(BLOCKS[1]),
 		(r, g, b, cx, cy) => {
-			const level = clamp01(Math.floor(darkness(r, g, b, local1(cx, cy)) * 4 + bayer(cx, cy)) / 4) * 0.92;
+			const level = clamp01(Math.floor(amount(r, g, b) * 4 + bayer(cx, cy)) / 4) * 0.92;
 			return [mix(paper[0], ink[0], level), mix(paper[1], ink[1], level), mix(paper[2], ink[2], level)];
 		},
 		0,
@@ -185,16 +182,14 @@ export function buildStages(src: PixelBuffer, ink: Rgb, paper: Rgb, scale: numbe
 
 /**
  * Composes one frame from the prepared looks: each row takes the look for its development (see {@link stageAt}), and
- * rows between two looks mix them in coarse ordered-dither cells, which gives the dithered front. A faint scan line
- * marks the front.
+ * rows between two looks mix them in small ordered-dither cells, which gives the dithered front.
  *
  * @param stages - Output of {@link buildStages}.
  * @param out - Receives the frame; same size as the stages.
  * @param progress - 0 to 1.
- * @param line - Colour of the scan line.
  * @param scale - Device pixels per CSS pixel.
  */
-export function composeFrame(stages: PixelBuffer[], out: PixelBuffer, progress: number, line: Rgb, scale: number): void {
+export function composeFrame(stages: PixelBuffer[], out: PixelBuffer, progress: number, scale: number): void {
 	const { width, height } = out;
 	const dst = new Uint32Array(out.data.buffer, out.data.byteOffset, width * height);
 	const views = stages.map((st) => new Uint32Array(st.data.buffer, st.data.byteOffset, width * height));
@@ -212,16 +207,6 @@ export function composeFrame(stages: PixelBuffer[], out: PixelBuffer, progress: 
 		const a = views[lower];
 		const b = views[lower + 1];
 		for (let x = 0; x < width; x++) dst[row + x] = bayer(Math.floor(x / cell), cy) < frac ? b[row + x] : a[row + x];
-	}
-	if (progress > 0 && progress < 1) {
-		const y = Math.min(height - 1, Math.round(progress * (height - 1)));
-		const o = out.data;
-		for (let x = 0; x < width; x++) {
-			const i = (y * width + x) * 4;
-			o[i] = mix(o[i], line[0], 0.55);
-			o[i + 1] = mix(o[i + 1], line[1], 0.55);
-			o[i + 2] = mix(o[i + 2], line[2], 0.55);
-		}
 	}
 }
 

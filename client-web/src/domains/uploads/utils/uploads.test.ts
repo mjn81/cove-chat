@@ -191,7 +191,7 @@ describe('re-pixel effect', () => {
 	const stages = buildStages(src, ink, paper, 1);
 	const frame = (p: number) => {
 		const out = make(120, 90, () => [0, 0, 0]);
-		composeFrame(stages, out, p, paper, 1);
+		composeFrame(stages, out, p, 1);
 		return out;
 	};
 	const colours = (b: PixelBuffer, from: number, to: number) => {
@@ -207,7 +207,7 @@ describe('re-pixel effect', () => {
 		expect(stageAt(0.3, 0.5)).toBeLessThan(stageAt(0.6, 0.5));
 	});
 
-	it('starts as a dense 1-bit picture of the photo: only ink and paper, both everywhere, the disc mostly ink', () => {
+	it('starts as a 1-bit picture of the photo: ink and paper only, the light background mostly paper, the dark disc mostly ink', () => {
 		const b = frame(0);
 		expect(colours(b, 0, 90).size).toBe(2);
 		const share = (x0: number, y0: number, x1: number, y1: number) => {
@@ -216,11 +216,10 @@ describe('re-pixel effect', () => {
 			for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++, total++) if (b.data[(y * 120 + x) * 4] === ink[0]) n++;
 			return n / total;
 		};
-		// Flat areas are never empty paper: they hold a mix of both.
-		expect(share(0, 0, 40, 30)).toBeGreaterThan(0.1);
-		expect(share(0, 0, 40, 30)).toBeLessThan(0.9);
-		// The dark disc is clearly darker than the light background.
-		expect(share(50, 35, 70, 55)).toBeGreaterThan(share(0, 0, 40, 30) + 0.3);
+		expect(share(0, 0, 40, 30)).toBeLessThan(0.35);
+		expect(share(50, 35, 70, 55)).toBeGreaterThan(0.7);
+		// Never a blank card: ink somewhere, paper somewhere.
+		expect(share(0, 0, 120, 90)).toBeGreaterThan(0.02);
 	});
 
 	it('adds grey levels, then real colour, with the top resolving before the bottom', () => {
@@ -237,7 +236,7 @@ describe('re-pixel effect', () => {
 	it('uses the ink and paper it is given, not fixed black and white', () => {
 		const other = buildStages(src, [200, 10, 10], [10, 10, 200], 1);
 		const out = make(120, 90, () => [0, 0, 0]);
-		composeFrame(other, out, 0, [10, 10, 200], 1);
+		composeFrame(other, out, 0, 1);
 		expect(colours(out, 0, 90)).toEqual(new Set([200 * 65536 + 10 * 256 + 10, 10 * 65536 + 10 * 256 + 200]));
 	});
 

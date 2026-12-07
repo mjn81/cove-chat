@@ -119,9 +119,7 @@ export const DitherCanvas = ({ src, progress, onSize, className }: DitherCanvasP
 				ctx.putImageData(out, 0, 0);
 				return;
 			}
-			const lum = (v: Paper) => 0.299 * v[0] + 0.587 * v[1] + 0.114 * v[2];
-			// The scan line is the lighter of the two theme colours, so it reads as a highlight in light and dark themes.
-			composeFrame(stages.current, out, p, lum(c.ink) > lum(c.paper) ? c.ink : c.paper, pixelRatio.current);
+			composeFrame(stages.current, out, p, pixelRatio.current);
 			ctx.putImageData(out, 0, 0);
 		};
 		// Progress can arrive faster than frames: paint at most once per frame, with the newest value.
