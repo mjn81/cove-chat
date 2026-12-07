@@ -51,7 +51,7 @@ import { ChatSearchPanel } from './Chat/ChatSearchPanel';
 import { ChatSearchBar } from './Chat/ChatSearchBar';
 import { useChatSearch } from '@/hooks/useChatSearch';
 import { useFindShortcut } from '@/hooks/useFindShortcut';
-import { NO_FILTERS, type SearchFilters } from '@/lib/history-filter';
+import { useChatSearchSession } from '@/hooks/useChatSearchSession';
 import { forgetIndexedMessage, updateIndexedMessage } from '@/lib/history-index-store';
 import { deliveryNow, withLaterDelivery } from '@/domains/federation/utils/delivery';
 
@@ -68,10 +68,16 @@ const ChatArea = memo(({ channel }: ChatAreaProps) => {
 	const user = useAuthStore((state) => state.user);
 	const queryClient = useQueryClient();
 	// In-chat search: whether the bar is open, its text and filters, and whether the results list covers the chat.
-	const [filters, setFilters] = useState<SearchFilters>(NO_FILTERS);
-	const [searchOpen, setSearchOpen] = useState(false);
-	const [listShown, setListShown] = useState(true);
-	const [searchFocusTick, setSearchFocusTick] = useState(0);
+	const {
+		open: searchOpen,
+		filters,
+		listShown,
+		focusTick: searchFocusTick,
+		openSearch,
+		closeSearch,
+		changeFilters,
+		hideList,
+	} = useChatSearchSession(channel.id);
 	// The message the chat should scroll to (picked from a search result or a link); `n` re-triggers the same one.
 	const [jump, setJump] = useState<{ id: string; n: number } | null>(null);
 	const requestJump = useCallback((id: string) => setJump((j) => ({ id, n: (j?.n ?? 0) + 1 })), []);
@@ -83,30 +89,17 @@ const ChatArea = memo(({ channel }: ChatAreaProps) => {
 	}, [reportJump, channel.id, requestJump]);
 	const search = useChatSearch(channel.id, filters, searchOpen);
 	const searchPanelOpen = searchOpen && listShown && search.active;
-	const changeFilters = useCallback((next: SearchFilters) => {
-		setFilters(next);
-		// Typing or filtering shows the list again; stepping or picking a result hides it to show the chat.
-		setListShown(true);
-	}, []);
-	const closeSearch = useCallback(() => {
-		setSearchOpen(false);
-		setFilters(NO_FILTERS);
-		setListShown(true);
-	}, []);
 	const stepSearch = useCallback(
 		(direction: 1 | -1) => {
 			const id = search.step(direction);
 			if (!id) return;
-			setListShown(false);
+			hideList();
 			requestJump(id);
 		},
-		[search, requestJump],
+		[search, requestJump, hideList],
 	);
 	// Ctrl/Cmd+F opens the in-chat search (and stops the desktop web view's own find bar).
-	useFindShortcut(() => {
-		setSearchOpen(true);
-		setSearchFocusTick((n) => n + 1);
-	});
+	useFindShortcut(openSearch);
 
 	const isWhisperModeActive = useWhisperStore((state) => state.isWhisperModeActive);
 	const whisperPeerId = useWhisperStore((state) => state.whisperPeerId);
@@ -328,7 +321,7 @@ const ChatArea = memo(({ channel }: ChatAreaProps) => {
 					channel={channel}
 					currentUserId={user?.id ?? ''}
 					searchOpen={searchOpen}
-					onSearchOpenChange={(open) => (open ? setSearchOpen(true) : closeSearch())}
+					onSearchOpenChange={(open) => (open ? openSearch() : closeSearch())}
 					searchBar={
 						<ChatSearchBar
 							channel={channel}
@@ -384,6 +377,7 @@ const ChatArea = memo(({ channel }: ChatAreaProps) => {
 					messages={messages}
 					jumpTo={jump}
 					searchHighlightId={searchOpen ? search.currentId : null}
+					searchTerm={filters.query}
 					onJumpDone={(found) => {
 						setJump(null);
 						if (!found) toast.error(t('chat_search.not_found'));
@@ -414,7 +408,7 @@ const ChatArea = memo(({ channel }: ChatAreaProps) => {
 						onJump={(id) => {
 							// The list steps aside to show the chat at the message; the search bar stays for the next match.
 							search.select(id);
-							setListShown(false);
+							hideList();
 							requestJump(id);
 						}}
 					/>

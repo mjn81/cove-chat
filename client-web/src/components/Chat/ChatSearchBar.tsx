@@ -38,10 +38,34 @@ export function ChatSearchBar({ channel, filters, onFiltersChange, total, positi
 	const { t } = useTranslation();
 	const input = useRef<HTMLInputElement>(null);
 
+	// Opening search by any route focuses the field. A second try shortly after covers a focus that something else
+	// (the button that was clicked, the composer) takes back while the header re-lays out.
 	useEffect(() => {
-		input.current?.focus();
-		input.current?.select();
+		const focus = () => {
+			const el = input.current;
+			if (el && document.activeElement !== el) {
+				el.focus();
+				el.select();
+			}
+		};
+		focus();
+		const retry = window.setTimeout(focus, 80);
+		return () => window.clearTimeout(retry);
 	}, [focusTick]);
+
+	// Escape closes the search from anywhere in the chat, except while a popover or dialog is open (it takes the key)
+	// or while typing in another field such as the composer (where Escape means cancelling a reply or edit).
+	useEffect(() => {
+		const onEscape = (e: KeyboardEvent) => {
+			if (e.key !== 'Escape' || e.defaultPrevented || e.target === input.current) return;
+			const t = e.target as HTMLElement | null;
+			if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+			if (document.querySelector('[role="dialog"],[role="listbox"],[data-radix-popper-content-wrapper]')) return;
+			onClose();
+		};
+		window.addEventListener('keydown', onEscape);
+		return () => window.removeEventListener('keydown', onEscape);
+	}, [onClose]);
 
 	const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
 		if (e.nativeEvent.isComposing) return;
@@ -66,7 +90,7 @@ export function ChatSearchBar({ channel, filters, onFiltersChange, total, positi
 	);
 
 	return (
-		<div className={cn('flex min-w-0 items-center gap-0.5', className)} role="search" data-testid="chat-search-bar">
+		<div className={cn('flex w-full min-w-0 items-center gap-0.5', className)} role="search" data-testid="chat-search-bar">
 			<SearchField
 				ref={input}
 				autoFocus
@@ -76,7 +100,7 @@ export function ChatSearchBar({ channel, filters, onFiltersChange, total, positi
 				placeholder={t('topbar.search_placeholder')}
 				aria-label={t('topbar.search')}
 				clearLabel={t('common.clear')}
-				className="min-w-0 flex-1 sm:max-w-72"
+				className="min-w-0 flex-1"
 			/>
 			<span
 				className="min-w-9 shrink-0 whitespace-nowrap px-1.5 text-center text-xs tabular-nums text-muted-foreground"

@@ -246,3 +246,71 @@ describe('in-chat search: navigator and keyboard', () => {
 		expect(screen.queryByRole('button', { name: 'Clear' })).toBeNull();
 	});
 });
+
+describe('in-chat search: focus and Escape', () => {
+	function Opener({ onClose = () => {} }: { onClose?: () => void }) {
+		const [open, setOpen] = useState(false);
+		const [tick, setTick] = useState(0);
+		return (
+			<>
+				<textarea aria-label="Composer" />
+				<button
+					type="button"
+					onClick={() => {
+						setOpen(true);
+						setTick((n) => n + 1);
+					}}
+				>
+					open search
+				</button>
+				{open && (
+					<ChatSearchBar
+						channel={channel}
+						filters={NO_FILTERS}
+						onFiltersChange={() => {}}
+						total={0}
+						position={0}
+						active={false}
+						scanning={false}
+						onStep={() => {}}
+						onClose={onClose}
+						focusTick={tick}
+					/>
+				)}
+			</>
+		);
+	}
+
+	it('focuses the field when search is opened with a button, not the composer', () => {
+		seed();
+		render(<Opener />);
+		fireEvent.click(screen.getByRole('button', { name: 'open search' }));
+		expect(screen.getByRole('textbox', { name: 'Search' })).toHaveFocus();
+	});
+
+	it('takes the focus back when it is opened again while already open (Ctrl+F)', () => {
+		seed();
+		render(<Opener />);
+		fireEvent.click(screen.getByRole('button', { name: 'open search' }));
+		screen.getByRole('textbox', { name: 'Composer' }).focus();
+		fireEvent.click(screen.getByRole('button', { name: 'open search' }));
+		expect(screen.getByRole('textbox', { name: 'Search' })).toHaveFocus();
+	});
+
+	it('closes on Escape pressed outside any field, but not from the composer or with a dialog open', () => {
+		seed();
+		const onClose = vi.fn();
+		render(<Opener onClose={onClose} />);
+		fireEvent.click(screen.getByRole('button', { name: 'open search' }));
+		fireEvent.keyDown(screen.getByRole('textbox', { name: 'Composer' }), { key: 'Escape' });
+		expect(onClose).not.toHaveBeenCalled();
+		const dialog = document.createElement('div');
+		dialog.setAttribute('role', 'dialog');
+		document.body.appendChild(dialog);
+		fireEvent.keyDown(document.body, { key: 'Escape' });
+		expect(onClose).not.toHaveBeenCalled();
+		dialog.remove();
+		fireEvent.keyDown(document.body, { key: 'Escape' });
+		expect(onClose).toHaveBeenCalledTimes(1);
+	});
+});

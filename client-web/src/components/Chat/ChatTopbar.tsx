@@ -31,6 +31,7 @@ import { ChannelInfoModal } from './ChannelInfoModal';
 import { SavedChatMenu } from './SavedChatMenu';
 import { isDirectMessage, isSavedChannel, isSystemChannel } from '@/utils/channel';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { useElementSize } from '@/hooks/use-element-size';
 import { isAdmin } from '@/utils/role';
 import { useVoiceChat } from '@/hooks/useVoiceChat';
 import { useTranslation } from 'react-i18next';
@@ -42,6 +43,9 @@ import { BotChatMenu } from '@/domains/bots/components/bot-chat-menu';
 import { RemoteBadge, SharedBadge } from '@/domains/federation/components/remote-badge';
 import { otherServers } from '@/domains/federation/utils/federation';
 import { normalizeStatus } from '@/domains/users/utils/status';
+
+/** Content width of the header from which the open search bar fits beside the title and buttons. */
+const SEARCH_SIDE_BY_SIDE_MIN_WIDTH = 740;
 
 interface ChatTopbarProps {
 	channel: Channel;
@@ -106,7 +110,11 @@ export const ChatTopbar: React.FC<ChatTopbarProps> = ({
 
 	const isMobile = useMediaQuery('(max-width: 768px)');
 	// On a phone the open search box takes over the whole header: title and the other buttons step aside.
-	const searchTakesOver = isMobile && searchOpen;
+	// Below this header width the title, avatar and buttons cannot share the row with the search bar without the
+	// title shrinking to a letter or two, so the bar takes the whole header instead (phones and narrow chat columns).
+	const [headerRef, headerSize] = useElementSize<HTMLDivElement>();
+	const narrowHeader = headerSize.width > 0 && headerSize.width < SEARCH_SIDE_BY_SIDE_MIN_WIDTH;
+	const searchTakesOver = narrowHeader && searchOpen;
 	const isRightSidebarOpen = useAppStore((state) => state.isRightSidebarOpen);
 	const setRightSidebarOpen = useAppStore((state) => state.setRightSidebarOpen);
 	const setActiveChannel = useChannelStore((state) => state.setActiveChannel);
@@ -134,7 +142,7 @@ export const ChatTopbar: React.FC<ChatTopbarProps> = ({
 
 	return (
 		<Profiler id="ChatTopbar" onRender={logProfiler}>
-			<div className="desktop-drag flex items-center justify-between gap-1 px-2 sm:px-4 h-12 border-b border-border shrink-0 relative z-10 bg-background">
+			<div ref={headerRef} className="desktop-drag flex items-center justify-between gap-1 px-2 sm:px-4 h-12 border-b border-border shrink-0 relative z-10 bg-background">
 				<div className={searchTakesOver ? 'hidden' : 'flex items-center gap-2 min-w-0 flex-1'}>
 					{isMobile && (
 						<button
@@ -285,7 +293,7 @@ export const ChatTopbar: React.FC<ChatTopbarProps> = ({
 
 					{/* Search button, or the open search bar (field, counter, arrows, filters) */}
 					{searchOpen ? (
-						searchBar
+						<div className={searchTakesOver ? 'min-w-0 flex-1' : 'w-[26rem] shrink-0'}>{searchBar}</div>
 					) : (
 						<button
 							type="button"
