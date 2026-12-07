@@ -37,6 +37,8 @@ interface ChatMessageFeedProps {
 	historyFresh?: boolean;
 	/** Scroll to this message (loading older pages until it is there); `n` lets the same message be asked for twice. */
 	jumpTo?: { id: string; n: number } | null;
+	/** The in-chat search match the user is on; stays highlighted while the search is open. */
+	searchHighlightId?: string | null;
 	/** The jump finished: `found` is false when the message is not in this chat's history any more. */
 	onJumpDone?: (found: boolean) => void;
 	/** "X pinned a message" lines drawn among the messages (not stored messages: see domains/pins). */
@@ -57,6 +59,7 @@ export const ChatMessageFeed = memo(
 		historyLoaded,
 		historyFresh,
 		jumpTo,
+		searchHighlightId,
 		onJumpDone,
 		pinEvents,
 		onJumpToMessage,
@@ -420,7 +423,7 @@ export const ChatMessageFeed = memo(
 							data-index={virtualRow.index}
 							ref={virtualizer.measureElement}
 							className={`w-full shrink-0 transition-colors duration-500 ${
-								item.type === 'msg' && item.msg.id === highlightId ? 'rounded-md bg-primary/15' : ''
+								item.type === 'msg' && (item.msg.id === highlightId || item.msg.id === searchHighlightId) ? 'rounded-md bg-primary/15' : ''
 							}`}
 						>
 							{item.type === 'date' ? (
