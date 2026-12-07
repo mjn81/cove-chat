@@ -4,6 +4,10 @@ package com.cove.chat.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -111,6 +115,7 @@ internal fun GroupInputRow(
     password: Boolean = false
 ) {
     val c = CoveTheme.extendedColors
+    var focused by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     val style = TextStyle(color = c.textPrimary, fontSize = CoveType.body.fontSize, lineHeight = 20.sp, textDirection = TextDirection.Content, textAlign = inputEndAlign())
     Row(
         modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = Spacing.md, vertical = Spacing.xs),
@@ -122,9 +127,9 @@ internal fun GroupInputRow(
             cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
             visualTransformation = if (password) PasswordVisualTransformation() else VisualTransformation.None,
             keyboardOptions = if (password) KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Password) else KeyboardOptions.Default,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).onFocusChanged { focused = it.isFocused },
             decorationBox = { inner ->
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
+                Box(Modifier.fillMaxWidth().border(if (focused) 2.dp else 1.dp, com.cove.chat.ui.components.FieldStyle.edge(c, focused), RoundedCornerShape(8.dp)).padding(horizontal = 10.dp, vertical = 8.dp), contentAlignment = Alignment.CenterEnd) {
                     if (value.isEmpty()) Text(placeholder, color = c.textMuted, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
                     inner()
                 }
@@ -137,13 +142,14 @@ internal fun GroupInputRow(
 @Composable
 internal fun GrowingCountedField(value: String, onValueChange: (String) -> Unit, max: Int, placeholder: String, modifier: Modifier = Modifier) {
     val c = CoveTheme.extendedColors
+    var focused by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     BasicTextField(
         value = value, onValueChange = { onValueChange(it.take(max)) },
         textStyle = TextStyle(color = c.textPrimary, fontSize = CoveType.body.fontSize, lineHeight = 20.sp, textDirection = TextDirection.Content),
         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused },
         decorationBox = { inner ->
-            Box(Modifier.fillMaxWidth().heightIn(min = 72.dp)) {
+            Box(Modifier.fillMaxWidth().heightIn(min = 72.dp).border(if (focused) 2.dp else 1.dp, com.cove.chat.ui.components.FieldStyle.edge(c, focused), RoundedCornerShape(12.dp))) {
                 Box(Modifier.fillMaxWidth().padding(start = Spacing.md, end = Spacing.md, top = Spacing.md, bottom = Spacing.xl)) {
                     if (value.isEmpty()) Text(placeholder, color = c.textMuted, fontSize = CoveType.body.fontSize, lineHeight = 20.sp)
                     inner()

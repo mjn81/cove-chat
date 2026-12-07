@@ -53,6 +53,7 @@ import com.cove.chat.ui.components.CoveDialog
 import com.cove.chat.ui.components.DialogSize
 import com.cove.chat.ui.components.Text
 import com.cove.chat.ui.theme.CoveShapes
+import com.cove.chat.ui.components.embeddedCard
 import com.cove.chat.ui.theme.CoveTheme
 import com.cove.chat.ui.theme.CoveType
 import kotlinx.coroutines.launch
@@ -115,15 +116,15 @@ fun StickerBubble(body: StickerBody, modifier: Modifier = Modifier) {
 /** The "Add stickers" share card for a `cove://stickers/<id>` text message. */
 @Composable
 fun PackShareCard(packId: String, modifier: Modifier = Modifier) {
-    val c = CoveTheme.extendedColors
+    val c = com.cove.chat.ui.components.bubbleColors(CoveTheme.extendedColors)
     val scope = rememberCoroutineScope()
     var pack by remember(packId) { mutableStateOf<Pack?>(null) }
     var failed by remember(packId) { mutableStateOf(false) }
     var open by remember { mutableStateOf(false) }
     LaunchedEffect(packId) { pack = PackCache.detail(packId, force = true); failed = pack == null }
     Row(
-        modifier.padding(top = 4.dp).fillMaxWidth(0.9f).clip(CoveShapes.md).border(1.dp, c.border, CoveShapes.md).background(c.card)
-            .clickable(enabled = pack != null) { open = true }.padding(12.dp),
+        modifier.padding(top = 4.dp).fillMaxWidth(0.9f).clip(CoveShapes.md)
+            .clickable(enabled = pack != null) { open = true }.embeddedCard(CoveShapes.md, c),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(Icons.Outlined.StickyNote2, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp))

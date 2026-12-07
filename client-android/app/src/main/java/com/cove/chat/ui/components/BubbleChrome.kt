@@ -1,6 +1,8 @@
 package com.cove.chat.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.shape.CircleShape
@@ -64,6 +66,26 @@ val LocalBubbleMeta = compositionLocalOf<Color?> { null }
 /** True inside a bubble: a component must not draw its own border, card background or shadow there. */
 @Composable
 fun inBubble(): Boolean = LocalBubble.current != null
+
+/** The theme colours with text and muted text swapped for the bubble's own, so a card's content reads on the bubble. */
+@Composable
+fun bubbleColors(c: CoveExtendedColors): CoveExtendedColors {
+    val pal = bubblePalette()
+    return if (pal.inBubble) c.copy(textPrimary = pal.text, textMuted = pal.muted) else c
+}
+
+/**
+ * The chrome of an embedded card (invite, pack, theme file, bot): a bordered card outside a bubble; inside one it is
+ * flattened to an accent bar before the content, so there is no bubble inside a bubble.
+ */
+@Composable
+fun Modifier.embeddedCard(shape: androidx.compose.ui.graphics.Shape, c: CoveExtendedColors, pad: androidx.compose.ui.unit.Dp = 12.dp): Modifier {
+    val pal = bubblePalette()
+    return if (!pal.inBubble) this.border(1.dp, c.border, shape).background(c.card).padding(pad)
+    else this.drawBehind {
+        drawRoundRect(pal.accent, size = androidx.compose.ui.geometry.Size(3.dp.toPx(), size.height), cornerRadius = androidx.compose.ui.geometry.CornerRadius(1.5.dp.toPx()))
+    }.padding(start = 11.dp, top = 2.dp, bottom = 2.dp)
+}
 
 /** The fill of a bubble: own or incoming. */
 fun bubbleFill(c: CoveExtendedColors, own: Boolean): Color = if (own) c.messageOwn else c.messageIncoming

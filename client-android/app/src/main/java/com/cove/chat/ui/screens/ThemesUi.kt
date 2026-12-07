@@ -80,6 +80,7 @@ import com.cove.chat.ui.components.Segment
 import com.cove.chat.ui.components.Text
 import com.cove.chat.ui.components.chatBackgroundPattern
 import com.cove.chat.ui.theme.CoveShapes
+import com.cove.chat.ui.components.embeddedCard
 import com.cove.chat.ui.theme.CoveTheme
 import com.cove.chat.ui.theme.CoveType
 import com.cove.chat.ui.theme.Spacing
@@ -391,7 +392,7 @@ fun ThemePreviewBar(modifier: Modifier = Modifier) {
  */
 @Composable
 fun ThemeFileCard(channelId: String, meta: FileMeta, keyVersion: Int) {
-    val c = CoveTheme.extendedColors
+    val c = com.cove.chat.ui.components.bubbleColors(CoveTheme.extendedColors)
     val context = LocalContext.current
     var state by remember(meta.fileId) { mutableStateOf<ThemeImport?>(null) }
     var loading by remember(meta.fileId) { mutableStateOf(true) }
@@ -403,7 +404,7 @@ fun ThemeFileCard(channelId: String, meta: FileMeta, keyVersion: Int) {
     }
     val s = state
     Column(
-        Modifier.padding(top = 4.dp).fillMaxWidth(0.9f).clip(CoveShapes.md).border(1.dp, c.border, CoveShapes.md).background(c.card).padding(12.dp),
+        Modifier.padding(top = 4.dp).fillMaxWidth(0.9f).clip(CoveShapes.md).embeddedCard(CoveShapes.md, c),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         when {

@@ -240,7 +240,7 @@ fun ConversationSearchDialog(
     CoveDialog(onDismiss = onDismiss, size = DialogSize.Lg, alignTop = true, showClose = false, container = c.card) {
         // Search input
         Row(
-            Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = Spacing.lg, vertical = Spacing.sm),
+            Modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = Spacing.sm).heightIn(min = 44.dp).border(1.dp, com.cove.chat.ui.components.FieldStyle.rest(c), androidx.compose.foundation.shape.RoundedCornerShape(12.dp)).padding(horizontal = Spacing.md),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(Icons.Outlined.Search, null, tint = c.textMuted, modifier = Modifier.size(20.dp))

@@ -146,7 +146,7 @@ fun EmojiStickerPanel(
                 Box(Modifier.size(44.dp).clickable { searching = false; query = "" }, contentAlignment = Alignment.Center) {
                     Icon(Icons.AutoMirrored.Outlined.ArrowBack, "Close search", tint = c.textMuted, modifier = Modifier.size(20.dp))
                 }
-                Box(Modifier.weight(1f)) {
+                Box(Modifier.weight(1f).height(36.dp).border(1.dp, com.cove.chat.ui.components.FieldStyle.rest(c), CircleShape).padding(horizontal = 12.dp), contentAlignment = Alignment.CenterStart) {
                     if (query.isEmpty()) Text(if (tab == "stickers") "Search stickers" else "Search emoji", color = c.textMuted, fontSize = 14.sp)
                     BasicTextField(
                         query, { query = it }, singleLine = true, textStyle = TextStyle(color = c.textPrimary, fontSize = 15.sp),

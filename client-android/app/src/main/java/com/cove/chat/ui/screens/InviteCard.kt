@@ -52,6 +52,7 @@ import com.cove.chat.ui.components.I18nToast
 import com.cove.chat.ui.components.Text
 import com.cove.chat.ui.components.UserAvatar
 import com.cove.chat.ui.theme.CoveShapes
+import com.cove.chat.ui.components.embeddedCard
 import com.cove.chat.ui.theme.CoveTheme
 import com.cove.chat.ui.theme.CoveType
 import com.cove.chat.ui.theme.Spacing
@@ -75,7 +76,7 @@ object InviteLinks {
  */
 @Composable
 fun InviteCard(code: String, onOpenChannel: (channelId: String, name: String) -> Unit, modifier: Modifier = Modifier) {
-    val c = CoveTheme.extendedColors
+    val c = com.cove.chat.ui.components.bubbleColors(CoveTheme.extendedColors)
     val app = CoveApp.instance
     val api = app.apiClient
     val me = app.preferencesManager.userId
@@ -93,7 +94,7 @@ fun InviteCard(code: String, onOpenChannel: (channelId: String, name: String) ->
     }
 
     Column(
-        modifier.widthIn(max = 320.dp).fillMaxWidth().clip(CoveShapes.lg).background(c.card).border(1.dp, c.border, CoveShapes.lg).padding(12.dp),
+        modifier.widthIn(max = 320.dp).fillMaxWidth().clip(CoveShapes.lg).embeddedCard(CoveShapes.lg, c),
         verticalArrangement = Arrangement.spacedBy(Spacing.sm)
     ) {
         val p = preview
@@ -141,7 +142,7 @@ fun InviteCard(code: String, onOpenChannel: (channelId: String, name: String) ->
  */
 @Composable
 fun FriendPickerDialog(inviteBody: String, onDismiss: () -> Unit) {
-    val c = CoveTheme.extendedColors
+    val c = com.cove.chat.ui.components.bubbleColors(CoveTheme.extendedColors)
     val app = CoveApp.instance
     val api = app.apiClient
     val me = app.preferencesManager.userId.orEmpty()

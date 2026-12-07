@@ -71,6 +71,8 @@ fun BubbleBody(
         // The chips leave room for the meta on their row.
         val chipsP = find(Slot.Chips)?.measure(loose.copy(maxWidth = (constraints.maxWidth - metaW - gap).coerceAtLeast(0)))
         val rtl = layoutDirection == LayoutDirection.Rtl
+        // Text sits on the side its own first strong character says; the bubble side and the meta row stay mirrored with the UI.
+        val textRtl = lastLine.layout?.takeIf { it.lineCount > 0 }?.let { it.getParagraphDirection(0) == androidx.compose.ui.text.style.ResolvedTextDirection.Rtl } ?: rtl
 
         var w = maxOf(headerP?.width ?: 0, mainP.width)
         if (chipsP != null) w = maxOf(w, chipsP.width + gap + metaW)
@@ -86,7 +88,7 @@ fun BubbleBody(
                 val ll = lastLine.layout
                 if (ll != null && ll.lineCount > 0) {
                     val last = ll.lineCount - 1
-                    val used = if (rtl) mainP.width - ll.getLineLeft(last) else ll.getLineRight(last)
+                    val used = if (textRtl) mainP.width - ll.getLineLeft(last) else ll.getLineRight(last)
                     val needed = kotlin.math.ceil(used + gap + metaW).toInt()
                     if (needed <= constraints.maxWidth) { metaInFlow = true; w = maxOf(w, needed) }
                 }
@@ -98,8 +100,8 @@ fun BubbleBody(
         h = h.coerceAtLeast(constraints.minHeight)
         layout(w, h) {
             var y = 0
-            headerP?.place(if (rtl) w - headerP.width else 0, y); y += headerP?.height ?: 0
-            mainP.place(if (rtl) w - mainP.width else 0, y)
+            headerP?.place(if (textRtl) w - headerP.width else 0, y); y += headerP?.height ?: 0
+            mainP.place(if (textRtl) w - mainP.width else 0, y)
             val mainBottom = y + mainP.height
             y = mainBottom
             if (chipsP != null) {
@@ -107,7 +109,7 @@ fun BubbleBody(
                 chipsP.place(if (rtl) w - chipsP.width else 0, y + (rowH - chipsP.height) / 2)
                 metaP?.place(if (rtl) 0 else w - metaW, y + rowH - metaH)
             } else if (metaP != null) {
-                if (metaInFlow) metaP.place(if (rtl) 0 else w - metaW, mainBottom - metaH)
+                if (metaInFlow) metaP.place(if (textRtl) 0 else w - metaW, mainBottom - metaH)
                 else metaP.place(if (rtl) 0 else w - metaW, mainBottom)
             }
         }

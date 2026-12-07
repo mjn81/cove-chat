@@ -249,10 +249,10 @@ private fun MessageTextBody(
             text = shown, color = color, fontSize = fontSize, lineHeight = lineHeight,
             inlineContent = inlineContent,
             // A message reads in the direction of its own text, so an English line in an Arabic UI keeps its punctuation.
-            // The block still aligns to the side the UI starts on (the web client's align-ui-start), so lines of both scripts line up.
+            // Start resolves per paragraph from its first strong character, so Latin starts left and Arabic starts right in any UI.
             style = androidx.compose.material3.LocalTextStyle.current.copy(
-                textDirection = androidx.compose.ui.text.style.TextDirection.Content,
-                textAlign = if (AppLanguage.isRtl) androidx.compose.ui.text.style.TextAlign.Right else androidx.compose.ui.text.style.TextAlign.Left
+                textDirection = MessageTextDirection,
+                textAlign = MessageTextAlign
             ),
             onTextLayout = { layout = it; onTextLayout?.invoke(it) }
         )
