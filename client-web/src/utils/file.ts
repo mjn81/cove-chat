@@ -2,6 +2,9 @@ import { init, compress, decompress } from '@bokuweb/zstd-wasm';
 import { resolveMime } from '@/domains/files/utils/audio-mime';
 import { isAmbiguousImageMime, sniffAnimated, SNIFF_BYTES } from '@/domains/gifs/utils/animated';
 import { closeDecodeContext, createDecodeContext } from '@/utils/audio';
+import { fitWithin } from './fit-within';
+import { processInWorker } from './file-process-client';
+import type { ProcessedFile } from './file-process-protocol';
 
 let isZstdReady = false;
 
@@ -52,18 +55,7 @@ export async function compressImageFile(
 		reader.onload = (e) => {
 			const img = new Image();
 			img.onload = () => {
-				let width = img.width;
-				let height = img.height;
-
-				if (width > maxDimension || height > maxDimension) {
-					if (width > height) {
-						height = Math.round((height * maxDimension) / width);
-						width = maxDimension;
-					} else {
-						width = Math.round((width * maxDimension) / height);
-						height = maxDimension;
-					}
-				}
+				const { width, height } = fitWithin(img.width, img.height, maxDimension);
 
 				const canvas = document.createElement('canvas');
 				canvas.width = width;
@@ -245,6 +237,31 @@ async function generateWaveform(file: File, samples = 60): Promise<Uint8Array | 
 	}
 }
 
+/** Encrypts a small payload (thumbnail, waveform) with the channel key; AES-GCM is native, so this does not block. */
+async function encryptSmall(data: Uint8Array, cryptoKey: CryptoKey): Promise<{ cipher: Uint8Array; nonce: Uint8Array }> {
+	const nonce = crypto.getRandomValues(new Uint8Array(12));
+	const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: nonce as any }, cryptoKey, data as any);
+	return { cipher: new Uint8Array(cipher), nonce };
+}
+
+/** Adds the video thumbnail or audio waveform (page-only APIs) to a worker result. */
+async function finishOnPage(
+	result: ProcessedFile,
+	file: File,
+	channelKey: Uint8Array,
+	options?: { asDocument?: boolean },
+): Promise<ProcessedFile> {
+	if (options?.asDocument || result.thumbnailCipher) return result;
+	const isVideo = file.type.startsWith('video/');
+	const isAudio = file.type.startsWith('audio/');
+	if (!isVideo && !isAudio) return result;
+	const extra = isVideo ? await generateVideoThumbnail(file) : await generateWaveform(file);
+	if (!extra) return result;
+	const cryptoKey = await crypto.subtle.importKey('raw', channelKey.slice().buffer as ArrayBuffer, 'AES-GCM', false, ['encrypt']);
+	const { cipher, nonce } = await encryptSmall(extra, cryptoKey);
+	return { ...result, thumbnailCipher: cipher, thumbnailNonce: nonce };
+}
+
 /**
  * Prepares a file for secure upload:
  * 1. Compresses the raw bytes using ZSTD via WASM.
@@ -265,6 +282,11 @@ export async function encryptAndCompressFile(
 	originalSize: number;
 	rawBytes: Uint8Array;
 }> {
+	// Heavy work (decode, WebP, ZSTD, AES) runs in a worker when the engine supports it; the page only finishes the
+	// parts that need a media element or an audio context.
+	const offloaded = await processInWorker(file, channelKey, !!options?.asDocument);
+	if (offloaded) return finishOnPage(offloaded, file, channelKey, options);
+
 	await ensureZstdReady();
 
 	// Automatically compress images to modern WebP on client before encryption UNLESS asDocument is specified

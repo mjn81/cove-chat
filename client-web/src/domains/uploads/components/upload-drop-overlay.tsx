@@ -31,7 +31,7 @@ export const UploadDropOverlay = ({ kind, mime = '', target, maxMB }: Props) => 
 		<div
 			role="presentation"
 			data-testid="upload-drop-overlay"
-			className="pointer-events-none fixed inset-0 z-[999] flex flex-col items-center justify-center gap-5 bg-background/75 p-6 backdrop-blur-sm animate-in fade-in duration-200 motion-reduce:duration-100"
+			className="pointer-events-none fixed inset-0 z-[999] flex flex-col items-center justify-center gap-5 bg-background/80 p-6 animate-in fade-in duration-200 motion-reduce:duration-100"
 		>
 			<div ref={slot} className="flex w-full max-w-[448px] justify-center">
 				{kind === 'image' ? (

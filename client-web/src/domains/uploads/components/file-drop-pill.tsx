@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, CloudUpload } from 'lucide-react';
 
@@ -64,6 +64,23 @@ export const FileDropPill = ({ phase, fileName = '', iconName, kind, progress = 
 	// The goo filter re-rasterises its layer every frame it moves, so it is on only while the blob exists: from the
 	// moment a file is held until the retract transition has finished. Idle and finished pills carry no filter.
 	const [gooOn, setGooOn] = useState(false);
+	// The blob and the document slide with a transform (compositor-only), so they need the track length in pixels
+	// and which way "forward" points: measured when the pill is laid out or resized, never while it is moving.
+	const track = useRef<HTMLDivElement>(null);
+	const [lane, setLane] = useState({ width: 0, rtl: false });
+	useLayoutEffect(() => {
+		const el = track.current;
+		if (!el) return;
+		const measure = () => {
+			const width = el.clientWidth;
+			const rtl = getComputedStyle(el).direction === 'rtl';
+			setLane((l) => (l.width === width && l.rtl === rtl ? l : { width, rtl }));
+		};
+		measure();
+		const ro = new ResizeObserver(measure);
+		ro.observe(el);
+		return () => ro.disconnect();
+	}, []);
 
 	useEffect(() => {
 		if (phase !== 'done') return;
@@ -90,7 +107,7 @@ export const FileDropPill = ({ phase, fileName = '', iconName, kind, progress = 
 	const slide = phase === 'uploading' ? Math.min(100, Math.max(0, progress)) / 100 : 0;
 	const pill = compact ? { h: 60, icon: 30, blob: 52, text: 'text-[14px]' } : { h: 84, icon: 42, blob: 70, text: 'text-[21px]' };
 	const iconW = pill.icon;
-	const travel = `calc((100% - ${pill.blob}px) * ${slide})`;
+	const travelX = Math.round(Math.max(0, lane.width - pill.blob) * slide * (lane.rtl ? -1 : 1));
 	const motion = reduced ? '' : 'transition-all duration-500 ease-[cubic-bezier(0.34,1.4,0.64,1)]';
 
 	return (
@@ -106,7 +123,7 @@ export const FileDropPill = ({ phase, fileName = '', iconName, kind, progress = 
 				@keyframes cove-bubble { 0% { transform: translateY(6px) scale(.4); opacity: 0 } 25% { opacity: 1 } 100% { transform: translateY(-34px) scale(1); opacity: 0 } }
 				@media (prefers-reduced-motion: reduce) { .cove-bubble { display: none } }
 			`}</style>
-			<div className="relative w-full" style={{ height: pill.h }}>
+			<div ref={track} className="relative w-full" style={{ height: pill.h }}>
 				{/* Outline layer: capsule plus the blob that bulges around the document, fused by the filter. */}
 				<div
 					className="absolute inset-0"
@@ -117,12 +134,13 @@ export const FileDropPill = ({ phase, fileName = '', iconName, kind, progress = 
 						<div
 							className={cn('absolute rounded-full bg-popover dark:bg-card', motion)}
 							style={{
-								insetInlineStart: travel,
+								insetInlineStart: 0,
 								width: pill.blob,
+								transform: `translateX(${travelX}px)`,
 								top: holding ? -Math.round(pill.h * 0.2) : Math.round(pill.h * 0.3),
 								bottom: holding ? -Math.round(pill.h * 0.2) : Math.round(pill.h * 0.3),
 								opacity: holding ? 1 : 0,
-								transitionProperty: reduced ? 'opacity' : phase === 'uploading' ? 'inset-inline-start, opacity' : 'all',
+								transitionProperty: reduced ? 'opacity' : phase === 'uploading' ? 'transform, opacity' : 'all',
 								transitionDuration: phase === 'uploading' ? '260ms' : undefined,
 								transitionTimingFunction: phase === 'uploading' ? 'linear' : undefined,
 							}}
@@ -181,12 +199,12 @@ export const FileDropPill = ({ phase, fileName = '', iconName, kind, progress = 
 				<div
 					className={cn('pointer-events-none absolute z-20 flex flex-col items-center', motion)}
 					style={{
-						insetInlineStart: travel,
+						insetInlineStart: 0,
 						width: pill.blob,
 						top: '50%',
-						transform: `translateY(${holding ? '-50%' : '-170%'})`,
+						transform: `translateX(${travelX}px) translateY(${holding ? '-50%' : '-170%'})`,
 						opacity: holding ? 0.62 : 0,
-						transitionProperty: reduced ? 'opacity' : phase === 'uploading' ? 'inset-inline-start, opacity, transform' : 'all',
+						transitionProperty: reduced ? 'opacity' : phase === 'uploading' ? 'opacity, transform' : 'all',
 						transitionDuration: phase === 'uploading' ? '260ms' : undefined,
 						transitionTimingFunction: phase === 'uploading' ? 'linear' : undefined,
 					}}
