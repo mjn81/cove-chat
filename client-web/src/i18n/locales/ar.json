@@ -676,7 +676,11 @@
     "status": "الحالة",
     "shared": "المحتوى المشترك",
     "delete_chat": "حذف المحادثة",
-    "actions": "إجراءات"
+    "actions": "إجراءات",
+    "search_short": "بحث",
+    "call_short": "اتصال",
+    "mute_short": "كتم",
+    "unmute_short": "إلغاء الكتم"
   },
   "window": {
     "minimize": "تصغير",

@@ -676,7 +676,11 @@
     "status": "وضعیت",
     "shared": "محتوای مشترک",
     "delete_chat": "حذف گفتگو",
-    "actions": "اقدامات"
+    "actions": "اقدامات",
+    "search_short": "جستجو",
+    "call_short": "تماس",
+    "mute_short": "بی‌صدا",
+    "unmute_short": "باصدا"
   },
   "window": {
     "minimize": "کوچک کردن",

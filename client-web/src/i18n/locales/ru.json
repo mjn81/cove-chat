@@ -692,7 +692,11 @@
 		"status": "Статус",
 		"shared": "Общий контент",
 		"delete_chat": "Удалить чат",
-		"actions": "Действия"
+		"actions": "Действия",
+		"search_short": "Поиск",
+		"call_short": "Звонок",
+		"mute_short": "Без звука",
+		"unmute_short": "Звук"
 	},
 	"window": {
 		"minimize": "Свернуть",

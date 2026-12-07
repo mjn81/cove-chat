@@ -63,6 +63,16 @@ interface UserProfileModalProps {
 	onJumpToMessage?: (messageId: string) => void;
 }
 
+/**
+ * The label under an action tile: always one line. Short labels fit; a long translation is cut with an ellipsis and
+ * the full text stays available as a tooltip.
+ */
+export const TileLabel: React.FC<{ children: string }> = ({ children }) => (
+	<span title={children} className="block w-full min-w-0 truncate text-center text-[11px] leading-4" data-testid="profile-tile-label">
+		{children}
+	</span>
+);
+
 /** One label over value line of the info group. */
 const InfoLine: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
 	<div className="flex flex-col gap-0.5 py-2.5">
@@ -224,7 +234,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 	const muted = liveDm ? isMuted(liveDm) : false;
 	const canCall = Boolean(liveDm) && !isMe && !targetUser?.is_remote && !isSystemChannel(liveDm as Channel);
 
-	const tile = 'flex min-w-0 flex-1 flex-col items-center justify-start gap-1 rounded-xl bg-background px-1 py-2.5 text-xs font-medium text-primary transition-colors hover:bg-accent disabled:opacity-50';
+	const tile = 'flex h-[60px] w-full min-w-0 flex-col items-center justify-center gap-1 rounded-xl bg-background px-1 text-xs font-medium text-primary transition-colors hover:bg-hover disabled:opacity-50';
 
 	return (
 		<>
@@ -338,10 +348,10 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 
 					{/* Action row: message, call, mute, search in chat, more */}
 					{!isMe && (
-						<div className="flex gap-2" data-testid="profile-actions">
+						<div className="grid grid-flow-col auto-cols-fr gap-2" data-testid="profile-actions">
 							<button type="button" onClick={handleStartDM} className={tile}>
 								<MessageSquare size={20} />
-								<span className="max-w-full break-words text-center leading-tight">{t('profile.message')}</span>
+								<TileLabel>{t('profile.message')}</TileLabel>
 							</button>
 							{canCall && liveDm && (
 								<button
@@ -354,21 +364,21 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 									className={cn(tile, callsBlocked && 'opacity-50')}
 								>
 									<Phone size={20} />
-									<span className="max-w-full break-words text-center leading-tight">{t('profile.call')}</span>
+									<TileLabel>{t('profile.call_short')}</TileLabel>
 								</button>
 							)}
 							{liveDm &&
 								(muted ? (
 									<button type="button" onClick={() => void prefs.mute(liveDm.id, null)} className={tile}>
 										<Bell size={20} />
-										<span className="max-w-full break-words text-center leading-tight">{t('sidebar.unmute')}</span>
+										<TileLabel>{t('profile.unmute_short')}</TileLabel>
 									</button>
 								) : (
 									<DropdownMenu>
 										<DropdownMenuTrigger asChild>
 											<button type="button" className={tile}>
 												<BellOff size={20} />
-												<span className="max-w-full break-words text-center leading-tight">{t('sidebar.mute')}</span>
+												<TileLabel>{t('profile.mute_short')}</TileLabel>
 											</button>
 										</DropdownMenuTrigger>
 										<DropdownMenuContent align="center">
@@ -390,7 +400,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 									className={tile}
 								>
 									<Search size={20} />
-									<span className="max-w-full break-words text-center leading-tight">{t('profile.search_in_chat')}</span>
+									<TileLabel>{t('profile.search_short')}</TileLabel>
 								</button>
 							)}
 							{canFriend && (
@@ -398,7 +408,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 									<DropdownMenuTrigger asChild>
 										<button type="button" className={tile} aria-label={t('profile.more')}>
 											<MoreHorizontal size={20} />
-											<span className="max-w-full break-words text-center leading-tight">{t('profile.more')}</span>
+											<TileLabel>{t('profile.more')}</TileLabel>
 										</button>
 									</DropdownMenuTrigger>
 									<DropdownMenuContent align="end">

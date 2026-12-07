@@ -54,14 +54,14 @@ describe('UserProfileModal as a full profile', () => {
 		render(<UserProfileModal userId="u2" open onOpenChange={close} dmChannel={dm} onSearchInChat={search} />);
 		await screen.findByRole('heading', { name: 'alice' });
 		const row = screen.getByTestId('profile-actions');
-		for (const name of ['Message', 'Call', 'Mute', 'Search in chat', 'More']) {
+		for (const name of ['Message', 'Call', 'Mute', 'Search', 'More']) {
 			expect(row).toHaveTextContent(name);
 		}
 		expect(screen.getByTestId('files-tab')).toHaveTextContent('media,files,links,gifs');
 
 		fireEvent.click(screen.getByRole('button', { name: 'Call' }));
 		expect(h.startVoice).toHaveBeenCalledWith('d1');
-		fireEvent.click(screen.getByRole('button', { name: 'Search in chat' }));
+		fireEvent.click(screen.getByRole('button', { name: 'Search' }));
 		expect(search).toHaveBeenCalled();
 		expect(close).toHaveBeenCalledWith(false);
 	});

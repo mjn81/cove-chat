@@ -676,7 +676,11 @@
 		"status": "Durum",
 		"shared": "Paylaşılanlar",
 		"delete_chat": "Sohbeti sil",
-		"actions": "İşlemler"
+		"actions": "İşlemler",
+		"search_short": "Bul",
+		"call_short": "Ara",
+		"mute_short": "Sessize",
+		"unmute_short": "Sesi aç"
 	},
 	"window": {
 		"minimize": "Simge durumuna küçült",

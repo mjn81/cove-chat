@@ -676,7 +676,11 @@
 		"status": "Status",
 		"shared": "Shared content",
 		"delete_chat": "Delete chat",
-		"actions": "Actions"
+		"actions": "Actions",
+		"search_short": "Search",
+		"call_short": "Call",
+		"mute_short": "Mute",
+		"unmute_short": "Unmute"
 	},
 	"window": {
 		"minimize": "Minimize",
