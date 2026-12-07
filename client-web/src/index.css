@@ -14,34 +14,38 @@
   :root,
   .dark {
     color-scheme: dark;
-    --background: 20 5% 12%; /* #201E1D */
-    --foreground: 25 10% 92%; /* #EDEAE8 */
+    /* Neutral graphite surfaces (no brown cast) in three clearly separated steps: sidebars (popover) < chat (background) < bars and cards. */
+    --background: 240 3% 12%; /* #1F1F20 chat */
+    --foreground: 30 14% 95%; /* #F4F2F0 */
 
-    --card: 20 5% 16%; /* #2B2827 */
-    --card-foreground: 25 10% 92%; /* #EDEAE8 */
+    --card: 240 3% 17%; /* #2B2B2C bars, footers, cards */
+    --card-foreground: 30 14% 95%;
 
-    --popover: 20 5% 9%; /* #181716 */
-    --popover-foreground: 25 10% 92%; /* #EDEAE8 */
+    --popover: 240 3% 9%; /* #161617 sidebars, menus */
+    --popover-foreground: 30 14% 95%;
 
-    --primary: 13 62% 66%; /* #DE8A73 terracotta, 6.6:1 with --primary-foreground */
-    --primary-foreground: 14 53% 11%; /* #2A140D */
+    --primary: 12 86% 64%; /* #F2744F vivid terracotta, 6.7:1 with --primary-foreground */
+    --primary-foreground: 12 60% 8%; /* #210D08 */
 
-    --secondary: 20 5% 16%; /* #2B2827 */
-    --secondary-foreground: 25 10% 92%; /* #EDEAE8 */
+    --secondary: 240 3% 17%;
+    --secondary-foreground: 30 14% 95%;
 
-    --muted: 20 5% 16%; /* #2B2827 */
-    --muted-foreground: 22 6% 68%; /* #B2ACA9 */
+    --muted: 240 3% 17%;
+    --muted-foreground: 240 4% 68%; /* #A8A8AC */
 
-    --accent: 20 5% 21%; /* #383533 */
-    --accent-foreground: 25 10% 92%; /* #EDEAE8 */
+    --accent: 240 3% 22%; /* #38383A hover; at least 1.15:1 against every surface above */
+    --accent-foreground: 30 14% 95%;
 
     --destructive: 355 83% 66%; /* #F0616D */
     --draft: var(--destructive); /* "Draft:" prefix in the chat list; follows the theme danger colour so it keeps its contrast */
     --destructive-foreground: 0 0% 100%;
 
-    --border: 20 4% 25%; /* #434140 */
-    --input: 20 4% 25%; /* #434140 */
-    --ring: 13 62% 66%;
+    --border: 240 3% 25%; /* #404041 */
+    --input: 240 3% 25%;
+    --ring: 12 86% 64%;
+
+    --state-hover-mix: 10%; /* share of --foreground mixed into a surface for its hover / selected tokens, see below */
+    --state-selected-mix: 17%;
 
     --mention-background: 38 44% 16%; /* #3B2E17 */
     --mention-foreground: 39 88% 68%; /* #F5C265 */
@@ -60,33 +64,36 @@
   .light {
     color-scheme: light;
     --background: 0 0% 100%; /* #FFFFFF */
-    --foreground: 24 16% 11%; /* #201B17 */
+    --foreground: 20 20% 9%; /* #1B1614 */
 
-    --card: 30 20% 96%; /* #F7F5F3 sidebar / panels */
-    --card-foreground: 24 16% 11%;
+    --card: 240 10% 96%; /* #F4F4F6 bars / panels */
+    --card-foreground: 20 20% 9%;
 
     --popover: 0 0% 100%; /* #FFFFFF */
-    --popover-foreground: 24 16% 11%;
+    --popover-foreground: 20 20% 9%;
 
-    --primary: 12 58% 45%; /* #B54B30 terracotta, 4.8:1 with white; also readable as link text on --background and --card */
+    --primary: 12 76% 44%; /* #C63E1B vivid terracotta, 5.1:1 with white; also readable as link text on --background and --card */
     --primary-foreground: 0 0% 100%; /* #FFFFFF */
 
-    --secondary: 30 20% 96%; /* #F7F5F3 */
-    --secondary-foreground: 24 16% 11%;
+    --secondary: 240 10% 96%;
+    --secondary-foreground: 20 20% 9%;
 
-    --muted: 30 20% 96%; /* #F7F5F3 */
-    --muted-foreground: 26 9% 40%; /* #6F655D */
+    --muted: 240 10% 96%;
+    --muted-foreground: 240 4% 38%; /* #5D5D63 */
 
-    --accent: 30 18% 92%; /* #EEEBE7 hover */
-    --accent-foreground: 24 16% 11%;
+    --accent: 240 8% 89%; /* #E2E2E6 hover; at least 1.15:1 against every surface above */
+    --accent-foreground: 20 20% 9%;
 
     --destructive: 0 68% 48%; /* #CE2727 */
     --draft: var(--destructive); /* "Draft:" prefix in the chat list; follows the theme danger colour so it keeps its contrast */
     --destructive-foreground: 0 0% 100%;
 
-    --border: 30 16% 88%; /* #E5E1DC */
-    --input: 30 16% 88%;
-    --ring: 12 58% 45%;
+    --border: 240 8% 86%; /* #D9D9DE */
+    --input: 240 8% 86%;
+    --ring: 12 76% 44%;
+
+    --state-hover-mix: 8%;
+    --state-selected-mix: 14%;
 
     --mention-background: 45 100% 88%; /* #FFF0C2 */
     --mention-foreground: 39 100% 27%; /* #8A5A00 */
@@ -145,6 +152,24 @@
     --input: 0 0% 22%;
     --ring: 0 0% 40%;
   }
+}
+
+/*
+ * Hover and selected fills, one pair per surface, derived from the live theme tokens so every theme (and whisper
+ * mode) gets a step that is visible on that surface: the foreground colour is mixed into the surface. The mix shares
+ * are set per mode above and checked by hover-tokens.test.ts (at least 1.15:1 against the surface).
+ * Use: hover:bg-hover-popover on sidebars and menus, hover:bg-hover-card on bars, hover:bg-hover on the chat.
+ */
+:root,
+.dark,
+.light,
+.whisper-mode {
+  --hover: color-mix(in srgb, hsl(var(--foreground)) var(--state-hover-mix), hsl(var(--background)));
+  --hover-card: color-mix(in srgb, hsl(var(--foreground)) var(--state-hover-mix), hsl(var(--card)));
+  --hover-popover: color-mix(in srgb, hsl(var(--foreground)) var(--state-hover-mix), hsl(var(--popover)));
+  --selected: color-mix(in srgb, hsl(var(--foreground)) var(--state-selected-mix), hsl(var(--background)));
+  --selected-card: color-mix(in srgb, hsl(var(--foreground)) var(--state-selected-mix), hsl(var(--card)));
+  --selected-popover: color-mix(in srgb, hsl(var(--foreground)) var(--state-selected-mix), hsl(var(--popover)));
 }
 
 @layer base {
