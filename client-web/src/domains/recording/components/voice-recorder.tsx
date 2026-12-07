@@ -36,7 +36,7 @@ export default function VoiceRecorder({ onFile, onSendVoice, size = 20, renderId
 			<button
 				type="button"
 				onClick={r.start}
-				className="group flex cursor-pointer items-center justify-center rounded-full p-1 text-muted-foreground transition hover:bg-secondary/80 hover:text-foreground"
+				className="group flex cursor-pointer items-center justify-center h-9 w-9 rounded-full text-muted-foreground transition hover:bg-hover hover:text-foreground"
 				title={t('chat.record_voice')}
 				aria-label={t('chat.record_voice')}
 			>

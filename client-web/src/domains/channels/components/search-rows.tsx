@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { CornerDownLeft } from 'lucide-react';
 
+import { CountBadge } from '@/components/ui/count-badge';
 import { cn } from '@/lib/utils';
 
 interface SearchRowProps {
@@ -61,11 +62,7 @@ export const SearchSectionTitle = ({ children }: { children: React.ReactNode }) 
 );
 
 /** Unread-count pill used on conversation rows. */
-export const UnreadBadge = ({ count }: { count: number }) => (
-	<span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-[5px] bg-primary px-1 text-[11px] font-bold text-primary-foreground">
-		{count}
-	</span>
-);
+export const UnreadBadge = ({ count }: { count: number }) => <CountBadge count={count} />;
 
 /** A keyboard key cap used in the shortcut footer. */
 export const KeyCap = ({ children }: { children: React.ReactNode }) => (

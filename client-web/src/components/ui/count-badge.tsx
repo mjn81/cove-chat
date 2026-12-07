@@ -13,6 +13,7 @@ export function badgeLabel(count: number, max = BADGE_MAX): string {
 const TONES = {
 	primary: 'bg-primary text-primary-foreground',
 	muted: 'bg-muted-foreground text-background',
+	success: 'bg-success text-success-foreground',
 } as const;
 
 // Lining, tabular numerals: every digit has the same width and sits on the baseline at cap height, so "1" is not

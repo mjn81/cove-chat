@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { CountBadge } from '@/components/ui/count-badge';
 import { useTranslation } from 'react-i18next';
 import { CalendarClock, Keyboard, Smile } from 'lucide-react';
 
@@ -360,7 +361,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 
 	const hasContent = inputText.trim() !== '' || attachments.files.length > 0;
 	const iconButtonClass =
-		'group flex cursor-pointer items-center justify-center rounded-full p-1 text-muted-foreground transition hover:bg-secondary/80 hover:text-foreground';
+		'group flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition hover:bg-hover hover:text-foreground';
 
 	return (
 		// The composer is a bar that runs flush to the bottom of the chat column (Telegram style): same fill, hairline and
@@ -370,7 +371,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 			data-testid="composer-bar"
 			className={cn(
 				'relative flex min-h-[52px] shrink-0 flex-col justify-center border-t border-border/50 bg-secondary pb-[max(7px,env(safe-area-inset-bottom))] pt-[7px]',
-				isSmall ? 'px-2' : 'px-3',
+				'px-4',
 			)}
 		>
 			<TypingIndicator channel={channel} />
@@ -398,7 +399,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 			) : (
 			<div
 				className={cn(
-					'relative flex min-h-[37px] flex-col justify-center overflow-hidden rounded-[18px] border border-border bg-background text-flat transition-all',
+					'relative flex min-h-[38px] flex-col justify-center overflow-hidden rounded-[19px] border border-border bg-background text-flat transition-all',
 				)}
 			>
 			{slash.hint && (
@@ -418,14 +419,14 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 					<LinkPreviewChip url={preview.url} status={preview.status} page={preview.page} onRemove={preview.dismiss} />
 				)}
 
-				<div className={cn('flex items-end', isTiny ? 'gap-1.5 px-1.5 py-[2.5px]' : isSmall ? 'gap-2 px-2 py-[2.5px]' : 'gap-3 px-3 py-[2.5px]')}>
+				<div className={cn('flex items-end', isTiny ? 'gap-0 px-0.5' : 'gap-0.5 px-1')}>
 					<AttachMenu compact={isSmall} onPick={filePicker.open} onPoll={otherServers(channel).length === 0 ? () => setPollOpen(true) : undefined} />
 					<input {...filePicker.inputProps} />
 
 					<RichInput
 						ref={inputRef}
 						data-chat-input
-						className="max-h-[140px] min-h-[24px] min-w-0 flex-1 bg-transparent pb-0 pt-[3px] text-[15px] leading-6 text-foreground"
+						className="max-h-[140px] min-h-[36px] min-w-0 flex-1 bg-transparent px-1.5 py-[6px] text-[15px] leading-6 text-foreground"
 						placeholder={isSmall ? t('composer.message_short') : t('composer.message_to', { target })}
 						aria-label={t('composer.message_to', { target })}
 						value={inputText}
@@ -433,7 +434,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 						onKeyDown={handleKeyDown}
 					/>
 
-					<div className={cn('flex shrink-0 items-center', isTiny ? 'gap-0' : isSmall ? 'gap-1' : 'gap-1.5')}>
+					<div className={cn('flex shrink-0 items-center gap-0')}>
 						{botKeyboard.view.showToggle && (
 							<button
 								type="button"
@@ -456,12 +457,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 								aria-label={`${t('scheduled.title')} (${scheduled.length})`}
 							>
 								<CalendarClock size={iconSize} className="transition-transform group-hover:scale-110" />
-								<span
-									aria-hidden="true"
-									className="pointer-events-none absolute -end-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold leading-none text-primary-foreground"
-								>
-									{scheduled.length}
-								</span>
+<CountBadge count={scheduled.length} className="pointer-events-none absolute -end-0.5 top-0 h-4 min-w-4 text-[10px]" />
 							</button>
 						)}
 						<button

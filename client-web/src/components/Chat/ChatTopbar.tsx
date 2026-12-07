@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState, Profiler } from 'react';
+import { CountBadge } from '@/components/ui/count-badge';
 import { EmojiText } from '@/domains/emoji/components/emoji';
 import { statusDotClass } from '@/domains/users/utils/status';
 import { logProfiler } from '@/utils/profiler';
@@ -478,9 +479,7 @@ export const ChatTopbar: React.FC<ChatTopbarProps> = ({
 							title={callsBlocked ? t('calls.nativeRequiredTitle') : t('topbar.voice_join', { count: participantCount })}
 						>
 							<PhoneCall size={18} className="animate-pulse" />
-							<span className="absolute -top-1 -end-1 min-w-4 h-4 px-1 rounded-full bg-success text-success-foreground text-[10px] font-bold flex items-center justify-center border-2 border-background tabular-nums">
-								{participantCount}
-							</span>
+<CountBadge count={participantCount} tone="success" className="absolute -top-1.5 -end-1.5 h-4 min-w-4 border-2 border-background text-[10px]" />
 						</button>
 					) : (
 						<button

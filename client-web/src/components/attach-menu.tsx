@@ -31,7 +31,7 @@ export const AttachMenu = ({ compact, disabled, onPick, onPoll }: AttachMenuProp
 				<button
 					type="button"
 					disabled={disabled}
-					className="mt-0.5 cursor-pointer text-muted-foreground transition hover:text-foreground focus:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+					className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition hover:bg-hover hover:text-foreground focus:outline-none disabled:cursor-not-allowed disabled:opacity-40"
 					title={t('composer.add_attachment')}
 					aria-label={t('composer.add_attachment')}
 				>

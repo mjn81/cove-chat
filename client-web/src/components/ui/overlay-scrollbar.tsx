@@ -35,7 +35,7 @@ export function OverlayScrollbar({ scrollRef, reverse = false, className }: Over
 	const [geo, setGeo] = React.useState<{ size: number; offset: number } | null>(null);
 	const [active, setActive] = React.useState(false);
 	const [hot, setHot] = React.useState(false);
-	const hideTimer = React.useRef<ReturnType<typeof setTimeout>>();
+	const hideTimer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 	const trackRef = React.useRef<HTMLDivElement>(null);
 
 	const measure = React.useCallback(() => {
