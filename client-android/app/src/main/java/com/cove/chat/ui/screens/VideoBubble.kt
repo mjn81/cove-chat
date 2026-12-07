@@ -85,7 +85,10 @@ import java.io.File
  * pause; fullscreen opens the same player with Media3's transport controls.
  */
 @Composable
-fun VideoBubble(channelId: String, meta: FileMeta, keyVersion: Int = 0) {
+fun VideoBubble(channelId: String, meta: FileMeta, keyVersion: Int = 0) = LtrMedia { VideoBubbleBody(channelId, meta, keyVersion) }
+
+@Composable
+private fun VideoBubbleBody(channelId: String, meta: FileMeta, keyVersion: Int) {
     val c = CoveTheme.extendedColors
     val context = LocalContext.current
     val scope = rememberCoroutineScope()

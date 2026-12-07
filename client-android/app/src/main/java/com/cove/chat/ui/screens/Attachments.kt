@@ -305,7 +305,7 @@ fun FileBubble(channelId: String, meta: FileMeta, keyVersion: Int, date: String 
             else DocumentIcon(meta.name, Modifier.size(width = 36.dp, height = 46.dp))
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(meta.name, color = c.textPrimary, fontSize = CoveType.label.fontSize, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(meta.name, color = c.textPrimary, fontSize = CoveType.label.fontSize, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, style = contentDirectionStyle())
                 Text(
                     com.cove.chat.ui.components.ltr(listOf(UploadLogic.badge(meta.name), formatSize(meta.size), date).filter { it.isNotBlank() }.joinToString(" · ")),
                     color = c.textMuted, fontSize = CoveType.caption.fontSize, maxLines = 1
@@ -320,7 +320,8 @@ fun describePick(context: Context, uri: Uri): UploadUi {
     val resolver = context.contentResolver
     val name = displayName(context, uri)
     val size = resolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use { if (it.moveToFirst() && !it.isNull(0)) it.getLong(0) else 0L } ?: 0L
-    val mime = resolveMime(resolver.getType(uri), name)
+    val mime0 = resolveMime(resolver.getType(uri), name)
+    val mime = if (!mime0.startsWith("image/") && UploadLogic.extension(name) in setOf("png", "jpg", "jpeg", "webp", "heic", "bmp")) "image/" + UploadLogic.extension(name) else mime0
     if (!mime.startsWith("image/") || mime.contains("svg")) return UploadUi(name, size, isImage = false, preview = null)
     return runCatching {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }

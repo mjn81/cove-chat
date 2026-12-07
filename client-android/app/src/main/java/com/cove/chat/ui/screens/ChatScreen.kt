@@ -1744,6 +1744,8 @@ private fun MessageRow(
             )
     ) {
     SwipeIndicator(swipe.floatValue, trigger, sign, Modifier.matchParentSize())
+    // Seen / sent ticks stay where they are while the bubble content slides.
+    val stay = Modifier.offset { androidx.compose.ui.unit.IntOffset(-swipe.floatValue.toInt(), 0) }
     Box(
         Modifier
             .fillMaxWidth()
@@ -1845,8 +1847,8 @@ private fun MessageRow(
                         strongMentions = if (mentionsMe) strongMentions else emptySet(),
                         highlightTerm = highlightTerm,
                         endBadge = when {
-                            delivery?.second == "delivered" -> ({ com.cove.chat.ui.components.DeliveryTick(delivery!!.first) })
-                            seen != null -> ({ SeenTicks(seen, onToggleSeen) })
+                            delivery?.second == "delivered" -> ({ Box(stay) { com.cove.chat.ui.components.DeliveryTick(delivery!!.first) } })
+                            seen != null -> ({ Box(stay) { SeenTicks(seen, onToggleSeen) } })
                             else -> null
                         }
                     )
@@ -1862,12 +1864,12 @@ private fun MessageRow(
                 if (delivery != null && !(delivery.second == "delivered" && plainTextFlow)) {
                     com.cove.chat.ui.components.DeliveryStatusLine(
                         domain = delivery.first, state = delivery.second, error = m.deliveryError,
-                        modifier = Modifier.padding(top = 2.dp)
+                        modifier = Modifier.padding(top = 2.dp).then(stay)
                     )
                 }
                 // Files, voice notes and the like have no text line to carry the ticks: they get a row of their own.
-                if (seen != null && !plainTextFlow) SeenTicks(seen, onToggleSeen, Modifier.padding(top = 2.dp))
-                if (seen != null) SeenFooter(seen, seenName, seenExpanded, onToggleSeen, avatarOf = seenAvatar)
+                if (seen != null && !plainTextFlow) SeenTicks(seen, onToggleSeen, Modifier.padding(top = 2.dp).then(stay))
+                if (seen != null) Box(stay) { SeenFooter(seen, seenName, seenExpanded, onToggleSeen, avatarOf = seenAvatar) }
                 ReactionChips(m.reactions, onToggleReaction, onShowWho)
             }
         }

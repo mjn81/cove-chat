@@ -260,7 +260,10 @@ object VoicePlayerController {
  * [VoicePlayerController] so the bar at the top of the chat controls it too.
  */
 @Composable
-fun VoiceBubble(channelId: String, meta: FileMeta, keyVersion: Int, author: String = "") {
+fun VoiceBubble(channelId: String, meta: FileMeta, keyVersion: Int, author: String = "") = LtrMedia { VoiceBubbleBody(channelId, meta, keyVersion, author) }
+
+@Composable
+private fun VoiceBubbleBody(channelId: String, meta: FileMeta, keyVersion: Int, author: String) {
     val c = CoveTheme.extendedColors
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -376,7 +379,11 @@ private fun SeekBar(
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun VoicePlayerBar(modifier: Modifier = Modifier) {
+fun VoicePlayerBar(modifier: Modifier = Modifier) = LtrMedia { VoicePlayerBarBody(modifier) }
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun VoicePlayerBarBody(modifier: Modifier) {
     val ctl = VoicePlayerController
     val t = ctl.track ?: return
     val c = CoveTheme.extendedColors

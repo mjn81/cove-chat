@@ -52,7 +52,23 @@ import kotlinx.coroutines.launch
  * through [VoicePlayerController], so the bar at the top of the chat shows and controls the same track.
  */
 @Composable
-fun AudioFileBubble(channelId: String, meta: FileMeta, keyVersion: Int) {
+fun AudioFileBubble(channelId: String, meta: FileMeta, keyVersion: Int) = LtrMedia { AudioFileBubbleBody(channelId, meta, keyVersion) }
+
+/**
+ * Media controls (play, scrubber, progress, time) keep their left-to-right order in an RTL layout: a track runs from
+ * left to right in every language. Text inside still follows its own direction.
+ */
+/** The current text style with the direction taken from the first strong character of the text itself. */
+@Composable
+internal fun contentDirectionStyle() = androidx.compose.material3.LocalTextStyle.current.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Content)
+
+@Composable
+internal fun LtrMedia(content: @Composable () -> Unit) {
+    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr, content = content)
+}
+
+@Composable
+private fun AudioFileBubbleBody(channelId: String, meta: FileMeta, keyVersion: Int) {
     val c = CoveTheme.extendedColors
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -83,7 +99,7 @@ fun AudioFileBubble(channelId: String, meta: FileMeta, keyVersion: Int) {
             else Icon(if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, t(if (playing) "Pause" else "Play"), tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(26.dp))
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(meta.name, color = c.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(meta.name, color = c.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, style = contentDirectionStyle())
             // Scrubber: tap or drag to seek the playing track; idle it only shows the waveform.
             Box(
                 Modifier.fillMaxWidth().height(26.dp).pointerInput(active) {
