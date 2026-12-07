@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { apiGetVersion } from '@/api/client';
+import { isLayoutDirectionChoice, type LayoutDirectionChoice } from '@/i18n/direction';
 import type { ThemeDefinition, ThemeMode } from '@/domains/themes/types/themes.types';
 import type { ChatBackgroundChoice } from '@/domains/themes/utils/chat-backgrounds';
 import { DEFAULT_THEME_ID, isBuiltinThemeId } from '@/domains/themes/data/builtin-themes';
@@ -28,6 +29,8 @@ export interface AppSlice {
 	/** Snapshot of the selected installed theme (null for built-ins); see `ThemeSettings.customTheme`. */
 	customTheme: ThemeDefinition | null;
 	chatBackground: ChatBackgroundChoice;
+	/** UI layout direction: follow the language, or force one. Layout only; message text is always per content. */
+	layoutDirection: LayoutDirectionChoice;
 
 	isLeftSidebarOpen: boolean;
 	isRightSidebarOpen: boolean;
@@ -52,6 +55,7 @@ export interface AppSlice {
 	/** Back to the Cove theme and no chat background; the light/dark preference is kept. */
 	resetTheme: () => void;
 	setChatBackground: (bg: ChatBackgroundChoice) => void;
+	setLayoutDirection: (choice: LayoutDirectionChoice) => void;
 	setLeftSidebarOpen: (open: boolean) => void;
 	setRightSidebarOpen: (open: boolean) => void;
 	setSidebarTab: (tab: SidebarTab) => void;
@@ -78,6 +82,7 @@ export const useAppStore = create<AppSlice>()(
 			isLeftSidebarOpen: false,
 			isRightSidebarOpen: false,
 			sidebarTab: 'all',
+			layoutDirection: 'language',
 			enableDesktopNotifications: true,
 			enableNotificationSounds: true,
 			notifyEveryoneInMuted: false,
@@ -111,6 +116,7 @@ export const useAppStore = create<AppSlice>()(
 			setEnableNotificationSounds: (enableNotificationSounds) =>
 				set({ enableNotificationSounds }),
 			setNotifyEveryoneInMuted: (notifyEveryoneInMuted) => set({ notifyEveryoneInMuted }),
+			setLayoutDirection: (layoutDirection) => set({ layoutDirection }),
 			setPreferredMicId: (preferredMicId) => set({ preferredMicId }),
 
 			fetchVersion: async () => {
@@ -132,6 +138,7 @@ export const useAppStore = create<AppSlice>()(
 				themeId: s.themeId,
 				customTheme: s.customTheme,
 				chatBackground: s.chatBackground,
+				layoutDirection: s.layoutDirection,
 				enableDesktopNotifications: s.enableDesktopNotifications,
 				enableNotificationSounds: s.enableNotificationSounds,
 				notifyEveryoneInMuted: s.notifyEveryoneInMuted,
@@ -144,6 +151,9 @@ export const useAppStore = create<AppSlice>()(
 					...current,
 					...(persisted as object),
 					...themeSettings,
+					layoutDirection: isLayoutDirectionChoice((persisted as { layoutDirection?: unknown } | null)?.layoutDirection)
+						? (persisted as { layoutDirection: LayoutDirectionChoice }).layoutDirection
+						: 'language',
 					theme: effectiveMode(themeSettings.mode, themeSettings.themeId, themeSettings.customTheme),
 				};
 			},

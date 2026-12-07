@@ -1,10 +1,25 @@
 import { useTranslation } from 'react-i18next';
-import { Check } from 'lucide-react';
 import { ChatBackgroundPicker } from '@/domains/themes/components/chat-background-picker';
 import { ThemesSection } from '@/domains/themes/components/themes-section';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { LAYOUT_DIRECTION_CHOICES, type LayoutDirectionChoice } from '@/i18n/direction';
+import { useAppStore } from '@/store/app.slice';
+
+const LABEL = 'text-[11px] font-bold text-muted-foreground uppercase tracking-wider mb-3';
+
+const LANGUAGES = [
+	{ id: 'en', local: 'English' },
+	{ id: 'fa', local: 'فارسی' },
+	{ id: 'ar', local: 'العربية' },
+	{ id: 'ru', local: 'Русский' },
+	{ id: 'tr', local: 'Türkçe' },
+];
 
 export const AppearanceTab = () => {
 	const { t, i18n } = useTranslation();
+	const layoutDirection = useAppStore((st) => st.layoutDirection);
+	const setLayoutDirection = useAppStore((st) => st.setLayoutDirection);
+	const currentLanguage = LANGUAGES.find((l) => i18n.language.startsWith(l.id))?.id ?? 'en';
 
 	const changeLanguage = (lng: string) => {
 		i18n.changeLanguage(lng);
@@ -28,40 +43,45 @@ export const AppearanceTab = () => {
 					<p className="text-[11px] text-muted-foreground mt-2">{t('settings.chat_bg_hint')}</p>
 				</section>
 
-				{/* Language Section */}
+				{/* Language and layout direction, side by side */}
 				<section>
-					<h3 className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider mb-3">
-						{t('settings.language')}
-					</h3>
-					<div className="divide-y divide-border/60 bg-card rounded-xl overflow-hidden">
-						{[
-							{ id: 'en', name: 'English', local: 'English' },
-							{ id: 'fa', name: 'Persian', local: 'فارسی' },
-							{ id: 'ar', name: 'Arabic', local: 'العربية' },
-							{ id: 'ru', name: 'Russian', local: 'Русский' },
-							{ id: 'tr', name: 'Turkish', local: 'Türkçe' },
-						].map((lang) => (
-							<button
-								key={lang.id}
-								onClick={() => changeLanguage(lang.id)}
-								className={`w-full flex items-center justify-between px-4 py-2.5 transition-colors text-sm font-medium cursor-pointer select-none ${
-									i18n.language.startsWith(lang.id)
-										? 'bg-accent text-accent-foreground'
-										: 'text-foreground hover:bg-accent/50'
-								}`}
-							>
-								<div className="flex flex-col items-start leading-tight select-none pointer-events-none">
-									<span className="select-none pointer-events-none">{lang.name}</span>
-									<span className="text-[11px] opacity-60 select-none pointer-events-none">
-										{lang.local}
-									</span>
-								</div>
-								{i18n.language.startsWith(lang.id) && (
-									<Check size={16} className="text-link pointer-events-none" />
-								)}
-							</button>
-						))}
+					<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+						<div className="min-w-0">
+							<h3 id="language-label" className={LABEL}>
+								{t('settings.language')}
+							</h3>
+							<Select value={currentLanguage} onValueChange={changeLanguage}>
+								<SelectTrigger id="language-select" aria-labelledby="language-label">
+									<SelectValue />
+								</SelectTrigger>
+								<SelectContent>
+									{LANGUAGES.map((lang) => (
+										<SelectItem key={lang.id} value={lang.id}>
+											<bdi>{lang.local}</bdi>
+										</SelectItem>
+									))}
+								</SelectContent>
+							</Select>
+						</div>
+						<div className="min-w-0">
+							<h3 id="layout-direction-label" className={LABEL}>
+								{t('settings.layout_direction')}
+							</h3>
+							<Select value={layoutDirection} onValueChange={(v) => setLayoutDirection(v as LayoutDirectionChoice)}>
+								<SelectTrigger id="layout-direction-select" aria-labelledby="layout-direction-label">
+									<SelectValue />
+								</SelectTrigger>
+								<SelectContent>
+									{LAYOUT_DIRECTION_CHOICES.map((c) => (
+										<SelectItem key={c} value={c}>
+											{t(`settings.layout_direction_${c}`)}
+										</SelectItem>
+									))}
+								</SelectContent>
+							</Select>
+						</div>
 					</div>
+					<p dir="auto" className="text-[11px] text-muted-foreground mt-2">{t('settings.layout_direction_hint')}</p>
 				</section>
 			</div>
 		</div>

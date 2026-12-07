@@ -3,9 +3,7 @@
 import * as React from "react"
 import * as ScrollAreaPrimitive from "@radix-ui/react-scroll-area"
 
-import { useTranslation } from "react-i18next"
-
-import { RTL_LANGUAGES } from "@/i18n"
+import { useLayoutDirection } from "@/lib/use-layout-direction"
 import { cn } from "@/lib/utils"
 
 const ScrollArea = React.forwardRef<
@@ -14,8 +12,8 @@ const ScrollArea = React.forwardRef<
 >(({ className, children, dir, ...props }, ref) => {
   // Radix defaults to dir="ltr" unless told otherwise, which silently un-mirrors everything inside
   // (sidebar rows, member list, search results) in an RTL language.
-  const { i18n } = useTranslation()
-  const direction = dir ?? (RTL_LANGUAGES.has(i18n.language) ? "rtl" : "ltr")
+  const layoutDirection = useLayoutDirection()
+  const direction = dir ?? layoutDirection
   return (
     <ScrollAreaPrimitive.Root
       ref={ref}

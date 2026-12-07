@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useLayoutDirection } from '@/lib/use-layout-direction';
 
 import {
 	addDays,
@@ -52,7 +53,7 @@ const NAV_BTN =
 export function Calendar({ value, onSelect, min, max, defaultMonth, autoFocus, className }: CalendarProps) {
 	const { t, i18n } = useTranslation();
 	const locale = i18n.language || 'en';
-	const rtl = i18n.dir() === 'rtl';
+	const rtl = useLayoutDirection() === 'rtl';
 	const today = React.useMemo(() => startOfDay(new Date()), []);
 
 	const [active, setActive] = React.useState(() => clampDay(value ?? defaultMonth ?? today, min, max));

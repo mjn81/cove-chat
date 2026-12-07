@@ -6,11 +6,10 @@ import fa from './locales/fa.json';
 import ar from './locales/ar.json';
 import ru from './locales/ru.json';
 import tr from './locales/tr.json';
+import { languageDirection, RTL_LANGUAGES } from './direction';
 
-// RTL languages — used to set document direction dynamically.
-// Farsi is deliberately NOT included: per product decision, switching to
-// Farsi should only swap translated text, not flip the whole layout to RTL.
-export const RTL_LANGUAGES = new Set(['ar', 'he', 'ur']);
+// Which languages are naturally RTL lives in ./direction (the single layout-direction source).
+export { RTL_LANGUAGES };
 
 const resources = {
   en: { translation: en },
@@ -34,15 +33,12 @@ i18n
     interpolation: { escapeValue: false }, // React already handles XSS
   });
 
-// Apply RTL/LTR to <html> whenever language changes
-function applyDirection(lang: string) {
-  const dir = RTL_LANGUAGES.has(lang) ? 'rtl' : 'ltr';
-  document.documentElement.dir = dir;
+// <html dir> is owned by AppDirection (user choice, else the language); this only sets a first-paint guess.
+document.documentElement.dir = languageDirection(defaultLang);
+document.documentElement.lang = defaultLang;
+i18n.on('languageChanged', (lang) => {
   document.documentElement.lang = lang;
-}
-
-applyDirection(defaultLang);
-i18n.on('languageChanged', applyDirection);
+});
 // Saved here so every picker keeps the choice; the browser language is only a default and is not stored.
 i18n.on('languageChanged', (lang) => localStorage.setItem('cove_lang', lang));
 
