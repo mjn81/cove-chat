@@ -12,5 +12,5 @@
         android:strokeWidth="2"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:pathData="M20 4v7a4 4 0 0 1-4 4H4m9 10-5 5 5 5" />
+        android:pathData="M20 4v7a4 4 0 0 1-4 4H4M9 10l-5 5 5 5" />
 </vector>

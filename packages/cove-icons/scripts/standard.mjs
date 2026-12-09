@@ -111,5 +111,17 @@ const ellipse = (cx, cy, rx, ry) =>
   `M${f(cx - rx)} ${f(cy)}A${f(rx)} ${f(ry)} 0 1 0 ${f(cx + rx)} ${f(cy)}A${f(rx)} ${f(ry)} 0 1 0 ${f(cx - rx)} ${f(cy)}Z`
 
 /** A whole icon as one path string (fill flag tells the emitters whether it is a filled glyph). */
-export const iconPathData = (nodes) => nodes.map(nodeToPath).join('')
+export const iconPathData = (nodes) => nodes.map((n, i) => (i ? absoluteStart(nodeToPath(n)) : nodeToPath(n))).join('')
+
+/**
+ * Elements are separate SVG paths, so a leading relative `m` there is relative to (0,0). Joined into one path it would be
+ * relative to the previous element's end point (check-check, close, send... drew wrong), so make it absolute.
+ */
+function absoluteStart(d) {
+  const m = /^\s*m\s*(-?(?:\d+\.?\d*|\.\d+))[\s,]*(-?(?:\d+\.?\d*|\.\d+))/.exec(d)
+  if (!m) return d
+  const rest = d.slice(m[0].length)
+  const implicit = rest.trim() && !/^\s*[a-zA-Z]/.test(rest)
+  return `M${m[1]} ${m[2]}${implicit ? 'l' : ''}${rest}`
+}
 export const isFilled = (nodes) => nodes.some(([, a]) => a.fill === 'currentColor')
