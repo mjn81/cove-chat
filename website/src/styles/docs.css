@@ -30,6 +30,21 @@
   font-family: var(--font-head);
   font-weight: 700;
   font-size: 1.35rem;
+  /* Tight logo-to-title gap; Starlight's default nav gap is far too wide here. Logical props keep RTL correct. */
+  gap: 0.45rem;
+  align-items: center;
+}
+.site-title img {
+  height: 2rem;
+  width: 2rem;
+  flex: none;
+  margin: 0;
+  /* The mark's bubble has 4/64 of built-in side padding; pull the text in to cancel it. */
+  margin-inline-end: -0.1rem;
+  object-position: 50% 50%;
+}
+.site-title span {
+  line-height: 1;
 }
 /* Headings use the hand-drawn heading face, like the marketing pages. */
 .main-pane :is(h1, h2, h3, h4),
