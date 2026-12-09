@@ -17,7 +17,7 @@ const EDGE_CANDIDATES = [
 ].filter(Boolean);
 
 export async function shoot(env) {
-  const { lib, OUT, WEB, PASSWORD, sleep, log, work } = env;
+  const { lib, OUT, WEB, PASSWORD, UA, sleep, log, work } = env;
   const { chromium } = lib('playwright-core');
   const sharp = lib('sharp');
   const edge = EDGE_CANDIDATES.find((p) => existsSync(p));
@@ -31,7 +31,7 @@ export async function shoot(env) {
 
   // ---------- small helpers ----------
   async function newPage(extra = {}) {
-    const context = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 2, colorScheme: 'dark', locale: 'en-US', timezoneId: 'Europe/Berlin', ...extra });
+    const context = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 2, userAgent: UA, colorScheme: 'dark', locale: 'en-US', timezoneId: 'Europe/Berlin', ...extra });
     const page = await context.newPage();
     page.on('pageerror', (e) => log('page error:', e.message));
     return { context, page };
@@ -47,7 +47,7 @@ export async function shoot(env) {
   const openChat = async (page, name) => {
     await page.getByText(name, { exact: true }).first().click({ force: true });
     await sleep(1800);
-    await page.mouse.move(700, 450);
+    await page.mouse.move(820, 26); // park the pointer on the empty header so no message row shows a hover highlight
   };
   const members = async (page, open) => {
     const expanded = await page.getByText('Members', { exact: true }).first().isVisible().catch(() => false);
@@ -62,9 +62,40 @@ export async function shoot(env) {
     if (section) await page.getByText(section, { exact: true }).first().click();
     await sleep(900);
   };
-  async function save(page, name, clip) {
+  /**
+   * The message list is anchored to the bottom and runs under the pin bar, so a bubble is usually cut off at the top.
+   * Returns how many pixels shorter the window must be for the oldest visible bubble to start just below the bar
+   * (0 when the page has no message list). The list stays anchored to the bottom, so shrinking the window moves every
+   * bubble up by that amount.
+   */
+  const fitDelta = (page) =>
+    page.evaluate(() => {
+      const list = [...document.querySelectorAll('div.overflow-y-auto')].find((e) => e.scrollHeight > e.clientHeight + 5);
+      if (!list) return 0;
+      const top = list.getBoundingClientRect().top;
+      const rows = [...list.children].map((e) => e.getBoundingClientRect()).filter((r) => r.height > 0).sort((a, b) => a.top - b.top);
+      const GAP = 3;
+      const cut = rows.find((r) => r.top < top && r.bottom > top);
+      if (!cut) return 0;
+      // The oldest element (such as the channel welcome) is shown whole by making the window taller (negative
+      // result); otherwise the window is shortened so the cut bubble slides out of view.
+      if (cut === rows[0] && top + GAP - cut.top <= 200) return -Math.round(top + GAP - cut.top);
+      const first = rows.find((r) => r.top >= top);
+      return first ? Math.max(0, Math.round(first.top - (top + GAP))) : 0;
+    });
+
+  async function save(page, name, clip, { fit = true } = {}) {
     const raw = path.join(tmp, name + '.raw.png');
+    const delta = fit ? await fitDelta(page) : 0;
+    if (delta !== 0) {
+      await page.setViewportSize({ width: VIEW.width, height: VIEW.height - delta });
+      await sleep(500);
+    }
     await page.screenshot({ path: raw, clip });
+    if (delta !== 0) {
+      await page.setViewportSize(VIEW);
+      await sleep(400);
+    }
     const info = await sharp(raw).metadata();
     const width = Math.min(PNG_WIDTH, info.width);
     const out = path.join(OUT, name + '.png');
@@ -75,7 +106,7 @@ export async function shoot(env) {
   /** A browser with a fake microphone, signed in and standing in a call in #general (cameras off: avatar tiles). */
   async function callParticipant(user) {
     const b = await chromium.launch({ executablePath: edge, args: ['--hide-scrollbars', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
-    const context = await b.newContext({ viewport: VIEW, deviceScaleFactor: 2, colorScheme: 'dark', locale: 'en-US', permissions: ['microphone'] });
+    const context = await b.newContext({ viewport: VIEW, deviceScaleFactor: 2, userAgent: UA, colorScheme: 'dark', locale: 'en-US', permissions: ['microphone'] });
     const page = await context.newPage();
     await login(page, user);
     await page.getByText('general', { exact: true }).first().click({ force: true });
@@ -110,7 +141,7 @@ export async function shoot(env) {
         await page.mouse.click(1103, 24);
       });
       await sleep(1200);
-      await save(page, 'channel-settings');
+      await save(page, 'channel-settings', undefined, { fit: false });
       await page.keyboard.press('Escape');
       await sleep(500);
 
@@ -118,7 +149,7 @@ export async function shoot(env) {
       await page.mouse.move(850, 500);
       await page.mouse.wheel(0, 1000);
       await sleep(700);
-      await save(page, 'appearance');
+      await save(page, 'appearance', undefined, { fit: false });
       await context.close();
     }
 
@@ -158,7 +189,7 @@ export async function shoot(env) {
       await sleep(800);
       await page.getByText('گفتگوی دوستان', { exact: true }).first().click({ force: true });
       await sleep(1800);
-      await page.mouse.move(700, 450);
+      await page.mouse.move(820, 26);
       await save(page, 'rtl');
       await context.close();
     }
@@ -177,6 +208,7 @@ export async function shoot(env) {
     const context = await browser.newContext({
       viewport: VIEW,
       deviceScaleFactor: 1,
+      userAgent: UA,
       colorScheme: 'dark',
       locale: 'en-US',
       timezoneId: 'Europe/Berlin',
