@@ -244,7 +244,7 @@ fun ChannelListScreen(
                 Modifier.size(48.dp).clip(CoveShapes.inset).clickable { plusMenu = true },
                 contentAlignment = Alignment.Center
             ) {
-                Icon(CoveStyledIcons.Plus, contentDescription = "New conversation", tint = c.textMuted)
+                Icon(CoveStyledIcons.Plus, contentDescription = com.cove.chat.ui.components.t("New conversation"), tint = c.textMuted)
                 androidx.compose.material3.DropdownMenu(expanded = plusMenu, onDismissRequest = { plusMenu = false }) {
                     androidx.compose.material3.DropdownMenuItem(text = { Text("New conversation") }, onClick = { plusMenu = false; showNew = true })
                     androidx.compose.material3.DropdownMenuItem(text = { Text("Join with invite link") }, onClick = { plusMenu = false; showJoinLink = true })

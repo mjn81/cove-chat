@@ -12,7 +12,7 @@ Status: ok = reachable, fixed = gap found and closed in this sweep, open = gap l
 |---|---|---|---|---|
 | Sign in / register, captcha, invite code | `POST /api/login`, `/api/register`, `GET /api/captcha/challenge` | /login, /register | Login screen | ok |
 | Invite link opened while signed out | `GET/POST /api/join/{link}` | `/join/<code>` route, then login | not applicable (no web address) | fixed: the web login/register kept the link only in router state and dropped it after sign-in; the visitor landed on the root. Now `postAuthTarget` returns to `/join/<code>` |
-| Invite link that arrived outside Cove (email, other messenger) | `GET/POST /api/join/{link}` | browser: address bar; desktop shell: none | none (no app link, no field) | fixed: paste the link into the conversation search (Ctrl+K / search button), the join card shows. Same on Android's search |
+| Invite link that arrived outside Cove (email, other messenger) | `GET/POST /api/join/{link}` | sidebar + menu > Join with invite link (dialog with a paste field and the join card); also paste into Ctrl+K search, whose placeholder now says so | + menu > Join with invite link (same dialog); also paste into search | fixed |
 | Invite card inside a message | `GET/POST /api/join/{link}` | message bubble card | message bubble card | ok |
 | Invite link of a channel (copy, regenerate) | `POST /api/channels/{id}/invite/regenerate` | Channel info > Copy invite, Regenerate | Channel settings | ok |
 | Explore / join public channels | `GET /api/channels/explore` | Search > Explore public | Search > Explore Public | ok |
