@@ -32,6 +32,7 @@ import { archivedChats, archivedUnread, pinnedChats } from '../utils/chat-prefs'
 import { ChannelRow } from './channel-row';
 import { ExploreChannels } from './explore-channels';
 import { SidebarActions } from './sidebar-actions';
+import { JoinWithLinkDialog } from './join-with-link-dialog';
 import { SidebarHeader } from './sidebar-header';
 
 interface LeftSidebarProps {
@@ -91,6 +92,7 @@ export default function LeftSidebar({ isCollapsed = false, onToggleCollapse }: L
 	const [settingsTab, setSettingsTab] = useState<SettingsTab>(deepLinkTab ?? 'account');
 	useEffect(() => clearSettingsDeepLink(), []);
 	const [showSearchDialog, setShowSearchDialog] = useState(false);
+	const [showJoinLink, setShowJoinLink] = useState(false);
 	const [deleteDmTarget, setDeleteDmTarget] = useState<Channel | null>(null);
 	const [selectedProfileUserId, setSelectedProfileUserId] = useState<string | null>(null);
 
@@ -138,6 +140,7 @@ export default function LeftSidebar({ isCollapsed = false, onToggleCollapse }: L
 				isCollapsed={isCollapsed}
 				onOpenSearch={() => setShowSearchDialog(true)}
 				onNewConversation={openNewChannel}
+				onJoinWithLink={() => setShowJoinLink(true)}
 			/>
 
 			<ScrollArea className="min-h-0 w-full flex-1">
@@ -280,6 +283,7 @@ export default function LeftSidebar({ isCollapsed = false, onToggleCollapse }: L
 			/>
 
 			<Suspense fallback={null}>
+				<JoinWithLinkDialog open={showJoinLink} onOpenChange={setShowJoinLink} />
 				{showNewChannel && <NewChannelModal onClose={() => setShowNewChannel(false)} />}
 				{showSettings && <SettingsModal initialTab={settingsTab} onClose={() => setShowSettings(false)} />}
 			</Suspense>

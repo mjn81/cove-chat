@@ -67,3 +67,11 @@ export function inviteCodeFromText(text: string): string | null {
 	const match = text.trim().match(/\/join\/([a-zA-Z0-9-]+)\/?(?:[?#].*)?$/);
 	return match ? match[1] : null;
 }
+
+/** An invite link, or a bare invite code (at least 8 characters), typed or pasted into a field. */
+export function inviteCodeFromInput(text: string): string | null {
+	const fromLink = inviteCodeFromText(text);
+	if (fromLink) return fromLink;
+	const bare = text.trim();
+	return /^[a-zA-Z0-9-]{8,}$/.test(bare) ? bare : null;
+}

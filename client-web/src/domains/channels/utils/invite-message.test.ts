@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { buildInviteUrl, encodeInvite, inviteCodeFromText, parseInvite } from './invite-message';
+import { buildInviteUrl, encodeInvite, inviteCodeFromInput, inviteCodeFromText, parseInvite } from './invite-message';
 
 describe('encodeInvite / parseInvite', () => {
 	it('round-trips the invite code and channel details', () => {
@@ -61,5 +61,14 @@ describe("inviteCodeFromText", () => {
 		expect(inviteCodeFromText("")).toBeNull();
 		expect(inviteCodeFromText("alice")).toBeNull();
 		expect(inviteCodeFromText("join the /join/ page")).toBeNull();
+	});
+});
+
+describe("inviteCodeFromInput", () => {
+	it("takes a link or a bare code, nothing else", () => {
+		expect(inviteCodeFromInput("https://x.org/join/abc-12345678")).toBe("abc-12345678");
+		expect(inviteCodeFromInput(" 849df5ad-21117453193e260 ")).toBe("849df5ad-21117453193e260");
+		expect(inviteCodeFromInput("alice")).toBeNull();
+		expect(inviteCodeFromInput("")).toBeNull();
 	});
 });
