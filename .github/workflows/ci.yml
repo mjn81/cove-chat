@@ -29,7 +29,7 @@ jobs:
       desktop: ${{ steps.f.outputs.desktop }}
       linkpreview: ${{ steps.f.outputs.linkpreview }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dorny/paths-filter@v4
         id: f
         with:
@@ -78,7 +78,7 @@ jobs:
     if: needs.changes.outputs.backend == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-go@v5
         with:
           go-version-file: backend/go.mod
@@ -100,7 +100,7 @@ jobs:
         target: [linux/amd64, linux/arm64, windows/amd64, darwin/arm64]
     name: Server cross-compiles without CGO (${{ matrix.target }})
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-go@v5
         with:
           go-version-file: backend/go.mod
@@ -135,7 +135,7 @@ jobs:
     env:
       COVE_TEST_POSTGRES_DSN: postgres://cove:cove@127.0.0.1:5432/cove_test?sslmode=disable
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-go@v5
         with:
           go-version-file: backend/go.mod
@@ -148,7 +148,7 @@ jobs:
     if: needs.changes.outputs.web == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
         with:
           package_json_file: client-web/package.json
@@ -168,7 +168,7 @@ jobs:
     if: needs.changes.outputs.android == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -187,7 +187,7 @@ jobs:
     if: needs.changes.outputs.version == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -198,7 +198,7 @@ jobs:
     if: needs.changes.outputs.ops == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Shell scripts
         run: shellcheck ops/*.sh
       - name: Compose files render
@@ -216,7 +216,7 @@ jobs:
     if: needs.changes.outputs.cluster == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-go@v5
         with:
           go-version-file: backend/go.mod
@@ -238,7 +238,7 @@ jobs:
     if: needs.changes.outputs.federation == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-go@v5
         with:
           go-version-file: backend/go.mod
@@ -258,7 +258,7 @@ jobs:
       run:
         working-directory: client-desktop
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-go@v5
         with:
           go-version-file: client-desktop/go.mod
@@ -276,7 +276,7 @@ jobs:
     if: needs.changes.outputs.linkpreview == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: backend and desktop link preview packages are identical
         run: bash scripts/check-linkpreview-sync.sh
 
