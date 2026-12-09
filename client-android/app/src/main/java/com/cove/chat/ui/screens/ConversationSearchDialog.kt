@@ -238,7 +238,7 @@ fun ConversationSearchDialog(
             Spacer(Modifier.width(Spacing.md))
             Box(Modifier.weight(1f)) {
                 if (query.isEmpty()) {
-                    Text("Search conversations, direct messages, or public channels...", color = c.textMuted.copy(alpha = 0.7f), style = CoveType.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(com.cove.chat.ui.components.JoinSearchHint, color = c.textMuted.copy(alpha = 0.7f), style = CoveType.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 BasicTextField(
                     value = query, onValueChange = { query = it }, singleLine = true,
@@ -268,7 +268,15 @@ fun ConversationSearchDialog(
         }
         SectionDivider()
 
-        if (filter == SearchFilter.Bots) {
+        val pastedInvite = remember(query) { InviteLinks.codeOfPastedLink(query) }
+        if (pastedInvite != null) {
+            // A pasted invite link opens as the join card (the same card an invite in a message has).
+            Column(Modifier.fillMaxWidth().padding(Spacing.md)) {
+                InviteCard(pastedInvite, onOpenChannel = { id, _ ->
+                    scope.launch { api.getChannels().onSuccess { list -> list.firstOrNull { it.id == id }?.let(onOpenChannel) } }
+                })
+            }
+        } else if (filter == SearchFilter.Bots) {
             LazyColumn(Modifier.fillMaxWidth().heightIn(max = 420.dp).padding(Spacing.sm), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 item { SectionHeader("Public bots", loading = loadingBots) }
                 if (bots.isEmpty() && !loadingBots) item { Text("No public bots found.", color = c.textMuted, style = CoveType.label, modifier = Modifier.padding(Spacing.lg)) }

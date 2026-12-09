@@ -20,10 +20,15 @@ import (
 // parentOf returns the id and username of the bot that created sub-bot u, or empty strings for an ordinary account
 // (or when the parent no longer exists).
 func (h *Handler) parentOf(u *models.User) (id, username string) {
+	return h.parentOfWith(u, h.Store.GetUser)
+}
+
+// parentOfWith is parentOf reading users through getUser (a per-request memo in list handlers).
+func (h *Handler) parentOfWith(u *models.User, getUser func(string) (*models.User, error)) (id, username string) {
 	if u == nil || u.ParentBotID == "" {
 		return "", ""
 	}
-	p, err := h.Store.GetUser(u.ParentBotID)
+	p, err := getUser(u.ParentBotID)
 	if err != nil {
 		return u.ParentBotID, ""
 	}

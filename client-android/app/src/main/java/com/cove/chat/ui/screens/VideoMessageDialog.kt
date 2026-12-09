@@ -129,6 +129,7 @@ private suspend fun Context.cameraProvider(): ProcessCameraProvider = suspendCan
  * @param onSend receives the final file (trimmed if the user cut it); the caller sends it and deletes it afterwards.
  */
 @Composable
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 fun VideoMessageDialog(maxSeconds: Int = 60, onDismiss: () -> Unit, onSend: (File) -> Unit) {
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
@@ -207,8 +208,10 @@ fun VideoMessageDialog(maxSeconds: Int = 60, onDismiss: () -> Unit, onSend: (Fil
         val out = File(File(context.cacheDir, "video").apply { mkdirs() }, "vid_${System.currentTimeMillis()}.mp4")
         file = out
         elapsedMs = 0
-        recording = cap.output.prepareRecording(context, FileOutputOptions.Builder(out).build())
-            .withAudioEnabled()
+        val pending = cap.output.prepareRecording(context, FileOutputOptions.Builder(out).build())
+        // Without the microphone permission the clip is still recorded, silent, instead of the start throwing.
+        val withMic = if (ContextCompat.checkSelfPermission(context, android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) pending.withAudioEnabled() else pending
+        recording = withMic
             .start(ContextCompat.getMainExecutor(context)) { ev ->
                 when (ev) {
                     is VideoRecordEvent.Status -> {

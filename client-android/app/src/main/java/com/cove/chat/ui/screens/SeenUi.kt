@@ -44,7 +44,8 @@ import java.text.DateFormat
 import java.util.Date
 
 /** Wraps a name in first-strong isolates, so a name in another script cannot reorder the sentence around it (RTL-safe). */
-internal fun isolate(name: String): String = "⁨$name⁩"
+@android.annotation.SuppressLint("BidiSpoofing") // the isolates are the point of this function
+internal fun isolate(name: String): String = "\u2068$name\u2069"
 
 private fun whenLabel(at: Long): String = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(at))
 

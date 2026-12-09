@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { IconEye, IconEyeOff } from '@cove/icons';
 import {
@@ -21,6 +21,7 @@ import { APP_NAME } from '@/lib/brand';
 export default function LoginPage() {
 	const { t } = useTranslation();
 	const login = useAuthStore((state) => state.login);
+	const location = useLocation();
 	const [username, setUsername] = useState('');
 	const [password, setPassword] = useState('');
 	const [showPassword, setShowPassword] = useState(false);
@@ -132,6 +133,7 @@ export default function LoginPage() {
 						{t('auth.need_account')}{' '}
 						<Link
 							to="/register"
+							state={location.state}
 							className="text-link hover:underline font-medium"
 						>
 							{t('auth.register_link')}

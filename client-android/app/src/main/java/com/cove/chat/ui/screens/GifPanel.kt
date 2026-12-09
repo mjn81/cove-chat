@@ -133,6 +133,7 @@ internal fun gifAspect(bytes: ByteArray): Float {
  * `AnimatedImageDrawable` animates it; older devices only ever show the first frame.
  */
 @Composable
+@android.annotation.SuppressLint("NewApi") // the AnimatedImageDrawable below only exists when SDK_INT >= P (see produceState)
 internal fun GifView(bytes: ByteArray, playing: Boolean, description: String?, modifier: Modifier, crop: Boolean = false) {
     val still by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, bytes) {
         value = withContext(Dispatchers.Default) { runCatching { BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap() }.getOrNull() }

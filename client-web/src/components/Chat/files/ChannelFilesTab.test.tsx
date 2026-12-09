@@ -182,6 +182,9 @@ describe('ChannelFilesTab', () => {
 			];
 			renderTab();
 			await screen.findByTitle('holiday.png');
+			// The Media tab fills a short grid by fetching the next page on its own; let that finish before counting.
+			await waitFor(() => expect(pages.calls.some((c) => c.cursor === 'p2')).toBe(true));
+			await new Promise((r) => setTimeout(r, 0));
 			const calls = pages.calls.length;
 			fireEvent.click(screen.getByRole('tab', { name: /^Links$/ }));
 			expect(history.enabledCalls.at(-1)).toBe(true);

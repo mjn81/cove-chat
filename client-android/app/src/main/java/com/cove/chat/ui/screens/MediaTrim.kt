@@ -52,7 +52,7 @@ object MediaTrim {
                 if (time > endUs) break
                 val out = outTracks[track]
                 if (out != null && time >= origin) {
-                    info.set(0, size, time - origin, extractor.sampleFlags)
+                    info.set(0, size, time - origin, if (extractor.sampleFlags and MediaExtractor.SAMPLE_FLAG_SYNC != 0) MediaCodec.BUFFER_FLAG_KEY_FRAME else 0)
                     muxer.writeSampleData(out, buffer, info)
                 }
                 extractor.advance()

@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { postAuthTarget } from '@/lib/post-auth-target';
 import { useTranslation } from 'react-i18next';
 import { IconEye, IconEyeOff } from '@cove/icons';
 import { BASE_URL } from '@/api/client';
@@ -26,6 +27,7 @@ import { APP_NAME } from '@/lib/brand';
 export default function RegisterPage() {
 	const { t } = useTranslation();
 	const navigate = useNavigate();
+	const location = useLocation();
 	const register = useAuthStore((state) => state.register);
 
 	const [username, setUsername] = useState('');
@@ -87,7 +89,7 @@ export default function RegisterPage() {
 				needsCaptcha ? (captchaToken ?? undefined) : undefined,
 				notice && noticeAccepted ? notice.version : undefined,
 			);
-			navigate('/', { replace: true });
+			navigate(postAuthTarget(location.state), { replace: true });
 		} catch (err: unknown) {
 			setError(t((err as Error).message) || t('auth.errors.register_failed'));
 			setCaptchaReset((n) => n + 1);
@@ -237,6 +239,7 @@ export default function RegisterPage() {
 					<div className="text-sm text-muted-foreground mt-4 text-center">
 						<Link
 							to="/login"
+							state={location.state}
 							className="text-link hover:underline font-medium"
 						>
 							{t('auth.have_account')}

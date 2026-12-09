@@ -78,7 +78,7 @@ internal suspend fun readWhisperUri(context: Context, uri: Uri): Triple<ByteArra
         val resolver = context.contentResolver
         val mime = resolver.getType(uri) ?: "application/octet-stream"
         val name = resolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c -> if (c.moveToFirst()) c.getString(0) else null } ?: "attachment"
-        val bytes = resolver.openInputStream(uri)?.use { it.readNBytes(WHISPER_MAX_BYTES + 1) } ?: return@runCatching null
+        val bytes = resolver.openInputStream(uri)?.use { readAtMost(it, WHISPER_MAX_BYTES + 1) } ?: return@runCatching null
         if (bytes.size > WHISPER_MAX_BYTES) null else Triple(bytes, mime, name)
     }.getOrNull()
 }
@@ -195,4 +195,18 @@ private fun decodeSampled(bytes: ByteArray, maxSide: Int): Bitmap? {
     var sample = 1
     while (bounds.outWidth / sample > maxSide * 2 || bounds.outHeight / sample > maxSide * 2) sample *= 2
     return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample })
+}
+
+/** Reads up to [max] bytes of [stream] ([java.io.InputStream.readNBytes] needs Android 13). */
+private fun readAtMost(stream: java.io.InputStream, max: Int): ByteArray {
+    val out = java.io.ByteArrayOutputStream(minOf(max, 64 * 1024))
+    val buf = ByteArray(8 * 1024)
+    var left = max
+    while (left > 0) {
+        val n = stream.read(buf, 0, minOf(buf.size, left))
+        if (n < 0) break
+        out.write(buf, 0, n)
+        left -= n
+    }
+    return out.toByteArray()
 }

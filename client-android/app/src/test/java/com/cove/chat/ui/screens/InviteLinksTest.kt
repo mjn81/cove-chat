@@ -26,4 +26,20 @@ class InviteLinksTest {
     fun shareTextNamesTheChannelAndCarriesTheUrl() {
         assertEquals("Join Design on Cove: https://x/join/c", InviteLinks.shareText("Design", "https://x/join/c"))
     }
+
+    @Test
+    fun pastedLinkIsTheWholeText() {
+        assertEquals("abc-123", InviteLinks.codeOfPastedLink("https://chat.example.org/join/abc-123"))
+        assertEquals("abc123", InviteLinks.codeOfPastedLink("  http://x.org/join/abc123/?ref=1 "))
+        assertNull(InviteLinks.codeOfPastedLink("alice"))
+        assertNull(InviteLinks.codeOfPastedLink("join the /join/ page"))
+    }
+
+    @Test
+    fun joinFieldTakesALinkOrABareCode() {
+        assertEquals("abc-12345678", InviteLinks.codeOfPastedInput("https://x.org/join/abc-12345678"))
+        assertEquals("849df5ad-21117453193e260", InviteLinks.codeOfPastedInput(" 849df5ad-21117453193e260 "))
+        assertNull(InviteLinks.codeOfPastedInput("alice"))
+        assertNull(InviteLinks.codeOfPastedInput(""))
+    }
 }

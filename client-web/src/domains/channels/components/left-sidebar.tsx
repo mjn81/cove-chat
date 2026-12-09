@@ -32,12 +32,18 @@ import { archivedChats, archivedUnread, pinnedChats } from '../utils/chat-prefs'
 import { ChannelRow } from './channel-row';
 import { ExploreChannels } from './explore-channels';
 import { SidebarActions } from './sidebar-actions';
+import { JoinWithLinkDialog } from './join-with-link-dialog';
 import { SidebarHeader } from './sidebar-header';
 
 interface LeftSidebarProps {
 	isCollapsed?: boolean;
 	onToggleCollapse?: () => void;
 }
+
+/** More rows than this and the list stops animating reorders (see the row wrapper below). */
+const MAX_ANIMATED_ROWS = 80;
+
+const PlainRow = ({ children, className }: { children: React.ReactNode; className?: string }) => <div className={className}>{children}</div>;
 
 /**
  * The conversation sidebar: header, search/new buttons, the filtered
@@ -86,6 +92,7 @@ export default function LeftSidebar({ isCollapsed = false, onToggleCollapse }: L
 	const [settingsTab, setSettingsTab] = useState<SettingsTab>(deepLinkTab ?? 'account');
 	useEffect(() => clearSettingsDeepLink(), []);
 	const [showSearchDialog, setShowSearchDialog] = useState(false);
+	const [showJoinLink, setShowJoinLink] = useState(false);
 	const [deleteDmTarget, setDeleteDmTarget] = useState<Channel | null>(null);
 	const [selectedProfileUserId, setSelectedProfileUserId] = useState<string | null>(null);
 
@@ -133,6 +140,7 @@ export default function LeftSidebar({ isCollapsed = false, onToggleCollapse }: L
 				isCollapsed={isCollapsed}
 				onOpenSearch={() => setShowSearchDialog(true)}
 				onNewConversation={openNewChannel}
+				onJoinWithLink={() => setShowJoinLink(true)}
 			/>
 
 			<ScrollArea className="min-h-0 w-full flex-1">
@@ -185,16 +193,18 @@ export default function LeftSidebar({ isCollapsed = false, onToggleCollapse }: L
 								</button>
 							)}
 							{visibleChannels.map((ch) => {
+								// Every row measures itself on each change so it can glide to its new place; with hundreds of chats
+								// that costs more than the glide is worth, so a long list reorders without the animation.
+								const Row = visibleChannels.length > MAX_ANIMATED_ROWS ? PlainRow : motion.div;
 								const isDM = isDirectMessage(ch);
 								const otherId = isDM ? ch.members.find((m) => m !== user?.id) || ch.id : null;
 								const isBlocked =
 									isDM &&
 									relationships.some((r) => r.to_user_id === otherId && r.type === 'blocked');
 								return (
-									<motion.div
+									<Row
 										key={ch.id}
-										layout="position"
-										transition={{ type: 'spring', stiffness: 350, damping: 30, mass: 0.8 }}
+										{...(Row === PlainRow ? {} : { layout: 'position', transition: { type: 'spring', stiffness: 350, damping: 30, mass: 0.8 } })}
 										className={isCollapsed ? 'flex w-full justify-center' : 'w-full'}
 									>
 										<ChannelRow
@@ -212,7 +222,7 @@ export default function LeftSidebar({ isCollapsed = false, onToggleCollapse }: L
 												pinnedIds.indexOf(ch.id) >= 0 && pinnedIds.indexOf(ch.id) < pinnedIds.length - 1
 											}
 										/>
-									</motion.div>
+									</Row>
 								);
 							})}
 						</div>
@@ -273,6 +283,7 @@ export default function LeftSidebar({ isCollapsed = false, onToggleCollapse }: L
 			/>
 
 			<Suspense fallback={null}>
+				<JoinWithLinkDialog open={showJoinLink} onOpenChange={setShowJoinLink} />
 				{showNewChannel && <NewChannelModal onClose={() => setShowNewChannel(false)} />}
 				{showSettings && <SettingsModal initialTab={settingsTab} onClose={() => setShowSettings(false)} />}
 			</Suspense>

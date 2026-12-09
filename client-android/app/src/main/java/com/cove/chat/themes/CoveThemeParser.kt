@@ -263,7 +263,7 @@ object CoveThemeParser {
         val jsonBytes = entries["theme.json"] ?: return failWith(listOf(ThemeIssue("missing_theme_json")))
         if (jsonBytes.size > MAX_JSON_BYTES) return failWith(listOf(ThemeIssue("json_too_large")))
         val element = try {
-            parser.parseToJsonElement(String(jsonBytes, Charsets.UTF_8).removePrefix("﻿"))
+            parser.parseToJsonElement(String(jsonBytes, Charsets.UTF_8).removePrefix("\uFEFF"))
         } catch (e: Exception) { return failWith(listOf(ThemeIssue("invalid_json"))) }
 
         val result = validateJson(element, assets)

@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import i18n from '@/i18n';
+import { beforeAll, describe, expect, it } from 'vitest';
+import i18n, { loadLanguage } from '@/i18n';
 import {
 	TYPING_EXPIRY_MS,
 	TYPING_SEND_INTERVAL_MS,
@@ -11,6 +11,11 @@ import {
 	pruneTyping,
 	typingText,
 } from './typing';
+
+// Only English is bundled; the tests below read the other languages directly.
+beforeAll(async () => {
+	await Promise.all(['fa', 'ar', 'ru', 'tr'].map(loadLanguage));
+});
 
 describe('typing throttle', () => {
 	it('sends at most once per interval per channel', () => {

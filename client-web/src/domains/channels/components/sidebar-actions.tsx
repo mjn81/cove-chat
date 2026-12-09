@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next';
-import { IconPlus, IconSearch } from '@cove/icons';
+import { IconLink, IconPlus, IconSearch } from '@cove/icons';
 
 import { IconButton } from '@/components/icon-button';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { searchFieldClass } from '@/components/ui/search-field';
 import { cn } from '@/lib/utils';
@@ -11,6 +12,7 @@ interface SidebarActionsProps {
 	isCollapsed: boolean;
 	onOpenSearch: () => void;
 	onNewConversation: () => void;
+	onJoinWithLink: () => void;
 }
 
 /** Search launcher (Ctrl/Cmd+K) and "new conversation" button under the sidebar header. */
@@ -18,8 +20,29 @@ export const SidebarActions = ({
 	isCollapsed,
 	onOpenSearch,
 	onNewConversation,
+	onJoinWithLink,
 }: SidebarActionsProps) => {
 	const { t } = useTranslation();
+	/** The "+" button: a menu with a new conversation and joining by invite link. */
+	const plusMenu = (iconClass: string) => (
+		<DropdownMenu>
+			<DropdownMenuTrigger asChild>
+				<IconButton label={t('sidebar.new_conversation')}>
+					<IconPlus className={iconClass} />
+				</IconButton>
+			</DropdownMenuTrigger>
+			<DropdownMenuContent align="end">
+				<DropdownMenuItem onSelect={onNewConversation}>
+					<IconPlus className="me-2 h-4 w-4" />
+					{t('sidebar.new_conversation')}
+				</DropdownMenuItem>
+				<DropdownMenuItem onSelect={onJoinWithLink}>
+					<IconLink className="me-2 h-4 w-4" />
+					{t('sidebar.join_with_link')}
+				</DropdownMenuItem>
+			</DropdownMenuContent>
+		</DropdownMenu>
+	);
 	const shortcut = isMac() ? '⌘K' : 'Ctrl+K';
 
 	if (isCollapsed) {
@@ -36,16 +59,7 @@ export const SidebarActions = ({
 							{t('sidebar.search_tooltip', { shortcut })}
 						</TooltipContent>
 					</Tooltip>
-					<Tooltip>
-						<TooltipTrigger asChild>
-							<IconButton label={t('sidebar.new_conversation')} onClick={onNewConversation}>
-								<IconPlus className="h-4 w-4" />
-							</IconButton>
-						</TooltipTrigger>
-						<TooltipContent side="right" className="font-bold">
-							{t('sidebar.new_conversation')}
-						</TooltipContent>
-					</Tooltip>
+					{plusMenu('h-4 w-4')}
 				</TooltipProvider>
 			</div>
 		);
@@ -69,9 +83,7 @@ export const SidebarActions = ({
 					<span className="leading-none">K</span>
 				</kbd>
 			</button>
-			<IconButton label={t('sidebar.new_conversation')} onClick={onNewConversation}>
-				<IconPlus className="h-4 w-4 shrink-0" />
-			</IconButton>
+			{plusMenu('h-4 w-4 shrink-0')}
 		</div>
 	);
 };

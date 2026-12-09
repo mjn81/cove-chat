@@ -290,19 +290,20 @@ func (h *Handler) ListChannels(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	channels, hasMore, err := h.Store.ListUserChannelsPage(session.UserID, after, limit)
+	listed, hasMore, err := h.Store.ListUserChannelsPageWithMemberships(session.UserID, after, limit)
 	if err != nil {
 		writeInternal(w, "list channels", err, "apiErrors.channels_list_failed")
 		return
 	}
 
-	resp := make([]ChannelResponse, 0, len(channels))
-	for _, ch := range channels {
-		resp = append(resp, h.toChannelResponse(ch, session.UserID))
+	resp := make([]ChannelResponse, 0, len(listed))
+	getUser := h.userMemo()
+	for _, l := range listed {
+		resp = append(resp, h.toChannelResponseWith(l.Channel, session.UserID, l.Membership, getUser))
 	}
 	next := ""
-	if hasMore && len(channels) > 0 {
-		next = apistd.EncodeCursor(channelCursorKind, channels[len(channels)-1].ID)
+	if hasMore && len(listed) > 0 {
+		next = apistd.EncodeCursor(channelCursorKind, listed[len(listed)-1].Channel.ID)
 	}
 	writeJSON(w, http.StatusOK, ChannelPageResponse{Items: resp, NextCursor: next})
 }
@@ -1217,6 +1218,30 @@ func ChannelFromContext(ctx context.Context) *models.Channel {
 }
 
 func (h *Handler) toChannelResponse(ch *models.Channel, userID string) ChannelResponse {
+	return h.toChannelResponseWith(ch, userID, nil, h.Store.GetUser)
+}
+
+// userMemo returns a GetUser that reads each user once. A channel list repeats the same people (the system account,
+// bots, friends in several groups) in every channel, so one request does one store read per distinct user, not one
+// per member per channel. It is for a single request and not safe for concurrent use.
+func (h *Handler) userMemo() func(string) (*models.User, error) {
+	type hit struct {
+		u   *models.User
+		err error
+	}
+	seen := map[string]hit{}
+	return func(id string) (*models.User, error) {
+		if c, ok := seen[id]; ok {
+			return c.u, c.err
+		}
+		u, err := h.Store.GetUser(id)
+		seen[id] = hit{u, err}
+		return u, err
+	}
+}
+
+// uc is the requester's membership when the caller already has it (the channel list), else nil and it is read here.
+func (h *Handler) toChannelResponseWith(ch *models.Channel, userID string, uc *models.UserChannel, getUser func(string) (*models.User, error)) ChannelResponse {
 	lastMessageAt := ch.LastMessageAt
 	if lastMessageAt.IsZero() {
 		lastMessageAt = ch.CreatedAt
@@ -1238,7 +1263,10 @@ func (h *Handler) toChannelResponse(ch *models.Channel, userID string) ChannelRe
 	var lastReadAt *time.Time
 	canPin := false
 	var slowRetry int64
-	if uc, err := h.Store.GetUserChannel(userID, ch.ID); err == nil {
+	if uc == nil {
+		uc, _ = h.Store.GetUserChannel(userID, ch.ID)
+	}
+	if uc != nil {
 		userRole = uc.Role
 		if next, _ := h.Store.SlowModeNextAllowed(ch, uc); !next.IsZero() {
 			slowRetry = max(0, time.Until(next).Milliseconds())
@@ -1256,7 +1284,7 @@ func (h *Handler) toChannelResponse(ch *models.Channel, userID string) ChannelRe
 		for _, m := range members {
 			memberIDs = append(memberIDs, m.UserID)
 			memberRoles[m.UserID] = m.Role
-			u, err := h.Store.GetUser(m.UserID)
+			u, err := getUser(m.UserID)
 			if err == nil {
 				memberNames[m.UserID] = u.Username
 				if u.IsSystem {
@@ -1266,7 +1294,7 @@ func (h *Handler) toChannelResponse(ch *models.Channel, userID string) ChannelRe
 				}
 				if u.IsBot() {
 					memberBots[m.UserID] = true
-					if _, parentName := h.parentOf(u); parentName != "" {
+					if _, parentName := h.parentOfWith(u, getUser); parentName != "" {
 						memberBotParents[m.UserID] = parentName
 					}
 				}

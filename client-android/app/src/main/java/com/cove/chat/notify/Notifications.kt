@@ -51,6 +51,16 @@ object OpenChatRequest {
 class NotificationHelper(private val app: Application) {
     private val manager = NotificationManagerCompat.from(app)
 
+    /**
+     * Posts [n] unless the user has not granted (or has taken back) the notification permission. Without the check the
+     * call can throw a SecurityException on Android 13+, and the posts run from message handling, which must not crash.
+     */
+    private fun safeNotify(id: Int, n: Notification) {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(app, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
+        try { manager.notify(id, n) } catch (_: SecurityException) { /* permission revoked between the check and the call */ }
+    }
+
     /** One line of a conversation notification (kept in memory only; cleared when the chat is read). */
     private class Line(val sender: String?, val text: String, val time: Long, val avatar: android.graphics.Bitmap? = null)
     private class Conversation(var title: String, var isGroup: Boolean) {
@@ -213,7 +223,7 @@ class NotificationHelper(private val app: Application) {
             .setSilent(!alert)
             .setWhen(convo.lines.last().time).setShowWhen(true)
             .build()
-        manager.notify(channelId.hashCode(), n)
+        safeNotify(channelId.hashCode(), n)
         postSummary()
     }
 
@@ -245,7 +255,7 @@ class NotificationHelper(private val app: Application) {
             .setAutoCancel(true)
             .setContentIntent(PendingIntent.getActivity(app, 0, Intent(app, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
             .build()
-        manager.notify(SUMMARY_ID, n)
+        safeNotify(SUMMARY_ID, n)
     }
 
     /** Clears the notification (and its in-memory history) once the chat is read or opened. */
@@ -290,7 +300,7 @@ class NotificationHelper(private val app: Application) {
             .setStyle(NotificationCompat.CallStyle.forIncomingCall(person, actionIntent(ACTION_DECLINE_CALL, channelId), answerPi))
         val n = builder.build()
         n.flags = n.flags or Notification.FLAG_INSISTENT // keep ringing until answered/declined/timeout
-        manager.notify(CALL_ID_BASE + channelId.hashCode(), n)
+        safeNotify(CALL_ID_BASE + channelId.hashCode(), n)
     }
 
     fun cancelIncomingCall(channelId: String) = manager.cancel(CALL_ID_BASE + channelId.hashCode())
@@ -324,7 +334,7 @@ class NotificationHelper(private val app: Application) {
             .addAction(NotificationCompat.Action.Builder(android.R.drawable.ic_menu_close_clear_cancel, t("Decline"), declinePi).build())
             .addAction(NotificationCompat.Action.Builder(android.R.drawable.ic_menu_send, t("Accept"), acceptPi).build())
             .build()
-        manager.notify(WHISPER_ID_BASE + inv.sessionId.hashCode(), n)
+        safeNotify(WHISPER_ID_BASE + inv.sessionId.hashCode(), n)
     }
 
     fun cancelWhisperRequest(sessionId: String) = manager.cancel(WHISPER_ID_BASE + sessionId.hashCode())
@@ -349,7 +359,7 @@ class NotificationHelper(private val app: Application) {
             .setAutoCancel(true)
             .setContentIntent(pi)
             .build()
-        manager.notify(WHISPER_ID_BASE + 1 + sessionId.hashCode(), n)
+        safeNotify(WHISPER_ID_BASE + 1 + sessionId.hashCode(), n)
     }
 
     companion object {

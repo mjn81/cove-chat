@@ -32,13 +32,16 @@ function RequireAuth({ children }: { children: React.ReactNode }) {
 function RequireGuest({ children }: { children: React.ReactNode }) {
   const isAuthLoading = useAuthStore(state => state.isAuthLoading);
   const user = useAuthStore((state) => state.user);
+  const location = useLocation();
 
   if (isAuthLoading) return <LoadingScreen />;
-  if (user) return <Navigate to="/" replace />;
+  // An invite link opened while signed out comes back after sign-in or sign-up.
+  if (user) return <Navigate to={postAuthTarget(location.state)} replace />;
   return <>{children}</>;
 }
 
 import NotFoundPage from './pages/NotFoundPage';
+import { postAuthTarget } from './lib/post-auth-target';
 
 function AppContent() {
   const lock = useLockStore(state => state.status);

@@ -23,6 +23,8 @@ import type { SearchFilter } from '../utils/conversation-search';
 import { HashMark, KeyCap, SearchRow, SearchSectionTitle, UnreadBadge } from './search-rows';
 import { BotsExplore } from '@/domains/bots/components/bots-explore';
 import { useBotsSupported } from '@/domains/bots/hooks/use-bots';
+import { JoinPreview } from '@/components/Chat/JoinPreview';
+import { inviteCodeFromText } from '../utils/invite-message';
 
 interface ConversationSearchDialogProps {
 	open: boolean;
@@ -95,6 +97,8 @@ const SearchPanel = ({
 	};
 
 	const shortcut = isMac() ? '⌘K' : 'Ctrl+K';
+	// A pasted invite link is opened as the join card (same as following it in a browser).
+	const pastedInvite = inviteCodeFromText(s.search);
 
 	return (
 		<div onKeyDown={s.handleKeyDown}>
@@ -132,7 +136,11 @@ const SearchPanel = ({
 			</div>
 
 			<ScrollArea className="max-h-[380px] overflow-y-auto px-2 py-2 sm:max-h-[420px]">
-				{s.filter === 'bots' ? (
+				{pastedInvite ? (
+					<div className="flex justify-center p-2" data-testid="pasted-invite">
+						<JoinPreview key={pastedInvite} inviteCode={pastedInvite} onDone={onClose} />
+					</div>
+				) : s.filter === 'bots' ? (
 					<BotsExplore query={s.search.trim()} onOpened={s.onBotOpened} />
 				) : items.length === 0 ? (
 					<EmptyState
