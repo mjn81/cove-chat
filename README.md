@@ -4,11 +4,13 @@
 
 # Cove
 
-**Self-hosted encrypted chat. Messages, group calls and screen sharing on your own server.**
+**Self-hosted chat for communities and teams: encrypted messages, group calls and screen sharing on a server you run.**
 
-[![License: Cove Community](https://img.shields.io/badge/license-Cove%20Community-D9826A.svg)](LICENSE)
-[![Stars](https://img.shields.io/github/stars/mjn81/cove-chat?style=flat&color=C4624A)](https://github.com/mjn81/cove-chat/stargazers)
-[![Release](https://img.shields.io/github/v/release/mjn81/cove-chat?color=C4624A)](https://github.com/mjn81/cove-chat/releases)
+Cove is a source-available, self-hosted alternative to Discord and Slack for private team and community chat. You run one small Go server (a single binary or `docker compose up`), and your web, desktop and Android clients all talk to it, so accounts, history, files and calls stay on your own hardware. Messages are encrypted in the client, and Whisper chats are end-to-end encrypted with nothing stored. Unlike Matrix or Element it is one server with its own apps, simpler to run, with no federation yet.
+
+[![License: Cove Community](https://img.shields.io/badge/license-Cove%20Community-2E5E8C.svg)](LICENSE)
+[![Stars](https://img.shields.io/github/stars/mjn81/cove-chat?style=flat&color=2E5E8C)](https://github.com/mjn81/cove-chat/stargazers)
+[![Release](https://img.shields.io/github/v/release/mjn81/cove-chat?color=2E5E8C)](https://github.com/mjn81/cove-chat/releases)
 [![CI](https://github.com/mjn81/cove-chat/actions/workflows/ci.yml/badge.svg)](https://github.com/mjn81/cove-chat/actions/workflows/ci.yml)
 [![Go](https://img.shields.io/badge/Go-1.25-00ADD8?logo=go&logoColor=white)](backend)
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)](client-web)
@@ -32,7 +34,7 @@
 
 ## Why Cove
 
-Cove is a chat platform for communities that want to own their data. You run one small Go server, point the web, desktop and Android clients at it, and everything (accounts, history, files, calls) stays on your hardware. No accounts on someone else's cloud, no telemetry.
+Cove is for communities, friend groups and small teams that want to own their chat. Point the web, desktop and Android clients at your server and everything (accounts, history, files, calls) stays on your hardware. No accounts on someone else's cloud, no telemetry.
 
 - **Your server, your data.** One binary or one `docker compose up`. The database is encrypted at rest.
 - **Encrypted by design.** Messages are encrypted in the client with AES-256-GCM; the server only routes and stores ciphertext.
@@ -70,7 +72,7 @@ Cove is a chat platform for communities that want to own their data. You run one
 | 🎙️ | Voice notes, file uploads, emoji and sticker packs |
 | 🤖 | [Bots API](docs/bots-api.md) for automations and integrations |
 | 🎨 | Light/dark themes, chat wallpapers, [custom themes](docs/covetheme-format.md) |
-| 🌍 | Full i18n: EN / FA / AR |
+| 🌍 | Five languages (English, Persian, Arabic, Russian, Turkish) with right-to-left layouts |
 | 🛡️ | Roles (owner, admin, member), invite-only or closed registration, sign-up protection, audit logs |
 | 🛠️ | Admin panel, encrypted backups and restore, auto-update support |
 | 📜 | Documented [REST API](docs/api-standard.md) with Swagger |

@@ -1,12 +1,12 @@
 /** English strings: the source of truth for the `Dict` shape. fa.ts, ar.ts and ru.ts must provide every key. */
 export const en = {
   meta: {
-    homeTitle: 'Cove - self-hosted encrypted chat',
-    homeDesc: 'Cove is a source-available, self-hosted chat platform with encrypted messaging, group calls and screen sharing. One Go binary, one config file.',
-    downloadTitle: 'Download Cove',
-    downloadDesc: 'Download the Cove server, desktop and Android apps, or pull the Docker image.',
-    roadmapTitle: 'Cove roadmap',
-    roadmapDesc: 'What Cove has shipped, what is in progress, and what is coming next.',
+    homeTitle: 'Cove: Self-Hosted Chat, a Discord and Slack Alternative',
+    homeDesc: 'A self-hosted, source-available alternative to Discord and Slack. Private team chat with encrypted messages, group calls and screen share from one binary.',
+    downloadTitle: 'Download Cove: Chat Server, Desktop and Android Apps',
+    downloadDesc: 'Get the self-hosted Cove chat server (Docker or one binary), desktop apps for Windows, macOS and Linux, and the Android app. Free to self-host.',
+    roadmapTitle: 'Cove Roadmap: What Has Shipped and What Is Next',
+    roadmapDesc: 'What the self-hosted Cove chat platform has shipped, what is in progress, and what is coming next.',
   },
   beta: {
     chip: 'Beta',
@@ -176,6 +176,7 @@ export const en = {
       { q: 'What if I lose the master password?', a: 'The database cannot be recovered without it. Back it up with your data. It is generated on first start and written to config.toml.' },
       { q: 'Can servers talk to each other?', a: 'Not yet. Federation is on the long-term roadmap.' },
       { q: 'What does it cost?', a: 'Nothing for individuals, communities and small teams. Resale, large organizations and governments need written permission from the creator. You pay only for the hardware you run it on.' },
+      { q: 'How does Cove compare with Discord, Slack and Matrix?', a: 'Cove covers the everyday ground of Discord and Slack (channels, calls, screen share) on a server you own. Compared with Matrix and Element it is one server with its own apps, so it is simpler to run, but it does not federate yet.' },
     ],
   },
   final: {

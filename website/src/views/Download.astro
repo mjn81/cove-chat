@@ -11,7 +11,7 @@ const d = dict(lang);
 const info = await getReleaseInfo();
 const groups = buildDownloads(info);
 ---
-<Landing lang={lang} title={d.meta.downloadTitle} description={d.meta.downloadDesc} path="/download/">
+<Landing lang={lang} title={d.meta.downloadTitle} description={d.meta.downloadDesc} crumb={d.download.pageTitle} path="/download/">
   <section class="page-hero">
     <div class="wrap">
       <h1>{d.download.pageTitle}</h1>
@@ -19,6 +19,6 @@ const groups = buildDownloads(info);
     </div>
   </section>
   <section class="block" style="padding-top:40px">
-    <div class="wrap"><Downloads client:load groups={groups} tag={info.tag} lang={lang} /></div>
+    <div class="wrap"><Downloads client:idle groups={groups} tag={info.tag} lang={lang} /></div>
   </section>
 </Landing>

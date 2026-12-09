@@ -37,7 +37,7 @@ export function RoadmapTimeline({ lang }: { lang: Lang }) {
           if (!list.length) return null;
           return (
             <BlurFade key={p.id} className="phase">
-              <h3>{p.title}</h3>
+              <h2>{p.title}</h2>
               <p>{p.subtitle}</p>
               <AnimatePresence mode="popLayout">
                 {list.map((it) => (

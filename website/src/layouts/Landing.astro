@@ -1,13 +1,20 @@
 ---
-import '../styles/tokens.css';
-import '../styles/landing.css';
-import '../styles/pages.css';
-import '../styles/motion.css';
-import '../styles/sketch.css';
+// The page CSS is small, so it is inlined (see <style> below): that removes the render-blocking stylesheet round trip
+// that dominated first paint on slow mobile connections. Fonts are preloaded so they download in parallel with it.
+import tokensCss from '../styles/tokens.css?inline';
+import fontsCss from '../styles/fonts-subset.css?inline';
+import landingCss from '../styles/landing.css?inline';
+import pagesCss from '../styles/pages.css?inline';
+import motionCss from '../styles/motion.css?inline';
+import sketchCss from '../styles/sketch.css?inline';
+import shantellLatin from '../assets/fonts/shantell-sans-ascii-wght.woff2?url';
+import atkinsonLatin from '../assets/fonts/atkinson-hyperlegible-next-ascii-wght.woff2?url';
+import vazirmatnArabic from '@fontsource-variable/vazirmatn/files/vazirmatn-arabic-wght-normal.woff2?url';
+import interCyrillic from '@fontsource-variable/inter/files/inter-cyrillic-wght-normal.woff2?url';
 import Nav from '../components/landing/Nav';
 import Footer from '../components/landing/Footer.astro';
 import { getReleaseInfo } from '../lib/github';
-import { APP_NAME, REPO_URL, url } from '../lib/site';
+import { APP_NAME, REPO, REPO_URL, url } from '../lib/site';
 import { LANGS, LANG_META, dict, localUrl, type Lang } from '../i18n';
 
 interface Props {
@@ -16,14 +23,27 @@ interface Props {
   description: string;
   /** Path without language prefix, starting with `/`. */
   path?: string;
+  /** Short page name for the breadcrumb trail (defaults to the title). */
+  crumb?: string;
+  /** Questions and answers to publish as FAQPage structured data (must match what the page shows). */
+  faq?: { q: string; a: string }[];
 }
-const { lang, title, description, path = '/' } = Astro.props;
+const { lang, title, description, path = '/', crumb, faq } = Astro.props;
 const info = await getReleaseInfo();
 const d = dict(lang).nav;
 const abs = (p: string) => new URL(p, Astro.site).href;
 const canonical = abs(localUrl(lang, path));
 const ogImage = abs(url('/og.png'));
 const ogLocale: Record<Lang, string> = { en: 'en_US', fa: 'fa_IR', ar: 'ar_AR', ru: 'ru_RU', tr: 'tr_TR' };
+const css = [tokensCss, fontsCss, landingCss, pagesCss, motionCss, sketchCss].join('\n');
+// Only the font files this language paints above the fold (Persian and Arabic use Vazirmatn, Russian falls back to Inter).
+const preloadFonts = {
+  en: [shantellLatin, atkinsonLatin],
+  tr: [shantellLatin, atkinsonLatin],
+  ru: [interCyrillic, shantellLatin],
+  fa: [vazirmatnArabic],
+  ar: [vazirmatnArabic],
+}[lang];
 const links = [
   { label: d.features, href: localUrl(lang, '/#features') },
   { label: d.how, href: localUrl(lang, '/#how') },
@@ -33,40 +53,58 @@ const links = [
 ];
 
 const author = { '@type': 'Person', name: 'mjn', url: 'https://github.com/mjn81' };
+const home = abs(localUrl(lang, '/'));
+const imageAlt = dict(lang).meta.homeTitle;
 const jsonLd: Record<string, unknown>[] = [
   {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
+    '@id': `${abs(url('/'))}#website`,
     name: APP_NAME,
-    url: abs(localUrl(lang, '/')),
+    url: home,
     inLanguage: lang,
     description,
     publisher: author,
   },
-  {
+];
+if (path === '/') {
+  jsonLd.push({
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
     name: APP_NAME,
+    alternateName: 'Cove Chat',
     applicationCategory: 'CommunicationApplication',
-    operatingSystem: 'Windows, macOS, Linux, Android',
+    operatingSystem: 'Windows, macOS, Linux, Android, Web',
     description,
-    url: abs(localUrl(lang, '/')),
+    url: home,
     image: ogImage,
+    screenshot: `https://raw.githubusercontent.com/${REPO}/main/docs/screenshots/calls.png`,
     inLanguage: lang,
     softwareVersion: info.tag ?? undefined,
+    downloadUrl: abs(localUrl(lang, '/download/')),
+    installUrl: abs(localUrl(lang, '/download/')),
     codeRepository: REPO_URL,
+    sameAs: [REPO_URL],
     license: `${REPO_URL}/blob/main/LICENSE`,
     author,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-  },
-];
+  });
+}
+if (faq?.length) {
+  jsonLd.push({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    inLanguage: lang,
+    mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  });
+}
 if (path !== '/') {
   jsonLd.push({
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: APP_NAME, item: abs(localUrl(lang, '/')) },
-      { '@type': 'ListItem', position: 2, name: title, item: canonical },
+      { '@type': 'ListItem', position: 1, name: APP_NAME, item: home },
+      { '@type': 'ListItem', position: 2, name: crumb ?? title, item: canonical },
     ],
   });
 }
@@ -77,6 +115,8 @@ if (path !== '/') {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
+    {preloadFonts.map((href) => <link rel="preload" as="font" type="font/woff2" href={href} crossorigin="anonymous" />)}
+    <style is:inline set:html={css}></style>
     <meta name="description" content={description} />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
     <meta name="author" content="mjn" />
@@ -99,8 +139,8 @@ if (path !== '/') {
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:alt" content="Cove: self-hosted encrypted chat" />
-    <meta name="twitter:image:alt" content="Cove: self-hosted encrypted chat" />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta name="twitter:image:alt" content={imageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
@@ -120,7 +160,7 @@ if (path !== '/') {
   </head>
   <body class="landing">
     <a class="skip-link" href="#main">{d.skip}</a>
-    <Nav client:load links={links} stars={info.stars} lang={lang} />
+    <Nav client:idle links={links} stars={info.stars} lang={lang} />
     <main id="main">
       <slot />
     </main>
@@ -143,18 +183,22 @@ if (path !== '/') {
         els.forEach(function (el) { io.observe(el); });
       })();
     </script>
+    <script>
+      // Inertial smooth scrolling for the marketing pages (not the docs). Skipped for reduced motion.
+      // Loaded when the browser is idle so it never competes with the first paint.
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const start = async () => {
+          const { default: Lenis } = await import('lenis');
+          const lenis = new Lenis({ anchors: { offset: -16 }, lerp: 0.1 });
+          const raf = (t: number) => {
+            lenis.raf(t);
+            requestAnimationFrame(raf);
+          };
+          requestAnimationFrame(raf);
+        };
+        if ('requestIdleCallback' in window) requestIdleCallback(() => void start());
+        else setTimeout(() => void start(), 200);
+      }
+    </script>
   </body>
-  <script>
-    // Inertial smooth scrolling for the marketing pages (not the docs). Skipped for reduced motion.
-    import Lenis from 'lenis';
-
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const lenis = new Lenis({ anchors: { offset: -16 }, lerp: 0.1 });
-      const raf = (t: number) => {
-        lenis.raf(t);
-        requestAnimationFrame(raf);
-      };
-      requestAnimationFrame(raf);
-    }
-  </script>
 </html>
