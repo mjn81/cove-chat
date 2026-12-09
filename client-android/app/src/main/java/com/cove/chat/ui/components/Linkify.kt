@@ -26,7 +26,7 @@ internal fun isWordChar(c: Char): Boolean = c.isLetterOrDigit() || c.category in
 
 private val COMBINING_MARKS = setOf(CharCategory.NON_SPACING_MARK, CharCategory.COMBINING_SPACING_MARK, CharCategory.ENCLOSING_MARK)
 // `*_~` are included so `**https://x.com**` keeps the emphasis markers out of the link.
-private val TRAILING_PUNCT = Regex("""[.,!?;:'"\]}*_~]$""")
+private val TRAILING_PUNCT = Regex("""[.,!?;:'"\]}*_~\\]$""")
 private val STICKY_TOKEN = java.util.regex.Pattern.compile(TOKEN_RE.pattern)
 
 /** Trims sentence punctuation (and an unbalanced `)`) from the end of a URL match. */
