@@ -76,7 +76,7 @@ export default function ServerSelectionPage() {
 
 	return (
 		<div className="relative h-screen w-full overflow-y-auto bg-background">
-			<div className="flex min-h-full flex-col items-center justify-center px-4 pb-20 pt-6">
+			<div className="flex min-h-full flex-col items-center justify-center px-4 py-8">
 			<ConnectDoodle surface="background" className="mb-2 max-h-52 w-72 max-w-full sm:max-h-64 sm:w-96" />
 			<Card className="w-full max-w-[480px] bg-background border-none sm:bg-secondary/50 sm:backdrop-blur-md sm:shadow-lg sm:p-4 text-foreground z-10">
 				<CardHeader className="text-center space-y-2 pb-6">
@@ -154,15 +154,15 @@ export default function ServerSelectionPage() {
 					</div>
 				</CardFooter>
 			</Card>
-			</div>
 
-			<div className="absolute bottom-8 flex flex-col items-center gap-1 opacity-40 hover:opacity-100 transition-opacity duration-300">
+			<div className="mt-8 flex flex-col items-center gap-1 opacity-40 hover:opacity-100 transition-opacity duration-300">
 				<p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground select-none">
 					{t('serverSelect.openSource', { app: APP_NAME })}
 				</p>
 				<p className="text-[10px] font-medium text-muted-foreground select-none">
 					{t('serverSelect.madeBy')} <span className="text-foreground">mjn</span>
 				</p>
+			</div>
 			</div>
 		</div>
 	);
