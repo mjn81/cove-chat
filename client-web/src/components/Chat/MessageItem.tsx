@@ -41,7 +41,7 @@ import { PackShareCard } from '@/domains/stickers/components/pack-share-card';
 import { BotBadge } from '@/domains/bots/components/bot-badge';
 import { DeliveryStatus } from '@/domains/federation/components/delivery-status';
 import { firstLink } from '@/lib/link-preview';
-import { OwnStatus, SeenSummary } from '@/domains/messages/components/seen-status';
+import { OwnStatus } from '@/domains/messages/components/seen-status';
 import type { SeenInfo } from '@/domains/messages/utils/seen';
 import { RemoteBadge } from '@/domains/federation/components/remote-badge';
 import { otherServers } from '@/domains/federation/utils/federation';
@@ -529,6 +529,7 @@ export const MessageItem = memo(
 				actions={actions}
 				disabled={!canAct}
 				onOpen={rememberMenuTarget}
+				seen={isOwn && seen && !msg.pending ? { info: seen, dm: isDM, nameOf: seenName, avatarOf: (id) => channel.member_avatars?.[id] } : undefined}
 				react={canReact ? { current: myReaction(msg.reactions), onPick: react, onMore: (pt) => setPicker(pt) } : undefined}
 			>
 			<div
@@ -658,7 +659,6 @@ export const MessageItem = memo(
 {last && !bareBubble && claim !== 'bleed' && <BubbleTail own={isOwn} />}
 </div>
 								</BubbleContext.Provider>
-								{isOwn && seen?.summary && !msg.pending && <SeenSummary info={seen} nameOf={seenName} avatarOf={(id) => channel.member_avatars?.[id]} />}
 							</div>
 						</>
 					) : (
@@ -740,7 +740,6 @@ export const MessageItem = memo(
 						</div>
 					)}
 						{body}
-					{isOwn && seen?.summary && !msg.pending && <SeenSummary info={seen} nameOf={seenName} avatarOf={(id) => channel.member_avatars?.[id]} />}
 				</div>
 
 						</>
