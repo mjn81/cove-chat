@@ -830,6 +830,23 @@ class ApiClient(private val prefs: PreferencesManager) {
         Unit
     }
 
+    suspend fun adminFederation(): Result<com.cove.chat.data.model.FederationOverview> = runCatching {
+        client.get(url("/api/admin/federation")) { bearer() }.ok().body()
+    }
+
+    suspend fun adminAddFederationPeer(domain: String): Result<Unit> = runCatching {
+        client.post(url("/api/admin/federation/peers")) {
+            contentType(ContentType.Application.Json); bearer(); setBody(com.cove.chat.data.model.FederationAddPeerRequest(domain))
+        }.ok(); Unit
+    }
+
+    /** [action] is pause, resume, remove or accept-key; the last two are the owner's and need [password] (accept-key also [keyId]). */
+    suspend fun adminFederationPeerAction(domain: String, action: String, password: String? = null, keyId: String? = null): Result<Unit> = runCatching {
+        client.post(url("/api/admin/federation/peers/${domain.encodeURLPath()}/$action")) {
+            contentType(ContentType.Application.Json); bearer(); setBody(com.cove.chat.data.model.FederationPeerActionRequest(password, keyId))
+        }.ok(); Unit
+    }
+
     suspend fun adminReset(password: String, confirm: String): Result<Unit> = runCatching {
         client.post(url("/api/admin/reset")) {
             contentType(ContentType.Application.Json)

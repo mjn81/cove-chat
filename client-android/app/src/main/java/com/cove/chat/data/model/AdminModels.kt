@@ -188,3 +188,45 @@ data class NoticeRequest(val text: String)
 
 @Serializable
 data class StartUpdateRequest(val source: String, val password: String)
+
+/** One server this one has dealt with (`GET /api/admin/federation`). [status] is active, paused, removed, key_changed or not_allowed. */
+@Serializable
+data class FederationPeerInfo(
+    val domain: String,
+    val status: String = "active",
+    @SerialName("key_id") val keyId: String? = null,
+    @SerialName("pending_key_id") val pendingKeyId: String? = null,
+    val version: String? = null,
+    @SerialName("last_contact") val lastContact: String? = null,
+    @SerialName("last_error") val lastError: String? = null,
+    @SerialName("last_error_at") val lastErrorAt: String? = null,
+    val queued: Int = 0
+)
+
+/** Federation as the admin panel shows it. */
+@Serializable
+data class FederationOverview(
+    val enabled: Boolean = false,
+    val domain: String = "",
+    val mode: String = "allowlist",
+    @SerialName("key_id") val keyId: String? = null,
+    val peers: List<FederationPeerInfo> = emptyList()
+)
+
+/** Body of the owner's peer actions that need the password (`resume`, `accept-key`). */
+@Serializable
+data class FederationPeerActionRequest(val password: String? = null, @SerialName("key_id") val keyId: String? = null)
+
+@Serializable
+data class FederationAddPeerRequest(val domain: String)
+
+/** What the federation panel offers per peer status (mirrors client-web `FederationPanel`); pure so it is unit-tested. */
+object FederationAdminLogic {
+    fun canPause(p: FederationPeerInfo) = p.status != "paused" && p.status != "removed"
+    fun canRemove(p: FederationPeerInfo) = p.status != "removed"
+    /** Resuming and accepting a new key are the owner's and ask for the password. */
+    fun canResume(p: FederationPeerInfo, isOwner: Boolean) = isOwner && (p.status == "paused" || p.status == "removed")
+    fun canAcceptKey(p: FederationPeerInfo, isOwner: Boolean) = isOwner && p.status == "key_changed"
+    /** A domain as the server expects it: trimmed and lower case. */
+    fun cleanDomain(input: String) = input.trim().lowercase()
+}
