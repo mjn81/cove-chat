@@ -28,6 +28,7 @@ enum class Doodle(internal val geometry: () -> DoodleGeometry) {
     Offline({ DoodleData.Offline }),
     Connect({ DoodleData.Connect }),
     ChatStart({ DoodleData.ChatStart }),
+    DmStart({ DoodleData.DmStart }),
     EncryptedDevices({ DoodleData.EncryptedDevices }),
     NoFiles({ DoodleData.NoFiles }),
     NoFriends({ DoodleData.NoFriends }),
