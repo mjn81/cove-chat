@@ -1,4 +1,4 @@
-import { WifiOff, Loader2 } from 'lucide-react';
+import { IconLoader, IconWifiOff } from '@cove/icons';
 import { useTranslation } from 'react-i18next';
 import { useAppStore } from '@/store/store';
 import { useEverConnected } from '@/hooks/use-ever-connected';
@@ -17,12 +17,12 @@ export function ConnectionBanner() {
 		<div className="shrink-0 z-50 flex items-center justify-center gap-2 py-1.5 text-xs font-medium text-warning-foreground bg-warning/95 shadow animate-in fade-in slide-in-from-top-2 duration-200">
 			{wsState === 'connecting' ? (
 				<>
-					<Loader2 size={13} className="animate-spin" />
+					<IconLoader size={13} className="animate-spin" />
 					<span>{t('connection.reconnecting')}</span>
 				</>
 			) : (
 				<>
-					<WifiOff size={13} />
+					<IconWifiOff size={13} />
 					<span>{t('connection.lost')}</span>
 				</>
 			)}

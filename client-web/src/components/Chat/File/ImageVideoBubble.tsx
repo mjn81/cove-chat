@@ -1,13 +1,5 @@
 import React, { useState } from 'react';
-import {
-	ImageIcon,
-	Film,
-	Loader2,
-	Expand,
-	Download,
-	ArrowDown,
-	Play,
-} from 'lucide-react';
+import { IconArrowDown, IconDownload, IconFilm, IconImage, IconLoader, IconMaximize, IconPlay } from '@cove/icons';
 import { useTranslation } from 'react-i18next';
 import { IconButton } from '@/components/icon-button';
 import { MediaViewer } from '@/components/media-viewer';
@@ -101,7 +93,7 @@ export const ImageVideoBubble: React.FC<ImageVideoBubbleProps> = ({
 								{/* Frame overview center play button overlay */}
 								<div className="absolute inset-0 flex items-center justify-center pointer-events-none">
 									<div className="w-12 h-12 rounded-full bg-background/90 text-foreground shadow-2xl backdrop-blur-md flex items-center justify-center border border-overlay-foreground/10 group-hover:scale-110 active:scale-95 transition-all duration-200">
-										<Play size={22} fill="currentColor" />
+										<IconPlay size={22} fill="currentColor" />
 									</div>
 								</div>
 							</div>
@@ -120,7 +112,7 @@ export const ImageVideoBubble: React.FC<ImageVideoBubbleProps> = ({
 						)
 					) : (
 						<div className="w-full h-[200px] flex flex-col items-center justify-center text-muted-foreground gap-2 bg-popover">
-							{isVideo ? <Film size={48} /> : <ImageIcon size={48} />}
+							{isVideo ? <IconFilm size={48} /> : <IconImage size={48} />}
 						</div>
 					)}
 				</div>
@@ -130,7 +122,7 @@ export const ImageVideoBubble: React.FC<ImageVideoBubbleProps> = ({
 					<div className="absolute inset-0 bg-overlay/25 backdrop-blur-[2px] flex flex-col items-center justify-center p-4 z-10 transition-all">
 						{isDecrypting ? (
 							<div className="flex flex-col items-center justify-center gap-2">
-								<Loader2 size={28} className="text-overlay-foreground animate-spin" />
+								<IconLoader size={28} className="text-overlay-foreground animate-spin" />
 								{progress > 0 && (
 									<div className="flex flex-col items-center gap-1 w-28">
 										<div className="w-full bg-overlay-foreground/20 h-1.5 rounded-full overflow-hidden">
@@ -152,7 +144,7 @@ export const ImageVideoBubble: React.FC<ImageVideoBubbleProps> = ({
 								className="w-12 h-12 rounded-full bg-background/90 hover:bg-background text-foreground shadow-2xl backdrop-blur-md flex items-center justify-center border border-overlay-foreground/10 hover:scale-110 active:scale-95 transition cursor-pointer group/btn"
 								title={t('chat.media.download_view')}
 							>
-								<ArrowDown
+								<IconArrowDown
 									size={22}
 									className="block shrink-0 transition-transform"
 								/>
@@ -177,7 +169,7 @@ export const ImageVideoBubble: React.FC<ImageVideoBubbleProps> = ({
 							className="bg-background/90 p-2.5 rounded-full shadow-2xl hover:scale-110 transition cursor-pointer text-foreground"
 							title={t('chat.media.fullscreen')}
 						>
-							<Expand size={20} />
+							<IconMaximize size={20} />
 						</button>
 
 						<button
@@ -189,7 +181,7 @@ export const ImageVideoBubble: React.FC<ImageVideoBubbleProps> = ({
 							className="bg-background/90 p-2.5 rounded-full shadow-2xl hover:scale-110 transition cursor-pointer text-foreground"
 							title={t('chat.media.download_image')}
 						>
-							<Download size={20} />
+							<IconDownload size={20} />
 						</button>
 					</div>
 				)}
@@ -209,7 +201,7 @@ export const ImageVideoBubble: React.FC<ImageVideoBubbleProps> = ({
 							className="bg-overlay/60 hover:bg-overlay/80 text-overlay-foreground p-2 rounded-full shadow-lg backdrop-blur-sm transition cursor-pointer hover:scale-110"
 							title={t('chat.media.download_video')}
 						>
-							<Download size={16} />
+							<IconDownload size={16} />
 						</button>
 					</div>
 				)}
@@ -234,7 +226,7 @@ export const ImageVideoBubble: React.FC<ImageVideoBubbleProps> = ({
 						size="md"
 						onClick={(e) => handleDownload(e)}
 					>
-						<Download size={18} />
+						<IconDownload size={18} />
 					</IconButton>
 				}
 			>
@@ -252,7 +244,7 @@ export const ImageVideoBubble: React.FC<ImageVideoBubbleProps> = ({
 					)
 				) : (
 					<div className="flex flex-col items-center gap-4">
-						<Loader2 size={48} className="animate-spin text-link" />
+						<IconLoader size={48} className="animate-spin text-link" />
 						<div className="h-1 w-48 rounded-full bg-overlay-foreground/20">
 							<div className="h-full bg-primary transition-all" style={{ width: `${progress}%` }} />
 						</div>

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Plus, Search } from 'lucide-react';
+import { IconPlus, IconSearch } from '@cove/icons';
 
 import { IconButton } from '@/components/icon-button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -29,7 +29,7 @@ export const SidebarActions = ({
 					<Tooltip>
 						<TooltipTrigger asChild>
 							<IconButton label={t('sidebar.search_tooltip', { shortcut })} onClick={onOpenSearch}>
-								<Search className="h-4 w-4" />
+								<IconSearch className="h-4 w-4" />
 							</IconButton>
 						</TooltipTrigger>
 						<TooltipContent side="right" className="font-bold">
@@ -39,7 +39,7 @@ export const SidebarActions = ({
 					<Tooltip>
 						<TooltipTrigger asChild>
 							<IconButton label={t('sidebar.new_conversation')} onClick={onNewConversation}>
-								<Plus className="h-4 w-4" />
+								<IconPlus className="h-4 w-4" />
 							</IconButton>
 						</TooltipTrigger>
 						<TooltipContent side="right" className="font-bold">
@@ -59,7 +59,7 @@ export const SidebarActions = ({
 				className={cn(searchFieldClass, 'group flex-1 cursor-pointer select-none overflow-hidden text-muted-foreground hover:bg-accent hover:text-foreground')}
 				title={t('sidebar.search_title', { shortcut })}
 			>
-				<Search className="h-4 w-4 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground" />
+				<IconSearch className="h-4 w-4 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground" />
 				<span className="min-w-0 flex-1 truncate text-start text-sm">{t('sidebar.search_short')}</span>
 				<kbd
 					dir="ltr"
@@ -70,7 +70,7 @@ export const SidebarActions = ({
 				</kbd>
 			</button>
 			<IconButton label={t('sidebar.new_conversation')} onClick={onNewConversation}>
-				<Plus className="h-4 w-4 shrink-0" />
+				<IconPlus className="h-4 w-4 shrink-0" />
 			</IconButton>
 		</div>
 	);

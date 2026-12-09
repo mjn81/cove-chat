@@ -1,5 +1,5 @@
 import React from 'react';
-import { Play, Pause, Loader2, Download } from 'lucide-react';
+import { IconDownload, IconLoader, IconPause, IconPlay } from '@cove/icons';
 import { voicePlayer } from '@/lib/voicePlayer';
 import { useVoicePlayer } from '@/hooks/useVoicePlayer';
 import { useTranslation } from 'react-i18next';
@@ -85,7 +85,7 @@ export const VoiceBubble: React.FC<VoiceBubbleProps> = ({
 						disabled={thisLoading}
 						className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition active:scale-95 ${bubble.own ? 'bg-message-own-foreground text-message-own' : 'bg-primary text-primary-foreground'}`}
 					>
-						{thisLoading ? <Loader2 size={20} className="animate-spin" /> : thisPlaying ? <Pause size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" className="ms-0.5" />}
+						{thisLoading ? <IconLoader size={20} className="animate-spin" /> : thisPlaying ? <IconPause size={20} fill="currentColor" /> : <IconPlay size={20} fill="currentColor" className="ms-0.5" />}
 					</button>
 					<div className="flex h-8 min-w-0 flex-1 items-center gap-[2px]">
 						{bars.map((peak, i) => {
@@ -105,7 +105,7 @@ export const VoiceBubble: React.FC<VoiceBubbleProps> = ({
 						<bdi dir="ltr">{formatTime(isActive && currentTime > 0 ? currentTime : displayDuration)}</bdi>
 					</span>
 					<button onClick={(e) => { e.stopPropagation(); handleDownload(); }} className="opacity-70 transition hover:opacity-100" title={t('chat.download_voice')}>
-						<Download size={13} />
+						<IconDownload size={13} />
 					</button>
 					<span className="ms-auto flex items-center gap-1 opacity-80">{bubble.time}</span>
 				</div>
@@ -126,11 +126,11 @@ export const VoiceBubble: React.FC<VoiceBubbleProps> = ({
 					className="w-10 h-10 flex items-center justify-center bg-primary text-primary-foreground rounded-full hover:scale-105 transition active:scale-95 shrink-0"
 				>
 					{thisLoading ? (
-						<Loader2 size={20} className="animate-spin" />
+						<IconLoader size={20} className="animate-spin" />
 					) : thisPlaying ? (
-						<Pause size={20} fill="currentColor" />
+						<IconPause size={20} fill="currentColor" />
 					) : (
-						<Play size={20} fill="currentColor" />
+						<IconPlay size={20} fill="currentColor" />
 					)}
 				</button>
 
@@ -181,7 +181,7 @@ export const VoiceBubble: React.FC<VoiceBubbleProps> = ({
 							className="text-muted-foreground hover:text-foreground transition p-0.5"
 							title={t('chat.download_voice')}
 						>
-							<Download size={14} />
+							<IconDownload size={14} />
 						</button>
 					</div>
 				</div>

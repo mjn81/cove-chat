@@ -1,19 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import {
-	Archive,
-	File as FileIcon,
-	FileAudio,
-	FileImage,
-	FileSpreadsheet,
-	FileText,
-	FileVideo,
-	Loader2,
-	Play,
-	Search,
-	type LucideIcon,
-} from 'lucide-react';
+import { type CoveIcon, IconArchive, IconFile, IconFileAudio, IconFileImage, IconFileSpreadsheet, IconFileText, IconFileVideo, IconLoader, IconPlay, IconSearch } from '@cove/icons';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -53,16 +41,16 @@ const ALL_FILTERS: SharedFilter[] = ['media', 'files', 'links', 'gifs'];
 /** A file entry shown as a grid tile (picture or video) rather than as a row. */
 const isVisual = (i: FileItem) => i.mime.startsWith('image/') || i.mime.startsWith('video/');
 
-const KIND_ICON: Record<FileKind, LucideIcon> = {
-	pdf: FileText,
-	doc: FileText,
-	text: FileText,
-	sheet: FileSpreadsheet,
-	archive: Archive,
-	audio: FileAudio,
-	video: FileVideo,
-	image: FileImage,
-	other: FileIcon,
+const KIND_ICON: Record<FileKind, CoveIcon> = {
+	pdf: IconFileText,
+	doc: IconFileText,
+	text: IconFileText,
+	sheet: IconFileSpreadsheet,
+	archive: IconArchive,
+	audio: IconFileAudio,
+	video: IconFileVideo,
+	image: IconFileImage,
+	other: IconFile,
 };
 
 /** Files, voice and video messages of a chat: a segmented control, a square media grid and grouped file rows by month. */
@@ -149,7 +137,7 @@ export function ChannelFilesTab({
 			/>
 
 			<div className="relative">
-				<Search size={14} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+				<IconSearch size={14} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
 				<Input
 					value={query}
 					onChange={(e) => setQuery(e.target.value)}
@@ -171,7 +159,7 @@ export function ChannelFilesTab({
 				/>
 			)}
 
-			{filter !== 'links' && files.isLoading && <Loader2 className="animate-spin text-muted-foreground" />}
+			{filter !== 'links' && files.isLoading && <IconLoader className="animate-spin text-muted-foreground" />}
 			{filter !== 'links' && files.isError && <p className="text-sm text-destructive">{t('channel.files.load_failed')}</p>}
 			{filter !== 'links' && !files.isLoading && !files.isError && visible === 0 && (entries.length === 0 || items.length > 0) && !files.hasNextPage && (
 				<EmptyState
@@ -200,7 +188,7 @@ export function ChannelFilesTab({
 									{i.thumbUrl ? (
 										<img src={i.thumbUrl} alt={i.name} className="h-full w-full object-cover" draggable={false} />
 									) : (
-										<FileIcon size={22} className="text-muted-foreground" />
+										<IconFile size={22} className="text-muted-foreground" />
 									)}
 									{i.animated && (
 										<span className="absolute start-1 top-1 rounded bg-overlay/60 px-1 py-0.5 text-[10px] font-semibold leading-none text-overlay-foreground">
@@ -210,7 +198,7 @@ export function ChannelFilesTab({
 									{i.mime.startsWith('video/') && (
 										<>
 											<span className="absolute inset-0 flex items-center justify-center">
-												<Play size={16} className="rounded-full bg-overlay/55 p-1.5 text-overlay-foreground box-content" />
+												<IconPlay size={16} className="rounded-full bg-overlay/55 p-1.5 text-overlay-foreground box-content" />
 											</span>
 											{i.durationSec !== undefined && (
 												<span className="absolute bottom-1 start-1 rounded bg-overlay/60 px-1 py-0.5 text-[10px] font-medium leading-none tabular-nums text-overlay-foreground">
@@ -266,7 +254,7 @@ export function ChannelFilesTab({
 					disabled={files.isFetchingNextPage}
 					onClick={() => void files.fetchNextPage()}
 				>
-					{files.isFetchingNextPage && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
+					{files.isFetchingNextPage && <IconLoader className="me-2 h-4 w-4 animate-spin" />}
 					{t('common.load_more')}
 				</Button>
 			)}

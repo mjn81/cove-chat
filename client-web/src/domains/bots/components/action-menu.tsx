@@ -1,4 +1,4 @@
-import { Keyboard } from 'lucide-react';
+import { IconKeyboard } from '@cove/icons';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils';
@@ -42,7 +42,7 @@ export function ActionMenu({ keyboard, channelId, onSwitchToTyping, onPressed, c
 					aria-label={t('bots.keyboard.type')}
 					className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
 				>
-					<Keyboard size={16} />
+					<IconKeyboard size={16} />
 				</button>
 			</header>
 			<div className="max-h-56 overflow-y-auto p-2">

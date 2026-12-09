@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { ShieldCheck, Trash2 } from 'lucide-react';
+import { IconShieldCheck, IconTrash } from '@cove/icons';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -53,7 +53,7 @@ export function AdminsPanel() {
 			<ul className="divide-y divide-border/60 overflow-hidden rounded-xl bg-card">
 				{accounts.data?.admins.map((a) => (
 					<li key={a.id} className="flex items-center gap-3 px-4 py-3">
-						<ShieldCheck size={16} className="text-muted-foreground" />
+						<IconShieldCheck size={16} className="text-muted-foreground" />
 						<span className="font-medium text-foreground">{a.username}</span>
 						<Badge variant={a.role === 'owner' ? 'default' : 'secondary'}>
 							{t(`admin.roles.${a.role}`)}
@@ -74,7 +74,7 @@ export function AdminsPanel() {
 										aria-label={t('admin.admins.remove')}
 										onClick={() => setPending({ kind: 'revoke', username: a.username })}
 									>
-										<Trash2 className="text-destructive" />
+										<IconTrash className="text-destructive" />
 									</Button>
 								</>
 							)}

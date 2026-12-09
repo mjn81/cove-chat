@@ -1,6 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Check, CloudUpload } from 'lucide-react';
+import { IconCheck, IconCloudUpload } from '@cove/icons';
 
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { cn } from '@/lib/utils';
@@ -190,7 +190,7 @@ export const FileDropPill = ({ phase, fileName = '', iconName, kind, progress = 
 						className={cn('flex items-center justify-center rounded-s-full text-foreground transition-colors duration-200', uploading ? 'rounded-e-none' : 'rounded-e-[14px]', over && 'text-primary', segment)}
 						style={{ width: compact ? 44 : 72 }}
 					>
-						<CloudUpload key={uploading ? 'up' : 'rest'} size={compact ? 17 : 22} strokeWidth={1.8} className={cn(uploading && 'animate-in fade-in fill-mode-backwards delay-[900ms] duration-300 motion-reduce:animate-none')} />
+						<IconCloudUpload key={uploading ? 'up' : 'rest'} size={compact ? 17 : 22} strokeWidth={1.8} className={cn(uploading && 'animate-in fade-in fill-mode-backwards delay-[900ms] duration-300 motion-reduce:animate-none')} />
 					</div>
 					<div className={cn('relative flex min-w-0 flex-1 items-center rounded-e-full px-5 font-medium text-foreground transition-colors duration-200', uploading ? 'rounded-s-none' : 'rounded-s-[14px]', segment, pill.text)}>
 						{phase === 'idle' && <span className="truncate">{t('uploads.drop_file')}</span>}
@@ -221,14 +221,14 @@ export const FileDropPill = ({ phase, fileName = '', iconName, kind, progress = 
 							className={cn('flex items-center gap-2 font-semibold transition-opacity duration-300', pill.text, shrunk ? 'opacity-100' : 'opacity-0')}
 							data-testid="pill-uploaded"
 						>
-							<Check size={compact ? 15 : 20} strokeWidth={2.4} />
+							<IconCheck size={compact ? 15 : 20} strokeWidth={2.4} />
 							{t('uploads.uploaded')}
 						</span>
 					</div>
 				</div>
 				{filled && !shrunk && (
 					<span className="pointer-events-none absolute inset-[7px] flex items-center justify-center text-success-foreground animate-in zoom-in-50 duration-300 motion-reduce:animate-none">
-						<Check size={compact ? 24 : 34} strokeWidth={2.2} />
+						<IconCheck size={compact ? 24 : 34} strokeWidth={2.2} />
 					</span>
 				)}
 

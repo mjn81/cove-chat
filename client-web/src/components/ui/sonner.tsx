@@ -1,10 +1,4 @@
-import {
-  CircleCheck,
-  Info,
-  LoaderCircle,
-  OctagonX,
-  TriangleAlert,
-} from "lucide-react"
+import { IconAlertCircle, IconCheckCircle, IconInfo, IconLoader, IconWarning } from "@cove/icons"
 import type { CSSProperties } from "react"
 import { Toaster as Sonner } from "sonner"
 
@@ -34,11 +28,11 @@ const Toaster = ({ ...props }: ToasterProps) => {
         } as CSSProperties
       }
       icons={{
-        success: <CircleCheck className="h-4 w-4 text-success" />,
-        info: <Info className="h-4 w-4" />,
-        warning: <TriangleAlert className="h-4 w-4 text-warning" />,
-        error: <OctagonX className="h-4 w-4 text-destructive" />,
-        loading: <LoaderCircle className="h-4 w-4 animate-spin" />,
+        success: <IconCheckCircle className="h-4 w-4 text-success" />,
+        info: <IconInfo className="h-4 w-4" />,
+        warning: <IconWarning className="h-4 w-4 text-warning" />,
+        error: <IconAlertCircle className="h-4 w-4 text-destructive" />,
+        loading: <IconLoader className="h-4 w-4 animate-spin" />,
       }}
       toastOptions={{
         classNames: {

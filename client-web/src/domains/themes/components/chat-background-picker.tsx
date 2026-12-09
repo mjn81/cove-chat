@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react';
+import { IconCheck } from '@cove/icons';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { useAppStore } from '@/store/app.slice';
@@ -62,7 +62,7 @@ export function ChatBackgroundPicker() {
 							<Sample config={resolveChatBackground(id, theme)} themeId={themeId} />
 							{selected && (
 								<div className="absolute bottom-1 end-1 z-10 rounded-full bg-primary p-0.5 text-primary-foreground">
-									<Check size={10} />
+									<IconCheck size={10} />
 								</div>
 							)}
 						</div>

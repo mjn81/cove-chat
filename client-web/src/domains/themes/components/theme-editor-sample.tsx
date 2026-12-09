@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { Hash, Send } from 'lucide-react';
+import { IconHash, IconSend } from '@cove/icons';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -58,7 +58,7 @@ export function ThemeEditorSample({ tokens, mode, background, image }: ThemeEdit
 								i === 0 ? 'bg-accent text-accent-foreground' : 'text-muted-foreground',
 							)}
 						>
-							<Hash size={10} className="shrink-0" />
+							<IconHash size={10} className="shrink-0" />
 							{name}
 						</div>
 					))}
@@ -67,7 +67,7 @@ export function ThemeEditorSample({ tokens, mode, background, image }: ThemeEdit
 
 				<div className="flex min-w-0 flex-1 flex-col">
 					<div className="flex items-center gap-1.5 border-b border-border px-3 py-1.5 text-xs font-semibold">
-						<Hash size={12} className="text-muted-foreground" />
+						<IconHash size={12} className="text-muted-foreground" />
 						{t('themes.sample_channel')}
 					</div>
 					<div className="relative flex-1 overflow-hidden">
@@ -98,7 +98,7 @@ export function ThemeEditorSample({ tokens, mode, background, image }: ThemeEdit
 							{t('themes.editor.sample.composer')}
 						</div>
 						<div className="rounded-md bg-primary p-1.5 text-primary-foreground">
-							<Send size={12} />
+							<IconSend size={12} />
 						</div>
 					</div>
 				</div>

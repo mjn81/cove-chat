@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Hash } from 'lucide-react';
+import { IconHash } from '@cove/icons';
 
 import { cn } from '@/lib/utils';
 import type { ExploreChannel } from '@/types/api';
@@ -39,7 +39,7 @@ export const ExploreChannels = ({ channels, isLoading, joiningId, onJoin }: Expl
 							)}
 						>
 							<div className="pointer-events-none me-2 flex min-w-0 flex-1 select-none items-center gap-3">
-								<Hash className="h-5 w-5 shrink-0 opacity-70" />
+								<IconHash className="h-5 w-5 shrink-0 opacity-70" />
 								<span className="min-w-0 flex-1 truncate text-[15px] font-medium leading-none">
 									{ch.name}
 								</span>

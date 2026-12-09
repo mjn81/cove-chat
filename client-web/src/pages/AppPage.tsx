@@ -18,7 +18,7 @@ import { ChatBackgroundPattern } from '@/components/Chat/ChatBackgroundPattern';
 import { EmptyState } from '@/components/empty-state';
 import { OfflineDoodle } from '@/components/doodles';
 import { useEverConnected } from '@/hooks/use-ever-connected';
-import { MessageSquare } from 'lucide-react';
+import { IconMessageSquare } from '@cove/icons';
 import { cn } from '@/lib/utils';
 import { useTranslation } from 'react-i18next';
 
@@ -40,7 +40,7 @@ import { EmojiPrewarm } from '@/domains/emoji/components/emoji-prewarm';
 import { preloadComposerEmojiPanelWhenIdle } from '@/domains/messages/utils/emoji-panel-loader';
 
 /** The empty chat pane sits on the wallpaper: a soft translucent card keeps its text readable on every theme. */
-const EMPTY_CARD = 'mx-4 max-w-sm rounded-3xl border border-border/40 bg-card/[var(--chat-pill-alpha,0.85)] px-8 py-6 shadow-sm backdrop-blur-md';
+const EMPTY_CARD = 'chat-clearing mx-4 max-w-sm px-8 py-6';
 
 export default function AppPage() {
 	const activeChannel = useChannelStore((state) => state.activeChannel);
@@ -185,7 +185,8 @@ export default function AppPage() {
 							/>
 						) : (
 							<EmptyState
-								icon={<MessageSquare />}
+								icon={<IconMessageSquare />}
+								badge
 								title={t('empty_state.title')}
 								description={t('empty_state.description')}
 								className={EMPTY_CARD}

@@ -212,6 +212,11 @@
   --swipe-reply: 12 70% 46%;
 }
 
+/* Cove icons: direction-sensitive glyphs (arrows, chevrons, send, reply...) mirror through this variable. */
+[dir="rtl"] {
+  --cove-dir: -1;
+}
+
 @layer base {
   * {
     @apply border-border;
@@ -440,7 +445,28 @@ input::-ms-clear {
   [data-chat-photo] [data-chat-intro] {
     background-color: hsl(var(--card) / var(--chat-pill-alpha, 0.92));
     border-radius: 1.25rem;
-    border-bottom-width: 0;
+  }
+  /*
+   * A soft clearing in the wallpaper: the base colour is laid over the doodle pattern through a radial alpha
+   * (solid centre, feathered edge), so the text sits on clean ground with no box. The pattern layer and its gradient
+   * mask are untouched; this only adds a fade region above them. --chat-background is a plain colour in every theme.
+   */
+  .chat-clearing {
+    position: relative;
+    isolation: isolate;
+  }
+  .chat-clearing::before {
+    content: '';
+    position: absolute;
+    inset: -3.5rem -5rem;
+    z-index: -1;
+    pointer-events: none;
+    background: var(--chat-background, hsl(var(--background)));
+    -webkit-mask-image: radial-gradient(closest-side, #000 45%, transparent 100%);
+    mask-image: radial-gradient(closest-side, #000 45%, transparent 100%);
+  }
+  [data-chat-photo] .chat-clearing::before {
+    display: none;
   }
   .bot-glass {
     background-color: hsl(var(--foreground) / 0.09);

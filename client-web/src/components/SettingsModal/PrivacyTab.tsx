@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Shield, Users, MessageSquare, UserPlus, Check, Loader2, ChevronDown } from 'lucide-react';
+import { IconCheck, IconChevronDown, IconLoader, IconMessageSquare, IconShield, IconUserPlus, IconUsers } from '@cove/icons';
 import { useAuthStore } from '@/store/store';
 import { isWails } from '@/utils/wails';
 import { useGetServerInfo } from '@/domains/auth/api/use-get-server-info';
@@ -79,7 +79,7 @@ export const PrivacyTab = () => {
 			<div className="flex items-center justify-between mb-6">
 				<div className="flex items-center gap-2.5">
 					<div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-link">
-						<Shield size={20} />
+						<IconShield size={20} />
 					</div>
 					<div>
 						<h2 className="text-2xl font-semibold tracking-tight text-foreground">
@@ -93,13 +93,13 @@ export const PrivacyTab = () => {
 
 				{savedRecently && (
 					<div className="flex items-center gap-1.5 text-success bg-success/10 border border-success/30 px-3 py-1 rounded-full text-xs font-medium animate-in fade-in zoom-in-95">
-						<Check size={14} />
+						<IconCheck size={14} />
 						<span>{t('privacy.saved')}</span>
 					</div>
 				)}
 				{isSaving && (
 					<div className="flex items-center gap-1.5 text-muted-foreground text-xs font-medium">
-						<Loader2 size={14} className="animate-spin text-link" />
+						<IconLoader size={14} className="animate-spin text-link" />
 						<span>{t('privacy.saving')}</span>
 					</div>
 				)}
@@ -110,7 +110,7 @@ export const PrivacyTab = () => {
 				<div className="bg-card rounded-xl p-4 flex flex-col gap-3">
 					<div className="flex items-start gap-3">
 						<div className="w-8 h-8 rounded-lg bg-primary/10 text-link flex items-center justify-center shrink-0 mt-0.5">
-							<Users size={18} />
+							<IconUsers size={18} />
 						</div>
 						<div className="flex-1">
 							<span className="text-sm font-bold text-foreground block">
@@ -130,7 +130,7 @@ export const PrivacyTab = () => {
 									className="w-full bg-background border border-field hover:border-input text-foreground text-sm rounded-xl px-3.5 py-2.5 outline-none transition cursor-pointer font-medium flex items-center justify-between"
 								>
 									<span className="truncate">{channelAddLabels[allowChannelAdds]}</span>
-									<ChevronDown size={16} className="text-muted-foreground ms-2 shrink-0" />
+									<IconChevronDown size={16} className="text-muted-foreground ms-2 shrink-0" />
 								</button>
 							</DropdownMenuTrigger>
 							<DropdownMenuContent className="w-[--radix-dropdown-menu-trigger-width] bg-popover border-border text-foreground p-1 rounded-xl shadow-xl z-50">
@@ -161,7 +161,7 @@ export const PrivacyTab = () => {
 				<div className="bg-card rounded-xl p-4 flex flex-col gap-3">
 					<div className="flex items-start gap-3">
 						<div className="w-8 h-8 rounded-lg bg-success/10 text-success flex items-center justify-center shrink-0 mt-0.5">
-							<MessageSquare size={18} />
+							<IconMessageSquare size={18} />
 						</div>
 						<div className="flex-1">
 							<span className="text-sm font-bold text-foreground block">
@@ -181,7 +181,7 @@ export const PrivacyTab = () => {
 									className="w-full bg-background border border-field hover:border-input text-foreground text-sm rounded-xl px-3.5 py-2.5 outline-none transition cursor-pointer font-medium flex items-center justify-between"
 								>
 									<span className="truncate">{dmPermissionLabels[dmPermission]}</span>
-									<ChevronDown size={16} className="text-muted-foreground ms-2 shrink-0" />
+									<IconChevronDown size={16} className="text-muted-foreground ms-2 shrink-0" />
 								</button>
 							</DropdownMenuTrigger>
 							<DropdownMenuContent className="w-[--radix-dropdown-menu-trigger-width] bg-popover border-border text-foreground p-1 rounded-xl shadow-xl z-50">
@@ -212,7 +212,7 @@ export const PrivacyTab = () => {
 				<div className="bg-card rounded-xl p-4 flex flex-col gap-3">
 					<div className="flex items-start gap-3">
 						<div className="w-8 h-8 rounded-lg bg-primary/10 text-link flex items-center justify-center shrink-0 mt-0.5">
-							<UserPlus size={18} />
+							<IconUserPlus size={18} />
 						</div>
 						<div className="flex-1">
 							<span className="text-sm font-bold text-foreground block">
@@ -232,7 +232,7 @@ export const PrivacyTab = () => {
 									className="w-full bg-background border border-field hover:border-input text-foreground text-sm rounded-xl px-3.5 py-2.5 outline-none transition cursor-pointer font-medium flex items-center justify-between"
 								>
 									<span className="truncate">{friendRequestLabels[friendRequestPermission]}</span>
-									<ChevronDown size={16} className="text-muted-foreground ms-2 shrink-0" />
+									<IconChevronDown size={16} className="text-muted-foreground ms-2 shrink-0" />
 								</button>
 							</DropdownMenuTrigger>
 							<DropdownMenuContent className="w-[--radix-dropdown-menu-trigger-width] bg-popover border-border text-foreground p-1 rounded-xl shadow-xl z-50">

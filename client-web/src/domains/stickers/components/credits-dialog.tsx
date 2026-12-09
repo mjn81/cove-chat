@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Loader2 } from 'lucide-react';
+import { IconLoader } from '@cove/icons';
 
 import { ModalShell } from '@/components/modal-shell';
 import { useAttribution } from '../hooks/use-packs';
@@ -41,7 +41,7 @@ export function CreditsDialog({ open, onOpenChange }: { open: boolean; onOpenCha
 		<ModalShell open={open} onOpenChange={onOpenChange} title={t('stickers.credits.title')} description={t('stickers.credits.description')} size="lg">
 			{isLoading ? (
 				<div className="flex justify-center py-8 text-muted-foreground">
-					<Loader2 className="h-5 w-5 animate-spin" />
+					<IconLoader className="h-5 w-5 animate-spin" />
 				</div>
 			) : isError || !data ? (
 				<p className="py-6 text-center text-sm text-muted-foreground">{t('stickers.credits.unavailable')}</p>

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { Download, Loader2, ShieldCheck } from 'lucide-react';
+import { IconDownload, IconLoader, IconShieldCheck } from '@cove/icons';
 
 import { Button } from '@/components/ui/button';
 import { adminAuditExport, adminAuditVerify } from '../api/admin.api';
@@ -66,11 +66,11 @@ export function AuditIntegrity() {
 	return (
 		<div className="mb-3 flex flex-wrap items-center gap-2">
 			<Button variant="outline" size="sm" disabled={busy !== null} onClick={() => void verify()}>
-				{busy === 'verify' ? <Loader2 className="animate-spin" /> : <ShieldCheck />}
+				{busy === 'verify' ? <IconLoader className="animate-spin" /> : <IconShieldCheck />}
 				{t('admin.audit.verify')}
 			</Button>
 			<Button variant="outline" size="sm" disabled={busy !== null} onClick={() => void exportLog()}>
-				{busy === 'export' ? <Loader2 className="animate-spin" /> : <Download />}
+				{busy === 'export' ? <IconLoader className="animate-spin" /> : <IconDownload />}
 				{t('admin.audit.export')}
 			</Button>
 			{result && (

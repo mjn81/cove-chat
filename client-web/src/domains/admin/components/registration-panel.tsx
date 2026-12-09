@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { Copy, Eye, EyeOff, Loader2, Trash2 } from 'lucide-react';
+import { IconCopy, IconEye, IconEyeOff, IconLoader, IconTrash } from '@cove/icons';
 import { useState } from 'react';
 
 import { Badge } from '@/components/ui/badge';
@@ -75,7 +75,7 @@ export function RegistrationPanel() {
 							</SelectContent>
 						</Select>
 					) : (
-						<Loader2 className="animate-spin text-muted-foreground" />
+						<IconLoader className="animate-spin text-muted-foreground" />
 					)}
 				</SettingRow>
 			</section>
@@ -119,10 +119,10 @@ export function RegistrationPanel() {
 											aria-pressed={revealed.has(inv.code)}
 											onClick={() => toggleReveal(inv.code)}
 										>
-											{revealed.has(inv.code) ? <EyeOff /> : <Eye />}
+											{revealed.has(inv.code) ? <IconEyeOff /> : <IconEye />}
 										</Button>
 										<Button size="icon" variant="ghost" aria-label={t('admin.invites.copy')} onClick={() => copy(inv.code)}>
-											<Copy />
+											<IconCopy />
 										</Button>
 										{inv.source === 'panel' && status !== 'revoked' && (
 											<Button
@@ -136,7 +136,7 @@ export function RegistrationPanel() {
 													})
 												}
 											>
-												<Trash2 className="text-destructive" />
+												<IconTrash className="text-destructive" />
 											</Button>
 										)}
 									</div>
@@ -151,7 +151,7 @@ export function RegistrationPanel() {
 							disabled={invites.isFetchingNextPage}
 							onClick={() => void invites.fetchNextPage()}
 						>
-							{invites.isFetchingNextPage && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
+							{invites.isFetchingNextPage && <IconLoader className="me-2 h-4 w-4 animate-spin" />}
 							{t('common.load_more')}
 						</Button>
 					)}

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Download, Eye, Loader2, Save, Send } from 'lucide-react';
+import { IconDownload, IconEye, IconLoader, IconSave, IconSend } from '@cove/icons';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { ForwardModal } from '@/components/Chat/ForwardModal';
@@ -162,15 +162,15 @@ export function ThemeEditor({ source, onClose }: ThemeEditorProps) {
 					<div className="flex w-full flex-wrap items-center justify-between gap-2">
 						<div className="flex flex-wrap gap-2">
 							<Button type="button" variant="secondary" size="sm" onClick={preview}>
-								<Eye />
+								<IconEye />
 								{t('themes.editor.preview_app')}
 							</Button>
 							<Button type="button" variant="secondary" size="sm" disabled={issues.errors.length > 0} onClick={() => void exportFile()}>
-								<Download />
+								<IconDownload />
 								{t('themes.editor.export')}
 							</Button>
 							<Button type="button" variant="secondary" size="sm" disabled={issues.errors.length > 0} onClick={share}>
-								<Send className="rtl:-scale-x-100" />
+								<IconSend className="rtl:-scale-x-100" />
 								{t('themes.editor.share')}
 							</Button>
 						</div>
@@ -179,7 +179,7 @@ export function ThemeEditor({ source, onClose }: ThemeEditorProps) {
 								{t('common.cancel')}
 							</Button>
 							<Button type="button" disabled={!canSave} onClick={() => void saveAndClose()}>
-								{saving ? <Loader2 className="animate-spin" /> : <Save />}
+								{saving ? <IconLoader className="animate-spin" /> : <IconSave />}
 								{t('themes.editor.save')}
 							</Button>
 						</div>

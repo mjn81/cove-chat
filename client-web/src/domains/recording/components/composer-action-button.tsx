@@ -1,6 +1,6 @@
 import { useCallback, useState, type MouseEvent as ReactMouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CalendarClock, ChevronDown, Loader2, Mic, SendHorizontal, Video } from 'lucide-react';
+import { IconCalendarClock, IconChevronDown, IconLoader, IconMic, IconSend, IconVideo } from '@cove/icons';
 
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useLongPress } from '@/hooks/use-long-press';
@@ -101,11 +101,11 @@ export function ComposerActionButton({
 					: {})}
 			>
 				{sending ? (
-					<Loader2 size={size} className="animate-spin text-link" />
+					<IconLoader size={size} className="animate-spin text-link" />
 				) : waitLabel ? (
 					<span data-testid="send-wait">{waitLabel}</span>
 				) : (
-					<SendHorizontal size={size} className="transition-transform group-hover:scale-110 rtl:-scale-x-100" />
+					<IconSend size={size} className="transition-transform group-hover:scale-110 rtl:-scale-x-100" />
 				)}
 			</button>
 		);
@@ -125,12 +125,12 @@ export function ComposerActionButton({
 							title={moreLabel}
 							aria-label={moreLabel}
 						>
-							<ChevronDown size={14} aria-hidden="true" />
+							<IconChevronDown size={14} aria-hidden="true" />
 						</button>
 					</DropdownMenuTrigger>
 					<DropdownMenuContent align="end" side="top" onCloseAutoFocus={(e) => e.preventDefault()}>
 						<DropdownMenuItem onSelect={onSchedule}>
-							<CalendarClock />
+							<IconCalendarClock />
 							{scheduleLabel}
 						</DropdownMenuItem>
 					</DropdownMenuContent>
@@ -141,7 +141,7 @@ export function ComposerActionButton({
 
 	const isVideo = mode === 'video';
 	const label = isVideo ? t('composer.record_video') : t('chat.record_voice');
-	const Icon = isVideo ? Video : Mic;
+	const Icon = isVideo ? IconVideo : IconMic;
 
 	return (
 		<button

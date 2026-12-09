@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Camera, Loader2, Maximize2, Plus, Trash2 } from 'lucide-react';
+import { IconCamera, IconLoader, IconMaximize2, IconPlus, IconTrash } from '@cove/icons';
 
 import { Avatar } from '@/components/Avatar';
 import { getFileUrl } from '@/api/client';
@@ -32,7 +32,7 @@ export const ProfileAvatar = ({
 				<Avatar userId={userId} avatarId={primaryId} size={72} />
 				{isUploading && (
 					<div className="absolute inset-0 z-10 flex items-center justify-center rounded-full bg-overlay/60">
-						<Loader2 size={24} className="animate-spin text-overlay-foreground" />
+						<IconLoader size={24} className="animate-spin text-overlay-foreground" />
 					</div>
 				)}
 			</div>
@@ -46,7 +46,7 @@ export const ProfileAvatar = ({
 				title={t('account.change_avatar')}
 				aria-label={t('account.change_avatar')}
 			>
-				<Camera size={20} className="text-overlay-foreground" />
+				<IconCamera size={20} className="text-overlay-foreground" />
 			</button>
 			{primaryId && (
 				<>
@@ -57,7 +57,7 @@ export const ProfileAvatar = ({
 						title={t('account.view_fullscreen')}
 						aria-label={t('account.view_fullscreen')}
 					>
-						<Maximize2 size={10} />
+						<IconMaximize2 size={10} />
 					</button>
 					<button
 						type="button"
@@ -66,7 +66,7 @@ export const ProfileAvatar = ({
 						title={t('account.remove_photo')}
 						aria-label={t('account.remove_photo')}
 					>
-						<Trash2 size={10} />
+						<IconTrash size={10} />
 					</button>
 				</>
 			)}
@@ -119,7 +119,7 @@ export const PhotoStrip = ({ photos, primaryId, onMakePrimary, onView, onDelete,
 								title={t('account.view_fullscreen')}
 								aria-label={t('account.view_fullscreen')}
 							>
-								<Maximize2 size={9} />
+								<IconMaximize2 size={9} />
 							</button>
 							<button
 								type="button"
@@ -131,7 +131,7 @@ export const PhotoStrip = ({ photos, primaryId, onMakePrimary, onView, onDelete,
 								title={t('account.delete_photo')}
 								aria-label={t('account.delete_photo')}
 							>
-								<Trash2 size={9} />
+								<IconTrash size={9} />
 							</button>
 						</div>
 					);
@@ -145,7 +145,7 @@ export const PhotoStrip = ({ photos, primaryId, onMakePrimary, onView, onDelete,
 						title={t('account.add_photo', { max: MAX_AVATARS })}
 						aria-label={t('account.add_photo', { max: MAX_AVATARS })}
 					>
-						<Plus size={16} />
+						<IconPlus size={16} />
 					</button>
 				)}
 			</div>

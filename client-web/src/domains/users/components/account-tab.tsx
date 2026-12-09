@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Loader2, Palette } from 'lucide-react';
+import { IconLoader, IconPalette } from '@cove/icons';
 
 import { Button } from '@/components/ui/button';
 import { StepUpDialog } from '@/domains/admin/components/step-up-dialog';
@@ -93,7 +93,7 @@ export const AccountTab = () => {
 						aria-label={t('settings.change_banner_color')}
 					>
 						<span className="flex items-center gap-1 rounded-md bg-overlay/40 px-2 py-0.5 text-[11px] font-semibold text-overlay-foreground transition hover:bg-overlay/60">
-							<Palette size={12} />
+							<IconPalette size={12} />
 							<span>{t('settings.banner_color')}</span>
 						</span>
 					</button>
@@ -206,7 +206,7 @@ export const AccountTab = () => {
 						<Button size="sm" onClick={handleSave} disabled={profile.isSaving} className="h-8 gap-1.5 px-4 text-xs font-bold">
 							{profile.isSaving ? (
 								<>
-									<Loader2 size={13} className="animate-spin" />
+									<IconLoader size={13} className="animate-spin" />
 									<span>{t('account.saving')}</span>
 								</>
 							) : (
@@ -260,7 +260,7 @@ export const AccountTab = () => {
 						disabled={password.isUpdating || !password.newPassword || !password.oldPassword}
 						className="h-9 px-4 text-xs font-bold"
 					>
-						{password.isUpdating ? <Loader2 size={16} className="animate-spin" /> : t('settings.update_password')}
+						{password.isUpdating ? <IconLoader size={16} className="animate-spin" /> : t('settings.update_password')}
 					</Button>
 				</SettingsRow>
 			</SettingsSection>

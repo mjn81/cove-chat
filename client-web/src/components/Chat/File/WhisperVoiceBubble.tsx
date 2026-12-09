@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Play, Pause, Download } from 'lucide-react';
+import { IconDownload, IconPause, IconPlay } from '@cove/icons';
 import type { WhisperMessageFile } from '@/store/whisperStore';
 import { useTranslation } from 'react-i18next';
 
@@ -88,9 +88,9 @@ export const WhisperVoiceBubble: React.FC<WhisperVoiceBubbleProps> = ({ file }) 
 					title={isPlaying ? t('voice.pause') : t('chat.play')}
 				>
 					{isPlaying ? (
-						<Pause size={20} fill="currentColor" />
+						<IconPause size={20} fill="currentColor" />
 					) : (
-						<Play size={20} fill="currentColor" className="ms-0.5" />
+						<IconPlay size={20} fill="currentColor" className="ms-0.5" />
 					)}
 				</button>
 
@@ -123,7 +123,7 @@ export const WhisperVoiceBubble: React.FC<WhisperVoiceBubbleProps> = ({ file }) 
 							className="text-muted-foreground hover:text-foreground transition p-0.5 cursor-pointer"
 							title={t('chat.download_voice')}
 						>
-							<Download size={14} />
+							<IconDownload size={14} />
 						</button>
 					</div>
 				</div>

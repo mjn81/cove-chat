@@ -1,6 +1,6 @@
 // guardrail-allow physicalClass: the swipe gesture is physical (left replies, right forwards), so its edges are too.
 import { forwardRef } from 'react';
-import { CornerUpRight, Reply } from 'lucide-react';
+import { IconCornerUpRight, IconReply } from '@cove/icons';
 
 import { SWIPE_ICON_CELL, SWIPE_STRIP_WIDTH } from '../utils/swipe-paint';
 
@@ -25,10 +25,10 @@ export const SwipeIndicator = forwardRef<HTMLDivElement>(function SwipeIndicator
 		>
 			<div className="swipe-strip-icon absolute inset-y-0 flex items-center justify-center text-overlay-foreground" style={{ width: SWIPE_ICON_CELL, opacity: 0 }}>
 				<span className="swipe-icon-reply flex">
-					<Reply size={20} strokeWidth={2.25} />
+					<IconReply size={20} strokeWidth={2.25} />
 				</span>
 				<span className="swipe-icon-forward hidden">
-					<CornerUpRight size={20} strokeWidth={2.25} />
+					<IconCornerUpRight size={20} strokeWidth={2.25} />
 				</span>
 			</div>
 		</div>

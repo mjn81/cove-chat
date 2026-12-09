@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Eye, EyeOff } from 'lucide-react';
+import { IconEye, IconEyeOff } from '@cove/icons';
 import { BASE_URL } from '@/api/client';
 import { useGetServerInfo } from '@/domains/auth/api/use-get-server-info';
 import { CaptchaField } from '@/domains/auth/components/captcha-field';
@@ -172,9 +172,9 @@ export default function RegisterPage() {
 									tabIndex={-1}
 								>
 									{showPassword ? (
-										<EyeOff className="h-4 w-4" />
+										<IconEyeOff className="h-4 w-4" />
 									) : (
-										<Eye className="h-4 w-4" />
+										<IconEye className="h-4 w-4" />
 									)}
 								</button>
 							</div>

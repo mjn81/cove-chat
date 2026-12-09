@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { Megaphone } from 'lucide-react';
+import { IconMegaphone } from '@cove/icons';
 
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -37,7 +37,7 @@ export function NoticePanel() {
 		<div className="space-y-4">
 			<div className="flex items-start gap-3">
 				<div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-link">
-					<Megaphone size={18} />
+					<IconMegaphone size={18} />
 				</div>
 				<div>
 					<h3 className="text-base font-semibold text-foreground">{t('admin.notices.title')}</h3>

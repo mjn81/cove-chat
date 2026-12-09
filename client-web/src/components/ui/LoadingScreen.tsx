@@ -3,7 +3,7 @@ import { useAppStore } from '@/store/app.slice';
 import { useAuthStore } from '@/store/auth.slice';
 import GooLoaderDark from './GooLoaderDark';
 import GooLoaderLight from './GooLoaderLight';
-import { RefreshCw, LogIn, RotateCcw } from 'lucide-react';
+import { IconLogin, IconRefresh, IconRotateCcw } from '@cove/icons';
 import { APP_NAME } from '@/lib/brand';
 import { useTranslation } from 'react-i18next';
 
@@ -69,7 +69,7 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
               onClick={handleRetry}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md bg-secondary hover:bg-accent text-foreground transition-colors cursor-pointer border border-border"
             >
-              <RefreshCw size={12} className={isRetrying ? 'animate-spin' : ''} />
+              <IconRefresh size={12} className={isRetrying ? 'animate-spin' : ''} />
               {t('chat.retry')}
             </button>
             <button
@@ -77,7 +77,7 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
               onClick={handleGoToLogin}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors cursor-pointer"
             >
-              <LogIn size={12} />
+              <IconLogin size={12} />
               {t('common.go_to_login')}
             </button>
             <button
@@ -86,7 +86,7 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
               className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-colors cursor-pointer"
               title={t('common.reload_page')}
             >
-              <RotateCcw size={12} />
+              <IconRotateCcw size={12} />
             </button>
           </div>
         </div>

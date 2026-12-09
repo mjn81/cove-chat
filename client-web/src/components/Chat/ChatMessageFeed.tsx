@@ -5,7 +5,7 @@ import { formatClockTime } from '@/utils/datetime';
 import { useRef, useMemo, memo, useEffect, useState, useCallback } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { reverseElementScroll } from '@/lib/reverse-scroll';
-import { ChevronDown, ArrowDown, ArrowUp, Pin } from 'lucide-react';
+import { IconArrowDown, IconArrowUp, IconChevronDown, IconPin } from '@cove/icons';
 import type { PinEvent } from '@/domains/pins/utils/pins';
 import { type Message, type Channel } from '@/types/api';
 import { MessageItem } from './MessageItem';
@@ -17,7 +17,7 @@ import { useSeenStore } from '@/store/seenStore';
 import { useSeenReads } from '@/domains/messages/hooks/use-seen-reads';
 import { OverlayScrollbar } from '@/components/ui/overlay-scrollbar';
 import { Avatar, SavedAvatar } from '../Avatar';
-import { ChannelWelcomeDoodle } from '@/components/doodles';
+import { ChatStartDoodle } from '@/components/doodles';
 import { isDirectMessage, isSavedChannel } from '@/utils/channel';
 import { getChannelDisplayName, useAppStore, useAuthStore, useChannelStore } from '@/store/store';
 
@@ -396,7 +396,7 @@ export const ChatMessageFeed = memo(
 								data-index={virtualRow.index}
 								ref={virtualizer.measureElement}
 								data-chat-intro
-								className="mx-4 mt-6 mb-8 rounded-3xl border border-border/40 bg-card/[var(--chat-pill-alpha,0.85)] px-6 py-8 backdrop-blur-md"
+								className="chat-clearing mx-4 mt-6 mb-8 w-fit max-w-[calc(100%-2rem)] px-6 py-8"
 							>
 								{isSaved ? (
 									<div className="mb-4">
@@ -411,14 +411,14 @@ export const ChatMessageFeed = memo(
 										/>
 									</div>
 								) : (
-									<div className="mb-4 w-44 max-w-full">
-										<ChannelWelcomeDoodle surface="card" />
+									<div className="mb-4 w-56 max-w-full">
+										<ChatStartDoodle surface="background" />
 									</div>
 								)}
 								<h1 className="text-3xl font-bold mb-2">
 									{isSaved ? t('savedMessages.emptyTitle') : isDM ? displayName : t('chat.welcome_channel', { name: displayName })}
 								</h1>
-								<p className="text-muted-foreground">
+								<p className="text-[color-mix(in_srgb,hsl(var(--muted-foreground)),hsl(var(--foreground))_35%)]">
 									{isSaved
 										? t('savedMessages.emptyHint')
 										: isDM
@@ -486,7 +486,7 @@ export const ChatMessageFeed = memo(
 									onClick={() => onJumpToMessage?.(item.event.messageId)}
 									className={`mx-auto my-2 flex max-w-full items-center justify-center gap-1.5 rounded-full ${messageLayout === 'bubbles' ? 'border border-border/40 bg-card/[var(--chat-pill-alpha,0.85)] backdrop-blur-sm' : 'bg-secondary/70'} px-3 py-1 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground`}
 								>
-									<Pin size={12} className="shrink-0" />
+									<IconPin size={12} className="shrink-0" />
 									<span className="truncate">
 										{t('chat.pins.event', { name: channel.member_names?.[item.event.actorId] ?? t('chat.unknown_user') })}
 									</span>
@@ -546,7 +546,7 @@ export const ChatMessageFeed = memo(
 					data-testid="unread-pill"
 					className="absolute top-3 start-1/2 z-20 -translate-x-1/2 flex h-8 items-center gap-1.5 rounded-full bg-primary px-3 text-xs font-semibold leading-none tabular-nums text-primary-foreground shadow-md transition hover:opacity-90 [font-variant-numeric:lining-nums_tabular-nums]"
 				>
-					{dividerAbove ? <ArrowUp size={14} aria-hidden /> : <ArrowDown size={14} aria-hidden />}
+					{dividerAbove ? <IconArrowUp size={14} aria-hidden /> : <IconArrowDown size={14} aria-hidden />}
 					{t('seen.new_short', { count: anchor.count })}
 				</button>
 			)}
@@ -561,7 +561,7 @@ export const ChatMessageFeed = memo(
 						: 'opacity-100 scale-100'
 				}`}
 			>
-				<ChevronDown size={18} />
+				<IconChevronDown size={18} />
 			</button>
 			</div>
 		);

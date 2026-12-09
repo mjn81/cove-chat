@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Headphones, MicOff, Monitor, Settings2, Volume2, VolumeX } from 'lucide-react';
+import { IconHeadphones, IconMicOff, IconMonitor, IconSliders, IconVolume, IconVolumeOff } from '@cove/icons';
 import { Avatar } from '../Avatar';
 import {
 	ContextMenu,
@@ -86,9 +86,9 @@ export const CallTile: React.FC<CallTileProps> = ({
 					{name}
 					{isMe && ` (${t('call.you')})`}
 				</span>
-				{isMuted && <MicOff size={12} className="shrink-0 text-destructive" />}
-				{isMe && isDeafened && <Headphones size={12} className="shrink-0 text-destructive" />}
-				{isLocallyMuted && <VolumeX size={12} className="shrink-0 text-destructive" />}
+				{isMuted && <IconMicOff size={12} className="shrink-0 text-destructive" />}
+				{isMe && isDeafened && <IconHeadphones size={12} className="shrink-0 text-destructive" />}
+				{isLocallyMuted && <IconVolumeOff size={12} className="shrink-0 text-destructive" />}
 			</div>
 		</div>
 	);
@@ -102,7 +102,7 @@ export const CallTile: React.FC<CallTileProps> = ({
 			</ContextMenuTrigger>
 			<ContextMenuContent className="w-60 bg-popover border-border text-foreground">
 				<ContextMenuLabel className="flex items-center gap-2 text-foreground">
-					<Settings2 size={14} className="text-link" />
+					<IconSliders size={14} className="text-link" />
 					<span className="truncate">{name}</span>
 				</ContextMenuLabel>
 				<ContextMenuSeparator className="bg-border" />
@@ -126,7 +126,7 @@ export const CallTile: React.FC<CallTileProps> = ({
 					onClick={() => callManager.toggleParticipantMute(userId)}
 					className={`cursor-pointer ${isLocallyMuted ? 'text-foreground' : 'text-destructive'}`}
 				>
-					{isLocallyMuted ? <Volume2 className="me-2 h-4 w-4" /> : <VolumeX className="me-2 h-4 w-4" />}
+					{isLocallyMuted ? <IconVolume className="me-2 h-4 w-4" /> : <IconVolumeOff className="me-2 h-4 w-4" />}
 					{isLocallyMuted ? t('call.unmuteForMe') : t('call.muteForMe')}
 				</ContextMenuItem>
 			</ContextMenuContent>
@@ -151,7 +151,7 @@ export const ScreenTile: React.FC<ScreenTileProps> = ({ name, stream, width, hei
 	>
 		<StreamVideo stream={stream} objectFit="contain" className="w-full h-full" />
 		<div className="absolute bottom-2 start-2 flex max-w-[calc(100%-1rem)] items-center gap-1.5 rounded-md bg-popover/80 px-2 py-0.5 text-xs font-medium text-foreground">
-			<Monitor size={12} className="shrink-0 text-link" />
+			<IconMonitor size={12} className="shrink-0 text-link" />
 			<span className="truncate">{name}</span>
 		</div>
 	</div>

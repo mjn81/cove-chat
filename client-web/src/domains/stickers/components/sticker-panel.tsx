@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Clock, Loader2, Sticker } from 'lucide-react';
+import { IconClock, IconLoader, IconSticker } from '@cove/icons';
 
 import { cn } from '@/lib/utils';
 import { useElementSize } from '@/hooks/use-element-size';
@@ -69,7 +69,7 @@ export function StickerPanel({ onSend }: StickerPanelProps) {
 	if (isLoading) {
 		return (
 			<div className="flex h-full items-center justify-center text-muted-foreground">
-				<Loader2 size={18} className="animate-spin" />
+				<IconLoader size={18} className="animate-spin" />
 			</div>
 		);
 	}
@@ -98,7 +98,7 @@ export function StickerPanel({ onSend }: StickerPanelProps) {
 					</div>
 				) : packLoading || !pack ? (
 					<div className="flex h-full items-center justify-center text-muted-foreground">
-						<Loader2 size={18} className="animate-spin" />
+						<IconLoader size={18} className="animate-spin" />
 					</div>
 				) : (
 					<>
@@ -129,7 +129,7 @@ export function StickerPanel({ onSend }: StickerPanelProps) {
 						onClick={() => select('recent')}
 						className={cn(tabButton, active === 'recent' && 'bg-accent text-foreground')}
 					>
-						<Clock size={18} />
+						<IconClock size={18} />
 					</button>
 				)}
 				{packs.map((p) => (
@@ -141,7 +141,7 @@ export function StickerPanel({ onSend }: StickerPanelProps) {
 						onClick={() => select(p.id)}
 						className={cn(tabButton, active === p.id && 'bg-accent text-foreground')}
 					>
-						{p.cover_url ? <StickerImage path={p.cover_url} alt="" size={26} /> : <Sticker size={18} />}
+						{p.cover_url ? <StickerImage path={p.cover_url} alt="" size={26} /> : <IconSticker size={18} />}
 					</button>
 				))}
 			</div>

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { Globe, Laptop, Loader2, LogOut, MonitorSmartphone, Smartphone, X } from 'lucide-react';
+import { IconClose, IconDevices, IconGlobe, IconLaptop, IconLoader, IconLogout, IconSmartphone } from '@cove/icons';
 
 import { Button } from '@/components/ui/button';
 import { ConfirmModal } from '@/components/ConfirmModal';
@@ -17,10 +17,10 @@ import { formatSessionSubtitleParts, relativeTimeParts } from '../utils/sessions
 /** Picks the icon that best matches where the session is running. */
 function DeviceIcon({ session }: { session: SessionInfo }) {
 	const common = { size: 20, className: 'text-muted-foreground' };
-	if (session.platform === 'Android' || session.platform === 'iOS') return <Smartphone {...common} />;
-	if (session.app_name.toLowerCase().includes('desktop')) return <Laptop {...common} />;
-	if (session.platform) return <Globe {...common} />;
-	return <MonitorSmartphone {...common} />;
+	if (session.platform === 'Android' || session.platform === 'iOS') return <IconSmartphone {...common} />;
+	if (session.app_name.toLowerCase().includes('desktop')) return <IconLaptop {...common} />;
+	if (session.platform) return <IconGlobe {...common} />;
+	return <IconDevices {...common} />;
 }
 
 /**
@@ -58,7 +58,7 @@ export function DevicesSection() {
 
 			{isLoading && (
 				<div className="flex items-center gap-2 text-sm text-muted-foreground">
-					<Loader2 size={16} className="animate-spin" />
+					<IconLoader size={16} className="animate-spin" />
 					{t('devices.loading')}
 				</div>
 			)}
@@ -81,7 +81,7 @@ export function DevicesSection() {
 							disabled={terminateOthers.isPending}
 							onClick={() => setConfirmAll(true)}
 						>
-							<LogOut size={16} />
+							<IconLogout size={16} />
 							{t('devices.terminateOthers')}
 						</Button>
 					)}
@@ -115,7 +115,7 @@ export function DevicesSection() {
 											onClick={() => setPending(s)}
 											disabled={terminate.isPending}
 										>
-											<X size={16} />
+											<IconClose size={16} />
 										</IconButton>
 									}
 								/>

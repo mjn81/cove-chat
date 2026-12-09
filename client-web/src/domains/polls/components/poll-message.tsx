@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { enUS, faIR, arSA, ru, tr } from 'date-fns/locale';
-import { BarChart3, Check, Circle, CheckSquare, Square, MoreVertical } from 'lucide-react';
+import { IconCheck, IconCheckbox, IconCircle, IconMoreVertical, IconPoll, IconSquare } from '@cove/icons';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
@@ -93,7 +93,7 @@ export function PollMessage({ msg, channel }: PollMessageProps) {
 	return (
 		<div className="w-[min(100%,22rem)] min-w-[15rem] max-w-full py-1" dir="auto">
 			<div className="flex items-start gap-2">
-				<BarChart3 size={18} className="mt-0.5 shrink-0 text-link" aria-hidden />
+				<IconPoll size={18} className="mt-0.5 shrink-0 text-link" aria-hidden />
 				<p className="min-w-0 flex-1 whitespace-pre-wrap break-words text-[15px] font-semibold leading-[22px] text-foreground">{body.q}</p>
 				{(canViewVotes || canRetract || canClose) && (
 					<DropdownMenu>
@@ -103,7 +103,7 @@ export function PollMessage({ msg, channel }: PollMessageProps) {
 								className="cursor-pointer rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground focus:outline-none"
 								aria-label={t('poll.menu')}
 							>
-								<MoreVertical size={16} />
+								<IconMoreVertical size={16} />
 							</button>
 						</DropdownMenuTrigger>
 						<DropdownMenuContent align="end" className="rounded-xl border-border bg-popover p-1">
@@ -138,7 +138,7 @@ export function PollMessage({ msg, channel }: PollMessageProps) {
 					const count = state.counts[i] ?? 0;
 					const pct = pollPercent(count, state.total_voters);
 					const mine = state.my_votes.includes(i);
-					const Icon = settings.multiple ? (mine ? CheckSquare : Square) : mine ? Check : Circle;
+					const Icon = settings.multiple ? (mine ? IconCheckbox : IconSquare) : mine ? IconCheck : IconCircle;
 					return (
 						<li key={i}>
 							<button

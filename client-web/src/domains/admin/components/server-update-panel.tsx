@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { Download, ExternalLink, Loader2, RefreshCw } from 'lucide-react';
+import { IconDownload, IconExternalLink, IconLoader, IconRefresh } from '@cove/icons';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -60,7 +60,7 @@ export function ServerUpdatePanel() {
 	}, [stage, target, t, qc]);
 
 	if (!info) {
-		return query.isLoading ? <Loader2 className="animate-spin text-muted-foreground" /> : null;
+		return query.isLoading ? <IconLoader className="animate-spin text-muted-foreground" /> : null;
 	}
 
 	// A wrong password throws, and StepUpDialog shows the message inside the dialog and keeps it open.
@@ -94,7 +94,7 @@ export function ServerUpdatePanel() {
 					onClick={() => check.mutate()}
 					disabled={check.isPending || busy}
 				>
-					<RefreshCw className={check.isPending ? 'animate-spin' : undefined} />
+					<IconRefresh className={check.isPending ? 'animate-spin' : undefined} />
 					{t('admin.update.check_now')}
 				</Button>
 			</div>
@@ -152,7 +152,7 @@ export function ServerUpdatePanel() {
 							className="mt-2 inline-flex items-center gap-1 text-xs text-link hover:underline"
 						>
 							{t('admin.update.view_release')}
-							<ExternalLink className="size-3 rtl:-scale-x-100" />
+							<IconExternalLink className="size-3 rtl:-scale-x-100" />
 						</a>
 					)}
 				</details>
@@ -161,7 +161,7 @@ export function ServerUpdatePanel() {
 			{busy && (
 				<div className="space-y-2" role="status" aria-live="polite">
 					<p className="flex items-center gap-2 text-sm text-foreground">
-						<Loader2 className="size-4 animate-spin" />
+						<IconLoader className="size-4 animate-spin" />
 						{stageText[stage]}
 					</p>
 					{stage === 'downloading' && <Progress value={info.progress_percent} />}
@@ -184,7 +184,7 @@ export function ServerUpdatePanel() {
 					}}
 						disabled={!info.can_update || start.isPending}
 					>
-						<Download />
+						<IconDownload />
 						{t('admin.update.button')}
 					</Button>
 				</div>

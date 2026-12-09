@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { RefreshCw } from 'lucide-react';
+import { IconRefresh } from '@cove/icons';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -142,7 +142,7 @@ export function UpdateSettings() {
 						onClick={() => void CheckForUpdate()}
 						disabled={isUpdateBusy(state)}
 					>
-						<RefreshCw className={state?.phase === 'checking' ? 'animate-spin' : undefined} />
+						<IconRefresh className={state?.phase === 'checking' ? 'animate-spin' : undefined} />
 						{t('desktopUpdate.checkNow')}
 					</Button>
 				</div>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Flag, Loader2, MessageSquareWarning, Trash2, UserMinus, X, Check, CornerUpRight } from 'lucide-react';
+import { IconCheck, IconClose, IconCornerUpRight, IconFlag, IconLoader, IconMessageWarning, IconTrash, IconUserMinus } from '@cove/icons';
 
 import { apiLeaveChannel } from '@/api/client';
 import { ConfirmModal } from '@/components/ConfirmModal';
@@ -101,12 +101,12 @@ export function ReportsQueue({ channelId, onJumped }: ReportsQueueProps) {
 
 			{queue.isLoading && (
 				<div className="flex justify-center py-8 text-muted-foreground">
-					<Loader2 className="animate-spin" size={20} />
+					<IconLoader className="animate-spin" size={20} />
 				</div>
 			)}
 			{!queue.isLoading && items.length === 0 && (
 				<div className="flex flex-col items-center gap-2 py-10 text-center text-muted-foreground">
-					<Flag size={28} aria-hidden="true" />
+					<IconFlag size={28} aria-hidden="true" />
 					<p className="text-sm">{t(status === 'open' ? 'reports.queue.empty_open' : 'reports.queue.empty_closed')}</p>
 				</div>
 			)}
@@ -153,34 +153,34 @@ export function ReportsQueue({ channelId, onJumped }: ReportsQueueProps) {
 								<div className="flex flex-wrap gap-2">
 									{can.jump && ch && (
 										<Button type="button" size="sm" variant="outline" onClick={() => jump(r)}>
-											<CornerUpRight size={14} className="rtl:-scale-x-100" />
+											<IconCornerUpRight size={14} className="rtl:-scale-x-100" />
 											{t('reports.queue.jump')}
 										</Button>
 									)}
 									{can.deleteMessage && (
 										<Button type="button" size="sm" variant="outline" onClick={() => setPending({ kind: 'delete', report: r })} disabled={close.isPending}>
-											<Trash2 size={14} />
+											<IconTrash size={14} />
 											{t('reports.queue.delete_message')}
 										</Button>
 									)}
 									{can.warn && (
 										<Button type="button" size="sm" variant="outline" onClick={() => setPending({ kind: 'warn', report: r })} disabled={close.isPending}>
-											<MessageSquareWarning size={14} />
+											<IconMessageWarning size={14} />
 											{t('reports.queue.warn')}
 										</Button>
 									)}
 									{can.kick && (
 										<Button type="button" size="sm" variant="outline" onClick={() => setPending({ kind: 'kick', report: r })} disabled={close.isPending}>
-											<UserMinus size={14} />
+											<IconUserMinus size={14} />
 											{t('reports.queue.kick')}
 										</Button>
 									)}
 									<Button type="button" size="sm" variant="ghost" onClick={() => act(r, 'dismiss')} disabled={close.isPending}>
-										<X size={14} />
+										<IconClose size={14} />
 										{t('reports.queue.dismiss')}
 									</Button>
 									<Button type="button" size="sm" onClick={() => act(r, 'resolve')} disabled={close.isPending}>
-										<Check size={14} />
+										<IconCheck size={14} />
 										{t('reports.queue.resolve')}
 									</Button>
 								</div>

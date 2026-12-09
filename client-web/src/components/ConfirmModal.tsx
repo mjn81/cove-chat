@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { TriangleAlert } from 'lucide-react';
+import { IconWarning } from '@cove/icons';
 
 import { Button } from '@/components/ui/button';
 import { ModalShell } from '@/components/modal-shell';
@@ -61,7 +61,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
 		>
 			<div className="flex items-start gap-3">
 				{variant === 'danger' && (
-					<TriangleAlert className="mt-0.5 h-5 w-5 shrink-0 text-destructive" />
+					<IconWarning className="mt-0.5 h-5 w-5 shrink-0 text-destructive" />
 				)}
 				<p className="text-sm leading-relaxed text-muted-foreground">{message}</p>
 			</div>

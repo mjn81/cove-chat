@@ -1,5 +1,5 @@
 import { Fragment, useRef, type KeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactElement, type ReactNode } from 'react';
-import { Plus } from 'lucide-react';
+import { IconPlus } from '@cove/icons';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -145,7 +145,7 @@ export function MessageContextMenu({ children, actions, react, onOpen, disabled 
 								onSelect={() => react.onMore(point.current)}
 								className="h-9 w-9 justify-center rounded-full p-0 text-muted-foreground"
 							>
-								<Plus size={18} aria-hidden />
+								<IconPlus size={18} aria-hidden />
 							</ContextMenuItem>
 						</div>
 						<ContextMenuSeparator className="mx-1" />

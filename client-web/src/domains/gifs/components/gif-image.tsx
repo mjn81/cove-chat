@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pause, Play } from 'lucide-react';
+import { IconPause, IconPlay } from '@cove/icons';
 
 import { useAnimatedEnabled } from '@/domains/emoji/hooks/use-emoji';
 import { useStillFrame } from '../utils/gif-still';
@@ -56,7 +56,7 @@ export function GifImage({ src, alt }: GifImageProps) {
 							playing ? 'opacity-0 transition-opacity group-hover/gif:opacity-100 group-focus-within/gif:opacity-100' : ''
 						}`}
 					>
-						{playing ? <Pause size={22} fill="currentColor" /> : <Play size={22} fill="currentColor" />}
+						{playing ? <IconPause size={22} fill="currentColor" /> : <IconPlay size={22} fill="currentColor" />}
 					</span>
 				</button>
 			)}

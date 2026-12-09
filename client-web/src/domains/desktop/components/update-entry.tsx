@@ -1,6 +1,6 @@
 import { MarkdownText } from '@/components/markdown-text';
 import { useTranslation } from 'react-i18next';
-import { CircleArrowDown, ExternalLink, Loader2 } from 'lucide-react';
+import { IconCircleArrowDown, IconExternalLink, IconLoader } from '@cove/icons';
 
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -46,7 +46,7 @@ export function UpdateEntry({ collapsed = false }: { collapsed?: boolean }) {
 								className="relative size-8 text-link"
 								aria-label={label}
 							>
-								{busy ? <Loader2 className="size-4 animate-spin" /> : <CircleArrowDown className="size-4" />}
+								{busy ? <IconLoader className="size-4 animate-spin" /> : <IconCircleArrowDown className="size-4" />}
 								<span
 									aria-hidden="true"
 									className="absolute end-1 top-1 size-2 rounded-full border border-secondary bg-primary"
@@ -95,7 +95,7 @@ export function UpdateEntry({ collapsed = false }: { collapsed?: boolean }) {
 						<Button size="sm" className="w-full" asChild>
 							<a href={state.release_url} target="_blank" rel="noreferrer">
 								{t('desktopUpdate.banner.download')}
-								<ExternalLink className="rtl:-scale-x-100" />
+								<IconExternalLink className="rtl:-scale-x-100" />
 							</a>
 						</Button>
 					)}

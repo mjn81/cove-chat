@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Search, X } from 'lucide-react';
+import { IconClose, IconSearch } from '@cove/icons';
 
 import { cn } from '@/lib/utils';
 
@@ -43,7 +43,7 @@ export const SearchField = React.forwardRef<HTMLInputElement, SearchFieldProps>(
 		);
 		return (
 			<div className={cn(searchFieldClass, 'text-muted-foreground', className)}>
-				<Search className="h-4 w-4 shrink-0" aria-hidden />
+				<IconSearch className="h-4 w-4 shrink-0" aria-hidden />
 				<input
 					ref={setRef}
 					type="text"
@@ -71,7 +71,7 @@ export const SearchField = React.forwardRef<HTMLInputElement, SearchFieldProps>(
 						}}
 						className="flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-full bg-muted-foreground/30 text-secondary transition-colors hover:bg-muted-foreground/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
 					>
-						<X className="h-3 w-3" strokeWidth={3} aria-hidden />
+						<IconClose className="h-3 w-3" strokeWidth={3} aria-hidden />
 					</button>
 				)}
 			</div>

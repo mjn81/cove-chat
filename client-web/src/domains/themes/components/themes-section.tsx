@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Download, Moon, Plus, RotateCcw, Sun, Upload } from 'lucide-react';
+import { IconDownload, IconMoon, IconPlus, IconRotateCcw, IconSun, IconUpload } from '@cove/icons';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -31,9 +31,9 @@ type ImportState =
 /** Light/dark switch. */
 function ModeToggle({ mode, onChange }: { mode: ThemeMode; onChange: (m: ThemeMode) => void }) {
 	const { t } = useTranslation();
-	const options: Array<{ id: ThemeMode; label: string; icon: typeof Moon }> = [
-		{ id: 'dark', label: t('settings.dark'), icon: Moon },
-		{ id: 'light', label: t('settings.light'), icon: Sun },
+	const options: Array<{ id: ThemeMode; label: string; icon: typeof IconMoon }> = [
+		{ id: 'dark', label: t('settings.dark'), icon: IconMoon },
+		{ id: 'light', label: t('settings.light'), icon: IconSun },
 	];
 	return (
 		<div role="group" aria-label={t('themes.mode')} className="inline-flex rounded-lg bg-secondary p-1">
@@ -187,22 +187,22 @@ export function ThemesSection() {
 			<div className="space-y-3">
 				<div className="flex flex-wrap gap-2">
 					<Button type="button" variant="secondary" size="sm" disabled={importState.kind === 'busy'} onClick={() => fileInput.current?.click()}>
-						<Upload />
+						<IconUpload />
 						{importState.kind === 'busy' ? t('themes.importing') : t('themes.import')}
 					</Button>
 					<Button type="button" variant="secondary" size="sm" onClick={() => void openEditor(current, !isBuiltinThemeId(current.id))}>
-						<Plus />
+						<IconPlus />
 						{t('themes.editor.create')}
 					</Button>
 					<Button type="button" variant="secondary" size="sm" onClick={handleExport}>
-						<Download />
+						<IconDownload />
 						{t('themes.export')}
 					</Button>
 					<Button type="button" variant="ghost" size="sm" disabled={themeId === DEFAULT_THEME_ID && chatBackground === 'none'} onClick={() => {
 						resetTheme();
 						toast.success(t('themes.reset_done'));
 					}}>
-						<RotateCcw />
+						<IconRotateCcw />
 						{t('themes.reset')}
 					</Button>
 					<input

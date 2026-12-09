@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Search, Send, CheckCircle2, Circle, Loader2 } from 'lucide-react';
+import { IconCheckCircle, IconCircle, IconLoader, IconSearch, IconSend } from '@cove/icons';
 import { useChannelStore, useAuthStore } from '@/store/store';
 import { Avatar, SavedAvatar } from '../Avatar';
 import { type Message } from '@/types/api';
@@ -107,12 +107,12 @@ export const ForwardModal: React.FC<ForwardModalProps> = ({ messages = [], outgo
 						>
 							{sending ? (
 								<>
-									<Loader2 size={16} className="animate-spin" />
+									<IconLoader size={16} className="animate-spin" />
 									{t('chat.forward.sending')}
 								</>
 							) : (
 								<>
-									<Send size={16} className="rtl:-scale-x-100" />
+									<IconSend size={16} className="rtl:-scale-x-100" />
 									{t('chat.forward.forward')}
 								</>
 							)}
@@ -123,7 +123,7 @@ export const ForwardModal: React.FC<ForwardModalProps> = ({ messages = [], outgo
 		>
 			<div className="border-b border-border bg-muted p-4">
 				<div className="relative">
-					<Search
+					<IconSearch
 						className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground"
 						size={18}
 					/>
@@ -176,9 +176,9 @@ export const ForwardModal: React.FC<ForwardModalProps> = ({ messages = [], outgo
 							}
 							trailing={
 								isSelected ? (
-									<CheckCircle2 size={20} className="text-link" />
+									<IconCheckCircle size={20} className="text-link" />
 								) : (
-									<Circle size={20} className="text-muted-foreground opacity-40" />
+									<IconCircle size={20} className="text-muted-foreground opacity-40" />
 								)
 							}
 						/>

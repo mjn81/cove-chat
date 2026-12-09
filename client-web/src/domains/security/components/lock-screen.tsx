@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Loader2, Lock } from 'lucide-react';
+import { IconLoader, IconLock } from '@cove/icons';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -42,7 +42,7 @@ export function LockScreen() {
 				<img src="/cove-icon.svg" alt="" className="h-16 w-16 rounded-2xl" draggable={false} />
 				<div>
 					<h1 className="flex items-center justify-center gap-2 text-lg font-bold text-foreground">
-						<Lock size={16} className="text-muted-foreground" />
+						<IconLock size={16} className="text-muted-foreground" />
 						{t('lock.title', { app: APP_NAME })}
 					</h1>
 					<p className="mt-1 text-xs text-muted-foreground">{t('lock.subtitle')}</p>
@@ -66,7 +66,7 @@ export function LockScreen() {
 					</p>
 				)}
 				<Button type="submit" className="w-full" disabled={!code || busy}>
-					{busy ? <Loader2 size={16} className="animate-spin" /> : t('lock.unlock')}
+					{busy ? <IconLoader size={16} className="animate-spin" /> : t('lock.unlock')}
 				</Button>
 			</form>
 		</div>

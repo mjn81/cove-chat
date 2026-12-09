@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { IconChevronLeft, IconChevronRight } from '@cove/icons';
 
 import { IconButton } from '@/components/icon-button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -47,7 +47,7 @@ export const SidebarHeader = ({
 								className="group relative flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
 								aria-label={t('sidebar.expand')}
 							>
-								<ChevronRight
+								<IconChevronRight
 									size={18}
 									className="transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
 								/>
@@ -78,7 +78,7 @@ export const SidebarHeader = ({
 								onClick={onToggleCollapse}
 								className="-me-1 h-6 w-6 rounded"
 							>
-								<ChevronLeft size={16} className="rtl:rotate-180" />
+								<IconChevronLeft size={16} className="rtl:rotate-180" />
 							</IconButton>
 						)}
 					</span>

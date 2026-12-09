@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link2, Loader2, X } from 'lucide-react';
+import { IconClose, IconLink, IconLoader } from '@cove/icons';
 
 import type { FetchedPage } from '../utils/link-preview-fetch';
 import { domainOf } from '@/lib/link-extract';
@@ -23,9 +23,9 @@ export const LinkPreviewChip: React.FC<LinkPreviewChipProps> = ({ url, status, p
 			data-testid="link-preview-chip"
 		>
 			{status === 'loading' ? (
-				<Loader2 size={14} className="shrink-0 animate-spin" aria-hidden />
+				<IconLoader size={14} className="shrink-0 animate-spin" aria-hidden />
 			) : (
-				<Link2 size={14} className="shrink-0" aria-hidden />
+				<IconLink size={14} className="shrink-0" aria-hidden />
 			)}
 			<span className="align-ui-start min-w-0 flex-1 truncate" dir="auto">
 				{status === 'loading' ? t('linkPreview.loading') : title}
@@ -37,7 +37,7 @@ export const LinkPreviewChip: React.FC<LinkPreviewChipProps> = ({ url, status, p
 				aria-label={t('linkPreview.remove')}
 				title={t('linkPreview.remove')}
 			>
-				<X size={14} aria-hidden />
+				<IconClose size={14} aria-hidden />
 			</button>
 		</div>
 	);

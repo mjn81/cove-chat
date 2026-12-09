@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Maximize2, Monitor, Ratio, Volume2, VolumeX } from 'lucide-react';
+import { IconMaximize2, IconMonitor, IconRatio, IconVolume, IconVolumeOff } from '@cove/icons';
 import {
 	ContextMenu,
 	ContextMenuContent,
@@ -110,7 +110,7 @@ export const ScreenContextMenu: React.FC<{
 			</ContextMenuTrigger>
 			<ContextMenuContent className="w-64 bg-popover border-border text-foreground shadow-2xl p-1.5 rounded-xl">
 				<ContextMenuLabel className="flex items-center gap-2 text-foreground text-xs font-semibold px-2 py-1.5">
-					<Monitor size={14} className="text-success" />
+					<IconMonitor size={14} className="text-success" />
 					<span className="truncate">{screen.username}</span>
 					<span className="ms-auto px-1.5 py-0.5 rounded bg-destructive text-[9px] font-bold text-destructive-foreground uppercase tracking-wider">
 						{t('call.live')}
@@ -146,12 +146,12 @@ export const ScreenContextMenu: React.FC<{
 						>
 							{isMuted ? (
 								<>
-									<Volume2 className="me-2 h-3.5 w-3.5" />
+									<IconVolume className="me-2 h-3.5 w-3.5" />
 									{t('call.unmute')}
 								</>
 							) : (
 								<>
-									<VolumeX className="me-2 h-3.5 w-3.5" />
+									<IconVolumeOff className="me-2 h-3.5 w-3.5" />
 									{t('call.mute')}
 								</>
 							)}
@@ -165,7 +165,7 @@ export const ScreenContextMenu: React.FC<{
 						onClick={onSelectSpotlight}
 						className="cursor-pointer px-2 py-1.5 rounded-md text-xs text-foreground hover:bg-card"
 					>
-						<Maximize2 className="me-2 h-3.5 w-3.5 text-success" />
+						<IconMaximize2 className="me-2 h-3.5 w-3.5 text-success" />
 						{t('call.fullscreen')}
 					</ContextMenuItem>
 				)}
@@ -175,7 +175,7 @@ export const ScreenContextMenu: React.FC<{
 						onClick={onToggleFit}
 						className="cursor-pointer px-2 py-1.5 rounded-md text-xs text-foreground hover:bg-card"
 					>
-						<Ratio className="me-2 h-3.5 w-3.5 text-muted-foreground" />
+						<IconRatio className="me-2 h-3.5 w-3.5 text-muted-foreground" />
 						{objectFit === 'contain' ? t('call.fill') : t('call.fit')}
 					</ContextMenuItem>
 				)}

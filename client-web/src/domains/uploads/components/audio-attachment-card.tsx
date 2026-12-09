@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Music, Pause, Play } from 'lucide-react';
+import { IconMusic, IconPause, IconPlay } from '@cove/icons';
 
 import { voicePlayer } from '@/lib/voicePlayer';
 import { cn } from '@/lib/utils';
@@ -82,11 +82,11 @@ export const AudioAttachmentCard = ({ file, url, className }: Props) => {
 				aria-label={playing ? t('uploads.pause') : t('uploads.play')}
 				className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition hover:scale-105 active:scale-95"
 			>
-				{playing ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" className="rtl:-scale-x-100" />}
+				{playing ? <IconPause size={18} fill="currentColor" /> : <IconPlay size={18} fill="currentColor" className="rtl:-scale-x-100" />}
 			</button>
 			<div className="flex min-w-0 flex-1 flex-col gap-1">
 				<div className="flex items-center gap-1.5">
-					<Music size={12} className="shrink-0 text-muted-foreground" />
+					<IconMusic size={12} className="shrink-0 text-muted-foreground" />
 					<span className="truncate text-[13px] font-medium text-foreground" title={title}>
 						{title}
 					</span>

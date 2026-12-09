@@ -4,8 +4,12 @@ import { ThemesSection } from '@/domains/themes/components/themes-section';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { LAYOUT_DIRECTION_CHOICES, type LayoutDirectionChoice } from '@/i18n/direction';
 import { useAppStore } from '@/store/app.slice';
+import { IconBell, IconChat, IconCheckCheck, IconLock, IconMic, IconSearch, IconSend, IconSettings } from '@cove/icons';
 
 const LABEL = 'text-[11px] font-bold text-muted-foreground uppercase tracking-wider mb-3';
+
+/** A row of everyday icons, drawn in the style being chosen. */
+const PREVIEW_ICONS = [IconSend, IconSearch, IconBell, IconChat, IconMic, IconLock, IconCheckCheck, IconSettings];
 
 const LANGUAGES = [
 	{ id: 'en', local: 'English' },
@@ -19,6 +23,8 @@ export const AppearanceTab = () => {
 	const { t, i18n } = useTranslation();
 	const messageLayout = useAppStore((s) => s.messageLayout);
 	const setMessageLayout = useAppStore((s) => s.setMessageLayout);
+	const iconStyle = useAppStore((s) => s.iconStyle);
+	const setIconStyle = useAppStore((s) => s.setIconStyle);
 	const layoutDirection = useAppStore((st) => st.layoutDirection);
 	const setLayoutDirection = useAppStore((st) => st.setLayoutDirection);
 	const currentLanguage = LANGUAGES.find((l) => i18n.language.startsWith(l.id))?.id ?? 'en';
@@ -68,6 +74,36 @@ export const AppearanceTab = () => {
 						))}
 					</div>
 					<p className="text-[11px] text-muted-foreground mt-2">{t('settings.layout_hint')}</p>
+				</section>
+
+				{/* Icon style */}
+				<section>
+					<h3 className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider mb-3">
+						{t('settings.icon_style')}
+					</h3>
+					<div role="radiogroup" aria-label={t('settings.icon_style')} className="grid grid-cols-2 gap-1 rounded-xl bg-card p-1">
+						{(['standard', 'doodle'] as const).map((id) => (
+							<button
+								key={id}
+								type="button"
+								role="radio"
+								aria-checked={iconStyle === id}
+								data-testid={`icon-style-${id}`}
+								onClick={() => setIconStyle(id)}
+								className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors cursor-pointer select-none ${
+									iconStyle === id ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:bg-hover-card hover:text-foreground'
+								}`}
+							>
+								{t(`settings.icon_style_${id}`)}
+							</button>
+						))}
+					</div>
+					<div className="mt-3 flex flex-wrap items-center gap-4 rounded-xl bg-card px-4 py-3 text-foreground" data-testid="icon-style-preview" aria-hidden>
+						{PREVIEW_ICONS.map((Icon, i) => (
+							<Icon key={i} size={22} iconStyle={iconStyle} />
+						))}
+					</div>
+					<p className="text-[11px] text-muted-foreground mt-2">{t('settings.icon_style_hint')}</p>
 				</section>
 
 				{/* Language and layout direction, side by side */}

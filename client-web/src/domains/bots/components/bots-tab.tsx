@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Bot as BotIcon, Loader2, Plus } from 'lucide-react';
+import { IconBot, IconLoader, IconPlus } from '@cove/icons';
 import { useTranslation } from 'react-i18next';
 
 import { Avatar } from '@/components/Avatar';
@@ -49,7 +49,7 @@ export function BotsTab() {
 
 			<div className="space-y-2">
 				<Button onClick={() => setCreating(true)} disabled={!data?.can_create} className="gap-2">
-					<Plus size={16} />
+					<IconPlus size={16} />
 					{t('bots.list.create')}
 				</Button>
 				{data && data.enabled && !data.can_create && (
@@ -67,10 +67,10 @@ export function BotsTab() {
 				</SettingRow>
 			)}
 
-			{isLoading && <Loader2 className="animate-spin text-link" />}
+			{isLoading && <IconLoader className="animate-spin text-link" />}
 			{data && data.items.length === 0 && (
 				<div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-border p-8 text-muted-foreground">
-					<BotIcon size={28} />
+					<IconBot size={28} />
 					<p className="text-sm">{t('bots.list.empty')}</p>
 				</div>
 			)}

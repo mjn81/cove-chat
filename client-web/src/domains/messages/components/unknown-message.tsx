@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Sparkles } from 'lucide-react';
+import { IconSparkles } from '@cove/icons';
 import { APP_NAME } from '@/lib/brand';
 
 /**
@@ -10,7 +10,7 @@ export function UnknownMessage() {
 	const { t } = useTranslation();
 	return (
 		<div className="flex items-center gap-2 rounded-md border border-dashed border-border bg-muted px-3 py-2 text-sm text-muted-foreground">
-			<Sparkles className="h-4 w-4 shrink-0" aria-hidden />
+			<IconSparkles className="h-4 w-4 shrink-0" aria-hidden />
 			<span>{t('apiVersion.unknown_message', { app: APP_NAME })}</span>
 		</div>
 	);

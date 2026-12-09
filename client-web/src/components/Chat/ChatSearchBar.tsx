@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronDown, ChevronUp, Loader2, X } from 'lucide-react';
+import { IconChevronDown, IconChevronUp, IconClose, IconLoader } from '@cove/icons';
 
 import { SearchField } from '@/components/ui/search-field';
 import { cn } from '@/lib/utils';
@@ -82,7 +82,7 @@ export function ChatSearchBar({ channel, filters, onFiltersChange, total, positi
 	};
 
 	const counter = !active ? null : scanning && total === 0 ? (
-		<Loader2 className="h-3.5 w-3.5 animate-spin" aria-label={t('chat_search.scanning')} />
+		<IconLoader className="h-3.5 w-3.5 animate-spin" aria-label={t('chat_search.scanning')} />
 	) : total === 0 ? (
 		t('chat_search.none')
 	) : (
@@ -110,14 +110,14 @@ export function ChatSearchBar({ channel, filters, onFiltersChange, total, positi
 				{counter}
 			</span>
 			<button type="button" className={ICON_BUTTON} onClick={() => onStep(1)} disabled={total === 0} aria-label={t('chat_search.previous')} title={t('chat_search.previous')}>
-				<ChevronUp className="h-5 w-5" aria-hidden />
+				<IconChevronUp className="h-5 w-5" aria-hidden />
 			</button>
 			<button type="button" className={ICON_BUTTON} onClick={() => onStep(-1)} disabled={total === 0} aria-label={t('chat_search.next')} title={t('chat_search.next')}>
-				<ChevronDown className="h-5 w-5" aria-hidden />
+				<IconChevronDown className="h-5 w-5" aria-hidden />
 			</button>
 			<ChatSearchFilters channel={channel} filters={filters} onFiltersChange={onFiltersChange} />
 			<button type="button" className={ICON_BUTTON} onClick={onClose} aria-label={t('common.close')} title={t('common.close')}>
-				<X className="h-5 w-5" aria-hidden />
+				<IconClose className="h-5 w-5" aria-hidden />
 			</button>
 		</div>
 	);

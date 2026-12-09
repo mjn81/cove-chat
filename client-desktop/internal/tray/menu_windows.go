@@ -149,10 +149,10 @@ type palette struct{ bg, border, text, muted, hover, accent uint32 }
 
 func rgb(r, g, b uint32) uint32 { return r | g<<8 | b<<16 }
 
-// The warm neutrals and terracotta accent shared with the web and Android clients.
+// The Tidewater palette (harbour blue accent, sand and navy neutrals) shared with the web and Android clients.
 var (
-	darkPalette  = palette{bg: rgb(38, 34, 32), border: rgb(66, 59, 55), text: rgb(236, 231, 227), muted: rgb(160, 150, 143), hover: rgb(58, 52, 49), accent: rgb(217, 130, 106)}
-	lightPalette = palette{bg: rgb(252, 250, 248), border: rgb(228, 220, 214), text: rgb(43, 37, 34), muted: rgb(120, 109, 102), hover: rgb(240, 233, 228), accent: rgb(196, 98, 74)}
+	darkPalette  = palette{bg: rgb(21, 30, 43), border: rgb(40, 54, 72), text: rgb(233, 237, 241), muted: rgb(154, 166, 182), hover: rgb(36, 49, 66), accent: rgb(108, 154, 203)}
+	lightPalette = palette{bg: rgb(250, 247, 242), border: rgb(221, 211, 195), text: rgb(22, 38, 59), muted: rgb(79, 90, 105), hover: rgb(227, 219, 204), accent: rgb(46, 94, 140)}
 )
 
 // usesLightTheme reads the Windows "apps" theme.

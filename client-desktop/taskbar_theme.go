@@ -11,7 +11,7 @@ var iconForLightTaskbar []byte
 //go:embed build/windows/icon-dark.ico
 var iconForDarkTaskbar []byte
 
-// iconForTheme returns the icon for a light or dark taskbar: the deeper terracotta on a light bar, the lighter
+// iconForTheme returns the icon for a light or dark taskbar: Harbour Blue on a light bar, the lighter blue
 // one on a dark bar.
 func iconForTheme(lightTaskbar bool) []byte {
 	if lightTaskbar {

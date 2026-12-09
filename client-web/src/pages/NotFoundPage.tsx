@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { Home } from 'lucide-react';
+import { IconHome } from '@cove/icons';
 import { useTranslation } from 'react-i18next';
 import { NotFoundDoodle } from '@/components/doodles';
 
@@ -20,7 +20,7 @@ export default function NotFoundPage() {
 				<div className="flex w-full flex-col gap-3 sm:flex-row">
 					<Button asChild className="h-11 flex-1 rounded-md text-[14px] font-bold shadow-none transition-all active:scale-95">
 						<Link to="/">
-							<Home className="me-2 h-4 w-4" />
+							<IconHome className="me-2 h-4 w-4" />
 							{t('notfound.home')}
 						</Link>
 					</Button>

@@ -603,6 +603,14 @@
 		"layout_bubbles": "Bubbles",
 		"layout_rows": "Rows",
 		"layout_hint": "Bubbles put your messages on one side and others on the other. Rows keep every message full width.",
+
+		"icon_style": "Icon style",
+
+		"icon_style_standard": "Standard",
+
+		"icon_style_doodle": "Hand-drawn",
+
+		"icon_style_hint": "Standard is the clean line set. Hand-drawn gives icons a sketched look.",
 		"language": "Language",
 		"layout_direction": "Layout direction",
 		"layout_direction_ltr": "Left to right",

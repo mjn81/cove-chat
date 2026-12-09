@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Loader2, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { IconLoader, IconShieldAlert, IconShieldCheck } from '@cove/icons';
 import { apiCaptchaChallenge } from '@/api/client';
 import { solveChallenge } from '@/lib/altcha';
 import { logger } from '@/utils/logger';
@@ -55,19 +55,19 @@ export function CaptchaField({ onPayload }: CaptchaFieldProps) {
 		>
 			{state === 'solving' && (
 				<>
-					<Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+					<IconLoader className="h-4 w-4 animate-spin" aria-hidden />
 					{t('captcha.verifying')}
 				</>
 			)}
 			{state === 'done' && (
 				<>
-					<ShieldCheck className="h-4 w-4 text-success" aria-hidden />
+					<IconShieldCheck className="h-4 w-4 text-success" aria-hidden />
 					{t('captcha.verified')}
 				</>
 			)}
 			{state === 'error' && (
 				<>
-					<ShieldAlert className="h-4 w-4 text-destructive" aria-hidden />
+					<IconShieldAlert className="h-4 w-4 text-destructive" aria-hidden />
 					{t('captcha.failed')}
 					<button
 						type="button"

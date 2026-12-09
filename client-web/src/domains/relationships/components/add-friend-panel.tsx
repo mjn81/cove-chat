@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Check, Clock, Loader2, Search, UserPlus, X } from 'lucide-react';
+import { IconCheck, IconClock, IconClose, IconLoader, IconSearch, IconUserPlus } from '@cove/icons';
 
 import { Avatar } from '@/components/Avatar';
 import { Badge } from '@/components/ui/badge';
@@ -30,7 +30,7 @@ export const AddFriendPanel = ({ onAccept }: AddFriendPanelProps) => {
 	return (
 		<div className="mb-6">
 			<h3 className="mb-1 flex items-center gap-2 text-sm font-bold text-foreground">
-				<UserPlus className="h-4 w-4 text-link" />
+				<IconUserPlus className="h-4 w-4 text-link" />
 				{t('friends.add_title')}
 			</h3>
 			<p className="mb-3 text-xs text-muted-foreground">{t('friends.add_desc')}</p>
@@ -44,7 +44,7 @@ export const AddFriendPanel = ({ onAccept }: AddFriendPanelProps) => {
 					className="flex gap-2"
 				>
 					<div className="relative flex-1">
-						<Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+						<IconSearch className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
 						<Input
 							value={add.username}
 							onChange={(e) => add.changeUsername(e.target.value)}
@@ -57,14 +57,14 @@ export const AddFriendPanel = ({ onAccept }: AddFriendPanelProps) => {
 							spellCheck={false}
 						/>
 						{add.isSearching ? (
-							<Loader2 className="absolute end-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 animate-spin text-link" />
+							<IconLoader className="absolute end-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 animate-spin text-link" />
 						) : add.username ? (
 							<IconButton
 								label={t('friends.clear')}
 								onClick={add.clear}
 								className="absolute end-1.5 top-1/2 h-6 w-6 -translate-y-1/2"
 							>
-								<X size={14} />
+								<IconClose size={14} />
 							</IconButton>
 						) : null}
 					</div>
@@ -73,7 +73,7 @@ export const AddFriendPanel = ({ onAccept }: AddFriendPanelProps) => {
 						disabled={add.isAdding || !add.username.trim()}
 						className="h-9 shrink-0 px-4 text-xs"
 					>
-						{add.isAdding ? <Loader2 className="h-4 w-4 animate-spin" /> : t('friends.send_request')}
+						{add.isAdding ? <IconLoader className="h-4 w-4 animate-spin" /> : t('friends.send_request')}
 					</Button>
 				</form>
 
@@ -81,7 +81,7 @@ export const AddFriendPanel = ({ onAccept }: AddFriendPanelProps) => {
 					<div className="absolute inset-x-0 top-full z-30 mt-1 overflow-hidden rounded-lg border border-border bg-popover">
 						{add.isSearching && add.results.length === 0 ? (
 							<div className="flex items-center justify-center gap-2 py-3 text-xs text-muted-foreground">
-								<Loader2 className="h-4 w-4 animate-spin text-link" />
+								<IconLoader className="h-4 w-4 animate-spin text-link" />
 								<span>{t('friends.searching_directory')}</span>
 							</div>
 						) : add.results.length > 0 ? (
@@ -118,12 +118,12 @@ export const AddFriendPanel = ({ onAccept }: AddFriendPanelProps) => {
 											<div className="ms-2 shrink-0">
 												{state === 'friend' ? (
 													<Badge variant="outline" className="gap-1 border-success/20 bg-success/10 text-success">
-														<Check size={12} />
+														<IconCheck size={12} />
 														{t('friends.state_friends')}
 													</Badge>
 												) : state === 'requested' ? (
 													<Badge variant="outline" className="gap-1 border-warning/20 bg-warning/10 text-warning">
-														<Clock size={12} />
+														<IconClock size={12} />
 														{t('friends.state_pending')}
 													</Badge>
 												) : state === 'incoming' ? (
@@ -134,7 +134,7 @@ export const AddFriendPanel = ({ onAccept }: AddFriendPanelProps) => {
 														onClick={() => onAccept(target.id)}
 														className="h-7 gap-1 bg-success px-2 text-xs text-success-foreground hover:bg-success/90"
 													>
-														<Check size={12} />
+														<IconCheck size={12} />
 														{t('friends.accept')}
 													</Button>
 												) : state === 'blocked' ? (
@@ -150,9 +150,9 @@ export const AddFriendPanel = ({ onAccept }: AddFriendPanelProps) => {
 														className="h-7 gap-1 px-2.5 text-xs"
 													>
 														{add.isAdding ? (
-															<Loader2 size={12} className="animate-spin" />
+															<IconLoader size={12} className="animate-spin" />
 														) : (
-															<UserPlus size={12} />
+															<IconUserPlus size={12} />
 														)}
 														{t('friends.add_friend')}
 													</Button>
@@ -179,7 +179,7 @@ export const AddFriendPanel = ({ onAccept }: AddFriendPanelProps) => {
 						add.status.type === 'success' ? 'text-success' : 'text-destructive',
 					)}
 				>
-					{add.status.type === 'success' ? <Check size={14} /> : <X size={14} />}
+					{add.status.type === 'success' ? <IconCheck size={14} /> : <IconClose size={14} />}
 					{add.status.message}
 				</p>
 			)}

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Copy, Minus, Square, X } from 'lucide-react';
+import { IconClose, IconCopy, IconMinus, IconSquare } from '@cove/icons';
 import { isMac } from '@/utils/wails';
 import { WindowIsMaximised, WindowMinimise, WindowToggleMaximise } from '@/wailsjs/runtime/runtime';
 import { CloseWindow } from '@/wailsjs/go/main/App';
@@ -91,16 +91,16 @@ export const DesktopTitleBar: React.FC = () => {
 			{layout.captionButtons && (
 				<div className="flex h-full shrink-0">
 					<CaptionButton label={t('window.minimize')} onClick={WindowMinimise}>
-						<Minus size={14} strokeWidth={1.5} />
+						<IconMinus size={14} strokeWidth={1.5} />
 					</CaptionButton>
 					<CaptionButton
 						label={maximised ? t('window.restore') : t('window.maximize')}
 						onClick={WindowToggleMaximise}
 					>
-						{maximised ? <Copy size={11} strokeWidth={1.5} className="-scale-x-100" /> : <Square size={11} strokeWidth={1.5} />}
+						{maximised ? <IconCopy size={11} strokeWidth={1.5} className="-scale-x-100" /> : <IconSquare size={11} strokeWidth={1.5} />}
 					</CaptionButton>
 					<CaptionButton label={t('window.close')} onClick={() => void CloseWindow()} danger>
-						<X size={15} strokeWidth={1.5} />
+						<IconClose size={15} strokeWidth={1.5} />
 					</CaptionButton>
 				</div>
 			)}

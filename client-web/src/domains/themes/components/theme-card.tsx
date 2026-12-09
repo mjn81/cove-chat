@@ -1,4 +1,4 @@
-import { Check, Eye, Pencil, Trash2 } from 'lucide-react';
+import { IconCheck, IconEdit, IconEye, IconTrash } from '@cove/icons';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import type { ThemeDefinition, ThemeMode } from '../types/themes.types';
@@ -43,7 +43,7 @@ export function ThemeCard({ theme, mode, selected, onSelect, onDelete, onPreview
 					<ThemePreview theme={theme} mode={mode} />
 					{selected && (
 						<div className="absolute bottom-1 end-1 rounded-full bg-primary p-0.5 text-primary-foreground">
-							<Check size={12} />
+							<IconCheck size={12} />
 						</div>
 					)}
 				</div>
@@ -71,7 +71,7 @@ export function ThemeCard({ theme, mode, selected, onSelect, onDelete, onPreview
 						title={t('themes.card.preview')}
 						className="rounded-md bg-background/80 p-1 text-muted-foreground hover:text-foreground"
 					>
-						<Eye size={14} />
+						<IconEye size={14} />
 					</button>
 				)}
 				{onEdit && (
@@ -82,7 +82,7 @@ export function ThemeCard({ theme, mode, selected, onSelect, onDelete, onPreview
 						title={t(onDelete ? 'themes.editor.edit' : 'themes.editor.customize')}
 						className="rounded-md bg-background/80 p-1 text-muted-foreground hover:text-foreground"
 					>
-						<Pencil size={14} />
+						<IconEdit size={14} />
 					</button>
 				)}
 				{onDelete && (
@@ -93,7 +93,7 @@ export function ThemeCard({ theme, mode, selected, onSelect, onDelete, onPreview
 						title={t('themes.delete')}
 						className="rounded-md bg-background/80 p-1 text-muted-foreground hover:text-destructive"
 					>
-						<Trash2 size={14} />
+						<IconTrash size={14} />
 					</button>
 				)}
 			</div>

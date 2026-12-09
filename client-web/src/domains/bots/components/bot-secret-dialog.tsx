@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Copy, TriangleAlert } from 'lucide-react';
+import { IconCheck, IconCopy, IconWarning } from '@cove/icons';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
@@ -30,7 +30,7 @@ function SecretRow({ label, value }: SecretRowProps) {
 					{value}
 				</code>
 				<Button type="button" size="sm" variant="secondary" className="shrink-0 gap-1" onClick={copy}>
-					{copied ? <Check size={14} /> : <Copy size={14} />}
+					{copied ? <IconCheck size={14} /> : <IconCopy size={14} />}
 					{copied ? t('bots.secret.copied') : t('bots.secret.copy')}
 				</Button>
 			</div>
@@ -59,7 +59,7 @@ export function BotSecretDialog({ token, webhookSecret, onClose }: BotSecretDial
 		>
 			<div className="space-y-4">
 				<div className="flex items-start gap-2 rounded-md border border-warning/40 bg-warning/10 p-3 text-sm">
-					<TriangleAlert size={16} className="mt-0.5 shrink-0 text-warning" />
+					<IconWarning size={16} className="mt-0.5 shrink-0 text-warning" />
 					<p>{t('bots.secret.warning')}</p>
 				</div>
 				{token && <SecretRow label={t('bots.secret.token')} value={token} />}

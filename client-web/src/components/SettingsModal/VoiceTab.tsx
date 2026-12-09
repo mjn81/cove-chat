@@ -1,7 +1,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Mic, Play, Square } from 'lucide-react';
+import { IconMic, IconPlay, IconSquare } from '@cove/icons';
 import {
 	Select,
 	SelectContent,
@@ -120,7 +120,7 @@ export const VoiceTab = () => {
 					<Select value={selectedId || 'default'} onValueChange={handleDeviceChange}>
 						<SelectTrigger id="mic-select" aria-label={t('settings.input_device')}>
 							<span className="flex min-w-0 items-center gap-2">
-								<Mic size={16} className="shrink-0 text-muted-foreground" />
+								<IconMic size={16} className="shrink-0 text-muted-foreground" />
 								<SelectValue />
 							</span>
 						</SelectTrigger>
@@ -155,7 +155,7 @@ export const VoiceTab = () => {
 									: 'bg-primary/10 text-link hover:bg-primary/20'
 							}`}
 						>
-							{isTesting ? <Square size={12} fill="currentColor" /> : <Play size={12} fill="currentColor" />}
+							{isTesting ? <IconSquare size={12} fill="currentColor" /> : <IconPlay size={12} fill="currentColor" />}
 							{isTesting ? t('settings.stop_test') : t('settings.test_mic')}
 						</button>
 					</div>
@@ -196,7 +196,7 @@ export const VoiceTab = () => {
 				<section className="bg-primary/5 rounded-xl p-4">
 					<div className="flex gap-3">
 						<div className="mt-0.5">
-							<Mic className="text-link" size={20} />
+							<IconMic className="text-link" size={20} />
 						</div>
 						<div className="space-y-1">
 							<h4 className="text-sm font-bold text-foreground">

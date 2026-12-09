@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { setCoveIconStyle } from '@cove/icons';
 import { apiGetVersion } from '@/api/client';
 import { DEFAULT_LAYOUT_DIRECTION, isLayoutDirectionChoice, type LayoutDirectionChoice } from '@/i18n/direction';
 import type { ThemeDefinition, ThemeMode } from '@/domains/themes/types/themes.types';
@@ -14,6 +15,9 @@ import {
 
 export type SidebarTab = 'all' | 'dms' | 'channels';
 export type MessageLayout = 'bubbles' | 'rows';
+/** Icon set: Lucide-style strokes (default) or the hand-drawn Cove doodles. */
+export type IconStyle = 'standard' | 'doodle';
+export const isIconStyle = (v: unknown): v is IconStyle => v === 'standard' || v === 'doodle';
 
 export interface AppSlice {
 	appVersion: string;
@@ -32,6 +36,8 @@ export interface AppSlice {
 	chatBackground: ChatBackgroundChoice;
 	/** How messages are drawn: chat bubbles (own on the trailing side) or flat full-width rows. */
 	messageLayout: MessageLayout;
+	/** Which icon set every icon draws. Default 'standard' for everyone. */
+	iconStyle: IconStyle;
 	/** UI layout direction: follow the language, or force one. Layout only; message text is always per content. */
 	layoutDirection: LayoutDirectionChoice;
 
@@ -59,6 +65,7 @@ export interface AppSlice {
 	resetTheme: () => void;
 	setChatBackground: (bg: ChatBackgroundChoice) => void;
 	setMessageLayout: (layout: MessageLayout) => void;
+	setIconStyle: (style: IconStyle) => void;
 	setLayoutDirection: (choice: LayoutDirectionChoice) => void;
 	setLeftSidebarOpen: (open: boolean) => void;
 	setRightSidebarOpen: (open: boolean) => void;
@@ -92,6 +99,7 @@ export const useAppStore = create<AppSlice>()(
 			customTheme: null,
 			chatBackground: 'theme',
 			messageLayout: 'bubbles',
+				iconStyle: 'standard',
 			isLeftSidebarOpen: false,
 			isRightSidebarOpen: false,
 			sidebarTab: 'all',
@@ -122,6 +130,7 @@ export const useAppStore = create<AppSlice>()(
 			},
 			setChatBackground: (chatBackground) => set({ chatBackground }),
 			setMessageLayout: (messageLayout) => set({ messageLayout }),
+				setIconStyle: (iconStyle) => set({ iconStyle }),
 			setLeftSidebarOpen: (isLeftSidebarOpen) => set({ isLeftSidebarOpen }),
 			setRightSidebarOpen: (isRightSidebarOpen) => set({ isRightSidebarOpen }),
 			setSidebarTab: (sidebarTab) => set({ sidebarTab }),
@@ -156,6 +165,7 @@ export const useAppStore = create<AppSlice>()(
 				customTheme: s.customTheme,
 				chatBackground: s.chatBackground,
 				messageLayout: s.messageLayout,
+					iconStyle: s.iconStyle,
 				layoutDirection: s.layoutDirection,
 				enableDesktopNotifications: s.enableDesktopNotifications,
 				enableNotificationSounds: s.enableNotificationSounds,
@@ -170,6 +180,7 @@ export const useAppStore = create<AppSlice>()(
 					...(persisted as object),
 					...themeSettings,
 					messageLayout: (persisted as { messageLayout?: unknown } | null)?.messageLayout === 'rows' ? 'rows' : 'bubbles',
+						iconStyle: isIconStyle((persisted as { iconStyle?: unknown } | null)?.iconStyle) ? (persisted as { iconStyle: IconStyle }).iconStyle : 'standard',
 					layoutDirection: isLayoutDirectionChoice((persisted as { layoutDirection?: unknown } | null)?.layoutDirection)
 						? (persisted as { layoutDirection: LayoutDirectionChoice }).layoutDirection
 						: DEFAULT_LAYOUT_DIRECTION,
@@ -179,3 +190,7 @@ export const useAppStore = create<AppSlice>()(
 		},
 	),
 );
+
+// Every icon component reads the active style from the pack; keep it in step with the setting (the store is hydrated synchronously).
+setCoveIconStyle(useAppStore.getState().iconStyle);
+useAppStore.subscribe((s) => setCoveIconStyle(s.iconStyle));

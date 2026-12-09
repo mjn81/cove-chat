@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Loader2 } from 'lucide-react';
+import { IconLoader } from '@cove/icons';
 import { Button } from '@/components/ui/button';
 
 import { useAdminAudit, useAdminOverview } from '../api/use-admin';
@@ -24,7 +24,7 @@ export function OverviewPanel() {
 	const overview = useAdminOverview();
 	const audit = useAdminAudit();
 
-	if (overview.isLoading) return <Loader2 className="animate-spin text-muted-foreground" />;
+	if (overview.isLoading) return <IconLoader className="animate-spin text-muted-foreground" />;
 	const o = overview.data;
 	if (!o) return null;
 
@@ -94,7 +94,7 @@ export function OverviewPanel() {
 							disabled={audit.isFetchingNextPage}
 							onClick={() => void audit.fetchNextPage()}
 						>
-							{audit.isFetchingNextPage && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
+							{audit.isFetchingNextPage && <IconLoader className="me-2 h-4 w-4 animate-spin" />}
 							{t('common.load_more')}
 						</Button>
 					)}

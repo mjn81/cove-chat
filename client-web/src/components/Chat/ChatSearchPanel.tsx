@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Loader2, Search } from 'lucide-react';
+import { IconLoader, IconSearch } from '@cove/icons';
 
 import { Avatar } from '@/components/Avatar';
 import { Button } from '@/components/ui/button';
@@ -96,7 +96,7 @@ export function ChatSearchPanel({ channel, results, query, active, scanning, com
 				)}
 				{active && scanning && results.length > 0 && (
 					<p className="flex items-center justify-center gap-2 py-2 text-xs text-muted-foreground" aria-live="polite">
-						<Loader2 className="h-3 w-3 animate-spin" aria-hidden />
+						<IconLoader className="h-3 w-3 animate-spin" aria-hidden />
 						{t('chat_search.scanning')}
 					</p>
 				)}
@@ -113,7 +113,7 @@ export function ChatSearchPanel({ channel, results, query, active, scanning, com
 function EmptyNote({ title }: { title: string }) {
 	return (
 		<div className="flex h-full min-h-40 flex-col items-center justify-center gap-2 px-6 text-center text-sm text-muted-foreground">
-			<Search className="h-8 w-8 opacity-40" aria-hidden />
+			<IconSearch className="h-8 w-8 opacity-40" aria-hidden />
 			<p>{title}</p>
 		</div>
 	);

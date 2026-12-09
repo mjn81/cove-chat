@@ -603,6 +603,14 @@
 		"layout_bubbles": "Balonlar",
 		"layout_rows": "Satırlar",
 		"layout_hint": "Balonlar kendi mesajlarınızı bir yana, diğerlerini öbür yana koyar. Satırlar her mesajı tam genişlikte tutar.",
+
+		"icon_style": "Simge stili",
+
+		"icon_style_standard": "Standart",
+
+		"icon_style_doodle": "El çizimi",
+
+		"icon_style_hint": "Standart temiz çizgi setidir. El çizimi simgelere eskiz görünümü verir.",
 		"language": "Dil",
 		"layout_direction": "Düzen yönü",
 		"layout_direction_ltr": "Soldan sağa",

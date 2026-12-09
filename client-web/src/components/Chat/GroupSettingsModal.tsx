@@ -1,20 +1,7 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import {
-	Trash2,
-	Copy,
-	Check,
-	Lock,
-	Globe,
-	Search,
-	UserPlus,
-	X,
-	Loader2,
-	Camera,
-	Users,
-	RefreshCw,
-} from 'lucide-react';
+import { IconCamera, IconCheck, IconClose, IconCopy, IconGlobe, IconLoader, IconLock, IconRefresh, IconSearch, IconTrash, IconUserPlus, IconUsers } from '@cove/icons';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -269,7 +256,7 @@ export const GroupSettingsModal: React.FC<GroupSettingsModalProps> = ({
 									onClick={() => setShowDeleteConfirm(true)}
 									disabled={loading}
 								>
-									<Trash2 size={14} /> {t('channel.settings.delete')}
+									<IconTrash size={14} /> {t('channel.settings.delete')}
 								</Button>
 							)}
 							{isAdmin && (
@@ -307,10 +294,10 @@ export const GroupSettingsModal: React.FC<GroupSettingsModalProps> = ({
 										title={t('channel.settings.change_avatar')}
 									>
 										{uploadingAvatar ? (
-											<Loader2 size={18} className="animate-spin" />
+											<IconLoader size={18} className="animate-spin" />
 										) : (
 											<>
-												<Camera size={18} />
+												<IconCamera size={18} />
 												<span className="mt-0.5 text-[10px]">{t('channel.settings.change')}</span>
 											</>
 										)}
@@ -360,10 +347,10 @@ export const GroupSettingsModal: React.FC<GroupSettingsModalProps> = ({
 							>
 								<TabsList className="grid w-full grid-cols-2">
 									<TabsTrigger value="private" disabled={!isAdmin} className="gap-2">
-										<Lock size={14} /> {t('channel.settings.private')}
+										<IconLock size={14} /> {t('channel.settings.private')}
 									</TabsTrigger>
 									<TabsTrigger value="public" disabled={!isAdmin} className="gap-2">
-										<Globe size={14} /> {t('channel.settings.public')}
+										<IconGlobe size={14} /> {t('channel.settings.public')}
 									</TabsTrigger>
 								</TabsList>
 							</Tabs>
@@ -444,7 +431,7 @@ export const GroupSettingsModal: React.FC<GroupSettingsModalProps> = ({
 							<Separator />
 							<div className="space-y-3">
 								<Label className="flex items-center gap-2">
-									<UserPlus size={14} /> {t('channel.settings.add_members')}
+									<IconUserPlus size={14} /> {t('channel.settings.add_members')}
 								</Label>
 
 								{addMemberNotice && (
@@ -459,13 +446,13 @@ export const GroupSettingsModal: React.FC<GroupSettingsModalProps> = ({
 											className="h-6 w-6"
 											onClick={() => setAddMemberNotice(null)}
 										>
-											<X size={13} />
+											<IconClose size={13} />
 										</IconButton>
 									</div>
 								)}
 
 								<div className="relative">
-									<Search
+									<IconSearch
 										className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground"
 										size={16}
 									/>
@@ -481,7 +468,7 @@ export const GroupSettingsModal: React.FC<GroupSettingsModalProps> = ({
 										spellCheck={false}
 									/>
 									{isSearching && (
-										<Loader2
+										<IconLoader
 											className="absolute end-3 top-1/2 -translate-y-1/2 animate-spin text-link"
 											size={16}
 										/>
@@ -494,9 +481,9 @@ export const GroupSettingsModal: React.FC<GroupSettingsModalProps> = ({
 											onClick={addByAddress}
 											leading={
 												lookingUp ? (
-													<Loader2 size={20} className="animate-spin text-link" />
+													<IconLoader size={20} className="animate-spin text-link" />
 												) : (
-													<Globe size={20} className="text-muted-foreground" />
+													<IconGlobe size={20} className="text-muted-foreground" />
 												)
 											}
 											title={formatFederatedAddress(address.name, address.domain)}
@@ -535,7 +522,7 @@ export const GroupSettingsModal: React.FC<GroupSettingsModalProps> = ({
 													onClick={() => removeSelected(u.id)}
 													className="cursor-pointer transition-colors hover:text-destructive"
 												>
-													<X size={14} />
+													<IconClose size={14} />
 												</button>
 											</div>
 										))}
@@ -547,9 +534,9 @@ export const GroupSettingsModal: React.FC<GroupSettingsModalProps> = ({
 											disabled={isAddingMembers}
 										>
 											{isAddingMembers ? (
-												<Loader2 size={12} className="animate-spin" />
+												<IconLoader size={12} className="animate-spin" />
 											) : (
-												<UserPlus size={12} />
+												<IconUserPlus size={12} />
 											)}
 											{t('channel.settings.add_selected', { count: selectedUsers.length })}
 										</Button>
@@ -583,7 +570,7 @@ export const GroupSettingsModal: React.FC<GroupSettingsModalProps> = ({
 										className="h-9 shrink-0 gap-1.5 text-xs"
 										onClick={copyLink}
 									>
-										{copied ? <Check size={14} className="text-success" /> : <Copy size={14} />}
+										{copied ? <IconCheck size={14} className="text-success" /> : <IconCopy size={14} />}
 										{t('channel.info.copy_invite')}
 									</Button>
 									<Button
@@ -592,7 +579,7 @@ export const GroupSettingsModal: React.FC<GroupSettingsModalProps> = ({
 										className="h-9 shrink-0 gap-1.5 text-xs"
 										onClick={() => setShowFriendPicker(true)}
 									>
-										<Users size={14} /> {t('channel.settings.send_to_friends')}
+										<IconUsers size={14} /> {t('channel.settings.send_to_friends')}
 									</Button>
 									{isAdmin && (
 										<Button
@@ -602,7 +589,7 @@ export const GroupSettingsModal: React.FC<GroupSettingsModalProps> = ({
 											disabled={regenerateInvite.isPending}
 											onClick={() => setShowRegenerateConfirm(true)}
 										>
-											<RefreshCw size={14} /> {t('channel.settings.regenerate_link')}
+											<IconRefresh size={14} /> {t('channel.settings.regenerate_link')}
 										</Button>
 									)}
 								</div>

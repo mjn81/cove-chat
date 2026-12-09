@@ -1,13 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useBubble, useClaimBubble } from '@/domains/messages/components/bubble-context';
-import {
-	Play,
-	Volume2,
-	VolumeX,
-	Loader2,
-	AlertCircle,
-	Maximize2,
-} from 'lucide-react';
+import { IconAlertCircle, IconLoader, IconMaximize2, IconPlay, IconVolume, IconVolumeOff } from '@cove/icons';
 import type { Message } from '@/types/api';
 import { decryptMessage, getChannelKey, base64ToBytes, onWS } from '@/ws';
 import { decryptAndDecompressFile } from '@/utils/file';
@@ -217,17 +210,17 @@ export const VideoMessageBubble: React.FC<VideoMessageBubbleProps> = ({ msg }) =
 					<div className="w-full h-full bg-secondary/80 flex items-center justify-center">
 						{isLoading ? (
 							<div className="flex flex-col items-center gap-2 text-link">
-								<Loader2 size={32} className="animate-spin" />
+								<IconLoader size={32} className="animate-spin" />
 								<span className="text-[11px] font-mono">{formatPercent(downloadProgress)}</span>
 							</div>
 						) : isProcessing ? (
 							<div className="flex flex-col items-center gap-2 text-muted-foreground p-4 text-center">
-								<Loader2 size={28} className="animate-spin text-link" />
+								<IconLoader size={28} className="animate-spin text-link" />
 								<span className="text-xs font-medium">{t('chat.processing_video')}</span>
 							</div>
 						) : (
 							<div className="w-14 h-14 rounded-2xl bg-primary/90 flex items-center justify-center text-primary-foreground shadow-lg group-hover:scale-110 transition">
-								<Play size={26} fill="currentColor" className="ms-1" />
+								<IconPlay size={26} fill="currentColor" className="ms-1" />
 							</div>
 						)}
 					</div>
@@ -237,7 +230,7 @@ export const VideoMessageBubble: React.FC<VideoMessageBubbleProps> = ({ msg }) =
 				{videoUrl && (
 					<div className="absolute inset-0 bg-black/25 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity pointer-events-none">
 						<div className="w-12 h-12 rounded-2xl bg-black/60 backdrop-blur-md flex items-center justify-center text-white shadow-lg border border-white/10 group-hover:scale-105 transition-transform">
-							<Maximize2 size={20} />
+							<IconMaximize2 size={20} />
 						</div>
 					</div>
 				)}
@@ -296,7 +289,7 @@ export const VideoMessageBubble: React.FC<VideoMessageBubbleProps> = ({ msg }) =
 							className="pointer-events-auto w-7 h-7 rounded-full bg-black/60 backdrop-blur-md text-white/90 hover:text-white flex items-center justify-center transition hover:scale-110 active:scale-95 border border-white/10"
 							title={isMuted ? t('chat.unmute_preview') : t('chat.mute_preview')}
 						>
-							{isMuted ? <VolumeX size={13} /> : <Volume2 size={13} />}
+							{isMuted ? <IconVolumeOff size={13} /> : <IconVolume size={13} />}
 						</button>
 					)}
 				</div>
@@ -311,7 +304,7 @@ export const VideoMessageBubble: React.FC<VideoMessageBubbleProps> = ({ msg }) =
 				{/* Error Overlay */}
 				{error && (
 					<div className="absolute inset-0 bg-black/70 flex flex-col items-center justify-center p-4 text-center text-destructive">
-						<AlertCircle size={24} />
+						<IconAlertCircle size={24} />
 						<span className="text-xs mt-1 font-medium">{error}</span>
 					</div>
 				)}

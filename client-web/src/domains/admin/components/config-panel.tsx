@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { Loader2 } from 'lucide-react';
+import { IconLoader } from '@cove/icons';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -146,7 +146,7 @@ export function ConfigPanel() {
 	const run = (password?: string) =>
 		save.mutateAsync({ changes: changes(), password }).then((r) => onSaved(r.restart_required));
 
-	if (config.isLoading) return <Loader2 className="animate-spin text-muted-foreground" />;
+	if (config.isLoading) return <IconLoader className="animate-spin text-muted-foreground" />;
 
 	const groups = [...new Set(settings.map((s) => s.group))];
 

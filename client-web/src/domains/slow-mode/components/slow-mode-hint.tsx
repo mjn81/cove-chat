@@ -1,4 +1,4 @@
-import { Timer } from 'lucide-react';
+import { IconTimer } from '@cove/icons';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils';
@@ -19,7 +19,7 @@ export function SlowModeHint({ state, className }: { state: SlowModeState; class
 			aria-live="polite"
 			data-testid="slow-mode-hint"
 		>
-			<Timer size={13} aria-hidden="true" />
+			<IconTimer size={13} aria-hidden="true" />
 			<span>{t('slowMode.hint', { interval: t(shortLabelKey(state.interval)) })}</span>
 			{state.waiting && (
 				<span className="ms-auto font-medium tabular-nums text-foreground" data-testid="slow-mode-wait">

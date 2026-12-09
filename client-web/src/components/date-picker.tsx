@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { CalendarIcon, X } from 'lucide-react';
+import { IconCalendar, IconClose } from '@cove/icons';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
@@ -53,7 +53,7 @@ export function DatePicker({ value, onChange, min, max, placeholder, disabled, c
 						className={cn('min-w-0 flex-1 justify-start px-3 font-normal', clearable && day && 'pe-9', !day && 'text-muted-foreground')}
 						{...aria}
 					>
-						<CalendarIcon />
+						<IconCalendar />
 						<span className="truncate">{day ? formatMediumDate(i18n.language, day) : (placeholder ?? t('common.pick_date'))}</span>
 					</Button>
 				</PopoverTrigger>
@@ -87,7 +87,7 @@ export function DatePicker({ value, onChange, min, max, placeholder, disabled, c
 					aria-label={t('common.clear')}
 					onClick={() => onChange('')}
 				>
-					<X />
+					<IconClose />
 				</Button>
 			)}
 		</div>

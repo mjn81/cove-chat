@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { PhoneOff } from 'lucide-react';
+import { IconEndCall } from '@cove/icons';
 
 import { Button } from '@/components/ui/button';
 import { IconButton } from '@/components/icon-button';
@@ -71,7 +71,7 @@ export const VoiceConnectedBar = ({ ping, channelName }: VoiceConnectedProps) =>
 				onClick={() => callManager.leave()}
 				className="h-7 w-7"
 			>
-				<PhoneOff size={14} />
+				<IconEndCall size={14} />
 			</IconButton>
 		</div>
 	);

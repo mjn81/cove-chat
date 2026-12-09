@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Check, X } from 'lucide-react';
+import { IconCheck, IconClose } from '@cove/icons';
 
 import { IconButton } from '@/components/icon-button';
 import { cn } from '@/lib/utils';
@@ -22,7 +22,7 @@ export const BannerColorPicker = ({ value, onChange, onClose }: BannerColorPicke
 			<div className="mb-2.5 flex items-center justify-between">
 				<span className="text-xs font-bold text-foreground">{t('settings.change_banner_color')}</span>
 				<IconButton label={t('common.close')} onClick={onClose} className="h-6 w-6">
-					<X size={14} />
+					<IconClose size={14} />
 				</IconButton>
 			</div>
 
@@ -42,7 +42,7 @@ export const BannerColorPicker = ({ value, onChange, onClose }: BannerColorPicke
 								isChosen && 'scale-105 ring-2 ring-foreground',
 							)}
 						>
-							{isChosen && <Check size={13} className="text-overlay-foreground drop-shadow" />}
+							{isChosen && <IconCheck size={13} className="text-overlay-foreground drop-shadow" />}
 						</button>
 					);
 				})}

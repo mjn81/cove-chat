@@ -1,4 +1,5 @@
-import { X } from 'lucide-react';
+import { IconClose } from '@cove/icons';
+import { AvatarInitial } from '@/components/AvatarInitial';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -28,12 +29,9 @@ function PopupAvatar({ item }: { item: popup.Item }) {
 	}
 	if (item.initial && !item.system) {
 		return (
-			<div
-				aria-hidden
-				className={`flex size-10 shrink-0 items-center justify-center rounded-full text-lg font-semibold ${TONE_CLASSES[item.tone] ?? TONE_CLASSES[0]}`}
-			>
-				{item.initial}
-			</div>
+			<span aria-hidden className="contents">
+				<AvatarInitial text={item.initial} size={40} fontSize={18} className={TONE_CLASSES[item.tone] ?? TONE_CLASSES[0]} />
+			</span>
 		);
 	}
 	return <img src="/cove-icon.svg" alt={APP_NAME} className="size-10 shrink-0 rounded-md" draggable={false} />;
@@ -192,7 +190,7 @@ function PopupCard({ item, first, leaving, reducedMotion, onOpen, onClose }: Pop
 						onClose(item.id);
 					}}
 				>
-					<X className="size-4" />
+					<IconClose className="size-4" />
 				</Button>
 			</div>
 		</div>

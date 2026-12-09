@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { Loader2, RotateCw } from 'lucide-react';
+import { IconLoader, IconRotateCw } from '@cove/icons';
 
 import { Button } from '@/components/ui/button';
 import { useAuthStore } from '@/store/store';
@@ -99,7 +99,7 @@ export function ServerRestartControl({ variant = 'card' }: { variant?: 'card' | 
 					onClick={() => setConfirmOpen(true)}
 					disabled={!info.can_restart || stage === 'restarting'}
 				>
-					{stage === 'restarting' ? <Loader2 className="animate-spin" /> : <RotateCw />}
+					{stage === 'restarting' ? <IconLoader className="animate-spin" /> : <IconRotateCw />}
 					{t('admin.restart.button')}
 				</Button>
 			</div>

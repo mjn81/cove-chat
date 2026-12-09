@@ -1,16 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-	HardDrive,
-	ImageIcon,
-	Film,
-	Mic,
-	FileText,
-	MessageSquare,
-	Trash2,
-	Loader2,
-	RefreshCw,
-} from 'lucide-react';
+import { IconFileText, IconFilm, IconHardDrive, IconImage, IconLoader, IconMessageSquare, IconMic, IconRefresh, IconTrash } from '@cove/icons';
 import { storageService, type StorageStats, type StorageCategory } from '@/lib/db';
 import { ConfirmModal } from '../ConfirmModal';
 
@@ -93,7 +83,7 @@ export const StorageTab = () => {
 					className="p-1.5 rounded-md hover:bg-secondary text-muted-foreground hover:text-foreground transition cursor-pointer"
 					title={t('storage_stats.refresh')}
 				>
-					<RefreshCw size={16} className={isLoading ? 'animate-spin' : ''} />
+					<IconRefresh size={16} className={isLoading ? 'animate-spin' : ''} />
 				</button>
 			</div>
 			<p className="text-sm text-muted-foreground mb-6">
@@ -105,7 +95,7 @@ export const StorageTab = () => {
 				<div className="flex items-center justify-between mb-3">
 					<div className="flex items-center gap-3">
 						<div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center text-link">
-							<HardDrive size={22} />
+							<IconHardDrive size={22} />
 						</div>
 						<div>
 							<div className="text-2xl font-bold text-foreground tracking-tight tabular-nums">
@@ -124,7 +114,7 @@ export const StorageTab = () => {
 							disabled={clearingCategory !== null}
 							className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-destructive/10 text-destructive hover:bg-destructive/20 border border-destructive/20 transition cursor-pointer"
 						>
-							<Trash2 size={14} />
+							<IconTrash size={14} />
 							{t('settings.clear_all_cache')}
 						</button>
 					)}
@@ -182,7 +172,7 @@ export const StorageTab = () => {
 				<div className="flex items-center justify-between p-3.5 bg-secondary/40 border border-border/50 rounded-lg hover:bg-secondary/60 transition">
 					<div className="flex items-center gap-3">
 						<div className="w-8 h-8 rounded-md bg-primary/10 text-link flex items-center justify-center">
-							<ImageIcon size={18} />
+							<IconImage size={18} />
 						</div>
 						<div>
 							<div className="text-sm font-medium text-foreground">
@@ -202,7 +192,7 @@ export const StorageTab = () => {
 						className="px-2.5 py-1 text-xs font-semibold rounded-md border border-border bg-background hover:bg-accent text-foreground disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer"
 					>
 						{clearingCategory === 'images' ? (
-							<Loader2 size={12} className="animate-spin" />
+							<IconLoader size={12} className="animate-spin" />
 						) : (
 							t('settings.clear')
 						)}
@@ -213,7 +203,7 @@ export const StorageTab = () => {
 				<div className="flex items-center justify-between p-3.5 bg-secondary/40 border border-border/50 rounded-lg hover:bg-secondary/60 transition">
 					<div className="flex items-center gap-3">
 						<div className="w-8 h-8 rounded-md bg-primary/10 text-link flex items-center justify-center">
-							<Film size={18} />
+							<IconFilm size={18} />
 						</div>
 						<div>
 							<div className="text-sm font-medium text-foreground">
@@ -233,7 +223,7 @@ export const StorageTab = () => {
 						className="px-2.5 py-1 text-xs font-semibold rounded-md border border-border bg-background hover:bg-accent text-foreground disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer"
 					>
 						{clearingCategory === 'videos' ? (
-							<Loader2 size={12} className="animate-spin" />
+							<IconLoader size={12} className="animate-spin" />
 						) : (
 							t('settings.clear')
 						)}
@@ -244,7 +234,7 @@ export const StorageTab = () => {
 				<div className="flex items-center justify-between p-3.5 bg-secondary/40 border border-border/50 rounded-lg hover:bg-secondary/60 transition">
 					<div className="flex items-center gap-3">
 						<div className="w-8 h-8 rounded-md bg-warning/10 text-warning flex items-center justify-center">
-							<Mic size={18} />
+							<IconMic size={18} />
 						</div>
 						<div>
 							<div className="text-sm font-medium text-foreground">
@@ -264,7 +254,7 @@ export const StorageTab = () => {
 						className="px-2.5 py-1 text-xs font-semibold rounded-md border border-border bg-background hover:bg-accent text-foreground disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer"
 					>
 						{clearingCategory === 'voices' ? (
-							<Loader2 size={12} className="animate-spin" />
+							<IconLoader size={12} className="animate-spin" />
 						) : (
 							t('settings.clear')
 						)}
@@ -275,7 +265,7 @@ export const StorageTab = () => {
 				<div className="flex items-center justify-between p-3.5 bg-secondary/40 border border-border/50 rounded-lg hover:bg-secondary/60 transition">
 					<div className="flex items-center gap-3">
 						<div className="w-8 h-8 rounded-md bg-success/10 text-success flex items-center justify-center">
-							<FileText size={18} />
+							<IconFileText size={18} />
 						</div>
 						<div>
 							<div className="text-sm font-medium text-foreground">
@@ -295,7 +285,7 @@ export const StorageTab = () => {
 						className="px-2.5 py-1 text-xs font-semibold rounded-md border border-border bg-background hover:bg-accent text-foreground disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer"
 					>
 						{clearingCategory === 'otherFiles' ? (
-							<Loader2 size={12} className="animate-spin" />
+							<IconLoader size={12} className="animate-spin" />
 						) : (
 							t('settings.clear')
 						)}
@@ -306,7 +296,7 @@ export const StorageTab = () => {
 				<div className="flex items-center justify-between p-3.5 bg-secondary/40 border border-border/50 rounded-lg hover:bg-secondary/60 transition">
 					<div className="flex items-center gap-3">
 						<div className="w-8 h-8 rounded-md bg-primary/10 text-link flex items-center justify-center">
-							<MessageSquare size={18} />
+							<IconMessageSquare size={18} />
 						</div>
 						<div>
 							<div className="text-sm font-medium text-foreground">
@@ -326,7 +316,7 @@ export const StorageTab = () => {
 						className="px-2.5 py-1 text-xs font-semibold rounded-md border border-border bg-background hover:bg-accent text-foreground disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer"
 					>
 						{clearingCategory === 'messages' ? (
-							<Loader2 size={12} className="animate-spin" />
+							<IconLoader size={12} className="animate-spin" />
 						) : (
 							t('settings.clear')
 						)}

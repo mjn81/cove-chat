@@ -5,7 +5,7 @@ import { logProfiler } from '@/utils/profiler';
 
 import { Avatar } from '@/components/Avatar';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Users, LogOut, UserMinus, Shield, ChevronLeft, ChevronRight, User } from 'lucide-react';
+import { IconChevronLeft, IconChevronRight, IconLogout, IconShield, IconUser, IconUserMinus, IconUsers } from '@cove/icons';
 import {
 	Tooltip,
 	TooltipContent,
@@ -188,7 +188,7 @@ export default function RightSidebar({
 								onClick={() => setRightSidebarOpen(false)}
 								className="p-1 -ms-2 text-muted-foreground hover:text-foreground active:scale-95 transition-transform"
 							>
-								<ChevronLeft size={26} />
+								<IconChevronLeft size={26} />
 							</button>
 						) : isCollapsed && onToggleCollapse ? (
 							<button
@@ -197,11 +197,11 @@ export default function RightSidebar({
 								className="w-8 h-8 flex items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-accent transition"
 								title={t('members.expand')}
 							>
-								<Users size={20} className="opacity-70" />
+								<IconUsers size={20} className="opacity-70" />
 							</button>
 						) : (
 							<div className="w-8 h-8 flex items-center justify-center text-muted-foreground shrink-0">
-								<Users size={24} className="opacity-70" />
+								<IconUsers size={24} className="opacity-70" />
 							</div>
 						)}
 						{!isCollapsed && (
@@ -217,7 +217,7 @@ export default function RightSidebar({
 							className="w-6 h-6 shrink-0 flex items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-accent transition"
 							title={t('members.collapse')}
 						>
-							<ChevronRight size={16} />
+							<IconChevronRight size={16} />
 						</button>
 					)}
 				</div>
@@ -294,7 +294,7 @@ export default function RightSidebar({
 											disabled={loading}
 											onClick={() => setShowLeaveConfirm(true)}
 										>
-											<LogOut className="h-4 w-4 pointer-events-none" />
+											<IconLogout className="h-4 w-4 pointer-events-none" />
 										</IconButton>
 									</TooltipTrigger>
 									<TooltipContent side="left" className="font-bold text-destructive">
@@ -309,7 +309,7 @@ export default function RightSidebar({
 								onClick={() => setShowLeaveConfirm(true)}
 								className="flex h-10 w-full cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-md px-2 text-[13px] font-bold text-destructive transition-colors hover:bg-destructive hover:text-destructive-foreground disabled:cursor-not-allowed disabled:opacity-50"
 							>
-								<LogOut className="pointer-events-none h-4 w-4 shrink-0" />
+								<IconLogout className="pointer-events-none h-4 w-4 shrink-0" />
 								<span className="truncate whitespace-nowrap">{t('members.leave')}</span>
 							</button>
 						)}
@@ -486,7 +486,7 @@ const MemberRow = memo(
 						className="gap-2 cursor-pointer"
 						onClick={() => onViewProfile(member.id)}
 					>
-						<User size={16} />
+						<IconUser size={16} />
 						{t('members.view_profile')}
 					</ContextMenuItem>
 					{(canKick || canPromote || canDemote) && (
@@ -497,7 +497,7 @@ const MemberRow = memo(
 									className="gap-2 cursor-pointer"
 									onClick={() => onUpdateRole(member.id, ChannelRole.ADMIN)}
 								>
-									<Shield size={16} className="text-link" />
+									<IconShield size={16} className="text-link" />
 									{t('members.promote')}
 								</ContextMenuItem>
 							)}
@@ -506,7 +506,7 @@ const MemberRow = memo(
 									className="gap-2 cursor-pointer"
 									onClick={() => onUpdateRole(member.id, ChannelRole.MEMBER)}
 								>
-									<UserMinus size={16} className="text-muted-foreground" />
+									<IconUserMinus size={16} className="text-muted-foreground" />
 									{t('members.demote')}
 								</ContextMenuItem>
 							)}
@@ -517,7 +517,7 @@ const MemberRow = memo(
 										className="text-destructive focus:text-destructive focus:bg-destructive/10 font-bold gap-2 cursor-pointer"
 										onClick={() => onKick(member)}
 									>
-										<UserMinus size={16} />
+										<IconUserMinus size={16} />
 										{t('members.kick')}
 									</ContextMenuItem>
 								</>

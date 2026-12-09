@@ -1,4 +1,4 @@
-import { Globe } from 'lucide-react';
+import { IconGlobe } from '@cove/icons';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils';
@@ -14,7 +14,7 @@ export function RemoteBadge({ domain, className }: { domain: string; className?:
 			)}
 			title={t('federation.badge_title', { domain })}
 		>
-			<Globe size={10} className="shrink-0" aria-hidden />
+			<IconGlobe size={10} className="shrink-0" aria-hidden />
 			<span className="truncate" dir="ltr">
 				{domain}
 			</span>
@@ -33,7 +33,7 @@ export function SharedBadge({ domains, className }: { domains: string[]; classNa
 			)}
 			title={t('federation.shared_title', { domains: domains.join(', ') })}
 		>
-			<Globe size={10} className="shrink-0" aria-hidden />
+			<IconGlobe size={10} className="shrink-0" aria-hidden />
 			<span className="truncate">{t('federation.shared_badge', { count: domains.length })}</span>
 		</span>
 	);

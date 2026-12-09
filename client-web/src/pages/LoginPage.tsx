@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Eye, EyeOff } from 'lucide-react';
+import { IconEye, IconEyeOff } from '@cove/icons';
 import {
 	Card,
 	CardContent,
@@ -112,9 +112,9 @@ export default function LoginPage() {
 									tabIndex={-1}
 								>
 									{showPassword ? (
-										<EyeOff className="h-4 w-4" />
+										<IconEyeOff className="h-4 w-4" />
 									) : (
-										<Eye className="h-4 w-4" />
+										<IconEye className="h-4 w-4" />
 									)}
 								</button>
 							</div>

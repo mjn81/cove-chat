@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { PanelRight, PanelRightClose, X } from 'lucide-react';
+import { IconClose, IconPanelRight, IconPanelRightClose } from '@cove/icons';
 
 import { cn } from '@/lib/utils';
 import EmojiPickerBody, { type EmojiPickInfo } from '@/domains/emoji/components/emoji-picker-body';
@@ -47,7 +47,7 @@ export default function EmojiStickerPanel({ stickersEnabled, gifsEnabled, onEmoj
 				aria-label={dock.docked ? t('emoji.panel.undock') : t('emoji.panel.dock')}
 				className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground"
 			>
-				{dock.docked ? <PanelRightClose size={16} className="rtl:-scale-x-100" /> : <PanelRight size={16} className="rtl:-scale-x-100" />}
+				{dock.docked ? <IconPanelRightClose size={16} className="rtl:-scale-x-100" /> : <IconPanelRight size={16} className="rtl:-scale-x-100" />}
 			</button>
 			{dock.docked && dock.onClose && (
 				<button
@@ -58,7 +58,7 @@ export default function EmojiStickerPanel({ stickersEnabled, gifsEnabled, onEmoj
 					aria-label={t('emoji.panel.close')}
 					className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground"
 				>
-					<X size={16} />
+					<IconClose size={16} />
 				</button>
 			)}
 		</div>

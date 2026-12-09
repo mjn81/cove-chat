@@ -1,7 +1,7 @@
 ﻿import { useState } from 'react';
 import { ltrIsolate } from '@/utils/locale';
 import { useTranslation } from 'react-i18next';
-import { Check, MessageSquare, Search, UserMinus, X } from 'lucide-react';
+import { IconCheck, IconClose, IconMessageSquare, IconSearch, IconUserMinus } from '@cove/icons';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -35,7 +35,7 @@ export const FriendsList = ({
 	return (
 		<div className="flex flex-col gap-3">
 			<div className="relative">
-				<Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+				<IconSearch className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
 				<Input
 					value={query}
 					onChange={(e) => setQuery(e.target.value)}
@@ -75,7 +75,7 @@ export const FriendsList = ({
 										className="h-8 gap-1.5 rounded-lg px-2.5 text-xs hover:bg-primary hover:text-primary-foreground"
 										title={t('friends.dm_title')}
 									>
-										<MessageSquare size={13} />
+										<IconMessageSquare size={13} />
 										<span className="hidden sm:inline">{t('friends.message')}</span>
 									</Button>
 									<IconButton
@@ -84,7 +84,7 @@ export const FriendsList = ({
 										disabled={loadingId === f.to_user_id}
 										onClick={() => onAction(f.to_user_id, 'remove')}
 									>
-										<UserMinus size={14} />
+										<IconUserMinus size={14} />
 									</IconButton>
 								</>
 							}
@@ -119,7 +119,7 @@ export const PendingRequests = ({ items, loadingId, onAction }: ListProps) => {
 								onClick={() => onAction(req.from_user_id, 'accept')}
 								className="h-8 gap-1 rounded-lg bg-success px-3 text-xs font-semibold text-success-foreground hover:bg-success/90"
 							>
-								<Check size={13} />
+								<IconCheck size={13} />
 								<span>{t('friends.accept')}</span>
 							</Button>
 							<Button
@@ -130,7 +130,7 @@ export const PendingRequests = ({ items, loadingId, onAction }: ListProps) => {
 								onClick={() => onAction(req.from_user_id, 'decline')}
 								className="h-8 gap-1 rounded-lg px-2.5 text-xs text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
 							>
-								<X size={13} />
+								<IconClose size={13} />
 								<span>{t('friends.decline')}</span>
 							</Button>
 						</>

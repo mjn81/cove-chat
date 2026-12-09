@@ -1,6 +1,6 @@
 import { memo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ListOrdered, PinOff } from 'lucide-react';
+import { IconListOrdered, IconPinOff } from '@cove/icons';
 
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/empty-state';
@@ -73,7 +73,7 @@ export const PinnedBar = memo(function PinnedBar({ channel, onJump }: PinnedBarP
 					aria-label={t('chat.pins.all')}
 					title={t('chat.pins.all')}
 				>
-					<ListOrdered size={18} />
+					<IconListOrdered size={18} />
 				</Button>
 			</div>
 			<PinnedList
@@ -134,7 +134,7 @@ export function PinnedList({ channel, pins, open, onOpenChange, onJump }: Pinned
 									aria-label={t('chat.pins.unpin')}
 									title={t('chat.pins.unpin')}
 								>
-									<PinOff size={16} />
+									<IconPinOff size={16} />
 								</Button>
 							)}
 						</li>

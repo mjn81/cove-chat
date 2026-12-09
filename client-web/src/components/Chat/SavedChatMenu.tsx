@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Eraser, MoreVertical } from 'lucide-react';
+import { IconEraser, IconMoreVertical } from '@cove/icons';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
@@ -48,12 +48,12 @@ export function SavedChatMenu({ channel }: { channel: Channel }) {
 			<DropdownMenu>
 				<DropdownMenuTrigger asChild>
 					<IconButton label={t('savedMessages.moreActions')}>
-						<MoreVertical size={20} />
+						<IconMoreVertical size={20} />
 					</IconButton>
 				</DropdownMenuTrigger>
 				<DropdownMenuContent align="end" className="w-52">
 					<DropdownMenuItem className="cursor-pointer gap-2" onSelect={() => setConfirming(true)}>
-						<Eraser size={16} />
+						<IconEraser size={16} />
 						{t('savedMessages.clearHistory')}
 					</DropdownMenuItem>
 				</DropdownMenuContent>

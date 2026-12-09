@@ -1,14 +1,6 @@
 // guardrail-allow physicalClass: media timelines, scrubbers and waveforms run left-to-right in RTL UIs too.
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import {
-	Play,
-	Pause,
-	Volume2,
-	Volume1,
-	VolumeX,
-	Maximize,
-	Minimize,
-} from 'lucide-react';
+import { IconMaximize, IconMinimize, IconPause, IconPlay, IconVolume, IconVolume1, IconVolumeOff } from '@cove/icons';
 import { Slider } from '@/components/ui/slider';
 import { useTranslation } from 'react-i18next';
 import { formatPercent } from '@/utils/locale';
@@ -331,9 +323,9 @@ export const CustomVideoPlayer: React.FC<CustomVideoPlayerProps> = ({
 				<div className="absolute inset-0 flex items-center justify-center pointer-events-none z-20">
 					<div className="w-14 h-14 rounded-full bg-background/90 text-foreground backdrop-blur-md flex items-center justify-center shadow-2xl animate-out fade-out zoom-out duration-500 border border-white/10">
 						{centerFeedback === 'play' ? (
-							<Play size={26} fill="currentColor" />
+							<IconPlay size={26} fill="currentColor" />
 						) : (
-							<Pause size={26} fill="currentColor" />
+							<IconPause size={26} fill="currentColor" />
 						)}
 					</div>
 				</div>
@@ -347,7 +339,7 @@ export const CustomVideoPlayer: React.FC<CustomVideoPlayerProps> = ({
 					className="absolute inset-0 m-auto w-12 h-12 rounded-full bg-background/90 hover:bg-background text-foreground shadow-2xl backdrop-blur-md flex items-center justify-center border border-white/10 hover:scale-110 active:scale-95 transition-all z-20 cursor-pointer"
 					title={t('chat.play')}
 				>
-					<Play size={22} fill="currentColor" />
+					<IconPlay size={22} fill="currentColor" />
 				</button>
 			)}
 
@@ -415,9 +407,9 @@ export const CustomVideoPlayer: React.FC<CustomVideoPlayerProps> = ({
 								title={`${isPlaying ? t('voice.pause') : t('chat.play')} (Space)`}
 							>
 								{isPlaying ? (
-									<Pause size={20} fill="currentColor" />
+									<IconPause size={20} fill="currentColor" />
 								) : (
-									<Play size={20} fill="currentColor" />
+									<IconPlay size={20} fill="currentColor" />
 								)}
 							</button>
 
@@ -434,11 +426,11 @@ export const CustomVideoPlayer: React.FC<CustomVideoPlayerProps> = ({
 									title={`${isMuted || volume === 0 ? t('call.unmute') : t('call.mute')} (m)`}
 								>
 									{isMuted || volume === 0 ? (
-										<VolumeX size={20} className="text-destructive" />
+										<IconVolumeOff size={20} className="text-destructive" />
 									) : volume < 0.5 ? (
-										<Volume1 size={20} />
+										<IconVolume1 size={20} />
 									) : (
-										<Volume2 size={20} />
+										<IconVolume size={20} />
 									)}
 								</button>
 
@@ -527,7 +519,7 @@ export const CustomVideoPlayer: React.FC<CustomVideoPlayerProps> = ({
 								className="text-white/80 hover:text-white hover:scale-110 active:scale-95 transition cursor-pointer p-1"
 								title={`${isFullscreen ? t('call.exitFullscreen') : t('call.fullscreen')} (f)`}
 							>
-								{isFullscreen ? <Minimize size={18} /> : <Maximize size={18} />}
+								{isFullscreen ? <IconMinimize size={18} /> : <IconMaximize size={18} />}
 							</button>
 						</div>
 					</div>

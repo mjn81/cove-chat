@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Info } from 'lucide-react';
+import { IconInfo } from '@cove/icons';
 
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
@@ -33,7 +33,7 @@ export const EmojiStickersTab = () => {
 				<>
 					<Separator />
 					<Button type="button" variant="outline" onClick={() => setCredits(true)}>
-						<Info className="h-4 w-4" />
+						<IconInfo className="h-4 w-4" />
 						{t('stickers.credits.open')}
 					</Button>
 					<CreditsDialog open={credits} onOpenChange={setCredits} />

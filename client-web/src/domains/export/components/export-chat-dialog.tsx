@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { AlertTriangle, Loader2 } from 'lucide-react';
+import { IconLoader, IconWarning } from '@cove/icons';
 
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
@@ -159,7 +159,7 @@ export function ExportChatDialog({ channel, open, onOpenChange }: ExportChatDial
 					/>
 					{attachments && (
 						<p className="flex items-start gap-2 rounded-lg border border-warning/40 bg-warning/10 p-3 text-xs text-foreground" role="note" data-testid="export-size-warning">
-							<AlertTriangle size={14} className="mt-0.5 shrink-0 text-warning" />
+							<IconWarning size={14} className="mt-0.5 shrink-0 text-warning" />
 							<span>{t('export.size_warning', { size: formatFileSize(MAX_ATTACHMENT_BYTES) })}</span>
 						</p>
 					)}
@@ -169,7 +169,7 @@ export function ExportChatDialog({ channel, open, onOpenChange }: ExportChatDial
 					<div className="flex flex-col gap-2" role="status" aria-live="polite" data-testid="export-progress">
 						<Progress value={Math.round(progress.fraction * 100)} aria-label={t('export.progress_label')} />
 						<p className="flex items-center gap-2 text-sm text-muted-foreground">
-							<Loader2 size={14} className="animate-spin" />
+							<IconLoader size={14} className="animate-spin" />
 							<span>
 								{progress.phase === 'writing'
 									? t('export.progress_writing')

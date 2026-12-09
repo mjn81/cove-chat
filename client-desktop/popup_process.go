@@ -164,7 +164,7 @@ func runPopupProcess() {
 		AlwaysOnTop:      true,
 		StartHidden:      true,
 		DisableResize:    true,
-		BackgroundColour: &options.RGBA{R: 13, G: 14, B: 20, A: 255},
+		BackgroundColour: &options.RGBA{R: 13, G: 19, B: 27, A: 255},
 		AssetServer: &assetserver.Options{
 			Assets: assets,
 			// The popup is its own page; "/" would otherwise serve the whole app.

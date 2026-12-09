@@ -1,4 +1,4 @@
-import { ArrowUpRight, Loader2 } from 'lucide-react';
+import { IconArrowUpRight, IconLoader } from '@cove/icons';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils';
@@ -45,7 +45,7 @@ export function BotButtonGrid({ rows, onPress, pendingId, disabled, variant = 'm
 									className={common}
 								>
 									<span className="truncate">{b.label}</span>
-									<ArrowUpRight size={13} className="shrink-0 opacity-70 rtl:-scale-x-100" aria-hidden />
+									<IconArrowUpRight size={13} className="shrink-0 opacity-70 rtl:-scale-x-100" aria-hidden />
 								</a>
 							);
 						}
@@ -60,7 +60,7 @@ export function BotButtonGrid({ rows, onPress, pendingId, disabled, variant = 'm
 								onClick={() => !pending && b.custom_id && onPress(b.custom_id)}
 								className={common}
 							>
-								{pending && <Loader2 size={13} className="animate-spin" aria-hidden />}
+								{pending && <IconLoader size={13} className="animate-spin" aria-hidden />}
 								<span className="truncate">{b.label}</span>
 							</button>
 						);

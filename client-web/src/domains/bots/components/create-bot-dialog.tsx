@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Loader2 } from 'lucide-react';
+import { IconLoader } from '@cove/icons';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
@@ -58,7 +58,7 @@ export function CreateBotDialog({ open, onOpenChange, onCreated }: CreateBotDial
 			title={t('bots.create.title')}
 			footer={
 				<Button onClick={submit} disabled={!nameOk || create.isPending}>
-					{create.isPending && <Loader2 size={14} className="me-2 animate-spin" />}
+					{create.isPending && <IconLoader size={14} className="me-2 animate-spin" />}
 					{t('bots.create.submit')}
 				</Button>
 			}

@@ -2,7 +2,7 @@
 import { ltrIsolate } from '@/utils/locale';
 import { findDirectChannel } from '@/domains/channels/utils/direct-message';
 import { useTranslation } from 'react-i18next';
-import { Search, Send, Check, Loader2 } from 'lucide-react';
+import { IconCheck, IconLoader, IconSearch, IconSend } from '@cove/icons';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -120,17 +120,17 @@ export const FriendPickerModal: React.FC<FriendPickerModalProps> = ({
 						>
 							{sentSuccess ? (
 								<>
-									<Check size={14} />
+									<IconCheck size={14} />
 									<span>{t('channel.invite.sent')}</span>
 								</>
 							) : isSending ? (
 								<>
-									<Loader2 size={14} className="animate-spin" />
+									<IconLoader size={14} className="animate-spin" />
 									<span>{t('channel.invite.sending')}</span>
 								</>
 							) : (
 								<>
-									<Send size={14} className="rtl:-scale-x-100" />
+									<IconSend size={14} className="rtl:-scale-x-100" />
 									<span>{t('channel.invite.send')}</span>
 								</>
 							)}
@@ -146,7 +146,7 @@ export const FriendPickerModal: React.FC<FriendPickerModalProps> = ({
 					</p>
 				)}
 				<div className="relative">
-					<Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+					<IconSearch className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
 					<Input
 						type="text"
 						value={search}
@@ -193,7 +193,7 @@ export const FriendPickerModal: React.FC<FriendPickerModalProps> = ({
 													: 'border-input',
 											)}
 										>
-											{isSelected && <Check size={12} />}
+											{isSelected && <IconCheck size={12} />}
 										</span>
 									}
 								/>

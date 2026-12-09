@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Signal, SignalHigh, SignalLow, SignalMedium } from 'lucide-react';
+import { IconSignal, IconSignalHigh, IconSignalLow, IconSignalMedium } from '@cove/icons';
 
 import { cn } from '@/lib/utils';
 import { pingLevel } from '../utils/ping';
@@ -16,12 +16,12 @@ export const PingSignal: React.FC<PingSignalProps> = ({ ping, size = 15, classNa
 	const base = cn('shrink-0', className);
 	switch (pingLevel(ping)) {
 		case 'measuring':
-			return <Signal size={size} className={cn('animate-pulse text-success', base)} />;
+			return <IconSignal size={size} className={cn('animate-pulse text-success', base)} />;
 		case 'good':
-			return <SignalHigh size={size} className={cn('text-success', base)} />;
+			return <IconSignalHigh size={size} className={cn('text-success', base)} />;
 		case 'average':
-			return <SignalMedium size={size} className={cn('text-warning', base)} />;
+			return <IconSignalMedium size={size} className={cn('text-warning', base)} />;
 		default:
-			return <SignalLow size={size} className={cn('text-destructive', base)} />;
+			return <IconSignalLow size={size} className={cn('text-destructive', base)} />;
 	}
 };

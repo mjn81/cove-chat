@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronDown, Maximize2, MicOff, Monitor, Ratio } from 'lucide-react';
+import { IconChevronDown, IconMaximize2, IconMicOff, IconMonitor, IconRatio } from '@cove/icons';
 import { useVoiceStore } from '@/store/voiceStore';
 import { useAuthStore, getChannelDisplayName } from '@/store/store';
 import { callManager } from '@/rtc/call-manager';
@@ -163,7 +163,7 @@ export const VoiceCallStage: React.FC<VoiceCallStageProps> = ({ channel }) => {
 					onClick={() => setIsCollapsed(false)}
 					className="flex cursor-pointer items-center gap-1.5 rounded-md bg-secondary px-2.5 py-1 text-xs font-medium transition-colors hover:bg-accent"
 				>
-					<ChevronDown size={14} />
+					<IconChevronDown size={14} />
 					<span>{t('call.showCall')}</span>
 				</button>
 			</div>
@@ -208,10 +208,10 @@ export const VoiceCallStage: React.FC<VoiceCallStageProps> = ({ channel }) => {
 								</div>
 							</ScreenContextMenu>
 							<div className="pointer-events-none absolute start-3 top-3 flex items-center gap-2 rounded-md bg-popover/80 px-2.5 py-1 text-xs font-medium text-foreground">
-								<Monitor size={13} className="text-link" />
+								<IconMonitor size={13} className="text-link" />
 								<span className="truncate">{activeSpotlight.username}</span>
 								{!activeSpotlight.isLocal && participantTrackStates[activeSpotlight.userId]?.audio === false && (
-									<MicOff size={12} className="text-destructive" />
+									<IconMicOff size={12} className="text-destructive" />
 								)}
 							</div>
 							<div className="absolute end-3 top-3 flex items-center gap-1 rounded-md bg-popover/80 p-1 opacity-0 transition-opacity duration-150 group-hover:opacity-100">
@@ -221,7 +221,7 @@ export const VoiceCallStage: React.FC<VoiceCallStageProps> = ({ channel }) => {
 									className="flex cursor-pointer items-center gap-1 rounded px-2 py-1 text-[11px] font-medium text-foreground transition-colors hover:bg-accent"
 									title={objectFit === 'contain' ? t('call.fill') : t('call.fit')}
 								>
-									<Ratio size={12} />
+									<IconRatio size={12} />
 									<span>{objectFit === 'contain' ? t('call.fit') : t('call.fill')}</span>
 								</button>
 								<button
@@ -230,7 +230,7 @@ export const VoiceCallStage: React.FC<VoiceCallStageProps> = ({ channel }) => {
 									className="cursor-pointer rounded p-1 text-foreground transition-colors hover:bg-accent"
 									title={t('call.fullscreen')}
 								>
-									<Maximize2 size={13} />
+									<IconMaximize2 size={13} />
 								</button>
 							</div>
 						</div>

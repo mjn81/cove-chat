@@ -6,7 +6,7 @@ import {
 	DialogTitle,
 	DialogDescription,
 } from '@/components/ui/dialog';
-import { X, ChevronLeft } from 'lucide-react';
+import { IconChevronLeft, IconClose } from '@cove/icons';
 import { useAuthStore } from '@/store/store';
 import { Sidebar } from './SettingsModal/Sidebar';
 import { AccountTab } from '@/domains/users/components/account-tab';
@@ -75,7 +75,7 @@ export default function SettingsModal({ onClose, initialTab = 'account' }: Setti
 									onClick={onClose}
 									className="absolute top-4 end-4 p-2 bg-background/50 rounded-full text-foreground pt-safe"
 								>
-									<X size={20} />
+									<IconClose size={20} />
 								</button>
 							)}
 						</div>
@@ -89,7 +89,7 @@ export default function SettingsModal({ onClose, initialTab = 'account' }: Setti
 										onClick={() => setIsViewingContent(false)}
 										className="p-1 hover:bg-accent rounded-full transition-colors"
 									>
-										<ChevronLeft size={24} />
+										<IconChevronLeft size={24} />
 									</button>
 									<span className="font-bold uppercase text-xs tracking-wider text-muted-foreground">
 										{activeTab === 'account' && t('settings.my_account')}
@@ -132,7 +132,7 @@ export default function SettingsModal({ onClose, initialTab = 'account' }: Setti
 										className="group flex flex-col items-center gap-1"
 									>
 										<div className="w-9 h-9 rounded-full border-2 border-muted-foreground group-hover:border-foreground flex items-center justify-center transition-all">
-											<X
+											<IconClose
 												className="text-muted-foreground group-hover:text-foreground"
 												size={20}
 											/>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CalendarClock, Pencil, Send, Trash2 } from 'lucide-react';
+import { IconCalendarClock, IconEdit, IconSend, IconTrash } from '@cove/icons';
 
 import { ConfirmModal } from '@/components/ConfirmModal';
 import { ModalShell } from '@/components/modal-shell';
@@ -65,7 +65,7 @@ export function ScheduledList({ channelId, open, onOpenChange }: ScheduledListPr
 			>
 				{items.length === 0 ? (
 					<div className="flex flex-col items-center gap-2 px-6 py-10 text-center text-muted-foreground">
-						<CalendarClock className="size-8" aria-hidden="true" />
+						<IconCalendarClock className="size-8" aria-hidden="true" />
 						<p className="text-sm font-medium text-foreground">{t('scheduled.empty')}</p>
 						<p className="text-sm">{t('scheduled.empty_hint')}</p>
 					</div>
@@ -77,7 +77,7 @@ export function ScheduledList({ channelId, open, onOpenChange }: ScheduledListPr
 								<li key={item.id} className="flex items-start gap-2 px-4 py-3">
 									<div className="min-w-0 flex-1">
 										<p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-											<CalendarClock className="size-3.5 shrink-0" aria-hidden="true" />
+											<IconCalendarClock className="size-3.5 shrink-0" aria-hidden="true" />
 											<span>{t('scheduled.sends', { time: formatMediumDateTime(i18n.language, new Date(item.send_at)) })}</span>
 										</p>
 										<p
@@ -101,7 +101,7 @@ export function ScheduledList({ channelId, open, onOpenChange }: ScheduledListPr
 											disabled={text == null}
 											onClick={() => setEditing(item)}
 										>
-											<Pencil />
+											<IconEdit />
 										</Button>
 										<Button
 											type="button"
@@ -111,7 +111,7 @@ export function ScheduledList({ channelId, open, onOpenChange }: ScheduledListPr
 											aria-label={t('scheduled.send_now')}
 											onClick={() => setSending(item)}
 										>
-											<Send className="rtl:-scale-x-100" />
+											<IconSend className="rtl:-scale-x-100" />
 										</Button>
 										<Button
 											type="button"
@@ -122,7 +122,7 @@ export function ScheduledList({ channelId, open, onOpenChange }: ScheduledListPr
 											aria-label={t('scheduled.delete')}
 											onClick={() => setDeleting(item)}
 										>
-											<Trash2 />
+											<IconTrash />
 										</Button>
 									</div>
 								</li>

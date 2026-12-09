@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Bot, Compass, Globe, Hash, Loader2, Plus, User } from 'lucide-react';
+import { IconBot, IconCompass, IconGlobe, IconHash, IconLoader, IconPlus, IconUser } from '@cove/icons';
 
 import { Avatar, ChannelAvatar, IconAvatar, SavedAvatar } from '@/components/Avatar';
 import { isSavedChannel } from '@/utils/channel';
@@ -61,10 +61,10 @@ export const ConversationSearchDialog: React.FC<ConversationSearchDialogProps> =
 
 const FILTERS: { id: SearchFilter; labelKey: string; icon?: React.ElementType }[] = [
 	{ id: 'all', labelKey: 'search.filter_all' },
-	{ id: 'dms', labelKey: 'search.filter_dms', icon: User },
-	{ id: 'channels', labelKey: 'search.filter_channels', icon: Hash },
-	{ id: 'explore', labelKey: 'search.filter_explore', icon: Compass },
-	{ id: 'bots', labelKey: 'search.filter_bots', icon: Bot },
+	{ id: 'dms', labelKey: 'search.filter_dms', icon: IconUser },
+	{ id: 'channels', labelKey: 'search.filter_channels', icon: IconHash },
+	{ id: 'explore', labelKey: 'search.filter_explore', icon: IconCompass },
+	{ id: 'bots', labelKey: 'search.filter_bots', icon: IconBot },
 ];
 
 const SearchPanel = ({
@@ -144,7 +144,7 @@ const SearchPanel = ({
 							onCreateNew && (
 								<div className="flex items-center gap-2">
 									<Button type="button" size="sm" onClick={newEntry} className="gap-1.5">
-										<Plus className="h-3.5 w-3.5" />
+										<IconPlus className="h-3.5 w-3.5" />
 										{t('search.new_channel')}
 									</Button>
 								</div>
@@ -197,7 +197,7 @@ const SearchPanel = ({
 						{people.length > 0 && (
 							<Section
 								title={t('search.section_people')}
-								aside={s.isSearchingUsers && <Loader2 className="h-3 w-3 animate-spin text-link" />}
+								aside={s.isSearchingUsers && <IconLoader className="h-3 w-3 animate-spin text-link" />}
 							>
 								{people.map((u) => {
 									const index = indexOfUser(u.id);
@@ -212,7 +212,7 @@ const SearchPanel = ({
 											subtitle={t(`status.${normalizeStatus(u.status)}`)}
 											trailing={
 												s.startingDmId === u.id ? (
-													<Loader2 className="h-4 w-4 animate-spin text-link" />
+													<IconLoader className="h-4 w-4 animate-spin text-link" />
 												) : (
 													<span className="text-xs text-muted-foreground">{t('search.message_user')}</span>
 												)
@@ -229,12 +229,12 @@ const SearchPanel = ({
 									selected={s.selectedIndex === addressIndex}
 									onClick={() => s.messageAddress(address)}
 									onHover={() => s.setSelectedIndex(addressIndex)}
-									leading={<IconAvatar icon={Globe} size={36} className="bg-muted text-muted-foreground" />}
+									leading={<IconAvatar icon={IconGlobe} size={36} className="bg-muted text-muted-foreground" />}
 									title={<span dir="ltr">{formatFederatedAddress(address.name, address.domain)}</span>}
 									subtitle={t('federation.search.hint', { domain: address.domain })}
 									trailing={
 										s.lookingUp ? (
-											<Loader2 className="h-4 w-4 animate-spin text-link" />
+											<IconLoader className="h-4 w-4 animate-spin text-link" />
 										) : (
 											<span className="text-xs text-muted-foreground">{t('search.message_user')}</span>
 										)
@@ -279,7 +279,7 @@ const SearchPanel = ({
 						{(s.filter === 'all' || s.filter === 'explore') && (publicChannels.length > 0 || s.isExploring) && (
 							<Section
 								title={t('search.section_public')}
-								aside={s.isExploring && <Loader2 className="h-3 w-3 animate-spin text-link" />}
+								aside={s.isExploring && <IconLoader className="h-3 w-3 animate-spin text-link" />}
 							>
 								{publicChannels.map((ch) => {
 									const index = indexOf('explore', ch.id);
@@ -290,7 +290,7 @@ const SearchPanel = ({
 											onClick={() => s.joinChannel(ch)}
 											onHover={() => s.setSelectedIndex(index)}
 											leading={<ChannelAvatar id={ch.id} name={ch.name} avatarId={ch.avatar_id} size={36} />}
-											titleIcon={<Compass className="me-1.5 h-3.5 w-3.5 shrink-0 self-center text-link" />}
+											titleIcon={<IconCompass className="me-1.5 h-3.5 w-3.5 shrink-0 self-center text-link" />}
 											title={ch.name}
 											subtitle={ch.description || t('sidebar.members_count', { count: ch.member_count ?? 0 })}
 											trailing={
@@ -305,7 +305,7 @@ const SearchPanel = ({
 													className="h-7 px-2.5 text-xs"
 												>
 													{s.joiningId === ch.id ? (
-														<Loader2 className="h-3 w-3 animate-spin" />
+														<IconLoader className="h-3 w-3 animate-spin" />
 													) : (
 														t('sidebar.join')
 													)}

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { Loader2, Sticker, Trash2 } from 'lucide-react';
+import { IconLoader, IconSticker, IconTrash } from '@cove/icons';
 
 import { ConfirmModal } from '@/components/ConfirmModal';
 import { Button } from '@/components/ui/button';
@@ -23,7 +23,7 @@ export function UserPacksModeration() {
 	const [preview, setPreview] = useState<string | null>(null);
 	const [deleting, setDeleting] = useState<Pack | null>(null);
 
-	if (isLoading) return <Loader2 className="animate-spin text-muted-foreground" />;
+	if (isLoading) return <IconLoader className="animate-spin text-muted-foreground" />;
 	const { user } = splitAdminPacks(data?.items ?? []);
 
 	return (
@@ -40,7 +40,7 @@ export function UserPacksModeration() {
 						<li key={p.id} className="flex items-center gap-3 rounded-xl bg-card p-3">
 							<button type="button" onClick={() => setPreview(p.id)} className="flex min-w-0 flex-1 items-center gap-3 text-start">
 								<span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-muted/40">
-									{p.cover_url ? <StickerImage path={p.cover_url} alt="" size={32} /> : <Sticker className="h-4 w-4 text-muted-foreground" />}
+									{p.cover_url ? <StickerImage path={p.cover_url} alt="" size={32} /> : <IconSticker className="h-4 w-4 text-muted-foreground" />}
 								</span>
 								<span className="min-w-0">
 									<span className="block truncate text-sm font-medium text-foreground">{p.name}</span>
@@ -50,7 +50,7 @@ export function UserPacksModeration() {
 								</span>
 							</button>
 							<Button type="button" size="icon" variant="ghost" className="text-destructive" onClick={() => setDeleting(p)} aria-label={t('admin.packs.delete')}>
-								<Trash2 className="h-4 w-4" />
+								<IconTrash className="h-4 w-4" />
 							</Button>
 						</li>
 					))}

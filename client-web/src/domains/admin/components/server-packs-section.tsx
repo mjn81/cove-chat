@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { ArrowDown, ArrowUp, Image as ImageIcon, Loader2, Plus, Star, Trash2 } from 'lucide-react';
+import { IconArrowDown, IconArrowUp, IconImage, IconLoader, IconPlus, IconStar, IconTrash } from '@cove/icons';
 
 import { ConfirmModal } from '@/components/ConfirmModal';
 import { ModalShell } from '@/components/modal-shell';
@@ -30,7 +30,7 @@ export function ServerPacksSection() {
 	const [managing, setManaging] = useState<string | null>(null);
 	const [deleting, setDeleting] = useState<Pack | null>(null);
 
-	if (isLoading) return <Loader2 className="animate-spin text-muted-foreground" />;
+	if (isLoading) return <IconLoader className="animate-spin text-muted-foreground" />;
 	const { managed } = splitAdminPacks(data?.items ?? []);
 	const fail = (err: unknown) => toast.error(packErrorMessage(err, t));
 
@@ -61,7 +61,7 @@ export function ServerPacksSection() {
 					<p className="text-xs text-muted-foreground">{t('admin.packs.server_hint')}</p>
 				</div>
 				<Button type="button" size="sm" onClick={() => setCreating(true)}>
-					<Plus className="h-4 w-4" />
+					<IconPlus className="h-4 w-4" />
 					{t('admin.packs.create_pack')}
 				</Button>
 			</div>
@@ -69,7 +69,7 @@ export function ServerPacksSection() {
 				{managed.map((p, i) => (
 					<li key={p.id} className="flex flex-wrap items-center gap-3 rounded-xl bg-card p-3">
 						<span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-muted/40">
-							{p.cover_url ? <StickerImage path={p.cover_url} alt="" size={32} /> : <ImageIcon className="h-4 w-4 text-muted-foreground" />}
+							{p.cover_url ? <StickerImage path={p.cover_url} alt="" size={32} /> : <IconImage className="h-4 w-4 text-muted-foreground" />}
 						</span>
 						<div className="min-w-0 flex-1">
 							<div className="truncate text-sm font-medium text-foreground">
@@ -86,20 +86,20 @@ export function ServerPacksSection() {
 							aria-label={t('admin.packs.enabled')}
 						/>
 						<Button type="button" size="icon" variant="ghost" disabled={p.default || !p.enabled || update.isPending} onClick={() => update.mutate({ id: p.id, changes: { default: true } }, { onError: fail })} aria-label={t('admin.packs.make_default')} title={t('admin.packs.make_default')}>
-							<Star className="h-4 w-4" />
+							<IconStar className="h-4 w-4" />
 						</Button>
 						<Button type="button" size="icon" variant="ghost" disabled={i === 0 || update.isPending} onClick={() => move(i, -1)} aria-label={t('admin.packs.move_up')}>
-							<ArrowUp className="h-4 w-4" />
+							<IconArrowUp className="h-4 w-4" />
 						</Button>
 						<Button type="button" size="icon" variant="ghost" disabled={i === managed.length - 1 || update.isPending} onClick={() => move(i, 1)} aria-label={t('admin.packs.move_down')}>
-							<ArrowDown className="h-4 w-4" />
+							<IconArrowDown className="h-4 w-4" />
 						</Button>
 						<Button type="button" size="sm" variant="outline" onClick={() => setManaging(p.id)}>
 							{t('admin.packs.stickers')}
 						</Button>
 						{p.scope === 'server' && (
 							<Button type="button" size="icon" variant="ghost" className="text-destructive" onClick={() => setDeleting(p)} aria-label={t('admin.packs.delete')}>
-								<Trash2 className="h-4 w-4" />
+								<IconTrash className="h-4 w-4" />
 							</Button>
 						)}
 					</li>
@@ -116,7 +116,7 @@ export function ServerPacksSection() {
 							{t('common.cancel')}
 						</Button>
 						<Button type="button" onClick={submit} disabled={!name.trim() || create.isPending}>
-							{create.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
+							{create.isPending && <IconLoader className="h-4 w-4 animate-spin" />}
 							{t('stickers.manager.create')}
 						</Button>
 					</>

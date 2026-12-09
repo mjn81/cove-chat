@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
+import { IconChevronDown, IconChevronLeft, IconChevronRight } from '@cove/icons';
 import { useTranslation } from 'react-i18next';
 import { useLayoutDirection } from '@/lib/use-layout-direction';
 
@@ -131,7 +131,7 @@ export function Calendar({ value, onSelect, min, max, defaultMonth, autoFocus, c
 				<>
 					<div className="mb-2 flex items-center justify-between gap-1">
 						<button type="button" className={NAV_BTN} aria-label={t('common.prev_month')} disabled={prevDisabled} onClick={() => setActive(clampDay(addMonths(active, -1), min, max))}>
-							<ChevronLeft aria-hidden="true" />
+							<IconChevronLeft aria-hidden="true" />
 						</button>
 						<button
 							type="button"
@@ -141,10 +141,10 @@ export function Calendar({ value, onSelect, min, max, defaultMonth, autoFocus, c
 							onClick={openMonthView}
 						>
 							<span>{formatMonthYear(locale, active)}</span>
-							<ChevronDown className="size-3.5 text-muted-foreground" aria-hidden="true" />
+							<IconChevronDown className="size-3.5 text-muted-foreground" aria-hidden="true" />
 						</button>
 						<button type="button" className={NAV_BTN} aria-label={t('common.next_month')} disabled={nextDisabled} onClick={() => setActive(clampDay(addMonths(active, 1), min, max))}>
-							<ChevronRight aria-hidden="true" />
+							<IconChevronRight aria-hidden="true" />
 						</button>
 					</div>
 					<div ref={gridRef} role="grid" aria-label={formatMonthYear(locale, active)} onKeyDown={onGridKeyDown}>
@@ -199,11 +199,11 @@ export function Calendar({ value, onSelect, min, max, defaultMonth, autoFocus, c
 				<>
 					<div className="mb-2 flex items-center justify-between gap-1">
 						<button type="button" className={NAV_BTN} aria-label={t('common.prev_year')} disabled={monthDisabled(pickerYear - 1, 11) && monthDisabled(pickerYear - 1, 0)} onClick={() => setPickerYear((y) => y - 1)}>
-							<ChevronLeft aria-hidden="true" />
+							<IconChevronLeft aria-hidden="true" />
 						</button>
 						<span className="font-medium" aria-live="polite">{formatNumber(locale, pickerYear)}</span>
 						<button type="button" className={NAV_BTN} aria-label={t('common.next_year')} disabled={monthDisabled(pickerYear + 1, 0) && monthDisabled(pickerYear + 1, 11)} onClick={() => setPickerYear((y) => y + 1)}>
-							<ChevronRight aria-hidden="true" />
+							<IconChevronRight aria-hidden="true" />
 						</button>
 					</div>
 					<div role="group" aria-label={t('common.choose_month_year')} className="grid grid-cols-3 gap-1">

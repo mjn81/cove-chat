@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { User, Users, Shield, Palette, Bell, LogOut, Mic, HardDrive, ServerCog, Smile, Bot } from 'lucide-react';
+import { IconBell, IconBot, IconHardDrive, IconLogout, IconMic, IconPalette, IconServerCog, IconShield, IconSmile, IconUser, IconUsers } from '@cove/icons';
 import { useAuthStore } from '@/store/store';
 import { TabButton } from './TabButton';
 import type { SettingsTab } from './types';
@@ -33,14 +33,14 @@ export const Sidebar = ({ activeTab, setActiveTab, isMobile }: SidebarProps) => 
 						<TabButton
 							id="account"
 							label={t('settings.my_account')}
-							icon={User}
+							icon={IconUser}
 							activeTab={activeTab}
 							setActiveTab={setActiveTab}
 						/>
 						<TabButton
 							id="friends"
 							label={t('settings_nav.friends')}
-							icon={Users}
+							icon={IconUsers}
 							activeTab={activeTab}
 							setActiveTab={setActiveTab}
 							badge={incomingRequests.length > 0 ? incomingRequests.length : undefined}
@@ -48,7 +48,7 @@ export const Sidebar = ({ activeTab, setActiveTab, isMobile }: SidebarProps) => 
 						<TabButton
 							id="privacy"
 							label={t('settings.privacy')}
-							icon={Shield}
+							icon={IconShield}
 							activeTab={activeTab}
 							setActiveTab={setActiveTab}
 						/>
@@ -63,14 +63,14 @@ export const Sidebar = ({ activeTab, setActiveTab, isMobile }: SidebarProps) => 
 						<TabButton
 							id="appearance"
 							label={t('settings.appearance')}
-							icon={Palette}
+							icon={IconPalette}
 							activeTab={activeTab}
 							setActiveTab={setActiveTab}
 						/>
 						<TabButton
 							id="emoji"
 							label={t('emoji.settings.tab')}
-							icon={Smile}
+							icon={IconSmile}
 							activeTab={activeTab}
 							setActiveTab={setActiveTab}
 						/>
@@ -78,7 +78,7 @@ export const Sidebar = ({ activeTab, setActiveTab, isMobile }: SidebarProps) => 
 							<TabButton
 								id="bots"
 								label={t('settings.bots')}
-								icon={Bot}
+								icon={IconBot}
 								activeTab={activeTab}
 								setActiveTab={setActiveTab}
 							/>
@@ -86,21 +86,21 @@ export const Sidebar = ({ activeTab, setActiveTab, isMobile }: SidebarProps) => 
 						<TabButton
 							id="notifications"
 							label={t('settings.notifications')}
-							icon={Bell}
+							icon={IconBell}
 							activeTab={activeTab}
 							setActiveTab={setActiveTab}
 						/>
 						<TabButton
 							id="voice"
 							label={t('settings.voice_video')}
-							icon={Mic}
+							icon={IconMic}
 							activeTab={activeTab}
 							setActiveTab={setActiveTab}
 						/>
 						<TabButton
 							id="storage"
 							label={t('settings.storage')}
-							icon={HardDrive}
+							icon={IconHardDrive}
 							activeTab={activeTab}
 							setActiveTab={setActiveTab}
 						/>
@@ -117,7 +117,7 @@ export const Sidebar = ({ activeTab, setActiveTab, isMobile }: SidebarProps) => 
 							<TabButton
 								id="admin"
 								label={t('admin.title')}
-								icon={ServerCog}
+								icon={IconServerCog}
 								activeTab={activeTab}
 								setActiveTab={setActiveTab}
 							/>
@@ -131,7 +131,7 @@ export const Sidebar = ({ activeTab, setActiveTab, isMobile }: SidebarProps) => 
 						onClick={() => setShowLogoutConfirm(true)}
 						className="w-full flex items-center gap-2.5 px-3 py-1.5 rounded-md text-destructive hover:bg-destructive/10 transition-all text-sm font-medium cursor-pointer select-none"
 					>
-						<LogOut size={18} className="pointer-events-none shrink-0" />
+						<IconLogout size={18} className="pointer-events-none shrink-0" />
 						<span className="pointer-events-none">{t('settings.logout')}</span>
 					</button>
 

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Lock, Globe, Camera, X, Loader2 } from 'lucide-react';
+import { IconCamera, IconClose, IconGlobe, IconLoader, IconLock } from '@cove/icons';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -107,7 +107,7 @@ export default function NewChannelModal({ onClose }: NewChannelModalProps) {
 							disabled={loading || !name.trim()}
 							onClick={handleCreateChannel}
 						>
-							{loading ? <Loader2 size={16} className="animate-spin" /> : t('channel.create')}
+							{loading ? <IconLoader size={16} className="animate-spin" /> : t('channel.create')}
 						</Button>
 					</>
 				}
@@ -138,10 +138,10 @@ export default function NewChannelModal({ onClose }: NewChannelModalProps) {
 										title={t('channel.new.upload_avatar')}
 									>
 										{uploadingAvatar ? (
-											<Loader2 size={18} className="animate-spin" />
+											<IconLoader size={18} className="animate-spin" />
 										) : (
 											<>
-												<Camera size={18} />
+												<IconCamera size={18} />
 												<span className="mt-0.5 text-[9px] font-semibold">
 													{t('channel.new.photo')}
 												</span>
@@ -160,7 +160,7 @@ export default function NewChannelModal({ onClose }: NewChannelModalProps) {
 											className="absolute -end-1 -top-1 cursor-pointer rounded-full bg-destructive p-0.5 text-destructive-foreground hover:opacity-90"
 											title={t('channel.new.remove_photo')}
 										>
-											<X size={12} />
+											<IconClose size={12} />
 										</button>
 									)}
 								</div>
@@ -202,9 +202,9 @@ export default function NewChannelModal({ onClose }: NewChannelModalProps) {
 								>
 									<div className="flex items-center gap-3">
 										{isPrivate ? (
-											<Lock size={18} className="text-destructive" />
+											<IconLock size={18} className="text-destructive" />
 										) : (
-											<Globe size={18} className="text-success" />
+											<IconGlobe size={18} className="text-success" />
 										)}
 										<Switch
 											checked={isPrivate}

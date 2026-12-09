@@ -1,10 +1,10 @@
-import type { LucideIcon } from 'lucide-react';
+import { type CoveIcon } from '@cove/icons';
 import type { SettingsTab } from './types';
 
 interface TabButtonProps {
 	id: SettingsTab;
 	label: string;
-	icon: LucideIcon;
+	icon: CoveIcon;
 	activeTab: SettingsTab;
 	setActiveTab: (id: SettingsTab) => void;
 	badge?: number | string;
