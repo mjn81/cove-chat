@@ -121,7 +121,7 @@ export const ForwardModal: React.FC<ForwardModalProps> = ({ messages = [], outgo
 				</div>
 			}
 		>
-			<div className="border-b border-border bg-muted p-4">
+			<div className="border-b border-border bg-muted px-6 py-3">
 				<div className="relative">
 					<IconSearch
 						className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground"
@@ -142,7 +142,7 @@ export const ForwardModal: React.FC<ForwardModalProps> = ({ messages = [], outgo
 				</div>
 			</div>
 
-			<div className="max-h-[300px] space-y-1 overflow-y-auto p-2">
+			<div className="max-h-[300px] space-y-1 overflow-y-auto px-3 py-1">
 				{filteredChannels.map((channel) => {
 					const isSelected = selectedIds.includes(channel.id);
 					const isDM = isDirectMessage(channel);
@@ -154,15 +154,16 @@ export const ForwardModal: React.FC<ForwardModalProps> = ({ messages = [], outgo
 						<ListRow
 							key={channel.id}
 							selected={isSelected}
+							className="rounded-lg px-3 py-2"
 							onClick={() => handleToggle(channel.id)}
 							leading={
 								isSavedChannel(channel) ? (
-									<SavedAvatar size={36} />
+									<SavedAvatar size={40} />
 								) : (
 									<Avatar
 										userId={otherId}
 										avatarId={isDM ? channel.member_avatars?.[otherId] : undefined}
-										size={36}
+										size={40}
 									/>
 								)
 							}
