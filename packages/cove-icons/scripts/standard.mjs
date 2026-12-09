@@ -125,3 +125,18 @@ function absoluteStart(d) {
   return `M${m[1]} ${m[2]}${implicit ? 'l' : ''}${rest}`
 }
 export const isFilled = (nodes) => nodes.some(([, a]) => a.fill === 'currentColor')
+
+/**
+ * Paths to emit for an icon: a glyph that is entirely filled is one filled path, a plain stroke icon is one stroke path, and a
+ * mixed icon (an outline plus small filled dots: palette, key, tag) is a stroke path followed by a filled path. Filling the
+ * outline too would turn the whole glyph into a solid blob with the dots lost inside it.
+ */
+export function pathGroups(nodes) {
+  const filled = nodes.filter(([, a]) => a.fill === 'currentColor')
+  if (filled.length === 0) return [{ filled: false, d: iconPathData(nodes) }]
+  if (filled.length === nodes.length) return [{ filled: true, d: iconPathData(filled) }]
+  return [
+    { filled: false, d: iconPathData(nodes.filter(([, a]) => a.fill !== 'currentColor')) },
+    { filled: true, d: iconPathData(filled) },
+  ]
+}

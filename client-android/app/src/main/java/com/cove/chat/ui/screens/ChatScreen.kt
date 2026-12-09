@@ -271,6 +271,7 @@ fun ChatScreen(
     var showMembers by remember { mutableStateOf(false) }
     var showProfile by remember { mutableStateOf(false) }
     var showExport by remember { mutableStateOf(false) }
+    var showFilesDlg by remember { mutableStateOf(false) }
     var exportMenuOpen by remember { mutableStateOf(false) }
     var forwardMsgs by remember { mutableStateOf<List<Message>>(emptyList()) }
     var showSettings by remember { mutableStateOf(false) }
@@ -1064,6 +1065,7 @@ fun ChatScreen(
                     CoveIconButton(CoveStyledIcons.MoreVertical, "Bot chat options", { botMenuOpen = true }, size = 48.dp, iconSize = 21.dp)
                     DropdownMenu(expanded = botMenuOpen, onDismissRequest = { botMenuOpen = false }) {
                         DropdownMenuItem(text = { Text(if (chatMuted) "Unmute" else "Mute…") }, onClick = { botMenuOpen = false; if (chatMuted) saveMute(null, unmute = true) else muteSheet = true })
+                        DropdownMenuItem(text = { Text("Files") }, onClick = { botMenuOpen = false; showFilesDlg = true })
                         DropdownMenuItem(text = { Text("Export chat") }, onClick = { botMenuOpen = false; showExport = true })
                         DropdownMenuItem(text = { Text("Clear history") }, onClick = { botMenuOpen = false; botConfirm = "clear" })
                         DropdownMenuItem(text = { Text("Remove conversation") }, onClick = { botMenuOpen = false; botConfirm = "remove" })
@@ -1075,6 +1077,7 @@ fun ChatScreen(
                     CoveIconButton(CoveStyledIcons.MoreVertical, "Chat options", { exportMenuOpen = true }, size = 48.dp, iconSize = 21.dp)
                     DropdownMenu(expanded = exportMenuOpen, onDismissRequest = { exportMenuOpen = false }) {
                         DropdownMenuItem(text = { Text(if (chatMuted) "Unmute" else "Mute…") }, onClick = { exportMenuOpen = false; if (chatMuted) saveMute(null, unmute = true) else muteSheet = true })
+                        DropdownMenuItem(text = { Text("Files") }, onClick = { exportMenuOpen = false; showFilesDlg = true })
                         DropdownMenuItem(text = { Text("Export chat") }, onClick = { exportMenuOpen = false; showExport = true })
                     }
                 }
@@ -1082,6 +1085,7 @@ fun ChatScreen(
                 if (isSaved) Box {
                     CoveIconButton(CoveStyledIcons.MoreVertical, "Saved Messages options", { savedMenuOpen = true }, size = 48.dp, iconSize = 21.dp)
                     DropdownMenu(expanded = savedMenuOpen, onDismissRequest = { savedMenuOpen = false }) {
+                        DropdownMenuItem(text = { Text("Files") }, onClick = { savedMenuOpen = false; showFilesDlg = true })
                         DropdownMenuItem(text = { Text("Clear history") }, onClick = { savedMenuOpen = false; botConfirm = "clear" })
                     }
                 }
@@ -1444,6 +1448,10 @@ fun ChatScreen(
     }
     if (muteSheet && !showProfile) MuteSheet(onDismiss = { muteSheet = false }, onPick = { d -> saveMute(d) })
     if (showExport) channel?.let { ch -> com.cove.chat.ui.screens.ExportChatDialog(ch, me, onDismiss = { showExport = false }) }
+    // Files straight from the chat menu: the shared files list on its Files tab (web reaches it from the header in two clicks too).
+    if (showFilesDlg) channel?.let { ch ->
+        ChannelFilesDialog(ch, onDismiss = { showFilesDlg = false }, onJump = { id -> showFilesDlg = false; pendingJump = id }, initialTab = com.cove.chat.data.model.SharedTab.Files)
+    }
     if (showProfile) {
         val peer = channel?.members?.firstOrNull { it != me }
         if (isDm && peer != null) {
@@ -1844,7 +1852,9 @@ private fun MessageRow(
         val placement = when {
             bleed -> com.cove.chat.ui.components.MetaPlacement.None
             // A link preview card hangs under the text: the time and ticks go to the row under the card, not up on the text line.
-            claim == null && plainTextFlow && m.type == "text" && m.preview == null -> com.cove.chat.ui.components.MetaPlacement.Flow
+            // An invite link in the text gets a Join card under it, so the same goes: the card is part of the main content, and a
+            // time tucked "after the last line" would be placed over the card's button.
+            claim == null && plainTextFlow && m.type == "text" && m.preview == null && InviteLinks.code(text) == null -> com.cove.chat.ui.components.MetaPlacement.Flow
             else -> com.cove.chat.ui.components.MetaPlacement.Row
         }
         val metaColor = if (claim == com.cove.chat.ui.components.BubbleClaim.Bare) c.textMuted else com.cove.chat.ui.components.bubbleMetaColor(c, own)

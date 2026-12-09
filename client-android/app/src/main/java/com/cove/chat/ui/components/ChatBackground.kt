@@ -245,6 +245,25 @@ fun Modifier.chatCard(shape: androidx.compose.ui.graphics.Shape, alpha: Float = 
 }
 
 /**
+ * Colour stops of the clearing: solid to 45% of the radius, then the alpha falls along a smootherstep curve over many stops.
+ * Two linear stops leave a visible kink where the fade starts and a coarse 8-bit step per ring on a dark base; an eased curve
+ * with a stop every few percent has no kink and changes alpha by well under one level between neighbouring rings.
+ */
+internal fun clearingStops(base: Color): Array<Pair<Float, Color>> {
+    val solid = 0.45f
+    val steps = 24
+    return Array(steps + 2) { i ->
+        if (i == 0) 0f to base
+        else {
+            val t = (i - 1) / steps.toFloat()
+            val pos = solid + (1f - solid) * t
+            val e = t * t * t * (t * (t * 6f - 15f) + 10f)
+            pos to base.copy(alpha = 1f - e)
+        }
+    }
+}
+
+/**
  * Fades the wallpaper pattern out in a soft elliptical clearing behind centre text (the empty chat pane, the start-of-chat
  * block): the base colour is solid over the middle ~45% and feathers to nothing at the edge, about 420 x 260 dp, so the
  * text sits on the clean base instead of on a card.
@@ -259,7 +278,7 @@ fun Modifier.wallpaperClearing(): Modifier {
         val cx = size.width / 2f
         val cy = size.height / 2f
         val brush = Brush.radialGradient(
-            0f to base, 0.6f to base, 1f to base.copy(alpha = 0f), center = androidx.compose.ui.geometry.Offset.Zero, radius = rx
+            colorStops = clearingStops(base), center = androidx.compose.ui.geometry.Offset.Zero, radius = rx
         )
         withTransform({
             translate(cx, cy)

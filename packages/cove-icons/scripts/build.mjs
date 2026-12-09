@@ -8,7 +8,7 @@ import SvgPath from 'svgpath'
 import { buildAll } from './compose.mjs'
 import { toPathData, strokeWidth } from './geom.mjs'
 import { LUCIDE, MATERIAL } from './mapping.mjs'
-import { standardIcons, iconPathData, isFilled } from './standard.mjs'
+import { standardIcons, pathGroups } from './standard.mjs'
 
 const here = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'))
 const PKG = path.resolve(here, '..')
@@ -59,11 +59,12 @@ for (const [tbl, m] of [['lucide', LUCIDE], ['material', MATERIAL]])
 
 // Standard style: Lucide's stroke icons (nodes) for the same ids.
 const std = standardIcons([...ids])
-const stdAttr = (nodes) => (isFilled(nodes) ? 'fill="currentColor" ' : 'fill="none" ')
+// The root never fills: nodes that want a fill (dots, filled glyphs) carry their own fill attribute.
+const stdAttr = () => 'fill="none" '
 const stdSvg = (id) => {
   const { nodes } = std.get(id)
   const kids = nodes.map(([t, a]) => `<${t} ${Object.entries(a).map(([k, v]) => `${k}="${v}"`).join(' ')}/>`).join('')
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" ${stdAttr(nodes)}stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${kids}</svg>\n`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" ${stdAttr()}stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${kids}</svg>\n`
 }
 
 // ---- 2. emitters ------------------------------------------------------------------------------
@@ -217,7 +218,16 @@ files.set(OUT_KOTLIN, kt)
 // ---- Standard style on Android: stroke VectorDrawables (ic_cove_std_*) and CoveStandardIcons (stroke ImageVectors) ----
 for (const i of icons) {
   const { nodes } = std.get(i.id)
-  const filled = isFilled(nodes)
+  const paths = pathGroups(nodes)
+    .map(
+      (g) => `    <path${g.filled ? '\n        android:fillColor="@android:color/white"' : ''}
+        android:strokeColor="@android:color/white"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="${g.d}" />`,
+    )
+    .join('\n')
   files.set(
     path.join(OUT_DRAWABLE, `ic_cove_std_${snake(i.id)}.xml`),
     `<?xml version="1.0" encoding="utf-8"?>
@@ -228,12 +238,7 @@ for (const i of icons) {
     android:viewportWidth="24"
     android:viewportHeight="24"${i.dir ? '\n    android:autoMirrored="true"' : ''}
     android:tint="?attr/colorControlNormal">
-    <path${filled ? '\n        android:fillColor="@android:color/white"' : ''}
-        android:strokeColor="@android:color/white"
-        android:strokeWidth="2"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:pathData="${iconPathData(nodes)}" />
+${paths}
 </vector>
 `,
   )
@@ -258,9 +263,13 @@ object CoveStandardIcons {
 `
 for (const i of icons) {
   const P = pascal(i.id)
-  const filled = isFilled(std.get(i.id).nodes)
-  ktStd += `    val ${P}: ImageVector by lazy(LazyThreadSafetyMode.PUBLICATION) {\n        coveStdIcon("${P}"${i.dir ? ', autoMirror = true' : ''}${filled ? ', filled = true' : ''}) {\n`
-  for (const line of kotlinPath(iconPathData(std.get(i.id).nodes))) ktStd += `            ${line}\n`
+  const groups = pathGroups(std.get(i.id).nodes)
+  ktStd += `    val ${P}: ImageVector by lazy(LazyThreadSafetyMode.PUBLICATION) {\n        coveStdIcon("${P}"${i.dir ? ', autoMirror = true' : ''}) {\n`
+  for (const g of groups) {
+    ktStd += `            stdPath(filled = ${g.filled}) {\n`
+    for (const line of kotlinPath(g.d)) ktStd += `                ${line}\n`
+    ktStd += `            }\n`
+  }
   ktStd += `        }\n    }\n\n`
 }
 ktStd = ktStd.replace(/\n\n$/, '\n')
@@ -269,8 +278,7 @@ ktStd += `}
 private inline fun coveStdIcon(
     name: String,
     autoMirror: Boolean = false,
-    filled: Boolean = false,
-    pathBuilder: PathBuilder.() -> Unit,
+    body: ImageVector.Builder.() -> Unit,
 ): ImageVector =
     ImageVector.Builder(
         name = "CoveStandard.$name",
@@ -279,14 +287,19 @@ private inline fun coveStdIcon(
         viewportWidth = 24f,
         viewportHeight = 24f,
         autoMirror = autoMirror,
-    ).path(
+    ).apply(body).build()
+
+/** One stroked path; \`filled\` also fills it (the small dots of palette, key and tag are separate filled paths). */
+private fun ImageVector.Builder.stdPath(filled: Boolean, pathBuilder: PathBuilder.() -> Unit) {
+    path(
         fill = if (filled) SolidColor(Color.Black) else null,
         stroke = SolidColor(Color.Black),
         strokeLineWidth = 2f,
         strokeLineCap = StrokeCap.Round,
         strokeLineJoin = StrokeJoin.Round,
         pathBuilder = pathBuilder,
-    ).build()
+    )
+}
 `
 files.set(path.join(KOTLIN_DIR, 'CoveStandardIcons.kt'), ktStd)
 
