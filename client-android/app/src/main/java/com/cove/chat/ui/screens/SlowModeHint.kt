@@ -44,18 +44,18 @@ fun rememberSlowModeRemaining(deadline: Long): Int {
 
 /**
  * The line above the composer of a chat in slow mode: "Slow mode: 30s" and, while a plain member has to wait, the
- * countdown. Owners and admins see only the interval.
+ * countdown. Owners and admins see the interval and that they are exempt.
  */
 @Composable
-fun SlowModeHint(intervalSeconds: Int, remainingSeconds: Int, modifier: Modifier = Modifier) {
+fun SlowModeHint(intervalSeconds: Int, remainingSeconds: Int, modifier: Modifier = Modifier, exempt: Boolean = false) {
     val c = CoveTheme.extendedColors
     Row(modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(CoveStyledIcons.Clock, null, tint = c.textMuted, modifier = Modifier.size(14.dp))
         Text(
-            "Slow mode: " + SlowModeLogic.intervalLabel(intervalSeconds), color = c.textMuted, style = CoveType.caption,
+            "Slow mode: " + SlowModeLogic.intervalLabel(intervalSeconds) + if (exempt) " · you are exempt as an admin" else "", color = c.textMuted, style = CoveType.caption,
             modifier = Modifier.padding(start = 6.dp)
         )
-        if (remainingSeconds > 0) Text(
+        if (!exempt && remainingSeconds > 0) Text(
             " · " + SlowModeLogic.countdownLabel(remainingSeconds), color = c.textPrimary, style = CoveType.caption
         )
     }

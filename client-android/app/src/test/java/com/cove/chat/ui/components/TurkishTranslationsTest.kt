@@ -75,7 +75,7 @@ class TurkishTranslationsTest {
             "Shared with 2 servers", "Shared with other servers: b.fed.test", "Archived (3)", "and 3 more",
             "bob is typing", "bob and amy are typing", "5 people are typing", "Pinned 2/5", "3 of 12", "bob pinned a message", "Link preview: Example",
             "3 new messages", "3 new", "Seen by 5 people", "Seen by bob",
-            "Slow mode: 30s", "Slow mode is on: wait 30 seconds before sending again",
+            "Slow mode: 30s", "Slow mode: 30s · you are exempt as an admin", "Slow mode is on: wait 30 seconds before sending again", "5 members · Private", "5 stickers",
             "3 votes", "3 voters", "Option 2", "📊 Poll: Where?", "Send GIF: happy cat",
             "Reading messages: 12", "Saving attachments: 3 (1.5 MB)", "Messages: 5, attachments: 2", "Attachments left out (size limit or failed download): 2",
         )

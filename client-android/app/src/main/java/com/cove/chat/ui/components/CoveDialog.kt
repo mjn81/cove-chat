@@ -52,6 +52,8 @@ fun CoveDialog(
     container: Color = Color.Unspecified,
     border: Color = Color.Unspecified,
     titleColor: Color = Color.Unspecified,
+    /** Space before the title text (24dp where the content below uses 24dp edge alignment). */
+    titleStart: Dp = Spacing.lg,
     footerContainer: Color = Color.Unspecified,
     footer: (@Composable RowScope.() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
@@ -87,7 +89,7 @@ fun CoveDialog(
         ) {
             if (title != null) {
                 Row(
-                    Modifier.fillMaxWidth().padding(start = Spacing.lg, top = Spacing.xs, bottom = Spacing.xs, end = Spacing.sm),
+                    Modifier.fillMaxWidth().padding(start = titleStart, top = Spacing.xs, bottom = Spacing.xs, end = Spacing.sm),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(

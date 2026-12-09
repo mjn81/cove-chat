@@ -24,6 +24,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -36,7 +37,9 @@ import com.cove.chat.ui.theme.Spacing
 
 /** One big labelled action in the attachment sheet. */
 /** [tint] gives the action its own solid colour (Telegram-style tile); null uses the sheet's single accent. */
-class AttachAction(val icon: ImageVector, val label: String, val tint: Color? = null, val run: () -> Unit)
+class AttachAction(val icon: ImageVector, val label: String, val tint: Color? = null, val run: () -> Unit, val enabled: Boolean = true) {
+    constructor(icon: ImageVector, label: String, run: () -> Unit) : this(icon, label, null, run, true)
+}
 
 /**
  * Bottom sheet with a grid of large labelled attachment actions (min 88dp cells, 56dp round icons), shared by the
@@ -53,7 +56,7 @@ fun AttachmentSheet(actions: List<AttachAction>, container: Color, accent: Color
         ) {
             items(actions) { a ->
                 Column(
-                    Modifier.clip(CoveShapes.inset).clickable { onDismiss(); a.run() }.padding(Spacing.sm).heightIn(min = 88.dp),
+                    Modifier.clip(CoveShapes.inset).alpha(if (a.enabled) 1f else 0.4f).clickable(enabled = a.enabled) { onDismiss(); a.run() }.padding(Spacing.sm).heightIn(min = 88.dp),
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center
                 ) {
                     Box(Modifier.size(56.dp).clip(CircleShape).background(a.tint ?: accent.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {

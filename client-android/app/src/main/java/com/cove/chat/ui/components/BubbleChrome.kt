@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.vector.PathParser
@@ -113,20 +114,24 @@ object BubbleGeometry {
     val GroupGap: Dp = 6.dp
     val BlockGap: Dp = 10.dp
 
+    /** The bottom corner that carries the tail is an ellipse, horizontal x vertical (fitted to Telegram iOS). */
+    const val TailRx = 15.61f
+    const val TailRy = 17.82f
+
     /** True when the side bubbles of this sender line up on is the physical right edge. */
     fun lineupRight(own: Boolean, layoutDirection: LayoutDirection): Boolean = own == (layoutDirection == LayoutDirection.Ltr)
 
     /**
      * Corner radii in dp as `[topLeft, topRight, bottomRight, bottomLeft]` (physical corners): 15 everywhere, 6 on the
-     * line-up side where the bubble touches its neighbour above (grouped) and below, and a square bottom corner on the
-     * line-up side where the tail is.
+     * line-up side where the bubble touches its neighbour above (grouped) and below, and [TailRx] (horizontal; the
+     * vertical radius is [TailRy], see [BubbleShape]) on the bottom corner of the line-up side where the tail is.
      */
     fun radii(own: Boolean, grouped: Boolean, tail: Boolean, layoutDirection: LayoutDirection): FloatArray {
         val r = Radius.value
         val s = SmallRadius.value
         val right = lineupRight(own, layoutDirection)
         val top = if (grouped) s else r
-        val bottom = if (tail) 0f else s
+        val bottom = if (tail) TailRx else s
         return if (right) floatArrayOf(r, top, bottom, r) else floatArrayOf(top, r, r, bottom)
     }
 }
@@ -136,22 +141,33 @@ object BubbleGeometry {
 data class BubbleShape(val own: Boolean, val grouped: Boolean, val tail: Boolean) : Shape {
     override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
         val k = BubbleGeometry.radii(own, grouped, tail, layoutDirection)
-        fun r(i: Int) = CornerRadius(k[i] * density.density)
+        val right = BubbleGeometry.lineupRight(own, layoutDirection)
+        val tailCorner = if (tail) (if (right) 2 else 3) else -1
+        fun r(i: Int) = CornerRadius(k[i] * density.density, (if (i == tailCorner) BubbleGeometry.TailRy else k[i]) * density.density)
         return Outline.Rounded(RoundRect(0f, 0f, size.width, size.height, r(0), r(1), r(2), r(3)))
     }
 }
 
 /**
- * The smooth curved tail of the last bubble of a sender's block (web `BubbleTail.tsx`, same path): the bubble's square
- * bottom corner sweeps out in one concave curve into a small hook. Drawn for the physical right side, x = 0 is the
- * bubble's edge (the flat edge starts 1 unit inside it so no seam shows) and y = 20 its bottom edge; the left side
- * mirrors it. A 10 x 20 box, in dp. Built once.
+ * The tail of the last bubble of a sender's block, the same path as web `BubbleTail.tsx` (fitted numerically to Telegram iOS,
+ * client-web/scripts/fit-tail.mjs). The bubble's side edge stays straight down to about 7.5dp above the bottom, curves out into
+ * a small rounded tip that sits on the bottom line 5.8dp outside the edge, and the underside rises back into the bubble's own
+ * elliptical bottom corner ([BubbleGeometry.TailRx] x [BubbleGeometry.TailRy]) where the two share a tangent.
+ *
+ * Drawn for the physical right side; the left side mirrors it. Box: 19 x 22dp, viewBox `-12 0 19 22`, so x = 0 is the bubble's
+ * side edge (the box starts 12 inside it and ends 7 outside), y = 22 its bottom edge. Fill = bubble colour; the part that
+ * reaches into the bubble is the same colour so no seam shows, and the shadow is clipped at the box's inner and top edges.
  */
 object BubbleTailPaths {
-    private const val SHAPE_D = "M-1 0H0C0 8.6 2.4 14.9 7.2 18.3C7.9 18.8 8.5 19.2 8.6 19.5C8.7 19.85 8.4 20 7.9 20H-1Z"
+    private const val SHAPE_D =
+        "M-14.5 -8H0V14.47C0 16.01 2.34 21.95 5.76 21.97C7.77 21.98 1.62 21.93 0.27 21.74C-7.3 20.69 -5.47 18.17 -8.14 19.83A15.61 17.82 0 0 1 -14.5 21.96Z"
     val SHAPE: Path by lazy { PathParser().parsePathString(SHAPE_D).toPath() }
-    const val HEIGHT = 20f
-    const val WIDTH = 10f
+    const val HEIGHT = 22f
+    const val WIDTH = 19f
+    /** The box starts this far inside the bubble's side edge (viewBox x = -12). */
+    const val INSET = 12f
+    /** How far the box reaches past the bubble's side edge. */
+    const val OUTSET = 7f
 }
 
 /**
@@ -176,8 +192,11 @@ fun Modifier.bubbleSurface(shape: BubbleShape, fill: Color, shadow: Color): Modi
         }
         drawPath(path, fill)
         if (tail != null) withTransform({ translate(tailX, tailY); scale(tailSx, d, Offset.Zero) }) {
-            translate(0f, 1f) { drawPath(tail, haze) }
-            drawPath(tail, fill)
+            // The box: clipped on its inner and top sides (where the path reaches into the bubble), open outwards and down.
+            clipRect(-BubbleTailPaths.INSET, 0f, BubbleTailPaths.OUTSET + 6f, BubbleTailPaths.HEIGHT + 6f) {
+                translate(0f, 1f) { drawPath(tail, haze) }
+                drawPath(tail, fill)
+            }
         }
     }
 }

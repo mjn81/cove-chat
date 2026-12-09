@@ -271,7 +271,9 @@ fun ChatInputBar(
                 AttachAction(CoveStyledIcons.Music, "Audio", Color(0xFFEC86AE), onPickAudio),
                 AttachAction(CoveStyledIcons.FileText, "Document / File", Color(0xFF4FC9BA), onPickFile),
                 AttachAction(CoveStyledIcons.Video, "Video message", Color(0xFFA594F9), onVideo),
-                onPoll?.let { AttachAction(CoveStyledIcons.Poll, "Poll", Color(0xFFF2A45B), it) }
+                onPoll?.let { AttachAction(CoveStyledIcons.Poll, "Poll", Color(0xFFF2A45B), it) },
+                // Only where scheduling exists; greyed out until there is text to schedule.
+                onSchedule?.let { AttachAction(CoveStyledIcons.Clock, "Schedule message", Color(0xFF8E9AAF), it, enabled = hasText) }
             ),
             container = palette.popover, accent = palette.accent, labelColor = palette.text, onDismiss = { sheetOpen = false }
         )
@@ -361,45 +363,35 @@ fun ChatInputBar(
                     )
                 }
                 if (sendT > 0f) {
-                    // Send and its options read as one control (web `send-split`): one pill, parts clipped by it so a press
-                    // never spills out. Without scheduling (edits, attachments, Whisper) it is the plain send button.
-                    val split = onSchedule != null && !recording
+                    // A plain round button. Long-pressing it opens the Schedule menu (not while recording, and only where
+                    // scheduling exists: edits, attachments, Whisper and shared chats have none).
+                    val canSchedule = onSchedule != null && !recording
                     val sendActive = canSend || recording
                     val tint = if (sendActive || slowModeWaitSeconds == 0) c.link else palette.muted
-                    Row(
+                    Box(
                         Modifier.graphicsLayer { alpha = sendT; scaleX = 0.5f + 0.5f * sendT; scaleY = 0.5f + 0.5f * sendT }
-                            .height(44.dp).clip(CircleShape).background(c.link.copy(alpha = if (split) 0.16f else 0f)),
-                        verticalAlignment = Alignment.CenterVertically
+                            .height(44.dp).widthIn(min = 44.dp).clip(CircleShape)
+                            .padding(horizontal = if (slowModeWaitSeconds > 0 && !recording) 8.dp else 0.dp)
+                            .alpha(if (sendActive) 1f else 0.5f)
+                            .combinedClickable(
+                                enabled = showSend && (sendActive || (canSchedule && hasText)),
+                                role = androidx.compose.ui.semantics.Role.Button,
+                                onClickLabel = t(if (recording) "Send voice message" else "Send message"),
+                                onClick = {
+                                    if (!sendActive) return@combinedClickable
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    if (recording) onFinishRecording() else onSend()
+                                },
+                                onLongClickLabel = if (canSchedule) t("Schedule message") else null,
+                                onLongClick = if (canSchedule) ({
+                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    scheduleMenu = true
+                                }) else null
+                            ),
+                        contentAlignment = Alignment.Center
                     ) {
-                        Box(
-                            Modifier.fillMaxHeight().widthIn(min = 44.dp).padding(horizontal = if (slowModeWaitSeconds > 0 && !recording) 8.dp else 0.dp)
-                                .alpha(if (sendActive) 1f else 0.5f)
-                                .combinedClickable(
-                                    enabled = showSend && sendActive,
-                                    role = androidx.compose.ui.semantics.Role.Button,
-                                    onClickLabel = t(if (recording) "Send voice message" else "Send message"),
-                                    onClick = {
-                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                        if (recording) onFinishRecording() else onSend()
-                                    },
-                                    onLongClick = if (split) ({
-                                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                        scheduleMenu = true
-                                    }) else null
-                                ),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            if (slowModeWaitSeconds > 0 && !recording) Text(com.cove.chat.data.model.SlowModeLogic.countdownLabel(slowModeWaitSeconds), color = palette.muted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                            else Icon(CoveStyledIcons.Send, null, tint = tint, modifier = Modifier.size(24.dp))
-                        }
-                        if (split) {
-                            Box(Modifier.fillMaxHeight().width(1.dp).background(c.link.copy(alpha = 0.28f)))
-                            Box(
-                                Modifier.fillMaxHeight().width(28.dp).alpha(if (canSend) 1f else 0.5f)
-                                    .clickable(enabled = canSend, role = androidx.compose.ui.semantics.Role.Button, onClickLabel = t("More send options")) { scheduleMenu = true },
-                                contentAlignment = Alignment.Center
-                            ) { Icon(CoveStyledIcons.ChevronDown, null, tint = c.link, modifier = Modifier.size(16.dp)) }
-                        }
+                        if (slowModeWaitSeconds > 0 && !recording) Text(com.cove.chat.data.model.SlowModeLogic.countdownLabel(slowModeWaitSeconds), color = palette.muted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        else Icon(CoveStyledIcons.Send, null, tint = tint, modifier = Modifier.size(24.dp))
                     }
                 }
                 if (onSchedule != null) DropdownMenu(expanded = scheduleMenu, onDismissRequest = { scheduleMenu = false }, containerColor = palette.popover) {

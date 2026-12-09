@@ -1,7 +1,9 @@
 package com.cove.chat.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -45,18 +47,29 @@ fun ForwardDialog(currentChannelId: String, onDismiss: () -> Unit, onPick: (chan
     LaunchedEffect(Unit) { app.apiClient.getChannels().onSuccess { channels = it } }
     val shown = channels.filter { it.displayName(me).contains(query, ignoreCase = true) }
 
-    CoveDialog(onDismiss, title = "Forward to…") {
-        Column(Modifier.padding(Spacing.md), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-            CoveTextField(query, { query = it }, placeholder = "Search...", height = 40.dp)
-            LazyColumn(Modifier.heightIn(max = 420.dp)) {
+    // Every element lines up 24dp from the dialog edge (title, search field, row content); the row's pressed wash starts
+    // 12dp in, so the avatars and names sit 12dp inside it. Rows are 56dp (40dp avatar, 12dp gap), 4dp apart, and the list
+    // keeps 4dp above the first and below the last row, the same as the gap between rows.
+    CoveDialog(onDismiss, title = "Forward to…", titleStart = Spacing.xl) {
+        Column {
+            Box(Modifier.fillMaxWidth().padding(horizontal = Spacing.xl, vertical = Spacing.md)) {
+                CoveTextField(query, { query = it }, placeholder = "Search...", height = 40.dp)
+            }
+            LazyColumn(
+                Modifier.heightIn(max = 420.dp),
+                contentPadding = PaddingValues(horizontal = Spacing.md, vertical = Spacing.xs),
+                verticalArrangement = Arrangement.spacedBy(Spacing.xs)
+            ) {
                 items(shown, key = { it.id }) { ch ->
                     val peer = if (ch.isDirectMessage) ch.members.firstOrNull { it != me } else null
                     CoveListRow(
                         title = ch.displayName(me) + if (ch.id == currentChannelId) "  ·  here" else "",
                         onClick = { onPick(ch.id) },
+                        modifier = Modifier.heightIn(min = 56.dp),
+                        contentPadding = PaddingValues(horizontal = Spacing.md, vertical = Spacing.sm),
                         leading = {
-                            if (peer != null) UserAvatar(peer, size = 36.dp, avatarId = ch.memberAvatars[peer])
-                            else com.cove.chat.ui.components.ChannelAvatar(ch.id, ch.name, ch.avatarId, size = 36.dp, saved = ch.isSaved)
+                            if (peer != null) UserAvatar(peer, size = 40.dp, avatarId = ch.memberAvatars[peer])
+                            else com.cove.chat.ui.components.ChannelAvatar(ch.id, ch.name, ch.avatarId, size = 40.dp, saved = ch.isSaved)
                         }
                     )
                 }
@@ -77,7 +90,7 @@ fun ChannelProfileDialog(channel: Channel, me: String, onDismiss: () -> Unit, on
                 Column {
                     Text(channel.name.ifBlank { channel.displayName(me) }, color = c.textPrimary, fontSize = CoveType.title.fontSize, fontWeight = FontWeight.Bold)
                     Text(
-                        (if (channel.isPrivate) "Private" else "Public") + " · ${channel.members.size} members",
+                        (if (channel.isPrivate) "Private" else "Public") + " · " + com.cove.chat.ui.components.countOf(channel.members.size, "member"),
                         color = c.textMuted, fontSize = CoveType.label.fontSize
                     )
                 }

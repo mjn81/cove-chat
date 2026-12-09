@@ -104,7 +104,7 @@ fun InviteCard(code: String, onOpenChannel: (channelId: String, name: String) ->
                     Spacer(Modifier.width(Spacing.md))
                     Column(Modifier.weight(1f)) {
                         Text(p.name, color = c.textPrimary, fontSize = CoveType.body.fontSize, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text("${p.memberCount} members · ${if (p.isPrivate) "Private" else "Public"}", color = c.textMuted, fontSize = CoveType.caption.fontSize)
+                        Text(com.cove.chat.ui.components.countOf(p.memberCount, "member") + " · " + (if (p.isPrivate) "Private" else "Public"), color = c.textMuted, fontSize = CoveType.caption.fontSize)
                     }
                 }
                 if (p.description.isNotBlank()) Text(p.description, color = c.textMuted, fontSize = CoveType.label.fontSize, maxLines = 3, overflow = TextOverflow.Ellipsis)

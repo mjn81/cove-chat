@@ -212,7 +212,7 @@ fun AccountSettings(onLogout: () -> Unit) {
 
     Column(verticalArrangement = Arrangement.spacedBy(AccountSpacing.block)) {
         AccountHeader(
-            userId = prefs.userId ?: "?", name = prefs.username ?: "", avatarId = avatarId,
+            userId = prefs.userId ?: "?", name = prefs.username ?: "", avatarId = avatarId, domain = me?.domain,
             bannerColor = parseColor(banner, MaterialTheme.colorScheme.primary),
             gallery = gallery, busy = avatarBusy, canAdd = gallery.size < MAX_AVATARS,
             onBanner = { showBanner = true }, onAvatar = { pickAvatar.launch("image/*") },
