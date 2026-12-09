@@ -1,0 +1,25 @@
+---
+title: مستندات Cove
+description: هر آنچه برای راه‌اندازی، پیکربندی، ایمن‌سازی و گسترش سرور Cove خودتان لازم دارید.
+template: splash
+hero:
+  tagline: سرور گفتگوی رمزنگاری‌شدهٔ خودتان را راه‌اندازی کنید. با شروع سریع آغاز کنید، سپس سراغ پیکربندی و امنیت بروید.
+  actions:
+    - text: شروع سریع
+      link: getting-started/quick-start/
+      icon: right-arrow
+    - text: مرجع پیکربندی
+      link: configuration/reference/
+      variant: minimal
+---
+
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+<CardGrid>
+  <LinkCard title="شروع سریع" description="Docker در پنج دقیقه." href="getting-started/quick-start/" />
+  <LinkCard title="خودمیزبانی" description="Docker، فایل اجرایی، پروکسی معکوس، TLS، پشتیبان‌گیری." href="self-hosting/docker/" />
+  <LinkCard title="پیکربندی" description="توضیح تمام کلیدهای config.toml." href="configuration/reference/" />
+  <LinkCard title="مدل امنیتی" description="آنچه سرور می‌بیند و آنچه نمی‌بیند." href="security/encryption-model/" />
+  <LinkCard title="مدیریت" description="نقش‌ها، دعوت‌نامه‌ها و پنل مدیریت." href="administration/admin-panel/" />
+  <LinkCard title="مرجع API" description="نقاط پایانی REST و سطوح دسترسی." href="api/rest/" />
+</CardGrid>
