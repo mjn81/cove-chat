@@ -59,7 +59,6 @@ class SeenLogicTest {
         assertEquals(listOf("bob"), out.getValue("m1").seenBy.map { it.userId })
         assertTrue(out.getValue("m2").seenBy.isEmpty())
         assertTrue(out.getValue("m4").seenBy.isEmpty())
-        assertTrue(out.getValue("m1").summary)
     }
 
     @Test fun aReadAtExactlyTheSendTimeCountsAsSeen() {
@@ -67,12 +66,10 @@ class SeenLogicTest {
         assertEquals(1, SeenLogic.compute(own, "alice", mapOf("bob" to at(20))).getValue("m2").seenBy.size)
     }
 
-    @Test fun theSummaryIsOnTheNewestSeenMessageWithTheEarliestReaderFirst() {
+    @Test fun everyOwnMessageHasItsOwnReadersEarliestFirst() {
         val own = listOf(msg("m4", "alice", 40), msg("m2", "alice", 20))
         val out = SeenLogic.compute(own, "alice", mapOf("bob" to at(45), "carol" to at(25)))
-        assertTrue(out.getValue("m4").summary)
         assertEquals(listOf("bob"), out.getValue("m4").seenBy.map { it.userId })
-        assertFalse(out.getValue("m2").summary)
         assertEquals(listOf("carol", "bob"), out.getValue("m2").seenBy.map { it.userId })
     }
 
@@ -135,13 +132,48 @@ class SeenLogicTest {
 
     // ── text ───────────────────────────────────────────────────────────────────────────────────────────────────
 
-    @Test fun summaryListsNamesForFewReadersAndACountForMany() {
-        assertEquals("Seen by Alice", SeenLogic.summaryLabel(listOf("Alice")))
-        assertEquals("Seen by Alice, Bob, Carol", SeenLogic.summaryLabel(listOf("Alice", "Bob", "Carol")))
-        assertEquals("Seen by 5 people", SeenLogic.summaryLabel(listOf("a", "b", "c", "d", "e")))
+    @Test fun menuLabelListsNamesForFewReadersAndACountForMany() {
+        assertEquals("Seen by Alice", SeenLogic.seenByLabel(listOf("Alice")))
+        assertEquals("Seen by Alice, Bob, Carol", SeenLogic.seenByLabel(listOf("Alice", "Bob", "Carol")))
+        assertEquals("Seen by 5 people", SeenLogic.seenByLabel(listOf("a", "b", "c", "d", "e")))
+        assertEquals("Seen by 4 people", SeenLogic.seenByLabel(listOf("a", "b", "c", "d")))
+    }
+
+    @Test fun menuLabelOfAnUnseenMessage() {
+        assertEquals("Not seen yet", SeenLogic.seenByLabel(emptyList()))
+        assertEquals("Not seen yet", SeenLogic.directLabel(SeenLogic.Info(emptyList()), t0, java.time.ZoneOffset.UTC, { "x" }, { "d" }))
+    }
+
+    private fun direct(readMin: Int, nowMin: Int, zone: java.time.ZoneId = java.time.ZoneOffset.UTC): String =
+        SeenLogic.directLabel(
+            SeenLogic.Info(listOf(SeenLogic.Reader("bob", t0 + readMin * 60_000L))), t0 + nowMin * 60_000L, zone,
+            { it.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm")) }, { it.toString() }
+        )
+
+    @Test fun directLabelSaysTodayYesterdayOrTheDate() {
+        assertEquals("Seen today at 12:32", direct(32, 60))
+        assertEquals("Seen yesterday at 12:32", direct(32, 60 + 24 * 60))
+        assertEquals("Seen 2026-01-10 at 12:32", direct(32, 60 + 5 * 24 * 60))
+    }
+
+    @Test fun directLabelUsesTheDeviceTimeZoneForTheDay() {
+        // 12:32 UTC is 07:32 in New York, the same day as 12:00 UTC.
+        assertEquals("Seen today at 07:32", direct(32, 0, java.time.ZoneId.of("America/New_York")))
     }
 
     private fun tr(lang: String, s: String): String { AppLanguage.code = lang; return AppLanguage.translate(s) }
+
+    @Test fun menuRowsAreTranslated() {
+        assertEquals("هنوز دیده نشده", tr("fa", "Not seen yet"))
+        assertEquals("Henüz görülmedi", tr("tr", "Not seen yet"))
+        assertEquals("دیده‌شده توسط Alice، Bob", tr("fa", "Seen by Alice, Bob"))
+        assertEquals("شاهدها Alice، Bob", tr("ar", "Seen by Alice, Bob"))
+        assertEquals("Прочитали: Alice, Bob", tr("ru", "Seen by Alice, Bob"))
+        assertEquals("امروز ساعت 02:32 PM دیده شد", tr("fa", "Seen today at 02:32 PM"))
+        assertEquals("Dün 14:32'de görüldü", tr("tr", "Seen yesterday at 14:32"))
+        assertEquals("Прочитано Mon, Jan 12 в 14:32", tr("ru", "Seen Mon, Jan 12 at 14:32"))
+        assertEquals("دیده‌شده توسط Alice at Cafe", tr("fa", "Seen by Alice at Cafe"))
+    }
 
     @Test fun russianPluralsOfTheDividerAndTheSeenCount() {
         assertEquals("1 новое сообщение", tr("ru", "1 new message"))

@@ -13,6 +13,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import com.cove.chat.ui.components.CoveDialog
+import com.cove.chat.ui.components.DialogSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -75,57 +78,88 @@ fun OwnStatus(info: SeenLogic.Info?, onClick: () -> Unit, modifier: Modifier = M
 }
 
 /**
- * Under a message, on the newest seen message: a tiny muted double check, up to three overlapping 14dp avatars of who
- * saw it and "+N" for the rest. No sentence; the names are in the accessibility description ("Seen by Alice, Bob").
- * Tapping it (or the ticks) lists who saw the message and when ([expanded]).
+ * What the seen row of the message menu shows: [label] is English source text (translated on display; names already
+ * isolated), [readers] the first readers for the avatar stack (group, seen by at least one), [seen] picks the double check, and
+ * [onOpen] is set when the row opens the full reader list (null = a plain, muted, non-clickable row).
+ */
+internal class SeenSheetRow(
+    val label: String, val seen: Boolean, val readers: List<String> = emptyList(),
+    val avatarOf: (String) -> String? = { null }, val onOpen: (() -> Unit)? = null
+)
+
+/** The row for one of the user's own messages in the long-press menu; null where the chat has no receipts. */
+internal fun seenSheetRow(
+    info: SeenLogic.Info?, isDm: Boolean, nameOf: (String) -> String, avatarOf: (String) -> String?, onOpen: () -> Unit,
+    time: (java.time.ZonedDateTime) -> String, date: (java.time.LocalDate) -> String,
+    now: Long = System.currentTimeMillis(), zone: java.time.ZoneId = java.time.ZoneId.systemDefault()
+): SeenSheetRow? {
+    if (info == null) return null
+    val seen = info.seenBy.isNotEmpty()
+    if (isDm) return SeenSheetRow(SeenLogic.directLabel(info, now, zone, time, date), seen)
+    if (!seen) return SeenSheetRow(SeenLogic.NOT_SEEN, false)
+    return SeenSheetRow(
+        SeenLogic.seenByLabel(info.seenBy.map { isolate(nameOf(it.userId)) }), true,
+        readers = info.seenBy.take(SEEN_AVATARS).map { it.userId }, avatarOf = avatarOf, onOpen = onOpen
+    )
+}
+
+/**
+ * The seen row at the top of the action list of one of the user's own messages: a double check, the label and (when it
+ * opens the reader list) up to three overlapping 16dp avatars at the end. Same height, padding and type as the actions.
  */
 @Composable
-fun SeenFooter(
-    info: SeenLogic.Info, nameOf: (String) -> String, expanded: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier,
-    avatarOf: (String) -> String? = { null }
-) {
-    if (info.seenBy.isEmpty() || !(info.summary || expanded)) return
+internal fun SeenMenuRow(row: SeenSheetRow, onDismiss: () -> Unit) {
     val c = CoveTheme.extendedColors
-    val muted = c.textMuted.copy(alpha = 0.75f)
-    Column(modifier.padding(top = 2.dp)) {
-        if (info.summary) {
-            val shown = info.seenBy.take(SEEN_AVATARS)
-            val extra = info.seenBy.size - shown.size
-            val description = t(SeenLogic.summaryLabel(info.seenBy.map { isolate(nameOf(it.userId)) }))
-            Row(
-                Modifier
-                    .clip(CircleShape)
-                    .semantics(mergeDescendants = true) { contentDescription = description; role = Role.Button }
-                    .clickable(onClick = onToggle)
-                    .padding(vertical = 2.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(CoveStyledIcons.CheckCheck, null, tint = muted, modifier = Modifier.size(12.dp))
-                Spacer(Modifier.width(4.dp))
-                Box(Modifier.width(14.dp + SEEN_AVATAR_STEP * (shown.size - 1))) {
-                    shown.forEachIndexed { i, r ->
-                        UserAvatar(
-                            r.userId, size = 14.dp, avatarId = avatarOf(r.userId),
-                            modifier = Modifier.padding(start = SEEN_AVATAR_STEP * i).border(1.dp, c.chatCanvas, CircleShape)
-                        )
-                    }
+    val tint = if (row.onOpen != null) MaterialTheme.colorScheme.primary else c.textMuted
+    val label = t(row.label)
+    val open = row.onOpen
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 48.dp)
+            .semantics(mergeDescendants = true) { contentDescription = label }
+            .then(if (open != null) Modifier.clickable(role = Role.Button) { onDismiss(); open() } else Modifier)
+            .padding(horizontal = 20.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(if (row.seen) CoveStyledIcons.CheckCheck else CoveStyledIcons.Check, null, tint = tint, modifier = Modifier.size(22.dp))
+        Spacer(Modifier.width(18.dp))
+        Text(row.label, color = if (open != null) c.textPrimary else c.textMuted, fontSize = CoveType.body.fontSize, modifier = Modifier.weight(1f))
+        if (row.readers.isNotEmpty()) {
+            Spacer(Modifier.width(12.dp))
+            Box(Modifier.width(SEEN_MENU_AVATAR + SEEN_MENU_STEP * (row.readers.size - 1))) {
+                row.readers.forEachIndexed { i, id ->
+                    UserAvatar(
+                        id, size = SEEN_MENU_AVATAR, avatarId = row.avatarOf(id),
+                        modifier = Modifier.padding(start = SEEN_MENU_STEP * i).border(2.dp, MaterialTheme.colorScheme.surface, CircleShape)
+                    )
                 }
-                if (extra > 0) {
-                    Spacer(Modifier.width(3.dp))
-                    androidx.compose.material3.Text("+$extra", color = muted, style = badgeTextStyle(10.sp, FontWeight.Medium))
-                }
-            }
-        }
-        if (expanded) {
-            info.seenBy.forEach { r ->
-                Text("${isolate(nameOf(r.userId))} · ${whenLabel(r.at)}", color = muted, fontSize = 10.sp)
             }
         }
     }
 }
 
+/** Everyone who has seen one message and when, opened from the menu row (and by tapping the ticks). */
+@Composable
+internal fun SeenReadersDialog(info: SeenLogic.Info, nameOf: (String) -> String, avatarOf: (String) -> String?, onDismiss: () -> Unit) {
+    val c = CoveTheme.extendedColors
+    CoveDialog(onDismiss = onDismiss, size = DialogSize.Sm, title = "Seen by") {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+            info.seenBy.forEach { r ->
+                Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    UserAvatar(r.userId, size = 28.dp, avatarId = avatarOf(r.userId))
+                    Spacer(Modifier.width(12.dp))
+                    Text(isolate(nameOf(r.userId)), color = c.textPrimary, fontSize = CoveType.body.fontSize, modifier = Modifier.weight(1f))
+                    Spacer(Modifier.width(12.dp))
+                    Text(com.cove.chat.ui.components.ltr(whenLabel(r.at)), color = c.textMuted, fontSize = CoveType.caption.fontSize)
+                }
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+    }
+}
+
 private const val SEEN_AVATARS = 3
-private val SEEN_AVATAR_STEP = 9.dp
+private val SEEN_MENU_AVATAR = 22.dp
+private val SEEN_MENU_STEP = 15.4.dp
 
 /** The "N new messages" divider above the first unread message. */
 @Composable

@@ -11,6 +11,8 @@ package com.cove.chat.ui.components
 internal val SeenFa: Map<String, String> = mapOf(
     "Sent" to "ارسال شد",
     "Seen" to "دیده شد",
+    "Not seen yet" to "هنوز دیده نشده",
+    "Seen by" to "دیده‌شده توسط",
     "Jump to first unread message" to "رفتن به اولین پیام خوانده‌نشده",
     "Send read receipts" to "ارسال تأیید خواندن",
     "Let people in direct messages and small groups see when you have read their messages. If you turn this off, you will not see when others have read yours either." to
@@ -20,6 +22,8 @@ internal val SeenFa: Map<String, String> = mapOf(
 internal val SeenAr: Map<String, String> = mapOf(
     "Sent" to "تم الإرسال",
     "Seen" to "تمت المشاهدة",
+    "Not seen yet" to "لم تتم مشاهدتها بعد",
+    "Seen by" to "شاهدها",
     "Jump to first unread message" to "الانتقال إلى أول رسالة غير مقروءة",
     "Send read receipts" to "إرسال إشعارات القراءة",
     "Let people in direct messages and small groups see when you have read their messages. If you turn this off, you will not see when others have read yours either." to
@@ -29,6 +33,8 @@ internal val SeenAr: Map<String, String> = mapOf(
 internal val SeenRu: Map<String, String> = mapOf(
     "Sent" to "Отправлено",
     "Seen" to "Прочитано",
+    "Not seen yet" to "Ещё не прочитано",
+    "Seen by" to "Прочитали",
     "Jump to first unread message" to "К первому непрочитанному сообщению",
     "Send read receipts" to "Отправлять отчёты о прочтении",
     "Let people in direct messages and small groups see when you have read their messages. If you turn this off, you will not see when others have read yours either." to
@@ -38,6 +44,8 @@ internal val SeenRu: Map<String, String> = mapOf(
 internal val SeenTr: Map<String, String> = mapOf(
     "Sent" to "Gönderildi",
     "Seen" to "Görüldü",
+    "Not seen yet" to "Henüz görülmedi",
+    "Seen by" to "Görenler",
     "Jump to first unread message" to "İlk okunmamış mesaja git",
     "Send read receipts" to "Okundu bilgisini gönder",
     "Let people in direct messages and small groups see when you have read their messages. If you turn this off, you will not see when others have read yours either." to
@@ -87,9 +95,31 @@ internal val SeenPatterns: List<Pattern> = listOf(
     ),
     localizedPattern(
         Regex("Seen by (.+)"),
-        { m -> "دیده‌شده توسط ${m.groupValues[1]}" },
-        { m -> "شاهدها ${m.groupValues[1]}" },
+        { m -> "دیده‌شده توسط ${m.groupValues[1].replace(", ", "، ")}" },
+        { m -> "شاهدها ${m.groupValues[1].replace(", ", "، ")}" },
         { m -> "Прочитали: ${m.groupValues[1]}" },
         { m -> "${m.groupValues[1]} gördü" }
+    ),
+    // Direct messages: "Seen today at 02:32 PM", "Seen yesterday at ...", "Seen Mon, Jan 12 at ..." (the time is already formatted).
+    localizedPattern(
+        Regex("Seen today at (.+)"),
+        { m -> "امروز ساعت ${m.groupValues[1]} دیده شد" },
+        { m -> "شوهدت اليوم الساعة ${m.groupValues[1]}" },
+        { m -> "Прочитано сегодня в ${m.groupValues[1]}" },
+        { m -> "Bugün ${m.groupValues[1]}'de görüldü" }
+    ),
+    localizedPattern(
+        Regex("Seen yesterday at (.+)"),
+        { m -> "دیروز ساعت ${m.groupValues[1]} دیده شد" },
+        { m -> "شوهدت أمس الساعة ${m.groupValues[1]}" },
+        { m -> "Прочитано вчера в ${m.groupValues[1]}" },
+        { m -> "Dün ${m.groupValues[1]}'de görüldü" }
+    ),
+    localizedPattern(
+        Regex("Seen (?!by )(.+) at (.+)"),
+        { m -> "${m.groupValues[1]} ساعت ${m.groupValues[2]} دیده شد" },
+        { m -> "شوهدت ${m.groupValues[1]} الساعة ${m.groupValues[2]}" },
+        { m -> "Прочитано ${m.groupValues[1]} в ${m.groupValues[2]}" },
+        { m -> "${m.groupValues[1]} ${m.groupValues[2]}'de görüldü" }
     )
 )

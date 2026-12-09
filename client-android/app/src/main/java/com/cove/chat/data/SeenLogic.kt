@@ -19,8 +19,8 @@ object SeenLogic {
     /** One member who has read a message, [at] in epoch milliseconds. */
     data class Reader(val userId: String, val at: Long)
 
-    /** [seenBy] is empty while the message is only "sent"; [summary] marks the newest seen message ("Seen by ..." line). */
-    data class Info(val seenBy: List<Reader>, val summary: Boolean)
+    /** [seenBy] is empty while the message is only "sent". Earliest reader first. */
+    data class Info(val seenBy: List<Reader>)
 
     private fun millis(iso: String?): Long? = iso?.let { runCatching { Instant.parse(it).toEpochMilli() }.getOrNull() }
 
@@ -47,14 +47,11 @@ object SeenLogic {
             .mapNotNull { (id, iso) -> millis(iso)?.let { Reader(id, it) } }
             .sortedBy { it.at }
         val out = HashMap<String, Info>()
-        var summaryGiven = false
         for (m in messages) {
             if (m.senderId != me) continue
             val sent = millis(m.sentAt)
             val seenBy = if (sent == null) emptyList() else readers.filter { it.at >= sent }
-            val summary = !summaryGiven && seenBy.isNotEmpty()
-            if (summary) summaryGiven = true
-            out[m.id] = Info(seenBy, summary)
+            out[m.id] = Info(seenBy)
         }
         return out
     }
@@ -75,13 +72,33 @@ object SeenLogic {
         return merged
     }
 
+    /** Source text of the menu row of a message nobody has seen yet (the UI translates it). */
+    const val NOT_SEEN = "Not seen yet"
+
     /**
-     * The "Seen by ..." line in English source text (the UI translates it): the names for up to [MAX_NAMES] readers,
-     * a count above that. Names are passed in already isolated for bidirectional text.
+     * The "Seen by ..." row of the message menu in English source text (the UI translates it): the names for up to
+     * [MAX_NAMES] readers, a count above that; [NOT_SEEN] for none. Names are passed in already isolated for
+     * bidirectional text.
      */
-    fun summaryLabel(names: List<String>): String =
-        if (names.size <= MAX_NAMES) "Seen by ${names.joinToString(", ")}"
+    fun seenByLabel(names: List<String>): String =
+        if (names.isEmpty()) NOT_SEEN
+        else if (names.size <= MAX_NAMES) "Seen by ${names.joinToString(", ")}"
         else "Seen by ${names.size} people"
+
+    /**
+     * The menu row of a direct message in English source text: "Seen today at 14:32", "Seen yesterday at ..." or
+     * "Seen <date> at ..."; [NOT_SEEN] while nobody has read it. [time] and [date] format in the UI language.
+     */
+    fun directLabel(info: Info, now: Long, zone: java.time.ZoneId, time: (java.time.ZonedDateTime) -> String, date: (java.time.LocalDate) -> String): String {
+        val at = info.seenBy.firstOrNull()?.at ?: return NOT_SEEN
+        val z = java.time.Instant.ofEpochMilli(at).atZone(zone)
+        val today = java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
+        return when (z.toLocalDate()) {
+            today -> "Seen today at ${time(z)}"
+            today.minusDays(1) -> "Seen yesterday at ${time(z)}"
+            else -> "Seen ${date(z.toLocalDate())} at ${time(z)}"
+        }
+    }
 
     // ── New messages divider ────────────────────────────────────────────────────────────────────────────────────
 

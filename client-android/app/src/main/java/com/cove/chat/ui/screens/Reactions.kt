@@ -165,6 +165,7 @@ internal class MessageSheetAction(val icon: ImageVector, val label: String, val 
 internal fun MessageActionSheet(
     current: List<Reaction>,
     actions: List<MessageSheetAction>,
+    seenRow: SeenSheetRow? = null,
     onReact: (String) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -209,6 +210,10 @@ internal fun MessageActionSheet(
                 ) { Icon(CoveStyledIcons.Plus, more, tint = c.textPrimary, modifier = Modifier.size(22.dp)) }
             }
             Box(Modifier.padding(horizontal = 16.dp, vertical = 6.dp).fillMaxWidth().height(1.dp).background(c.border.copy(alpha = 0.6f)))
+            if (seenRow != null) {
+                SeenMenuRow(seenRow, onDismiss)
+                Box(Modifier.padding(horizontal = 16.dp, vertical = 6.dp).fillMaxWidth().height(1.dp).background(c.border.copy(alpha = 0.6f)))
+            }
             actions.forEach { a ->
                 val tint = if (a.destructive) MaterialTheme.colorScheme.error else c.textPrimary
                 val label = t(a.label)

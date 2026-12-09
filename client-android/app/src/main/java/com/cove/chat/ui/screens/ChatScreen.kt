@@ -128,6 +128,14 @@ private val TrTimeFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm
 private val TrDateFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMMM yyyy, EEE", Turkish)
 private val TrDateFormatThisYear: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMMM, EEE", Turkish)
 
+private fun seenTime(z: java.time.ZonedDateTime): String = z.format(
+    when (AppLanguage.code) {
+        "ru" -> RuTimeFormat
+        "tr" -> TrTimeFormat
+        else -> TimeFormat
+    }
+)
+
 private fun parseInstant(s: String): Instant? = runCatching { Instant.parse(s) }.getOrNull()
 
 private fun Message.localDate(): LocalDate? = parseInstant(sentAt)?.atZone(ZoneId.systemDefault())?.toLocalDate()
@@ -1162,10 +1170,7 @@ fun ChatScreen(
                         showHeader = !sameBlock || startsUnread,
                         bubbles = bubblesOn, isDm = isDm || isSaved, last = isLastOfBlock,
                         seen = seenInfo[m.id],
-                        seenName = { id -> nameOf(id) },
-                        seenAvatar = { id -> channel?.memberAvatars?.get(id) },
-                        seenExpanded = seenOpenId == m.id,
-                        onToggleSeen = { seenOpenId = if (seenOpenId == m.id) null else m.id },
+                        onOpenSeen = { seenOpenId = m.id },
                         selected = m.id in selectedIds,
                         selecting = selecting,
                         highlighted = highlightId == m.id || searchHitId == m.id,
@@ -1274,9 +1279,18 @@ fun ChatScreen(
             MessageActionSheet(
                 current = live.reactions,
                 actions = sheetActions,
+                seenRow = seenSheetRow(
+                    seenInfo[t.id], channel?.isDirectMessage == true, ::nameOf, { channel?.memberAvatars?.get(it) }, { seenOpenId = t.id },
+                    time = ::seenTime, date = { com.cove.chat.ui.components.ltr(dayLabel(it)) }
+                ),
                 onReact = { e -> reactTarget = null; reactTo(t, e) },
                 onDismiss = { reactTarget = null }
             )
+        }
+        seenOpenId?.let { id ->
+            val info = seenInfo[id]
+            if (info == null || info.seenBy.isEmpty()) seenOpenId = null
+            else SeenReadersDialog(info, ::nameOf, { channel?.memberAvatars?.get(it) }) { seenOpenId = null }
         }
         whoTarget?.let { (mid, r) ->
             // Read the live chip, so the list follows reactions that arrive while it is open.
@@ -1631,10 +1645,7 @@ private fun MessageRow(
     deliveryDomain: String?,
     /** Sent / seen state of this message when it is your own in a chat with "Seen" receipts; null otherwise. */
     seen: SeenLogic.Info?,
-    seenName: (String) -> String,
-    seenAvatar: (String) -> String? = { null },
-    seenExpanded: Boolean,
-    onToggleSeen: () -> Unit,
+    onOpenSeen: () -> Unit,
     botPendingId: String?,
     botDoneId: String?,
     onBotPress: (customId: String) -> Unit,
@@ -1777,7 +1788,7 @@ private fun MessageRow(
                         highlightTerm = highlightTerm,
                         endBadge = when {
                             delivery?.second == "delivered" -> ({ Box(stay) { com.cove.chat.ui.components.DeliveryTick(delivery!!.first) } })
-                            ownStatus -> ({ Box(stay) { OwnStatus(seen, onToggleSeen) } })
+                            ownStatus -> ({ Box(stay) { OwnStatus(seen, onOpenSeen) } })
                             else -> null
                         }
                     )
@@ -1833,7 +1844,7 @@ private fun MessageRow(
                 Text(com.cove.chat.ui.components.ltr(m.timeLabel()), color = tone, fontSize = 11.sp, maxLines = 1)
                 when {
                     delivery?.second == "delivered" -> com.cove.chat.ui.components.DeliveryTick(delivery.first)
-                    ownStatus -> OwnStatus(seen, onToggleSeen)
+                    ownStatus -> OwnStatus(seen, onOpenSeen)
                 }
             }
         }
@@ -1901,13 +1912,12 @@ private fun MessageRow(
                                 )
                             }
                         }
-                        // Waiting / failed delivery to the other server, and who has seen it, sit under the bubble.
+                        // Waiting / failed delivery to the other server sits under the bubble.
                         if (delivery != null && delivery.second != "delivered") {
                             com.cove.chat.ui.components.DeliveryStatusLine(
                                 domain = delivery.first, state = delivery.second, error = m.deliveryError, modifier = Modifier.padding(top = 2.dp)
                             )
                         }
-                        if (seen != null) SeenFooter(seen, seenName, seenExpanded, onToggleSeen, avatarOf = seenAvatar)
                     }
                 }
             }
@@ -2012,8 +2022,7 @@ private fun MessageRow(
                     )
                 }
                 // Files, voice notes and the like have no text line to carry the ticks: they get a row of their own.
-                if (ownStatus && !plainTextFlow) OwnStatus(seen, onToggleSeen, Modifier.padding(top = 2.dp).then(stay))
-                if (seen != null) Box(stay) { SeenFooter(seen, seenName, seenExpanded, onToggleSeen, avatarOf = seenAvatar) }
+                if (ownStatus && !plainTextFlow) OwnStatus(seen, onOpenSeen, Modifier.padding(top = 2.dp).then(stay))
                 ReactionChips(m.reactions, onToggleReaction, onShowWho)
             }
         }
