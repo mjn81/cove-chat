@@ -1,7 +1,8 @@
 import { APIError } from '@/api/client';
 
 /** Translate function shape this module needs (i18next's `t` satisfies it). */
-type Translate = (key: string, options?: { defaultValue?: string }) => string;
+// Loose on purpose: i18next 27's TFunction has strict overloads, so both `t` and test stubs must fit.
+type Translate = (...args: any[]) => any;
 
 /** Codes from docs/packs-api.md that have their own translated message under `stickers.errors.*`. */
 const KNOWN = new Set([

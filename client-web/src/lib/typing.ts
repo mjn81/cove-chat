@@ -81,7 +81,8 @@ export function activeTypers(state: TypingState, channelId: string, now: number,
 		.map(([id]) => id);
 }
 
-type Translate = (key: string, options?: Record<string, unknown>) => string;
+// Loose on purpose: i18next 27's TFunction has strict overloads, so both `t` and test stubs must fit.
+type Translate = (...args: any[]) => any;
 
 /** "Alice is typing", "Alice and Bob are typing", "3 people are typing". `names` are display names, in order. */
 export function typingText(t: Translate, names: string[], total: number): string {
