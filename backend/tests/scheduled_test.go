@@ -232,7 +232,9 @@ func TestScheduled_DueSendsOnceWithMentionsAndPreview(t *testing.T) {
 	if m["id"] != got.ID {
 		t.Fatalf("bob got %v", m)
 	}
-	// The mention counted for bob like for any message.
+	// The mention counted for bob like for any message. Mentions are counted by a worker after the message is
+	// queued, so bob can hear the message before the count is written: wait for the worker.
+	e.st.WaitMentions()
 	chans, err := e.st.ListUserChannels(e.bob.ID)
 	if err != nil {
 		t.Fatal(err)

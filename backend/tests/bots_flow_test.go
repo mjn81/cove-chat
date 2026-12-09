@@ -721,6 +721,26 @@ func dialGateway(t *testing.T, url, token string) (*websocket.Conn, *http.Respon
 	return websocket.Dial(ctx, url, &websocket.DialOptions{HTTPHeader: http.Header{"Authorization": {"Bot " + token}}})
 }
 
+// mustDialGateway connects a bot and fails the test when it cannot. A dial that never reached the server (a busy
+// run can use up the loopback ports for a moment) is tried again.
+func mustDialGateway(t *testing.T, url, token string) *websocket.Conn {
+	t.Helper()
+	var err error
+	for i := 0; i < 6; i++ {
+		var c *websocket.Conn
+		c, _, err = dialGateway(t, url, token)
+		if err == nil {
+			return c
+		}
+		if !strings.Contains(err.Error(), "connectex") && !strings.Contains(err.Error(), "dial tcp") {
+			break
+		}
+		time.Sleep(time.Duration(50*(i+1)) * time.Millisecond)
+	}
+	t.Fatalf("connect bot gateway: %v", err)
+	return nil
+}
+
 func readEvent(t *testing.T, c *websocket.Conn, want string) json.RawMessage {
 	t.Helper()
 	for {
@@ -880,9 +900,9 @@ func TestBotGateway_MemberEventsNeedTheScope(t *testing.T) {
 	without := e.createBot(t, e.admin, "noscope", nil)
 	e.install(t, ch, with.ID, models.ScopeMessagesSend, models.ScopeMembersRead)
 	e.install(t, ch, without.ID, models.ScopeMessagesSend)
-	wc, _, _ := dialGateway(t, url, with.Token)
+	wc := mustDialGateway(t, url, with.Token)
 	defer wc.CloseNow()
-	nc, _, _ := dialGateway(t, url, without.Token)
+	nc := mustDialGateway(t, url, without.Token)
 	defer nc.CloseNow()
 
 	e.disp.EmitMember(bots.EventMemberJoin, ch, e.userID(t, "member"))
@@ -917,9 +937,9 @@ func TestBotGateway_InteractionGoesOverTheSocketAndEscapesNobodyElse(t *testing.
 	e.install(t, ch, b.ID)
 	e.install(t, ch, spy.ID, models.ScopeMessagesRead)
 	wantStatus(t, e.asBot(t, "PUT", "/api/bots/me/commands", b.Token, map[string]any{"commands": []map[string]any{{"name": "hi", "description": "x"}}}), http.StatusOK)
-	bc, _, _ := dialGateway(t, url, b.Token)
+	bc := mustDialGateway(t, url, b.Token)
 	defer bc.CloseNow()
-	sc, _, _ := dialGateway(t, url, spy.Token)
+	sc := mustDialGateway(t, url, spy.Token)
 	defer sc.CloseNow()
 
 	resp := e.do(t, "POST", "/api/channels/"+ch+"/interactions", e.member, map[string]any{"type": "command", "bot_id": b.ID, "command": "hi"})

@@ -2,8 +2,10 @@ package tests
 
 import (
 	"bytes"
+	"errors"
 	"encoding/json"
 	"fmt"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -89,10 +91,31 @@ func decodeJSON(t *testing.T, resp *http.Response, v any) {
 func mustDo(t *testing.T, req *http.Request) *http.Response {
 	t.Helper()
 	resp, err := http.DefaultClient.Do(req)
+	// A failed dial never reached the server, so the request can be sent again. On Windows a busy run (the suite
+	// opens thousands of loopback sockets) can run out of ephemeral ports for a moment: "Only one usage of each
+	// socket address".
+	for i := 0; err != nil && isDialError(err) && i < 6; i++ {
+		time.Sleep(time.Duration(50*(i+1)) * time.Millisecond)
+		retry := req.Clone(req.Context())
+		if req.GetBody != nil {
+			body, berr := req.GetBody()
+			if berr != nil {
+				break
+			}
+			retry.Body = body
+		}
+		resp, err = http.DefaultClient.Do(retry)
+	}
 	if err != nil {
 		t.Fatalf("mustDo: %v", err)
 	}
 	return resp
+}
+
+// isDialError reports whether err is a failure to open the connection (nothing was sent).
+func isDialError(err error) bool {
+	var op *net.OpError
+	return errors.As(err, &op) && op.Op == "dial"
 }
 
 // newJSONReq builds an authenticated JSON request. Pass token="" for public routes.
