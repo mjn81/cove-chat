@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react';
 import { AnimatePresence, motion, useReducedMotion, type Variants } from 'motion/react';
 import { ArrowUpRight, Check, Languages } from 'lucide-react';
 import ThemeToggle from '../ThemeToggle';
@@ -106,6 +106,32 @@ const itemVariants: Variants = {
 function MobileMenu({ open, links, lang, origin, onClose }: { open: boolean; links: NavLink[]; lang: Lang; origin: { x: number; y: number }; onClose: () => void }) {
   const d = dict(lang);
   const reduce = useReducedMotion();
+  const sheet = useRef<HTMLDivElement>(null);
+  const closeBtn = useRef<HTMLButtonElement>(null);
+
+  // Move focus into the dialog when it opens (the toggle gets it back on close, see Nav).
+  useEffect(() => {
+    if (open) closeBtn.current?.focus();
+  }, [open]);
+
+  // Keep Tab inside the dialog; a tap on the empty backdrop closes it.
+  const onKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== 'Tab' || !sheet.current) return;
+    const items = Array.from(sheet.current.querySelectorAll<HTMLElement>('a[href], button'));
+    if (!items.length) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  };
+  const onBackdrop = (e: ReactMouseEvent<HTMLDivElement>) => {
+    if (!(e.target as HTMLElement).closest('a, button')) onClose();
+  };
   const radius = typeof window === 'undefined' ? 0 : Math.hypot(Math.max(origin.x, window.innerWidth - origin.x), Math.max(origin.y, window.innerHeight - origin.y)) + 24;
   const clip = (r: number) => `circle(${r}px at ${origin.x}px ${origin.y}px)`;
   const reveal = reduce
@@ -115,7 +141,10 @@ function MobileMenu({ open, links, lang, origin, onClose }: { open: boolean; lin
   return (
     <AnimatePresence>
       {open && (
-        <motion.div className="mnav" role="dialog" aria-modal="true" aria-label={d.nav.menu} data-lenis-prevent {...reveal} transition={{ duration: reduce ? 0.2 : 0.6, ease: [0.22, 1, 0.36, 1] }}>
+        <motion.div ref={sheet} id="mobile-menu" className="mnav" role="dialog" aria-modal="true" aria-label={d.nav.menu} data-lenis-prevent onKeyDown={onKeyDown} onClick={onBackdrop} {...reveal} transition={{ duration: reduce ? 0.2 : 0.6, ease: [0.22, 1, 0.36, 1] }}>
+          <button ref={closeBtn} type="button" className="icon-btn mnav-close" aria-label={d.nav.close} onClick={onClose}>
+            <MenuIcon open />
+          </button>
           <motion.div className="mnav-body" variants={listVariants} initial="closed" animate="open" exit="closed">
             <nav className="mnav-links" aria-label={d.nav.menu}>
               {links.map((l) => (
@@ -147,6 +176,10 @@ export default function Nav({ links, stars, lang }: { links: NavLink[]; stars: n
   const menuBtn = useRef<HTMLButtonElement>(null);
 
   // The menu grows out of its button, so remember where the button is each time it opens.
+  const closeMenu = () => {
+    setMenuOpen(false);
+    menuBtn.current?.focus();
+  };
   const toggleMenu = () => {
     const r = menuBtn.current?.getBoundingClientRect();
     if (r) setOrigin({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
@@ -159,7 +192,7 @@ export default function Nav({ links, stars, lang }: { links: NavLink[]; stars: n
     const html = document.documentElement;
     const prev = html.style.overflow;
     html.style.overflow = 'hidden';
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMenuOpen(false);
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && closeMenu();
     const mq = window.matchMedia('(min-width: 861px)');
     const onMq = () => mq.matches && setMenuOpen(false);
     document.addEventListener('keydown', onKey);
@@ -197,12 +230,12 @@ export default function Nav({ links, stars, lang }: { links: NavLink[]; stars: n
           <a className="btn dark hdr-dl" href={localUrl(lang, '/download/')}>
             {d.nav.download}
           </a>
-          <button ref={menuBtn} type="button" className="icon-btn menu-btn" aria-label={d.nav.menu} aria-expanded={menuOpen} onClick={toggleMenu}>
+          <button ref={menuBtn} type="button" className="icon-btn menu-btn" aria-label={d.nav.menu} aria-expanded={menuOpen} aria-controls="mobile-menu" onClick={toggleMenu}>
             <MenuIcon open={menuOpen} />
           </button>
         </div>
       </header>
-      <MobileMenu open={menuOpen} links={links} lang={lang} origin={origin} onClose={() => setMenuOpen(false)} />
+      <MobileMenu open={menuOpen} links={links} lang={lang} origin={origin} onClose={closeMenu} />
     </>
   );
 }

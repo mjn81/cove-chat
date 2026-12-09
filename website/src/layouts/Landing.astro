@@ -2,6 +2,7 @@
 import '../styles/tokens.css';
 import '../styles/landing.css';
 import '../styles/pages.css';
+import '../styles/motion.css';
 import Nav from '../components/landing/Nav';
 import Footer from '../components/landing/Footer.astro';
 import { getReleaseInfo } from '../lib/github';
@@ -111,6 +112,8 @@ if (path !== '/') {
         try { t = localStorage.getItem('starlight-theme'); } catch {}
         if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
         document.documentElement.dataset.theme = t;
+        // Entrance animations only hide things once this class exists (see styles/motion.css).
+        document.documentElement.classList.add('js');
       })();
     </script>
   </head>
@@ -121,6 +124,24 @@ if (path !== '/') {
       <slot />
     </main>
     <Footer version={info.tag} lang={lang} />
+    <script is:inline>
+      // Scroll reveal: mark elements `.in` once, as they enter the viewport. The hero starts on load.
+      (function () {
+        const root = document.documentElement;
+        if (!root.classList.contains('js')) return;
+        const show = function (el) { el.classList.add('in'); };
+        const hero = document.querySelectorAll('[data-draw="load"]');
+        const els = document.querySelectorAll('[data-reveal], [data-draw="scroll"], [data-route], [data-type]');
+        requestAnimationFrame(function () { hero.forEach(show); });
+        if (!('IntersectionObserver' in window)) { els.forEach(show); return; }
+        const io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) {
+            if (e.isIntersecting) { show(e.target); io.unobserve(e.target); }
+          });
+        }, { threshold: 0.15, rootMargin: '0px 0px -6% 0px' });
+        els.forEach(function (el) { io.observe(el); });
+      })();
+    </script>
   </body>
   <script>
     // Inertial smooth scrolling for the marketing pages (not the docs). Skipped for reduced motion.

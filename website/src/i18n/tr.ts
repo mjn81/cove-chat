@@ -20,6 +20,7 @@ export const tr: Dict = {
     roadmap: 'Yol haritası',
     download: 'İndir',
     menu: 'Menü',
+    close: 'Menüyü kapat',
     language: 'Dil',
     github: 'GitHub deposu',
     star: 'Yıldız',
@@ -48,20 +49,20 @@ export const tr: Dict = {
     },
     whisper: {
       title: 'Whisper modu',
-      text: 'Hiçbir şey saklamayan uçtan uca şifreli sohbetler: yalnızca bellekte yaşar, oturumla birlikte kaybolur. Gelgitin geri aldığı, şişedeki bir not gibi.',
+      text: 'Hiçbir şey saklamayan uçtan uca şifreli sohbetler: yalnızca bellekte yaşar, oturumla birlikte kaybolur. Hiçbir şey kaydedilmez, bu yüzden sonradan geri getirilemez.',
     },
     calls: {
       title: 'Grup aramaları ve ekran paylaşımı',
-      text: 'DTLS-SRTP ve gömülü STUN/TURN içeren yerleşik bir WebRTC SFU. Tekneler arasında üçüncü taraf hizmet yok.',
+      text: 'DTLS-SRTP ve gömülü STUN/TURN içeren yerleşik bir WebRTC SFU. Araya giren üçüncü taraf hizmet yok.',
     },
     binary: {
       title: 'Tek ikili dosya, tek yapılandırma',
-      text: "Bütün gemi tek bir şişede: BadgerDB'li, harici bağımlılığı olmayan bir Go sunucusu. Küçük bir sanal makinede ya da boşta duran bir mini PC'de çalışır.",
+      text: "Tek bir Go sunucusunda her şey: BadgerDB var, harici bağımlılık yok. Küçük bir sanal makinede ya da boşta duran bir mini PC üzerinde çalışır.",
       boot: ['Cove v0.9 başlatılıyor', 'veritabanı açıldı (diskte şifreli)', 'http + websocket :4000 üzerinde dinliyor', 'webrtc sfu hazır, turn :3478 üzerinde', 'hazır. ilk hesap sahip olur'],
     },
     admin: {
       title: 'Yönetim ve roller',
-      text: 'Sahip, yönetici ve üye rolleri. Davetler, kayıt modları ve denetim kaydı. Rıhtımına kimin yanaşacağına sen karar verirsin.',
+      text: 'Sahip, yönetici ve üye rolleri. Davetler, kayıt modları ve denetim kaydı. Kimin içeri gireceğine sen karar verirsin.',
       roles: [
         { name: 'Sahip', sub: 'her şey' },
         { name: 'Yönetici', sub: 'davetler, ayarlar' },
@@ -98,7 +99,7 @@ export const tr: Dict = {
     tabsLabel: 'Kurulum yöntemi',
   },
   download: {
-    title: 'Her geçiş için bir tekne.',
+    title: 'Cove her platformda.',
     lead: 'Her platform için sunucu ve istemciler; her sürüm sağlama toplamlarıyla yayımlanır.',
     server: {
       title: 'Sunucu',

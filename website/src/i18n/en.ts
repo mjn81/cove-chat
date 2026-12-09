@@ -19,6 +19,7 @@ export const en = {
     roadmap: 'Roadmap',
     download: 'Download',
     menu: 'Menu',
+    close: 'Close menu',
     language: 'Language',
     github: 'GitHub repository',
     star: 'Star',
@@ -47,20 +48,20 @@ export const en = {
     },
     whisper: {
       title: 'Whisper mode',
-      text: 'Zero-persistence E2EE chats that exist only in memory and vanish with the session. Like a note in a bottle that the tide takes back.',
+      text: 'Zero-persistence E2EE chats that exist only in memory and vanish with the session. Nothing is stored, so nothing can be recovered later.',
     },
     calls: {
       title: 'Group calls and screen share',
-      text: 'A built-in WebRTC SFU with DTLS-SRTP and embedded STUN/TURN. No third-party service between the boats.',
+      text: 'A built-in WebRTC SFU with DTLS-SRTP and embedded STUN/TURN. No third-party service in the middle.',
     },
     binary: {
       title: 'One binary, one config',
-      text: 'The whole ship in one bottle: a Go server with BadgerDB and no external dependencies. Runs on a small VM or a spare mini PC.',
+      text: 'Everything in a single Go server with BadgerDB and no external dependencies. Runs on a small VM or a spare mini PC.',
       boot: ['Cove v0.9 starting', 'database opened (encrypted at rest)', 'http + websocket listening on :4000', 'webrtc sfu ready, turn on :3478', 'ready. first account becomes owner'],
     },
     admin: {
       title: 'Admin and roles',
-      text: 'Owner, admin and member roles. Invites, registration modes and an audit trail. You decide who ties up at your dock.',
+      text: 'Owner, admin and member roles. Invites, registration modes and an audit trail. You decide who gets in.',
       roles: [
         { name: 'Owner', sub: 'everything' },
         { name: 'Admin', sub: 'invites, config' },
@@ -97,7 +98,7 @@ export const en = {
     tabsLabel: 'Install method',
   },
   download: {
-    title: 'A boat for every crossing.',
+    title: 'Get Cove on every platform.',
     lead: 'Server and clients for every platform, each build published with checksums.',
     server: {
       title: 'Server',

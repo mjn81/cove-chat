@@ -325,6 +325,12 @@ body.landing {
   line-height: 1.15;
   overflow-wrap: anywhere;
 }
+.mnav-close {
+  position: absolute;
+  top: 20px;
+  inset-inline-end: 24px;
+  z-index: 2;
+}
 .mnav-foot {
   display: flex;
   flex-direction: column;
@@ -371,6 +377,9 @@ body.landing {
   font-size: 76px;
   line-height: 1;
   letter-spacing: -0.02em;
+}
+.hero-h .ln {
+  display: block;
 }
 .hero-h .hl {
   color: var(--primary);
@@ -507,11 +516,13 @@ body.landing {
 }
 .boot > span {
   display: block;
+  width: fit-content;
 }
-.prompt {
+.boot > span::before {
+  content: '› ';
   color: var(--primary);
 }
-:root[data-theme='dark'] .prompt {
+:root[data-theme='dark'] .boot > span::before {
   color: var(--link);
 }
 .duo {
@@ -749,9 +760,12 @@ body.landing {
   overflow-wrap: anywhere;
   text-align: start;
   visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.35s ease, visibility 0.35s;
 }
 .qs-pane.on {
   visibility: visible;
+  opacity: 1;
 }
 .qs-line {
   display: block;
@@ -1074,6 +1088,78 @@ body.landing {
   .quick {
     padding-top: 80px;
   }
+
+  /*
+   * One rule for every row that stacks to a single column: the doodle is centred (at most ~320px / 80% wide) and the
+   * heading and text under it are centred too. Blocks without a doodle (Quick start, FAQ) stay start-aligned.
+   */
+  .stop {
+    gap: 28px;
+  }
+  .stop > .pic {
+    max-width: min(320px, 80%) !important;
+    margin-inline: auto;
+  }
+  .duo-item .dd,
+  .oss .dd,
+  .download-pic {
+    max-width: min(320px, 80%);
+    margin-inline: auto;
+  }
+  .stop-text,
+  .duo-item,
+  .oss,
+  .steps li,
+  .dl-item,
+  .band-head {
+    align-items: center;
+    text-align: center;
+  }
+  .features .sec-h,
+  .features .sec-lead,
+  .band-head,
+  .download-text,
+  .hero-h,
+  .lede,
+  .trust {
+    text-align: center;
+    margin-inline: auto;
+  }
+  .hero-side {
+    align-items: center;
+  }
+  .hero-cta,
+  .oss-cta,
+  .langs,
+  .download-head {
+    justify-content: center;
+  }
+  .mono-line,
+  .measure {
+    text-align: center;
+  }
+  .stop-text .boot {
+    text-align: start;
+  }
+  .tlink.sm {
+    align-self: center;
+  }
+  .download-head {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .download-text {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+  .download-pic {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+  .oss-cta {
+    justify-content: center;
+  }
 }
 @media (max-width: 560px) {
   .wrap,
@@ -1085,6 +1171,15 @@ body.landing {
   }
   .hdr {
     gap: 12px;
+  }
+  .mnav-close {
+    inset-inline-end: 20px;
+  }
+  .hdr-right {
+    gap: 2px;
+  }
+  .lang-btn {
+    padding: 0 8px;
   }
   .btn.lg {
     width: 100%;

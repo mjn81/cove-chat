@@ -20,82 +20,82 @@ const downloads = [
 ];
 ---
 <Landing lang={lang} title={d.meta.homeTitle} description={d.meta.homeDesc}>
-  <!-- Hero: the cove -->
+  <!-- Hero: the cove. Everything here animates on load (motion.css), the rest of the page on scroll. -->
   <section id="top" class="wrap hero">
     <div class="hero-top">
-      <h1 class="hero-h">{h1}<br />{h2}<br /><span class="hl">{h3}</span></h1>
+      <h1 class="hero-h"><span class="ln" style="--i:0">{h1}</span> <span class="ln" style="--i:1">{h2}</span> <span class="ln hl" style="--i:2">{h3}</span></h1>
       <div class="hero-side">
-        <p class="lede">{d.hero.lead}</p>
-        <div class="hero-cta">
+        <p class="lede hero-rise" style="--i:0">{d.hero.lead}</p>
+        <div class="hero-cta hero-rise" style="--i:1">
           <a class="btn primary lg" href="#quick">{d.hero.start}</a>
           <a class="tlink" href="#download">{d.hero.downloadApps}</a>
         </div>
       </div>
     </div>
     <div class="cove">
-      <Doodle name="landing-cove" />
+      <Doodle name="landing-cove" w={820} reveal={false} />
       <span class="note note-server" aria-hidden="true">
-        <svg width="46" height="22" viewBox="0 0 46 22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" focusable="false"><path d="M44 12C30 4 16 4 4 12M4 12l7-6M4 12l8 4"></path></svg>
+        <svg width="46" height="22" viewBox="0 0 46 22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" focusable="false"><path pathLength="1" d="M44 12C30 4 16 4 4 12M4 12l7-6M4 12l8 4"></path></svg>
         <span>{d.hero.noteServer}</span>
       </span>
       <span class="note note-community" aria-hidden="true">
         <span>{d.hero.noteCommunity}</span>
-        <svg width="40" height="34" viewBox="0 0 40 34" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" focusable="false"><path d="M4 2c4 14 14 24 30 28M34 30l-9 1M34 30l-4-8"></path></svg>
+        <svg width="40" height="34" viewBox="0 0 40 34" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" focusable="false"><path pathLength="1" d="M4 2c4 14 14 24 30 28M34 30l-9 1M34 30l-4-8"></path></svg>
       </span>
     </div>
-    <p class="trust">{d.hero.trust.join(' ~ ')}</p>
+    <p class="trust hero-rise" style="--i:3">{d.hero.trust.join(' ~ ')}</p>
   </section>
 
   <!-- Features: stops along the route -->
   <section id="features" class="wrap features">
-    <h2 class="sec-h">{d.features.title}</h2>
-    <p class="sec-lead">{d.features.lead}</p>
+    <h2 class="sec-h" data-reveal>{d.features.title}</h2>
+    <p class="sec-lead" data-reveal style="--i:1">{d.features.lead}</p>
 
     <div class="stop">
-      <Doodle class="pic" name="encrypted-devices" style="max-width: 380px" />
+      <Doodle class="pic" name="encrypted-devices" w={380} style="max-width: 380px" />
       <div class="stop-text">
-        <h3 class="stop-h">{d.features.enc.title}</h3>
-        <p class="measure">{d.features.enc.text}</p>
-        <p class="mono-line" dir="auto">{d.features.enc.chips.join(' · ')}</p>
+        <h3 class="stop-h" data-reveal>{d.features.enc.title}</h3>
+        <p class="measure" data-reveal style="--i:1">{d.features.enc.text}</p>
+        <p class="mono-line" dir="auto" data-reveal style="--i:2">{d.features.enc.chips.join(' · ')}</p>
       </div>
     </div>
 
-    <Route d="M330 6 C 420 110, 760 10, 880 112" />
+    <Route id="route-1" d="M330 6 C 420 110, 760 10, 880 112" />
 
     <div class="duo">
-      <div class="duo-item">
-        <Doodle name="empty-conversations" style="width: 190px" />
+      <div class="duo-item" data-reveal>
+        <Doodle name="empty-conversations" w={190} style="width: 190px" />
         <h3 class="duo-h">{d.features.whisper.title}</h3>
         <p>{d.features.whisper.text}</p>
       </div>
-      <div class="duo-item">
-        <Doodle name="calls" style="width: 300px" />
+      <div class="duo-item" data-reveal style="--i:1">
+        <Doodle name="calls" w={300} i={1} style="width: 300px" />
         <h3 class="duo-h">{d.features.calls.title}</h3>
         <p>{d.features.calls.text}</p>
       </div>
     </div>
 
-    <Route class="route-b" d="M880 6 C 760 110, 420 10, 320 112" />
+    <Route id="route-2" class="route-b" d="M880 6 C 760 110, 420 10, 320 112" />
 
     <div class="stop rev">
-      <Doodle class="pic" name="one-binary" style="max-width: 420px" />
+      <Doodle class="pic" name="one-binary" w={420} style="max-width: 420px" />
       <div class="stop-text">
-        <h3 class="stop-h">{d.features.binary.title}</h3>
-        <p class="measure">{d.features.binary.text}</p>
-        <pre class="boot">{d.features.binary.boot.map((line) => <span dir="auto"><span class="prompt">›</span> {line}</span>)}</pre>
+        <h3 class="stop-h" data-reveal>{d.features.binary.title}</h3>
+        <p class="measure" data-reveal style="--i:1">{d.features.binary.text}</p>
+        <pre class="boot" data-type>{d.features.binary.boot.map((line, n) => <span dir="auto" style={`--i:${n}`}>{line}</span>)}</pre>
       </div>
     </div>
 
-    <Route d="M330 6 C 420 110, 760 10, 880 112" />
+    <Route id="route-3" d="M330 6 C 420 110, 760 10, 880 112" />
 
     <div class="duo">
-      <div class="duo-item">
-        <Doodle name="channel-welcome" style="width: 170px" />
+      <div class="duo-item" data-reveal>
+        <Doodle name="channel-welcome" w={170} style="width: 170px" />
         <h3 class="duo-h">{d.features.admin.title}</h3>
         <p>{d.features.admin.text}</p>
       </div>
-      <div class="duo-item">
-        <Doodle name="languages" style="width: 180px" />
+      <div class="duo-item" data-reveal style="--i:1">
+        <Doodle name="languages" w={180} i={1} style="width: 180px" />
         <h3 class="duo-h">{d.features.i18n.title}</h3>
         <p>{d.features.i18n.text}</p>
         <p class="langs"><span lang="en">English</span><span lang="fa">فارسی</span><span lang="ar">العربية</span><span lang="ru">Русский</span><span lang="tr">Türkçe</span></p>
@@ -108,19 +108,19 @@ const downloads = [
     <Wave edge="top" />
     <div class="band-in">
       <div class="band-head">
-        <h2 class="sec-h">{d.how.title}</h2>
-        <p class="band-lead">{d.how.lead}</p>
+        <h2 class="sec-h" data-reveal>{d.how.title}</h2>
+        <p class="band-lead" data-reveal style="--i:1">{d.how.lead}</p>
       </div>
       <ol class="trio steps">
         {d.how.steps.map((s, i) => (
-          <li>
+          <li data-reveal style={`--i:${i}`}>
             <span class="step-n">{i + 1}</span>
             <strong class="step-h">{s.title}</strong>
             <span class="soft">{s.text}</span>
           </li>
         ))}
       </ol>
-      <p class="honest"><strong>{d.how.noteStrong}</strong> {d.how.note}</p>
+      <p class="honest" data-reveal><strong>{d.how.noteStrong}</strong> {d.how.note}</p>
     </div>
     <Wave edge="bottom" />
   </section>
@@ -128,15 +128,15 @@ const downloads = [
   <!-- Quick start -->
   <section id="quick" class="wrap quick">
     <div class="quick-text">
-      <h2 class="sec-h">{d.quick.title}</h2>
-      <p class="sec-lead">{d.quick.lead}</p>
+      <h2 class="sec-h" data-reveal>{d.quick.title}</h2>
+      <p class="sec-lead" data-reveal style="--i:1">{d.quick.lead}</p>
       <ol class="quick-steps">
         {d.quick.steps.map((s, i) => (
-          <li><span class="qn">{i + 1}</span><span><strong>{s.title}.</strong> <span class="soft">{s.text}</span></span></li>
+          <li data-reveal style={`--i:${i + 2}`}><span class="qn">{i + 1}</span><span><strong>{s.title}.</strong> <span class="soft">{s.text}</span></span></li>
         ))}
       </ol>
     </div>
-    <div class="quick-code">
+    <div class="quick-code" data-reveal style="--i:2">
       <QuickStart client:load lang={lang} />
     </div>
   </section>
@@ -145,14 +145,14 @@ const downloads = [
   <section id="download" class="wrap download">
     <div class="download-head">
       <div class="download-text">
-        <h2 class="sec-h">{d.download.title}</h2>
-        <p class="sec-lead">{d.download.lead}</p>
+        <h2 class="sec-h" data-reveal>{d.download.title}</h2>
+        <p class="sec-lead" data-reveal style="--i:1">{d.download.lead}</p>
       </div>
-      <Doodle class="download-pic" name="platforms" />
+      <Doodle class="download-pic" name="platforms" w={480} i={1} />
     </div>
     <div class="trio">
-      {downloads.map((x) => (
-        <div class="dl-item">
+      {downloads.map((x, i) => (
+        <div class="dl-item" data-reveal style={`--i:${i}`}>
           <strong class="dl-h">{x.title}</strong>
           <span class="soft">{x.text}</span>
           <span class="meta">{x.meta}</span>
@@ -160,25 +160,25 @@ const downloads = [
         </div>
       ))}
     </div>
-    <p class="meta fine">{d.download.verifyNote}</p>
+    <p class="meta fine" data-reveal>{d.download.verifyNote}</p>
   </section>
 
   <!-- Open source + FAQ -->
   <section id="faq" class="faq-sec">
     <div class="faq-in">
       <div class="oss">
-        <Doodle name="no-friends" style="width: 190px" />
-        <h2 class="oss-h">{d.oss.title}</h2>
-        <p class="soft">{d.oss.lead}</p>
-        <div class="oss-cta">
+        <Doodle name="no-friends" w={190} style="width: 190px" />
+        <h2 class="oss-h" data-reveal>{d.oss.title}</h2>
+        <p class="soft" data-reveal style="--i:1">{d.oss.lead}</p>
+        <div class="oss-cta" data-reveal style="--i:2">
           <a class="btn dark" href={REPO_URL} rel="noopener noreferrer">{d.oss.starCta}</a>
           <a class="tlink" href={GOOD_FIRST_ISSUES_URL} rel="noopener noreferrer">{d.oss.issues}</a>
         </div>
       </div>
       <div class="faq">
-        <h2 class="faq-h">{d.faq.title}</h2>
-        {d.faq.items.map((f) => (
-          <details>
+        <h2 class="faq-h" data-reveal>{d.faq.title}</h2>
+        {d.faq.items.map((f, i) => (
+          <details data-reveal style={`--i:${Math.min(i, 3)}`}>
             <summary>{f.q}</summary>
             <p>{f.a}</p>
           </details>
@@ -189,10 +189,10 @@ const downloads = [
 
   <!-- Final call -->
   <section class="wrap final">
-    <Doodle name="connect" style="width: 240px" />
-    <h2 class="final-h">{d.final.title}</h2>
-    <p class="sec-lead">{d.final.lead}</p>
-    <div class="final-cta">
+    <Doodle name="connect" w={240} style="width: 240px" />
+    <h2 class="final-h" data-reveal>{d.final.title}</h2>
+    <p class="sec-lead" data-reveal style="--i:1">{d.final.lead}</p>
+    <div class="final-cta" data-reveal style="--i:2">
       <a class="btn primary xl" href="#quick">{d.final.start}</a>
       <a class="tlink" href={localUrl(lang, '/docs/')}>{d.final.docs}</a>
     </div>
