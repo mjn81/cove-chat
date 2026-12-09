@@ -85,11 +85,11 @@ func TestIconForTheme_ReturnsDistinctGlyphIconsWithEverySizeWindowsNeeds(t *test
 }
 
 func TestIconForTheme_UsesTheMatchingBrandTone(t *testing.T) {
-	// A light taskbar gets the deeper terracotta (light-theme primary), a dark one the lighter (dark-theme primary).
-	if got, want := bubbleColour(t, iconForTheme(true), 48), (color.RGBA{R: 0xC4, G: 0x62, B: 0x4A, A: 255}); !near(got, want) {
+	// A light taskbar gets Harbour Blue (light-theme primary), a dark one the lighter blue.
+	if got, want := bubbleColour(t, iconForTheme(true), 48), (color.RGBA{R: 0x2E, G: 0x5E, B: 0x8C, A: 255}); !near(got, want) {
 		t.Errorf("light-taskbar bubble = %v, want about %v", got, want)
 	}
-	if got, want := bubbleColour(t, iconForTheme(false), 48), (color.RGBA{R: 0xD9, G: 0x82, B: 0x6A, A: 255}); !near(got, want) {
+	if got, want := bubbleColour(t, iconForTheme(false), 48), (color.RGBA{R: 0x6C, G: 0x9A, B: 0xCB, A: 255}); !near(got, want) {
 		t.Errorf("dark-taskbar bubble = %v, want about %v", got, want)
 	}
 }
