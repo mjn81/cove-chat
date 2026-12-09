@@ -31,35 +31,42 @@ const CONFIG = {
 		{ sheet: 'city-2', gap: 40, erode: -2.4, keep: [40, 24, 47, 48, 42, 34, 31] },
 		{ sheet: 'botanical-2', gap: 40, erode: -2.4, keep: [36, 13, 44, 16, 23, 39] },
 		{ sheet: 'mythic-2', gap: 40, erode: -2.4, keep: [0, 9, 15, 12] },
-		{ sheet: 'science-2', gap: 40, erode: -2.4, keep: [30, 3, 12] }] },
+		{ sheet: 'science-2', gap: 40, erode: -2.4, keep: [30, 3, 12] },
+			{ sheet: 'extra-motifs', size: 0.86, gap: 46, erode: -2.4, keep: [3,12,2] }] },
 	botanical: { seed: 11, sheets: [
 		{ sheet: 'botanical', gap: 40, keep: [24, 10, 38, 3, 1, 21, 22, 16, 7, 0, 25, 31, 14, 4, 11, 2, 17, 9] },
 		{ sheet: 'botanical-2', gap: 40, erode: THIN, keep: [3, 12, 30, 29, 18, 38, 21, 22, 28, 35, 7, 10, 9, 17, 8, 31, 6, 5, 34, 14, 43, 2, 40, 39, 16, 26, 37, 36, 19, 44, 41, 13, 23, 11, 25, 42, 32, 33, 15, 20, 24, 4, 0, 1] },
 		{ sheet: 'science-2', gap: 40, erode: THIN, keep: [8] },
-		{ sheet: 'mythic-2', gap: 40, erode: THIN, keep: [48, 11, 6] }] },
+		{ sheet: 'mythic-2', gap: 40, erode: THIN, keep: [48, 11, 6] },
+			{ sheet: 'extra-motifs', size: 0.93, gap: 46, erode: THIN, keep: [10,19,16] }] },
 	mythic: { seed: 23, sheets: [
 		{ sheet: 'mythic', gap: 40, keep: [0, 4, 6, 12, 14, 5, 21, 3, 1, 2, 9, 15, 17, 22, 24, 18, 23, 26, 10, 7, 19, 29] },
-		{ sheet: 'mythic-2', gap: 40, erode: -2.2, keep: [5, 18, 2, 23, 22, 24, 29, 33, 31, 38, 49, 16, 30, 7, 28, 17, 8, 34, 21, 46, 27, 25, 44, 15, 3, 19, 26, 14, 45, 48, 4, 32, 51, 0, 12, 6, 9, 20, 43, 11] }] },
+		{ sheet: 'mythic-2', gap: 40, erode: -2.2, keep: [5, 18, 2, 23, 22, 24, 29, 33, 31, 38, 49, 16, 30, 7, 28, 17, 8, 34, 21, 46, 27, 25, 44, 15, 3, 19, 26, 14, 45, 48, 4, 32, 51, 0, 12, 6, 9, 20, 43, 11] },
+			{ sheet: 'extra-motifs', size: 0.9, gap: 46, erode: -2.2, keep: [4,9,6] }] },
 	// the two 3x3 dot grids and the dash groups were split into single dots by the gap rule: merged back. Each shape also appears rotated and rescaled.
 	memphis: { seed: 7, target: 200, sigma: 1.4, ink: 0.045, erode: 1.2, noHollow: true,
 		variants: [{ rot: 0, sc: 1 }, { rot: 70, sc: 0.78 }, { rot: -55, sc: 1.18 }, { rot: 150, sc: 0.92 }],
 		sheets: [{ sheet: 'memphis', legacy: true, gap: 40, keep: [16, 12, 23, 15, 7, 6, 37, 35, 2, 5, 45, 14, 30, 17, 21, 33, 22],
-			merge: [[45,47], [45,55], [45,58], [45,49], [45,54], [45,57], [45,61], [45,48], [46,60], [46,53], [46,59], [46,56], [46,50], [46,51], [46,52], [46,62], [37, 41], [37, 43], [38, 36], [38, 40], [38, 44], [39, 42]] }] },
+			merge: [[45,47], [45,55], [45,58], [45,49], [45,54], [45,57], [45,61], [45,48], [46,60], [46,53], [46,59], [46,56], [46,50], [46,51], [46,52], [46,62], [37, 41], [37, 43], [38, 36], [38, 40], [38, 44], [39, 42]] },
+			{ sheet: 'extra-motifs', size: 0.93, gap: 46, keep: [0, 20, 7] }] },
 	city: { seed: 31, target: 92, sheets: [
 		{ sheet: 'city', gap: 40, erode: 0.5, keep: [2, 4, 1, 15, 9, 13, 3, 11, 0, 7, 14, 18, 12] },
 		{ sheet: 'city-2', gap: 40, erode: -2.2, keep: [6, 31, 20, 29, 37, 3, 7, 39, 10, 28, 40, 34, 44, 26, 13, 15, 14, 42, 22, 17, 12, 18, 16, 23, 32, 36, 46, 30, 45, 0, 4, 11, 27, 2, 38, 41, 21, 47, 48, 33, 24, 19, 25] },
-		{ sheet: 'science-2', gap: 40, erode: -2.2, keep: [45, 14, 21, 6, 22, 2, 9, 4] }] },
+		{ sheet: 'science-2', gap: 40, erode: -2.2, keep: [45, 14, 21, 6, 22, 2, 9, 4] },
+			{ sheet: 'extra-motifs', size: 0.9, gap: 46, erode: -2.2, keep: [11,13,1] }] },
 	studio: { seed: 17, sigma: 1.15, sheets: [
 		{ sheet: 'studio', gap: 40, keep: [12, 18, 14, 11, 1, 26, 9, 3, 21, 5, 17, 8] },
 		{ sheet: 'studio-2', gap: 40, erode: -1.8, keep: [0, 16, 28, 30, 4, 3, 21, 27, 29, 31, 10, 6, 40, 19, 15, 35, 33, 13, 14, 9, 36, 42, 34, 8, 25, 18, 24, 20, 2, 5, 22, 38, 26, 41, 1, 17, 7, 12, 32] },
 		{ sheet: 'city', gap: 40, erode: 0.9, keep: [18] },
 		{ sheet: 'city-2', gap: 40, erode: -1.8, keep: [19, 23, 2, 33, 46, 4, 14, 11] },
 		{ sheet: 'mythic-2', gap: 40, erode: -1.8, keep: [44] },
-		{ sheet: 'science-2', gap: 40, erode: -1.8, keep: [9] }] },
+		{ sheet: 'science-2', gap: 40, erode: -1.8, keep: [9] },
+			{ sheet: 'extra-motifs', size: 0.95, gap: 46, erode: -1.8, keep: [17,14,8] }] },
 	science: { seed: 41, sheets: [
 		{ sheet: 'science', gap: 40, keep: [8, 0, 14, 5, 17, 9, 1, 11, 2, 13, 22, 16, 10, 7, 3, 18] },
 		{ sheet: 'science-2', gap: 40, erode: THIN, keep: [6, 21, 1, 12, 23, 27, 16, 41, 22, 25, 36, 44, 37, 48, 38, 32, 15, 35, 31, 4, 43, 34, 10, 47, 3, 30, 5, 17, 8, 19, 13, 14, 26, 33, 20, 40, 45, 2, 11, 29, 18, 0, 7, 9] },
-		{ sheet: 'botanical-2', gap: 40, erode: THIN, keep: [5, 23, 36, 44] }] },
+		{ sheet: 'botanical-2', gap: 40, erode: THIN, keep: [5, 23, 36, 44] },
+			{ sheet: 'extra-motifs', size: 0.86, gap: 46, erode: THIN, keep: [15,18,5] }] },
 };
 const HOLLOW = 22;       // a black shape in which a circle of this radius fits (3072-wide sheet units) is a solid blob: drawn as an outline
 const HOLLOW_LINE = 3.6; // outline width of a hollowed blob (tile units)
@@ -228,7 +235,7 @@ function build(id, cfg) {
 	const all = [];
 	cfg.sheets.forEach((sh, si) => {
 		const { paths } = parseSheet(path.join(root, 'patterns-raw', sh.sheet + '.svg'), cfg.noHollow);
-		for (const m of cluster(paths, sh.gap, sh.merge || [], sh.drop || [], sh.legacy, sh.keep)) if (!m.dropped && m.hasInk) { m.idx = `${si}_${m.idx}`; m.si = si; m.erode = sh.erode ?? cfg.erode ?? 0; all.push(m); }
+		for (const m of cluster(paths, sh.gap, sh.merge || [], sh.drop || [], sh.legacy, sh.keep)) if (!m.dropped && m.hasInk) { m.idx = `${si}_${m.idx}`; m.si = si; m.erode = sh.erode ?? cfg.erode ?? 0; m.sz = sh.size ?? 1; all.push(m); }
 	});
 	const rnd = rng(cfg.seed + (+process.env.SEEDADD || 0));
 	const maxd = (m) => Math.max(m.w, m.h);
@@ -237,7 +244,7 @@ function build(id, cfg) {
 		const median = medians[m.si];
 		m.small = maxd(m) < median * SMALL_FRACTION;
 		// every motif is normalised to the same on-tile size so a sheet's scale never matters; confetti keeps its relative size
-		m.norm = (TARGET * Math.min(1, Math.max(0.2, maxd(m) / median / 0.9))) / maxd(m);
+		m.norm = (TARGET * m.sz * Math.min(1, Math.max(0.2, maxd(m) / median / 0.9))) / maxd(m);
 		m.t0 = Math.min(lineThickness(m), 5 / m.norm); m.ink = m.paths.reduce((s, p) => s + (p.paper || p.hollow ? 0 : p.ink || 0), 0) * m.norm * m.norm;
 	}
 	// variants: every shape also appears resized, each variant counted (and use-limited) as its own motif
@@ -383,6 +390,16 @@ function build(id, cfg) {
 	const sizes = placed.map((p) => 2 * p.rad), mean = sizes.reduce((a, b) => a + b, 0) / sizes.length, rots = placed.map((p) => p.rot);
 	const sd = (v) => { const m = v.reduce((a, b) => a + b, 0) / v.length; return Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / v.length); };
 	console.log(id, { distinct: cnt.size, maxUses: Math.max(...cnt.values()), placed: placed.length, wrapCopies: copies, sizeCv: +(sd(sizes) / mean).toFixed(2), rotSd: Math.round(sd(rots)), within35: +(rots.filter((r) => Math.abs(r) <= 35).length / rots.length).toFixed(2), closedHoles: holes, inkEst: +(placed.reduce((a, p) => a + p.m.ink * p.s * p.s, 0) / (W * H)).toFixed(3), kb: Math.round(svg.length / 1024) });
+	// the extra-motifs sheet (last sheet of every pack): size and frequency against the pack's other motifs
+	const ex = cfg.sheets.findIndex((sh) => sh.sheet === 'extra-motifs');
+	if (ex >= 0) {
+		const med = (v) => { v = [...v].sort((a, b) => a - b); return v[Math.floor(v.length / 2)]; };
+		const exS = placed.filter((p) => p.m.si === ex).map((p) => 2 * p.rad), oldS = placed.filter((p) => p.m.si !== ex && !p.m.small).map((p) => 2 * p.rad);
+		const bs = (arr) => med(arr.map((p) => 2 * p.rad / p.s)), baseNew = bs(placed.filter((p) => p.m.si === ex)), baseOld = bs(placed.filter((p) => p.m.si !== ex && !p.m.small));
+		const exU = [...cnt].filter(([k]) => k.startsWith(ex + '_')).map(([, n]) => n), oldU = [...cnt].filter(([k]) => !k.startsWith(ex + '_')).map(([, n]) => n);
+		const avg = (v) => v.reduce((a, b) => a + b, 0) / v.length;
+		console.log('  extra-motifs:', { motifs: exU.length, usesEach: exU.join('/'), avgUsesOthers: +avg(oldU).toFixed(1), medianSizeNew: Math.round(med(exS)), medianSizeOthers: Math.round(med(oldS)), ratio: +(med(exS) / med(oldS)).toFixed(2), baseRatio: +(baseNew / baseOld).toFixed(2) });
+	}
 }
 
 const arg = process.argv[2] || 'all';
