@@ -129,7 +129,7 @@ fun DeliveryTick(domain: String, modifier: Modifier = Modifier) {
         CoveStyledIcons.CheckCheck,
         contentDescription = t("Delivered to $domain"),
         tint = LocalBubbleMeta.current ?: c.textMuted.copy(alpha = 0.7f),
-        modifier = modifier.size(12.dp)
+        modifier = modifier.size(16.dp)
     )
 }
 

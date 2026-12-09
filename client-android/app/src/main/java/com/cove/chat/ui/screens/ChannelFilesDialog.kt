@@ -410,8 +410,9 @@ internal fun SharedFileOpened(sf: SharedFilesState) {
  * tab's content (see [sharedFilesItems]). [onJump] scrolls the chat to a link's message.
  */
 @Composable
-fun ChannelFilesDialog(channel: Channel, onDismiss: () -> Unit, onJump: ((String) -> Unit)? = null) {
+fun ChannelFilesDialog(channel: Channel, onDismiss: () -> Unit, onJump: ((String) -> Unit)? = null, initialTab: SharedTab = SharedTab.Media) {
     val sf = rememberSharedFiles(channel, onJump)
+    androidx.compose.runtime.remember(sf) { sf.tab = initialTab; true }  // before the load effect first runs, so only this tab is fetched
     CoveDialog(onDismiss, title = "Files") {
         Column(Modifier.padding(16.dp)) {
             SharedTabsBar(sf.tab, { sf.tab = it })

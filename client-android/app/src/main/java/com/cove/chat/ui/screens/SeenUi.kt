@@ -74,7 +74,7 @@ fun OwnStatus(info: SeenLogic.Info?, onClick: () -> Unit, modifier: Modifier = M
         if (seen) CoveStyledIcons.CheckCheck else CoveStyledIcons.Check,
         contentDescription = t(if (seen) "Seen" else "Sent"),
         tint = tone,
-        modifier = modifier.size(12.dp).then(if (info != null) Modifier.clickable(onClick = onClick) else Modifier)
+        modifier = modifier.size(16.dp).then(if (info != null) Modifier.clickable(onClick = onClick) else Modifier)
     )
 }
 

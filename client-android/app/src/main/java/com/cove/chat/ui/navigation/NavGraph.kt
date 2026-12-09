@@ -18,6 +18,11 @@ import com.cove.chat.notify.CallCoordinator
 import com.cove.chat.notify.OpenChatRequest
 import com.cove.chat.service.BackgroundConnection
 import com.cove.chat.ui.screens.IncomingCallDialog
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.ui.unit.IntOffset
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -30,6 +35,8 @@ import com.cove.chat.ui.screens.ChatScreen
 import com.cove.chat.ui.screens.LoginScreen
 import com.cove.chat.ui.screens.ServerSelectScreen
 import com.cove.chat.ui.screens.SettingsScreen
+
+private const val NAV_MS = 240
 
 @Composable
 fun NavGraph() {
@@ -129,7 +136,17 @@ fun NavGraph() {
     }
     LaunchedEffect(Unit) { if (!prefs.authToken.isNullOrBlank()) whisper.loadPersisted() }
 
-    NavHost(navController = navController, startDestination = startDestination) {
+    // Screens slide in over the previous one with no alpha at all. The default NavHost transition is a 700 ms crossfade of
+    // two full-screen pages, which shows both half-transparent at once (the old screen ghosting through) and reads as a flicker.
+    val slideSpec = tween<IntOffset>(NAV_MS, easing = FastOutSlowInEasing)
+    NavHost(
+        navController = navController,
+        startDestination = startDestination,
+        enterTransition = { slideInHorizontally(slideSpec) { it } },
+        exitTransition = { slideOutHorizontally(slideSpec) { -it / 4 } },
+        popEnterTransition = { slideInHorizontally(slideSpec) { -it / 4 } },
+        popExitTransition = { slideOutHorizontally(slideSpec) { it } }
+    ) {
         composable(
             route = "whisper/{sessionId}",
             arguments = listOf(navArgument("sessionId") { type = NavType.StringType })
