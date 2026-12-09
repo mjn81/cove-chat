@@ -1,0 +1,469 @@
+{
+  "schema": 1,
+  "generated_at": "2026-12-09T00:00:00Z",
+  "bots": [
+    {
+      "id": "dev.covechat.welcome",
+      "name": "Welcome",
+      "username": "welcome",
+      "short": "Greets new members when they join a chat.",
+      "long": "Says hello to everyone who joins a chat the bot has been added to. Write your own greeting and use {user} for the person's name and {channel} for the chat's name. Good for group chats that new people join regularly.",
+      "author": "Cove team",
+      "version": "1.0.0",
+      "category": "community",
+      "avatar": "welcome.svg",
+      "min_server_version": "0.11.13",
+      "kind": "welcome",
+      "translations": {
+        "fa": {
+          "name": "خوش‌آمدگو",
+          "short": "به اعضای تازه‌وارد چت خوشامد می‌گوید.",
+          "long": "به هر کسی که به چتی که ربات در آن است بپیوندد سلام می‌کند. پیام خوشامد را خودتان بنویسید و از {user} برای نام فرد و {channel} برای نام چت استفاده کنید. مناسب گروه‌هایی که مرتب عضو تازه می‌گیرند.",
+          "config": { "message": "پیام خوشامد" }
+        },
+        "ar": {
+          "name": "الترحيب",
+          "short": "يرحّب بالأعضاء الجدد عند انضمامهم إلى المحادثة.",
+          "long": "يلقي التحية على كل من ينضم إلى محادثة أُضيف إليها الروبوت. اكتب رسالة الترحيب بنفسك واستخدم {user} لاسم الشخص و{channel} لاسم المحادثة. مناسب للمجموعات التي ينضم إليها أشخاص جدد باستمرار.",
+          "config": { "message": "رسالة الترحيب" }
+        },
+        "ru": {
+          "name": "Приветствие",
+          "short": "Здоровается с новыми участниками чата.",
+          "long": "Приветствует каждого, кто заходит в чат, где есть бот. Напишите своё приветствие: {user} подставит имя человека, {channel} — название чата. Подходит для групп, куда регулярно приходят новые люди.",
+          "config": { "message": "Приветствие" }
+        },
+        "tr": {
+          "name": "Karşılama",
+          "short": "Sohbete yeni katılanları selamlar.",
+          "long": "Botun eklendiği bir sohbete katılan herkese merhaba der. Karşılama mesajını kendin yaz; {user} kişinin adını, {channel} sohbetin adını yazar. Düzenli olarak yeni kişilerin katıldığı gruplar için uygundur.",
+          "config": { "message": "Karşılama mesajı" }
+        }
+      },
+      "definition": {
+        "config": [
+          {
+            "key": "message",
+            "type": "text",
+            "label": "Greeting",
+            "default": "Welcome to {channel}, {user}! Glad you're here. Say hi and tell us a bit about yourself.",
+            "required": true,
+            "max_length": 600
+          }
+        ],
+        "template": "{config.message}"
+      }
+    },
+    {
+      "id": "dev.covechat.standup",
+      "name": "Standup Reminder",
+      "username": "standup",
+      "short": "Posts a standup reminder on the days and time you choose.",
+      "long": "Posts a short message at a set time, for example every weekday morning, so the team remembers to share an update. You choose the chat (or leave it empty to post in every chat the bot is in), the days, the time and the timezone, and you can edit the message.",
+      "author": "Cove team",
+      "version": "1.0.0",
+      "category": "productivity",
+      "avatar": "standup.svg",
+      "min_server_version": "0.11.13",
+      "kind": "scheduled",
+      "translations": {
+        "fa": {
+          "name": "یادآور استندآپ",
+          "short": "در روز و ساعتی که انتخاب می‌کنید یادآور استندآپ می‌فرستد.",
+          "long": "در زمانی مشخص، مثلاً هر صبح روزهای کاری، پیامی کوتاه می‌فرستد تا تیم به‌روزرسانی خود را به اشتراک بگذارد. چت، روزها، ساعت و منطقهٔ زمانی را شما انتخاب می‌کنید (اگر چت را خالی بگذارید، در همهٔ چت‌هایی که ربات در آن است پیام می‌دهد) و متن پیام را می‌توانید ویرایش کنید.",
+          "config": {
+            "channel": "چت (اختیاری)", "days": "روزها", "time": "ساعت (۲۴ ساعته)", "timezone": "منطقهٔ زمانی",
+            "timezone.help": "مثلاً Europe/Berlin یا Asia/Tehran", "message": "پیام",
+            "days.weekdays": "روزهای هفته (دوشنبه تا جمعه)", "days.daily": "هر روز", "days.mon": "هر دوشنبه", "days.tue": "هر سه‌شنبه",
+            "days.wed": "هر چهارشنبه", "days.thu": "هر پنجشنبه", "days.fri": "هر جمعه"
+          }
+        },
+        "ar": {
+          "name": "تذكير الاجتماع اليومي",
+          "short": "ينشر تذكيراً بالاجتماع اليومي في الأيام والوقت الذي تختاره.",
+          "long": "ينشر رسالة قصيرة في وقت محدد، مثلاً كل صباح في أيام العمل، ليتذكر الفريق مشاركة تحديثه. تختار المحادثة (أو تتركها فارغة للنشر في كل محادثة يوجد فيها الروبوت) والأيام والوقت والمنطقة الزمنية، ويمكنك تعديل الرسالة.",
+          "config": {
+            "channel": "المحادثة (اختياري)", "days": "الأيام", "time": "الوقت (24 ساعة)", "timezone": "المنطقة الزمنية",
+            "timezone.help": "مثل Europe/Berlin أو Asia/Tehran", "message": "الرسالة",
+            "days.weekdays": "أيام الأسبوع (الاثنين–الجمعة)", "days.daily": "كل يوم", "days.mon": "كل اثنين", "days.tue": "كل ثلاثاء",
+            "days.wed": "كل أربعاء", "days.thu": "كل خميس", "days.fri": "كل جمعة"
+          }
+        },
+        "ru": {
+          "name": "Напоминание о стендапе",
+          "short": "Публикует напоминание о стендапе в выбранные дни и время.",
+          "long": "Отправляет короткое сообщение в заданное время, например каждое утро по будням, чтобы команда не забывала делиться новостями. Вы выбираете чат (если оставить пустым — во всех чатах, где есть бот), дни, время и часовой пояс, а текст можно изменить.",
+          "config": {
+            "channel": "Чат (необязательно)", "days": "Дни", "time": "Время (24 ч)", "timezone": "Часовой пояс",
+            "timezone.help": "Например, Europe/Berlin или Asia/Tehran", "message": "Сообщение",
+            "days.weekdays": "По будням (пн–пт)", "days.daily": "Каждый день", "days.mon": "Каждый понедельник", "days.tue": "Каждый вторник",
+            "days.wed": "Каждую среду", "days.thu": "Каждый четверг", "days.fri": "Каждую пятницу"
+          }
+        },
+        "tr": {
+          "name": "Standup Hatırlatıcı",
+          "short": "Seçtiğin gün ve saatte standup hatırlatması gönderir.",
+          "long": "Belirlenen saatte, örneğin her hafta içi sabahı, ekibin güncellemesini paylaşmayı unutmaması için kısa bir mesaj gönderir. Sohbeti (boş bırakırsan botun bulunduğu her sohbete), günleri, saati ve saat dilimini sen seçersin; mesajı düzenleyebilirsin.",
+          "config": {
+            "channel": "Sohbet (isteğe bağlı)", "days": "Günler", "time": "Saat (24 saat)", "timezone": "Saat dilimi",
+            "timezone.help": "Örneğin Europe/Berlin veya Asia/Tehran", "message": "Mesaj",
+            "days.weekdays": "Hafta içi (Pzt–Cum)", "days.daily": "Her gün", "days.mon": "Her Pazartesi", "days.tue": "Her Salı",
+            "days.wed": "Her Çarşamba", "days.thu": "Her Perşembe", "days.fri": "Her Cuma"
+          }
+        }
+      },
+      "definition": {
+        "config": [
+          { "key": "channel", "type": "channel", "label": "Chat (optional)" },
+          {
+            "key": "days", "type": "select", "label": "Days", "default": "weekdays",
+            "options": [
+              { "value": "weekdays", "label": "Weekdays (Mon-Fri)" },
+              { "value": "daily", "label": "Every day" },
+              { "value": "mon", "label": "Every Monday" },
+              { "value": "tue", "label": "Every Tuesday" },
+              { "value": "wed", "label": "Every Wednesday" },
+              { "value": "thu", "label": "Every Thursday" },
+              { "value": "fri", "label": "Every Friday" }
+            ]
+          },
+          { "key": "time", "type": "string", "label": "Time (24-hour)", "default": "09:30", "required": true, "pattern": "([01][0-9]|2[0-3]):[0-5][0-9]" },
+          { "key": "timezone", "type": "string", "label": "Timezone", "help": "For example Europe/Berlin or Asia/Tehran", "default": "UTC", "required": true },
+          {
+            "key": "message", "type": "text", "label": "Message", "required": true, "max_length": 600,
+            "default": "Good morning! Time for standup. Reply here with:\n1. What did you do yesterday?\n2. What are you doing today?\n3. Anything blocking you?"
+          }
+        ],
+        "schedule": { "mode": "recurring" },
+        "template": "{config.message}"
+      }
+    },
+    {
+      "id": "dev.covechat.dice",
+      "name": "Dice & 8-Ball",
+      "username": "dice",
+      "short": "Roll dice, flip a coin, ask the 8-ball or let the bot choose.",
+      "long": "Four small commands for decisions and games: /roll (add a number of sides, like /roll 20), /flip, /8ball followed by a question, and /choose followed by options separated by commas. You can also type them with a ! or / at the start of a message.",
+      "author": "Cove team",
+      "version": "1.0.0",
+      "category": "fun",
+      "avatar": "dice.svg",
+      "min_server_version": "0.11.13",
+      "kind": "commands",
+      "translations": {
+        "fa": {
+          "name": "تاس و توپ ۸",
+          "short": "تاس بیندازید، سکه بیندازید، از توپ ۸ بپرسید یا بگذارید ربات انتخاب کند.",
+          "long": "چهار دستور کوچک برای تصمیم‌گیری و بازی: /roll (با تعداد وجه، مثل /roll 20)، /flip، /8ball و بعد از آن یک پرسش، و /choose و بعد از آن گزینه‌ها با ویرگول. می‌توانید آن‌ها را با ! یا / در ابتدای پیام هم تایپ کنید."
+        },
+        "ar": {
+          "name": "النرد وكرة 8",
+          "short": "ارمِ النرد أو اقلب عملة أو اسأل كرة 8 أو دع الروبوت يختار.",
+          "long": "أربعة أوامر صغيرة للقرارات والألعاب: /roll (أضف عدد الأوجه مثل /roll 20) و/flip و/8ball متبوعاً بسؤال و/choose متبوعاً بخيارات مفصولة بفواصل. يمكنك أيضاً كتابتها بـ ! أو / في بداية الرسالة."
+        },
+        "ru": {
+          "name": "Кубики и шар судьбы",
+          "short": "Бросает кубик и монетку, отвечает как шар предсказаний и помогает выбрать.",
+          "long": "Четыре небольшие команды для решений и игр: /roll (можно указать число граней, например /roll 20), /flip, /8ball с вопросом и /choose с вариантами через запятую. Их можно писать и обычным сообщением, начав с ! или /."
+        },
+        "tr": {
+          "name": "Zar ve 8 Topu",
+          "short": "Zar atar, yazı tura çevirir, 8 topuna sorar veya senin yerine seçer.",
+          "long": "Karar ve oyun için dört küçük komut: /roll (/roll 20 gibi yüz sayısı ekleyebilirsin), /flip, soru ile /8ball ve virgülle ayrılmış seçeneklerle /choose. Mesajın başına ! veya / koyarak da yazabilirsin."
+        }
+      },
+      "definition": {
+        "commands": [
+          {
+            "name": "roll",
+            "description": "Roll a die. Add a number of sides, like /roll 20",
+            "reply": "🎲 {user} rolled {roll} on a {sides}-sided die."
+          },
+          {
+            "name": "flip",
+            "description": "Flip a coin",
+            "reply": "🪙 {user} flipped a coin: {pick:Heads|Tails}."
+          },
+          {
+            "name": "8ball",
+            "description": "Ask the 8-ball a yes or no question",
+            "require_args": true,
+            "usage": "🎱 Ask me a yes or no question, for example: /8ball Will it rain tomorrow?",
+            "replies": [
+              "🎱 {args}\nIt is certain.",
+              "🎱 {args}\nWithout a doubt.",
+              "🎱 {args}\nYes, definitely.",
+              "🎱 {args}\nMost likely.",
+              "🎱 {args}\nSigns point to yes.",
+              "🎱 {args}\nAsk again later.",
+              "🎱 {args}\nI can't tell right now.",
+              "🎱 {args}\nDon't count on it.",
+              "🎱 {args}\nMy sources say no.",
+              "🎱 {args}\nVery doubtful."
+            ]
+          },
+          {
+            "name": "choose",
+            "description": "Pick one option: /choose pizza, tacos, sushi",
+            "require_args": true,
+            "usage": "🤔 Give me some options separated by commas, for example: /choose pizza, tacos, sushi",
+            "reply": "🤔 I pick: {choose}"
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev.covechat.news",
+      "name": "RSS News",
+      "username": "news",
+      "short": "Posts new items from a news feed or blog into a chat.",
+      "long": "Checks an RSS or Atom feed (a news site, a blog, release notes) and posts new items with their link. Choose how often to check and how many items to post at most each time. The first check posts only the newest few so a long feed never floods the chat.",
+      "author": "Cove team",
+      "version": "1.0.0",
+      "category": "news",
+      "avatar": "news.svg",
+      "min_server_version": "0.11.13",
+      "kind": "rss",
+      "translations": {
+        "fa": {
+          "name": "اخبار RSS",
+          "short": "مطالب تازهٔ یک وب‌سایت خبری یا وبلاگ را در چت می‌گذارد.",
+          "long": "یک خوراک RSS یا Atom (سایت خبری، وبلاگ، یادداشت‌های نسخه) را بررسی می‌کند و مطالب تازه را با پیوندشان می‌فرستد. تعیین می‌کنید هر چند وقت بررسی شود و در هر بار حداکثر چند مطلب فرستاده شود. در بررسی اول فقط چند مطلب تازه‌تر فرستاده می‌شود تا خوراک بلند چت را پر نکند.",
+          "config": {
+            "feed_url": "نشانی خوراک RSS", "feed_url.help": "نشانی یک خوراک RSS یا Atom که با https:// شروع شود", "channel": "چت (اختیاری)",
+            "interval_minutes": "بررسی هر چند دقیقه", "max_items": "حداکثر پست در هر بررسی"
+          }
+        },
+        "ar": {
+          "name": "أخبار RSS",
+          "short": "ينشر العناصر الجديدة من موقع أخبار أو مدونة في المحادثة.",
+          "long": "يفحص خلاصة RSS أو Atom (موقع أخبار أو مدونة أو ملاحظات إصدار) وينشر العناصر الجديدة مع روابطها. تحدد مدى تكرار الفحص وأقصى عدد عناصر في كل مرة. ينشر الفحص الأول أحدث عناصر قليلة فقط حتى لا تُغرق الخلاصة الطويلة المحادثة.",
+          "config": {
+            "feed_url": "عنوان خلاصة RSS", "feed_url.help": "عنوان خلاصة RSS أو Atom يبدأ بـ https://", "channel": "المحادثة (اختياري)",
+            "interval_minutes": "التحقق كل (دقيقة)", "max_items": "أقصى عدد منشورات لكل تحقق"
+          }
+        },
+        "ru": {
+          "name": "Новости по RSS",
+          "short": "Публикует новые записи из ленты новостей или блога в чат.",
+          "long": "Проверяет RSS- или Atom-ленту (сайт новостей, блог, заметки о выпусках) и публикует новые записи со ссылкой. Вы выбираете, как часто проверять и сколько записей публиковать за раз. При первой проверке выходят только несколько последних записей, чтобы длинная лента не засорила чат.",
+          "config": {
+            "feed_url": "Адрес RSS-ленты", "feed_url.help": "Адрес RSS- или Atom-ленты, начинается с https://", "channel": "Чат (необязательно)",
+            "interval_minutes": "Проверять каждые (минут)", "max_items": "Максимум публикаций за проверку"
+          }
+        },
+        "tr": {
+          "name": "RSS Haberleri",
+          "short": "Bir haber sitesi veya blogdaki yeni yazıları sohbete gönderir.",
+          "long": "Bir RSS veya Atom akışını (haber sitesi, blog, sürüm notları) kontrol eder ve yeni öğeleri bağlantısıyla paylaşır. Ne sıklıkla kontrol edeceğini ve her seferde en fazla kaç öğe paylaşacağını sen seçersin. İlk kontrolde yalnızca en yeni birkaç öğe paylaşılır, böylece uzun bir akış sohbeti doldurmaz.",
+          "config": {
+            "feed_url": "RSS akış adresi", "feed_url.help": "https:// ile başlayan bir RSS veya Atom akış adresi", "channel": "Sohbet (isteğe bağlı)",
+            "interval_minutes": "Kontrol aralığı (dakika)", "max_items": "Kontrol başına en fazla gönderi"
+          }
+        }
+      },
+      "definition": {
+        "config": [
+          { "key": "feed_url", "type": "string", "label": "Feed address", "help": "An RSS or Atom feed address, starting with https://", "required": true, "max_length": 500 },
+          { "key": "channel", "type": "channel", "label": "Chat (optional)" },
+          { "key": "interval_minutes", "type": "number", "label": "Check every (minutes)", "default": 60, "min": 5, "max": 1440 },
+          { "key": "max_items", "type": "number", "label": "Most posts per check", "default": 3, "min": 1, "max": 5 }
+        ],
+        "template": "📰 {title}\n{link}"
+      }
+    },
+    {
+      "id": "dev.covechat.quickpoll",
+      "name": "Quick Poll",
+      "username": "poll",
+      "short": "Start a poll in a chat with one command.",
+      "long": "Type /poll followed by a question and the options, separated by |, for example: /poll Where shall we eat? | Pizza | Tacos | Sushi. The bot creates a poll everyone can vote in. You can make votes anonymous, allow several answers and close polls automatically after a number of hours.",
+      "author": "Cove team",
+      "version": "1.0.0",
+      "category": "community",
+      "avatar": "poll.svg",
+      "min_server_version": "0.11.13",
+      "kind": "poll",
+      "translations": {
+        "fa": {
+          "name": "نظرسنجی سریع",
+          "short": "با یک دستور در چت نظرسنجی بسازید.",
+          "long": "/poll را بنویسید و بعد پرسش و گزینه‌ها را با | جدا کنید، مثلاً: /poll ناهار کجا برویم؟ | پیتزا | تاکو | سوشی. ربات نظرسنجی‌ای می‌سازد که همه می‌توانند در آن رأی بدهند. می‌توانید رأی‌ها را ناشناس کنید، چند پاسخ را مجاز کنید و نظرسنجی را پس از چند ساعت خودکار ببندید.",
+          "config": {
+            "anonymous": "رأی‌های ناشناس", "multiple": "امکان انتخاب چند گزینه", "hours": "بستن پس از (ساعت)", "hours.help": "۰ یعنی همیشه باز بماند"
+          }
+        },
+        "ar": {
+          "name": "استطلاع سريع",
+          "short": "ابدأ استطلاعاً في المحادثة بأمر واحد.",
+          "long": "اكتب /poll ثم السؤال والخيارات مفصولة بـ | مثل: /poll أين نأكل؟ | بيتزا | تاكو | سوشي. ينشئ الروبوت استطلاعاً يصوّت فيه الجميع. يمكنك جعل الأصوات مجهولة والسماح بعدة إجابات وإغلاق الاستطلاع تلقائياً بعد عدد من الساعات.",
+          "config": {
+            "anonymous": "تصويت مجهول", "multiple": "السماح بعدة إجابات", "hours": "الإغلاق بعد (ساعات)", "hours.help": "0 يبقي الاستطلاع مفتوحاً"
+          }
+        },
+        "ru": {
+          "name": "Быстрый опрос",
+          "short": "Создаёт опрос в чате одной командой.",
+          "long": "Напишите /poll, затем вопрос и варианты через |, например: /poll Где обедаем? | Пицца | Тако | Суши. Бот создаст опрос, в котором смогут проголосовать все. Голоса можно сделать анонимными, разрешить несколько ответов и закрывать опросы автоматически через заданное число часов.",
+          "config": {
+            "anonymous": "Анонимное голосование", "multiple": "Разрешить несколько ответов", "hours": "Закрыть через (часов)", "hours.help": "0 — не закрывать"
+          }
+        },
+        "tr": {
+          "name": "Hızlı Anket",
+          "short": "Tek komutla sohbette anket başlatır.",
+          "long": "/poll yazıp ardından soruyu ve seçenekleri | ile ayırarak yaz, örneğin: /poll Nerede yemek yiyelim? | Pizza | Tako | Suşi. Bot herkesin oy verebileceği bir anket oluşturur. Oyları anonim yapabilir, birden fazla yanıta izin verebilir ve anketleri belirli saat sonra otomatik kapatabilirsin.",
+          "config": {
+            "anonymous": "Anonim oylar", "multiple": "Birden fazla yanıta izin ver", "hours": "Kapanış süresi (saat)", "hours.help": "0 açık bırakır"
+          }
+        }
+      },
+      "definition": {
+        "config": [
+          { "key": "anonymous", "type": "bool", "label": "Anonymous votes", "default": false },
+          { "key": "multiple", "type": "bool", "label": "Allow several answers", "default": false },
+          { "key": "hours", "type": "number", "label": "Close after (hours)", "help": "0 keeps the poll open", "default": 24, "min": 0, "max": 720 }
+        ],
+        "commands": [
+          {
+            "name": "poll",
+            "description": "Start a poll: /poll Question | Option 1 | Option 2",
+            "usage": "Start a poll like this: /poll Where shall we eat? | Pizza | Tacos | Sushi\nSeparate the question and each option with |. You can give 2 to 10 options."
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev.covechat.faq",
+      "name": "FAQ Answers",
+      "username": "faq",
+      "short": "Answers common questions from a list you write.",
+      "long": "You write a list of questions as keywords with an answer for each. When someone types /faq followed by a few words, the bot replies with the best match, or shows the list of topics if they type just /faq. Edit the list any time from the bot's settings.",
+      "author": "Cove team",
+      "version": "1.0.0",
+      "category": "community",
+      "avatar": "faq.svg",
+      "min_server_version": "0.11.13",
+      "kind": "commands",
+      "translations": {
+        "fa": {
+          "name": "پاسخ پرسش‌های پرتکرار",
+          "short": "به پرسش‌های رایج از روی فهرستی که شما می‌نویسید پاسخ می‌دهد.",
+          "long": "فهرستی از پرسش‌ها را به‌صورت کلمات کلیدی همراه با پاسخ می‌نویسید. وقتی کسی /faq و چند کلمه می‌نویسد، ربات بهترین پاسخ را می‌دهد و اگر فقط /faq بنویسد فهرست موضوعات را نشان می‌دهد. فهرست را هر زمان از تنظیمات ربات می‌توانید ویرایش کنید.",
+          "config": {
+            "entries": "پرسش‌ها و پاسخ‌ها", "entries.help": "هر خط یک مورد: کلمات کلیدی با ویرگول، سپس |، سپس پاسخ", "not_found": "پاسخ وقتی چیزی پیدا نشد"
+          }
+        },
+        "ar": {
+          "name": "إجابات الأسئلة الشائعة",
+          "short": "يجيب عن الأسئلة المتكررة من قائمة تكتبها أنت.",
+          "long": "تكتب قائمة أسئلة على شكل كلمات مفتاحية مع جواب لكل منها. عندما يكتب أحدهم /faq وبضع كلمات يرد الروبوت بأفضل تطابق، وإذا كتب /faq فقط يعرض قائمة المواضيع. يمكنك تعديل القائمة في أي وقت من إعدادات الروبوت.",
+          "config": {
+            "entries": "الأسئلة والأجوبة", "entries.help": "سطر لكل مدخل: كلمات مفتاحية مفصولة بفواصل ثم | ثم الجواب", "not_found": "الرد عند عدم وجود تطابق"
+          }
+        },
+        "ru": {
+          "name": "Ответы на частые вопросы",
+          "short": "Отвечает на частые вопросы по списку, который вы составляете.",
+          "long": "Вы пишете список вопросов в виде ключевых слов и ответ к каждому. Когда кто-то пишет /faq и несколько слов, бот отвечает наиболее подходящим ответом, а если просто /faq — показывает список тем. Список можно изменить в любой момент в настройках бота.",
+          "config": {
+            "entries": "Вопросы и ответы", "entries.help": "По одной на строку: ключевые слова через запятую, затем |, затем ответ", "not_found": "Ответ, если ничего не найдено"
+          }
+        },
+        "tr": {
+          "name": "SSS Cevapları",
+          "short": "Yazdığın listeden sık sorulan sorulara cevap verir.",
+          "long": "Soruları anahtar kelimeler ve her biri için bir cevap olarak yazarsın. Biri /faq ve birkaç kelime yazınca bot en uygun cevabı verir; yalnızca /faq yazarsa konu listesini gösterir. Listeyi istediğin zaman botun ayarlarından düzenleyebilirsin.",
+          "config": {
+            "entries": "Sorular ve cevaplar", "entries.help": "Her satıra bir tane: virgülle ayrılmış anahtar kelimeler, sonra |, sonra cevap", "not_found": "Eşleşme yoksa cevap"
+          }
+        }
+      },
+      "definition": {
+        "config": [
+          {
+            "key": "entries", "type": "text", "label": "Questions and answers",
+            "help": "One per line: keywords separated by commas, then |, then the answer",
+            "default": "hours, open, opening | We're around Monday to Friday, 9:00 to 17:00.\nwifi, password | Ask a member of the team for the Wi-Fi password.\nhelp, contact | Ask in this chat and someone will get back to you.",
+            "required": true, "max_length": 3000
+          },
+          { "key": "not_found", "type": "string", "label": "Answer when nothing matches", "default": "I don't have an answer for that yet. Try other words, or ask a person.", "max_length": 300 }
+        ],
+        "commands": [
+          {
+            "name": "faq",
+            "description": "Look up an answer: /faq wifi",
+            "lookup": "entries",
+            "not_found": "{config.not_found}"
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev.covechat.birthdays",
+      "name": "Birthdays & Anniversaries",
+      "username": "birthdays",
+      "short": "Posts a message on the days you list, like birthdays and work anniversaries.",
+      "long": "Keep a list of dates (month-day, a name and an optional note). On each date the bot posts your message at the time you choose, for example 09:00 in your timezone. Works for birthdays, work anniversaries or any yearly date.",
+      "author": "Cove team",
+      "version": "1.0.0",
+      "category": "community",
+      "avatar": "birthdays.svg",
+      "min_server_version": "0.11.13",
+      "kind": "scheduled",
+      "translations": {
+        "fa": {
+          "name": "تولدها و سالگردها",
+          "short": "در روزهایی که فهرست می‌کنید، مثل تولد و سالگرد همکاری، پیام می‌فرستد.",
+          "long": "فهرستی از تاریخ‌ها (ماه و روز، یک نام و یادداشت اختیاری) نگه می‌دارید. در هر تاریخ، ربات پیام شما را در ساعتی که تعیین کرده‌اید، مثلاً ۰۹:۰۰ به وقت منطقهٔ زمانی‌تان، می‌فرستد. برای تولد، سالگرد همکاری یا هر تاریخ سالانهٔ دیگری مناسب است. تاریخ‌ها میلادی (ماه-روز) هستند.",
+          "config": {
+            "channel": "چت (اختیاری)", "dates": "تاریخ‌ها", "dates.help": "هر خط: ماه-روز | نام | یادداشت اختیاری، مثلاً 03-14 | Sam | پنج سال با ما",
+            "time": "ساعت (۲۴ ساعته)", "timezone": "منطقهٔ زمانی", "timezone.help": "مثلاً Europe/Berlin یا Asia/Tehran", "message": "پیام"
+          }
+        },
+        "ar": {
+          "name": "أعياد الميلاد والذكرى السنوية",
+          "short": "ينشر رسالة في الأيام التي تدرجها مثل أعياد الميلاد وذكرى العمل.",
+          "long": "تحتفظ بقائمة تواريخ (شهر ويوم واسم وملاحظة اختيارية). في كل تاريخ ينشر الروبوت رسالتك في الوقت الذي تختاره، مثلاً 09:00 بتوقيت منطقتك. مناسب لأعياد الميلاد وذكرى العمل وأي تاريخ سنوي. التواريخ ميلادية (شهر-يوم).",
+          "config": {
+            "channel": "المحادثة (اختياري)", "dates": "التواريخ", "dates.help": "سطر لكل مدخل: شهر-يوم | الاسم | ملاحظة اختيارية، مثل 03-14 | Sam | خمس سنوات معنا",
+            "time": "الوقت (24 ساعة)", "timezone": "المنطقة الزمنية", "timezone.help": "مثل Europe/Berlin أو Asia/Tehran", "message": "الرسالة"
+          }
+        },
+        "ru": {
+          "name": "Дни рождения и годовщины",
+          "short": "Публикует сообщение в указанные даты: дни рождения, годовщины работы.",
+          "long": "Вы ведёте список дат (месяц-день, имя и необязательная заметка). В каждую дату бот публикует ваше сообщение в выбранное время, например в 09:00 по вашему часовому поясу. Подходит для дней рождения, рабочих годовщин и любых ежегодных дат. Даты указываются по григорианскому календарю (ММ-ДД).",
+          "config": {
+            "channel": "Чат (необязательно)", "dates": "Даты", "dates.help": "По одной на строку: ММ-ДД | Имя | заметка (необязательно), например 03-14 | Sam | 5 лет с нами",
+            "time": "Время (24 ч)", "timezone": "Часовой пояс", "timezone.help": "Например, Europe/Berlin или Asia/Tehran", "message": "Сообщение"
+          }
+        },
+        "tr": {
+          "name": "Doğum Günleri ve Yıl Dönümleri",
+          "short": "Listelediğin günlerde, doğum günü ve iş yıl dönümü gibi mesaj gönderir.",
+          "long": "Bir tarih listesi tutarsın (ay-gün, bir ad ve isteğe bağlı not). Her tarihte bot mesajını seçtiğin saatte, örneğin saat diliminde 09:00'da gönderir. Doğum günleri, iş yıl dönümleri veya her yıl tekrarlanan herhangi bir tarih için uygundur. Tarihler Miladi takvimdendir (AA-GG).",
+          "config": {
+            "channel": "Sohbet (isteğe bağlı)", "dates": "Tarihler", "dates.help": "Her satıra bir tane: AA-GG | Ad | isteğe bağlı not, örneğin 03-14 | Sam | 5 yıldır bizimle",
+            "time": "Saat (24 saat)", "timezone": "Saat dilimi", "timezone.help": "Örneğin Europe/Berlin veya Asia/Tehran", "message": "Mesaj"
+          }
+        }
+      },
+      "definition": {
+        "config": [
+          { "key": "channel", "type": "channel", "label": "Chat (optional)" },
+          {
+            "key": "dates", "type": "text", "label": "Dates", "required": true, "max_length": 3000,
+            "help": "One per line: MM-DD | Name | optional note, for example 03-14 | Sam | 5 years with us",
+            "default": "03-14 | Sam | 5 years with us"
+          },
+          { "key": "time", "type": "string", "label": "Time (24-hour)", "default": "09:00", "required": true, "pattern": "([01][0-9]|2[0-3]):[0-5][0-9]" },
+          { "key": "timezone", "type": "string", "label": "Timezone", "help": "For example Europe/Berlin or Asia/Tehran", "default": "UTC", "required": true },
+          { "key": "message", "type": "string", "label": "Message", "default": "🎉 Today we celebrate {name}! {note}", "required": true, "max_length": 300 }
+        ],
+        "schedule": { "mode": "dates" },
+        "template": "{config.message}"
+      }
+    }
+  ]
+}

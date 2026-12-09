@@ -325,3 +325,12 @@ mode = "open"
 # max_sub_bots_per_bot = 5      # sub-bots one bot may create through the Bot API; 0 turns sub-bots off
 # webhook_allow_private = false # true lets webhooks reach private networks (owner only; off prevents server-side request forgery)
 # rate_limit_rps = 25           # requests per second per bot token
+
+# Bot Marketplace (docs/marketplace.md): ready-made bots server admins add from the admin panel. They run inside the
+# server from a declarative definition; no code is downloaded or executed. Every key can be changed live from the admin
+# panel; the address and signature keys are owner only.
+[marketplace]
+# enabled = true
+# url = "https://covechat.dev/marketplace/v1/catalog.json"
+# require_signature = false     # true refuses a catalog that has no valid catalog.json.sig next to it
+# public_key = ""               # ed25519 public key (base64) the signature is checked against; see scripts/sign-marketplace.mjs

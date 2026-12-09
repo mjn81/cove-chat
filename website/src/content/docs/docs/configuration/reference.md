@@ -545,6 +545,52 @@ Default: `20` (commented out in the example; optional)
 
 previews one account may request per minute
 
+## `[gifs]`
+
+Adds a GIF tab to the composer's emoji panel: trending plus search. Off by default. When on, THIS server talks to
+the GIF provider for everyone: search words, trending and the GIF files all go through it, so members' devices
+never contact the provider and the provider never sees their IP addresses (it sees only this server's). The server
+never logs search words. Only GIPHY is supported (Google shut Tenor's API down on 30 June 2026). Get a key at
+developers.giphy.com; GIPHY's terms ask for the "Powered by GIPHY" credit, which the picker shows. A picked GIF is
+downloaded through the server and sent as a normal end-to-end encrypted attachment.
+Limits: provider hosts only (giphy.com), never a private address, no redirects, 4 MiB per GIF, 8 s, results cached
+for a few minutes, rate limited per account. Needs a restart. The key can also come from COVE_GIFS_API_KEY and is
+never shown by the API or the admin panel.
+
+### `gifs.enabled`
+
+Default: `false` (commented out in the example; optional)
+
+### `gifs.provider`
+
+Default: `"giphy"` (commented out in the example; optional)
+
+### `gifs.api_key`
+
+Default: `""` (commented out in the example; optional)
+
+### `gifs.rating`
+
+Default: `"pg-13"` (commented out in the example; optional)
+
+g, pg, pg-13 or r
+
+### `gifs.rate_per_minute`
+
+Default: `60` (commented out in the example; optional)
+
+picker calls one account may make per minute
+
+### `gifs.dev_base_url`
+
+Default: `"http://127.0.0.1:4690"` (commented out in the example; optional)
+
+Development only: aim the proxy at a local fake of the API (go run ./cmd/gifmock). Needs both lines.
+
+### `gifs.dev_allow_loopback`
+
+Default: `true` (commented out in the example; optional)
+
 ## `[push]`
 
 Wakes the devices of members who are offline when a message arrives: Web Push for the browser app, UnifiedPush for
@@ -618,6 +664,15 @@ Default: `20` (commented out in the example; optional)
 
 total size of all stickers one user owns
 
+## `[whisper]`
+
+Whisper: end-to-end encrypted 1:1 secret chats between friends. Can be changed live from the admin panel. false hides
+Whisper in every client and makes the server refuse whisper requests; nothing is deleted (sessions live only in memory).
+
+### `whisper.enabled`
+
+Default: `true` (commented out in the example; optional)
+
 ## `[bots]`
 
 Bot API (docs/bots-api.md). Bots are accounts run by a person's own program; once installed in a channel they can read
@@ -641,6 +696,12 @@ Default: `5` (commented out in the example; optional)
 
 bots one account may own
 
+### `bots.max_sub_bots_per_bot`
+
+Default: `5` (commented out in the example; optional)
+
+sub-bots one bot may create through the Bot API; 0 turns sub-bots off
+
 ### `bots.webhook_allow_private`
 
 Default: `false` (commented out in the example; optional)
@@ -652,4 +713,30 @@ true lets webhooks reach private networks (owner only; off prevents server-side 
 Default: `25` (commented out in the example; optional)
 
 requests per second per bot token
+
+## `[marketplace]`
+
+Bot Marketplace (docs/marketplace.md): ready-made bots server admins add from the admin panel. They run inside the
+server from a declarative definition; no code is downloaded or executed. Every key can be changed live from the admin
+panel; the address and signature keys are owner only.
+
+### `marketplace.enabled`
+
+Default: `true` (commented out in the example; optional)
+
+### `marketplace.url`
+
+Default: `"https://covechat.dev/marketplace/v1/catalog.json"` (commented out in the example; optional)
+
+### `marketplace.require_signature`
+
+Default: `false` (commented out in the example; optional)
+
+true refuses a catalog that has no valid catalog.json.sig next to it
+
+### `marketplace.public_key`
+
+Default: `""` (commented out in the example; optional)
+
+ed25519 public key (base64) the signature is checked against; see scripts/sign-marketplace.mjs
 

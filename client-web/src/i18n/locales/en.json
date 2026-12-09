@@ -605,13 +605,9 @@
 		"layout_bubbles": "Bubbles",
 		"layout_rows": "Rows",
 		"layout_hint": "Bubbles put your messages on one side and others on the other. Rows keep every message full width.",
-
 		"icon_style": "Icon style",
-
 		"icon_style_standard": "Standard",
-
 		"icon_style_doodle": "Hand-drawn",
-
 		"icon_style_hint": "Standard is the clean line set. Hand-drawn gives icons a sketched look.",
 		"language": "Language",
 		"layout_direction": "Layout direction",
@@ -1017,7 +1013,8 @@
 			"notices": "Notices",
 			"emoji": "Emoji and stickers",
 			"federation": "Federation",
-			"reports": "Reports"
+			"reports": "Reports",
+			"marketplace": "Marketplace"
 		},
 		"roles": {
 			"owner": "Owner",
@@ -1108,6 +1105,12 @@
 					"request_rejected": "rejected a request from",
 					"event_rejected": "rejected a change from",
 					"delivery_failed": "could not deliver to"
+				},
+				"marketplace": {
+					"install": "installed marketplace bot",
+					"config": "changed settings of marketplace bot",
+					"update": "updated marketplace bot",
+					"uninstall": "removed marketplace bot"
 				}
 			},
 			"verify": "Verify chain",
@@ -1176,7 +1179,8 @@
 				"bots": "Bots",
 				"retention": "Message retention",
 				"federation": "Federation",
-				"whisper": "Whisper"
+				"whisper": "Whisper",
+				"marketplace": "Marketplace"
 			},
 			"keys": {
 				"server": {
@@ -1230,6 +1234,12 @@
 					"mode": "Which servers",
 					"allow": "Allowed domains",
 					"deny": "Denied domains"
+				},
+				"marketplace": {
+					"enabled": "Bot Marketplace",
+					"url": "Marketplace catalog URL",
+					"require_signature": "Require a signed catalog",
+					"public_key": "Catalog public key (base64)"
 				}
 			}
 		},
@@ -1330,7 +1340,16 @@
 			"update_upload_wrong_platform": "This file is built for a different system or architecture.",
 			"update_upload_version": "Enter the version of this release, for example 0.10.0.",
 			"update_no_upload": "Upload a release file first.",
-			"update_too_old": "This release cannot be installed directly from your version. Install an intermediate release first."
+			"update_too_old": "This release cannot be installed directly from your version. Install an intermediate release first.",
+			"marketplace_disabled": "The Bot Marketplace is turned off on this server.",
+			"marketplace_failed": "The marketplace could not be read. Try again in a moment.",
+			"marketplace_bot_not_found": "That marketplace bot was not found.",
+			"marketplace_server_too_old": "This bot needs server version {{version}} or newer.",
+			"marketplace_limit": "This server has reached the limit of marketplace bots.",
+			"marketplace_up_to_date": "This bot is already up to date.",
+			"marketplace_kind_changed": "This update changes what kind of bot it is, so it cannot be applied. Remove the bot and install it again.",
+			"marketplace_config_invalid": "One of the settings is not valid.",
+			"marketplace_bot_managed": "This bot is run by the server, so it has no token."
 		},
 		"notices": {
 			"title": "Server notices",
@@ -1494,6 +1513,72 @@
 				"resume_description": "Messages are exchanged with this server again.",
 				"accept-key_title": "Accept the new key of {{domain}}?",
 				"accept-key_description": "Only do this after confirming with its operator that {{key}} is theirs. Whoever holds this key can speak for that server."
+			}
+		},
+		"marketplace": {
+			"description": "Ready-made bots from covechat.dev. They are made of simple rules that this server runs itself: no code from the internet is ever executed. Each one becomes a normal bot account that you own.",
+			"search": "Search bots",
+			"category": "Category",
+			"all_categories": "All categories",
+			"refresh": "Check for new bots",
+			"installed": "Installed",
+			"update_available": "Update available",
+			"needs_newer_badge": "Needs server {{version}}",
+			"needs_newer_server": "This bot needs server version {{version}} or newer. Update the server to install it.",
+			"version": "Version {{version}}",
+			"by": "by {{author}}",
+			"installed_as": "Installed as @{{username}}",
+			"commands": "Commands",
+			"settings": "Settings",
+			"no_settings": "This bot has no settings.",
+			"all_chats": "Every chat the bot is in",
+			"install": "Install",
+			"save": "Save settings",
+			"update_to": "Update to {{version}}",
+			"remove": "Remove",
+			"remove_title": "Remove {{name}}?",
+			"remove_message": "The bot account is deleted and it is taken out of every chat. This cannot be undone.",
+			"installed_toast": "{{name}} is installed.",
+			"saved_toast": "Settings saved.",
+			"updated_toast": "Updated to version {{version}}.",
+			"removed_toast": "{{name}} was removed.",
+			"config_invalid": "Setting \"{{field}}\": {{reason}}",
+			"after_install_hint": "After installing, add the bot to a chat from the chat's bot settings. It only acts in chats it has been added to.",
+			"add_to_chat_hint": "The bot only acts in chats it has been added to. Add it from the chat's bot settings.",
+			"unavailable": "The marketplace is not available right now.",
+			"disabled_title": "The marketplace is turned off",
+			"disabled_description": "The owner can turn it on in Settings under Marketplace.",
+			"empty_title": "No bots listed yet",
+			"empty_description": "The catalog is empty. Check again later.",
+			"no_match_title": "No bots match",
+			"no_match_description": "Try a different search or category.",
+			"showing_saved": "Showing the last list that could be loaded.",
+			"showing_builtin": "Showing the built-in list.",
+			"problems": {
+				"fetch_failed": "The catalog on the website could not be reached.",
+				"bad_signature": "The catalog's signature did not match, so it was not used.",
+				"no_public_key": "Signed catalogs are required but no public key is set.",
+				"invalid_catalog": "The catalog could not be read.",
+				"unsigned": "The catalog is not signed, and this server requires signed catalogs."
+			},
+			"reasons": {
+				"unknown": "not a setting of this bot",
+				"required": "this is required",
+				"type": "wrong kind of value",
+				"range": "out of range",
+				"length": "too long",
+				"pattern": "wrong format",
+				"option": "not one of the choices",
+				"channel": "chat not found",
+				"format": "wrong format",
+				"invalid": "not valid"
+			},
+			"categories": {
+				"community": "Community",
+				"productivity": "Productivity",
+				"fun": "Fun",
+				"news": "News",
+				"utilities": "Utilities"
 			}
 		}
 	},
@@ -2602,7 +2687,9 @@
 			"block": "Block bot",
 			"block_message": "Block {{bot}}? It can no longer message you or be started until you unblock it.",
 			"blocked": "{{bot}} blocked"
-		}
+		},
+		"marketplace_tag": "Marketplace",
+		"marketplace_title": "Installed from the Bot Marketplace (version {{version}})"
 	},
 	"federation": {
 		"shared_badge": "Shared with {{count}} servers",

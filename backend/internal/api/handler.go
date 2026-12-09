@@ -15,6 +15,7 @@ import (
 	"cove/backend/internal/federation"
 	"cove/backend/internal/geoip"
 	"cove/backend/internal/gifs"
+	"cove/backend/internal/marketplace"
 	"cove/backend/internal/middleware"
 	"cove/backend/internal/models"
 	"cove/backend/internal/packs"
@@ -125,6 +126,13 @@ type Handler struct {
 	// botLimiters holds the per-bot (and per-bot-per-channel) token buckets. Ephemeral by design, like every limiter.
 	botLimiters sync.Map
 
+	// ServerVersion is the version marketplace entries are checked against; empty means the running build's.
+	ServerVersion string
+
+	// Marketplace fetches and caches the Bot Marketplace catalog. Nil makes the handler build one that reads the live
+	// settings (tests inject one with a fake clock and HTTP client).
+	Marketplace *marketplace.Source
+
 	// Federation talks to other servers. Nil (older tests) means federation is off.
 	Federation *federation.Service
 
@@ -191,6 +199,13 @@ func NewRouter(h *Handler, globalRPS, authRPS float64) http.Handler {
 	mux.Handle("POST /api/admin/update", protectOwner(h.singleNodeOnly(h.AdminStartUpdate)))
 	mux.Handle("POST /api/admin/update/upload", protectOwner(h.singleNodeOnly(h.AdminUploadUpdate)))
 	mux.Handle("POST /api/admin/restart", protectOwner(h.singleNodeOnly(h.AdminRestart)))
+	// Bot Marketplace (docs/marketplace.md).
+	mux.Handle("GET /api/admin/marketplace", protectAdmin(h.MarketplaceList))
+	mux.Handle("POST /api/admin/marketplace/install", protectAdmin(h.MarketplaceInstall))
+	mux.Handle("GET /api/admin/marketplace/installed", protectAdmin(h.MarketplaceInstalled))
+	mux.Handle("PATCH /api/admin/marketplace/installed/{id}", protectAdmin(h.MarketplaceConfigure))
+	mux.Handle("POST /api/admin/marketplace/installed/{id}/update", protectAdmin(h.MarketplaceUpdate))
+	mux.Handle("DELETE /api/admin/marketplace/installed/{id}", protectAdmin(h.MarketplaceUninstall))
 	// Emoji packs and stickers (docs/packs-api.md). Admin management first; the catch-all below stays last.
 	mux.Handle("GET /api/admin/packs", protectAdmin(h.AdminListPacks))
 	mux.Handle("POST /api/admin/packs", protectAdmin(h.AdminCreatePack))

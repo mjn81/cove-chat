@@ -83,6 +83,12 @@ When the server runs with `server.dev = true`, an interactive Swagger UI is serv
 | `PUT` | `/api/bots/me/commands` | Register the bot's global slash commands | Bot. |
 | `DELETE` | `/api/bots/me/commands/{name}` | Delete one global slash command | Bot. |
 | `POST` | `/api/bots/me/dm` | Open a DM with a user | Bot. |
+| `GET` | `/api/bots/me/sub-bots` | List my sub-bots | Bot. |
+| `POST` | `/api/bots/me/sub-bots` | Create a sub-bot | Bot (`Authorization: Bot <token>`). |
+| `GET` | `/api/bots/me/sub-bots/{id}` | Get a sub-bot | Bot; only its own sub-bots (anything else answers 404). |
+| `PATCH` | `/api/bots/me/sub-bots/{id}` | Update a sub-bot | Bot; only its own sub-bots (anything else answers 404). |
+| `DELETE` | `/api/bots/me/sub-bots/{id}` | Delete a sub-bot | Bot; only its own sub-bots (anything else answers 404). |
+| `POST` | `/api/bots/me/sub-bots/{id}/token` | Regenerate a sub-bot's token | Bot; only its own sub-bots (anything else answers 404). |
 | `POST` | `/api/interactions/{id}/{token}/callback` | Answer an interaction | Bot (the bot the interaction was addressed to) with the interaction token. |
 
 ## bots
@@ -151,6 +157,14 @@ When the server runs with `server.dev = true`, an interactive Swagger UI is serv
 | `POST` | `/api/files` | Upload an encrypted file or video message | Authenticated (channel uploads: Channel Member). |
 | `GET` | `/api/files/{id}` | Download a stored file | Authenticated (files of private channels: Channel Member). |
 
+## gifs
+
+| Method | Path | Summary | Access |
+| --- | --- | --- | --- |
+| `GET` | `/api/gifs/search` | Search GIFs | Authenticated. |
+| `GET` | `/api/gifs/trending` | Trending GIFs | Authenticated. |
+| `GET` | `/api/gifs/{id}/media` | GIF media through the proxy | Authenticated. |
+
 ## link-previews
 
 | Method | Path | Summary | Access |
@@ -161,11 +175,20 @@ When the server runs with `server.dev = true`, an interactive Swagger UI is serv
 
 | Method | Path | Summary | Access |
 | --- | --- | --- | --- |
+| `PUT` | `/api/channels/{id}/draft` | Save the caller's draft of a chat | Channel Member. |
+| `DELETE` | `/api/channels/{id}/draft` | Remove the caller's draft of a chat | Channel Member. |
 | `GET` | `/api/channels/{id}/mentions` | List the newest messages that mention you | Channel Member. |
 | `GET` | `/api/channels/{id}/messages` | List messages of a channel | Channel Member. |
 | `GET` | `/api/channels/{id}/pins` | List the pinned messages of a chat | Channel Member. |
 | `POST` | `/api/channels/{id}/pins/{messageId}` | Pin a message | Channel Member (see above). |
 | `DELETE` | `/api/channels/{id}/pins/{messageId}` | Unpin a message | Channel Member (see `POST /api/channels/{id}/pins/{messageId}`). |
+| `GET` | `/api/channels/{id}/scheduled` | List the caller's scheduled messages of a chat | Channel Member. |
+| `POST` | `/api/channels/{id}/scheduled` | Schedule a message | Channel Member. |
+| `GET` | `/api/me/drafts` | List the caller's drafts | Authenticated. |
+| `GET` | `/api/me/scheduled` | List all the caller's scheduled messages | Authenticated. |
+| `PATCH` | `/api/me/scheduled/{sid}` | Edit a scheduled message | Author, still an active member of the chat. |
+| `DELETE` | `/api/me/scheduled/{sid}` | Delete a scheduled message | Author. |
+| `POST` | `/api/me/scheduled/{sid}/send` | Send a scheduled message now | Author. |
 
 ## packs
 
@@ -200,6 +223,15 @@ When the server runs with `server.dev = true`, an interactive Swagger UI is serv
 | `GET` | `/api/relationships/incoming` | List pending incoming friend requests | Authenticated. |
 | `GET` | `/api/users/{id}/relationship` | Get the relationship with another user | Authenticated. |
 | `PUT` | `/api/users/{id}/relationship` | Change the relationship with another user | Authenticated. |
+
+## reports
+
+| Method | Path | Summary | Access |
+| --- | --- | --- | --- |
+| `GET` | `/api/admin/reports` | List all reports | Server Admin. |
+| `GET` | `/api/channels/{id}/reports` | List the reports of a channel | Channel Admin (owner or admin of a group channel). |
+| `POST` | `/api/reports` | Report a message or a user | Authenticated (message reports: Channel Member). |
+| `POST` | `/api/reports/{rid}/close` | Handle a report | Server Admin, or owner/admin of the report's group channel. |
 
 ## sessions
 

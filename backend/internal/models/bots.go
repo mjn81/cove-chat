@@ -35,6 +35,10 @@ type Bot struct {
 	// ParentBotID is the bot that created this sub-bot; empty for an ordinary bot. A sub-bot is owned by its parent's owner.
 	ParentBotID string `json:"parent_bot_id,omitempty"`
 	Description string `json:"description,omitempty"`
+	// MarketplaceID and MarketplaceVersion are set on a bot installed from the marketplace (internal/marketplace):
+	// its behaviour then comes from the install record (MarketplaceInstall), run by the server itself.
+	MarketplaceID      string `json:"marketplace_id,omitempty"`
+	MarketplaceVersion string `json:"marketplace_version,omitempty"`
 	// TokenHash is the hex SHA-256 of the token secret. The secret itself is shown once and never stored.
 	TokenHash      string    `json:"token_hash"`
 	TokenCreatedAt time.Time `json:"token_created_at"`
@@ -169,4 +173,32 @@ type Interaction struct {
 	ExpiresAt time.Time       `json:"expires_at"`
 	// Responses counts the answers already given (an ack plus one follow-up message at most).
 	Responses int `json:"responses"`
+}
+
+// MarketplaceInstall is the per-install record of a marketplace bot: botmp:{bot_id}. It keeps the definition the bot
+// was installed with (so it keeps working when the catalog is unreachable and only changes when an admin updates it),
+// the admin's configuration, and the small amount of state the engine needs between runs.
+type MarketplaceInstall struct {
+	BotID         string `json:"bot_id"`
+	MarketplaceID string `json:"marketplace_id"`
+	// Name and Avatar are the catalog name and avatar file the bot was installed with, for display.
+	Name        string           `json:"name"`
+	Avatar      string           `json:"avatar,omitempty"`
+	Version     string           `json:"version"`
+	Kind        string           `json:"kind"`
+	Definition  json.RawMessage  `json:"definition"`
+	Config      map[string]any   `json:"config"`
+	State       MarketplaceState `json:"state"`
+	InstalledAt time.Time        `json:"installed_at"`
+	UpdatedAt   time.Time        `json:"updated_at"`
+}
+
+// MarketplaceState is what the engine remembers between runs.
+type MarketplaceState struct {
+	// LastRun is the last slot (a local date and time, "2006-01-02T15:04") a scheduled bot posted for.
+	LastRun string `json:"last_run,omitempty"`
+	// LastPoll is when the feed was last fetched.
+	LastPoll time.Time `json:"last_poll,omitempty"`
+	// Seen holds the ids of feed items already handled (newest last, capped).
+	Seen []string `json:"seen,omitempty"`
 }

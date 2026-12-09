@@ -1,0 +1,90 @@
+---
+import Landing from '../layouts/Landing.astro';
+import catalog from '../../public/marketplace/v1/catalog.json';
+import { dict, localUrl, type Lang } from '../i18n';
+import { url } from '../lib/site';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = dict(lang);
+const m = d.marketplace;
+
+// The same catalog the servers read (website/public/marketplace/v1/catalog.json), read once at build time.
+type Entry = (typeof catalog.bots)[number];
+const tr = (e: Entry) => ((e as { translations?: Record<string, { name?: string; short?: string; long?: string }> }).translations ?? {})[lang] ?? {};
+const order = ['community', 'productivity', 'fun', 'news', 'utilities'] as const;
+const groups = order
+  .map((category) => ({ category, bots: catalog.bots.filter((b) => b.category === category) }))
+  .filter((g) => g.bots.length > 0);
+const commandsOf = (e: Entry) => ((e.definition as { commands?: { name: string }[] }).commands ?? []).map((c) => c.name);
+---
+<Landing lang={lang} title={d.meta.marketplaceTitle} description={d.meta.marketplaceDesc} crumb={m.pageTitle} path="/marketplace/">
+  <section class="page-hero">
+    <div class="wrap">
+      <h1>{m.pageTitle}</h1>
+      <p class="lead" style="margin-inline:auto">{m.pageLead}</p>
+    </div>
+  </section>
+  <section class="block" style="padding-top:40px">
+    <div class="wrap mp">
+      <div class="mp-how">
+        <strong>{m.howTitle}</strong>
+        <p>{m.how}</p>
+        <p class="mp-links">
+          <a href={localUrl('en', '/docs/administration/bot-marketplace/')}>{m.docs}</a>
+          <a href={localUrl('en', '/docs/administration/bot-marketplace/#publish-your-own-bot')}>{m.publish}</a>
+        </p>
+      </div>
+      {groups.length === 0 && <p>{m.empty}</p>}
+      {groups.map((g) => (
+        <section class="mp-group" aria-labelledby={`mp-${g.category}`}>
+          <h2 id={`mp-${g.category}`}>{m.cats[g.category]}</h2>
+          <ul class="mp-grid">
+            {g.bots.map((b) => {
+              const t = tr(b);
+              const cmds = commandsOf(b);
+              return (
+                <li class="mp-card" id={b.id}>
+                  <div class="mp-head">
+                    <img src={url(`/marketplace/v1/${b.avatar}`)} alt="" width="48" height="48" loading="lazy" />
+                    <div>
+                      <h3>{t.name || b.name}</h3>
+                      <p class="mp-meta">
+                        <span>{m.kinds[b.kind as keyof typeof m.kinds]}</span>
+                        <span dir="ltr">{m.version} {b.version}</span>
+                      </p>
+                    </div>
+                  </div>
+                  <p class="mp-short">{t.short || b.short}</p>
+                  <p class="mp-long">{t.long || b.long}</p>
+                  {cmds.length > 0 && (
+                    <p class="mp-cmds"><span>{m.commands}:</span> {cmds.map((c) => <code dir="ltr">/{c}</code>)}</p>
+                  )}
+                  <p class="mp-foot">{m.by} {b.author} · {m.needs} <span dir="ltr">{b.min_server_version}+</span></p>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </section>
+</Landing>
+<style is:global>
+  .mp { display: grid; gap: 36px; }
+  .mp-how { border: 1px solid var(--border); background: var(--card); border-radius: 14px; padding: 20px 24px; max-width: 72ch; margin-inline: auto; }
+  .mp-how p { margin: 8px 0 0; color: var(--muted-fg); }
+  .mp-links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+  .mp-links a { color: var(--primary); font-weight: 600; }
+  .mp-group h2 { font-family: var(--font-head); font-size: 24px; margin: 0 0 16px; }
+  .mp-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+  .mp-card { border: 1px solid var(--border); background: var(--card); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+  .mp-head { display: flex; gap: 14px; align-items: center; }
+  .mp-head img { border-radius: 12px; flex: none; }
+  .mp-head h3 { margin: 0; font-size: 19px; }
+  .mp-meta { margin: 2px 0 0; display: flex; gap: 10px; font-size: 13px; color: var(--muted-fg); }
+  .mp-short { margin: 0; font-weight: 600; }
+  .mp-long, .mp-cmds, .mp-foot { margin: 0; color: var(--muted-fg); font-size: 14px; }
+  .mp-cmds code { margin-inline-end: 6px; padding: 1px 6px; border-radius: 6px; border: 1px solid var(--border); }
+  .mp-foot { margin-top: auto; font-size: 13px; }
+</style>

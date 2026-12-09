@@ -111,6 +111,11 @@ type ConfigChanges struct {
 	BotsWebhookAllowPrivate *bool   `json:"bots.webhook_allow_private,omitempty"`
 	BotsRateLimitRPS        *int    `json:"bots.rate_limit_rps,omitempty"`
 
+	MarketplaceEnabled          *bool   `json:"marketplace.enabled,omitempty"`
+	MarketplaceURL              *string `json:"marketplace.url,omitempty"`
+	MarketplaceRequireSignature *bool   `json:"marketplace.require_signature,omitempty"`
+	MarketplacePublicKey        *string `json:"marketplace.public_key,omitempty"`
+
 	FederationEnabled *bool     `json:"federation.enabled,omitempty"`
 	FederationMode    *string   `json:"federation.mode,omitempty" enums:"allowlist,open"`
 	FederationAllow   *[]string `json:"federation.allow,omitempty"`
@@ -437,6 +442,7 @@ func (h *Handler) applyLiveSettings() {
 	h.Settings.SetEmoji(cfg.Emoji)
 	h.Settings.SetPacks(cfg.Packs)
 	h.Settings.SetBots(cfg.Bots)
+	h.Settings.SetMarketplace(cfg.Marketplace)
 	h.Settings.SetRetentionDays(cfg.Retention.MessagesDays)
 	if h.Settings.SetWhisperEnabled(cfg.Whisper.Enabled) && h.Hub != nil {
 		// Connected clients learn the new capability list at once (on every node: each runs this on a settings change).

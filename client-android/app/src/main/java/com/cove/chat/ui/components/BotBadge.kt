@@ -1,6 +1,7 @@
 package com.cove.chat.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
@@ -23,16 +24,26 @@ import com.cove.chat.ui.theme.CoveTheme
  * ([parent] = the parent bot's username) also gets a small "via @parent" label after it.
  */
 @Composable
-fun BotBadge(modifier: Modifier = Modifier, parent: String? = null) {
+fun BotBadge(modifier: Modifier = Modifier, parent: String? = null, marketplace: Boolean = false) {
     val via = SubBotLogic.viaLabel(parent)
-    if (via == null) {
+    if (via == null && !marketplace) {
         PlainBotBadge(modifier)
         return
     }
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         PlainBotBadge()
-        Spacer(Modifier.width(6.dp))
-        Text(via, color = CoveTheme.extendedColors.textMuted, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (via != null) {
+            Spacer(Modifier.width(6.dp))
+            Text(via, color = CoveTheme.extendedColors.textMuted, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        if (marketplace) {
+            Spacer(Modifier.width(6.dp))
+            // Same English text as the admin tab, so it follows the app language.
+            Text(
+                "Marketplace", color = CoveTheme.extendedColors.textMuted, fontSize = 10.sp, fontWeight = FontWeight.Medium, maxLines = 1,
+                modifier = Modifier.clip(CoveShapes.sm).border(1.dp, CoveTheme.extendedColors.border, CoveShapes.sm).padding(horizontal = 4.dp, vertical = 1.dp)
+            )
+        }
     }
 }
 
