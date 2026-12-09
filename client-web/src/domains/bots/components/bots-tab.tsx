@@ -15,7 +15,10 @@ import { BotSecretDialog } from './bot-secret-dialog';
 import { CreateBotDialog } from './create-bot-dialog';
 import { ManageBotDialog } from './manage-bot-dialog';
 
-function statusLine(bot: Bot, t: (k: string, o?: Record<string, unknown>) => string): string {
+// Loose on purpose: i18next 27's TFunction has strict overloads, so both `t` and test stubs must fit.
+type Translate = (...args: any[]) => any;
+
+function statusLine(bot: Bot, t: Translate): string {
 	const parts = [
 		bot.disabled ? t('bots.status.disabled') : bot.online ? t('bots.status.online') : t('bots.status.offline'),
 		bot.public ? t('bots.status.public') : t('bots.status.private'),

@@ -1,5 +1,6 @@
 /** Translate function shape this module needs (i18next's `t` satisfies it). */
-type Translate = (key: string, options?: { detail?: string; defaultValue?: string }) => string;
+// Loose on purpose: i18next 27's TFunction has strict overloads, so both `t` and test stubs must fit.
+type Translate = (...args: any[]) => any;
 
 const API_ERROR_KEY = /^(apiErrors\.[a-z_]+)(?:: (.*))?$/;
 
