@@ -1,6 +1,7 @@
 package com.cove.chat.ui.screens
 
 import com.cove.chat.ui.components.foldForSearch
+import com.cove.chat.ui.icons.CoveIcons
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.shape.CircleShape
@@ -38,15 +39,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Bookmark
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Explore
-import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.Public
-import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.outlined.Tag
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
@@ -85,7 +77,6 @@ import com.cove.chat.ui.components.Text
 import com.cove.chat.ui.components.UserAvatar
 import com.cove.chat.ui.components.I18nToast
 import android.widget.Toast
-import androidx.compose.material.icons.outlined.SmartToy
 import androidx.compose.ui.platform.LocalContext
 import com.cove.chat.ui.theme.CoveTheme
 import kotlinx.coroutines.delay
@@ -243,7 +234,7 @@ fun ConversationSearchDialog(
             Modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = Spacing.sm).heightIn(min = 44.dp).border(1.dp, com.cove.chat.ui.components.FieldStyle.rest(c), androidx.compose.foundation.shape.RoundedCornerShape(12.dp)).padding(horizontal = Spacing.md),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(Icons.Outlined.Search, null, tint = c.textMuted, modifier = Modifier.size(20.dp))
+            Icon(CoveIcons.Search, null, tint = c.textMuted, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(Spacing.md))
             Box(Modifier.weight(1f)) {
                 if (query.isEmpty()) {
@@ -262,7 +253,7 @@ fun ConversationSearchDialog(
                     Modifier.padding(start = Spacing.sm).size(32.dp).clip(CircleShape).background(c.textMuted.copy(alpha = 0.18f))
                         .clickable { query = "" },
                     contentAlignment = Alignment.Center
-                ) { Icon(Icons.Outlined.Close, com.cove.chat.ui.components.t("Clear"), tint = c.textMuted, modifier = Modifier.size(16.dp)) }
+                ) { Icon(CoveIcons.Close, com.cove.chat.ui.components.t("Clear"), tint = c.textMuted, modifier = Modifier.size(16.dp)) }
             }
         }
         SectionDivider()
@@ -270,10 +261,10 @@ fun ConversationSearchDialog(
         // Filter chips
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Spacing.lg, vertical = Spacing.sm), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             CoveChip("All", filter == SearchFilter.All, { filter = SearchFilter.All }, count = channels.size)
-            CoveChip("Direct Messages", filter == SearchFilter.Dms, { filter = SearchFilter.Dms }, icon = Icons.Outlined.Person, count = channels.count { it.isDirectMessage })
-            CoveChip("Channels", filter == SearchFilter.Channels, { filter = SearchFilter.Channels }, icon = Icons.Outlined.Tag, count = channels.count { !it.isDirectMessage })
-            CoveChip("Explore Public", filter == SearchFilter.Explore, { filter = SearchFilter.Explore }, icon = Icons.Outlined.Explore)
-            if (botsSupported) CoveChip("Bots", filter == SearchFilter.Bots, { filter = SearchFilter.Bots }, icon = Icons.Outlined.SmartToy)
+            CoveChip("Direct Messages", filter == SearchFilter.Dms, { filter = SearchFilter.Dms }, icon = CoveIcons.User, count = channels.count { it.isDirectMessage })
+            CoveChip("Channels", filter == SearchFilter.Channels, { filter = SearchFilter.Channels }, icon = CoveIcons.Hash, count = channels.count { !it.isDirectMessage })
+            CoveChip("Explore Public", filter == SearchFilter.Explore, { filter = SearchFilter.Explore }, icon = CoveIcons.Compass)
+            if (botsSupported) CoveChip("Bots", filter == SearchFilter.Bots, { filter = SearchFilter.Bots }, icon = CoveIcons.Bot)
         }
         SectionDivider()
 
@@ -352,7 +343,7 @@ fun ConversationSearchDialog(
                                 Box(
                                     Modifier.size(36.dp).clip(CircleShape).background(c.card),
                                     contentAlignment = Alignment.Center
-                                ) { Icon(Icons.Outlined.Public, null, tint = c.textMuted, modifier = Modifier.size(20.dp)) }
+                                ) { Icon(CoveIcons.Globe, null, tint = c.textMuted, modifier = Modifier.size(20.dp)) }
                             },
                             trailing = {
                                 if (lookingUp) CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
@@ -368,7 +359,7 @@ fun ConversationSearchDialog(
                         CoveListRow(
                             title = if (ch.isSaved) ch.displayName(me) else ch.name,
                             subtitle = if (ch.isSaved) "" else ch.description.ifBlank { "${ch.members.size} members" },
-                            titleIcon = if (ch.isSaved) Icons.Outlined.Bookmark else Icons.Outlined.Tag, titleIconTint = c.textMuted,
+                            titleIcon = if (ch.isSaved) CoveIcons.Bookmark else CoveIcons.Hash, titleIconTint = c.textMuted,
                             compact = true, onClick = { onOpenChannel(ch) },
                             contentPadding = PaddingValues(horizontal = Spacing.md, vertical = Spacing.sm),
                             leading = { com.cove.chat.ui.components.ChannelAvatar(ch.id, ch.name, ch.avatarId, size = 36.dp, saved = ch.isSaved) },
@@ -381,7 +372,7 @@ fun ConversationSearchDialog(
                     items(publicExplore, key = { "ex-" + it.id }) { ch ->
                         CoveListRow(
                             title = ch.name, subtitle = ch.description.ifBlank { "${ch.memberCount} members" },
-                            titleIcon = Icons.Outlined.Explore, titleIconTint = MaterialTheme.colorScheme.primary,
+                            titleIcon = CoveIcons.Compass, titleIconTint = MaterialTheme.colorScheme.primary,
                             compact = true, onClick = { join(ch) },
                             contentPadding = PaddingValues(horizontal = Spacing.md, vertical = Spacing.sm),
                             leading = { InitialsAvatar(ch.id, ch.name, size = 36.dp) },

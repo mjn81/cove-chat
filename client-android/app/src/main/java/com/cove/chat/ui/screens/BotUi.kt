@@ -1,6 +1,7 @@
 package com.cove.chat.ui.screens
 
 import android.content.Intent
+import com.cove.chat.ui.icons.CoveIcons
 import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -25,11 +26,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Keyboard
-import androidx.compose.material.icons.outlined.ArrowOutward
-import androidx.compose.material.icons.outlined.Terminal
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -162,7 +158,7 @@ private fun GlassButton(
             CircularProgressIndicator(strokeWidth = 2.dp, color = c.textPrimary, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(8.dp))
         } else if (done) {
-            Icon(Icons.Outlined.Check, null, tint = c.success, modifier = Modifier.size(16.dp))
+            Icon(CoveIcons.Check, null, tint = c.success, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(6.dp))
         }
         Text(
@@ -172,7 +168,7 @@ private fun GlassButton(
         )
         if (isLink) {
             Spacer(Modifier.width(4.dp))
-            Icon(Icons.Outlined.ArrowOutward, "Opens a link", tint = c.textPrimary.copy(alpha = 0.7f), modifier = Modifier.size(14.dp))
+            Icon(CoveIcons.ArrowUpRight, "Opens a link", tint = c.textPrimary.copy(alpha = 0.7f), modifier = Modifier.size(14.dp))
         }
     }
 }
@@ -236,7 +232,7 @@ fun ActionMenu(
                 fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f)
             )
             BotBadge()
-            CoveIconButton(Icons.Outlined.Keyboard, "Type a message", onTyping, size = 44.dp, iconSize = 20.dp)
+            CoveIconButton(CoveIcons.Keyboard, "Type a message", onTyping, size = 44.dp, iconSize = 20.dp)
         }
         Column(Modifier.heightIn(max = 240.dp).verticalScroll(rememberScrollState()).padding(start = 6.dp, end = 6.dp, bottom = 6.dp)) {
             BotButtonGrid(keyboard.rows, onPress, pendingId = pendingId, menu = true)
@@ -252,7 +248,7 @@ fun ActionMenuToggle(botName: String, onShow: () -> Unit, modifier: Modifier = M
         modifier.fillMaxWidth().heightIn(min = 44.dp).clickable(onClick = onShow).padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(Icons.Outlined.Keyboard, null, tint = c.textMuted, modifier = Modifier.size(20.dp))
+        Icon(CoveIcons.Keyboard, null, tint = c.textMuted, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(10.dp))
         Text("Show bot menu", color = c.textMuted, fontSize = CoveType.label.fontSize, fontWeight = FontWeight.Medium)
         if (botName.isNotBlank()) {
@@ -275,7 +271,7 @@ fun SlashSuggestions(items: List<ChannelCommand>, onPick: (ChannelCommand) -> Un
             .background(c.popover)
     ) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Outlined.Terminal, null, tint = c.textMuted, modifier = Modifier.size(16.dp))
+            Icon(CoveIcons.Terminal, null, tint = c.textMuted, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(6.dp))
             Text("Commands", color = c.textMuted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
         }

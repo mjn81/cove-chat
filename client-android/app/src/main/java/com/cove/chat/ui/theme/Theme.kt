@@ -66,6 +66,9 @@ data class CoveExtendedColors(
     val primaryForeground: Color = Color.White,
     /** Text and icons on a solid success fill. */
     val successForeground: Color = Color.White,
+    /** Tidewater coral (web `--accent-brand`): unread badges, highlights and the accent of the doodle illustrations. */
+    val accentBrand: Color = CoveAccentBrandDark,
+    val accentBrandForeground: Color = CoveAccentBrandForegroundDark,
 )
 
 private val DarkExtendedColors = CoveExtendedColors(
@@ -87,8 +90,11 @@ private val DarkExtendedColors = CoveExtendedColors(
     overlay = CoveOverlay,
     onOverlay = CoveOnOverlay,
     mediaBackground = CoveMediaBackground,
-    link = Color(0xFFD9826A),
-    tick = Color(0xFFFFFFFF)
+    link = Color(0xFF8EB1D7),
+    tick = Color(0xFF8EB1D7),
+    messageOwn = Color(0xFF294768), messageOwnForeground = Color(0xFFF3F5F7),
+    messageIncoming = Color(0xFF151E2B), messageIncomingForeground = Color(0xFFE9EDF1),
+    input = Color(0xFF677B92), ring = Color(0xFF8EB1D7)
 )
 
 private val LightExtendedColors = CoveExtendedColors(
@@ -110,11 +116,12 @@ private val LightExtendedColors = CoveExtendedColors(
     overlay = CoveOverlay,
     onOverlay = CoveOnOverlay,
     mediaBackground = CoveMediaBackground,
-    link = Color(0xFF9C5440),
-    tick = Color(0xFF9C5440),
-    messageOwn = Color(0xFFF0D9D2), messageOwnForeground = Color(0xFF211C17),
-    messageIncoming = Color.White, messageIncomingForeground = Color(0xFF211C17),
-    input = Color(0xFF8F8470), ring = Color(0xFF9C5440), dark = false
+    link = Color(0xFF2E5E8C),
+    tick = Color(0xFF2E5E8C),
+    messageOwn = Color(0xFFB1C5DB), messageOwnForeground = Color(0xFF16263B),
+    messageIncoming = Color(0xFFFAF7F2), messageIncomingForeground = Color(0xFF16263B),
+    input = Color(0xFF807666), ring = Color(0xFF2E5E8C), dark = false,
+    accentBrand = CoveAccentBrandLight, accentBrandForeground = CoveAccentBrandForegroundLight
 )
 
 val LocalCoveExtendedColors = staticCompositionLocalOf { DarkExtendedColors }
@@ -278,6 +285,8 @@ private fun extendedColorsFor(r: ResolvedTheme): CoveExtendedColors {
         messageOwn = c("message-own"), messageOwnForeground = c("message-own-foreground"),
         messageIncoming = c("message-incoming"), messageIncomingForeground = c("message-incoming-foreground"),
         input = c("input"), ring = c("ring"), dark = r.mode == ThemeMode.Dark, primaryForeground = c("primary-foreground"), successForeground = c("success-foreground"),
+        accentBrand = if (r.mode == ThemeMode.Dark) CoveAccentBrandDark else CoveAccentBrandLight,
+        accentBrandForeground = if (r.mode == ThemeMode.Dark) CoveAccentBrandForegroundDark else CoveAccentBrandForegroundLight,
     )
 }
 

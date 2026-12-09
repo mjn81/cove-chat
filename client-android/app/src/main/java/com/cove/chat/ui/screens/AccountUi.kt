@@ -3,6 +3,7 @@
 package com.cove.chat.ui.screens
 
 import androidx.compose.foundation.background
+import com.cove.chat.ui.icons.CoveIcons
 import androidx.compose.foundation.border
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -27,18 +28,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Circle
-import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.DarkMode
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Fullscreen
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.outlined.PhotoCamera
-import androidx.compose.material.icons.outlined.RemoveCircleOutline
-import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -166,11 +155,11 @@ internal fun GrowingCountedField(value: String, onValueChange: (String) -> Unit,
 }
 
 private fun statusIcon(id: String): ImageVector = when (id) {
-    "auto" -> Icons.Outlined.AutoAwesome
-    "online" -> Icons.Filled.Circle
-    "away" -> Icons.Outlined.DarkMode
-    "dnd" -> Icons.Outlined.RemoveCircleOutline
-    else -> Icons.Outlined.VisibilityOff
+    "auto" -> CoveIcons.Sparkles
+    "online" -> CoveIcons.Dot
+    "away" -> CoveIcons.Moon
+    "dnd" -> CoveIcons.MinusCircle
+    else -> CoveIcons.EyeOff
 }
 
 /**
@@ -246,7 +235,7 @@ internal fun AccountHeader(
                         .padding(horizontal = Spacing.sm, vertical = 3.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
                 ) {
-                    Icon(Icons.Outlined.Palette, null, tint = Color.White, modifier = Modifier.size(12.dp))
+                    Icon(CoveIcons.Palette, null, tint = Color.White, modifier = Modifier.size(12.dp))
                     Text("Banner colour", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                 }
             }
@@ -266,13 +255,13 @@ internal fun AccountHeader(
                             }
                         } else if (avatarId == null) {
                             Box(Modifier.size(AvatarOverlap.avatar).clip(CircleShape).background(Color.Black.copy(alpha = 0.4f)), contentAlignment = Alignment.Center) {
-                                Icon(Icons.Outlined.PhotoCamera, com.cove.chat.ui.components.t("Change photo"), tint = Color.White, modifier = Modifier.size(22.dp))
+                                Icon(CoveIcons.Camera, com.cove.chat.ui.components.t("Change photo"), tint = Color.White, modifier = Modifier.size(22.dp))
                             }
                         }
                     }
                     if (avatarId != null && !busy) {
-                        AvatarBadge(Icons.Outlined.Fullscreen, com.cove.chat.ui.components.t("View photo"), scheme.surface, Color.White, Modifier.align(Alignment.TopEnd), onView, overlay = true)
-                        AvatarBadge(Icons.Outlined.Delete, com.cove.chat.ui.components.t("Remove photo"), scheme.error, scheme.onError, Modifier.align(Alignment.BottomEnd), onRemove)
+                        AvatarBadge(CoveIcons.Maximize, com.cove.chat.ui.components.t("View photo"), scheme.surface, Color.White, Modifier.align(Alignment.TopEnd), onView, overlay = true)
+                        AvatarBadge(CoveIcons.Trash, com.cove.chat.ui.components.t("Remove photo"), scheme.error, scheme.onError, Modifier.align(Alignment.BottomEnd), onRemove)
                     }
                 }
                 // Starts just below the banner edge so the text never straddles it.
@@ -299,7 +288,7 @@ internal fun AccountHeader(
                     Box(
                         Modifier.size(40.dp).clip(CircleShape).border(1.dp, c.border, CircleShape).clickable(enabled = !busy, onClick = onAdd),
                         contentAlignment = Alignment.Center
-                    ) { Icon(Icons.Outlined.Add, com.cove.chat.ui.components.t("Add photo"), tint = scheme.primary, modifier = Modifier.size(20.dp)) }
+                    ) { Icon(CoveIcons.Plus, com.cove.chat.ui.components.t("Add photo"), tint = scheme.primary, modifier = Modifier.size(20.dp)) }
                 }
             }
         }
@@ -344,7 +333,7 @@ internal fun BannerColorSheet(swatches: List<String>, selected: String, parse: (
                             .border(if (on) 3.dp else 1.dp, if (on) c.textPrimary else c.border, CircleShape)
                             .clickable { onPick(hex) },
                         contentAlignment = Alignment.Center
-                    ) { if (on) Icon(Icons.Outlined.Check, null, tint = Color.White, modifier = Modifier.size(22.dp)) }
+                    ) { if (on) Icon(CoveIcons.Check, null, tint = Color.White, modifier = Modifier.size(22.dp)) }
                 }
             }
             Spacer(Modifier.width(1.dp))

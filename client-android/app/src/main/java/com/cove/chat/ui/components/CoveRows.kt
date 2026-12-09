@@ -1,6 +1,7 @@
 package com.cove.chat.ui.components
 
 import androidx.compose.foundation.background
+import com.cove.chat.ui.icons.CoveIcons
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -20,8 +21,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -170,12 +169,13 @@ fun BadgeBox(text: String, background: Color, foreground: Color, modifier: Modif
     }
 }
 
-/** Unread / count pill on the primary colour; [muted] (a muted chat) swaps the accent for a neutral grey. */
+/** Unread / count pill on the palette accent (coral in Tidewater, web `CountBadge tone="brand"`); [muted] (a muted chat) swaps the accent for a neutral grey. */
 @Composable
-fun CoveBadge(count: Int, modifier: Modifier = Modifier, muted: Boolean = false) {
+fun CoveBadge(count: Int, modifier: Modifier = Modifier, muted: Boolean = false, brand: Boolean = true) {
     val scheme = MaterialTheme.colorScheme
-    val bg = if (muted) scheme.onSurfaceVariant else scheme.primary
-    val fg = if (muted) scheme.background else scheme.onPrimary
+    val c = com.cove.chat.ui.theme.CoveTheme.extendedColors
+    val bg = if (muted) scheme.onSurfaceVariant else if (brand) c.accentBrand else scheme.primary
+    val fg = if (muted) scheme.background else if (brand) c.accentBrandForeground else scheme.onPrimary
     BadgeBox(BadgeLogic.text(count), bg, fg, modifier)
 }
 
@@ -278,7 +278,7 @@ fun EmptyState(
     title: String,
     modifier: Modifier = Modifier,
     message: String? = null,
-    icon: ImageVector = Icons.Outlined.Search,
+    icon: ImageVector = CoveIcons.Search,
     actions: (@Composable RowScope.() -> Unit)? = null
 ) {
     val c = CoveTheme.extendedColors

@@ -1,6 +1,7 @@
 package com.cove.chat.ui.screens
 
 import android.Manifest
+import com.cove.chat.ui.icons.CoveIcons
 import android.content.Context
 import android.media.MediaMetadataRetriever
 import android.net.Uri
@@ -46,14 +47,6 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Send
-import androidx.compose.material.icons.outlined.ContentCut
-import androidx.compose.material.icons.outlined.ErrorOutline
-import androidx.compose.material.icons.outlined.FlipCameraAndroid
-import androidx.compose.material.icons.outlined.Replay
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -258,7 +251,7 @@ fun VideoMessageDialog(maxSeconds: Int = 60, onDismiss: () -> Unit, onSend: (Fil
                 val frame = minOf(LocalConfiguration.current.screenWidthDp - 32, 384).dp
                 Row(Modifier.width(frame), horizontalArrangement = Arrangement.End) {
                     Box(Modifier.size(40.dp).clip(CircleShape).background(Overlay.copy(alpha = 0.12f)).clickable(enabled = !busy, onClick = ::cancel), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Rounded.Close, "Close", tint = Overlay, modifier = Modifier.size(20.dp))
+                        Icon(CoveIcons.Close, "Close", tint = Overlay, modifier = Modifier.size(20.dp))
                     }
                 }
                 Spacer(Modifier.height(8.dp))
@@ -303,7 +296,7 @@ fun VideoMessageDialog(maxSeconds: Int = 60, onDismiss: () -> Unit, onSend: (Fil
                         )
                         if (!playing) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.3f)), contentAlignment = Alignment.Center) {
                             Box(Modifier.size(48.dp).clip(CircleShape).background(primary.copy(alpha = 0.9f)), contentAlignment = Alignment.Center) {
-                                Icon(Icons.Rounded.PlayArrow, "Play", tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(28.dp))
+                                Icon(CoveIcons.Play, "Play", tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(28.dp))
                             }
                         }
                     }
@@ -337,12 +330,12 @@ fun VideoMessageDialog(maxSeconds: Int = 60, onDismiss: () -> Unit, onSend: (Fil
                         Box(
                             Modifier.align(Alignment.TopEnd).padding(14.dp).size(40.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.45f)).clickable { facingFront = !facingFront },
                             contentAlignment = Alignment.Center
-                        ) { Icon(Icons.Outlined.FlipCameraAndroid, "Switch camera", tint = Overlay, modifier = Modifier.size(20.dp)) }
+                        ) { Icon(CoveIcons.FlipCamera, "Switch camera", tint = Overlay, modifier = Modifier.size(20.dp)) }
                     }
 
                     if (!granted || cameraError != null) {
                         Column(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.8f)).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                            Icon(Icons.Outlined.ErrorOutline, null, tint = error, modifier = Modifier.size(32.dp))
+                            Icon(CoveIcons.AlertCircle, null, tint = error, modifier = Modifier.size(32.dp))
                             Spacer(Modifier.height(8.dp))
                             Text("Camera access denied", color = error, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                             Text(
@@ -383,7 +376,7 @@ fun VideoMessageDialog(maxSeconds: Int = 60, onDismiss: () -> Unit, onSend: (Fil
                         ) {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(Icons.Outlined.ContentCut, null, tint = primary, modifier = Modifier.size(14.dp))
+                                    Icon(CoveIcons.Scissors, null, tint = primary, modifier = Modifier.size(14.dp))
                                     Spacer(Modifier.width(4.dp))
                                     Text("Trim", color = Overlay.copy(alpha = 0.7f), fontSize = 11.sp, fontWeight = FontWeight.Medium)
                                 }
@@ -402,7 +395,7 @@ fun VideoMessageDialog(maxSeconds: Int = 60, onDismiss: () -> Unit, onSend: (Fil
                                     Modifier.clip(RoundedCornerShape(12.dp)).background(Overlay.copy(alpha = 0.1f)).clickable(enabled = !busy) { resetTake() }.padding(horizontal = 12.dp, vertical = 8.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Icon(Icons.Outlined.Replay, null, tint = Overlay, modifier = Modifier.size(14.dp))
+                                    Icon(CoveIcons.RotateCcw, null, tint = Overlay, modifier = Modifier.size(14.dp))
                                     Spacer(Modifier.width(6.dp))
                                     Text("Retake", color = Overlay, fontSize = 12.sp, fontWeight = FontWeight.Medium)
                                 }
@@ -413,7 +406,7 @@ fun VideoMessageDialog(maxSeconds: Int = 60, onDismiss: () -> Unit, onSend: (Fil
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         if (busy) CircularProgressIndicator(color = MaterialTheme.colorScheme.onPrimary, strokeWidth = 2.dp, modifier = Modifier.size(14.dp))
-                                        else Icon(Icons.AutoMirrored.Outlined.Send, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(14.dp))
+                                        else Icon(CoveIcons.Send, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(14.dp))
                                         Spacer(Modifier.width(6.dp))
                                         Text("Send", color = MaterialTheme.colorScheme.onPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                                     }

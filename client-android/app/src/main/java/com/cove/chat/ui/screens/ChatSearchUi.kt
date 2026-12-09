@@ -1,6 +1,7 @@
 package com.cove.chat.ui.screens
 
 import androidx.compose.foundation.background
+import com.cove.chat.ui.icons.CoveIcons
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -25,17 +26,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.List
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.ChatBubbleOutline
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.ExpandMore
-import androidx.compose.material.icons.outlined.FilterList
-import androidx.compose.material.icons.outlined.KeyboardArrowDown
-import androidx.compose.material.icons.outlined.KeyboardArrowUp
-import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -108,12 +98,12 @@ fun ChatSearchTopBar(filters: SearchFilters, onQuery: (String) -> Unit, onFilter
     val focusManager = LocalFocusManager.current
     LaunchedEffect(Unit) { focus.requestFocus() }
     Row(Modifier.fillMaxWidth().height(56.dp).padding(end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        CoveIconButton(Icons.AutoMirrored.Outlined.ArrowBack, "Close search", onClose, size = 48.dp, iconSize = 24.dp)
+        CoveIconButton(CoveIcons.ArrowLeft, "Close search", onClose, size = 48.dp, iconSize = 24.dp)
         Row(
             Modifier.weight(1f).height(40.dp).clip(CircleShape).background(if (ThemeSettings.dark) c.popover else c.card).border(1.dp, com.cove.chat.ui.components.FieldStyle.rest(c), CircleShape).padding(start = 12.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(Icons.Outlined.Search, null, tint = c.textMuted, modifier = Modifier.size(18.dp))
+            Icon(CoveIcons.Search, null, tint = c.textMuted, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
             Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                 if (filters.query.isEmpty()) {
@@ -134,14 +124,14 @@ fun ChatSearchTopBar(filters: SearchFilters, onQuery: (String) -> Unit, onFilter
                     contentAlignment = Alignment.Center
                 ) {
                     Box(Modifier.size(20.dp).clip(CircleShape).background(c.textMuted.copy(alpha = 0.35f)), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Outlined.Close, t("Clear"), tint = c.card, modifier = Modifier.size(14.dp))
+                        Icon(CoveIcons.Close, t("Clear"), tint = c.card, modifier = Modifier.size(14.dp))
                     }
                 }
             }
         }
         Box(contentAlignment = Alignment.Center) {
             CoveIconButton(
-                Icons.Outlined.FilterList, "Filters", onFilters, size = 48.dp, iconSize = 24.dp,
+                CoveIcons.Filter, "Filters", onFilters, size = 48.dp, iconSize = 24.dp,
                 tint = if (filters.count > 0) primary else androidx.compose.ui.graphics.Color.Unspecified
             )
             if (filters.count > 0) BadgeBox(
@@ -188,12 +178,12 @@ fun ChatSearchNavigator(
             }
             if (status == SearchNavLogic.Status.Results || status == SearchNavLogic.Status.Searching || status == SearchNavLogic.Status.Empty) {
                 CoveIconButton(
-                    if (listOpen) Icons.Outlined.ChatBubbleOutline else Icons.AutoMirrored.Outlined.List,
+                    if (listOpen) CoveIcons.Chat else CoveIcons.List,
                     if (listOpen) "Show in chat" else "Show results as a list", onToggleList,
                     size = 48.dp, iconSize = 22.dp, enabled = total > 0 || listOpen
                 )
-                CoveIconButton(Icons.Outlined.KeyboardArrowUp, "Previous result", onOlder, size = 48.dp, iconSize = 26.dp, enabled = !listOpen && SearchNavLogic.canGoOlder(position, total))
-                CoveIconButton(Icons.Outlined.KeyboardArrowDown, "Next result", onNewer, size = 48.dp, iconSize = 26.dp, enabled = !listOpen && SearchNavLogic.canGoNewer(position, total))
+                CoveIconButton(CoveIcons.ChevronUp, "Previous result", onOlder, size = 48.dp, iconSize = 26.dp, enabled = !listOpen && SearchNavLogic.canGoOlder(position, total))
+                CoveIconButton(CoveIcons.ChevronDown, "Next result", onNewer, size = 48.dp, iconSize = 26.dp, enabled = !listOpen && SearchNavLogic.canGoNewer(position, total))
             }
         }
         com.cove.chat.ui.components.SectionDivider()
@@ -213,13 +203,13 @@ fun ChatSearchResultList(
     var limit by remember(filters) { mutableStateOf(100) }
     Box(modifier.background(c.chatCanvas)) {
         when {
-            !filters.isActive -> CenteredNote(Icons.Outlined.Search, "Type a word or pick a filter to search this chat.")
+            !filters.isActive -> CenteredNote(CoveIcons.Search, "Type a word or pick a filter to search this chat.")
             results.isEmpty() && scanning -> Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
                 CircularProgressIndicator(strokeWidth = 2.5.dp, modifier = Modifier.size(28.dp))
                 Spacer(Modifier.height(12.dp))
                 Text("Searching…", color = c.textMuted, fontSize = 14.sp)
             }
-            results.isEmpty() -> CenteredNote(Icons.Outlined.Search, "No messages match.")
+            results.isEmpty() -> CenteredNote(CoveIcons.Search, "No messages match.")
             else -> LazyColumn(Modifier.fillMaxSize()) {
                 items(results.take(limit).size, key = { results[it].id }) { i ->
                     val m = results[i]
@@ -312,7 +302,7 @@ fun ChatSearchFilterSheet(
                             if (id == null) t("Anyone") else nameOf(id), color = c.textPrimary, fontSize = 15.sp, maxLines = 1,
                             overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f)
                         )
-                        if (on) Icon(Icons.Outlined.Check, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                        if (on) Icon(CoveIcons.Check, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                     }
                 }
             }
@@ -372,7 +362,7 @@ private fun FilterRow(value: String, expanded: Boolean, set: Boolean, onClick: (
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(value, color = if (set) MaterialTheme.colorScheme.primary else c.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-        Icon(Icons.Outlined.ExpandMore, null, tint = c.textMuted, modifier = Modifier.size(22.dp).alpha(if (expanded) 0.5f else 1f))
+        Icon(CoveIcons.ChevronDown, null, tint = c.textMuted, modifier = Modifier.size(22.dp).alpha(if (expanded) 0.5f else 1f))
     }
 }
 

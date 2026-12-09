@@ -1,6 +1,7 @@
 package com.cove.chat.ui.screens
 
 import android.app.Activity
+import com.cove.chat.ui.icons.CoveIcons
 import android.content.Context
 import android.media.projection.MediaProjectionManager
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -27,18 +28,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CallEnd
-import androidx.compose.material.icons.outlined.Fullscreen
-import androidx.compose.material.icons.outlined.MicOff
-import androidx.compose.material.icons.outlined.Mic
-import androidx.compose.material.icons.outlined.MoreHoriz
-import androidx.compose.material.icons.outlined.ScreenShare
-import androidx.compose.material.icons.outlined.StopScreenShare
-import androidx.compose.material.icons.outlined.Videocam
-import androidx.compose.material.icons.outlined.VideocamOff
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -198,10 +187,10 @@ fun CallScreen(
                 Text(line, color = if (status == "Connected" || status.isBlank()) c.textMuted else c.warning, fontSize = CoveType.label.fontSize, maxLines = 1)
             }
             if (udpCall) {
-                CoveIconButton(Icons.Outlined.Info, "Call statistics", { showStats = !showStats }, variant = IconButtonVariant.Ghost, size = 40.dp, iconSize = 22.dp)
+                CoveIconButton(CoveIcons.Info, "Call statistics", { showStats = !showStats }, variant = IconButtonVariant.Ghost, size = 40.dp, iconSize = 22.dp)
             }
             if (networkPoor) {
-                Icon(Icons.Outlined.Warning, "Poor network, video quality reduced", tint = c.warning, modifier = Modifier.size(22.dp))
+                Icon(CoveIcons.Warning, "Poor network, video quality reduced", tint = c.warning, modifier = Modifier.size(22.dp))
             }
         }
 
@@ -250,11 +239,11 @@ fun CallScreen(
         Row(Modifier.fillMaxWidth().padding(horizontal = Spacing.md, vertical = Spacing.md), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
             val err = MaterialTheme.colorScheme.error
             val prim = MaterialTheme.colorScheme.primary
-            CoveIconButton(if (muted) Icons.Outlined.MicOff else Icons.Outlined.Mic, if (muted) "Unmute" else "Mute", { rtc.toggleMute() }, variant = IconButtonVariant.Filled, size = 56.dp, iconSize = 26.dp, selected = muted, selectedColor = err)
-            CoveIconButton(if (videoOn) Icons.Outlined.Videocam else Icons.Outlined.VideocamOff, if (videoOn) "Turn camera off" else "Turn camera on", { rtc.toggleVideo() }, variant = IconButtonVariant.Filled, size = 56.dp, iconSize = 26.dp, selected = videoOn, selectedColor = prim)
-            CoveIconButton(if (sharing) Icons.Outlined.StopScreenShare else Icons.Outlined.ScreenShare, if (sharing) "Stop sharing" else "Share screen", { toggleShare() }, variant = IconButtonVariant.Filled, size = 56.dp, iconSize = 26.dp, selected = sharing, selectedColor = prim)
-            CoveIconButton(Icons.Outlined.MoreHoriz, "More call options", { showMore = true }, variant = IconButtonVariant.Filled, size = 56.dp, iconSize = 26.dp)
-            CoveIconButton(Icons.Outlined.CallEnd, "Leave call", { onCallEnded() }, variant = IconButtonVariant.Filled, size = 56.dp, iconSize = 26.dp, selected = true, selectedColor = err)
+            CoveIconButton(if (muted) CoveIcons.MicOff else CoveIcons.Mic, if (muted) "Unmute" else "Mute", { rtc.toggleMute() }, variant = IconButtonVariant.Filled, size = 56.dp, iconSize = 26.dp, selected = muted, selectedColor = err)
+            CoveIconButton(if (videoOn) CoveIcons.Video else CoveIcons.VideoOff, if (videoOn) "Turn camera off" else "Turn camera on", { rtc.toggleVideo() }, variant = IconButtonVariant.Filled, size = 56.dp, iconSize = 26.dp, selected = videoOn, selectedColor = prim)
+            CoveIconButton(if (sharing) CoveIcons.StopShare else CoveIcons.ScreenShare, if (sharing) "Stop sharing" else "Share screen", { toggleShare() }, variant = IconButtonVariant.Filled, size = 56.dp, iconSize = 26.dp, selected = sharing, selectedColor = prim)
+            CoveIconButton(CoveIcons.More, "More call options", { showMore = true }, variant = IconButtonVariant.Filled, size = 56.dp, iconSize = 26.dp)
+            CoveIconButton(CoveIcons.EndCall, "Leave call", { onCallEnded() }, variant = IconButtonVariant.Filled, size = 56.dp, iconSize = 26.dp, selected = true, selectedColor = err)
         }
     }
 
@@ -310,17 +299,17 @@ internal fun CallTileView(
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (!tile.audioOn) {
-                Icon(Icons.Outlined.MicOff, null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(14.dp))
+                Icon(CoveIcons.MicOff, null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(14.dp))
                 Spacer(Modifier.width(4.dp))
             }
             if (tile.isScreen) {
-                Icon(Icons.Outlined.ScreenShare, null, tint = c.onOverlay, modifier = Modifier.size(14.dp))
+                Icon(CoveIcons.ScreenShare, null, tint = c.onOverlay, modifier = Modifier.size(14.dp))
                 Spacer(Modifier.width(4.dp))
             }
             Text(tile.name + if (tile.isSelf) " (you)" else "", color = c.onOverlay, fontSize = CoveType.caption.fontSize, fontWeight = FontWeight.Medium, maxLines = 1)
         }
         if (tile.isScreen) {
-            CoveIconButton(Icons.Outlined.Fullscreen, "Full screen", onFullscreen, variant = IconButtonVariant.Scrim, size = 40.dp, iconSize = 22.dp, modifier = Modifier.align(Alignment.TopEnd).padding(Spacing.xs))
+            CoveIconButton(CoveIcons.Maximize, "Full screen", onFullscreen, variant = IconButtonVariant.Scrim, size = 40.dp, iconSize = 22.dp, modifier = Modifier.align(Alignment.TopEnd).padding(Spacing.xs))
         }
     }
 }

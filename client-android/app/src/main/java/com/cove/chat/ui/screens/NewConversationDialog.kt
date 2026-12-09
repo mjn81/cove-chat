@@ -1,6 +1,7 @@
 package com.cove.chat.ui.screens
 
 import androidx.compose.material3.MaterialTheme
+import com.cove.chat.ui.icons.CoveIcons
 import androidx.compose.foundation.layout.PaddingValues
 import com.cove.chat.ui.components.CoveButton
 import com.cove.chat.ui.components.ButtonVariant
@@ -30,12 +31,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ChatBubbleOutline
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Explore
-import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.Tag
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -135,7 +130,7 @@ fun NewConversationDialog(onDismiss: () -> Unit, onCreated: (Channel) -> Unit) {
                         .padding(Spacing.md)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Outlined.Lock, null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(22.dp))
+                        Icon(CoveIcons.Lock, null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(22.dp))
                         Spacer(Modifier.width(Spacing.md))
                         CoveSwitchRow("Private Channel", isPrivate, caption = "Only invited members can find and join.") { isPrivate = it }
                     }

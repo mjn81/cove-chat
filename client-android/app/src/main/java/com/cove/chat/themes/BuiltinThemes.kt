@@ -54,32 +54,30 @@ object BuiltinThemes {
         destructive: String, success: String, warning: String,
     ) = tokensFrom(Palette(bg, card, pop, fg, muted, primary, accent, border, destructive, success, warning))
 
-    /** Cove dark: terracotta on warm charcoal, verbatim from `client-web/src/index.css`. */
+    /** Cove dark ("Tidewater", Harbour Blue): deep navy surfaces with a calm ocean-blue accent, verbatim from `client-web/src/index.css`. */
     val COVE_DARK: Map<String, String> = linkedMapOf(
-        "background" to "24 16% 6%", "foreground" to "33 27% 94%", "card" to "30 10% 12%", "card-foreground" to "33 27% 94%",
-        "popover" to "30 10% 12%", "popover-foreground" to "33 27% 94%", "primary" to "15 33% 48%", "primary-foreground" to "0 0% 100%",
-        "secondary" to "30 10% 15%", "secondary-foreground" to "33 27% 94%", "muted" to "30 10% 15%", "muted-foreground" to "33 10% 65%",
-        "accent" to "33 9% 19%", "accent-foreground" to "33 27% 94%", "destructive" to "355 83% 66%", "destructive-foreground" to "0 0% 100%",
-        "border" to "30 10% 19%", "input" to "30 10% 44%", "ring" to "13 59% 63%",
-        "mention-background" to "38 44% 16%", "mention-foreground" to "39 88% 68%", "mention-border" to "39 88% 68%",
-        "success" to "148 48% 56%", "success-foreground" to "149 53% 9%", "warning" to "39 88% 68%", "warning-foreground" to "40 100% 8%",
-        "overlay" to "0 0% 0%", "overlay-foreground" to "0 0% 100%",
-        "link" to "13 59% 63%", "message-own" to "13 33% 49%", "message-own-foreground" to "0 0% 100%",
-        "message-incoming" to "30 10% 12%", "message-incoming-foreground" to "33 27% 94%", "tick" to "0 0% 100%",
+        "background" to "214 35% 8%", "foreground" to "210 22% 93%", "card" to "215 34% 13%", "card-foreground" to "210 22% 93%",
+        "popover" to "215 34% 13%", "popover-foreground" to "210 22% 93%", "primary" to "211 48% 44%", "primary-foreground" to "210 20% 96%",
+        "secondary" to "214 31% 16%", "secondary-foreground" to "210 22% 93%", "muted" to "214 31% 16%", "muted-foreground" to "214 16% 66%",
+        "accent" to "214 29% 20%", "accent-foreground" to "210 22% 93%", "destructive" to "2 72% 66%", "destructive-foreground" to "214 35% 8%",
+        "border" to "214 28% 21%", "input" to "212 17% 49%", "ring" to "211 48% 70%", "mention-background" to "300 5% 15%",
+        "mention-foreground" to "12 76% 80%", "mention-border" to "12 76% 80%", "success" to "150 38% 58%", "success-foreground" to "214 35% 8%",
+        "warning" to "41 86% 70%", "warning-foreground" to "214 35% 8%", "overlay" to "0 0% 0%", "overlay-foreground" to "0 0% 100%",
+        "link" to "211 48% 70%", "message-own" to "211 43% 28%", "message-own-foreground" to "210 20% 96%", "message-incoming" to "215 34% 13%",
+        "message-incoming-foreground" to "210 22% 93%", "tick" to "211 48% 70%",
     )
 
-    /** Cove light: terracotta on warm paper with white bars, verbatim from `client-web/src/index.css`. */
+    /** Cove light ("Tidewater", Harbour Blue): warm sand paper with ocean blue, verbatim from `client-web/src/index.css`. */
     val COVE_LIGHT: Map<String, String> = linkedMapOf(
-        "background" to "45 17% 95%", "foreground" to "30 18% 11%", "card" to "0 0% 100%", "card-foreground" to "30 18% 11%",
-        "popover" to "0 0% 100%", "popover-foreground" to "30 18% 11%", "primary" to "12 44% 49%", "primary-foreground" to "0 0% 100%",
-        "secondary" to "40 16% 93%", "secondary-foreground" to "30 18% 11%", "muted" to "40 16% 93%", "muted-foreground" to "33 10% 36%",
-        "accent" to "38 18% 88%", "accent-foreground" to "30 18% 11%", "destructive" to "0 68% 48%", "destructive-foreground" to "0 0% 100%",
-        "border" to "39 14% 80%", "input" to "39 14% 50%", "ring" to "13 42% 43%",
-        "mention-background" to "45 100% 88%", "mention-foreground" to "39 100% 27%", "mention-border" to "39 100% 27%",
-        "success" to "142 54% 39%", "success-foreground" to "0 0% 100%", "warning" to "39 100% 27%", "warning-foreground" to "0 0% 100%",
-        "overlay" to "0 0% 0%", "overlay-foreground" to "0 0% 100%",
-        "link" to "13 42% 43%", "message-own" to "14 50% 88%", "message-own-foreground" to "30 18% 11%",
-        "message-incoming" to "0 0% 100%", "message-incoming-foreground" to "30 18% 11%", "tick" to "13 42% 43%",
+        "background" to "39 39% 93%", "foreground" to "214 46% 16%", "card" to "38 44% 96%", "card-foreground" to "214 46% 16%",
+        "popover" to "38 44% 96%", "popover-foreground" to "214 46% 16%", "primary" to "209 51% 36%", "primary-foreground" to "34 47% 97%",
+        "secondary" to "38 32% 88%", "secondary-foreground" to "214 46% 16%", "muted" to "38 32% 88%", "muted-foreground" to "215 14% 36%",
+        "accent" to "39 29% 85%", "accent-foreground" to "214 46% 16%", "destructive" to "2 58% 38%", "destructive-foreground" to "34 47% 97%",
+        "border" to "38 23% 79%", "input" to "37 11% 45%", "ring" to "209 51% 36%", "mention-background" to "25 51% 89%",
+        "mention-foreground" to "12 67% 24%", "mention-border" to "12 67% 24%", "success" to "151 32% 30%", "success-foreground" to "34 47% 97%",
+        "warning" to "36 100% 27%", "warning-foreground" to "34 47% 97%", "overlay" to "0 0% 0%", "overlay-foreground" to "0 0% 100%",
+        "link" to "209 51% 36%", "message-own" to "211 37% 78%", "message-own-foreground" to "214 46% 16%", "message-incoming" to "38 44% 96%",
+        "message-incoming-foreground" to "214 46% 16%", "tick" to "209 51% 36%",
     )
 
     /** Cove's complete palettes by mode: the fallback for any token a theme omits. */

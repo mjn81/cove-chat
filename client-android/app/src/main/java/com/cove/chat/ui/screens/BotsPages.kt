@@ -1,6 +1,7 @@
 package com.cove.chat.ui.screens
 
 import com.cove.chat.ui.components.foldForSearch
+import com.cove.chat.ui.icons.CoveIcons
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -17,9 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.SmartToy
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
@@ -124,7 +122,7 @@ fun BotsSettings() {
         }
         if (isAdmin) CoveSwitchRow("Show every bot on the server", all, onChange = { all = it })
         if (loading && p == null) CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(24.dp))
-        if (p != null && p.items.isEmpty()) EmptyState(icon = Icons.Outlined.SmartToy, title = "You have no bots yet.")
+        if (p != null && p.items.isEmpty()) EmptyState(icon = CoveIcons.Bot, title = "You have no bots yet.")
         p?.items?.forEach { bot ->
             CoveListRow(
                 title = bot.username,
@@ -349,7 +347,7 @@ fun ChannelBotsSection(channel: Channel, isAdmin: Boolean) {
             titleBadge = { BotBadge() },
             contentPadding = PaddingValues(vertical = Spacing.xs),
             leading = { UserAvatar(cb.bot.id, size = 32.dp, avatarId = cb.bot.avatarId) },
-            trailing = if (isAdmin) ({ CoveIconButton(Icons.Outlined.Close, "Remove ${cb.bot.username}", { removing = cb.bot }, size = 44.dp, iconSize = 18.dp) }) else null
+            trailing = if (isAdmin) ({ CoveIconButton(CoveIcons.Close, "Remove ${cb.bot.username}", { removing = cb.bot }, size = 44.dp, iconSize = 18.dp) }) else null
         )
     }
     if (isAdmin) CoveButton("Add a bot", variant = ButtonVariant.Secondary, size = ButtonSize.Sm, onClick = { adding = true })
@@ -423,7 +421,7 @@ private fun InstallBotDialog(channelId: String, onDismiss: () -> Unit, onInstall
                 CoveListRow(
                     title = bot.username, subtitle = bot.description.ifBlank { null }, titleBadge = { BotBadge() },
                     contentPadding = PaddingValues(vertical = Spacing.xs), leading = { UserAvatar(bot.id, size = 32.dp, avatarId = bot.avatarId) },
-                    trailing = { CoveIconButton(Icons.Outlined.Close, "Choose another bot", { picked = null }, size = 44.dp, iconSize = 18.dp) }
+                    trailing = { CoveIconButton(CoveIcons.Close, "Choose another bot", { picked = null }, size = 44.dp, iconSize = 18.dp) }
                 )
                 Text("Permissions", color = c.textMuted, fontSize = CoveType.caption.fontSize, fontWeight = FontWeight.Bold)
                 BotScopes.all.forEach { s ->

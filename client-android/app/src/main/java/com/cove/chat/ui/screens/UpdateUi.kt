@@ -1,6 +1,7 @@
 package com.cove.chat.ui.screens
 
 import android.content.Intent
+import com.cove.chat.ui.icons.CoveIcons
 import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -15,9 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -80,7 +78,7 @@ fun UpdateSettingsEntry(onClick: () -> Unit) {
         Modifier.fillMaxWidth().clip(CoveShapes.inset).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(Icons.Outlined.SystemUpdate, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+        Icon(CoveIcons.SystemUpdate, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
             Text("Update available", color = c.textPrimary, fontSize = CoveType.body.fontSize, fontWeight = FontWeight.Medium)
@@ -112,7 +110,7 @@ fun UpdateChatCard(onOpen: () -> Unit) {
             .padding(start = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(Icons.Outlined.SystemUpdate, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+        Icon(CoveIcons.SystemUpdate, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
             Text("Update available", color = c.textPrimary, fontSize = CoveType.label.fontSize, fontWeight = FontWeight.Medium)
@@ -121,7 +119,7 @@ fun UpdateChatCard(onOpen: () -> Unit) {
         Box(
             Modifier.size(40.dp).clickable { updates.dismissCard(offer.version); dismissed = offer.version },
             contentAlignment = Alignment.Center
-        ) { Icon(Icons.Outlined.Close, "Dismiss", tint = c.textMuted, modifier = Modifier.size(18.dp)) }
+        ) { Icon(CoveIcons.Close, "Dismiss", tint = c.textMuted, modifier = Modifier.size(18.dp)) }
     }
 }
 

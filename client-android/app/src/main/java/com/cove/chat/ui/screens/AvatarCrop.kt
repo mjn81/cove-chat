@@ -1,6 +1,7 @@
 package com.cove.chat.ui.screens
 
 import android.graphics.Bitmap
+import com.cove.chat.ui.icons.CoveIcons
 import android.graphics.ImageDecoder
 import android.net.Uri
 import android.os.Build
@@ -19,9 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -192,7 +190,7 @@ fun AvatarCropDialog(uri: Uri, onCancel: () -> Unit, onDone: (ByteArray) -> Unit
             // A dialog window does not always report the gesture-bar inset, so keep generous room at the bottom.
             Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(start = 24.dp, end = 24.dp, top = 20.dp, bottom = 44.dp)) {
                 Box(Modifier.size(52.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.14f)).clickable(onClick = onCancel), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Outlined.Close, "Cancel", tint = Color.White, modifier = Modifier.size(26.dp))
+                    Icon(CoveIcons.Close, "Cancel", tint = Color.White, modifier = Modifier.size(26.dp))
                 }
                 Spacer(Modifier.weight(1f))
                 Box(
@@ -208,7 +206,7 @@ fun AvatarCropDialog(uri: Uri, onCancel: () -> Unit, onDone: (ByteArray) -> Unit
                     contentAlignment = Alignment.Center
                 ) {
                     if (saving) CircularProgressIndicator(color = MaterialTheme.colorScheme.onPrimary, strokeWidth = 2.dp, modifier = Modifier.size(22.dp))
-                    else Icon(Icons.Outlined.Check, "Use photo", tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(26.dp))
+                    else Icon(CoveIcons.Check, "Use photo", tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(26.dp))
                 }
             }
             Text(

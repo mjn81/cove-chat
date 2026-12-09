@@ -1,6 +1,7 @@
 package com.cove.chat.ui.screens
 
 import androidx.compose.foundation.background
+import com.cove.chat.ui.icons.CoveIcons
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -14,11 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ArrowDownward
-import androidx.compose.material.icons.outlined.ArrowUpward
-import androidx.compose.material.icons.outlined.Done
-import androidx.compose.material.icons.outlined.DoneAll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -55,7 +51,7 @@ fun SeenTicks(info: SeenLogic.Info, onClick: () -> Unit, modifier: Modifier = Mo
     val seen = info.seenBy.isNotEmpty()
     val label = t(if (seen) "Seen" else "Sent")
     Icon(
-        if (seen) Icons.Outlined.DoneAll else Icons.Outlined.Done,
+        if (seen) CoveIcons.CheckCheck else CoveIcons.Check,
         contentDescription = label,
         tint = if (seen) c.tick else (com.cove.chat.ui.components.LocalBubbleMeta.current ?: c.textMuted.copy(alpha = 0.7f)),
         modifier = modifier.size(12.dp).clickable(onClick = onClick)
@@ -88,7 +84,7 @@ fun SeenFooter(
                     .padding(vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(Icons.Outlined.DoneAll, null, tint = muted, modifier = Modifier.size(12.dp))
+                Icon(CoveIcons.CheckCheck, null, tint = muted, modifier = Modifier.size(12.dp))
                 Spacer(Modifier.width(4.dp))
                 Box(Modifier.width(14.dp + SEEN_AVATAR_STEP * (shown.size - 1))) {
                     shown.forEachIndexed { i, r ->
@@ -151,7 +147,7 @@ fun UnreadPill(count: Int, above: Boolean, onClick: () -> Unit, modifier: Modifi
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(if (above) Icons.Outlined.ArrowUpward else Icons.Outlined.ArrowDownward, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(14.dp))
+        Icon(if (above) CoveIcons.ArrowUp else CoveIcons.ArrowDown, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(14.dp))
         androidx.compose.material3.Text(t("${BadgeLogic.text(count)} new"), color = MaterialTheme.colorScheme.onPrimary, style = badgeTextStyle(CoveType.caption.fontSize, FontWeight.SemiBold))
     }
 }

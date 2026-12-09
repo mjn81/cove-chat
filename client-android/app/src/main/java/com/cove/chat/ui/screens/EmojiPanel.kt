@@ -1,6 +1,7 @@
 package com.cove.chat.ui.screens
 
 import androidx.compose.foundation.background
+import com.cove.chat.ui.icons.CoveIcons
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -26,20 +27,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.Category
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Eco
-import androidx.compose.material.icons.outlined.EmojiEmotions
-import androidx.compose.material.icons.outlined.Flag
-import androidx.compose.material.icons.outlined.Flight
-import androidx.compose.material.icons.outlined.Lightbulb
-import androidx.compose.material.icons.outlined.Restaurant
-import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.outlined.SportsSoccer
-import androidx.compose.material.icons.outlined.StickyNote2
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -98,9 +85,9 @@ private object PickerCache {
 }
 
 private val CategoryIcons: Map<String, ImageVector> = mapOf(
-    "recent" to Icons.Outlined.Schedule, "custom" to Icons.Outlined.StickyNote2, "people" to Icons.Outlined.EmojiEmotions, "nature" to Icons.Outlined.Eco,
-    "foods" to Icons.Outlined.Restaurant, "activity" to Icons.Outlined.SportsSoccer, "places" to Icons.Outlined.Flight,
-    "objects" to Icons.Outlined.Lightbulb, "symbols" to Icons.Outlined.Category, "flags" to Icons.Outlined.Flag,
+    "recent" to CoveIcons.Clock, "custom" to CoveIcons.StickyNote, "people" to CoveIcons.Smile, "nature" to CoveIcons.Leaf,
+    "foods" to CoveIcons.Utensils, "activity" to CoveIcons.Ball, "places" to CoveIcons.Plane,
+    "objects" to CoveIcons.Lightbulb, "symbols" to CoveIcons.Shapes, "flags" to CoveIcons.Flag,
 )
 
 private val CategoryTitles = mapOf(
@@ -144,7 +131,7 @@ fun EmojiStickerPanel(
         Row(Modifier.fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically) {
             if (searching) {
                 Box(Modifier.size(44.dp).clickable { searching = false; query = "" }, contentAlignment = Alignment.Center) {
-                    Icon(Icons.AutoMirrored.Outlined.ArrowBack, "Close search", tint = c.textMuted, modifier = Modifier.size(20.dp))
+                    Icon(CoveIcons.ArrowLeft, "Close search", tint = c.textMuted, modifier = Modifier.size(20.dp))
                 }
                 Box(Modifier.weight(1f).height(36.dp).border(1.dp, com.cove.chat.ui.components.FieldStyle.rest(c), CircleShape).padding(horizontal = 12.dp), contentAlignment = Alignment.CenterStart) {
                     if (query.isEmpty()) Text(if (tab == "stickers") "Search stickers" else "Search emoji", color = c.textMuted, fontSize = 14.sp)
@@ -154,7 +141,7 @@ fun EmojiStickerPanel(
                     )
                 }
                 if (query.isNotEmpty()) Box(Modifier.size(44.dp).clickable { query = "" }, contentAlignment = Alignment.Center) {
-                    Icon(Icons.Outlined.Close, "Clear", tint = c.textMuted, modifier = Modifier.size(18.dp))
+                    Icon(CoveIcons.Close, "Clear", tint = c.textMuted, modifier = Modifier.size(18.dp))
                 }
                 LaunchedEffect(Unit) { focus.requestFocus() }
             } else {
@@ -170,7 +157,7 @@ fun EmojiStickerPanel(
                 } else Spacer(Modifier.weight(1f))
                 // The GIFs tab has its own search box.
                 if (tab != "gifs") Box(Modifier.size(44.dp).clickable { searching = true }, contentAlignment = Alignment.Center) {
-                    Icon(Icons.Outlined.Search, if (tab == "stickers") "Search stickers" else "Search emoji", tint = c.textMuted, modifier = Modifier.size(22.dp))
+                    Icon(CoveIcons.Search, if (tab == "stickers") "Search stickers" else "Search emoji", tint = c.textMuted, modifier = Modifier.size(22.dp))
                 }
                 if (tab == "emoji") Box {
                     Box(Modifier.size(44.dp).clickable { toneMenu = true }, contentAlignment = Alignment.Center) {
@@ -279,7 +266,7 @@ private fun EmojiTab(onEmoji: (String) -> Unit, query: String, tone: Int, onClea
                     Modifier.weight(1f).height(44.dp).clip(RoundedCornerShape(10.dp)).background(if (on) c.accent else androidx.compose.ui.graphics.Color.Transparent)
                         .clickable { onClearQuery(); scope.launch { grid.scrollToItem(starts[i]) } },
                     contentAlignment = Alignment.Center
-                ) { Icon(CategoryIcons[s.id] ?: Icons.Outlined.Category, s.id, tint = if (on) c.textPrimary else c.textMuted, modifier = Modifier.size(20.dp)) }
+                ) { Icon(CategoryIcons[s.id] ?: CoveIcons.Shapes, s.id, tint = if (on) c.textPrimary else c.textMuted, modifier = Modifier.size(20.dp)) }
             }
         }
     }
@@ -345,10 +332,10 @@ private fun StickerTab(onSticker: (String, PackItem) -> Unit, query: String) {
             }
         }
         Row(Modifier.fillMaxWidth().border(width = 1.dp, color = c.border).horizontalScroll(rememberScrollState()).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            if (visibleRecents.isNotEmpty()) TabCell(active == "recent", { chosen = "recent"; prefs.stickerTab = "recent" }) { Icon(Icons.Outlined.Schedule, "Recent", tint = c.textMuted, modifier = Modifier.size(20.dp)) }
+            if (visibleRecents.isNotEmpty()) TabCell(active == "recent", { chosen = "recent"; prefs.stickerTab = "recent" }) { Icon(CoveIcons.Clock, "Recent", tint = c.textMuted, modifier = Modifier.size(20.dp)) }
             packs.forEach { p ->
                 TabCell(active == p.id, { chosen = p.id; prefs.stickerTab = p.id }) {
-                    if (p.coverUrl != null) ServerImage(p.coverUrl, p.name, Modifier.size(26.dp)) else Icon(Icons.Outlined.StickyNote2, p.name, tint = c.textMuted, modifier = Modifier.size(20.dp))
+                    if (p.coverUrl != null) ServerImage(p.coverUrl, p.name, Modifier.size(26.dp)) else Icon(CoveIcons.StickyNote, p.name, tint = c.textMuted, modifier = Modifier.size(20.dp))
                 }
             }
         }

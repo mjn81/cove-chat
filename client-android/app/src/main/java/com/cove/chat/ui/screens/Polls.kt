@@ -1,6 +1,7 @@
 package com.cove.chat.ui.screens
 
 import androidx.compose.animation.core.animateFloatAsState
+import com.cove.chat.ui.icons.CoveIcons
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -25,10 +26,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -141,7 +138,7 @@ internal fun PollCard(
             Text(body.question, color = c.textPrimary, fontSize = CoveType.body.fontSize, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f).padding(top = 4.dp))
             if (canView || canRetract || canClose) {
                 Box {
-                    CoveIconButton(Icons.Outlined.MoreVert, "Poll options", { menu = true }, size = 32.dp, iconSize = 18.dp)
+                    CoveIconButton(CoveIcons.MoreVertical, "Poll options", { menu = true }, size = 32.dp, iconSize = 18.dp)
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         if (canView) DropdownMenuItem(text = { Text("View votes") }, onClick = { menu = false; onViewVotes() })
                         if (canRetract) DropdownMenuItem(text = { Text("Retract vote") }, onClick = { menu = false; onRetract() })
@@ -213,7 +210,7 @@ private fun PollIndicator(selected: Boolean, multiple: Boolean, closed: Boolean)
         Modifier.size(20.dp).clip(shape).background(if (selected) primary else androidx.compose.ui.graphics.Color.Transparent).border(1.5.dp, edge, shape),
         contentAlignment = Alignment.Center
     ) {
-        if (selected) Icon(Icons.Outlined.Check, null, tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(14.dp))
+        if (selected) Icon(CoveIcons.Check, null, tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(14.dp))
     }
 }
 
@@ -300,7 +297,7 @@ internal fun CreatePollDialog(onDismiss: () -> Unit, onCreate: (body: String, se
                     value, { if (it.length <= MAX_OPTION_CHARS) options[i] = it; error = null },
                     placeholder = "Option ${i + 1}",
                     trailing = {
-                        CoveIconButton(Icons.Outlined.Close, "Remove option", { options.removeAt(i); error = null }, enabled = options.size > PollLogic.MIN_OPTIONS, size = 28.dp, iconSize = 16.dp)
+                        CoveIconButton(CoveIcons.Close, "Remove option", { options.removeAt(i); error = null }, enabled = options.size > PollLogic.MIN_OPTIONS, size = 28.dp, iconSize = 16.dp)
                     }
                 )
             }

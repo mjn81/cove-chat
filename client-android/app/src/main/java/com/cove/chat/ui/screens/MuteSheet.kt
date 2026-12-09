@@ -1,6 +1,7 @@
 package com.cove.chat.ui.screens
 
 import androidx.compose.foundation.clickable
+import com.cove.chat.ui.icons.CoveIcons
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -10,8 +11,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
@@ -62,7 +61,7 @@ fun MuteSheet(onDismiss: () -> Unit, onPick: (durationMillis: Long?) -> Unit) {
                     Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable { onDismiss(); onPick(duration) }.padding(horizontal = Spacing.xl),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Outlined.NotificationsOff, null, tint = c.textMuted, modifier = Modifier.size(22.dp))
+                    Icon(CoveIcons.BellOff, null, tint = c.textMuted, modifier = Modifier.size(22.dp))
                     Spacer(Modifier.width(Spacing.lg))
                     Text(label, color = c.textPrimary, style = CoveType.body, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
                 }
