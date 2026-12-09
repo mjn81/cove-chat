@@ -1,34 +1,36 @@
 /**
- * The curved tail on the last bubble of a sender's block. The path and the soft shadow filter are Telegram Web A's
- * (MessageAppendix.tsx; 9x20, offset 1px, blur 1, 15%), filled with the bubble colour.
- * Position (message-content.scss:514-535): bottom -1px, height 18px (1.125rem); 0.551rem / 0.562rem past the bubble there, here 0.5rem so the straight edge overlaps the bubble by 1px and no seam shows.
+ * The tail on the last bubble of a sender's block: the bubble's square bottom corner sweeps out in one concave curve into a
+ * small hook. One closed path, filled with the bubble colour; its inner edge runs 1px into the bubble (the SVG sits on top of it) so no seam shows, and it casts the same soft shadow as the bubble. A bubble border, when a theme sets
+ * `--bubble-border-w`, is stroked along the curve only.
+ *
+ * Drawn for the end side (own bubbles, left to right); the start side and right-to-left mirror it.
+ * Box: 12 x 16, x = -1 is under the bubble, x = 0 its edge, y = 16 its bottom edge.
  */
-const OWN = 'M6 17H0V0c.193 2.84.876 5.767 2.05 8.782.904 2.325 2.446 4.485 4.625 6.48A1 1 0 016 17z';
-const INCOMING = 'M3 17h6V0c-.193 2.84-.876 5.767-2.05 8.782-.904 2.325-2.446 4.485-4.625 6.48A1 1 0 003 17z';
+const SHAPE = 'M-1 0H0C0.2 5.6 2.3 10.7 6.9 13.9C8.4 14.9 9.9 15.6 11.3 15.8C11.6 15.9 11.6 16 11.2 16H-1Z';
+const CURVE = 'M0 0C0.2 5.6 2.3 10.7 6.9 13.9C8.4 14.9 9.9 15.6 11.3 15.8';
 
 export function BubbleTail({ own }: { own: boolean }) {
-	const path = own ? OWN : INCOMING;
 	return (
 		<svg
 			aria-hidden="true"
-			width="9"
-			height="20"
 			data-bubble-tail=""
-			className={`pointer-events-none absolute -bottom-px h-[18px] w-[9px] overflow-hidden rtl:-scale-x-100 ${
-				own ? 'end-[-0.5rem] fill-message-own' : 'start-[-0.5rem] fill-message-incoming'
+			viewBox="-1 0 12 16"
+			width="12"
+			height="16"
+			className={`pointer-events-none absolute bottom-0 overflow-visible ${
+				own ? '-end-[11px] fill-message-own rtl:-scale-x-100' : '-start-[11px] -scale-x-100 fill-message-incoming rtl:scale-x-100'
 			}`}
+			// On top of the bubble (it hides the bubble's own shadow along the join); its shadow is clipped at the inner edge.
+			style={{ filter: 'drop-shadow(var(--bubble-shadow))', clipPath: 'inset(-6px -6px -6px 0)' }}
 		>
-			<defs>
-				<filter x="-50%" y="-14.7%" width="200%" height="141.2%" filterUnits="objectBoundingBox" id="bubbleTailShadow">
-					<feOffset dy="1" in="SourceAlpha" result="o" />
-					<feGaussianBlur stdDeviation="1" in="o" result="b" />
-					<feColorMatrix values="0 0 0 0 0.0621962482 0 0 0 0 0.138574144 0 0 0 0 0.185037364 0 0 0 0.15 0" in="b" />
-				</filter>
-			</defs>
-			<g fillRule="evenodd">
-				<path d={path} fill="#000" filter="url(#bubbleTailShadow)" />
-				<path d={path} />
-			</g>
+			<path d={SHAPE} />
+			<path
+				d={CURVE}
+				fill="none"
+				strokeLinecap="round"
+				className={own ? 'stroke-message-own-border' : 'stroke-message-incoming-border'}
+				style={{ strokeWidth: 'var(--bubble-border-w, 0)' }}
+			/>
 		</svg>
 	);
 }

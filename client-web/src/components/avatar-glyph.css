@@ -20,9 +20,10 @@
 }
 
 /*
- * Arabic-script letters hang below the baseline and carry their dots above the cap height, so their ink sits higher
- * in a cap-trimmed box than a Latin capital does. This lifts/lowers them back to the middle (measured per size).
+ * Arabic-script letters hang below the baseline and carry their dots around it, so their ink sits far from the middle
+ * of a cap-trimmed box. Avatar.tsx measures each text's ink (canvas text metrics) and sets `translate` on the span, which
+ * puts the bounding box of the real glyphs on the circle's centre for every script and size; this is only the first paint.
  */
 .avatar-glyph[data-script='arabic'] > span {
-	translate: 0 0.15em;
+	translate: 0 -0.12em;
 }

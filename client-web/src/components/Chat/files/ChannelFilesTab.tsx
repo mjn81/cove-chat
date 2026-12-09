@@ -9,7 +9,6 @@ import {
 	FileSpreadsheet,
 	FileText,
 	FileVideo,
-	FolderOpen,
 	Loader2,
 	Play,
 	Search,
@@ -19,6 +18,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { EmptyState } from '@/components/empty-state';
+import { NoFilesDoodle } from '@/components/doodles';
 import { GroupedSection } from '@/components/grouped-list';
 import { ModalShell } from '@/components/modal-shell';
 import { SegmentedTabs } from '@/components/segmented-tabs';
@@ -175,7 +175,7 @@ export function ChannelFilesTab({
 			{filter !== 'links' && files.isError && <p className="text-sm text-destructive">{t('channel.files.load_failed')}</p>}
 			{filter !== 'links' && !files.isLoading && !files.isError && visible === 0 && (entries.length === 0 || items.length > 0) && !files.hasNextPage && (
 				<EmptyState
-					icon={<FolderOpen />}
+					illustration={NoFilesDoodle}
 					title={t('channel.files.empty')}
 					description={query ? undefined : t('channel.files.empty_hint')}
 					className="py-8"

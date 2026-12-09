@@ -66,7 +66,14 @@ export type ChatPatternId =
 	| 'food'
 	| 'music'
 	| 'tech'
-	| 'weather';
+	| 'weather'
+	| 'cove'
+	| 'botanical'
+	| 'mythic'
+	| 'memphis'
+	| 'city'
+	| 'studio'
+	| 'science';
 
 /** How a theme image is fitted behind the chat. */
 export type ChatImageFit = 'cover' | 'contain' | 'tile';

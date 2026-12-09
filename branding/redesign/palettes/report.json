@@ -1,0 +1,4199 @@
+{
+ "generated": "tools/palettes.mjs",
+ "palettes": {
+  "A": {
+   "name": "Harbour Blue",
+   "slug": "harbour-blue",
+   "mood": "Calm ocean blue with deep navy ink, warm sand and a coral spark.",
+   "start": {
+    "primaryLight": "#2E5E8C",
+    "accentLight": "#E07A5F",
+    "primaryDark": "#3A6EA5",
+    "accentDark": "#E07A5F"
+   },
+   "light": {
+    "colours": {
+     "background": "#F4EFE6",
+     "card": "#FAF7F2",
+     "secondary": "#EBE4D8",
+     "accent": "#E3DBCC",
+     "border": "#D6CDBD",
+     "input": "#807666",
+     "incomingBorder": "#CFC3B0",
+     "foreground": "#16263B",
+     "mutedForeground": "#4F5A69",
+     "primary": "#2E5E8C",
+     "primaryForeground": "#FBF8F4",
+     "destructive": "#992C29",
+     "success": "#34654D",
+     "warning": "#8A5300",
+     "coral": "#E28168",
+     "link": "#2E5E8C",
+     "coralForeground": "#16263B",
+     "statusFg": {
+      "destructive": "#FBF8F4",
+      "success": "#FBF8F4",
+      "warning": "#FBF8F4"
+     },
+     "mentionBg": "#F1E0D4",
+     "mentionFg": "#672514",
+     "incoming": "#FAF7F2",
+     "own": "#B1C5DB",
+     "ownFg": "#16263B",
+     "ownBorder": "#829DB9",
+     "doodlePaper": "#F4EFE6"
+    },
+    "text": [
+     {
+      "name": "foreground on background",
+      "fg": "#16263B",
+      "bg": "#F4EFE6",
+      "ratio": 13.339888711647278,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "foreground on card",
+      "fg": "#16263B",
+      "bg": "#FAF7F2",
+      "ratio": 14.296890064387556,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "foreground on secondary",
+      "fg": "#16263B",
+      "bg": "#EBE4D8",
+      "ratio": 12.092548132897539,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "foreground on accent",
+      "fg": "#16263B",
+      "bg": "#E3DBCC",
+      "ratio": 11.109905318952222,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "muted-foreground on background",
+      "fg": "#4F5A69",
+      "bg": "#F4EFE6",
+      "ratio": 6.114187480054251,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "muted-foreground on card",
+      "fg": "#4F5A69",
+      "bg": "#FAF7F2",
+      "ratio": 6.552818252454228,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "muted-foreground on secondary",
+      "fg": "#4F5A69",
+      "bg": "#EBE4D8",
+      "ratio": 5.542482999244267,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "muted-foreground on accent",
+      "fg": "#4F5A69",
+      "bg": "#E3DBCC",
+      "ratio": 5.092099752407733,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "primary-foreground on primary",
+      "fg": "#FBF8F4",
+      "bg": "#2E5E8C",
+      "ratio": 6.406822619460101,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "accent-brand-foreground on accent-brand",
+      "fg": "#16263B",
+      "bg": "#E28168",
+      "ratio": 5.510130940381845,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "link on background",
+      "fg": "#2E5E8C",
+      "bg": "#F4EFE6",
+      "ratio": 5.922548672231444,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "link on card",
+      "fg": "#2E5E8C",
+      "bg": "#FAF7F2",
+      "ratio": 6.34743130907435,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "destructive on background",
+      "fg": "#992C29",
+      "bg": "#F4EFE6",
+      "ratio": 6.675465705566899,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "success on background",
+      "fg": "#34654D",
+      "bg": "#F4EFE6",
+      "ratio": 5.886972138483442,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "warning on background",
+      "fg": "#8A5300",
+      "bg": "#F4EFE6",
+      "ratio": 5.526247803993627,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "mention-fg on mention-bg",
+      "fg": "#672514",
+      "bg": "#F1E0D4",
+      "ratio": 8.832636635962936,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "own-fg on own bubble",
+      "fg": "#16263B",
+      "bg": "#B1C5DB",
+      "ratio": 8.642199351237311,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "foreground on incoming bubble",
+      "fg": "#16263B",
+      "bg": "#FAF7F2",
+      "ratio": 14.296890064387556,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "input-edge on background",
+      "fg": "#807666",
+      "bg": "#F4EFE6",
+      "ratio": 3.90035428406447,
+      "min": 3,
+      "ok": true
+     },
+     {
+      "name": "input-edge on card",
+      "fg": "#807666",
+      "bg": "#FAF7F2",
+      "ratio": 4.180165038614244,
+      "min": 3,
+      "ok": true
+     },
+     {
+      "name": "input-edge on secondary",
+      "fg": "#807666",
+      "bg": "#EBE4D8",
+      "ratio": 3.535653327768918,
+      "min": 3,
+      "ok": true
+     },
+     {
+      "name": "primary on background (button edge/icon)",
+      "fg": "#2E5E8C",
+      "bg": "#F4EFE6",
+      "ratio": 5.922548672231444,
+      "min": 3,
+      "ok": true
+     },
+     {
+      "name": "border on background (decor, info)",
+      "fg": "#D6CDBD",
+      "bg": "#F4EFE6",
+      "ratio": 1.3758857976197707,
+      "min": 1,
+      "ok": true
+     },
+     {
+      "name": "success-foreground on success",
+      "fg": "#FBF8F4",
+      "bg": "#34654D",
+      "ratio": 6.368337069783258,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "warning-foreground on warning",
+      "fg": "#FBF8F4",
+      "bg": "#8A5300",
+      "ratio": 5.9781170895853935,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "destructive-foreground on destructive",
+      "fg": "#FBF8F4",
+      "bg": "#992C29",
+      "ratio": 7.2213040440480265,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "link on secondary",
+      "fg": "#2E5E8C",
+      "bg": "#EBE4D8",
+      "ratio": 5.368763296042767,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "destructive on card",
+      "fg": "#992C29",
+      "bg": "#FAF7F2",
+      "ratio": 7.154362482630789,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "muted-foreground on incoming bubble",
+      "fg": "#4F5A69",
+      "bg": "#FAF7F2",
+      "ratio": 6.552818252454228,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "foreground on own bubble",
+      "fg": "#16263B",
+      "bg": "#B1C5DB",
+      "ratio": 8.642199351237311,
+      "min": 4.5,
+      "ok": true
+     }
+    ],
+    "sep": [
+     {
+      "name": "own vs incoming bubble",
+      "a": "#B1C5DB",
+      "b": "#FAF7F2",
+      "note": "border, side and tail",
+      "per": {
+       "normal": 16.169586643530053,
+       "protanopia": 15.104661646839261,
+       "deuteranopia": 16.59865995665686,
+       "tritanopia": 16.425508696127665
+      },
+      "min": 15.104661646839261
+     },
+     {
+      "name": "primary vs accent",
+      "a": "#2E5E8C",
+      "b": "#E28168",
+      "note": "",
+      "per": {
+       "normal": 23.281949368323055,
+       "protanopia": 15.666987669744323,
+       "deuteranopia": 25.158659872602733,
+       "tritanopia": 23.494238387734015
+      },
+      "min": 15.666987669744323
+     },
+     {
+      "name": "success vs destructive",
+      "a": "#34654D",
+      "b": "#992C29",
+      "note": "always with icon/label",
+      "per": {
+       "normal": 0.37286226986466886,
+       "protanopia": 9.84558800024061,
+       "deuteranopia": 0.887688803359822,
+       "tritanopia": 0.06770314710396974
+      },
+      "min": 0.06770314710396974
+     },
+     {
+      "name": "destructive vs warning",
+      "a": "#992C29",
+      "b": "#8A5300",
+      "note": "always with icon/label",
+      "per": {
+       "normal": 3.3015293256779543,
+       "protanopia": 7.2923798037381005,
+       "deuteranopia": 3.1370228887398923,
+       "tritanopia": 3.430022650543897
+      },
+      "min": 3.1370228887398923
+     },
+     {
+      "name": "success vs warning",
+      "a": "#34654D",
+      "b": "#8A5300",
+      "note": "always with icon/label",
+      "per": {
+       "normal": 2.9286670558132855,
+       "protanopia": 2.55320819650251,
+       "deuteranopia": 4.024711692099714,
+       "tritanopia": 3.497725797647867
+      },
+      "min": 2.55320819650251
+     },
+     {
+      "name": "mention vs normal row",
+      "a": "#F1E0D4",
+      "b": "#F4EFE6",
+      "note": "left bar and @ text",
+      "per": {
+       "normal": 3.643127641270908,
+       "protanopia": 4.265254255858835,
+       "deuteranopia": 3.6265698933410278,
+       "tritanopia": 3.484769700505396
+      },
+      "min": 3.484769700505396
+     },
+     {
+      "name": "unread badge vs its surface",
+      "a": "#E28168",
+      "b": "#FAF7F2",
+      "note": "",
+      "per": {
+       "normal": 27.373862081205417,
+       "protanopia": 32.71454087009066,
+       "deuteranopia": 26.557538215598854,
+       "tritanopia": 26.92677016794613
+      },
+      "min": 26.557538215598854
+     },
+     {
+      "name": "link vs body text",
+      "a": "#2E5E8C",
+      "b": "#16263B",
+      "note": "underline",
+      "per": {
+       "normal": 20.48976371708298,
+       "protanopia": 21.694022400233404,
+       "deuteranopia": 19.877588941833864,
+       "tritanopia": 20.97435680115963
+      },
+      "min": 19.877588941833864
+     }
+    ],
+    "textFailures": [],
+    "sepBelow15": [
+     "success vs destructive (0.1; cue: always with icon/label)",
+     "destructive vs warning (3.1; cue: always with icon/label)",
+     "success vs warning (2.6; cue: always with icon/label)",
+     "mention vs normal row (3.5; cue: left bar and @ text)"
+    ],
+    "mentionDeltaE": 3.9009824005320963
+   },
+   "dark": {
+    "colours": {
+     "background": "#0D131B",
+     "card": "#151E2B",
+     "secondary": "#1C2735",
+     "accent": "#243142",
+     "border": "#273445",
+     "input": "#677B92",
+     "incomingBorder": "#30425A",
+     "foreground": "#E9EDF1",
+     "mutedForeground": "#9AA6B6",
+     "primary": "#3A6EA5",
+     "primaryForeground": "#F3F5F7",
+     "destructive": "#E76E6A",
+     "success": "#6BBD94",
+     "warning": "#F4CA71",
+     "coral": "#E6957F",
+     "link": "#8EB1D7",
+     "coralForeground": "#0D131B",
+     "statusFg": {
+      "destructive": "#0D131B",
+      "success": "#0D131B",
+      "warning": "#0D131B"
+     },
+     "mentionBg": "#272327",
+     "mentionFg": "#F3B5A5",
+     "incoming": "#151E2B",
+     "own": "#294768",
+     "ownFg": "#F3F5F7",
+     "ownBorder": "#25384E",
+     "doodlePaper": "#0D131B"
+    },
+    "text": [
+     {
+      "name": "foreground on background",
+      "fg": "#E9EDF1",
+      "bg": "#0D131B",
+      "ratio": 15.850067157499195,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "foreground on card",
+      "fg": "#E9EDF1",
+      "bg": "#151E2B",
+      "ratio": 14.250602140245421,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "foreground on secondary",
+      "fg": "#E9EDF1",
+      "bg": "#1C2735",
+      "ratio": 12.831553096759725,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "foreground on accent",
+      "fg": "#E9EDF1",
+      "bg": "#243142",
+      "ratio": 11.204322093769704,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "muted-foreground on background",
+      "fg": "#9AA6B6",
+      "bg": "#0D131B",
+      "ratio": 7.551779992788342,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "muted-foreground on card",
+      "fg": "#9AA6B6",
+      "bg": "#151E2B",
+      "ratio": 6.789713321623038,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "muted-foreground on secondary",
+      "fg": "#9AA6B6",
+      "bg": "#1C2735",
+      "ratio": 6.113606017540705,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "muted-foreground on accent",
+      "fg": "#9AA6B6",
+      "bg": "#243142",
+      "ratio": 5.338310215326337,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "primary-foreground on primary",
+      "fg": "#F3F5F7",
+      "bg": "#3A6EA5",
+      "ratio": 4.8601191494460805,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "accent-brand-foreground on accent-brand",
+      "fg": "#0D131B",
+      "bg": "#E6957F",
+      "ratio": 7.965660900459239,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "link on background",
+      "fg": "#8EB1D7",
+      "bg": "#0D131B",
+      "ratio": 8.365481775228988,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "link on card",
+      "fg": "#8EB1D7",
+      "bg": "#151E2B",
+      "ratio": 7.521302673715079,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "destructive on background",
+      "fg": "#E76E6A",
+      "bg": "#0D131B",
+      "ratio": 6.070818573605105,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "success on background",
+      "fg": "#6BBD94",
+      "bg": "#0D131B",
+      "ratio": 8.28693542579477,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "warning on background",
+      "fg": "#F4CA71",
+      "bg": "#0D131B",
+      "ratio": 12.017956913572206,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "mention-fg on mention-bg",
+      "fg": "#F3B5A5",
+      "bg": "#272327",
+      "ratio": 8.82302197169453,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "own-fg on own bubble",
+      "fg": "#F3F5F7",
+      "bg": "#294768",
+      "ratio": 8.752087857270965,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "foreground on incoming bubble",
+      "fg": "#E9EDF1",
+      "bg": "#151E2B",
+      "ratio": 14.250602140245421,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "input-edge on background",
+      "fg": "#677B92",
+      "bg": "#0D131B",
+      "ratio": 4.2847088666112265,
+      "min": 3,
+      "ok": true
+     },
+     {
+      "name": "input-edge on card",
+      "fg": "#677B92",
+      "bg": "#151E2B",
+      "ratio": 3.852329503598923,
+      "min": 3,
+      "ok": true
+     },
+     {
+      "name": "input-edge on secondary",
+      "fg": "#677B92",
+      "bg": "#1C2735",
+      "ratio": 3.468721537881088,
+      "min": 3,
+      "ok": true
+     },
+     {
+      "name": "primary on background (button edge/icon)",
+      "fg": "#3A6EA5",
+      "bg": "#0D131B",
+      "ratio": 3.510916809912216,
+      "min": 3,
+      "ok": true
+     },
+     {
+      "name": "border on background (decor, info)",
+      "fg": "#273445",
+      "bg": "#0D131B",
+      "ratio": 1.4771467020232112,
+      "min": 1,
+      "ok": true
+     },
+     {
+      "name": "success-foreground on success",
+      "fg": "#0D131B",
+      "bg": "#6BBD94",
+      "ratio": 8.28693542579477,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "warning-foreground on warning",
+      "fg": "#0D131B",
+      "bg": "#F4CA71",
+      "ratio": 12.017956913572206,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "destructive-foreground on destructive",
+      "fg": "#0D131B",
+      "bg": "#E76E6A",
+      "ratio": 6.070818573605105,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "link on secondary",
+      "fg": "#8EB1D7",
+      "bg": "#1C2735",
+      "ratio": 6.772345032496561,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "destructive on card",
+      "fg": "#E76E6A",
+      "bg": "#151E2B",
+      "ratio": 5.458198965240753,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "muted-foreground on incoming bubble",
+      "fg": "#9AA6B6",
+      "bg": "#151E2B",
+      "ratio": 6.789713321623038,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "foreground on own bubble",
+      "fg": "#F3F5F7",
+      "bg": "#294768",
+      "ratio": 8.752087857270965,
+      "min": 4.5,
+      "ok": true
+     }
+    ],
+    "sep": [
+     {
+      "name": "own vs incoming bubble",
+      "a": "#294768",
+      "b": "#151E2B",
+      "note": "border, side and tail",
+      "per": {
+       "normal": 15.767068991501233,
+       "protanopia": 16.656749545190735,
+       "deuteranopia": 15.076955036570435,
+       "tritanopia": 15.732835140246067
+      },
+      "min": 15.076955036570435
+     },
+     {
+      "name": "primary vs accent",
+      "a": "#3A6EA5",
+      "b": "#E6957F",
+      "note": "",
+      "per": {
+       "normal": 21.845279513154914,
+       "protanopia": 15.022856722465995,
+       "deuteranopia": 23.655186448891115,
+       "tritanopia": 22.037474680712904
+      },
+      "min": 15.022856722465995
+     },
+     {
+      "name": "success vs destructive",
+      "a": "#6BBD94",
+      "b": "#E76E6A",
+      "note": "always with icon/label",
+      "per": {
+       "normal": 5.341769485930129,
+       "protanopia": 15.274516146103963,
+       "deuteranopia": 4.021441339876475,
+       "tritanopia": 4.502928852332289
+      },
+      "min": 4.021441339876475
+     },
+     {
+      "name": "destructive vs warning",
+      "a": "#E76E6A",
+      "b": "#F4CA71",
+      "note": "always with icon/label",
+      "per": {
+       "normal": 17.62942619785146,
+       "protanopia": 22.308537581558,
+       "deuteranopia": 17.231009927383084,
+       "tritanopia": 16.790738057573137
+      },
+      "min": 16.790738057573137
+     },
+     {
+      "name": "success vs warning",
+      "a": "#6BBD94",
+      "b": "#F4CA71",
+      "note": "always with icon/label",
+      "per": {
+       "normal": 12.28765671192133,
+       "protanopia": 7.0340214354540365,
+       "deuteranopia": 13.20956858750661,
+       "tritanopia": 12.287809205240848
+      },
+      "min": 7.0340214354540365
+     },
+     {
+      "name": "mention vs normal row",
+      "a": "#272327",
+      "b": "#0D131B",
+      "note": "left bar and @ text",
+      "per": {
+       "normal": 7.755972555831217,
+       "protanopia": 7.303121118492758,
+       "deuteranopia": 7.7994922082040965,
+       "tritanopia": 7.601177792619666
+      },
+      "min": 7.303121118492758
+     },
+     {
+      "name": "unread badge vs its surface",
+      "a": "#E6957F",
+      "b": "#151E2B",
+      "note": "",
+      "per": {
+       "normal": 51.36469581923627,
+       "protanopia": 46.16564102710349,
+       "deuteranopia": 52.336606918864405,
+       "tritanopia": 51.938469960945184
+      },
+      "min": 46.16564102710349
+     },
+     {
+      "name": "link vs body text",
+      "a": "#8EB1D7",
+      "b": "#E9EDF1",
+      "note": "underline",
+      "per": {
+       "normal": 19.60415362312048,
+       "protanopia": 18.113866336878232,
+       "deuteranopia": 20.25933780375081,
+       "tritanopia": 19.844708002300706
+      },
+      "min": 18.113866336878232
+     }
+    ],
+    "textFailures": [],
+    "sepBelow15": [
+     "success vs destructive (4.0; cue: always with icon/label)",
+     "success vs warning (7.0; cue: always with icon/label)",
+     "mention vs normal row (7.3; cue: left bar and @ text)"
+    ],
+    "mentionDeltaE": 7.963239096781234
+   }
+  },
+  "B": {
+   "name": "Twilight Indigo",
+   "slug": "twilight-indigo",
+   "mood": "Dusky indigo with lavender-grey paper and a warm apricot glow.",
+   "start": {
+    "primaryLight": "#4B4F9E",
+    "accentLight": "#F0A865",
+    "primaryDark": "#5B5FB0",
+    "accentDark": "#F0A865"
+   },
+   "light": {
+    "colours": {
+     "background": "#EBE9F1",
+     "card": "#F4F4F9",
+     "secondary": "#DFDDE6",
+     "accent": "#D4D2DD",
+     "border": "#C7C5CE",
+     "input": "#6E6B7A",
+     "incomingBorder": "#BCBAC4",
+     "foreground": "#1D1B3C",
+     "mutedForeground": "#504F69",
+     "primary": "#4B4F9E",
+     "primaryForeground": "#F6F5FA",
+     "destructive": "#992C29",
+     "success": "#34654D",
+     "warning": "#8A5300",
+     "coral": "#F0A865",
+     "link": "#4B4F9E",
+     "coralForeground": "#1D1B3C",
+     "statusFg": {
+      "destructive": "#F6F5FA",
+      "success": "#F6F5FA",
+      "warning": "#F6F5FA"
+     },
+     "mentionBg": "#ECE0DD",
+     "mentionFg": "#683C12",
+     "incoming": "#F4F4F9",
+     "own": "#C2BFE2",
+     "ownFg": "#1D1B3C",
+     "ownBorder": "#908EC2",
+     "doodlePaper": "#EBE9F1"
+    },
+    "text": [
+     {
+      "name": "foreground on background",
+      "fg": "#1D1B3C",
+      "bg": "#EBE9F1",
+      "ratio": 13.700591649422218,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "foreground on card",
+      "fg": "#1D1B3C",
+      "bg": "#F4F4F9",
+      "ratio": 15.032050030300548,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "foreground on secondary",
+      "fg": "#1D1B3C",
+      "bg": "#DFDDE6",
+      "ratio": 12.260259447999784,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "foreground on accent",
+      "fg": "#1D1B3C",
+      "bg": "#D4D2DD",
+      "ratio": 11.035496849442742,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "muted-foreground on background",
+      "fg": "#504F69",
+      "bg": "#EBE9F1",
+      "ratio": 6.554668217105883,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "muted-foreground on card",
+      "fg": "#504F69",
+      "bg": "#F4F4F9",
+      "ratio": 7.1916675639122305,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "muted-foreground on secondary",
+      "fg": "#504F69",
+      "bg": "#DFDDE6",
+      "ratio": 5.8655812094556765,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "muted-foreground on accent",
+      "fg": "#504F69",
+      "bg": "#D4D2DD",
+      "ratio": 5.2796275014929686,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "primary-foreground on primary",
+      "fg": "#F6F5FA",
+      "bg": "#4B4F9E",
+      "ratio": 6.6499610405233796,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "accent-brand-foreground on accent-brand",
+      "fg": "#1D1B3C",
+      "bg": "#F0A865",
+      "ratio": 8.235358635712881,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "link on background",
+      "fg": "#4B4F9E",
+      "bg": "#EBE9F1",
+      "ratio": 5.996717260449744,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "link on card",
+      "fg": "#4B4F9E",
+      "bg": "#F4F4F9",
+      "ratio": 6.579493512635923,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "destructive on background",
+      "fg": "#992C29",
+      "bg": "#EBE9F1",
+      "ratio": 6.355931787271248,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "success on background",
+      "fg": "#34654D",
+      "bg": "#EBE9F1",
+      "ratio": 5.605180971053994,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "warning on background",
+      "fg": "#8A5300",
+      "bg": "#EBE9F1",
+      "ratio": 5.261723395934689,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "mention-fg on mention-bg",
+      "fg": "#683C12",
+      "bg": "#ECE0DD",
+      "ratio": 7.25275441366416,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "own-fg on own bubble",
+      "fg": "#1D1B3C",
+      "bg": "#C2BFE2",
+      "ratio": 9.295077690214983,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "foreground on incoming bubble",
+      "fg": "#1D1B3C",
+      "bg": "#F4F4F9",
+      "ratio": 15.032050030300548,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "input-edge on background",
+      "fg": "#6E6B7A",
+      "bg": "#EBE9F1",
+      "ratio": 4.313743159329533,
+      "min": 3,
+      "ok": true
+     },
+     {
+      "name": "input-edge on card",
+      "fg": "#6E6B7A",
+      "bg": "#F4F4F9",
+      "ratio": 4.732963703187439,
+      "min": 3,
+      "ok": true
+     },
+     {
+      "name": "input-edge on secondary",
+      "fg": "#6E6B7A",
+      "bg": "#DFDDE6",
+      "ratio": 3.8602428040138492,
+      "min": 3,
+      "ok": true
+     },
+     {
+      "name": "primary on background (button edge/icon)",
+      "fg": "#4B4F9E",
+      "bg": "#EBE9F1",
+      "ratio": 5.996717260449744,
+      "min": 3,
+      "ok": true
+     },
+     {
+      "name": "border on background (decor, info)",
+      "fg": "#C7C5CE",
+      "bg": "#EBE9F1",
+      "ratio": 1.4186520784563248,
+      "min": 1,
+      "ok": true
+     },
+     {
+      "name": "success-foreground on success",
+      "fg": "#F6F5FA",
+      "bg": "#34654D",
+      "ratio": 6.215773307910895,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "warning-foreground on warning",
+      "fg": "#F6F5FA",
+      "bg": "#8A5300",
+      "ratio": 5.834901675246208,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "destructive-foreground on destructive",
+      "fg": "#F6F5FA",
+      "bg": "#992C29",
+      "ratio": 7.048306085788011,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "link on secondary",
+      "fg": "#4B4F9E",
+      "bg": "#DFDDE6",
+      "ratio": 5.366287188956026,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "destructive on card",
+      "fg": "#992C29",
+      "bg": "#F4F4F9",
+      "ratio": 6.973617421804423,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "muted-foreground on incoming bubble",
+      "fg": "#504F69",
+      "bg": "#F4F4F9",
+      "ratio": 7.1916675639122305,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "foreground on own bubble",
+      "fg": "#1D1B3C",
+      "bg": "#C2BFE2",
+      "ratio": 9.295077690214983,
+      "min": 4.5,
+      "ok": true
+     }
+    ],
+    "sep": [
+     {
+      "name": "own vs incoming bubble",
+      "a": "#C2BFE2",
+      "b": "#F4F4F9",
+      "note": "border, side and tail",
+      "per": {
+       "normal": 15.018534822642422,
+       "protanopia": 15.102943286981542,
+       "deuteranopia": 15.21730911092493,
+       "tritanopia": 15.303057746059238
+      },
+      "min": 15.018534822642422
+     },
+     {
+      "name": "primary vs accent",
+      "a": "#4B4F9E",
+      "b": "#F0A865",
+      "note": "",
+      "per": {
+       "normal": 32.18971941259983,
+       "protanopia": 27.36024080087457,
+       "deuteranopia": 34.61850535284737,
+       "tritanopia": 32.83084214541436
+      },
+      "min": 27.36024080087457
+     },
+     {
+      "name": "success vs destructive",
+      "a": "#34654D",
+      "b": "#992C29",
+      "note": "always with icon/label",
+      "per": {
+       "normal": 0.37286226986466886,
+       "protanopia": 9.84558800024061,
+       "deuteranopia": 0.887688803359822,
+       "tritanopia": 0.06770314710396974
+      },
+      "min": 0.06770314710396974
+     },
+     {
+      "name": "destructive vs warning",
+      "a": "#992C29",
+      "b": "#8A5300",
+      "note": "always with icon/label",
+      "per": {
+       "normal": 3.3015293256779543,
+       "protanopia": 7.2923798037381005,
+       "deuteranopia": 3.1370228887398923,
+       "tritanopia": 3.430022650543897
+      },
+      "min": 3.1370228887398923
+     },
+     {
+      "name": "success vs warning",
+      "a": "#34654D",
+      "b": "#8A5300",
+      "note": "always with icon/label",
+      "per": {
+       "normal": 2.9286670558132855,
+       "protanopia": 2.55320819650251,
+       "deuteranopia": 4.024711692099714,
+       "tritanopia": 3.497725797647867
+      },
+      "min": 2.55320819650251
+     },
+     {
+      "name": "mention vs normal row",
+      "a": "#ECE0DD",
+      "b": "#EBE9F1",
+      "note": "left bar and @ text",
+      "per": {
+       "normal": 2.247414031837451,
+       "protanopia": 2.8136824820171853,
+       "deuteranopia": 2.18233146779896,
+       "tritanopia": 2.086587493414072
+      },
+      "min": 2.086587493414072
+     },
+     {
+      "name": "unread badge vs its surface",
+      "a": "#F0A865",
+      "b": "#F4F4F9",
+      "note": "",
+      "per": {
+       "normal": 18.119313320365137,
+       "protanopia": 22.13303064771128,
+       "deuteranopia": 16.95575560618076,
+       "tritanopia": 18.2319140906545
+      },
+      "min": 16.95575560618076
+     },
+     {
+      "name": "link vs body text",
+      "a": "#4B4F9E",
+      "b": "#1D1B3C",
+      "note": "underline",
+      "per": {
+       "normal": 22.160000217065317,
+       "protanopia": 22.952175807732413,
+       "deuteranopia": 21.424865168165507,
+       "tritanopia": 21.697333181892485
+      },
+      "min": 21.424865168165507
+     }
+    ],
+    "textFailures": [],
+    "sepBelow15": [
+     "success vs destructive (0.1; cue: always with icon/label)",
+     "destructive vs warning (3.1; cue: always with icon/label)",
+     "success vs warning (2.6; cue: always with icon/label)",
+     "mention vs normal row (2.1; cue: left bar and @ text)"
+    ],
+    "mentionDeltaE": 2.914309646038897
+   },
+   "dark": {
+    "colours": {
+     "background": "#0E0E1B",
+     "card": "#161629",
+     "secondary": "#1E1E34",
+     "accent": "#262640",
+     "border": "#292942",
+     "input": "#6E6E94",
+     "incomingBorder": "#333357",
+     "foreground": "#E9E9F1",
+     "mutedForeground": "#9A9AB6",
+     "primary": "#5B5FB0",
+     "primaryForeground": "#F3F3F7",
+     "destructive": "#E76E6A",
+     "success": "#6BBD94",
+     "warning": "#F4CA71",
+     "coral": "#F0A865",
+     "link": "#8E91D7",
+     "coralForeground": "#0E0E1B",
+     "statusFg": {
+      "destructive": "#0E0E1B",
+      "success": "#0E0E1B",
+      "warning": "#0E0E1B"
+     },
+     "mentionBg": "#292024",
+     "mentionFg": "#F5CBA3",
+     "incoming": "#161629",
+     "own": "#373672",
+     "ownFg": "#F3F3F7",
+     "ownBorder": "#333158",
+     "doodlePaper": "#0E0E1B"
+    },
+    "text": [
+     {
+      "name": "foreground on background",
+      "fg": "#E9E9F1",
+      "bg": "#0E0E1B",
+      "ratio": 15.848214954120513,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "foreground on card",
+      "fg": "#E9E9F1",
+      "bg": "#161629",
+      "ratio": 14.726484172986288,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "foreground on secondary",
+      "fg": "#E9E9F1",
+      "bg": "#1E1E34",
+      "ratio": 13.475761361619952,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "foreground on accent",
+      "fg": "#E9E9F1",
+      "bg": "#262640",
+      "ratio": 12.129847594220545,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "muted-foreground on background",
+      "fg": "#9A9AB6",
+      "bg": "#0E0E1B",
+      "ratio": 6.991367439331128,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "muted-foreground on card",
+      "fg": "#9A9AB6",
+      "bg": "#161629",
+      "ratio": 6.496521042962794,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "muted-foreground on secondary",
+      "fg": "#9A9AB6",
+      "bg": "#1E1E34",
+      "ratio": 5.944770403264296,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "muted-foreground on accent",
+      "fg": "#9A9AB6",
+      "bg": "#262640",
+      "ratio": 5.351026709303533,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "primary-foreground on primary",
+      "fg": "#F3F3F7",
+      "bg": "#5B5FB0",
+      "ratio": 5.1162425140804,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "accent-brand-foreground on accent-brand",
+      "fg": "#0E0E1B",
+      "bg": "#F0A865",
+      "ratio": 9.563372955892302,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "link on background",
+      "fg": "#8E91D7",
+      "bg": "#0E0E1B",
+      "ratio": 6.544686102206411,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "link on card",
+      "fg": "#8E91D7",
+      "bg": "#161629",
+      "ratio": 6.081455645340507,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "destructive on background",
+      "fg": "#E76E6A",
+      "bg": "#0E0E1B",
+      "ratio": 6.230011329136395,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "success on background",
+      "fg": "#6BBD94",
+      "bg": "#0E0E1B",
+      "ratio": 8.504240566666198,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "warning on background",
+      "fg": "#F4CA71",
+      "bg": "#0E0E1B",
+      "ratio": 12.333099205131704,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "mention-fg on mention-bg",
+      "fg": "#F5CBA3",
+      "bg": "#292024",
+      "ratio": 10.520300824732425,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "own-fg on own bubble",
+      "fg": "#F3F3F7",
+      "bg": "#373672",
+      "ratio": 9.815491102129029,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "foreground on incoming bubble",
+      "fg": "#E9E9F1",
+      "bg": "#161629",
+      "ratio": 14.726484172986288,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "input-edge on background",
+      "fg": "#6E6E94",
+      "bg": "#0E0E1B",
+      "ratio": 3.9377928516573495,
+      "min": 3,
+      "ok": true
+     },
+     {
+      "name": "input-edge on card",
+      "fg": "#6E6E94",
+      "bg": "#161629",
+      "ratio": 3.65907733295561,
+      "min": 3,
+      "ok": true
+     },
+     {
+      "name": "input-edge on secondary",
+      "fg": "#6E6E94",
+      "bg": "#1E1E34",
+      "ratio": 3.348311271272264,
+      "min": 3,
+      "ok": true
+     },
+     {
+      "name": "primary on background (button edge/icon)",
+      "fg": "#5B5FB0",
+      "bg": "#0E0E1B",
+      "ratio": 3.379735258493429,
+      "min": 3,
+      "ok": true
+     },
+     {
+      "name": "border on background (decor, info)",
+      "fg": "#292942",
+      "bg": "#0E0E1B",
+      "ratio": 1.3579778991758804,
+      "min": 1,
+      "ok": true
+     },
+     {
+      "name": "success-foreground on success",
+      "fg": "#0E0E1B",
+      "bg": "#6BBD94",
+      "ratio": 8.504240566666198,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "warning-foreground on warning",
+      "fg": "#0E0E1B",
+      "bg": "#F4CA71",
+      "ratio": 12.333099205131704,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "destructive-foreground on destructive",
+      "fg": "#0E0E1B",
+      "bg": "#E76E6A",
+      "ratio": 6.230011329136395,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "link on secondary",
+      "fg": "#8E91D7",
+      "bg": "#1E1E34",
+      "ratio": 5.564956580621956,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "destructive on card",
+      "fg": "#E76E6A",
+      "bg": "#161629",
+      "ratio": 5.789053436090512,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "muted-foreground on incoming bubble",
+      "fg": "#9A9AB6",
+      "bg": "#161629",
+      "ratio": 6.496521042962794,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "foreground on own bubble",
+      "fg": "#F3F3F7",
+      "bg": "#373672",
+      "ratio": 9.815491102129029,
+      "min": 4.5,
+      "ok": true
+     }
+    ],
+    "sep": [
+     {
+      "name": "own vs incoming bubble",
+      "a": "#373672",
+      "b": "#161629",
+      "note": "border, side and tail",
+      "per": {
+       "normal": 15.658128124305364,
+       "protanopia": 15.720925724359759,
+       "deuteranopia": 15.049863598916119,
+       "tritanopia": 15.180087303090676
+      },
+      "min": 15.049863598916119
+     },
+     {
+      "name": "primary vs accent",
+      "a": "#5B5FB0",
+      "b": "#F0A865",
+      "note": "",
+      "per": {
+       "normal": 26.58607918214671,
+       "protanopia": 21.94546461026801,
+       "deuteranopia": 28.90585074080166,
+       "tritanopia": 27.145612660871848
+      },
+      "min": 21.94546461026801
+     },
+     {
+      "name": "success vs destructive",
+      "a": "#6BBD94",
+      "b": "#E76E6A",
+      "note": "always with icon/label",
+      "per": {
+       "normal": 5.341769485930129,
+       "protanopia": 15.274516146103963,
+       "deuteranopia": 4.021441339876475,
+       "tritanopia": 4.502928852332289
+      },
+      "min": 4.021441339876475
+     },
+     {
+      "name": "destructive vs warning",
+      "a": "#E76E6A",
+      "b": "#F4CA71",
+      "note": "always with icon/label",
+      "per": {
+       "normal": 17.62942619785146,
+       "protanopia": 22.308537581558,
+       "deuteranopia": 17.231009927383084,
+       "tritanopia": 16.790738057573137
+      },
+      "min": 16.790738057573137
+     },
+     {
+      "name": "success vs warning",
+      "a": "#6BBD94",
+      "b": "#F4CA71",
+      "note": "always with icon/label",
+      "per": {
+       "normal": 12.28765671192133,
+       "protanopia": 7.0340214354540365,
+       "deuteranopia": 13.20956858750661,
+       "tritanopia": 12.287809205240848
+      },
+      "min": 7.0340214354540365
+     },
+     {
+      "name": "mention vs normal row",
+      "a": "#292024",
+      "b": "#0E0E1B",
+      "note": "left bar and @ text",
+      "per": {
+       "normal": 8.455850626961212,
+       "protanopia": 7.811424457145119,
+       "deuteranopia": 8.66003513067518,
+       "tritanopia": 8.660930976138083
+      },
+      "min": 7.811424457145119
+     },
+     {
+      "name": "unread badge vs its surface",
+      "a": "#F0A865",
+      "b": "#161629",
+      "note": "",
+      "per": {
+       "normal": 57.67216783058287,
+       "protanopia": 53.43570657213997,
+       "deuteranopia": 59.12809017840014,
+       "tritanopia": 57.62715780457083
+      },
+      "min": 53.43570657213997
+     },
+     {
+      "name": "link vs body text",
+      "a": "#8E91D7",
+      "b": "#E9E9F1",
+      "note": "underline",
+      "per": {
+       "normal": 25.447017239875393,
+       "protanopia": 24.761451440794303,
+       "deuteranopia": 26.11182742455118,
+       "tritanopia": 25.847673109506687
+      },
+      "min": 24.761451440794303
+     }
+    ],
+    "textFailures": [],
+    "sepBelow15": [
+     "success vs destructive (4.0; cue: always with icon/label)",
+     "success vs warning (7.0; cue: always with icon/label)",
+     "mention vs normal row (7.8; cue: left bar and @ text)"
+    ],
+    "mentionDeltaE": 8.820900545160129
+   }
+  },
+  "C": {
+   "name": "Clay & Sand",
+   "slug": "clay-sand",
+   "mood": "Soft terracotta on warm sand, with a cool slate-blue counterpoint.",
+   "start": {
+    "primaryLight": "#A4563F",
+    "accentLight": "#5B7FA6",
+    "primaryDark": "#B0614A",
+    "accentDark": "#7FA2C8"
+   },
+   "light": {
+    "colours": {
+     "background": "#F4EFE6",
+     "card": "#FAF7F2",
+     "secondary": "#ECE4D8",
+     "accent": "#E4DACB",
+     "border": "#D7CCBC",
+     "input": "#817665",
+     "incomingBorder": "#D0C3AF",
+     "foreground": "#32231B",
+     "mutedForeground": "#69584F",
+     "primary": "#A4563F",
+     "primaryForeground": "#FBF8F4",
+     "destructive": "#992C29",
+     "success": "#34654D",
+     "warning": "#8A5300",
+     "coral": "#89A3BF",
+     "link": "#9B513B",
+     "coralForeground": "#32231B",
+     "statusFg": {
+      "destructive": "#FBF8F4",
+      "success": "#FBF8F4",
+      "warning": "#FBF8F4"
+     },
+     "mentionBg": "#E5E4E1",
+     "mentionFg": "#2B3D50",
+     "incoming": "#FAF7F2",
+     "own": "#E1BAAD",
+     "ownFg": "#32231B",
+     "ownBorder": "#C38D79",
+     "doodlePaper": "#F4EFE6"
+    },
+    "text": [
+     {
+      "name": "foreground on background",
+      "fg": "#32231B",
+      "bg": "#F4EFE6",
+      "ratio": 13.173624502612041,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "foreground on card",
+      "fg": "#32231B",
+      "bg": "#FAF7F2",
+      "ratio": 14.118698089206857,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "foreground on secondary",
+      "fg": "#32231B",
+      "bg": "#ECE4D8",
+      "ratio": 11.966358613807031,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "foreground on accent",
+      "fg": "#32231B",
+      "bg": "#E4DACB",
+      "ratio": 10.913242626459478,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "muted-foreground on background",
+      "fg": "#69584F",
+      "bg": "#F4EFE6",
+      "ratio": 5.8968281430625575,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "muted-foreground on card",
+      "fg": "#69584F",
+      "bg": "#FAF7F2",
+      "ratio": 6.319865593506996,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "muted-foreground on secondary",
+      "fg": "#69584F",
+      "bg": "#ECE4D8",
+      "ratio": 5.3564271723309815,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "muted-foreground on accent",
+      "fg": "#69584F",
+      "bg": "#E4DACB",
+      "ratio": 4.885027369575951,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "primary-foreground on primary",
+      "fg": "#FBF8F4",
+      "bg": "#A4563F",
+      "ratio": 4.9819575282224235,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "accent-brand-foreground on accent-brand",
+      "fg": "#32231B",
+      "bg": "#89A3BF",
+      "ratio": 5.787120766620856,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "link on background",
+      "fg": "#9B513B",
+      "bg": "#F4EFE6",
+      "ratio": 5.045864962777604,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "link on card",
+      "fg": "#9B513B",
+      "bg": "#FAF7F2",
+      "ratio": 5.407854459054792,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "destructive on background",
+      "fg": "#992C29",
+      "bg": "#F4EFE6",
+      "ratio": 6.675465705566899,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "success on background",
+      "fg": "#34654D",
+      "bg": "#F4EFE6",
+      "ratio": 5.886972138483442,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "warning on background",
+      "fg": "#8A5300",
+      "bg": "#F4EFE6",
+      "ratio": 5.526247803993627,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "mention-fg on mention-bg",
+      "fg": "#2B3D50",
+      "bg": "#E5E4E1",
+      "ratio": 8.757024145175286,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "own-fg on own bubble",
+      "fg": "#32231B",
+      "bg": "#E1BAAD",
+      "ratio": 8.498333159402504,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "foreground on incoming bubble",
+      "fg": "#32231B",
+      "bg": "#FAF7F2",
+      "ratio": 14.118698089206857,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "input-edge on background",
+      "fg": "#817665",
+      "bg": "#F4EFE6",
+      "ratio": 3.890719281181902,
+      "min": 3,
+      "ok": true
+     },
+     {
+      "name": "input-edge on card",
+      "fg": "#817665",
+      "bg": "#FAF7F2",
+      "ratio": 4.16983882225969,
+      "min": 3,
+      "ok": true
+     },
+     {
+      "name": "input-edge on secondary",
+      "fg": "#817665",
+      "bg": "#ECE4D8",
+      "ratio": 3.5341634472004855,
+      "min": 3,
+      "ok": true
+     },
+     {
+      "name": "primary on background (button edge/icon)",
+      "fg": "#A4563F",
+      "bg": "#F4EFE6",
+      "ratio": 4.605385180208658,
+      "min": 3,
+      "ok": true
+     },
+     {
+      "name": "border on background (decor, info)",
+      "fg": "#D7CCBC",
+      "bg": "#F4EFE6",
+      "ratio": 1.383553114598071,
+      "min": 1,
+      "ok": true
+     },
+     {
+      "name": "success-foreground on success",
+      "fg": "#FBF8F4",
+      "bg": "#34654D",
+      "ratio": 6.368337069783258,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "warning-foreground on warning",
+      "fg": "#FBF8F4",
+      "bg": "#8A5300",
+      "ratio": 5.9781170895853935,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "destructive-foreground on destructive",
+      "fg": "#FBF8F4",
+      "bg": "#992C29",
+      "ratio": 7.2213040440480265,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "link on secondary",
+      "fg": "#9B513B",
+      "bg": "#ECE4D8",
+      "ratio": 4.583448514831185,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "destructive on card",
+      "fg": "#992C29",
+      "bg": "#FAF7F2",
+      "ratio": 7.154362482630789,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "muted-foreground on incoming bubble",
+      "fg": "#69584F",
+      "bg": "#FAF7F2",
+      "ratio": 6.319865593506996,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "foreground on own bubble",
+      "fg": "#32231B",
+      "bg": "#E1BAAD",
+      "ratio": 8.498333159402504,
+      "min": 4.5,
+      "ok": true
+     }
+    ],
+    "sep": [
+     {
+      "name": "own vs incoming bubble",
+      "a": "#E1BAAD",
+      "b": "#FAF7F2",
+      "note": "border, side and tail",
+      "per": {
+       "normal": 15.745861318362628,
+       "protanopia": 17.490620938727673,
+       "deuteranopia": 15.556828160623795,
+       "tritanopia": 15.549979765052598
+      },
+      "min": 15.549979765052598
+     },
+     {
+      "name": "primary vs accent",
+      "a": "#A4563F",
+      "b": "#89A3BF",
+      "note": "",
+      "per": {
+       "normal": 16.388457778117385,
+       "protanopia": 22.55046060867177,
+       "deuteranopia": 15.077872596537958,
+       "tritanopia": 15.574489443808801
+      },
+      "min": 15.077872596537958
+     },
+     {
+      "name": "success vs destructive",
+      "a": "#34654D",
+      "b": "#992C29",
+      "note": "always with icon/label",
+      "per": {
+       "normal": 0.37286226986466886,
+       "protanopia": 9.84558800024061,
+       "deuteranopia": 0.887688803359822,
+       "tritanopia": 0.06770314710396974
+      },
+      "min": 0.06770314710396974
+     },
+     {
+      "name": "destructive vs warning",
+      "a": "#992C29",
+      "b": "#8A5300",
+      "note": "always with icon/label",
+      "per": {
+       "normal": 3.3015293256779543,
+       "protanopia": 7.2923798037381005,
+       "deuteranopia": 3.1370228887398923,
+       "tritanopia": 3.430022650543897
+      },
+      "min": 3.1370228887398923
+     },
+     {
+      "name": "success vs warning",
+      "a": "#34654D",
+      "b": "#8A5300",
+      "note": "always with icon/label",
+      "per": {
+       "normal": 2.9286670558132855,
+       "protanopia": 2.55320819650251,
+       "deuteranopia": 4.024711692099714,
+       "tritanopia": 3.497725797647867
+      },
+      "min": 2.55320819650251
+     },
+     {
+      "name": "mention vs normal row",
+      "a": "#E5E4E1",
+      "b": "#F4EFE6",
+      "note": "left bar and @ text",
+      "per": {
+       "normal": 3.4740148348898003,
+       "protanopia": 3.291012855477348,
+       "deuteranopia": 3.5919289832680192,
+       "tritanopia": 3.548123415045552
+      },
+      "min": 3.291012855477348
+     },
+     {
+      "name": "unread badge vs its surface",
+      "a": "#89A3BF",
+      "b": "#FAF7F2",
+      "note": "",
+      "per": {
+       "normal": 27.163593949984417,
+       "protanopia": 25.818366097538956,
+       "deuteranopia": 27.743437790155497,
+       "tritanopia": 27.599370032709928
+      },
+      "min": 25.818366097538956
+     },
+     {
+      "name": "link vs body text",
+      "a": "#9B513B",
+      "b": "#32231B",
+      "note": "underline",
+      "per": {
+       "normal": 24.782353151993004,
+       "protanopia": 21.303998791410326,
+       "deuteranopia": 25.283322749669836,
+       "tritanopia": 25.1846732929771
+      },
+      "min": 21.303998791410326
+     }
+    ],
+    "textFailures": [],
+    "sepBelow15": [
+     "success vs destructive (0.1; cue: always with icon/label)",
+     "destructive vs warning (3.1; cue: always with icon/label)",
+     "success vs warning (2.6; cue: always with icon/label)",
+     "mention vs normal row (3.3; cue: left bar and @ text)"
+    ],
+    "mentionDeltaE": 3.589341425329203
+   },
+   "dark": {
+    "colours": {
+     "background": "#161413",
+     "card": "#22201D",
+     "secondary": "#2B2927",
+     "accent": "#353331",
+     "border": "#373634",
+     "input": "#837B74",
+     "incomingBorder": "#484542",
+     "foreground": "#EFEDEC",
+     "mutedForeground": "#AFA8A1",
+     "primary": "#A75C46",
+     "primaryForeground": "#F6F5F4",
+     "destructive": "#E76E6A",
+     "success": "#6BBD94",
+     "warning": "#F4CA71",
+     "coral": "#8AAACD",
+     "link": "#D79E8E",
+     "coralForeground": "#161413",
+     "statusFg": {
+      "destructive": "#161413",
+      "success": "#161413",
+      "warning": "#161413"
+     },
+     "mentionBg": "#242629",
+     "mentionFg": "#B2CBE6",
+     "incoming": "#22201D",
+     "own": "#624238",
+     "ownFg": "#F6F5F4",
+     "ownBorder": "#4A3731",
+     "doodlePaper": "#161413"
+    },
+    "text": [
+     {
+      "name": "foreground on background",
+      "fg": "#EFEDEC",
+      "bg": "#161413",
+      "ratio": 15.735705671593651,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "foreground on card",
+      "fg": "#EFEDEC",
+      "bg": "#22201D",
+      "ratio": 13.92414482585903,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "foreground on secondary",
+      "fg": "#EFEDEC",
+      "bg": "#2B2927",
+      "ratio": 12.417310797490316,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "foreground on accent",
+      "fg": "#EFEDEC",
+      "bg": "#353331",
+      "ratio": 10.780268494078635,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "muted-foreground on background",
+      "fg": "#AFA8A1",
+      "bg": "#161413",
+      "ratio": 7.816229048461514,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "muted-foreground on card",
+      "fg": "#AFA8A1",
+      "bg": "#22201D",
+      "ratio": 6.9163917738582175,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "muted-foreground on secondary",
+      "fg": "#AFA8A1",
+      "bg": "#2B2927",
+      "ratio": 6.167918197296144,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "muted-foreground on accent",
+      "fg": "#AFA8A1",
+      "bg": "#353331",
+      "ratio": 5.354767654668407,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "primary-foreground on primary",
+      "fg": "#F6F5F4",
+      "bg": "#A75C46",
+      "ratio": 4.52465260663009,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "accent-brand-foreground on accent-brand",
+      "fg": "#161413",
+      "bg": "#8AAACD",
+      "ratio": 7.618266539775977,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "link on background",
+      "fg": "#D79E8E",
+      "bg": "#161413",
+      "ratio": 8.01933746029182,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "link on card",
+      "fg": "#D79E8E",
+      "bg": "#22201D",
+      "ratio": 7.096117488147647,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "destructive on background",
+      "fg": "#E76E6A",
+      "bg": "#161413",
+      "ratio": 5.977960406944597,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "success on background",
+      "fg": "#6BBD94",
+      "bg": "#161413",
+      "ratio": 8.1601799279087,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "warning on background",
+      "fg": "#F4CA71",
+      "bg": "#161413",
+      "ratio": 11.834132371219496,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "mention-fg on mention-bg",
+      "fg": "#B2CBE6",
+      "bg": "#242629",
+      "ratio": 9.086328285844129,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "own-fg on own bubble",
+      "fg": "#F6F5F4",
+      "bg": "#624238",
+      "ratio": 8.186805497472955,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "foreground on incoming bubble",
+      "fg": "#EFEDEC",
+      "bg": "#22201D",
+      "ratio": 13.92414482585903,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "input-edge on background",
+      "fg": "#837B74",
+      "bg": "#161413",
+      "ratio": 4.416334164582255,
+      "min": 3,
+      "ok": true
+     },
+     {
+      "name": "input-edge on card",
+      "fg": "#837B74",
+      "bg": "#22201D",
+      "ratio": 3.907907137462659,
+      "min": 3,
+      "ok": true
+     },
+     {
+      "name": "input-edge on secondary",
+      "fg": "#837B74",
+      "bg": "#2B2927",
+      "ratio": 3.485003790213797,
+      "min": 3,
+      "ok": true
+     },
+     {
+      "name": "primary on background (button edge/icon)",
+      "fg": "#A75C46",
+      "bg": "#161413",
+      "ratio": 3.727237397614388,
+      "min": 3,
+      "ok": true
+     },
+     {
+      "name": "border on background (decor, info)",
+      "fg": "#373634",
+      "bg": "#161413",
+      "ratio": 1.5212733032218388,
+      "min": 1,
+      "ok": true
+     },
+     {
+      "name": "success-foreground on success",
+      "fg": "#161413",
+      "bg": "#6BBD94",
+      "ratio": 8.1601799279087,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "warning-foreground on warning",
+      "fg": "#161413",
+      "bg": "#F4CA71",
+      "ratio": 11.834132371219496,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "destructive-foreground on destructive",
+      "fg": "#161413",
+      "bg": "#E76E6A",
+      "ratio": 5.977960406944597,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "link on secondary",
+      "fg": "#D79E8E",
+      "bg": "#2B2927",
+      "ratio": 6.328194471390063,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "destructive on card",
+      "fg": "#E76E6A",
+      "bg": "#22201D",
+      "ratio": 5.289752376330366,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "muted-foreground on incoming bubble",
+      "fg": "#AFA8A1",
+      "bg": "#22201D",
+      "ratio": 6.9163917738582175,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "foreground on own bubble",
+      "fg": "#F6F5F4",
+      "bg": "#624238",
+      "ratio": 8.186805497472955,
+      "min": 4.5,
+      "ok": true
+     }
+    ],
+    "sep": [
+     {
+      "name": "own vs incoming bubble",
+      "a": "#624238",
+      "b": "#22201D",
+      "note": "border, side and tail",
+      "per": {
+       "normal": 16.783187503258628,
+       "protanopia": 15.000630262034047,
+       "deuteranopia": 17.205499865974243,
+       "tritanopia": 16.985352119207313
+      },
+      "min": 15.000630262034047
+     },
+     {
+      "name": "primary vs accent",
+      "a": "#A75C46",
+      "b": "#8AAACD",
+      "note": "",
+      "per": {
+       "normal": 16.949461193473795,
+       "protanopia": 23.057343585025635,
+       "deuteranopia": 15.467971043841672,
+       "tritanopia": 16.1377073667975
+      },
+      "min": 15.467971043841672
+     },
+     {
+      "name": "success vs destructive",
+      "a": "#6BBD94",
+      "b": "#E76E6A",
+      "note": "always with icon/label",
+      "per": {
+       "normal": 5.341769485930129,
+       "protanopia": 15.274516146103963,
+       "deuteranopia": 4.021441339876475,
+       "tritanopia": 4.502928852332289
+      },
+      "min": 4.021441339876475
+     },
+     {
+      "name": "destructive vs warning",
+      "a": "#E76E6A",
+      "b": "#F4CA71",
+      "note": "always with icon/label",
+      "per": {
+       "normal": 17.62942619785146,
+       "protanopia": 22.308537581558,
+       "deuteranopia": 17.231009927383084,
+       "tritanopia": 16.790738057573137
+      },
+      "min": 16.790738057573137
+     },
+     {
+      "name": "success vs warning",
+      "a": "#6BBD94",
+      "b": "#F4CA71",
+      "note": "always with icon/label",
+      "per": {
+       "normal": 12.28765671192133,
+       "protanopia": 7.0340214354540365,
+       "deuteranopia": 13.20956858750661,
+       "tritanopia": 12.287809205240848
+      },
+      "min": 7.0340214354540365
+     },
+     {
+      "name": "mention vs normal row",
+      "a": "#242629",
+      "b": "#161413",
+      "note": "left bar and @ text",
+      "per": {
+       "normal": 7.457167008374192,
+       "protanopia": 7.678188954577365,
+       "deuteranopia": 7.385672348395339,
+       "tritanopia": 7.3878299917435974
+      },
+      "min": 7.385672348395339
+     },
+     {
+      "name": "unread badge vs its surface",
+      "a": "#8AAACD",
+      "b": "#22201D",
+      "note": "",
+      "per": {
+       "normal": 48.20077544980647,
+       "protanopia": 49.916878599242054,
+       "deuteranopia": 47.758661460536445,
+       "tritanopia": 47.94234004768771
+      },
+      "min": 47.758661460536445
+     },
+     {
+      "name": "link vs body text",
+      "a": "#D79E8E",
+      "b": "#EFEDEC",
+      "note": "underline",
+      "per": {
+       "normal": 19.813640306617756,
+       "protanopia": 22.830857502359805,
+       "deuteranopia": 19.35749619122997,
+       "tritanopia": 19.628011029649315
+      },
+      "min": 19.35749619122997
+     }
+    ],
+    "textFailures": [],
+    "sepBelow15": [
+     "success vs destructive (4.0; cue: always with icon/label)",
+     "success vs warning (7.0; cue: always with icon/label)",
+     "mention vs normal row (7.4; cue: left bar and @ text)"
+    ],
+    "mentionDeltaE": 7.52103622419508
+   }
+  },
+  "D": {
+   "name": "Slate & Marigold",
+   "slug": "slate-marigold",
+   "mood": "Quiet blue-grey slate on stone, lifted by a single marigold note.",
+   "start": {
+    "primaryLight": "#44627A",
+    "accentLight": "#E2A63B",
+    "primaryDark": "#52718A",
+    "accentDark": "#E2A63B"
+   },
+   "light": {
+    "colours": {
+     "background": "#EFEEEB",
+     "card": "#F8F7F4",
+     "secondary": "#E4E2E0",
+     "accent": "#D9D8D5",
+     "border": "#C9C9C9",
+     "input": "#77746E",
+     "incomingBorder": "#BFBFBF",
+     "foreground": "#1C2A36",
+     "mutedForeground": "#4F5D69",
+     "primary": "#44627A",
+     "primaryForeground": "#F9F8F6",
+     "destructive": "#992C29",
+     "success": "#34654D",
+     "warning": "#8A5300",
+     "coral": "#E2A63B",
+     "link": "#44627A",
+     "coralForeground": "#1C2A36",
+     "statusFg": {
+      "destructive": "#F9F8F6",
+      "success": "#F9F8F6",
+      "warning": "#F9F8F6"
+     },
+     "mentionBg": "#EDE4D2",
+     "mentionFg": "#614411",
+     "incoming": "#F8F7F4",
+     "own": "#B2C6D4",
+     "ownFg": "#1C2A36",
+     "ownBorder": "#869EAE",
+     "doodlePaper": "#EFEEEB"
+    },
+    "text": [
+     {
+      "name": "foreground on background",
+      "fg": "#1C2A36",
+      "bg": "#EFEEEB",
+      "ratio": 12.623252570160695,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "foreground on card",
+      "fg": "#1C2A36",
+      "bg": "#F8F7F4",
+      "ratio": 13.671032556593538,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "foreground on secondary",
+      "fg": "#1C2A36",
+      "bg": "#E4E2E0",
+      "ratio": 11.335869150055712,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "foreground on accent",
+      "fg": "#1C2A36",
+      "bg": "#D9D8D5",
+      "ratio": 10.275635912212564,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "muted-foreground on background",
+      "fg": "#4F5D69",
+      "bg": "#EFEEEB",
+      "ratio": 5.834479458965515,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "muted-foreground on card",
+      "fg": "#4F5D69",
+      "bg": "#F8F7F4",
+      "ratio": 6.318764374788899,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "muted-foreground on secondary",
+      "fg": "#4F5D69",
+      "bg": "#E4E2E0",
+      "ratio": 5.239449606028043,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "muted-foreground on accent",
+      "fg": "#4F5D69",
+      "bg": "#D9D8D5",
+      "ratio": 4.749408785445016,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "primary-foreground on primary",
+      "fg": "#F9F8F6",
+      "bg": "#44627A",
+      "ratio": 6.043475271284525,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "accent-brand-foreground on accent-brand",
+      "fg": "#1C2A36",
+      "bg": "#E2A63B",
+      "ratio": 6.800942260876087,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "link on background",
+      "fg": "#44627A",
+      "bg": "#EFEEEB",
+      "ratio": 5.528466550902076,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "link on card",
+      "fg": "#44627A",
+      "bg": "#F8F7F4",
+      "ratio": 5.987351182695898,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "destructive on background",
+      "fg": "#992C29",
+      "bg": "#EFEEEB",
+      "ratio": 6.589450000873407,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "success on background",
+      "fg": "#34654D",
+      "bg": "#EFEEEB",
+      "ratio": 5.811116448508086,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "warning on background",
+      "fg": "#8A5300",
+      "bg": "#EFEEEB",
+      "ratio": 5.455040172925285,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "mention-fg on mention-bg",
+      "fg": "#614411",
+      "bg": "#EDE4D2",
+      "ratio": 7.096598451991082,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "own-fg on own bubble",
+      "fg": "#1C2A36",
+      "bg": "#B2C6D4",
+      "ratio": 8.3143240309593,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "foreground on incoming bubble",
+      "fg": "#1C2A36",
+      "bg": "#F8F7F4",
+      "ratio": 13.671032556593538,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "input-edge on background",
+      "fg": "#77746E",
+      "bg": "#EFEEEB",
+      "ratio": 4.015258912991926,
+      "min": 3,
+      "ok": true
+     },
+     {
+      "name": "input-edge on card",
+      "fg": "#77746E",
+      "bg": "#F8F7F4",
+      "ratio": 4.348541314337831,
+      "min": 3,
+      "ok": true
+     },
+     {
+      "name": "input-edge on secondary",
+      "fg": "#77746E",
+      "bg": "#E4E2E0",
+      "ratio": 3.6057624125231285,
+      "min": 3,
+      "ok": true
+     },
+     {
+      "name": "primary on background (button edge/icon)",
+      "fg": "#44627A",
+      "bg": "#EFEEEB",
+      "ratio": 5.528466550902076,
+      "min": 3,
+      "ok": true
+     },
+     {
+      "name": "border on background (decor, info)",
+      "fg": "#C9C9C9",
+      "bg": "#EFEEEB",
+      "ratio": 1.4272359640054155,
+      "min": 1,
+      "ok": true
+     },
+     {
+      "name": "success-foreground on success",
+      "fg": "#F9F8F6",
+      "bg": "#34654D",
+      "ratio": 6.352455646020499,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "warning-foreground on warning",
+      "fg": "#F9F8F6",
+      "bg": "#8A5300",
+      "ratio": 5.963208800378534,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "destructive-foreground on destructive",
+      "fg": "#F9F8F6",
+      "bg": "#992C29",
+      "ratio": 7.203295482568545,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "link on secondary",
+      "fg": "#44627A",
+      "bg": "#E4E2E0",
+      "ratio": 4.964645448798778,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "destructive on card",
+      "fg": "#992C29",
+      "bg": "#F8F7F4",
+      "ratio": 7.136400463453524,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "muted-foreground on incoming bubble",
+      "fg": "#4F5D69",
+      "bg": "#F8F7F4",
+      "ratio": 6.318764374788899,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "foreground on own bubble",
+      "fg": "#1C2A36",
+      "bg": "#B2C6D4",
+      "ratio": 8.3143240309593,
+      "min": 4.5,
+      "ok": true
+     }
+    ],
+    "sep": [
+     {
+      "name": "own vs incoming bubble",
+      "a": "#B2C6D4",
+      "b": "#F8F7F4",
+      "note": "border, side and tail",
+      "per": {
+       "normal": 16.025527474543594,
+       "protanopia": 15.161974162663128,
+       "deuteranopia": 16.390589582784457,
+       "tritanopia": 16.056087482463724
+      },
+      "min": 15.161974162663128
+     },
+     {
+      "name": "primary vs accent",
+      "a": "#44627A",
+      "b": "#E2A63B",
+      "note": "",
+      "per": {
+       "normal": 28.11318529531293,
+       "protanopia": 23.15601395397873,
+       "deuteranopia": 29.74173800954233,
+       "tritanopia": 28.8921271635539
+      },
+      "min": 23.15601395397873
+     },
+     {
+      "name": "success vs destructive",
+      "a": "#34654D",
+      "b": "#992C29",
+      "note": "always with icon/label",
+      "per": {
+       "normal": 0.37286226986466886,
+       "protanopia": 9.84558800024061,
+       "deuteranopia": 0.887688803359822,
+       "tritanopia": 0.06770314710396974
+      },
+      "min": 0.06770314710396974
+     },
+     {
+      "name": "destructive vs warning",
+      "a": "#992C29",
+      "b": "#8A5300",
+      "note": "always with icon/label",
+      "per": {
+       "normal": 3.3015293256779543,
+       "protanopia": 7.2923798037381005,
+       "deuteranopia": 3.1370228887398923,
+       "tritanopia": 3.430022650543897
+      },
+      "min": 3.1370228887398923
+     },
+     {
+      "name": "success vs warning",
+      "a": "#34654D",
+      "b": "#8A5300",
+      "note": "always with icon/label",
+      "per": {
+       "normal": 2.9286670558132855,
+       "protanopia": 2.55320819650251,
+       "deuteranopia": 4.024711692099714,
+       "tritanopia": 3.497725797647867
+      },
+      "min": 2.55320819650251
+     },
+     {
+      "name": "mention vs normal row",
+      "a": "#EDE4D2",
+      "b": "#EFEEEB",
+      "note": "left bar and @ text",
+      "per": {
+       "normal": 2.790121961011508,
+       "protanopia": 3.3349000698491267,
+       "deuteranopia": 2.554806911583995,
+       "tritanopia": 2.561076149306885
+      },
+      "min": 2.554806911583995
+     },
+     {
+      "name": "unread badge vs its surface",
+      "a": "#E2A63B",
+      "b": "#F8F7F4",
+      "note": "",
+      "per": {
+       "normal": 21.23170523739151,
+       "protanopia": 24.72344802081959,
+       "deuteranopia": 20.1128067594494,
+       "tritanopia": 20.637005167283974
+      },
+      "min": 20.1128067594494
+     },
+     {
+      "name": "link vs body text",
+      "a": "#44627A",
+      "b": "#1C2A36",
+      "note": "underline",
+      "per": {
+       "normal": 20.46491774853366,
+       "protanopia": 21.13630296103405,
+       "deuteranopia": 20.275755515979007,
+       "tritanopia": 20.358097210402967
+      },
+      "min": 20.275755515979007
+     }
+    ],
+    "textFailures": [],
+    "sepBelow15": [
+     "success vs destructive (0.1; cue: always with icon/label)",
+     "destructive vs warning (3.1; cue: always with icon/label)",
+     "success vs warning (2.6; cue: always with icon/label)",
+     "mention vs normal row (2.6; cue: left bar and @ text)"
+    ],
+    "mentionDeltaE": 3.5401916178195756
+   },
+   "dark": {
+    "colours": {
+     "background": "#121417",
+     "card": "#1B2024",
+     "secondary": "#24292D",
+     "accent": "#2E3338",
+     "border": "#31363A",
+     "input": "#747D86",
+     "incomingBorder": "#3E454C",
+     "foreground": "#EBEDF0",
+     "mutedForeground": "#9CA8B4",
+     "primary": "#52718A",
+     "primaryForeground": "#F3F5F6",
+     "destructive": "#E76E6A",
+     "success": "#6BBD94",
+     "warning": "#F4CA71",
+     "coral": "#E2A63B",
+     "link": "#8EB6D7",
+     "coralForeground": "#121417",
+     "statusFg": {
+      "destructive": "#121417",
+      "success": "#121417",
+      "warning": "#121417"
+     },
+     "mentionBg": "#2B261B",
+     "mentionFg": "#F5D7A3",
+     "incoming": "#1B2024",
+     "own": "#354A5A",
+     "ownFg": "#F3F5F6",
+     "ownBorder": "#2E3942",
+     "doodlePaper": "#121417"
+    },
+    "text": [
+     {
+      "name": "foreground on background",
+      "fg": "#EBEDF0",
+      "bg": "#121417",
+      "ratio": 15.731049310177593,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "foreground on card",
+      "fg": "#EBEDF0",
+      "bg": "#1B2024",
+      "ratio": 14.002200522461111,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "foreground on secondary",
+      "fg": "#EBEDF0",
+      "bg": "#24292D",
+      "ratio": 12.519822512947034,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "foreground on accent",
+      "fg": "#EBEDF0",
+      "bg": "#2E3338",
+      "ratio": 10.872189267727634,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "muted-foreground on background",
+      "fg": "#9CA8B4",
+      "bg": "#121417",
+      "ratio": 7.620841676932312,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "muted-foreground on card",
+      "fg": "#9CA8B4",
+      "bg": "#1B2024",
+      "ratio": 6.7833080429858725,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "muted-foreground on secondary",
+      "fg": "#9CA8B4",
+      "bg": "#24292D",
+      "ratio": 6.065176156604714,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "muted-foreground on accent",
+      "fg": "#9CA8B4",
+      "bg": "#2E3338",
+      "ratio": 5.266987055808776,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "primary-foreground on primary",
+      "fg": "#F3F5F6",
+      "bg": "#52718A",
+      "ratio": 4.697538521376285,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "accent-brand-foreground on accent-brand",
+      "fg": "#121417",
+      "bg": "#E2A63B",
+      "ratio": 8.567722619440616,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "link on background",
+      "fg": "#8EB6D7",
+      "bg": "#121417",
+      "ratio": 8.630284001315522,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "link on card",
+      "fg": "#8EB6D7",
+      "bg": "#1B2024",
+      "ratio": 7.6818122408417855,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "destructive on background",
+      "fg": "#E76E6A",
+      "bg": "#121417",
+      "ratio": 6.006459878162185,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "success on background",
+      "fg": "#6BBD94",
+      "bg": "#121417",
+      "ratio": 8.199082964589172,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "warning on background",
+      "fg": "#F4CA71",
+      "bg": "#121417",
+      "ratio": 11.890550696524377,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "mention-fg on mention-bg",
+      "fg": "#F5D7A3",
+      "bg": "#2B261B",
+      "ratio": 10.8408432270528,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "own-fg on own bubble",
+      "fg": "#F3F5F6",
+      "bg": "#354A5A",
+      "ratio": 8.427671231517785,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "foreground on incoming bubble",
+      "fg": "#EBEDF0",
+      "bg": "#1B2024",
+      "ratio": 14.002200522461111,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "input-edge on background",
+      "fg": "#747D86",
+      "bg": "#121417",
+      "ratio": 4.410907065261734,
+      "min": 3,
+      "ok": true
+     },
+     {
+      "name": "input-edge on card",
+      "fg": "#747D86",
+      "bg": "#1B2024",
+      "ratio": 3.926146565046778,
+      "min": 3,
+      "ok": true
+     },
+     {
+      "name": "input-edge on secondary",
+      "fg": "#747D86",
+      "bg": "#24292D",
+      "ratio": 3.510495230756958,
+      "min": 3,
+      "ok": true
+     },
+     {
+      "name": "primary on background (button edge/icon)",
+      "fg": "#52718A",
+      "bg": "#121417",
+      "ratio": 3.5916166858360286,
+      "min": 3,
+      "ok": true
+     },
+     {
+      "name": "border on background (decor, info)",
+      "fg": "#31363A",
+      "bg": "#121417",
+      "ratio": 1.510654442472617,
+      "min": 1,
+      "ok": true
+     },
+     {
+      "name": "success-foreground on success",
+      "fg": "#121417",
+      "bg": "#6BBD94",
+      "ratio": 8.199082964589172,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "warning-foreground on warning",
+      "fg": "#121417",
+      "bg": "#F4CA71",
+      "ratio": 11.890550696524377,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "destructive-foreground on destructive",
+      "fg": "#121417",
+      "bg": "#E76E6A",
+      "ratio": 6.006459878162185,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "link on secondary",
+      "fg": "#8EB6D7",
+      "bg": "#24292D",
+      "ratio": 6.868557958361448,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "destructive on card",
+      "fg": "#E76E6A",
+      "bg": "#1B2024",
+      "ratio": 5.346347467726218,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "muted-foreground on incoming bubble",
+      "fg": "#9CA8B4",
+      "bg": "#1B2024",
+      "ratio": 6.7833080429858725,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "foreground on own bubble",
+      "fg": "#F3F5F6",
+      "bg": "#354A5A",
+      "ratio": 8.427671231517785,
+      "min": 4.5,
+      "ok": true
+     }
+    ],
+    "sep": [
+     {
+      "name": "own vs incoming bubble",
+      "a": "#354A5A",
+      "b": "#1B2024",
+      "note": "border, side and tail",
+      "per": {
+       "normal": 15.817715610874107,
+       "protanopia": 16.644810668661314,
+       "deuteranopia": 15.589731122799215,
+       "tritanopia": 15.64528564056328
+      },
+      "min": 15.589731122799215
+     },
+     {
+      "name": "primary vs accent",
+      "a": "#52718A",
+      "b": "#E2A63B",
+      "note": "",
+      "per": {
+       "normal": 22.919047429612874,
+       "protanopia": 17.89167830482988,
+       "deuteranopia": 24.513371975084446,
+       "tritanopia": 23.761465580510944
+      },
+      "min": 17.89167830482988
+     },
+     {
+      "name": "success vs destructive",
+      "a": "#6BBD94",
+      "b": "#E76E6A",
+      "note": "always with icon/label",
+      "per": {
+       "normal": 5.341769485930129,
+       "protanopia": 15.274516146103963,
+       "deuteranopia": 4.021441339876475,
+       "tritanopia": 4.502928852332289
+      },
+      "min": 4.021441339876475
+     },
+     {
+      "name": "destructive vs warning",
+      "a": "#E76E6A",
+      "b": "#F4CA71",
+      "note": "always with icon/label",
+      "per": {
+       "normal": 17.62942619785146,
+       "protanopia": 22.308537581558,
+       "deuteranopia": 17.231009927383084,
+       "tritanopia": 16.790738057573137
+      },
+      "min": 16.790738057573137
+     },
+     {
+      "name": "success vs warning",
+      "a": "#6BBD94",
+      "b": "#F4CA71",
+      "note": "always with icon/label",
+      "per": {
+       "normal": 12.28765671192133,
+       "protanopia": 7.0340214354540365,
+       "deuteranopia": 13.20956858750661,
+       "tritanopia": 12.287809205240848
+      },
+      "min": 7.0340214354540365
+     },
+     {
+      "name": "mention vs normal row",
+      "a": "#2B261B",
+      "b": "#121417",
+      "note": "left bar and @ text",
+      "per": {
+       "normal": 8.017948648154487,
+       "protanopia": 7.651708109365675,
+       "deuteranopia": 8.062664923133994,
+       "tritanopia": 8.008385593936385
+      },
+      "min": 7.651708109365675
+     },
+     {
+      "name": "unread badge vs its surface",
+      "a": "#E2A63B",
+      "b": "#1B2024",
+      "note": "",
+      "per": {
+       "normal": 52.358320828119645,
+       "protanopia": 48.57139332824682,
+       "deuteranopia": 53.56061200581772,
+       "tritanopia": 52.91747991414796
+      },
+      "min": 48.57139332824682
+     },
+     {
+      "name": "link vs body text",
+      "a": "#8EB6D7",
+      "b": "#EBEDF0",
+      "note": "underline",
+      "per": {
+       "normal": 18.653293075286996,
+       "protanopia": 16.825484377569623,
+       "deuteranopia": 19.315754546445305,
+       "tritanopia": 19.06704287361437
+      },
+      "min": 16.825484377569623
+     }
+    ],
+    "textFailures": [],
+    "sepBelow15": [
+     "success vs destructive (4.0; cue: always with icon/label)",
+     "success vs warning (7.0; cue: always with icon/label)",
+     "mention vs normal row (7.7; cue: left bar and @ text)"
+    ],
+    "mentionDeltaE": 8.47490068958453
+   }
+  },
+  "E": {
+   "name": "Rose Shell",
+   "slug": "rose-shell",
+   "mood": "Muted berry-rose on shell-pink sand, cooled with a sea-blue accent.",
+   "start": {
+    "primaryLight": "#A0526A",
+    "accentLight": "#4C86A8",
+    "primaryDark": "#B06079",
+    "accentDark": "#78A9C6"
+   },
+   "light": {
+    "colours": {
+     "background": "#F4EAE7",
+     "card": "#FAF4F2",
+     "secondary": "#EADDD9",
+     "accent": "#E3D2CC",
+     "border": "#D5C3BE",
+     "input": "#7F6C66",
+     "incomingBorder": "#CDB8B1",
+     "foreground": "#331E29",
+     "mutedForeground": "#694F5C",
+     "primary": "#A0526A",
+     "primaryForeground": "#FBF5F4",
+     "destructive": "#992C29",
+     "success": "#34654D",
+     "warning": "#8A5300",
+     "coral": "#77A6C2",
+     "link": "#944C62",
+     "coralForeground": "#331E29",
+     "statusFg": {
+      "destructive": "#FBF5F4",
+      "success": "#FBF5F4",
+      "warning": "#FBF5F4"
+     },
+     "mentionBg": "#E3E0E2",
+     "mentionFg": "#264354",
+     "incoming": "#FAF4F2",
+     "own": "#DDB9C4",
+     "ownFg": "#331E29",
+     "ownBorder": "#BA8A9A",
+     "doodlePaper": "#F4EAE7"
+    },
+    "text": [
+     {
+      "name": "foreground on background",
+      "fg": "#331E29",
+      "bg": "#F4EAE7",
+      "ratio": 13.08044449175995,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "foreground on card",
+      "fg": "#331E29",
+      "bg": "#FAF4F2",
+      "ratio": 14.197554066568166,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "foreground on secondary",
+      "fg": "#331E29",
+      "bg": "#EADDD9",
+      "ratio": 11.662226548839259,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "foreground on accent",
+      "fg": "#331E29",
+      "bg": "#E3D2CC",
+      "ratio": 10.568163397096058,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "muted-foreground on background",
+      "fg": "#694F5C",
+      "bg": "#F4EAE7",
+      "ratio": 6.1837900818442835,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "muted-foreground on card",
+      "fg": "#694F5C",
+      "bg": "#FAF4F2",
+      "ratio": 6.711904482955348,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "muted-foreground on secondary",
+      "fg": "#694F5C",
+      "bg": "#EADDD9",
+      "ratio": 5.513326470699324,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "muted-foreground on accent",
+      "fg": "#694F5C",
+      "bg": "#E3D2CC",
+      "ratio": 4.996107283620259,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "primary-foreground on primary",
+      "fg": "#FBF5F4",
+      "bg": "#A0526A",
+      "ratio": 4.97963107963936,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "accent-brand-foreground on accent-brand",
+      "fg": "#331E29",
+      "bg": "#77A6C2",
+      "ratio": 5.902056107454973,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "link on background",
+      "fg": "#944C62",
+      "bg": "#F4EAE7",
+      "ratio": 5.1219334541657275,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "link on card",
+      "fg": "#944C62",
+      "bg": "#FAF4F2",
+      "ratio": 5.559362083352105,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "destructive on background",
+      "fg": "#992C29",
+      "bg": "#F4EAE7",
+      "ratio": 6.469330222149338,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "success on background",
+      "fg": "#34654D",
+      "bg": "#F4EAE7",
+      "ratio": 5.70518499416181,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "warning on background",
+      "fg": "#8A5300",
+      "bg": "#F4EAE7",
+      "ratio": 5.355599670544079,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "mention-fg on mention-bg",
+      "fg": "#264354",
+      "bg": "#E3E0E2",
+      "ratio": 7.960404588201532,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "own-fg on own bubble",
+      "fg": "#331E29",
+      "bg": "#DDB9C4",
+      "ratio": 8.694300954502507,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "foreground on incoming bubble",
+      "fg": "#331E29",
+      "bg": "#FAF4F2",
+      "ratio": 14.197554066568166,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "input-edge on background",
+      "fg": "#7F6C66",
+      "bg": "#F4EAE7",
+      "ratio": 4.1916555032654985,
+      "min": 3,
+      "ok": true
+     },
+     {
+      "name": "input-edge on card",
+      "fg": "#7F6C66",
+      "bg": "#FAF4F2",
+      "ratio": 4.549635578021003,
+      "min": 3,
+      "ok": true
+     },
+     {
+      "name": "input-edge on secondary",
+      "fg": "#7F6C66",
+      "bg": "#EADDD9",
+      "ratio": 3.737184628898939,
+      "min": 3,
+      "ok": true
+     },
+     {
+      "name": "primary on background (button edge/icon)",
+      "fg": "#A0526A",
+      "bg": "#F4EAE7",
+      "ratio": 4.544952057222991,
+      "min": 3,
+      "ok": true
+     },
+     {
+      "name": "border on background (decor, info)",
+      "fg": "#D5C3BE",
+      "bg": "#F4EAE7",
+      "ratio": 1.4354893759386338,
+      "min": 1,
+      "ok": true
+     },
+     {
+      "name": "success-foreground on success",
+      "fg": "#FBF5F4",
+      "bg": "#34654D",
+      "ratio": 6.250828645567464,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "warning-foreground on warning",
+      "fg": "#FBF5F4",
+      "bg": "#8A5300",
+      "ratio": 5.867808996392927,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "destructive-foreground on destructive",
+      "fg": "#FBF5F4",
+      "bg": "#992C29",
+      "ratio": 7.088056690822091,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "link on secondary",
+      "fg": "#944C62",
+      "bg": "#EADDD9",
+      "ratio": 4.566599273303634,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "destructive on card",
+      "fg": "#992C29",
+      "bg": "#FAF4F2",
+      "ratio": 7.021830616024471,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "muted-foreground on incoming bubble",
+      "fg": "#694F5C",
+      "bg": "#FAF4F2",
+      "ratio": 6.711904482955348,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "foreground on own bubble",
+      "fg": "#331E29",
+      "bg": "#DDB9C4",
+      "ratio": 8.694300954502507,
+      "min": 4.5,
+      "ok": true
+     }
+    ],
+    "sep": [
+     {
+      "name": "own vs incoming bubble",
+      "a": "#DDB9C4",
+      "b": "#FAF4F2",
+      "note": "border, side and tail",
+      "per": {
+       "normal": 15.102932885298657,
+       "protanopia": 16.475374964068266,
+       "deuteranopia": 15.19769735660418,
+       "tritanopia": 15.10661591663856
+      },
+      "min": 15.102932885298657
+     },
+     {
+      "name": "primary vs accent",
+      "a": "#A0526A",
+      "b": "#77A6C2",
+      "note": "",
+      "per": {
+       "normal": 16.214246915844143,
+       "protanopia": 22.68626887147112,
+       "deuteranopia": 15.146025110854183,
+       "tritanopia": 15.527400978615503
+      },
+      "min": 15.146025110854183
+     },
+     {
+      "name": "success vs destructive",
+      "a": "#34654D",
+      "b": "#992C29",
+      "note": "always with icon/label",
+      "per": {
+       "normal": 0.37286226986466886,
+       "protanopia": 9.84558800024061,
+       "deuteranopia": 0.887688803359822,
+       "tritanopia": 0.06770314710396974
+      },
+      "min": 0.06770314710396974
+     },
+     {
+      "name": "destructive vs warning",
+      "a": "#992C29",
+      "b": "#8A5300",
+      "note": "always with icon/label",
+      "per": {
+       "normal": 3.3015293256779543,
+       "protanopia": 7.2923798037381005,
+       "deuteranopia": 3.1370228887398923,
+       "tritanopia": 3.430022650543897
+      },
+      "min": 3.1370228887398923
+     },
+     {
+      "name": "success vs warning",
+      "a": "#34654D",
+      "b": "#8A5300",
+      "note": "always with icon/label",
+      "per": {
+       "normal": 2.9286670558132855,
+       "protanopia": 2.55320819650251,
+       "deuteranopia": 4.024711692099714,
+       "tritanopia": 3.497725797647867
+      },
+      "min": 2.55320819650251
+     },
+     {
+      "name": "mention vs normal row",
+      "a": "#E3E0E2",
+      "b": "#F4EAE7",
+      "note": "left bar and @ text",
+      "per": {
+       "normal": 3.4448724905337826,
+       "protanopia": 3.0464982411449597,
+       "deuteranopia": 3.5178681864636303,
+       "tritanopia": 3.5765642829941697
+      },
+      "min": 3.0464982411449597
+     },
+     {
+      "name": "unread badge vs its surface",
+      "a": "#77A6C2",
+      "b": "#FAF4F2",
+      "note": "",
+      "per": {
+       "normal": 26.942863528234156,
+       "protanopia": 24.66699919605746,
+       "deuteranopia": 27.686733329250202,
+       "tritanopia": 27.38152756825923
+      },
+      "min": 24.66699919605746
+     },
+     {
+      "name": "link vs body text",
+      "a": "#944C62",
+      "b": "#331E29",
+      "note": "underline",
+      "per": {
+       "normal": 24.42579642137593,
+       "protanopia": 21.520291647445575,
+       "deuteranopia": 24.823528303921485,
+       "tritanopia": 24.52463005620358
+      },
+      "min": 21.520291647445575
+     }
+    ],
+    "textFailures": [],
+    "sepBelow15": [
+     "success vs destructive (0.1; cue: always with icon/label)",
+     "destructive vs warning (3.1; cue: always with icon/label)",
+     "success vs warning (2.6; cue: always with icon/label)",
+     "mention vs normal row (3.0; cue: left bar and @ text)"
+    ],
+    "mentionDeltaE": 3.5924390735511187
+   },
+   "dark": {
+    "colours": {
+     "background": "#171215",
+     "card": "#241C21",
+     "secondary": "#2D252A",
+     "accent": "#382E34",
+     "border": "#393237",
+     "input": "#85757F",
+     "incomingBorder": "#4B3F47",
+     "foreground": "#EFEBEE",
+     "mutedForeground": "#B49DAB",
+     "primary": "#AA546F",
+     "primaryForeground": "#F6F3F5",
+     "destructive": "#E76E6A",
+     "success": "#6BBD94",
+     "warning": "#F4CA71",
+     "coral": "#7DACC8",
+     "link": "#D78EA5",
+     "coralForeground": "#171215",
+     "statusFg": {
+      "destructive": "#171215",
+      "success": "#171215",
+      "warning": "#171215"
+     },
+     "mentionBg": "#23242A",
+     "mentionFg": "#B2D3E6",
+     "incoming": "#241C21",
+     "own": "#653C4C",
+     "ownFg": "#F6F3F5",
+     "ownBorder": "#4D353F",
+     "doodlePaper": "#171215"
+    },
+    "text": [
+     {
+      "name": "foreground on background",
+      "fg": "#EFEBEE",
+      "bg": "#171215",
+      "ratio": 15.689148247419409,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "foreground on card",
+      "fg": "#EFEBEE",
+      "bg": "#241C21",
+      "ratio": 14.083145218549788,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "foreground on secondary",
+      "fg": "#EFEBEE",
+      "bg": "#2D252A",
+      "ratio": 12.618901107276237,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "foreground on accent",
+      "fg": "#EFEBEE",
+      "bg": "#382E34",
+      "ratio": 11.058561184772575,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "muted-foreground on background",
+      "fg": "#B49DAB",
+      "bg": "#171215",
+      "ratio": 7.366051975594764,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "muted-foreground on card",
+      "fg": "#B49DAB",
+      "bg": "#241C21",
+      "ratio": 6.612033873588362,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "muted-foreground on secondary",
+      "fg": "#B49DAB",
+      "bg": "#2D252A",
+      "ratio": 5.924571555143281,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "muted-foreground on accent",
+      "fg": "#B49DAB",
+      "bg": "#382E34",
+      "ratio": 5.19199227247585,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "primary-foreground on primary",
+      "fg": "#F6F3F5",
+      "bg": "#AA546F",
+      "ratio": 4.53003752402468,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "accent-brand-foreground on accent-brand",
+      "fg": "#171215",
+      "bg": "#7DACC8",
+      "ratio": 7.5914281276253135,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "link on background",
+      "fg": "#D78EA5",
+      "bg": "#171215",
+      "ratio": 7.322335138518891,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "link on card",
+      "fg": "#D78EA5",
+      "bg": "#241C21",
+      "ratio": 6.572792064197182,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "destructive on background",
+      "fg": "#E76E6A",
+      "bg": "#171215",
+      "ratio": 6.0296192636564365,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "success on background",
+      "fg": "#6BBD94",
+      "bg": "#171215",
+      "ratio": 8.23069654845188,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "warning on background",
+      "fg": "#F4CA71",
+      "bg": "#171215",
+      "ratio": 11.936397643462449,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "mention-fg on mention-bg",
+      "fg": "#B2D3E6",
+      "bg": "#23242A",
+      "ratio": 9.838531130366432,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "own-fg on own bubble",
+      "fg": "#F6F3F5",
+      "bg": "#653C4C",
+      "ratio": 8.271245991755533,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "foreground on incoming bubble",
+      "fg": "#EFEBEE",
+      "bg": "#241C21",
+      "ratio": 14.083145218549788,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "input-edge on background",
+      "fg": "#85757F",
+      "bg": "#171215",
+      "ratio": 4.276203764063609,
+      "min": 3,
+      "ok": true
+     },
+     {
+      "name": "input-edge on card",
+      "fg": "#85757F",
+      "bg": "#241C21",
+      "ratio": 3.8384746987984224,
+      "min": 3,
+      "ok": true
+     },
+     {
+      "name": "input-edge on secondary",
+      "fg": "#85757F",
+      "bg": "#2D252A",
+      "ratio": 3.439383168691565,
+      "min": 3,
+      "ok": true
+     },
+     {
+      "name": "primary on background (button edge/icon)",
+      "fg": "#AA546F",
+      "bg": "#171215",
+      "ratio": 3.7104801257117206,
+      "min": 3,
+      "ok": true
+     },
+     {
+      "name": "border on background (decor, info)",
+      "fg": "#393237",
+      "bg": "#171215",
+      "ratio": 1.4865099529658647,
+      "min": 1,
+      "ok": true
+     },
+     {
+      "name": "success-foreground on success",
+      "fg": "#171215",
+      "bg": "#6BBD94",
+      "ratio": 8.23069654845188,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "warning-foreground on warning",
+      "fg": "#171215",
+      "bg": "#F4CA71",
+      "ratio": 11.936397643462449,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "destructive-foreground on destructive",
+      "fg": "#171215",
+      "bg": "#E76E6A",
+      "ratio": 6.0296192636564365,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "link on secondary",
+      "fg": "#D78EA5",
+      "bg": "#2D252A",
+      "ratio": 5.889409771018124,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "destructive on card",
+      "fg": "#E76E6A",
+      "bg": "#241C21",
+      "ratio": 5.412403679505421,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "muted-foreground on incoming bubble",
+      "fg": "#B49DAB",
+      "bg": "#241C21",
+      "ratio": 6.612033873588362,
+      "min": 4.5,
+      "ok": true
+     },
+     {
+      "name": "foreground on own bubble",
+      "fg": "#F6F3F5",
+      "bg": "#653C4C",
+      "ratio": 8.271245991755533,
+      "min": 4.5,
+      "ok": true
+     }
+    ],
+    "sep": [
+     {
+      "name": "own vs incoming bubble",
+      "a": "#653C4C",
+      "b": "#241C21",
+      "note": "border, side and tail",
+      "per": {
+       "normal": 17.249240723827615,
+       "protanopia": 15.308886390392097,
+       "deuteranopia": 17.378832644071142,
+       "tritanopia": 17.371907301534254
+      },
+      "min": 15.308886390392097
+     },
+     {
+      "name": "primary vs accent",
+      "a": "#AA546F",
+      "b": "#7DACC8",
+      "note": "",
+      "per": {
+       "normal": 16.272947145504283,
+       "protanopia": 23.161681456729404,
+       "deuteranopia": 15.047074959738097,
+       "tritanopia": 15.552881849344011
+      },
+      "min": 15.047074959738097
+     },
+     {
+      "name": "success vs destructive",
+      "a": "#6BBD94",
+      "b": "#E76E6A",
+      "note": "always with icon/label",
+      "per": {
+       "normal": 5.341769485930129,
+       "protanopia": 15.274516146103963,
+       "deuteranopia": 4.021441339876475,
+       "tritanopia": 4.502928852332289
+      },
+      "min": 4.021441339876475
+     },
+     {
+      "name": "destructive vs warning",
+      "a": "#E76E6A",
+      "b": "#F4CA71",
+      "note": "always with icon/label",
+      "per": {
+       "normal": 17.62942619785146,
+       "protanopia": 22.308537581558,
+       "deuteranopia": 17.231009927383084,
+       "tritanopia": 16.790738057573137
+      },
+      "min": 16.790738057573137
+     },
+     {
+      "name": "success vs warning",
+      "a": "#6BBD94",
+      "b": "#F4CA71",
+      "note": "always with icon/label",
+      "per": {
+       "normal": 12.28765671192133,
+       "protanopia": 7.0340214354540365,
+       "deuteranopia": 13.20956858750661,
+       "tritanopia": 12.287809205240848
+      },
+      "min": 7.0340214354540365
+     },
+     {
+      "name": "mention vs normal row",
+      "a": "#23242A",
+      "b": "#171215",
+      "note": "left bar and @ text",
+      "per": {
+       "normal": 7.212627604880481,
+       "protanopia": 7.701145295846619,
+       "deuteranopia": 7.023945043977012,
+       "tritanopia": 7.165825450413184
+      },
+      "min": 7.023945043977012
+     },
+     {
+      "name": "unread badge vs its surface",
+      "a": "#7DACC8",
+      "b": "#241C21",
+      "note": "",
+      "per": {
+       "normal": 48.30122586433542,
+       "protanopia": 50.770989295592855,
+       "deuteranopia": 47.62746931170037,
+       "tritanopia": 47.82407032711852
+      },
+      "min": 47.62746931170037
+     },
+     {
+      "name": "link vs body text",
+      "a": "#D78EA5",
+      "b": "#EFEBEE",
+      "note": "underline",
+      "per": {
+       "normal": 21.733934449898655,
+       "protanopia": 25.316259850437945,
+       "deuteranopia": 21.27142946960798,
+       "tritanopia": 21.381064901355302
+      },
+      "min": 21.27142946960798
+     }
+    ],
+    "textFailures": [],
+    "sepBelow15": [
+     "success vs destructive (4.0; cue: always with icon/label)",
+     "success vs warning (7.0; cue: always with icon/label)",
+     "mention vs normal row (7.0; cue: left bar and @ text)"
+    ],
+    "mentionDeltaE": 7.299466381665735
+   }
+  }
+ },
+ "nudges": [
+  {
+   "palette": "A",
+   "theme": "light",
+   "key": "accent-brand",
+   "from": "#E07A5F",
+   "to": "#E28168",
+   "why": "lightened so dark ink text on it reaches 4.5:1 and primary-vs-accent lightness difference is >= 15 under all simulations (OWNER COLOUR CHANGED)"
+  },
+  {
+   "palette": "A",
+   "theme": "light",
+   "key": "own bubble",
+   "from": "#C1D1E2",
+   "to": "#B1C5DB",
+   "why": "moved for own-vs-incoming lightness difference >= 15 under all simulations"
+  },
+  {
+   "palette": "A",
+   "theme": "dark",
+   "key": "link",
+   "from": "#3A6EA5",
+   "to": "#7FA7D2",
+   "why": "differs from primary so links reach 4.5:1"
+  },
+  {
+   "palette": "A",
+   "theme": "dark",
+   "key": "accent-brand",
+   "from": "#E07A5F",
+   "to": "#E6957F",
+   "why": "lightened so dark ink text on it reaches 4.5:1 and primary-vs-accent lightness difference is >= 15 under all simulations (OWNER COLOUR CHANGED)"
+  },
+  {
+   "palette": "A",
+   "theme": "dark",
+   "key": "own bubble",
+   "from": "#274363",
+   "to": "#294768",
+   "why": "moved for own-vs-incoming lightness difference >= 15 under all simulations"
+  },
+  {
+   "palette": "A",
+   "theme": "dark",
+   "key": "input edge",
+   "from": "#617389",
+   "to": "#677B92",
+   "why": "needed 3:1 on all surfaces"
+  },
+  {
+   "palette": "B",
+   "theme": "light",
+   "key": "own bubble",
+   "from": "#C5C3E4",
+   "to": "#C2BFE2",
+   "why": "moved for own-vs-incoming lightness difference >= 15 under all simulations"
+  },
+  {
+   "palette": "B",
+   "theme": "dark",
+   "key": "link",
+   "from": "#5B5FB0",
+   "to": "#7F83D2",
+   "why": "differs from primary so links reach 4.5:1"
+  },
+  {
+   "palette": "B",
+   "theme": "dark",
+   "key": "own bubble",
+   "from": "#2F2E61",
+   "to": "#373672",
+   "why": "moved for own-vs-incoming lightness difference >= 15 under all simulations"
+  },
+  {
+   "palette": "B",
+   "theme": "dark",
+   "key": "input edge",
+   "from": "#646487",
+   "to": "#6E6E94",
+   "why": "needed 3:1 on all surfaces"
+  },
+  {
+   "palette": "C",
+   "theme": "light",
+   "key": "link",
+   "from": "#A4563F",
+   "to": "#9B513B",
+   "why": "differs from primary so links reach 4.5:1"
+  },
+  {
+   "palette": "C",
+   "theme": "light",
+   "key": "accent-brand",
+   "from": "#5B7FA6",
+   "to": "#89A3BF",
+   "why": "lightened so dark ink text on it reaches 4.5:1 and primary-vs-accent lightness difference is >= 15 under all simulations (OWNER COLOUR CHANGED)"
+  },
+  {
+   "palette": "C",
+   "theme": "light",
+   "key": "own bubble",
+   "from": "#E8CAC0",
+   "to": "#E1BAAD",
+   "why": "moved for own-vs-incoming lightness difference >= 15 under all simulations"
+  },
+  {
+   "palette": "C",
+   "theme": "dark",
+   "key": "primary",
+   "from": "#B0614A",
+   "to": "#A75C46",
+   "why": "darkened so off-white button text reaches 4.5:1 (OWNER COLOUR CHANGED)"
+  },
+  {
+   "palette": "C",
+   "theme": "dark",
+   "key": "link",
+   "from": "#A75C46",
+   "to": "#D2927F",
+   "why": "differs from primary so links reach 4.5:1"
+  },
+  {
+   "palette": "C",
+   "theme": "dark",
+   "key": "accent-brand",
+   "from": "#7FA2C8",
+   "to": "#8AAACD",
+   "why": "lightened so dark ink text on it reaches 4.5:1 and primary-vs-accent lightness difference is >= 15 under all simulations (OWNER COLOUR CHANGED)"
+  },
+  {
+   "palette": "C",
+   "theme": "dark",
+   "key": "own bubble",
+   "from": "#583B32",
+   "to": "#624238",
+   "why": "moved for own-vs-incoming lightness difference >= 15 under all simulations"
+  },
+  {
+   "palette": "C",
+   "theme": "dark",
+   "key": "input edge",
+   "from": "#7C756E",
+   "to": "#837B74",
+   "why": "needed 3:1 on all surfaces"
+  },
+  {
+   "palette": "D",
+   "theme": "light",
+   "key": "mentionFg",
+   "from": "#684912",
+   "to": "#614411",
+   "why": "raised for 7:1 on mention tint"
+  },
+  {
+   "palette": "D",
+   "theme": "light",
+   "key": "own bubble",
+   "from": "#C4D3DE",
+   "to": "#B2C6D4",
+   "why": "moved for own-vs-incoming lightness difference >= 15 under all simulations"
+  },
+  {
+   "palette": "D",
+   "theme": "dark",
+   "key": "link",
+   "from": "#52718A",
+   "to": "#7FADD2",
+   "why": "differs from primary so links reach 4.5:1"
+  },
+  {
+   "palette": "D",
+   "theme": "dark",
+   "key": "own bubble",
+   "from": "#334757",
+   "to": "#354A5A",
+   "why": "moved for own-vs-incoming lightness difference >= 15 under all simulations"
+  },
+  {
+   "palette": "D",
+   "theme": "dark",
+   "key": "input edge",
+   "from": "#6D757E",
+   "to": "#747D86",
+   "why": "needed 3:1 on all surfaces"
+  },
+  {
+   "palette": "E",
+   "theme": "light",
+   "key": "link",
+   "from": "#A0526A",
+   "to": "#944C62",
+   "why": "differs from primary so links reach 4.5:1"
+  },
+  {
+   "palette": "E",
+   "theme": "light",
+   "key": "accent-brand",
+   "from": "#4C86A8",
+   "to": "#77A6C2",
+   "why": "lightened so dark ink text on it reaches 4.5:1 and primary-vs-accent lightness difference is >= 15 under all simulations (OWNER COLOUR CHANGED)"
+  },
+  {
+   "palette": "E",
+   "theme": "light",
+   "key": "own bubble",
+   "from": "#E6CCD4",
+   "to": "#DDB9C4",
+   "why": "moved for own-vs-incoming lightness difference >= 15 under all simulations"
+  },
+  {
+   "palette": "E",
+   "theme": "dark",
+   "key": "primary",
+   "from": "#B06079",
+   "to": "#AA546F",
+   "why": "darkened so off-white button text reaches 4.5:1 (OWNER COLOUR CHANGED)"
+  },
+  {
+   "palette": "E",
+   "theme": "dark",
+   "key": "link",
+   "from": "#AA546F",
+   "to": "#D27F99",
+   "why": "differs from primary so links reach 4.5:1"
+  },
+  {
+   "palette": "E",
+   "theme": "dark",
+   "key": "accent-brand",
+   "from": "#78A9C6",
+   "to": "#7DACC8",
+   "why": "lightened so dark ink text on it reaches 4.5:1 and primary-vs-accent lightness difference is >= 15 under all simulations (OWNER COLOUR CHANGED)"
+  },
+  {
+   "palette": "E",
+   "theme": "dark",
+   "key": "own bubble",
+   "from": "#5A3544",
+   "to": "#653C4C",
+   "why": "moved for own-vs-incoming lightness difference >= 15 under all simulations"
+  },
+  {
+   "palette": "E",
+   "theme": "dark",
+   "key": "input edge",
+   "from": "#7D6E77",
+   "to": "#85757F",
+   "why": "needed 3:1 on all surfaces"
+  }
+ ],
+ "reference": {
+  "oldMentionDeltaE_light": 6.808176133693156,
+  "oldMentionDeltaE_dark": 16.656326386409983
+ }
+}

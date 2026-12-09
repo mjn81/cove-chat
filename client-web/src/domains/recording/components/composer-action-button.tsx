@@ -75,12 +75,19 @@ export function ComposerActionButton({
 	const sendLongPress = useLongPress(() => setMenuOpen(true), { delay: 500 });
 
 	if (hasContent || sending) {
+		const split = Boolean(onSchedule) && !sending;
 		const sendButton = (
 			<button
 				type="button"
 				onClick={onSend}
 				disabled={disabled || sending || Boolean(waitLabel)}
-				className={cn(buttonClass, 'text-link hover:text-link', waitLabel && 'px-2 text-xs font-medium tabular-nums text-muted-foreground')}
+				className={cn(
+					buttonClass,
+					'text-link hover:text-link',
+					// In the split control the group is the pill: its parts are square-edged and clipped by it, so a hover never spills out.
+					split && 'h-full min-w-9 rounded-none hover:bg-link/15',
+					waitLabel && 'px-2 text-xs font-medium tabular-nums text-muted-foreground',
+				)}
 				title={sendLabel}
 				aria-label={sendLabel}
 				{...(onSchedule && !sending
@@ -102,9 +109,10 @@ export function ComposerActionButton({
 				)}
 			</button>
 		);
-		if (!onSchedule || sending) return sendButton;
+		if (!split) return sendButton;
 		return (
-			<div className="flex shrink-0 items-center">
+			// Send and its options read as one control: one pill, one height (the icon buttons' 36px), parts clipped to the pill.
+			<div data-testid="send-split" className="flex h-9 shrink-0 items-stretch overflow-hidden rounded-full bg-link/10">
 				{sendButton}
 				<DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
 					<DropdownMenuTrigger asChild>
@@ -113,11 +121,11 @@ export function ComposerActionButton({
 							// Keep the caret in the composer when the button is pressed.
 							onMouseDown={(e) => e.preventDefault()}
 							disabled={disabled}
-							className="-ms-0.5 flex h-9 w-5 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition hover:bg-hover hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+							className="flex h-full w-6 shrink-0 cursor-pointer items-center justify-center border-s border-background/60 text-link transition hover:bg-link/15 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
 							title={moreLabel}
 							aria-label={moreLabel}
 						>
-							<ChevronDown size={14} />
+							<ChevronDown size={14} aria-hidden="true" />
 						</button>
 					</DropdownMenuTrigger>
 					<DropdownMenuContent align="end" side="top" onCloseAutoFocus={(e) => e.preventDefault()}>

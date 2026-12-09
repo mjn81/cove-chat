@@ -69,6 +69,7 @@ export default {
           foreground: "hsl(var(--overlay-foreground))",
         },
         draft: "hsl(var(--draft))",
+        "accent-brand": { DEFAULT: "hsl(var(--accent-brand))", foreground: "hsl(var(--accent-brand-foreground))" },
         hover: { DEFAULT: "var(--hover)", chat: "var(--hover-chat)", card: "var(--hover-card)", popover: "var(--hover-popover)" },
         selected: { DEFAULT: "var(--selected)", card: "var(--selected-card)", popover: "var(--selected-popover)" },
         mention: {

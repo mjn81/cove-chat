@@ -5,6 +5,9 @@
   from [Lucide](https://lucide.dev) icons. Do not edit the SVGs by hand; change the script and regenerate. The Android
   client uses the same layout as `client-android/app/src/main/assets/patterns/<id>.txt`.
 
+- `cove`, `botanical`, `mythic`, `memphis`, `city`, `studio`, `science`: hand-drawn motif sheets (branding/redesign/patterns-raw), built into seamless mask tiles by
+  `branding/redesign/tools/build-patterns.mjs` (the sheets' white fills are holes in the mask). Rebuild with that script; do not edit by hand.
+
 ## Lucide licence (ISC)
 
 Copyright (c) 2026 Lucide Icons and Contributors

@@ -198,7 +198,7 @@ export const ChannelRow = memo(
 					<TooltipContent side="right" className="flex items-center gap-1.5 font-bold">
 						<span><EmojiText text={display} em={1.25} /></span>
 						{unreadCount > 0 && (
-							<CountBadge count={unreadCount} tone={muted ? 'muted' : 'primary'} />
+							<CountBadge count={unreadCount} tone={muted ? 'muted' : 'brand'} />
 						)}
 					</TooltipContent>
 				</Tooltip>
@@ -257,7 +257,7 @@ export const ChannelRow = memo(
 				{unreadCount > 0 && (
 					<CountBadge
 						count={unreadCount}
-						tone={muted ? 'muted' : 'primary'}
+						tone={muted ? 'muted' : 'brand'}
 						data-testid="unread-badge"
 						className="pointer-events-none"
 					/>

@@ -21,121 +21,106 @@
   :root,
   .dark {
     color-scheme: dark;
-    /* Warm charcoal surfaces (brown-grey, not blue-grey) in three clearly separated steps: sidebars (popover) < chat (background) < bars and cards. */
-    --background: 24 16% 6%; /* #120F0D chat area */
-    --foreground: 33 27% 94%; /* #F3EFEA */
-
-    --card: 30 10% 12%; /* #211E1B bars, footers, cards */
-    --card-foreground: 33 27% 94%;
-
-    --popover: 30 10% 12%; /* #211E1B sidebars, menus */
-    --popover-foreground: 33 27% 94%;
-
-    --primary: 15 33% 48%; /* #A36753 badges and buttons, 4.5:1 with white */
-    --primary-foreground: 0 0% 100%; /* #FFFFFF */
-
-    --secondary: 30 10% 15%; /* #2B2723 */
-    --secondary-foreground: 33 27% 94%;
-
-    --muted: 30 10% 15%; /* #2B2723 */
-    --muted-foreground: 33 10% 65%; /* #B0A89E */
-
-    --accent: 33 9% 19%; /* #35312C hover; at least 1.15:1 against every surface above */
-    --accent-foreground: 33 27% 94%;
-
-    --destructive: 355 83% 66%; /* #F0616D */
-    --draft: var(--destructive); /* "Draft:" prefix in the chat list; follows the theme danger colour so it keeps its contrast */
-    --destructive-foreground: 0 0% 100%;
-
-    --border: 30 10% 19%; /* #36312C */
-    --input: 30 10% 44%; /* field / search / switch boundary: 3:1 against every surface it touches (WCAG 1.4.11) */
-    --ring: 13 59% 63%; /* #D9826A */
-
-    /* Resting edge of fields and bubbles: the solid --input / --*-border token at this alpha (a soft hairline). Hover and focus use the solid token and the ring, which carry WCAG 1.4.11. */
-    --field-edge-alpha: 0.45;
-    /* Telegram Web A bubble depth: box-shadow 0 1px 2px var(--color-default-shadow), #1010109c in the dark theme (themes.json:36, message-content.scss:458). */
-    --bubble-shadow: 0 1px 2px rgb(16 16 16 / 0.612);
-
-    --state-hover-mix: 12%; /* share of --foreground mixed into a surface for its hover / selected tokens, see below */
-    --state-hover-chat-mix: 6%; /* translucent hover of a chat message row, so the wallpaper stays visible through it */
+    --background: 214 35% 8%; /* #0D131B chat area */
+    --foreground: 210 22% 93%; /* #E9EDF1 */
+    --card: 215 34% 13%; /* #151E2B bars / panels */
+    --card-foreground: 210 22% 93%; /* #E9EDF1 */
+    --popover: 215 34% 13%; /* #151E2B sidebars, menus */
+    --popover-foreground: 210 22% 93%; /* #E9EDF1 */
+    --primary: 211 48% 44%; /* #3A6EA5 buttons, badges */
+    --primary-foreground: 210 20% 96%; /* #F3F5F7 */
+    --secondary: 214 31% 16%; /* #1C2735 */
+    --secondary-foreground: 210 22% 93%; /* #E9EDF1 */
+    --muted: 214 31% 16%; /* #1C2735 */
+    --muted-foreground: 214 16% 66%; /* #9AA6B6 */
+    --accent: 214 29% 20%; /* #243142 hover */
+    --accent-foreground: 210 22% 93%; /* #E9EDF1 */
+    --destructive: 2 72% 66%; /* #E76E6A */
+    --draft: var(--destructive);
+    --destructive-foreground: 214 35% 8%; /* #0D131B */
+    --border: 214 28% 21%; /* #273445 */
+    --input: 212 17% 49%; /* #677B92 field edge, 3:1 (WCAG 1.4.11) */
+    --ring: 211 48% 70%; /* #8EB1D7 */
+    --state-hover-mix: 12%;
+    --state-hover-chat-mix: 6%;
     --state-selected-mix: 22%;
-
-    --mention-background: 38 44% 16%; /* #3B2E17 */
-    --mention-foreground: 39 88% 68%; /* #F5C265 */
-    --mention-border: 39 88% 68%;
-
-    --success: 148 48% 56%; /* #58C48A online / enabled / confirmed */
-    --success-foreground: 149 53% 9%;
-    --warning: 39 88% 68%; /* #F5C265 idle / caution */
-    --warning-foreground: 40 100% 8%;
-    --overlay: 0 0% 0%; /* scrim / controls drawn over video and images; use with an opacity suffix, e.g. bg-overlay/60 */
+    --mention-background: 300 5% 15%; /* #272327 calm accent tint; cue is the left bar + @ text */
+    --mention-foreground: 12 76% 80%; /* #F3B5A5 */
+    --mention-border: 12 76% 80%;
+    --success: 150 38% 58%; /* #6BBD94 status only, always with a check icon or label */
+    --success-foreground: 214 35% 8%; /* #0D131B */
+    --warning: 41 86% 70%; /* #F4CA71 status only, always with a triangle icon or label */
+    --warning-foreground: 214 35% 8%; /* #0D131B */
+    --overlay: 0 0% 0%;
     --overlay-foreground: 0 0% 100%;
-    --link: 13 59% 63%; /* #D9826A links and icons on the dark surfaces */
-    --message-own: 13 33% 49%; /* #A66654 */
-    --message-own-foreground: 0 0% 100%;
-    --message-incoming: 30 10% 12%; /* #211E1B */
-    --message-incoming-foreground: 33 27% 94%;
-    --message-incoming-border: 30 10% 29%; /* 1px outline of an incoming bubble: clear against its fill and the chat background */
-    --message-own-border: 13 33% 33%; /* 1px outline of an own bubble: a deeper shade of its fill */
-    --tick: 0 0% 100%; /* read ticks */
-
+    --link: 211 48% 70%; /* #8EB1D7 also underlined */
+    --message-own: 211 43% 28%; /* #294768 */
+    --message-own-foreground: 210 20% 96%; /* #F3F5F7 */
+    --message-incoming: 215 34% 13%; /* #151E2B */
+    --message-incoming-foreground: 210 22% 93%; /* #E9EDF1 */
+    --message-incoming-border: 214 30% 27%; /* #30425A */
+    --message-own-border: 212 36% 23%; /* #25384E */
+    --tick: 211 48% 70%; /* #8EB1D7 */
+    --bubble-shadow: 0 1px 2px rgb(0 0 0 / 0.5);
+    --accent-brand: 13 67% 70%; /* #E6957F unread badges, highlights */
+    --accent-brand-foreground: 214 35% 8%; /* #0D131B */
+    --doodle-ink: 210 22% 93%; /* #E9EDF1 illustration line colour (currentColor) */
+    --doodle-accent: 13 67% 70%; /* #E6957F illustration accent fill = the palette accent */
+    --doodle-paper: 214 35% 8%; /* #0D131B knock-out fill inside illustrations = chat background */
+    --field-edge-alpha: 0.45;
     --radius: 0.625rem;
   }
 
   .light {
     color-scheme: light;
-    --background: 45 17% 95%; /* #F5F4F1 chat area */
-    --foreground: 30 18% 11%; /* #211C17 warm near-black */
-
-    --card: 0 0% 100%; /* #FFFFFF bars / panels */
-    --card-foreground: 30 18% 11%;
-
-    --popover: 0 0% 100%; /* #FFFFFF sidebars, menus */
-    --popover-foreground: 30 18% 11%;
-
-    --primary: 12 44% 49%; /* #B45C46 terracotta, 4.6:1 with white (buttons, badges) */
-    --primary-foreground: 0 0% 100%; /* #FFFFFF */
-
-    --secondary: 40 16% 93%; /* #F0EEEA */
-    --secondary-foreground: 30 18% 11%;
-
-    --muted: 40 16% 93%; /* #F0EEEA */
-    --muted-foreground: 33 10% 36%; /* #665E54 */
-
-    --accent: 38 18% 88%; /* #E6E2DB hover; at least 1.15:1 against every surface above */
-    --accent-foreground: 30 18% 11%;
-
-    --destructive: 0 68% 48%; /* #CE2727 */
-    --draft: var(--destructive); /* "Draft:" prefix in the chat list; follows the theme danger colour so it keeps its contrast */
-    --destructive-foreground: 0 0% 100%;
-
-    --border: 39 14% 80%; /* #D3CEC5 */
-    --input: 39 14% 50%; /* field / search / switch boundary: 3:1 against every surface it touches (WCAG 1.4.11) */
-    --ring: 13 42% 43%; /* #9C5440 */
-
+    --background: 39 39% 93%; /* #F4EFE6 chat area */
+    --foreground: 214 46% 16%; /* #16263B */
+    --card: 38 44% 96%; /* #FAF7F2 bars / panels */
+    --card-foreground: 214 46% 16%; /* #16263B */
+    --popover: 38 44% 96%; /* #FAF7F2 sidebars, menus */
+    --popover-foreground: 214 46% 16%; /* #16263B */
+    --primary: 209 51% 36%; /* #2E5E8C buttons, badges */
+    --primary-foreground: 34 47% 97%; /* #FBF8F4 */
+    --secondary: 38 32% 88%; /* #EBE4D8 */
+    --secondary-foreground: 214 46% 16%; /* #16263B */
+    --muted: 38 32% 88%; /* #EBE4D8 */
+    --muted-foreground: 215 14% 36%; /* #4F5A69 */
+    --accent: 39 29% 85%; /* #E3DBCC hover */
+    --accent-foreground: 214 46% 16%; /* #16263B */
+    --destructive: 2 58% 38%; /* #992C29 */
+    --draft: var(--destructive);
+    --destructive-foreground: 34 47% 97%; /* #FBF8F4 */
+    --border: 38 23% 79%; /* #D6CDBD */
+    --input: 37 11% 45%; /* #807666 field edge, 3:1 (WCAG 1.4.11) */
+    --ring: 209 51% 36%; /* #2E5E8C */
     --state-hover-mix: 12%;
     --state-hover-chat-mix: 5%;
-    --bubble-shadow: 0 1px 2px rgb(114 114 114 / 0.25); /* #72727240, Telegram light (_variables.scss:250) */
     --state-selected-mix: 22%;
-
-    --mention-background: 45 100% 88%; /* #FFF0C2 */
-    --mention-foreground: 39 100% 27%; /* #8A5A00 */
-    --mention-border: 39 100% 27%;
-
-    --success: 142 54% 39%; /* #2E9A55 online / enabled / confirmed */
-    --success-foreground: 0 0% 100%;
-    --warning: 39 100% 27%; /* #8A5A00 idle / caution */
-    --warning-foreground: 0 0% 100%;
-    --overlay: 0 0% 0%; /* scrim / controls drawn over video and images; use with an opacity suffix, e.g. bg-overlay/60 */
+    --mention-background: 25 51% 89%; /* #F1E0D4 calm accent tint; cue is the left bar + @ text */
+    --mention-foreground: 12 67% 24%; /* #672514 */
+    --mention-border: 12 67% 24%;
+    --success: 151 32% 30%; /* #34654D status only, always with a check icon or label */
+    --success-foreground: 34 47% 97%; /* #FBF8F4 */
+    --warning: 36 100% 27%; /* #8A5300 status only, always with a triangle icon or label */
+    --warning-foreground: 34 47% 97%; /* #FBF8F4 */
+    --overlay: 0 0% 0%;
     --overlay-foreground: 0 0% 100%;
-    --link: 13 42% 43%; /* #9C5440 links and icons: the accent darkened to 4.5:1 on the chat area */
-    --message-own: 14 50% 88%; /* #F0D9D2, 1.2:1 against the chat area so it reads as a bubble */
-    --message-own-foreground: 30 18% 11%;
-    --message-incoming: 0 0% 100%; /* #FFFFFF */
-    --message-incoming-foreground: 30 18% 11%;
-    --message-incoming-border: 39 14% 62%; /* 1px outline of an incoming bubble: clear against its fill and the chat background */
-    --message-own-border: 14 50% 67%; /* 1px outline of an own bubble: a deeper shade of its fill */
-    --tick: 13 42% 43%; /* read ticks */
+    --link: 209 51% 36%; /* #2E5E8C also underlined */
+    --message-own: 211 37% 78%; /* #B1C5DB */
+    --message-own-foreground: 214 46% 16%; /* #16263B */
+    --message-incoming: 38 44% 96%; /* #FAF7F2 */
+    --message-incoming-foreground: 214 46% 16%; /* #16263B */
+    --message-incoming-border: 37 24% 75%; /* #CFC3B0 */
+    --message-own-border: 211 28% 62%; /* #829DB9 */
+    --tick: 209 51% 36%; /* #2E5E8C */
+    --bubble-shadow: 0 1px 2px rgb(60 50 30 / 0.18);
+    --accent-brand: 12 68% 65%; /* #E28168 unread badges, highlights */
+    --accent-brand-foreground: 214 46% 16%; /* #16263B */
+    --doodle-ink: 214 46% 16%; /* #16263B illustration line colour (currentColor) */
+    --doodle-accent: 12 68% 65%; /* #E28168 illustration accent fill = the palette accent */
+    --doodle-paper: 39 39% 93%; /* #F4EFE6 knock-out fill inside illustrations = chat background */
+    --field-edge-alpha: 0.45;
+    --radius: 0.625rem;
   }
 
   .whisper-mode {
@@ -607,13 +592,13 @@ html[data-app-idle] :is(.animate-spin, .animate-pulse, .animate-bounce, .animate
    The values are mirrored in domains/themes/data/chat-gradients.ts (a test keeps them in sync). */
 :root,
 .dark {
-  --chat-background: hsl(24 16% 6%);
-  --chat-pattern-fill: linear-gradient(135deg, hsl(14 54% 44%) 0%, hsl(38 55% 42%) 33%, hsl(326 40% 44%) 67%, hsl(176 42% 38%) 100%);
+  --chat-background: hsl(214 35% 8%);
+  --chat-pattern-fill: linear-gradient(135deg, hsl(211 50% 46%) 0%, hsl(254 36% 52%) 50%, hsl(14 52% 54%) 100%);
   --chat-pattern-opacity: 0.34;
 }
 .light {
-  --chat-background: hsl(36 36% 93%);
-  --chat-pattern-fill: linear-gradient(135deg, hsl(12 52% 50%) 0%, hsl(36 55% 50%) 33%, hsl(326 40% 52%) 67%, hsl(176 40% 42%) 100%);
+  --chat-background: hsl(39 39% 93%);
+  --chat-pattern-fill: linear-gradient(135deg, hsl(209 48% 42%) 0%, hsl(254 34% 60%) 50%, hsl(16 55% 60%) 100%);
   --chat-pattern-opacity: 0.42;
 }
 [data-cove-theme] {
@@ -621,13 +606,18 @@ html[data-app-idle] :is(.animate-spin, .animate-pulse, .animate-bounce, .animate
   --chat-pattern-fill: initial;
   --chat-pattern-opacity: initial;
 }
+/* The coral accent (unread badges, highlights) is Cove's own; every other theme has none, so its badges follow its primary. */
+[data-cove-theme] {
+  --accent-brand: var(--primary);
+  --accent-brand-foreground: var(--primary-foreground);
+}
 .dark[data-cove-theme='telegram'] {
   --chat-background: hsl(240 22% 8%);
-  --chat-pattern-fill: linear-gradient(135deg, hsl(240 46% 52%) 0%, hsl(276 42% 50%) 33%, hsl(210 52% 48%) 67%, hsl(310 40% 48%) 100%);
+  --chat-pattern-fill: linear-gradient(135deg, hsl(216 52% 48%) 0%, hsl(262 44% 52%) 50%, hsl(318 40% 50%) 100%);
   --chat-pattern-opacity: 0.32;
 }
 .light[data-cove-theme='telegram'] {
   --chat-background: hsl(104 30% 88%);
-  --chat-pattern-fill: linear-gradient(135deg, hsl(128 40% 36%) 0%, hsl(172 42% 36%) 33%, hsl(96 40% 40%) 67%, hsl(190 40% 40%) 100%);
+  --chat-pattern-fill: linear-gradient(135deg, hsl(128 40% 36%) 0%, hsl(184 42% 36%) 50%, hsl(226 40% 46%) 100%);
   --chat-pattern-opacity: 0.42;
 }

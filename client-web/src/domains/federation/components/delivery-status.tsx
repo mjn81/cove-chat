@@ -27,7 +27,7 @@ export function DeliveryStatus({
 		const label = t('federation.delivery.delivered', { domain });
 		return (
 			<span
-				className={`${tone ? (tone === 'bubble' ? 'opacity-70' : '') : 'text-muted-foreground/70'} ${inline ? 'float-end relative top-[2px] ms-1 inline-flex select-none' : tone ? 'flex' : 'mt-0.5 flex'}`}
+				className={`${tone ? (tone === 'bubble' ? 'opacity-80' : '') : 'text-muted-foreground/70'} ${inline ? 'float-end relative top-[2px] ms-1 inline-flex select-none' : tone ? 'flex' : 'mt-0.5 flex'}`}
 				title={label}
 			>
 				<CheckCheck size={12} aria-hidden />

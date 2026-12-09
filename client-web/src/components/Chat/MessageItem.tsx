@@ -354,7 +354,7 @@ export const MessageItem = memo(
 		/** With reactions, the time and ticks share their row (trailing end) instead of following the text. */
 		const metaInReactions = bubble && hasReactions && !claim && (flowsMeta || showFooter);
 		/** Telegram: own bubbles show the meta in the bubble's text colour at about 70%, incoming ones in the muted colour. */
-		const metaTone = isOwn ? 'text-message-own-foreground/70 dark:text-message-own-foreground' : 'text-muted-foreground';
+		const metaTone = isOwn ? 'text-message-own-foreground/80 dark:text-message-own-foreground' : 'text-muted-foreground';
 		const clock = <bdi dir="ltr">{formatTime(msg.sent_at)}</bdi>;
 		const renderMeta = (tone: 'bubble' | 'overlay') => (
 			<>
@@ -618,7 +618,7 @@ export const MessageItem = memo(
 							)}
 							<div className={`flex min-w-0 flex-col ${isOwn ? 'items-end' : 'items-start'} ${isMobile ? 'max-w-[85%]' : 'max-w-[68%]'}`}>
 								<BubbleContext.Provider value={bubbleCtx}>
-<div className="relative min-w-0 max-w-full">
+<div className="relative isolate min-w-0 max-w-full">
 <div
 	data-bubble={isOwn ? 'own' : 'incoming'}
 	data-bare={bareBubble ? '' : undefined}

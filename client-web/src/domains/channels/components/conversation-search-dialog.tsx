@@ -1,12 +1,13 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Bot, Compass, Globe, Hash, Loader2, Plus, Search, User } from 'lucide-react';
+import { Bot, Compass, Globe, Hash, Loader2, Plus, User } from 'lucide-react';
 
 import { Avatar, ChannelAvatar, IconAvatar, SavedAvatar } from '@/components/Avatar';
 import { isSavedChannel } from '@/utils/channel';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { EmptyState } from '@/components/empty-state';
+import { NoSearchResultsDoodle } from '@/components/doodles';
 import { SearchField } from '@/components/ui/search-field';
 import { RemoteBadge } from '@/domains/federation/components/remote-badge';
 import { formatFederatedAddress } from '@/domains/federation/utils/federation';
@@ -135,9 +136,10 @@ const SearchPanel = ({
 					<BotsExplore query={s.search.trim()} onOpened={s.onBotOpened} />
 				) : items.length === 0 ? (
 					<EmptyState
-						icon={<Search />}
+						illustration={NoSearchResultsDoodle}
+						surface="popover"
 						title={t('search.empty_title')}
-						description={s.search ? t('search.empty_query', { query: s.search }) : t('search.empty_category')}
+						description={s.search ? t('search.empty_hint') : t('search.empty_category')}
 						action={
 							onCreateNew && (
 								<div className="flex items-center gap-2">

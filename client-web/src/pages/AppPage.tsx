@@ -16,6 +16,8 @@ import { NavStrip } from '@/components/Layout/NavStrip';
 import ChatArea from '@/components/ChatArea';
 import { ChatBackgroundPattern } from '@/components/Chat/ChatBackgroundPattern';
 import { EmptyState } from '@/components/empty-state';
+import { OfflineDoodle } from '@/components/doodles';
+import { useEverConnected } from '@/hooks/use-ever-connected';
 import { MessageSquare } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useTranslation } from 'react-i18next';
@@ -36,6 +38,9 @@ import { WhisperStartModal } from '@/components/Chat/WhisperStartModal';
 import { WhisperSafetyNumberModal } from '@/components/Chat/WhisperSafetyNumberModal';
 import { EmojiPrewarm } from '@/domains/emoji/components/emoji-prewarm';
 import { preloadComposerEmojiPanelWhenIdle } from '@/domains/messages/utils/emoji-panel-loader';
+
+/** The empty chat pane sits on the wallpaper: a soft translucent card keeps its text readable on every theme. */
+const EMPTY_CARD = 'mx-4 max-w-sm rounded-3xl border border-border/40 bg-card/[var(--chat-pill-alpha,0.85)] px-8 py-6 shadow-sm backdrop-blur-md';
 
 export default function AppPage() {
 	const activeChannel = useChannelStore((state) => state.activeChannel);
@@ -61,6 +66,8 @@ export default function AppPage() {
 		sidebarTab,
 		setSidebarTab,
 	} = useAppStore();
+	const wsState = useAppStore((state) => state.wsState);
+	const wasConnected = useEverConnected();
 
 	// An invite link in the URL opens a preview card; joining is always an explicit click.
 	const [inviteCode, setInviteCode] = useState<string | null>(() => {
@@ -169,11 +176,21 @@ export default function AppPage() {
 					<MacDragStrip />
 					<ChatBackgroundPattern variant="plain" />
 					<div className="relative flex flex-1 items-center justify-center">
-						<EmptyState
-							icon={<MessageSquare />}
-							title={t('empty_state.title')}
-							description={t('empty_state.description')}
-						/>
+						{wasConnected && wsState !== 'connected' ? (
+							<EmptyState
+								illustration={OfflineDoodle}
+								title={t('connection.offline_title')}
+								description={t('connection.offline_hint')}
+								className={EMPTY_CARD}
+							/>
+						) : (
+							<EmptyState
+								icon={<MessageSquare />}
+								title={t('empty_state.title')}
+								description={t('empty_state.description')}
+								className={EMPTY_CARD}
+							/>
+						)}
 					</div>
 				</>
 			)}

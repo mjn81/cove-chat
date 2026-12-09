@@ -202,7 +202,9 @@
 		"settings": "Ayarlar",
 		"log_out": "Çıkış yap",
 		"account_menu": "Hesap menüsü",
-		"unread_mentions": "Okunmamış bahsetmeler: {{count}}"
+		"unread_mentions": "Okunmamış bahsetmeler: {{count}}",
+		"empty_title": "Henüz sohbet yok",
+		"empty_hint": "Bir tane başlatın, burada görünsün."
 	},
 	"chat": {
 		"copied": "Kopyalandı",
@@ -358,7 +360,8 @@
 				"bot": "Bot mesajı",
 				"other": "Mesaj",
 				"poll": "Anket"
-			}
+			},
+			"empty_hint": "Bir mesajı sabitleyin, hep elinizin altında olsun."
 		},
 		"next_mention": "Sonraki bahsetmeye git ({{count}})",
 		"mentioned_you": "{{sender}} sizden #{{chat}} sohbetinde bahsetti"
@@ -642,7 +645,14 @@
 		"notifications_push_failed": "Anlık bildirimler açılamadı.",
 		"push_title": "Yeni mesaj",
 		"push_body": "Okumak için Cove'u açın.",
-		"push_body_many": "{{n}} yeni mesaj. Okumak için Cove'u açın."
+		"push_body_many": "{{n}} yeni mesaj. Okumak için Cove'u açın.",
+		"chat_bg_cove": "Sahil",
+		"chat_bg_botanical": "Botanik",
+		"chat_bg_mythic": "Mitik",
+		"chat_bg_memphis": "Memphis",
+		"chat_bg_city": "Şehir",
+		"chat_bg_studio": "Stüdyo",
+		"chat_bg_science": "Bilim"
 	},
 	"image_editor": {
 		"title": "Fotoğrafı düzenle",
@@ -866,7 +876,8 @@
 		"add_friend": "Arkadaş ekle",
 		"state_friends": "Arkadaşlar",
 		"state_pending": "Beklemede",
-		"state_blocked": "Engellendi"
+		"state_blocked": "Engellendi",
+		"no_friends_hint": "Sohbet başlatmak için birini ekleyin."
 	},
 	"composer": {
 		"upload_to": "{{target}} hedefine yükle",
@@ -954,7 +965,8 @@
 		"hint_select": "seç",
 		"hint_close": "kapat",
 		"shortcut": "Kısayol:",
-		"filter_bots": "Botlar"
+		"filter_bots": "Botlar",
+		"empty_hint": "Başka bir kelime deneyin veya yazımı kontrol edin."
 	},
 	"calls": {
 		"nativeRequired": "Bu sunucudaki aramalar için yerel bir Cove uygulaması gerekir. Aramalara katılmak veya arama başlatmak için Cove masaüstü veya Android uygulamasını kullanın.",
@@ -1490,10 +1502,19 @@
 			"minute": "{{n}} dk önce",
 			"hour": "{{n}} sa önce",
 			"day": "{{n}} g önce"
-		}
+		},
+		"keysTitle": "Anahtarlar cihazlarınızda",
+		"keysHint": "Mesajlar bu cihazda şifrelenir. Onları orada da okumak için başka bir cihaz ekleyin."
 	},
 	"systemChat": {
 		"readOnly": "Bu otomatik bir hesaptır. Yanıtlar iletilmez."
+	},
+	"composerNotice": {
+		"system": "Bu bir sistem sohbeti. Burada yanıt veremezsiniz.",
+		"blocked": "Bu kişiyi engellediniz. Mesaj göndermek için engeli kaldırın.",
+		"readOnly": "Bu kanalda mesaj gönderemezsiniz.",
+		"adminsOnly": "Burada yalnızca yöneticiler paylaşabilir.",
+		"noPermission": "Burada paylaşım yapma izniniz yok."
 	},
 	"lock": {
 		"title": "{{app}} kilitli",
@@ -1542,8 +1563,8 @@
 		"error": "Bu ayar değiştirilemedi."
 	},
 	"serverSelect": {
-		"title": "Bir sunucu seçin",
-		"subtitle": "Bugün nereye gidiyoruz?",
+		"title": "Bir sunucuya bağlanın",
+		"subtitle": "Devam etmek için sunucunuzun adresini girin.",
 		"address": "Sunucu adresi",
 		"placeholder": "https://chat.example.com",
 		"connect": "Bağlan",
@@ -2264,7 +2285,9 @@
 	},
 	"connection": {
 		"reconnecting": "Yeniden bağlanılıyor…",
-		"lost": "Bağlantı kesildi — yeniden bağlanılıyor…"
+		"lost": "Bağlantı kesildi — yeniden bağlanılıyor…",
+		"offline_title": "Çevrimdışısınız",
+		"offline_hint": "Otomatik olarak yeniden bağlanacağız."
 	},
 	"chat_search": {
 		"filters": "Arama filtreleri",
@@ -2379,11 +2402,12 @@
 	},
 	"notfound": {
 		"badge": "Yanlış dönüş",
-		"title": "Boşlukta kayboldunuz.",
-		"body": "Bu sayfa mevcut değil veya taşınmış. Endişelenmeyin, en iyi kaşifler bile bazen kaybolur.",
+		"title": "Sayfa bulunamadı",
+		"body": "Bu sayfa mevcut değil veya taşınmış.",
 		"home": "Beni ana sayfaya götür",
 		"report": "Hata bildir",
-		"footer": "404 hatası"
+		"footer": "404 hatası",
+		"label": "Hata 404"
 	},
 	"storage_stats": {
 		"images": "Görseller: {{size}}",

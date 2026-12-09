@@ -15,6 +15,13 @@ export const CHAT_PATTERN_IDS = [
 	'music',
 	'tech',
 	'weather',
+	'cove',
+	'botanical',
+	'mythic',
+	'memphis',
+	'city',
+	'studio',
+	'science',
 ] as const satisfies readonly ChatPatternId[];
 
 /** What the user's `chatBackground` setting can hold: no background, a pattern, or the active theme's own. */

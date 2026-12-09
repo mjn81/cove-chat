@@ -26,16 +26,16 @@ export interface ChatWallpaper {
 
 export const CHAT_WALLPAPERS: Record<'cove' | 'telegram', Record<ThemeMode, ChatWallpaper>> = {
 	cove: {
-		// Deep terracotta, bright amber, magenta-plum and a teal corner through the doodles ("calm": muted, 40-55% saturation, about 1.3-1.8:1 against the base), on a soft warm paper base.
-		light: { base: '36 36% 93%', fill: ['12 52% 50%', '36 55% 50%', '326 40% 52%', '176 40% 42%'], opacity: 0.42 },
-		// On the near-black warm charcoal the app already uses.
-		dark: { base: '24 16% 6%', fill: ['14 54% 44%', '38 55% 42%', '326 40% 44%', '176 42% 38%'], opacity: 0.34 },
+		// Tidewater: three evenly weighted colours (stops 0 / 50 / 100): harbour blue, soft periwinkle, warm sand-coral, through the doodles ("calm": muted, 36-56% saturation, about 1.3-1.8:1 against the base), on the sand paper base.
+		light: { base: '39 39% 93%', fill: ['209 48% 42%', '254 34% 60%', '16 55% 60%'], opacity: 0.42 },
+		// On the deep navy of the dark palette: the same three, deeper.
+		dark: { base: '214 35% 8%', fill: ['211 50% 46%', '254 36% 52%', '14 52% 54%'], opacity: 0.34 },
 	},
 	telegram: {
-		// Greens and teals on a pale green base.
-		light: { base: '104 30% 88%', fill: ['128 40% 36%', '172 42% 36%', '96 40% 40%', '190 40% 40%'], opacity: 0.42 },
-		// Blue to purple on near-black blue.
-		dark: { base: '240 22% 8%', fill: ['240 46% 52%', '276 42% 50%', '210 52% 48%', '310 40% 48%'], opacity: 0.32 },
+		// Green, teal and blue on a pale green base.
+		light: { base: '104 30% 88%', fill: ['128 40% 36%', '184 42% 36%', '226 40% 46%'], opacity: 0.42 },
+		// Blue, purple and pink on near-black blue.
+		dark: { base: '240 22% 8%', fill: ['216 52% 48%', '262 44% 52%', '318 40% 50%'], opacity: 0.32 },
 	},
 };
 
@@ -80,8 +80,8 @@ export interface WallpaperTokens {
 const OPACITIES: readonly number[] = [0.4, 0.34, 0.28, 0.46, 0.52];
 
 /**
- * Derives a calm wallpaper from a theme's palette: the primary hue, its two analogous neighbours and, last and far
- * away in the corner, the complementary hue; saturation 38 to 52%; each stop gets the lightness at which it reaches the
+ * Derives a calm wallpaper from a theme's palette: the primary hue, a neighbour 62 degrees along and, last and far
+ * away in the corner, the complementary hue (three evenly weighted stops: 0 / 50 / 100, no hue band covers much more than a third); saturation 38 to 52%; each stop gets the lightness at which it reaches the
  * target contrast against the base (1.75:1 light, 1.5:1 dark; the hues differ in luminance, so they differ in lightness),
  * at the first opacity that leaves the translucent date and unread pills as readable as on the plain base.
  *
@@ -95,7 +95,7 @@ export function deriveWallpaper(tokens: WallpaperTokens, _mode: ThemeMode, tunin
 	const [lh, ls] = tripletToHsl(tokens.link);
 	const hue = tuning?.hue ?? (ps >= 12 ? ph : ls >= 12 ? lh : 30);
 	const sat = clampN(ps >= 12 ? ps * 0.8 : 40, 38, 52);
-	const hues = [hue, hue + 34, hue - 34, hue + 180].map((h) => (h + 360) % 360);
+	const hues = [hue, hue + 62, hue + 180].map((h) => (h + 360) % 360);
 	const base = tokens.background;
 	const baseHex = tripletToHex(base);
 	const pixel = (c: string, alpha: number) => hexToHslTriplet(mixHex(baseHex, tripletToHex(c), alpha));
