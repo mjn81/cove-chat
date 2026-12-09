@@ -18,3 +18,9 @@ Apply the same edits when porting to Android, otherwise orphaned ink shows.
   `client-web/src/components/doodles/doodles.generated.tsx` (`ChatStartDoodle`) if easier.
 - `chat-start.svg` replaces `channel-welcome.svg` (the pier and lantern) for the start of a channel; the string is rebuilt by
   `tools/fix-chat-start.mjs` so it joins the bottoms of the two cups.
+
+## Android
+
+`client-android/tools/gen_doodles.mjs` reads `doodles.generated.tsx` (so the drops and cuts above are already applied) and writes
+`DoodleData.kt`; add a `Doodle` enum entry in `Doodles.kt` for any doodle the app shows. `dm-start.svg` needs no drops: it is the
+start of a direct message (`Doodle.DmStart`), as `chat-start.svg` is for a channel.

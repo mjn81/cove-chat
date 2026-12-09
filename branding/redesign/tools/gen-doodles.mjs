@@ -32,6 +32,8 @@ const DOODLES = {
 	'no-friends': ['NoFriendsDoodle', [6]],
 	'empty-pins': ['EmptyPinsDoodle', []], // its stray coral dot is found by shape below
 	'no-chat-open': ['NoChatOpenDoodle', []],
+	// Two walkie-talkies with signal arcs between them and a heart above (the heart is the accent). Start of a direct message.
+	'dm-start': ['DmStartDoodle', []],
 };
 
 const blocks = [];

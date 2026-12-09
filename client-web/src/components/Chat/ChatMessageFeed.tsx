@@ -16,8 +16,8 @@ import { useRowChannel } from '@/domains/messages/hooks/use-row-channel';
 import { useSeenStore } from '@/store/seenStore';
 import { useSeenReads } from '@/domains/messages/hooks/use-seen-reads';
 import { OverlayScrollbar } from '@/components/ui/overlay-scrollbar';
-import { Avatar, SavedAvatar } from '../Avatar';
-import { ChatStartDoodle } from '@/components/doodles';
+import { SavedAvatar } from '../Avatar';
+import { ChatStartDoodle, DmStartDoodle } from '@/components/doodles';
 import { isDirectMessage, isSavedChannel } from '@/utils/channel';
 import { getChannelDisplayName, useAppStore, useAuthStore, useChannelStore } from '@/store/store';
 
@@ -389,7 +389,6 @@ export const ChatMessageFeed = memo(
 					if (!item) return null;
 
 					if (item.type === 'header') {
-						const otherId = isDM ? channel.members.find(m => m !== user?.id) || channel.id : '';
 						return (
 							<div
 								key={virtualRow.key}
@@ -403,12 +402,8 @@ export const ChatMessageFeed = memo(
 										<SavedAvatar size={64} />
 									</div>
 								) : isDM ? (
-									<div className="mb-4">
-										<Avatar
-											userId={otherId} 
-											avatarId={channel.member_avatars?.[otherId]} 
-											size={80} 
-										/>
+									<div className="mb-4 w-56 max-w-full">
+										<DmStartDoodle surface="background" />
 									</div>
 								) : (
 									<div className="mb-4 w-56 max-w-full">
