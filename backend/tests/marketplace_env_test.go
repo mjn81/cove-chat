@@ -118,20 +118,6 @@ func (m *mpEnv) setCatalogDown(down bool) {
 	m.catMu.Unlock()
 }
 
-// entry returns a copy of the catalog entry with the id.
-func (m *mpEnv) entry(t *testing.T, id string) marketplace.Entry {
-	t.Helper()
-	m.catMu.Lock()
-	defer m.catMu.Unlock()
-	for _, e := range m.catalog.Bots {
-		if e.ID == id {
-			return e
-		}
-	}
-	t.Fatalf("no catalog entry %s", id)
-	return marketplace.Entry{}
-}
-
 type installedBot struct {
 	BotID           string         `json:"bot_id"`
 	Username        string         `json:"username"`

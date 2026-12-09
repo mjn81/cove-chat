@@ -18,7 +18,7 @@ func dayMatches(setting string, d time.Weekday) bool {
 	case "weekends":
 		return d == time.Saturday || d == time.Sunday
 	}
-	return strings.ToLower(setting) == strings.ToLower(d.String()[:3])
+	return strings.EqualFold(setting, d.String()[:3])
 }
 
 // slotOf returns the moment today's post is due in the install's timezone, and its key. ok is false while it is not

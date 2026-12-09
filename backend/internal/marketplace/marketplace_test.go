@@ -123,10 +123,10 @@ func TestAvatarsAreFetchedCachedAndChecked(t *testing.T) {
 	s := &Source{Settings: func() Settings { return Settings{Enabled: true, URL: srv.URL + "/v1/catalog.json"} }}
 	res := Result{Source: SourceRemote, BaseURL: srv.URL + "/v1/"}
 	ctx := context.Background()
-	if !bytes.Equal(s.Avatar(ctx, res, "faq.png"), good) || !bytes.Equal(s.Avatar(ctx, res, "faq.png"), good) {
+	if !bytes.Equal(s.Avatar(ctx, res, "faq.png"), good) {
 		t.Fatal("remote avatar not returned")
 	}
-	if hits.Load() != 1 {
+	if !bytes.Equal(s.Avatar(ctx, res, "faq.png"), good) || hits.Load() != 1 {
 		t.Fatalf("not cached: %d requests", hits.Load())
 	}
 	// A bad image on the site falls back to the embedded one, a missing one with no embedded copy to nothing.

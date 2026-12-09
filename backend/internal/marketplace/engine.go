@@ -3,7 +3,6 @@ package marketplace
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"math/rand/v2"
 	"net/http"
 	"strings"
@@ -344,8 +343,6 @@ func bestFAQ(entries []faqEntry, question string) *faqEntry {
 }
 
 // ---- Posting ------------------------------------------------------------------------------------------------------ //
-
-var errNotInstalled = errors.New("marketplace: bot is not installed in that channel")
 
 // allow spends one token of the bot's budget in the channel.
 func (e *Engine) allow(botID, channelID string) bool {
