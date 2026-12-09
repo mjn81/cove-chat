@@ -27,7 +27,7 @@ An entry:
 | `author` | Who made it. |
 | `version` | Semver. The server offers an update when the catalog has a higher version than the install. |
 | `category` | `community`, `productivity`, `fun`, `news` or `utilities`. |
-| `avatar` | File name of a square SVG next to the catalog. |
+| `avatar` | File name of a square PNG (at most 512 px, 256 KB) next to the catalog. The server fetches it, caches it and sends it to the admin screens inline; it also becomes the installed bot account's avatar (an update refreshes it unless the admin changed it). The starter bots' avatars are embedded in the server (`snapshot/avatars/`), so they show offline; an entry with no usable image gets a plain tile with its initial. |
 | `min_server_version` | Semver. A server older than this lists the bot but refuses to install or update it (409 `marketplace_server_too_old`). A development server accepts everything. |
 | `kind` | `commands`, `welcome`, `scheduled`, `rss` or `poll`. |
 | `definition` | What the engine runs, see below. |

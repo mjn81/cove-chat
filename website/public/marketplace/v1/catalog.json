@@ -11,7 +11,7 @@
       "author": "Cove team",
       "version": "1.0.0",
       "category": "community",
-      "avatar": "welcome.svg",
+      "avatar": "welcome.png",
       "min_server_version": "0.11.13",
       "kind": "welcome",
       "translations": {
@@ -63,7 +63,7 @@
       "author": "Cove team",
       "version": "1.0.0",
       "category": "productivity",
-      "avatar": "standup.svg",
+      "avatar": "standup.png",
       "min_server_version": "0.11.13",
       "kind": "scheduled",
       "translations": {
@@ -147,7 +147,7 @@
       "author": "Cove team",
       "version": "1.0.0",
       "category": "fun",
-      "avatar": "dice.svg",
+      "avatar": "dice.png",
       "min_server_version": "0.11.13",
       "kind": "commands",
       "translations": {
@@ -221,7 +221,7 @@
       "author": "Cove team",
       "version": "1.0.0",
       "category": "news",
-      "avatar": "news.svg",
+      "avatar": "news.png",
       "min_server_version": "0.11.13",
       "kind": "rss",
       "translations": {
@@ -281,7 +281,7 @@
       "author": "Cove team",
       "version": "1.0.0",
       "category": "community",
-      "avatar": "poll.svg",
+      "avatar": "poll.png",
       "min_server_version": "0.11.13",
       "kind": "poll",
       "translations": {
@@ -342,7 +342,7 @@
       "author": "Cove team",
       "version": "1.0.0",
       "category": "community",
-      "avatar": "faq.svg",
+      "avatar": "faq.png",
       "min_server_version": "0.11.13",
       "kind": "commands",
       "translations": {
@@ -408,7 +408,7 @@
       "author": "Cove team",
       "version": "1.0.0",
       "category": "community",
-      "avatar": "birthdays.svg",
+      "avatar": "birthdays.png",
       "min_server_version": "0.11.13",
       "kind": "scheduled",
       "translations": {

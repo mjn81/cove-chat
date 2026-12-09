@@ -51,7 +51,7 @@ The list is cached for an hour. If the website cannot be reached, the server sho
 
 Marketplace bots are published by pull request to the [Cove repository](https://github.com/mjn81/cove-chat).
 
-1. Add your avatar (a small square SVG) next to `website/public/marketplace/v1/catalog.json`.
+1. Add your avatar (a small square PNG, up to 512 px) next to `website/public/marketplace/v1/catalog.json`.
 2. Add an entry to `catalog.json`: an `id` (reverse-DNS style, such as `com.example.greeter`), a `name`, a suggested `username`, `short` and `long` descriptions, an `author`, a semver `version`, a `category`, the `avatar` file name, the `min_server_version` it needs, its `kind` and its `definition`. Translations (`fa`, `ar`, `ru`, `tr`) are welcome but optional.
 3. Describe the settings an admin may change in `definition.config` (types `string`, `text`, `number`, `select`, `channel` and `bool`, with defaults, limits and patterns). The server validates every install against this schema.
 4. Run `node scripts/sync-marketplace-snapshot.mjs` so the copy built into the server matches, and run the backend tests. A test checks that your entry is valid and that the two copies are identical.

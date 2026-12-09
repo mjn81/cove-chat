@@ -85,8 +85,59 @@ func TestBuiltinSnapshotMatchesTheWebsiteCatalog(t *testing.T) {
 	if !bytes.Equal(BuiltinCatalogBytes(), readWebsiteCatalog(t)) {
 		t.Fatal("backend/internal/marketplace/snapshot/catalog.json differs from website/public/marketplace/v1/catalog.json; run scripts/sync-marketplace-snapshot.mjs")
 	}
-	if r := Builtin(); r.Source != SourceBuiltin || len(r.Entries) < 6 {
+	r := Builtin()
+	if r.Source != SourceBuiltin || len(r.Entries) < 6 {
 		t.Fatalf("builtin = %+v", r)
+	}
+	// Every avatar is embedded, and is the file the website publishes.
+	for _, e := range r.Entries {
+		want, err := os.ReadFile(filepath.Join(filepath.Dir(websiteCatalog), e.Avatar))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := BuiltinAvatar(e.Avatar); !bytes.Equal(got, want) {
+			t.Errorf("%s: embedded avatar %s differs from the website's; run scripts/sync-marketplace-snapshot.mjs", e.ID, e.Avatar)
+		}
+	}
+}
+
+func TestAvatarsAreFetchedCachedAndChecked(t *testing.T) {
+	t.Parallel()
+	good := BuiltinAvatar("dice.png")
+	if good == nil {
+		t.Fatal("no embedded dice.png")
+	}
+	var hits atomic.Int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		hits.Add(1)
+		switch {
+		case strings.HasSuffix(r.URL.Path, "dice.png"):
+			_, _ = w.Write([]byte("<svg onload=alert(1)/>")) // not a PNG: never stored or served as one
+		case strings.HasSuffix(r.URL.Path, "faq.png"):
+			_, _ = w.Write(good)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer srv.Close()
+	s := &Source{Settings: func() Settings { return Settings{Enabled: true, URL: srv.URL + "/v1/catalog.json"} }}
+	res := Result{Source: SourceRemote, BaseURL: srv.URL + "/v1/"}
+	ctx := context.Background()
+	if !bytes.Equal(s.Avatar(ctx, res, "faq.png"), good) || !bytes.Equal(s.Avatar(ctx, res, "faq.png"), good) {
+		t.Fatal("remote avatar not returned")
+	}
+	if hits.Load() != 1 {
+		t.Fatalf("not cached: %d requests", hits.Load())
+	}
+	// A bad image on the site falls back to the embedded one, a missing one with no embedded copy to nothing.
+	if !bytes.Equal(s.Avatar(ctx, res, "dice.png"), good) {
+		t.Fatal("bad remote avatar must fall back to the embedded one")
+	}
+	if s.Avatar(ctx, res, "nowhere.png") != nil {
+		t.Fatal("unknown avatar must be nil")
+	}
+	if !bytes.Equal(s.Avatar(ctx, Result{Source: SourceBuiltin}, "dice.png"), good) {
+		t.Fatal("built-in avatar")
 	}
 }
 

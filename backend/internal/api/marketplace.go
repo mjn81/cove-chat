@@ -1,7 +1,9 @@
 package api
 
 import (
+	"bytes"
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -10,8 +12,11 @@ import (
 	"sync"
 	"time"
 
+	"github.com/google/uuid"
+
 	"cove/backend/internal/apistd"
 	"cove/backend/internal/bots"
+	"cove/backend/internal/logger"
 	"cove/backend/internal/marketplace"
 	"cove/backend/internal/models"
 	"cove/backend/internal/store"
@@ -251,6 +256,7 @@ func (h *Handler) MarketplaceList(w http.ResponseWriter, r *http.Request) {
 		}
 		byID[in.MarketplaceID] = append(byID[in.MarketplaceID], ref)
 	}
+	avatars := h.marketAvatars(r.Context(), res)
 	for _, e := range res.Entries {
 		cfg := e.Definition.Config
 		if cfg == nil {
@@ -263,7 +269,7 @@ func (h *Handler) MarketplaceList(w http.ResponseWriter, r *http.Request) {
 		d := e.Definition
 		resp.Items = append(resp.Items, MarketplaceItem{
 			ID: e.ID, Name: e.Name, Username: e.Username, Short: e.Short, Long: e.Long, Translations: e.Translations,
-			Author: e.Author, Version: e.Version, Category: e.Category, AvatarURL: res.BaseURL + e.Avatar,
+			Author: e.Author, Version: e.Version, Category: e.Category, AvatarURL: avatars[e.Avatar],
 			MinServerVersion: e.MinServerVersion, Kind: e.Kind, Compatible: h.compatible(e),
 			Config: cfg, Commands: marketCommands(&d), Installs: inst,
 		})
@@ -311,9 +317,7 @@ func (h *Handler) installedView(in *models.MarketplaceInstall, res *marketplace.
 			item.Translations = e.Translations
 			item.LatestVersion = e.Version
 			item.UpdateAvailable = marketplace.CompareVersions(e.Version, in.Version) > 0
-			if in.Avatar != "" {
-				item.AvatarURL = res.BaseURL + in.Avatar
-			}
+			item.AvatarURL = dataURI(h.marketSource().Avatar(context.Background(), *res, e.Avatar))
 		}
 	}
 	return item, true
@@ -451,6 +455,7 @@ func (h *Handler) MarketplaceInstall(w http.ResponseWriter, r *http.Request) {
 		Definition: def, Config: cfg, InstalledAt: now,
 	}
 	b.MarketplaceID, b.MarketplaceVersion = e.ID, e.Version
+	h.setMarketplaceAvatar(r.Context(), res, actor, u, in, e.Avatar, true)
 	fail := func(op string, err error) {
 		_ = h.removeBot(nil, b)
 		writeInternal(w, "marketplace: "+op+" "+b.ID, err, "apiErrors.bot_create_failed")
@@ -472,6 +477,74 @@ func (h *Handler) MarketplaceInstall(w http.ResponseWriter, r *http.Request) {
 	h.audit(actor, "marketplace.install", e.ID+"@"+e.Version+" "+u.Username)
 	item, _ := h.installedView(in, &res)
 	writeJSON(w, http.StatusCreated, item)
+}
+
+// dataURI is a PNG as a data: URL, or "" when there is no image (the screens then draw a tile with the initial).
+func dataURI(png []byte) string {
+	if len(png) == 0 {
+		return ""
+	}
+	return "data:image/png;base64," + base64.StdEncoding.EncodeToString(png)
+}
+
+// marketAvatars returns the avatar of every catalog entry as a data URL, keyed by the entry's avatar file name. The
+// server fetches and caches them, so the screens never load an image from the catalog host.
+func (h *Handler) marketAvatars(ctx context.Context, res marketplace.Result) map[string]string {
+	out := make(map[string]string, len(res.Entries))
+	var mu sync.Mutex
+	var wg sync.WaitGroup
+	src := h.marketSource()
+	for _, e := range res.Entries {
+		wg.Add(1)
+		go func(name string) {
+			defer wg.Done()
+			uri := dataURI(src.Avatar(ctx, res, name))
+			mu.Lock()
+			out[name] = uri
+			mu.Unlock()
+		}(e.Avatar)
+	}
+	wg.Wait()
+	return out
+}
+
+// setMarketplaceAvatar stores the catalog avatar as a file owned by the admin and makes it the bot account's avatar,
+// through the same file store as an uploaded avatar. replace is false when the admin changed or removed the avatar
+// since the last time (their choice stays). A missing or broken image is not an error: the bot just has no avatar.
+func (h *Handler) setMarketplaceAvatar(ctx context.Context, res marketplace.Result, actor *models.User, u *models.User, in *models.MarketplaceInstall, name string, replace bool) {
+	if !replace || h.Storage == nil {
+		return
+	}
+	data := h.marketSource().Avatar(ctx, res, name)
+	if len(data) == 0 {
+		return
+	}
+	path, size, err := h.Storage.Save(uuid.New().String(), bytes.NewReader(data))
+	if err != nil {
+		logger.Warnf("marketplace: save avatar of %s: %v", u.Username, err)
+		return
+	}
+	f, err := h.Store.RegisterFile(actor.ID, "", "image/png", path, size, nil, nil)
+	if err != nil {
+		_ = h.Storage.Delete(path)
+		logger.Warnf("marketplace: register avatar of %s: %v", u.Username, err)
+		return
+	}
+	old := in.AvatarFileID
+	u.AvatarID = f.ID
+	if err := h.Store.UpdateUser(u); err != nil {
+		_ = h.Storage.Delete(path)
+		_, _ = h.Store.DeleteFileRecord(f.ID)
+		u.AvatarID = old
+		logger.Warnf("marketplace: set avatar of %s: %v", u.Username, err)
+		return
+	}
+	in.AvatarFileID = f.ID
+	if old != "" && old != f.ID {
+		if of, err := h.Store.DeleteFileRecord(old); err == nil && of != nil {
+			_ = h.Storage.Delete(of.StoragePath)
+		}
+	}
 }
 
 // loadMarketplaceBot resolves {id} to a marketplace bot; anything else is a 404.
@@ -624,6 +697,7 @@ func (h *Handler) MarketplaceUpdate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	from := in.Version
+	h.setMarketplaceAvatar(r.Context(), res, actor, u, in, e.Avatar, u.AvatarID == in.AvatarFileID)
 	in.Definition, in.Config, in.Version, in.Name, in.Avatar = def, cfg, e.Version, e.Name, e.Avatar
 	b.MarketplaceVersion, b.Description = e.Version, e.Short
 	if err := h.Store.SaveMarketplaceInstall(in); err != nil {

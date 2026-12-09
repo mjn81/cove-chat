@@ -38,7 +38,7 @@ const entry = (over: Partial<MarketplaceItem>): MarketplaceItem => ({
 	author: 'Cove',
 	version: '1.0.0',
 	category: 'fun',
-	avatar_url: 'https://example.test/dice.svg',
+	avatar_url: '',
 	kind: 'commands',
 	compatible: true,
 	config: [{ key: 'message', type: 'text', label: 'Message', default: 'Hello' }],

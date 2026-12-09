@@ -14,6 +14,22 @@ import { adminErrorMessage } from '../utils/admin-errors';
 import { filterItems, localizedText } from '../utils/marketplace';
 import { MarketplaceDetail } from './marketplace-detail';
 
+/** The bot's picture (the server sends it inline); without one, or when it cannot be shown, a tile with the initial. */
+function BotAvatar({ src, name }: { src: string; name: string }) {
+	const [failed, setFailed] = useState(false);
+	if (!src || failed) {
+		return (
+			<div
+				aria-hidden
+				className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-secondary text-lg font-semibold text-muted-foreground"
+			>
+				{name.trim().slice(0, 1).toUpperCase()}
+			</div>
+		);
+	}
+	return <img src={src} alt="" width={48} height={48} className="h-12 w-12 shrink-0 rounded-xl bg-secondary" onError={() => setFailed(true)} />;
+}
+
 function Card({ item, onOpen }: { item: MarketplaceItem; onOpen: () => void }) {
 	const { t, i18n } = useTranslation();
 	const text = localizedText(item, i18n.language);
@@ -27,7 +43,7 @@ function Card({ item, onOpen }: { item: MarketplaceItem; onOpen: () => void }) {
 				className="flex h-full w-full flex-col gap-3 rounded-xl bg-card p-4 text-start transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 			>
 				<div className="flex items-center gap-3">
-					<img src={item.avatar_url} alt="" width={48} height={48} className="h-12 w-12 shrink-0 rounded-xl bg-secondary" loading="lazy" />
+					<BotAvatar src={item.avatar_url} name={text.name} />
 					<div className="min-w-0">
 						<div className="line-clamp-2 break-words font-semibold text-foreground">{text.name}</div>
 						<div className="flex flex-wrap gap-x-2 text-xs text-muted-foreground">

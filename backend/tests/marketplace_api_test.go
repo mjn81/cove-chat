@@ -1,6 +1,9 @@
 package tests
 
 import (
+	"bytes"
+	"encoding/base64"
+	"image/png"
 	"io"
 	"net/http"
 	"strings"
@@ -97,7 +100,8 @@ func TestMarketplace_BrowseCacheAndOfflineFallback(t *testing.T) {
 		t.Fatalf("list = %+v", got)
 	}
 	for _, it := range got.Items {
-		if !it.Compatible || !strings.HasPrefix(it.AvatarURL, m.catSrv.URL+"/marketplace/v1/") || !strings.HasSuffix(it.AvatarURL, ".svg") {
+		// The server serves the avatar itself (as a data URL), so the screens never load it from the catalog host.
+		if !it.Compatible || strings.Contains(it.AvatarURL, m.catSrv.URL) || !isPNGDataURL(it.AvatarURL) {
 			t.Fatalf("item %+v", it)
 		}
 	}
@@ -121,6 +125,12 @@ func TestMarketplace_BrowseCacheAndOfflineFallback(t *testing.T) {
 	got = m.list(t, "")
 	if got.Source != marketplace.SourceBuiltin || got.Error != marketplace.ErrCodeFetch || len(got.Items) != 7 {
 		t.Fatalf("built-in = %+v", got)
+	}
+	// The embedded avatars show offline too.
+	for _, it := range got.Items {
+		if !isPNGDataURL(it.AvatarURL) {
+			t.Fatalf("built-in avatar of %s: %q", it.ID, it.AvatarURL)
+		}
 	}
 	// And the built-in list is installable while offline.
 	resp := m.do(t, "POST", "/api/admin/marketplace/install", m.admin, map[string]any{"id": "dev.covechat.dice"})
@@ -405,6 +415,102 @@ func TestMarketplace_UpdateToANewerVersion(t *testing.T) {
 }
 
 // catSrvRefresh makes the next catalog read fetch again (the cache would otherwise hide the test's catalog change).
+// isPNGDataURL reports whether s is a data: URL holding a real PNG.
+func isPNGDataURL(s string) bool {
+	raw, ok := strings.CutPrefix(s, "data:image/png;base64,")
+	if !ok {
+		return false
+	}
+	b, err := base64.StdEncoding.DecodeString(raw)
+	if err != nil {
+		return false
+	}
+	_, err = png.DecodeConfig(bytes.NewReader(b))
+	return err == nil
+}
+
+func TestMarketplace_AvatarsComeFromTheServer(t *testing.T) {
+	t.Parallel()
+	m := newMPEnv(t)
+
+	// An entry whose avatar is on neither the site nor in the server gets no image (the screens draw a tile).
+	m.editCatalog(func(c *marketplace.Catalog) { c.Bots[0].Avatar = "nowhere.png" })
+	got := m.list(t, "?refresh=1")
+	if got.Items[0].AvatarURL != "" || !isPNGDataURL(got.Items[1].AvatarURL) {
+		t.Fatalf("avatars = %q / %q", got.Items[0].AvatarURL, got.Items[1].AvatarURL)
+	}
+	// Installing it still works, and the bot simply has no avatar.
+	bot := m.installBot(t, m.catalog.Bots[0].ID, nil)
+	if u, _ := m.store.GetUser(bot.BotID); u == nil || u.AvatarID != "" {
+		t.Fatalf("user = %+v", u)
+	}
+
+	// The site is down: the last fetched image is kept for what was fetched, the embedded one covers the rest.
+	m.setCatalogDown(true)
+	got = m.list(t, "?refresh=1")
+	if got.Source != marketplace.SourceStale || !isPNGDataURL(got.Items[1].AvatarURL) {
+		t.Fatalf("stale avatars: %+v", got.Items[1])
+	}
+}
+
+func TestMarketplace_InstalledBotWearsTheCatalogAvatar(t *testing.T) {
+	t.Parallel()
+	m := newMPEnv(t)
+	bot := m.installBot(t, "dev.covechat.faq", nil)
+	u, err := m.store.GetUser(bot.BotID)
+	if err != nil || u.AvatarID == "" {
+		t.Fatalf("no avatar on %+v (%v)", u, err)
+	}
+	f, err := m.store.GetFile(u.AvatarID)
+	if err != nil || f.MIMEType != "image/png" || f.OwnerID != m.userID(t, "admin") || f.ChannelID != "" {
+		t.Fatalf("avatar file = %+v (%v)", f, err)
+	}
+	first := u.AvatarID
+
+	newer := func() {
+		m.editCatalog(func(c *marketplace.Catalog) {
+			for i := range c.Bots {
+				if c.Bots[i].ID == "dev.covechat.faq" {
+					c.Bots[i].Version = "1.1.0"
+					c.Bots[i].Avatar = "dice.png" // art changed
+				}
+			}
+		})
+		m.catSrvRefresh(t)
+		wantStatus(t, m.do(t, "POST", "/api/admin/marketplace/installed/"+bot.BotID+"/update", m.admin, nil), http.StatusOK)
+	}
+
+	// An update refreshes the avatar while the bot still wears the one the server set; the old file is removed.
+	newer()
+	u, _ = m.store.GetUser(bot.BotID)
+	if u.AvatarID == "" || u.AvatarID == first {
+		t.Fatalf("avatar after update = %q (was %q)", u.AvatarID, first)
+	}
+	if _, err := m.store.GetFile(first); err == nil {
+		t.Fatal("the replaced avatar file is still stored")
+	}
+
+	// An admin who picked their own avatar keeps it.
+	own := m.uploadAvatar(t, "admin")
+	u.AvatarID = own
+	if err := m.store.UpdateUser(u); err != nil {
+		t.Fatal(err)
+	}
+	m.editCatalog(func(c *marketplace.Catalog) {
+		for i := range c.Bots {
+			if c.Bots[i].ID == "dev.covechat.faq" {
+				c.Bots[i].Version = "1.2.0"
+				c.Bots[i].Avatar = "news.png"
+			}
+		}
+	})
+	m.catSrvRefresh(t)
+	wantStatus(t, m.do(t, "POST", "/api/admin/marketplace/installed/"+bot.BotID+"/update", m.admin, nil), http.StatusOK)
+	if u, _ = m.store.GetUser(bot.BotID); u.AvatarID != own {
+		t.Fatalf("the admin's avatar was replaced: %q", u.AvatarID)
+	}
+}
+
 func (m *mpEnv) catSrvRefresh(t *testing.T) {
 	t.Helper()
 	m.list(t, "?refresh=1")

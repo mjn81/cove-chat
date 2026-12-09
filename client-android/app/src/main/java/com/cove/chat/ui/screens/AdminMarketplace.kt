@@ -1,5 +1,10 @@
 package com.cove.chat.ui.screens
 
+import android.graphics.BitmapFactory
+import android.util.Base64
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -160,8 +165,23 @@ internal fun MarketplacePanel() {
     }
 }
 
+/** The picture the server sends inline ("data:image/png;base64,..."), or null when there is none or it cannot be read. */
+private fun marketAvatarBitmap(dataUrl: String): ImageBitmap? {
+    val raw = dataUrl.substringAfter("base64,", "")
+    if (raw.isEmpty()) return null
+    return runCatching {
+        val bytes = Base64.decode(raw, Base64.DEFAULT)
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
+    }.getOrNull()
+}
+
 @Composable
-private fun MarketAvatar(name: String) {
+private fun MarketAvatar(name: String, dataUrl: String) {
+    val image = remember(dataUrl) { marketAvatarBitmap(dataUrl) }
+    if (image != null) {
+        Image(image, contentDescription = null, modifier = Modifier.size(44.dp).clip(RoundedCornerShape(10.dp)))
+        return
+    }
     Box(
         Modifier.size(44.dp).clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.primary),
         contentAlignment = Alignment.Center
@@ -190,7 +210,7 @@ private fun MarketCard(item: MarketItem, language: String, onOpen: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(Spacing.sm)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
-            MarketAvatar(text.name)
+            MarketAvatar(text.name, item.avatarUrl)
             Column(Modifier.weight(1f)) {
                 Text(text.name, color = c.textPrimary, style = CoveType.body, fontWeight = FontWeight.SemiBold)
                 Text(

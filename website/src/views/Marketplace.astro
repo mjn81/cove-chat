@@ -46,7 +46,7 @@ const commandsOf = (e: Entry) => ((e.definition as { commands?: { name: string }
               return (
                 <li class="mp-card" id={b.id}>
                   <div class="mp-head">
-                    <img src={url(`/marketplace/v1/${b.avatar}`)} alt="" width="48" height="48" loading="lazy" />
+                    <img src={url(`/marketplace/v1/${b.avatar}`)} alt="" width="48" height="48" loading="eager" />
                     <div>
                       <h3>{t.name || b.name}</h3>
                       <p class="mp-meta">

@@ -5,6 +5,8 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"path"
+	"path/filepath"
 	"strings"
 	"sync"
 	"testing"
@@ -56,7 +58,20 @@ func newMPEnv(t *testing.T) *mpEnv {
 	m.catSrv = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		m.catMu.Lock()
 		defer m.catMu.Unlock()
-		if m.catDown || !strings.HasSuffix(r.URL.Path, "catalog.json") {
+		if m.catDown {
+			http.Error(w, "down", http.StatusServiceUnavailable)
+			return
+		}
+		if strings.HasSuffix(r.URL.Path, ".png") { // the avatars next to the catalog
+			img, err := os.ReadFile(filepath.Join(filepath.Dir(shippedCatalogPath), path.Base(r.URL.Path)))
+			if err != nil {
+				http.NotFound(w, r)
+				return
+			}
+			_, _ = w.Write(img)
+			return
+		}
+		if !strings.HasSuffix(r.URL.Path, "catalog.json") {
 			http.Error(w, "down", http.StatusServiceUnavailable)
 			return
 		}
@@ -201,4 +216,14 @@ func (m *mpEnv) send(t *testing.T, bot installedBot, channelID, text string) bot
 	m.engine.Handle(bot.BotID, bots.EventMessageCreate, dto)
 	m.engine.Flush()
 	return dto
+}
+
+// uploadAvatar registers an avatar file owned by the named user and returns its id.
+func (m *mpEnv) uploadAvatar(t *testing.T, username string) string {
+	t.Helper()
+	f, err := m.store.RegisterFile(m.userID(t, username), "", "image/png", "own-avatar", 1, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return f.ID
 }

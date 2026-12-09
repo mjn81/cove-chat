@@ -184,6 +184,9 @@ type MarketplaceInstall struct {
 	// Name and Avatar are the catalog name and avatar file the bot was installed with, for display.
 	Name        string           `json:"name"`
 	Avatar      string           `json:"avatar,omitempty"`
+	// AvatarFileID is the file the server set as the bot account's avatar; an update only replaces the avatar while the
+	// bot still wears it (an admin who changed or removed it keeps their choice).
+	AvatarFileID string `json:"avatar_file_id,omitempty"`
 	Version     string           `json:"version"`
 	Kind        string           `json:"kind"`
 	Definition  json.RawMessage  `json:"definition"`

@@ -87,6 +87,8 @@ type Source struct {
 	failedAt   time.Time
 	failedBy   string
 	failedCode string
+
+	avatars avatarCache
 }
 
 func (s *Source) now() time.Time {
