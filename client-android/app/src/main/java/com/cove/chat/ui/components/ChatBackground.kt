@@ -243,17 +243,18 @@ fun Modifier.chatCard(shape: androidx.compose.ui.graphics.Shape, alpha: Float = 
 fun Modifier.wallpaperClearing(): Modifier {
     val base = Color(ThemeColor.tripletToArgb(rememberWallpaper().base))
     return this.drawBehind {
-        val w = 420.dp.toPx()
-        val h = 260.dp.toPx()
+        // Sized from the text block: the box's corners sit inside the solid core, so no pattern runs behind a letter.
+        val rx = maxOf(210.dp.toPx(), size.width / 2f * 1.3f + 40.dp.toPx())
+        val ry = maxOf(130.dp.toPx(), size.height / 2f * 1.5f + 30.dp.toPx())
         val cx = size.width / 2f
         val cy = size.height / 2f
         val brush = Brush.radialGradient(
-            0f to base, 0.45f to base, 1f to base.copy(alpha = 0f), center = androidx.compose.ui.geometry.Offset.Zero, radius = w / 2f
+            0f to base, 0.6f to base, 1f to base.copy(alpha = 0f), center = androidx.compose.ui.geometry.Offset.Zero, radius = rx
         )
         withTransform({
             translate(cx, cy)
-            scale(1f, h / w, androidx.compose.ui.geometry.Offset.Zero)
-        }) { drawCircle(brush, radius = w / 2f, center = androidx.compose.ui.geometry.Offset.Zero) }
+            scale(1f, ry / rx, androidx.compose.ui.geometry.Offset.Zero)
+        }) { drawCircle(brush, radius = rx, center = androidx.compose.ui.geometry.Offset.Zero) }
     }
 }
 

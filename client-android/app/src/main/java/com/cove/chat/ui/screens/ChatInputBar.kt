@@ -368,7 +368,7 @@ fun ChatInputBar(
                     val tint = if (sendActive || slowModeWaitSeconds == 0) c.link else palette.muted
                     Row(
                         Modifier.graphicsLayer { alpha = sendT; scaleX = 0.5f + 0.5f * sendT; scaleY = 0.5f + 0.5f * sendT }
-                            .height(44.dp).clip(CircleShape).background(c.link.copy(alpha = if (split) 0.10f else 0f)),
+                            .height(44.dp).clip(CircleShape).background(c.link.copy(alpha = if (split) 0.16f else 0f)),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Box(
@@ -393,7 +393,7 @@ fun ChatInputBar(
                             else Icon(CoveIcons.Send, null, tint = tint, modifier = Modifier.size(24.dp))
                         }
                         if (split) {
-                            Box(Modifier.fillMaxHeight().width(1.dp).background(palette.card.copy(alpha = 0.6f)))
+                            Box(Modifier.fillMaxHeight().width(1.dp).background(c.link.copy(alpha = 0.28f)))
                             Box(
                                 Modifier.fillMaxHeight().width(28.dp).alpha(if (canSend) 1f else 0.5f)
                                     .clickable(enabled = canSend, role = androidx.compose.ui.semantics.Role.Button, onClickLabel = t("More send options")) { scheduleMenu = true },

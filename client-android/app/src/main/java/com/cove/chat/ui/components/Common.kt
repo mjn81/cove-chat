@@ -96,13 +96,13 @@ fun InitialsAvatar(id: String, name: String, size: Dp = 40.dp, modifier: Modifie
     }
 }
 
-/** The Saved Messages avatar: a bookmark on a primary-container circle. */
+/** The Saved Messages avatar: a bookmark on the primary colour (like the web). */
 @Composable
 fun SavedAvatar(size: Dp = 40.dp, modifier: Modifier = Modifier) {
-    Box(modifier.size(size).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
+    Box(modifier.size(size).clip(CircleShape).background(MaterialTheme.colorScheme.primary), contentAlignment = Alignment.Center) {
         androidx.compose.material3.Icon(
             com.cove.chat.ui.icons.CoveIcons.BookmarkFilled, contentDescription = null,
-            tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(size * 0.55f)
+            tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(size * 0.55f)
         )
     }
 }
