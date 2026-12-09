@@ -62,8 +62,16 @@ object ChatWallpapers {
     fun migrateBackground(stored: String?, alreadyMigrated: Boolean): String? =
         if (alreadyMigrated) null else if (stored == null || stored == "none") "theme" else null
 
-    /** Per-theme corrections for derived wallpapers (none needed so far, like the web table). */
-    val TUNING: Map<String, Map<ThemeMode, WallpaperTuning>> = emptyMap()
+    /**
+     * Per-theme corrections for derived wallpapers (same table as the web). Paper's brown primary puts its second stop
+     * on a bright yellow-green (hue 92); starting at the Cove blue gives the default wallpaper's calm blue / violet / coral.
+     */
+    val TUNING: Map<String, Map<ThemeMode, WallpaperTuning>> = mapOf(
+        "paper" to mapOf(
+            ThemeMode.Light to WallpaperTuning(hue = 209.0),
+            ThemeMode.Dark to WallpaperTuning(hue = 209.0),
+        ),
+    )
 
     /** The wallpaper of [themeId] in the mode the resolved theme is in. */
     fun forTheme(themeId: String, resolved: ResolvedTheme): ChatWallpaper =

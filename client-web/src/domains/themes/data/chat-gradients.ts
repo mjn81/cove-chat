@@ -60,7 +60,14 @@ export interface WallpaperTuning {
 	/** Replaces the computed opacity. */
 	opacity?: number;
 }
-export const WALLPAPER_TUNING: Record<string, Partial<Record<ThemeMode, WallpaperTuning>>> = {};
+/**
+ * Paper: its brown primary puts the second stop on a yellow-green (hue 92) that reads as the brightest thing on the
+ * cream base. Starting at the Cove blue instead gives the same calm blue / violet / coral run as the default wallpaper.
+ * (Paper is a light theme, so the dark entry only covers it ever being resolved in dark mode.)
+ */
+export const WALLPAPER_TUNING: Record<string, Partial<Record<ThemeMode, WallpaperTuning>>> = {
+	paper: { light: { hue: 209 }, dark: { hue: 209 } },
+};
 
 const clampN = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 /** The stroke-vs-base contrast the derived wallpapers aim for ("calm": clearly visible, never harsh). */
