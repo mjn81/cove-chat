@@ -396,7 +396,7 @@ export const ChatMessageFeed = memo(
 								data-index={virtualRow.index}
 								ref={virtualizer.measureElement}
 								data-chat-intro
-								className="py-12 px-4 mb-8 border-b border-border/50"
+								className="mx-4 mt-6 mb-8 rounded-3xl border border-border/40 bg-card/[var(--chat-pill-alpha,0.85)] px-6 py-8 backdrop-blur-md"
 							>
 								{isSaved ? (
 									<div className="mb-4">
@@ -412,7 +412,7 @@ export const ChatMessageFeed = memo(
 									</div>
 								) : (
 									<div className="mb-4 w-44 max-w-full">
-										<ChannelWelcomeDoodle surface="background" />
+										<ChannelWelcomeDoodle surface="card" />
 									</div>
 								)}
 								<h1 className="text-3xl font-bold mb-2">
