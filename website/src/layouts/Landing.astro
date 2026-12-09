@@ -9,6 +9,7 @@ import motionCss from '../styles/motion.css?inline';
 import sketchCss from '../styles/sketch.css?inline';
 import shantellLatin from '../assets/fonts/shantell-sans-ascii-wght.woff2?url';
 import atkinsonLatin from '../assets/fonts/atkinson-hyperlegible-next-ascii-wght.woff2?url';
+import vazirmatnAscii from '../assets/fonts/vazirmatn-ascii-wght.woff2?url';
 import vazirmatnArabic from '@fontsource-variable/vazirmatn/files/vazirmatn-arabic-wght-normal.woff2?url';
 import interCyrillic from '@fontsource-variable/inter/files/inter-cyrillic-wght-normal.woff2?url';
 import Nav from '../components/landing/Nav';
@@ -41,8 +42,8 @@ const preloadFonts = {
   en: [shantellLatin, atkinsonLatin],
   tr: [shantellLatin, atkinsonLatin],
   ru: [interCyrillic, shantellLatin],
-  fa: [vazirmatnArabic],
-  ar: [vazirmatnArabic],
+  fa: [vazirmatnArabic, vazirmatnAscii],
+  ar: [vazirmatnArabic, vazirmatnAscii],
 }[lang];
 const links = [
   { label: d.features, href: localUrl(lang, '/#features') },

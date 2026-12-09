@@ -50,3 +50,14 @@ describe('languages', () => {
     });
   });
 });
+
+describe('search snippets', () => {
+  const keys = ['home', 'download', 'roadmap'] as const;
+  it.each(LANGS)('%s titles fit 60 characters and descriptions 155', (lang) => {
+    const { meta } = dict(lang);
+    for (const k of keys) {
+      expect(meta[`${k}Title`].length, `${k}Title`).toBeLessThanOrEqual(60);
+      expect(meta[`${k}Desc`].length, `${k}Desc`).toBeLessThanOrEqual(155);
+    }
+  });
+});
