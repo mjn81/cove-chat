@@ -866,7 +866,7 @@ func (h *Handler) GetChannelMembers(w http.ResponseWriter, r *http.Request) {
 				lastRead = &t
 			}
 		}
-		members = append(members, UserResponse{
+		member := UserResponse{
 			LastReadAt: lastRead,
 			ID:       u.ID,
 			Username: u.Username,
@@ -875,7 +875,9 @@ func (h *Handler) GetChannelMembers(w http.ResponseWriter, r *http.Request) {
 			AvatarID: u.AvatarID,
 			IsBot:    u.IsBot(),
 			IsRemote: u.IsRemote(),
-		})
+		}
+		member.ParentBotID, member.ParentUsername = h.parentOf(u)
+		members = append(members, member)
 	}
 	writeJSON(w, http.StatusOK, UserPageResponse{Items: members, NextCursor: next})
 }
@@ -1227,6 +1229,7 @@ func (h *Handler) toChannelResponse(ch *models.Channel, userID string) ChannelRe
 	memberRoles := make(map[string]int)
 	memberSystem := make(map[string]bool)
 	memberBots := make(map[string]bool)
+	memberBotParents := make(map[string]string)
 	memberRemote := make(map[string]bool)
 	members, err := h.Store.GetChannelMembers(ch.ID)
 
@@ -1263,6 +1266,9 @@ func (h *Handler) toChannelResponse(ch *models.Channel, userID string) ChannelRe
 				}
 				if u.IsBot() {
 					memberBots[m.UserID] = true
+					if _, parentName := h.parentOf(u); parentName != "" {
+						memberBotParents[m.UserID] = parentName
+					}
 				}
 				if u.IsRemote() {
 					memberRemote[m.UserID] = true
@@ -1304,6 +1310,7 @@ func (h *Handler) toChannelResponse(ch *models.Channel, userID string) ChannelRe
 		MemberRoles:            memberRoles,
 		MemberSystem:           memberSystem,
 		MemberBots:             memberBots,
+		MemberBotParents:       memberBotParents,
 		MemberRemote:           memberRemote,
 		FederatedDomain:        ch.FedDomain,
 		FederatedDomains:       ch.FedDomains,

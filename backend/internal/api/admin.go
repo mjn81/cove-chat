@@ -107,6 +107,7 @@ type ConfigChanges struct {
 	BotsEnabled             *bool   `json:"bots.enabled,omitempty"`
 	BotsCreation            *string `json:"bots.creation,omitempty" enums:"admins,users,disabled"`
 	BotsMaxPerUser          *int    `json:"bots.max_per_user,omitempty"`
+	BotsMaxSubBotsPerBot    *int    `json:"bots.max_sub_bots_per_bot,omitempty"`
 	BotsWebhookAllowPrivate *bool   `json:"bots.webhook_allow_private,omitempty"`
 	BotsRateLimitRPS        *int    `json:"bots.rate_limit_rps,omitempty"`
 

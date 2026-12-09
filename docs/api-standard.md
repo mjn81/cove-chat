@@ -77,6 +77,8 @@ Registry (`backend/internal/apistd`):
 | `image_invalid` | 400 | An uploaded sticker or emoji image is not an allowed raster image or is out of bounds. |
 | `bots_disabled` | 403 | The admin switched the Bot API off. |
 | `bot_limit_reached` | 409 | The account already owns the most bots the admin allows. |
+| `sub_bot_limit` | 409 | The bot already has the most sub-bots the admin allows, or sub-bot creation is switched off (`bots.max_sub_bots_per_bot` is 0). |
+| `sub_bot_nesting` | 403 | A sub-bot tried to create a bot. Sub-bots are one level only. |
 | `bot_install_required` | 400/403 | A bot cannot be added like an ordinary member; it must be installed with scopes (see `docs/bots-api.md`). |
 | `bot_contact_required` | 403 | A bot may only message users who used it first. |
 | `command_invalid` | 400 | A slash command definition, or an invocation, does not match its definition. |

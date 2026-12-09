@@ -37,6 +37,8 @@ export const API_ERROR_CODES = [
 	// Bot API (docs/bots-api.md).
 	'bots_disabled',
 	'bot_limit_reached',
+	'sub_bot_limit',
+	'sub_bot_nesting',
 	'bot_install_required',
 	'bot_contact_required',
 	'command_invalid',

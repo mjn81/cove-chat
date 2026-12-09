@@ -3,6 +3,10 @@ import { foldForSearch } from '@/utils/search';
 export interface MentionMember {
 	id: string;
 	username: string;
+	/** Bot accounts get the BOT badge in the picker. */
+	is_bot?: boolean;
+	/** Set on a sub-bot: shown as "via @parent". */
+	parent_username?: string;
 }
 
 /**

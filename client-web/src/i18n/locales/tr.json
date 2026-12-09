@@ -1215,6 +1215,7 @@
 					"enabled": "Bot API etkin",
 					"creation": "Kimler bot oluşturabilir",
 					"max_per_user": "Kullanıcı başına maksimum bot",
+					"max_sub_bots_per_bot": "Bot başına maksimum alt bot (0 = kapalı)",
 					"webhook_allow_private": "Özel ağlara webhook izni ver",
 					"rate_limit_rps": "Saniyedeki bot isteği"
 				},
@@ -1779,6 +1780,9 @@
 		"bot_install_failed": "Botun kurulumu değiştirilemedi.",
 		"bot_install_required": "Botlar bir kanala yalnızca Botlar sekmesinden eklenebilir.",
 		"bot_limit_reached": "Maksimum bot sayısına ulaştınız.",
+		"sub_bots_disabled": "Alt botlar bu sunucuda kapalı.",
+		"sub_bot_limit_reached": "Bu bot, alt bot sayısı üst sınırına ulaştı.",
+		"sub_bot_nesting": "Bir alt bot, bot oluşturamaz.",
 		"bot_name_invalid": "Bot adları 2-32 küçük harf, rakam, _ . veya - kullanır.",
 		"bot_no_roles": "Botlara rol verilemez.",
 		"bot_not_found": "Bot bulunamadı.",
@@ -2463,6 +2467,8 @@
 	},
 	"bots": {
 		"badge": "Bot",
+		"via": "@{{parent}} üzerinden",
+		"via_title": "@{{parent}} tarafından oluşturulan alt bot",
 		"settings": {
 			"tab": "Botlar"
 		},
@@ -2478,6 +2484,7 @@
 			"limit_reached_one": "{{count}} bot sınırına ulaştınız.",
 			"installs": "{{count}} kanalda",
 			"installs_one": "{{count}} kanalda",
+			"sub_bots": "Alt botlar ({{count}})",
 			"manage": "Yönet"
 		},
 		"status": {
@@ -2519,6 +2526,7 @@
 			"rotate_token": "Belirteci yenile",
 			"rotate_token_hint": "Yeni bir belirteç oluşturur ve botun bağlantısını hemen keser.",
 			"rotate_webhook": "Yeni imzalama gizli anahtarı",
+			"delete_confirm_subs": "{{name}} silinsin mi? Her kanaldan kaldırılır ve belirteci çalışmayı durdurur. Alt botları da silinir ({{count}}). Geçmiş mesajları kalır.",
 			"delete": "Botu sil",
 			"delete_confirm": "{{name}} silinsin mi? Her kanaldan kaldırılır ve belirteci çalışmayı durdurur. Geçmiş mesajları kalır.",
 			"deleted": "Bot silindi"

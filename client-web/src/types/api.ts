@@ -64,6 +64,8 @@ export interface Channel {
 	member_system?: Record<string, boolean>;
 	/** Flags bot accounts among the members (they get a BOT badge). */
 	member_bots?: Record<string, boolean>;
+	/** Maps a sub-bot member's id to the username of the bot that created it ("via @parent"). */
+	member_bot_parents?: Record<string, string>;
 	member_roles?: Record<string, number>;
 	/** Set on a direct message with someone on another server: that server's domain. */
 	federated_domain?: string;
@@ -212,6 +214,9 @@ export interface User {
   last_read_at?: string;
   /** True for bot accounts. */
   is_bot?: boolean;
+  /** Set on a sub-bot (a bot created by another bot): the parent bot's id and username. */
+  parent_bot_id?: string;
+  parent_username?: string;
   /** True for people on another server; `domain` names it. */
   is_remote?: boolean;
 }

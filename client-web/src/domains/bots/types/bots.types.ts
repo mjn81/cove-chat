@@ -50,6 +50,11 @@ export interface Bot {
 	description?: string;
 	avatar_id?: string;
 	owner_id: string;
+	/** Set on a sub-bot: the bot that created it. */
+	parent_bot_id?: string;
+	parent_username?: string;
+	/** How many sub-bots this bot created; deleting the bot deletes them too. */
+	sub_bot_count?: number;
 	public: boolean;
 	disabled: boolean;
 	webhook_url?: string;
@@ -74,6 +79,7 @@ export interface BotPage {
 	next_cursor?: string;
 	can_create: boolean;
 	max_per_user: number;
+	max_sub_bots_per_bot?: number;
 	enabled: boolean;
 }
 
