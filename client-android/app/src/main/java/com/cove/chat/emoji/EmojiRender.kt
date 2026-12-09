@@ -120,11 +120,11 @@ fun EmojiLabel(
     val size = if (fontSize != TextUnit.Unspecified) fontSize else style.fontSize
     // Fast path: no emoji and no shortcode, so there is nothing to draw.
     if (!hasEmojiLike(text)) {
-        M3Text(text, modifier, color, fontSize, fontWeight = fontWeight, maxLines = maxLines, overflow = overflow, style = style)
+        M3Text(text, modifier, color, fontSize = fontSize, fontWeight = fontWeight, maxLines = maxLines, overflow = overflow, style = style)
         return
     }
     val r = rememberEmojiText(text, size, scale)
-    M3Text(r.text, modifier, color, fontSize, fontWeight = fontWeight, maxLines = maxLines, overflow = overflow, inlineContent = r.inline, style = style)
+    M3Text(r.text, modifier, color, fontSize = fontSize, fontWeight = fontWeight, maxLines = maxLines, overflow = overflow, inlineContent = r.inline, style = style)
 }
 
 /** Cheap pre-check so ordinary text skips the tokenizer: any code point above the Latin range, or a `:`. */
