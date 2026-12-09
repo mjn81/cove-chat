@@ -17,7 +17,7 @@ import { useSeenStore } from '@/store/seenStore';
 import { useSeenReads } from '@/domains/messages/hooks/use-seen-reads';
 import { OverlayScrollbar } from '@/components/ui/overlay-scrollbar';
 import { Avatar, SavedAvatar } from '../Avatar';
-import { ChannelWelcomeDoodle } from '@/components/doodles';
+import { ChatStartDoodle } from '@/components/doodles';
 import { isDirectMessage, isSavedChannel } from '@/utils/channel';
 import { getChannelDisplayName, useAppStore, useAuthStore, useChannelStore } from '@/store/store';
 
@@ -411,8 +411,8 @@ export const ChatMessageFeed = memo(
 										/>
 									</div>
 								) : (
-									<div className="mb-4 w-44 max-w-full">
-										<ChannelWelcomeDoodle surface="background" />
+									<div className="mb-4 w-56 max-w-full">
+										<ChatStartDoodle surface="background" />
 									</div>
 								)}
 								<h1 className="text-3xl font-bold mb-2">

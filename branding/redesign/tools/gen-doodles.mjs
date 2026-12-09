@@ -5,27 +5,36 @@
 // The viewBox is cropped to doodles/bboxes.json ([x, y, w, h]) plus 2% padding. Stray accent dots are removed.
 import fs from 'node:fs';
 import path from 'node:path';
+import { paper } from '../../../packages/cove-icons/scripts/geom.mjs';
+import { PaperOffset } from '../../../packages/cove-icons/node_modules/paperjs-offset/dist/index.mjs';
 
 const root = path.resolve(new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
 const OUT = path.resolve(root, '../../client-web/src/components/doodles/doodles.generated.tsx');
 const bboxes = JSON.parse(fs.readFileSync(path.join(root, 'doodles/bboxes.json'), 'utf8'));
 
-/** name -> [component name, path indexes to drop (stray accent dots)] */
+/**
+ * name -> [component name, path indexes to drop (stray accent dots, orphaned fills), optional cuts].
+ * A cut removes ink from one path: { path, around: [fill path indexes], grow } removes whatever lies within `grow` units of those fills
+ * (an object's outline), { path, rect: [x0, y0, x1, y1] } removes a rectangle. Raw coordinates.
+ */
 const DOODLES = {
 	'not-found': ['NotFoundDoodle', []],
 	'empty-conversations': ['EmptyConversationsDoodle', [1, 3]],
 	'no-search-results': ['NoSearchResultsDoodle', []],
 	offline: ['OfflineDoodle', []],
 	connect: ['ConnectDoodle', [13]],
-	'channel-welcome': ['ChannelWelcomeDoodle', []],
+	// Two paper cups on a string, two speech bubbles (the right one coral). The string is rebuilt by fix-chat-start.mjs.
+	'chat-start': ['ChatStartDoodle', []],
 	'encrypted-devices': ['EncryptedDevicesDoodle', []],
-	'no-files': ['NoFilesDoodle', [8]],
+	// The crab's claw once held a ball (coral fill removed in round 2). Drop the ball's two white fills and its coral fill
+	// (paths 7, 8, 9) and cut its ink outline out of the crab path (5): the claw keeps its own outline, nothing floats.
+	'no-files': ['NoFilesDoodle', [7, 8, 9], [{ path: 5, around: [7, 8, 9], grow: 76, keep: [3100, 1380, 3420, 1720] }, { path: 5, rect: [3330, 1736, 3470, 1815] }]],
 	'no-friends': ['NoFriendsDoodle', [6]],
 	'empty-pins': ['EmptyPinsDoodle', []], // its stray coral dot is found by shape below
 };
 
 const blocks = [];
-for (const [name, [component, drop]] of Object.entries(DOODLES)) {
+for (const [name, [component, drop, cuts = []]] of Object.entries(DOODLES)) {
 	const s = fs.readFileSync(path.join(root, 'doodles', name + '.svg'), 'utf8');
 	let paths = [...s.matchAll(/<path\b[^>]*?\/>/g)].map((m) => m[0]);
 	if (name === 'empty-pins') {
@@ -33,12 +42,31 @@ for (const [name, [component, drop]] of Object.entries(DOODLES)) {
 		if (i >= 0) drop.push(i);
 	}
 	paths = paths.filter((_, i) => !drop.includes(i));
+	const cutD = new Map();
+	const allPaths = s.match(/<path [^>]*>/g);
+	for (const { path: pi, rect, around, grow, keep } of cuts) {
+		const orig = [...s.matchAll(/<path\b[^>]*?\/>/g)].map((m) => m[0])[pi];
+		const cp = new paper.CompoundPath({ pathData: cutD.get(orig) ?? orig.match(/ d="([^"]+)"/)[1], insert: false });
+		let region;
+		if (rect) region = new paper.Path.Rectangle({ point: [rect[0], rect[1]], size: [rect[2] - rect[0], rect[3] - rect[1]], insert: false });
+		else {
+			region = null;
+			for (const ai of around) {
+				const f = new paper.CompoundPath({ pathData: allPaths[ai].match(/ d="([^"]+)"/)[1], insert: false });
+				region = region ? region.unite(f, { insert: false }) : f;
+			}
+			region = PaperOffset.offset(region, grow, { join: 'round', insert: false });
+		}
+		let cut = cp.subtract(region, { insert: false });
+		if (keep) cut = cut.unite(cp.intersect(new paper.Path.Rectangle({ point: [keep[0], keep[1]], size: [keep[2] - keep[0], keep[3] - keep[1]], insert: false }), { insert: false }), { insert: false });
+		cutD.set(orig, cut.pathData.replace(/(\d+\.\d)\d+/g, '$1'));
+	}
 	const [x, y, w, h] = bboxes[name];
 	const pad = 0.02 * Math.max(w, h);
 	const vb = [x - pad, y - pad, w + 2 * pad, h + 2 * pad].map((v) => Math.round(v)).join(' ');
 	const body = paths
 		.map((p) => {
-			const d = p.match(/ d="([^"]+)"/)[1].replace(/\s+/g, ' ');
+			const d = (cutD.get(p) ?? p.match(/ d="([^"]+)"/)[1]).replace(/\s+/g, ' ');
 			const fill = p.match(/fill="([^"]+)"/)[1];
 			const f = fill === 'currentColor' ? '' : fill.includes('accent') ? ' fill="var(--doodle-accent)"' : ' fill="var(--doodle-paper)"';
 			return `\t\t<path${f || ' fill="currentColor"'} d="${d}" />`;
