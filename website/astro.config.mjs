@@ -3,36 +3,13 @@ import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
 import starlight from '@astrojs/starlight';
-import { existsSync, readdirSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { translated } from './src/lib/translated-docs.mjs';
 
 // Production lives at https://covechat.dev (GitHub Pages custom domain, see public/CNAME). Override with SITE_URL / SITE_BASE for previews (for example a project path like /cove-chat).
 const site = process.env.SITE_URL || 'https://covechat.dev';
 const base = process.env.SITE_BASE || '/';
-
-/**
- * Slugs (e.g. 'docs/getting-started/quick-start') that have a real translation under src/content/docs/<lang>.
- * @param {string} lang
- * @returns {Set<string>}
- */
-function translatedSlugs(lang) {
-  const dir = join('src/content/docs', lang);
-  /** @type {Set<string>} */
-  const out = new Set();
-  /** @param {string} d */
-  const walk = (d) => {
-    if (!existsSync(d)) return;
-    for (const name of readdirSync(d)) {
-      const p = join(d, name);
-      if (statSync(p).isDirectory()) walk(p);
-      else out.add(relative(dir, p).replaceAll('\\', '/').replace(/\.(mdx?|markdown)$/, '').replace(/\/index$/, ''));
-    }
-  };
-  walk(dir);
-  return out;
-}
-/** @type {Record<string, Set<string>>} */
-const translated = { fa: translatedSlugs('fa'), ar: translatedSlugs('ar'), ru: translatedSlugs('ru'), tr: translatedSlugs('tr') };
+// `base` without its trailing slash, for asset paths ('' at the root, '/cove-chat' for a project page).
+const prefix = base.replace(/\/$/, '');
 
 /**
  * Untranslated fa/ar/ru/tr docs pages are English fallbacks (noindex), so they stay out of the sitemap.
@@ -54,16 +31,20 @@ export default defineConfig({
   trailingSlash: 'always',
   integrations: [
     react(),
-    sitemap({ filter: inSitemap }),
+    sitemap({
+      filter: inSitemap,
+      // Adds xhtml:link hreflang alternates for the translated landing and docs pages (English is the unprefixed default).
+      i18n: { defaultLocale: 'en', locales: { en: 'en', fa: 'fa', ar: 'ar', ru: 'ru', tr: 'tr' } },
+    }),
     starlight({
       title: 'Cove',
       description: 'Documentation for Cove, the self-hosted encrypted chat platform.',
-      logo: { light: './src/assets/cove-mark.svg', dark: './src/assets/cove-mark-dark.svg', alt: 'Cove' },
+      logo: { light: './src/assets/cove-mark.svg', dark: './src/assets/cove-mark-dark.svg', alt: '' },
       favicon: '/favicon.svg',
       routeMiddleware: './src/route-middleware.ts',
       head: [
-        { tag: 'link', attrs: { rel: 'apple-touch-icon', href: `${base}/apple-touch-icon.png` } },
-        { tag: 'link', attrs: { rel: 'manifest', href: `${base}/manifest.webmanifest` } },
+        { tag: 'link', attrs: { rel: 'apple-touch-icon', href: `${prefix}/apple-touch-icon.png` } },
+        { tag: 'link', attrs: { rel: 'manifest', href: `${prefix}/manifest.webmanifest` } },
         { tag: 'meta', attrs: { name: 'theme-color', content: '#0d131b' } },
       ],
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/mjn81/cove-chat' }],

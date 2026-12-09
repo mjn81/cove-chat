@@ -86,7 +86,7 @@ section.block {
   flex-direction: column;
   height: 100%;
 }
-.dl-card h3 {
+.dl-card h2 {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -95,12 +95,12 @@ section.block {
   font-size: 26px;
   font-weight: 700;
 }
-.dl-card h3 svg {
+.dl-card h2 svg {
   width: 22px;
   height: 22px;
   color: var(--primary);
 }
-:root[data-theme='dark'] .dl-card h3 svg {
+:root[data-theme='dark'] .dl-card h2 svg {
   color: var(--link);
 }
 .dl-card p {
@@ -159,10 +159,10 @@ button.row {
   flex: none;
 }
 .row.soon {
-  opacity: 0.6;
+  color: var(--muted-fg);
 }
 .row.soon.rec {
-  opacity: 1;
+  color: var(--fg);
 }
 .row.rec {
   background: color-mix(in srgb, var(--primary) 10%, transparent);
@@ -270,13 +270,13 @@ button.row {
   margin-bottom: 44px;
   position: relative;
 }
-.phase > h3 {
+.phase > h2 {
   margin: 0 0 4px;
   font-family: var(--font-head);
   font-size: 26px;
   font-weight: 700;
 }
-.phase > h3::before {
+.phase > h2::before {
   content: '';
   position: absolute;
   inset-inline-start: -34px;

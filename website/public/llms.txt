@@ -1,0 +1,17 @@
+# Cove
+
+> Cove is a self-hosted, source-available chat platform: a small Go server you run yourself, with web, desktop (Windows, macOS, Linux) and Android clients. It offers channels and direct messages, encrypted messages, group audio and video calls and screen sharing. It is a self-hosted alternative to Discord and Slack for communities and small teams. The server holds the channel keys; Whisper chats are end-to-end encrypted and store nothing. Free for individuals, communities and small teams under the Cove Community License (source-available, not OSI open source).
+
+## Key pages
+
+- [Home](https://covechat.dev/): overview, features and FAQ
+- [Download](https://covechat.dev/download/): server, desktop and Android downloads, Docker image
+- [Documentation](https://covechat.dev/docs/): quick start, self-hosting, configuration, security, API
+- [Quick start](https://covechat.dev/docs/getting-started/quick-start/): run a server with Docker in minutes
+- [Encryption model](https://covechat.dev/docs/security/encryption-model/): what is and is not protected
+- [Roadmap](https://covechat.dev/roadmap/)
+
+## Source
+
+- [GitHub repository](https://github.com/mjn81/cove-chat)
+- [License](https://github.com/mjn81/cove-chat/blob/main/LICENSE)

@@ -1208,3 +1208,8 @@ body.landing {
     scroll-behavior: auto;
   }
 }
+
+/* Language names are shown in their own scripts; the system font covers Russian so no Cyrillic webfont is downloaded for one label. */
+.langs [lang='ru'] {
+  font-family: system-ui, sans-serif;
+}

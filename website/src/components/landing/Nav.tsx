@@ -59,7 +59,7 @@ function LangSelect({ lang, label }: { lang: Lang; label: string }) {
   useEffect(() => setPath(window.location.pathname), []);
   return (
     <div className="lang-wrap" ref={ref}>
-      <button type="button" className="icon-btn lang-btn" aria-label={label} aria-expanded={open} onClick={() => setOpen(!open)}>
+      <button type="button" className="icon-btn lang-btn" aria-label={`${LANG_META[lang].short} ${label}`} aria-expanded={open} onClick={() => setOpen(!open)}>
         <Languages aria-hidden="true" />
         {LANG_META[lang].short}
       </button>
@@ -220,7 +220,7 @@ export default function Nav({ links, stars, lang }: { links: NavLink[]; stars: n
           ))}
         </nav>
         <div className="hdr-right">
-          <a className="hdr-gh" href={REPO_URL} target="_blank" rel="noopener noreferrer" aria-label={d.nav.github}>
+          <a className="hdr-gh" href={REPO_URL} target="_blank" rel="noopener noreferrer" aria-label={stars !== null && stars > 0 ? `GitHub ${stars.toLocaleString(LANG_META[lang].numberLocale)}` : 'GitHub'}>
             <GithubIcon />
             <span className="hdr-gh-label">GitHub</span>
             {stars !== null && stars > 0 && <span className="hdr-stars">{stars.toLocaleString(LANG_META[lang].numberLocale)}</span>}

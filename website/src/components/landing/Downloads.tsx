@@ -56,7 +56,7 @@ export default function Downloads({ groups, tag, lang }: { groups: DownloadGroup
           return (
             <BlurFade key={g.id} delay={i * 0.07}>
               <div className="dl-card">
-                <h3><Icon />{m.title}</h3>
+                <h2><Icon />{m.title}</h2>
                 <p>{m.text}</p>
                 <div className="rows">
                   {g.entries.map((e) => <Row key={e.id} e={e} d={d} recommended={os !== null && e.os === os} />)}

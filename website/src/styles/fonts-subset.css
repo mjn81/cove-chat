@@ -1,0 +1,41 @@
+/*
+ * Landing-only: ASCII subsets (plus ç and ü for the language list) of the main fonts (about half the bytes of the full Latin files), so the first paint
+ * of the English and Turkish pages needs ~59 KB of fonts instead of ~114 KB. Generated with
+ *   pyftsubset <fontsource latin file> --unicodes=U+0020-007E,U+00A0,U+00B7,U+200B-200F,U+00E7,U+00FC,U+2013,U+2014,U+2018,U+2019,U+201C,U+201D,U+2022,U+2026,U+2192 --flavor=woff2
+ * Regenerate with scripts/gen-font-subsets.sh. Declared after the Fontsource faces (tokens.css) with the same family names, so these win for the characters they cover and
+ * the full Latin / Latin Extended files still load on demand for everything else. Both fonts are SIL OFL 1.1 licensed.
+ */
+@font-face {
+  font-family: 'Shantell Sans Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 800;
+  src: url('../assets/fonts/shantell-sans-ascii-wght.woff2') format('woff2-variations');
+  unicode-range: U+0020-007E, U+00A0, U+00B7, U+200B-200F, U+00E7, U+00FC, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+2192;
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url('../assets/fonts/atkinson-hyperlegible-next-ascii-wght.woff2') format('woff2-variations');
+  unicode-range: U+0020-007E, U+00A0, U+00B7, U+200B-200F, U+00E7, U+00FC, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+2192;
+}
+/* Code font: ASCII only and without ligatures (the landing page only shows short commands). Docs keep the full font. */
+@font-face {
+  font-family: 'JetBrains Mono Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url('../assets/fonts/jetbrains-mono-ascii-wght.woff2') format('woff2-variations');
+  unicode-range: U+0020-007E, U+00A0, U+00B7, U+200B-200F, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+203A, U+2192;
+}
+/* Persian and Arabic pages: ASCII part of Vazirmatn (Latin digits, brand and technical terms). */
+@font-face {
+  font-family: 'Vazirmatn Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('../assets/fonts/vazirmatn-ascii-wght.woff2') format('woff2-variations');
+  unicode-range: U+0020-007E, U+00A0, U+00B7, U+200B-200F, U+00E7, U+00FC, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+2192;
+}

@@ -7,7 +7,7 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const d = dict(lang);
 ---
-<Landing lang={lang} title={d.meta.roadmapTitle} description={d.meta.roadmapDesc} path="/roadmap/">
+<Landing lang={lang} title={d.meta.roadmapTitle} description={d.meta.roadmapDesc} crumb={d.roadmap.pageTitle} path="/roadmap/">
   <section class="page-hero">
     <div class="wrap">
       <h1>{d.roadmap.pageTitle}</h1>
@@ -15,6 +15,6 @@ const d = dict(lang);
     </div>
   </section>
   <section class="block" style="padding-top:40px">
-    <div class="wrap"><RoadmapTimeline client:load lang={lang} /></div>
+    <div class="wrap"><RoadmapTimeline client:idle lang={lang} /></div>
   </section>
 </Landing>

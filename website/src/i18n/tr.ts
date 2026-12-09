@@ -2,12 +2,12 @@ import type { Dict } from './en';
 
 export const tr: Dict = {
   meta: {
-    homeTitle: 'Cove - kendi sunucunuzda şifreli sohbet',
-    homeDesc: 'Cove, şifreli mesajlaşma, grup aramaları ve ekran paylaşımı sunan, kaynak kodu erişilebilir, kendi sunucunuzda barındırılan bir sohbet platformudur. Tek Go ikili dosyası, tek yapılandırma dosyası.',
-    downloadTitle: 'Cove’u indir',
-    downloadDesc: 'Cove sunucusunu, masaüstü ve Android uygulamalarını indirin veya Docker görüntüsünü çekin.',
-    roadmapTitle: 'Cove yol haritası',
-    roadmapDesc: 'Cove’un yayınladıkları, üzerinde çalıştıkları ve sırada olanlar.',
+    homeTitle: 'Cove: Discord ve Slack’e Kendi Sunucunuzda Alternatif',
+    homeDesc: 'Discord ve Slack’e kendi sunucunuzda çalışan, kaynak kodu erişilebilir alternatif: şifreli ekip sohbeti, grup aramaları ve ekran paylaşımı. Tek dosya.',
+    downloadTitle: 'Cove’u indir: sohbet sunucusu, masaüstü ve Android',
+    downloadDesc: 'Cove sohbet sunucusunu (Docker veya tek ikili dosya), Windows, macOS ve Linux masaüstü uygulamalarını ve Android uygulamasını indirin. Ücretsiz.',
+    roadmapTitle: 'Cove yol haritası: yayınlananlar ve sıradakiler',
+    roadmapDesc: 'Kendi sunucunuzda barındırılan Cove sohbet platformunun yayınladıkları, üzerinde çalıştıkları ve sırada olanlar.',
   },
   beta: {
     chip: 'Beta',
@@ -177,6 +177,7 @@ export const tr: Dict = {
       { q: 'Ana parolayı kaybedersem ne olur?', a: 'Onsuz veritabanı kurtarılamaz. Verilerinizle birlikte yedekleyin. İlk başlatmada oluşturulur ve config.toml dosyasına yazılır.' },
       { q: 'Sunucular birbirleriyle konuşabilir mi?', a: 'Henüz değil. Federasyon uzun vadeli yol haritasındadır.' },
       { q: 'Maliyeti nedir?', a: 'Bireyler, topluluklar ve küçük ekipler için ücretsizdir. Yeniden satış, büyük kuruluşlar ve devlet kurumları için geliştiriciden yazılı izin gerekir. Yalnızca çalıştırdığınız donanım için ödeme yaparsınız.' },
+      { q: 'Cove, Discord, Slack ve Matrix ile nasıl karşılaştırılır?', a: 'Cove, Discord ve Slack’in günlük işlerini (kanallar, aramalar, ekran paylaşımı) sahip olduğunuz bir sunucuda yapar. Matrix ve Element’e göre kendi uygulamalarıyla tek bir sunucudur; kurması daha basittir ama henüz federasyon desteği yoktur.' },
     ],
   },
   final: {

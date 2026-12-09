@@ -19,7 +19,7 @@ const downloads = [
   { ...d.download.mobile, meta: d.download.metaMobile, cta: d.download.ctaMobile },
 ];
 ---
-<Landing lang={lang} title={d.meta.homeTitle} description={d.meta.homeDesc}>
+<Landing lang={lang} title={d.meta.homeTitle} description={d.meta.homeDesc} faq={d.faq.items}>
   <!-- Hero: the cove. Everything here animates on load (motion.css), the rest of the page on scroll. -->
   <section id="top" class="wrap hero">
     <div class="hero-top">
@@ -137,7 +137,7 @@ const downloads = [
       </ol>
     </div>
     <div class="quick-code" data-reveal style="--i:2">
-      <QuickStart client:load lang={lang} />
+      <QuickStart client:visible lang={lang} />
     </div>
   </section>
 
