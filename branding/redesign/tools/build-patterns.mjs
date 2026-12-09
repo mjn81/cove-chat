@@ -25,38 +25,38 @@ const W = 1440, H = 2960; // same viewBox as nature.svg; rendered at 360x740 (PA
  *  line art by that many tile units (the first sheets have heavier lines than the second ones). A sheet can also lend a few motifs to another pack. */
 const THIN = -1.2; // the second sheets have thin hairlines: emboldened toward nature's 1px line
 const CONFIG = {
-	cove: { seed: 12, target: 76, gap: 16, fill: 46, sheets: [
+	cove: { seed: 12, sheets: [
 		{ sheet: 'cove-motifs', gap: 30, erode: 0.5, keep: [12, 29, 7, 22, 24, 15, 0, 2] },
 		{ sheet: 'cove-2', gap: 40, erode: -2.4, keep: [7, 8, 6, 27, 20, 12, 1, 24, 34, 19, 11, 37, 31, 9, 29, 26, 3, 25, 21, 30, 10, 22, 33, 5, 2, 15, 35, 13, 41, 17, 36, 39, 14, 0, 32, 18, 23, 38, 40] },
 		{ sheet: 'city-2', gap: 40, erode: -2.4, keep: [40, 24, 47, 48, 42, 34, 31] },
 		{ sheet: 'botanical-2', gap: 40, erode: -2.4, keep: [36, 13, 44, 16, 23, 39] },
 		{ sheet: 'mythic-2', gap: 40, erode: -2.4, keep: [0, 9, 15, 12] },
 		{ sheet: 'science-2', gap: 40, erode: -2.4, keep: [30, 3, 12] }] },
-	botanical: { seed: 11, target: 82, gap: 16, fill: 46, sheets: [
+	botanical: { seed: 11, sheets: [
 		{ sheet: 'botanical', gap: 40, keep: [24, 10, 38, 3, 1, 21, 22, 16, 7, 0, 25, 31, 14, 4, 11, 2, 17, 9] },
 		{ sheet: 'botanical-2', gap: 40, erode: THIN, keep: [3, 12, 30, 29, 18, 38, 21, 22, 28, 35, 7, 10, 9, 17, 8, 31, 6, 5, 34, 14, 43, 2, 40, 39, 16, 26, 37, 36, 19, 44, 41, 13, 23, 11, 25, 42, 32, 33, 15, 20, 24, 4, 0, 1] },
 		{ sheet: 'science-2', gap: 40, erode: THIN, keep: [8] },
 		{ sheet: 'mythic-2', gap: 40, erode: THIN, keep: [48, 11, 6] }] },
-	mythic: { seed: 23, target: 77, gap: 16, fill: 46, sheets: [
+	mythic: { seed: 23, sheets: [
 		{ sheet: 'mythic', gap: 40, keep: [0, 4, 6, 12, 14, 5, 21, 3, 1, 2, 9, 15, 17, 22, 24, 18, 23, 26, 10, 7, 19, 29] },
 		{ sheet: 'mythic-2', gap: 40, erode: -2.2, keep: [5, 18, 2, 23, 22, 24, 29, 33, 31, 38, 49, 16, 30, 7, 28, 17, 8, 34, 21, 46, 27, 25, 44, 15, 3, 19, 26, 14, 45, 48, 4, 32, 51, 0, 12, 6, 9, 20, 43, 11] }] },
 	// the two 3x3 dot grids and the dash groups were split into single dots by the gap rule: merged back. Each shape also appears rotated and rescaled.
-	memphis: { seed: 7, target: 100, gap: 16, fill: 44, noHollow: true,
+	memphis: { seed: 7, target: 200, sigma: 1.4, ink: 0.045, erode: 1.2, noHollow: true,
 		variants: [{ rot: 0, sc: 1 }, { rot: 70, sc: 0.78 }, { rot: -55, sc: 1.18 }, { rot: 150, sc: 0.92 }],
 		sheets: [{ sheet: 'memphis', legacy: true, gap: 40, keep: [16, 12, 23, 15, 7, 6, 37, 35, 2, 5, 45, 14, 30, 17, 21, 33, 22],
 			merge: [[45,47], [45,55], [45,58], [45,49], [45,54], [45,57], [45,61], [45,48], [46,60], [46,53], [46,59], [46,56], [46,50], [46,51], [46,52], [46,62], [37, 41], [37, 43], [38, 36], [38, 40], [38, 44], [39, 42]] }] },
-	city: { seed: 31, target: 73, gap: 16, fill: 46, sheets: [
+	city: { seed: 31, target: 92, sheets: [
 		{ sheet: 'city', gap: 40, erode: 0.5, keep: [2, 4, 1, 15, 9, 13, 3, 11, 0, 7, 14, 18, 12] },
 		{ sheet: 'city-2', gap: 40, erode: -2.2, keep: [6, 31, 20, 29, 37, 3, 7, 39, 10, 28, 40, 34, 44, 26, 13, 15, 14, 42, 22, 17, 12, 18, 16, 23, 32, 36, 46, 30, 45, 0, 4, 11, 27, 2, 38, 41, 21, 47, 48, 33, 24, 19, 25] },
 		{ sheet: 'science-2', gap: 40, erode: -2.2, keep: [45, 14, 21, 6, 22, 2, 9, 4] }] },
-	studio: { seed: 17, target: 81, gap: 16, fill: 46, sheets: [
+	studio: { seed: 17, sigma: 1.15, sheets: [
 		{ sheet: 'studio', gap: 40, keep: [12, 18, 14, 11, 1, 26, 9, 3, 21, 5, 17, 8] },
 		{ sheet: 'studio-2', gap: 40, erode: -1.8, keep: [0, 16, 28, 30, 4, 3, 21, 27, 29, 31, 10, 6, 40, 19, 15, 35, 33, 13, 14, 9, 36, 42, 34, 8, 25, 18, 24, 20, 2, 5, 22, 38, 26, 41, 1, 17, 7, 12, 32] },
 		{ sheet: 'city', gap: 40, erode: 0.9, keep: [18] },
 		{ sheet: 'city-2', gap: 40, erode: -1.8, keep: [19, 23, 2, 33, 46, 4, 14, 11] },
 		{ sheet: 'mythic-2', gap: 40, erode: -1.8, keep: [44] },
 		{ sheet: 'science-2', gap: 40, erode: -1.8, keep: [9] }] },
-	science: { seed: 41, target: 82, gap: 16, fill: 46, sheets: [
+	science: { seed: 41, sheets: [
 		{ sheet: 'science', gap: 40, keep: [8, 0, 14, 5, 17, 9, 1, 11, 2, 13, 22, 16, 10, 7, 3, 18] },
 		{ sheet: 'science-2', gap: 40, erode: THIN, keep: [6, 21, 1, 12, 23, 27, 16, 41, 22, 25, 36, 44, 37, 48, 38, 32, 15, 35, 31, 4, 43, 34, 10, 47, 3, 30, 5, 17, 8, 19, 13, 14, 26, 33, 20, 40, 45, 2, 11, 29, 18, 0, 7, 9] },
 		{ sheet: 'botanical-2', gap: 40, erode: THIN, keep: [5, 23, 36, 44] }] },
@@ -181,15 +181,18 @@ function debugSheet(id, cfg) {
 // (cell = CELL units, wrapping) is kept up to date; each step takes the roomiest hole, picks a motif, a rotation drawn
 // from ROT_MIX and a size drawn from SCALES, shrinks it until its footprint keeps GAP units clear of everything placed,
 // and stamps it. It stops when no hole bigger than `fill` (tile units) is left that anything fits into.
-const CELL = 5, FP_STEP = 4, DCAP = 150;
+const CELL = 5, FP_STEP = 4, DCAP = 170;
 let GAP = 24;
 const GW = Math.round(W / CELL), GH = Math.round(H / CELL);
-// Size multipliers (quantised, so a line-weight compensated copy of each motif exists per level) and how often each is drawn.
-const SCALES = [[0.66, 0.22], [0.86, 0.28], [1.1, 0.28], [1.45, 0.22]];
-const JITTER = 0.06; // each placement is also off its level by up to this much (line weight follows the level, so keep it small)
-const COMP = 1.0; // how much of the line-weight change caused by scaling is cancelled by an extra stroke
+// Size: a log-normal multiplier on the motif's base size (median 1, sigma SIGMA, clipped to SMIN..SMAX), like the spread of the Lucide sets
+// (smallest tenth ~0.4x the median, largest tenth ~1.6x). The line weight is held constant by a stroke set on each <use> (COMP = how much of
+// the change that scaling causes is cancelled), so it does not follow the size.
+const SIGMA = 0.9, SMIN = 0.38, SMAX = 2.0;
+const COMP = 1.0;
 // Rotation: most motifs lean at most ~45 degrees like the Telegram sets, a third are turned any way like the Lucide sets.
 const ROT_NEAR = 0.7, ROT_MAXDEG = 45;
+const OPTIONS = 8; // ways to fill a hole that are compared
+let INK_WANT = 0; // ink per 120-unit cell the finished tile should have, from cfg.ink (share of the tile)
 
 function fillPoly(pts, step, set) {
 	let y0 = Infinity, y1 = -Infinity;
@@ -220,8 +223,8 @@ function footprint(m) {
 function lineThickness(m) { const t = m.paths.filter((p) => !p.paper && !p.hollow && p.thick > 0).map((p) => p.thick).sort((a, b) => a - b); return t.length ? t[Math.floor(t.length / 2)] : 0; }
 
 function build(id, cfg) {
-	TARGET = cfg.target ?? 110; ERODE = cfg.erode ?? 0;
-	GAP = cfg.gap ?? 26; const fill = cfg.fill ?? 74, maxUses = cfg.maxUses ?? MAX_USES;
+	TARGET = cfg.target ?? 86; ERODE = cfg.erode ?? 0;
+	GAP = cfg.gap ?? 26; INK_WANT = (cfg.ink ?? 0.056) * W * H / 288; const fill = cfg.fill ?? 60, maxUses = cfg.maxUses ?? MAX_USES;
 	const all = [];
 	cfg.sheets.forEach((sh, si) => {
 		const { paths } = parseSheet(path.join(root, 'patterns-raw', sh.sheet + '.svg'), cfg.noHollow);
@@ -235,11 +238,11 @@ function build(id, cfg) {
 		m.small = maxd(m) < median * SMALL_FRACTION;
 		// every motif is normalised to the same on-tile size so a sheet's scale never matters; confetti keeps its relative size
 		m.norm = (TARGET * Math.min(1, Math.max(0.2, maxd(m) / median / 0.9))) / maxd(m);
-		m.t0 = lineThickness(m); m.ink = m.paths.reduce((s, p) => s + (p.paper || p.hollow ? 0 : p.ink || 0), 0) * m.norm * m.norm;
+		m.t0 = Math.min(lineThickness(m), 5 / m.norm); m.ink = m.paths.reduce((s, p) => s + (p.paper || p.hollow ? 0 : p.ink || 0), 0) * m.norm * m.norm;
 	}
 	// variants: every shape also appears resized, each variant counted (and use-limited) as its own motif
 	const pool = (cfg.variants ? all.flatMap((m) => cfg.variants.map((v, vi) => ({ ...m, vkey: `${m.idx}v${vi}`, norm: m.norm * v.sc }))) : all.map((m) => ({ ...m, vkey: m.idx })));
-	for (const m of pool) { m.fp = footprint(m); m.lv = Math.floor(rnd() * (SCALES.length - 1)); } // each motif only comes in two neighbouring size levels: fewer <g> copies in the file
+	for (const m of pool) { m.fp = footprint(m); }
 	const big = pool.filter((m) => !m.small), small = pool.filter((m) => m.small);
 
 	const wrapX = (x) => ((x % W) + W) % W, wrapY = (y) => ((y % H) + H) % H;
@@ -263,7 +266,8 @@ function build(id, cfg) {
 	const meanInk = all.reduce((s, m) => s + m.ink, 0) / all.length;
 	const localInk = (x, y) => { let s = 0; const gx = Math.floor(x / (W / INKC)), gy = Math.floor(y / (H / INKR)); for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) s += inkGrid[((gy + dy + INKR) % INKR) * INKC + ((gx + dx + INKC) % INKC)]; return s; };
 	const drawRot = () => (rnd() < ROT_NEAR ? (rnd() * 2 - 1) * ROT_MAXDEG : (rnd() * 2 - 1) * 180);
-	const drawScale = () => { let r = rnd(); for (let i = 0; i < SCALES.length; i++) { r -= SCALES[i][1]; if (r <= 0) return i; } return 1; };
+	const gauss = () => Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(2 * Math.PI * rnd());
+	const drawScale = () => Math.min(SMAX, Math.max(SMIN, Math.exp(gauss() * (cfg.sigma ?? SIGMA))));
 	const tryFit = (m, cx, cy, rot, flip, s, mind) => {
 		const a = (rot * Math.PI) / 180, co = Math.cos(a) * s, si = Math.sin(a) * s, out = [];
 		for (const [x, y] of m.fp.pts) {
@@ -290,25 +294,41 @@ function build(id, cfg) {
 		const lo = localInk(cx, cy), avg = placed.reduce((s, p) => s + p.m.ink * p.s * p.s, 0) / (INKC * INKR) * 9, pref = lo < avg ? -1 : 1;
 		const ob = order(big), minUse = ob.length ? use.get(ob[0].vkey) || 0 : 0;
 		let cands = [...ob.filter((m) => (use.get(m.vkey) || 0) <= minUse + 3).map((m) => [pref * m.ink * (0.8 + 0.4 * rnd()), m]).sort((a, b) => a[0] - b[0]).map((t2) => t2[1]).slice(0, 16), ...order(small).slice(0, 6)];
-		let done = false;
+		// gather up to OPTIONS ways to fill this hole (motif, rotation, size), keep the one that evens out the ink per 120-unit cell best
+		const options = [];
+		const cellInk = (px, py) => Math.floor(py / (H / INKR)) * INKC + Math.floor(px / (W / INKC));
+		const score = (o) => { // sum over the cells it touches of (ink after - wanted)^2 - (ink before - wanted)^2
+			const add = new Map(), each = (o.m.ink * o.s * o.s) / o.pts.length;
+			for (const [px, py] of o.pts) { const c = cellInk(px, py); add.set(c, (add.get(c) || 0) + each); }
+			let sc = 0; for (const [c, d] of add) sc += (inkGrid[c] + d - INK_WANT) ** 2 - (inkGrid[c] - INK_WANT) ** 2;
+			return sc;
+		};
 		for (const m of cands) {
-			const want = rnd() < 0.75 ? (pref < 0 ? m.lv + 1 : m.lv) : Math.min(m.lv + 1, Math.max(m.lv, drawScale())), flip = rnd() < 0.5 ? -1 : 1;
+			if (options.length >= OPTIONS) break;
+			const s0 = drawScale() * (pref < 0 ? 1.1 : 0.92), flip = rnd() < 0.5 ? -1 : 1;
+			let found = false;
 			for (const rot of [drawRot(), drawRot()]) {
-				for (let si = want; si >= m.lv && !done; si--) {
-					const lvl = SCALES[si][0], s = lvl * (1 + (rnd() * 2 - 1) * JITTER), r = m.fp.rmax * s;
-					if (r + GAP > hole + 18 && si > m.lv) continue; // clearly too big for this hole: skip to a smaller level
+				for (let s = s0, tries = 0; s >= SMIN && tries < 12 && !found; s *= 0.88, tries++) {
+					const r = m.fp.rmax * s;
+					if (r + GAP > hole + 18) continue; // clearly too big for this hole: try smaller
 					for (const [ox, oy] of [[0, 0], [6, 0], [-6, 0], [0, 6], [0, -6], [10, 10], [-10, -10], [10, -10], [-10, 10]]) {
 						const x = cx + ox, y = cy + oy, pts = tryFit(m, x, y, rot, flip, s, GAP);
 						if (!pts) continue;
-						stamp(pts.filter((_, i) => i % 2 === 0));
-						placed.push({ m, x: wrapX(x), y: wrapY(y), s, lvl, si, rot, flip, rad: r });
-						inkGrid[Math.floor(wrapY(y) / (H / INKR)) * INKC + Math.floor(wrapX(x) / (W / INKC))] += m.ink * s * s; use.set(m.vkey, (use.get(m.vkey) || 0) + 1); if (!at.has(m.vkey)) at.set(m.vkey, []); at.get(m.vkey).push({ x, y });
-						done = true; break;
+						options.push({ m, x, y, s, rot, flip, r, pts }); found = true; break;
 					}
 				}
-				if (done) break;
+				if (found) break;
 			}
-			if (done) break;
+		}
+		let done = false;
+		if (options.length) {
+			const o = options.map((q) => [score(q), q]).sort((p, q) => p[0] - q[0])[0][1];
+			stamp(o.pts.filter((_, i) => i % 2 === 0));
+			placed.push({ m: o.m, x: wrapX(o.x), y: wrapY(o.y), s: o.s, rot: o.rot, flip: o.flip, rad: o.r });
+			const each = (o.m.ink * o.s * o.s) / o.pts.length;
+			for (const [px, py] of o.pts) inkGrid[cellInk(px, py)] += each;
+			use.set(o.m.vkey, (use.get(o.m.vkey) || 0) + 1); if (!at.has(o.m.vkey)) at.set(o.m.vkey, []); at.get(o.m.vkey).push({ x: o.x, y: o.y });
+			done = true;
 		}
 		if (!done) { // nothing fits here: close the hole
 			holes++;
@@ -318,18 +338,33 @@ function build(id, cfg) {
 		}
 	}
 
-	// ---- output: motifs as <g> in <defs>, instantiated with <use>, composed inside one mask ----
-	// One <g> per (motif, size level): the stroke that thickens / shaves the line art is sized for that level so the line weight does not
-	// follow the scale (the sheets' lines scale with the motif, nature's stroke does not).
-	const gid = (p) => `m${p.m.idx}${p.m.vkey.slice(p.m.idx.length)}_${p.si}`;
-	const pathEl = (p, m, s) => {
-		if (p.paper) return `<path fill="#000" d="${p.d}"/>`;
-		if (p.hollow) return `<path fill="none" stroke="#fff" stroke-width="${(HOLLOW_LINE / (m.norm * s)).toFixed(1)}" stroke-linejoin="round" d="${p.d}"/>`;
-		const e = m.erode - COMP * m.t0 * m.norm * (1 - s); // > 0 shaves, < 0 thickens (tile units, at the motif's final size)
-		return Math.abs(e) > 0.05 ? `<path stroke="${e > 0 ? '#000' : '#fff'}" stroke-width="${(Math.abs(e) / (m.norm * s)).toFixed(1)}" stroke-linejoin="round" d="${p.d}"/>` : `<path d="${p.d}"/>`;
+	// ---- output: one <g> per motif in <defs>, instantiated with <use>, composed inside one mask ----
+	// Coordinates are made local to the motif's centre and rounded to whole sheet units (a sheet unit is ~0.1 tile unit). The stroke that
+	// thickens / shaves the line art, and the outline of a hollowed blob, is set on each <use> (the symbol's paths inherit it) and sized for that
+	// placement, so the line weight stays that of the sheet at its base size whatever the scale (nature's stroke does not follow the size either).
+	const num = (v) => String(Math.round(v)).replace(/^-0$/, '0');
+	const localD = (p, m) => {
+		const tok = p.d.match(/[MLCz]|-?\d+(?:\.\d+)?/g); let o = '', n = 0;
+		for (const k of tok) {
+			if (/[MLCz]/.test(k)) { o += k; n = 0; continue; }
+			const s = num(+k - (n % 2 === 0 ? Math.round(m.cx) : Math.round(m.cy)));
+			o += (n && !s.startsWith('-') ? ' ' : '') + s; n++;
+		}
+		return o;
 	};
+	const ids = new Map(), idOf = (m) => { if (!ids.has(m.idx)) ids.set(m.idx, "m" + ids.size.toString(36)); return ids.get(m.idx); };
+	const hollowMode = (m) => m.paths.some((p) => p.hollow);
+	const pathEl = (p, m) => p.paper ? `<path fill="#000" stroke="none" d="${localD(p, m)}"/>`
+		: p.hollow ? `<path fill="none" d="${localD(p, m)}"/>`
+		: hollowMode(m) ? `<path stroke="none" d="${localD(p, m)}"/>` : `<path d="${localD(p, m)}"/>`;
 	const defMap = new Map();
-	for (const p of placed) { const id2 = gid(p); if (!defMap.has(id2)) defMap.set(id2, `<g id="${id2}" transform="translate(${-p.m.cx.toFixed(1)} ${-p.m.cy.toFixed(1)})">${p.m.paths.map((q) => pathEl(q, p.m, p.lvl)).join('')}</g>`); }
+	for (const p of placed) { const k = idOf(p.m); if (!defMap.has(k)) defMap.set(k, `<g id="${k}">${p.m.paths.map((q) => pathEl(q, p.m)).join('')}</g>`); }
+	const strokeOf = (p) => {
+		const m = p.m, k = m.norm * p.s;
+		if (hollowMode(m)) return ` stroke="#fff" stroke-width="${(HOLLOW_LINE / k).toFixed(1)}"`;
+		const e = m.erode - COMP * m.t0 * m.norm * (1 - p.s); // > 0 shaves, < 0 thickens (tile units, at the placement's final size)
+		return Math.abs(e) > 0.1 ? ` stroke="${e > 0 ? '#000' : '#fff'}" stroke-width="${(Math.abs(e) / k).toFixed(1)}"` : '';
+	};
 	const uses = [];
 	let copies = 0;
 	for (const p of placed) {
@@ -338,16 +373,16 @@ function build(id, cfg) {
 			if (px + p.rad < 0 || px - p.rad > W || py + p.rad < 0 || py - p.rad > H) continue;
 			if (ox || oy) copies++;
 			const k = p.m.norm * p.s;
-			uses.push(`<use href="#${gid(p)}" transform="translate(${px.toFixed(1)} ${py.toFixed(1)}) rotate(${p.rot.toFixed(1)}) scale(${(k * p.flip).toFixed(4)} ${k.toFixed(4)})"/>`);
+			uses.push(`<use href="#${idOf(p.m)}" transform="translate(${px.toFixed(1)} ${py.toFixed(1)}) rotate(${p.rot.toFixed(1)}) scale(${(k * p.flip).toFixed(3)} ${k.toFixed(3)})"${strokeOf(p)}/>`);
 		}
 	}
 	// ink = white in the mask, paper fills = black (holes). One black rect through the mask is the only drawn element.
-	const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}"><defs>${[...defMap.values()].join('')}<mask id="ink" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#000"/><g fill="#fff">${uses.join('')}</g></mask></defs><rect width="${W}" height="${H}" fill="#000" mask="url(#ink)"/></svg>\n`;
+	const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}"><defs>${[...defMap.values()].join('')}<mask id="i" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#000"/><g fill="#fff" stroke-linejoin="round">${uses.join('')}</g></mask></defs><rect width="${W}" height="${H}" fill="#000" mask="url(#i)"/></svg>\n`;
 	fs.writeFileSync(path.join(OUT, `${id}.svg`), svg);
 	const cnt = new Map(); for (const p of placed) cnt.set(p.m.vkey, (cnt.get(p.m.vkey) || 0) + 1);
 	const sizes = placed.map((p) => 2 * p.rad), mean = sizes.reduce((a, b) => a + b, 0) / sizes.length, rots = placed.map((p) => p.rot);
 	const sd = (v) => { const m = v.reduce((a, b) => a + b, 0) / v.length; return Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / v.length); };
-	console.log(id, { distinct: cnt.size, maxUses: Math.max(...cnt.values()), placed: placed.length, wrapCopies: copies, sizeCv: +(sd(sizes) / mean).toFixed(2), rotSd: Math.round(sd(rots)), within35: +(rots.filter((r) => Math.abs(r) <= 35).length / rots.length).toFixed(2), closedHoles: holes, kb: Math.round(svg.length / 1024) });
+	console.log(id, { distinct: cnt.size, maxUses: Math.max(...cnt.values()), placed: placed.length, wrapCopies: copies, sizeCv: +(sd(sizes) / mean).toFixed(2), rotSd: Math.round(sd(rots)), within35: +(rots.filter((r) => Math.abs(r) <= 35).length / rots.length).toFixed(2), closedHoles: holes, inkEst: +(placed.reduce((a, p) => a + p.m.ink * p.s * p.s, 0) / (W * H)).toFixed(3), kb: Math.round(svg.length / 1024) });
 }
 
 const arg = process.argv[2] || 'all';

@@ -292,8 +292,9 @@ for (const [id, names] of stickersOnly ? [] : Object.entries(THEMES)) {
 //
 //   #viewbox W H
 //   #sym <id>
-//   P <fill> <stroke> <stroke width>|<path data>     fill/stroke: w white, k black (cuts the details out), n none
-//   #use <id> a b c d e f              one placement; the matrix already includes the symbol's own translate
+//   P <fill> <stroke> <stroke width>|<path data>     fill/stroke: w white, k black (cuts the details out), n none, i (stroke only) = the placement's
+//   #use <id> a b c d e f [w|k width]  one placement; the matrix already includes the symbol's own translate. The optional stroke colour and
+//                                      width (symbol units) are what pieces with stroke i use
 
 const STICKERS = ['cove', 'botanical', 'mythic', 'memphis', 'city', 'studio', 'science'];
 
@@ -316,7 +317,7 @@ function useMatrix(t) {
 function stickerTxt(svg) {
 	const out = ['#viewbox 1440 2960'];
 	const syms = new Map();
-	for (const g of svg.matchAll(/<g id="([^"]+)" transform="translate\(([-\d.e]+) ([-\d.e]+)\)">([\s\S]*?)<\/g>/g)) {
+	for (const g of svg.matchAll(/<g id="([^"]+)"(?: transform="translate\(([-\d.e]+) ([-\d.e]+)\)")?>([\s\S]*?)<\/g>/g)) {
 		const [, id, gx, gy, body] = g;
 		const paths = [...body.matchAll(/<path\s+(?:([^>]*?)\s+)?d="([^"]+)"\/>/g)];
 		const lines = [];
@@ -327,14 +328,14 @@ function stickerTxt(svg) {
 			const sw = /stroke-width="([\d.]+)"/.exec(attrs)?.[1] ?? '0';
 			const code = (c) => (c === '#000' ? 'k' : c === 'none' || c === undefined ? 'n' : 'w');
 			// No fill attribute: the group's white fill is inherited; no stroke attribute: no stroke.
-			lines.push(`P ${fill === undefined ? 'w' : code(fill)} ${stroke === undefined ? 'n' : code(stroke)} ${sw}|${d}`);
+			lines.push(`P ${fill === undefined ? 'w' : code(fill)} ${stroke === undefined ? 'i' : code(stroke)} ${sw}|${d}`);
 		}
-		syms.set(id, [+gx, +gy]);
+		syms.set(id, [+(gx ?? 0), +(gy ?? 0)]);
 		out.push(`#sym ${id}`, ...lines);
 	}
-	for (const u of svg.matchAll(/<use href="#([^"]+)" transform="([^"]+)"\/>/g)) {
+	for (const u of svg.matchAll(/<use href="#([^"]+)" transform="([^"]+)"(?: stroke="(#fff|#000)" stroke-width="([\d.]+)")?\/>/g)) {
 		const [gx, gy] = syms.get(u[1]);
-		out.push(`#use ${u[1]} ${mul(useMatrix(u[2]), [1, 0, 0, 1, gx, gy]).map((n) => Math.round(n * 10000) / 10000).join(' ')}`);
+		out.push(`#use ${u[1]} ${mul(useMatrix(u[2]), [1, 0, 0, 1, gx, gy]).map((n) => Math.round(n * 10000) / 10000).join(' ')}${u[3] ? ` ${u[3] === '#000' ? 'k' : 'w'} ${u[4]}` : ''}`);
 	}
 	return `${out.join('\n')}\n`;
 }
