@@ -297,8 +297,9 @@ func (h *Handler) ListChannels(w http.ResponseWriter, r *http.Request) {
 	}
 
 	resp := make([]ChannelResponse, 0, len(channels))
+	getUser := h.userMemo()
 	for _, ch := range channels {
-		resp = append(resp, h.toChannelResponse(ch, session.UserID))
+		resp = append(resp, h.toChannelResponseWith(ch, session.UserID, getUser))
 	}
 	next := ""
 	if hasMore && len(channels) > 0 {
@@ -1217,6 +1218,29 @@ func ChannelFromContext(ctx context.Context) *models.Channel {
 }
 
 func (h *Handler) toChannelResponse(ch *models.Channel, userID string) ChannelResponse {
+	return h.toChannelResponseWith(ch, userID, h.Store.GetUser)
+}
+
+// userMemo returns a GetUser that reads each user once. A channel list repeats the same people (the system account,
+// bots, friends in several groups) in every channel, so one request does one store read per distinct user, not one
+// per member per channel. It is for a single request and not safe for concurrent use.
+func (h *Handler) userMemo() func(string) (*models.User, error) {
+	type hit struct {
+		u   *models.User
+		err error
+	}
+	seen := map[string]hit{}
+	return func(id string) (*models.User, error) {
+		if c, ok := seen[id]; ok {
+			return c.u, c.err
+		}
+		u, err := h.Store.GetUser(id)
+		seen[id] = hit{u, err}
+		return u, err
+	}
+}
+
+func (h *Handler) toChannelResponseWith(ch *models.Channel, userID string, getUser func(string) (*models.User, error)) ChannelResponse {
 	lastMessageAt := ch.LastMessageAt
 	if lastMessageAt.IsZero() {
 		lastMessageAt = ch.CreatedAt
@@ -1256,7 +1280,7 @@ func (h *Handler) toChannelResponse(ch *models.Channel, userID string) ChannelRe
 		for _, m := range members {
 			memberIDs = append(memberIDs, m.UserID)
 			memberRoles[m.UserID] = m.Role
-			u, err := h.Store.GetUser(m.UserID)
+			u, err := getUser(m.UserID)
 			if err == nil {
 				memberNames[m.UserID] = u.Username
 				if u.IsSystem {
@@ -1266,7 +1290,7 @@ func (h *Handler) toChannelResponse(ch *models.Channel, userID string) ChannelRe
 				}
 				if u.IsBot() {
 					memberBots[m.UserID] = true
-					if _, parentName := h.parentOf(u); parentName != "" {
+					if _, parentName := h.parentOfWith(u, getUser); parentName != "" {
 						memberBotParents[m.UserID] = parentName
 					}
 				}
