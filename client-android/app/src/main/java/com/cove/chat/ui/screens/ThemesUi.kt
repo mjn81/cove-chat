@@ -65,6 +65,7 @@ import com.cove.chat.ui.components.AppLanguage
 import com.cove.chat.ui.components.ButtonSize
 import com.cove.chat.ui.components.ButtonVariant
 import com.cove.chat.ui.components.ChatBackgroundIds
+import com.cove.chat.ui.components.chatBackgroundLabel
 import com.cove.chat.ui.components.ChatBackgroundSettings
 import com.cove.chat.ui.components.CoveButton
 import com.cove.chat.ui.components.CoveDialog
@@ -292,7 +293,7 @@ fun ChatBackgroundSection() {
             ) {
                 Box(Modifier.fillMaxWidth().height(64.dp).clip(CoveShapes.md).chatBackgroundPattern(id, alpha = 0.12f))
                 Spacer(Modifier.height(Spacing.xs))
-                Text(if (id == "theme") "Theme" else id.replaceFirstChar { it.uppercase() }, color = if (on) c.textPrimary else c.textMuted, style = CoveType.label, maxLines = 1)
+                Text(chatBackgroundLabel(id), color = if (on) c.textPrimary else c.textMuted, style = CoveType.label, maxLines = 1)
             }
         }
     }

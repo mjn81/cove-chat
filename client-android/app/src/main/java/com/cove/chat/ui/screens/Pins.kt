@@ -90,9 +90,10 @@ internal fun PinnedListDialog(
     val c = CoveTheme.extendedColors
     CoveDialog(onDismiss = onDismiss, size = DialogSize.Sm, title = "All pinned messages") {
         if (pins.isEmpty()) {
-            Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
-                Text("No pinned messages", color = c.textMuted, fontSize = CoveType.body.fontSize)
-            }
+            com.cove.chat.ui.components.EmptyState(
+                title = "No pinned messages", message = "Pin a message to keep it handy.",
+                doodle = com.cove.chat.ui.doodles.Doodle.EmptyPins, modifier = Modifier.padding(vertical = 0.dp)
+            )
         } else {
             LazyColumn(Modifier.heightIn(max = 460.dp)) {
                 items(pins.size, key = { pins[it].messageId }) { i ->

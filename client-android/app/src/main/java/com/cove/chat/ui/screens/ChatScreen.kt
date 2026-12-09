@@ -1188,7 +1188,7 @@ fun ChatScreen(
                     pinEvents[m.id]?.forEach { p -> PinEventLine(nameOf(p.pinnedBy)) { jumpTo(p.messageId) } }
                 }
             }
-            item(key = "welcome") { if (isSaved) SavedEmptyState() else WelcomeHeader(title, isDm) }
+            item(key = "welcome") { if (isSaved) SavedEmptyState() else WelcomeHeader(title, isDm, channel?.members?.firstOrNull { it != me }, channel?.memberAvatars) }
         }
 
         // Jump to the first unread message while its divider is outside the view.
@@ -1589,12 +1589,12 @@ private fun SavedEmptyState() {
 
 /** Start-of-conversation banner ("Welcome to #general!"). */
 @Composable
-private fun WelcomeHeader(title: String, isDm: Boolean) {
+private fun WelcomeHeader(title: String, isDm: Boolean, peerId: String?, avatars: Map<String, String>?) {
     val c = CoveTheme.extendedColors
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 48.dp, bottom = 16.dp)) {
-        Box(Modifier.size(64.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)), contentAlignment = Alignment.Center) {
-            Text(if (isDm) "@" else "#", color = MaterialTheme.colorScheme.primary, fontSize = 30.sp, fontWeight = FontWeight.Medium)
-        }
+        // Like the web: a direct chat starts with the other person's avatar, a channel with the welcome illustration.
+        if (isDm && peerId != null) UserAvatar(peerId, size = 80.dp, avatarId = avatars?.get(peerId))
+        else if (!isDm) com.cove.chat.ui.doodles.DoodleImage(com.cove.chat.ui.doodles.Doodle.ChannelWelcome, paper = c.card, modifier = Modifier.width(176.dp))
         Spacer(Modifier.height(12.dp))
         Text(
             if (isDm) title else "Welcome to #$title!",

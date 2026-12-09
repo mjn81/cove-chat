@@ -118,7 +118,11 @@ fun DevicesPage() {
         }
 
         if (list != null && others.isEmpty()) {
-            EmptyState(title = "No other devices", message = "You're only signed in here.", icon = CoveIcons.Devices)
+            EmptyState(
+                title = "Your devices hold the keys",
+                message = "Messages are encrypted on this device. Add another device to read them there too.",
+                doodle = com.cove.chat.ui.doodles.Doodle.EncryptedDevices
+            )
         }
 
         if (others.isNotEmpty()) {

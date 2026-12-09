@@ -288,7 +288,8 @@ fun ConversationSearchDialog(
         } else if (empty && !(filter == SearchFilter.Explore && exploring)) {
             EmptyState(
                 title = "No conversations found",
-                message = if (query.trim().isNotEmpty()) "No matches found for \"${query.trim()}\". Try another query or explore public channels." else "You have no conversations in this category yet.",
+                message = if (query.trim().isNotEmpty()) "Try a different word or check the spelling." else "You have no conversations in this category yet.",
+                doodle = com.cove.chat.ui.doodles.Doodle.NoSearchResults,
                 actions = {
                     CoveButton("New Channel", onCreateNew, size = ButtonSize.Sm)
                 }

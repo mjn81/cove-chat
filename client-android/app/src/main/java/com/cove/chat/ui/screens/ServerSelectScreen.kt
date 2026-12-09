@@ -146,10 +146,10 @@ fun ServerSelectScreen(onServerConfigured: () -> Unit) {
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            com.cove.chat.ui.components.CoveMark(size = 72.dp)
+            com.cove.chat.ui.doodles.DoodleImage(com.cove.chat.ui.doodles.Doodle.Connect, maxWidth = 288.dp)
             Spacer(Modifier.height(16.dp))
             Text(
-                text = "Select a Server",
+                text = "Connect to a server",
                 color = c.textPrimary,
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Bold,
@@ -157,7 +157,7 @@ fun ServerSelectScreen(onServerConfigured: () -> Unit) {
             )
             Spacer(Modifier.height(8.dp))
             Text(
-                text = "Where are we heading today?",
+                text = "Enter your server's address to continue.",
                 color = c.textMuted,
                 fontSize = CoveType.body.fontSize,
                 textAlign = TextAlign.Center

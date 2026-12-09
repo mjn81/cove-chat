@@ -256,11 +256,10 @@ fun ChannelListScreen(
                 )
             } else {
                 if (visible.isEmpty() && archivedCount == 0 && loaded) {
-                    Text(
-                        "No conversations. Click + to start!",
-                        color = c.textMuted,
-                        fontSize = CoveType.label.fontSize,
-                        modifier = Modifier.align(Alignment.TopCenter).padding(top = 24.dp)
+                    com.cove.chat.ui.components.EmptyState(
+                        title = "No conversations yet", message = "Start one and it'll show up here.",
+                        doodle = com.cove.chat.ui.doodles.Doodle.EmptyConversations, paper = c.popover,
+                        modifier = Modifier.align(Alignment.TopCenter)
                     )
                 }
                 LazyColumn(Modifier.fillMaxSize()) {

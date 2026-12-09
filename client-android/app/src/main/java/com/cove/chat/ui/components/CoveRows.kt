@@ -279,15 +279,20 @@ fun EmptyState(
     modifier: Modifier = Modifier,
     message: String? = null,
     icon: ImageVector = CoveIcons.Search,
+    doodle: com.cove.chat.ui.doodles.Doodle? = null,
+    /** The surface the illustration sits on (its knock-out shapes take this colour); default the chat area. */
+    paper: Color = Color.Unspecified,
     actions: (@Composable RowScope.() -> Unit)? = null
 ) {
     val c = CoveTheme.extendedColors
     Column(modifier.fillMaxWidth().padding(vertical = 40.dp, horizontal = Spacing.lg), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.size(48.dp).clip(CoveShapes.lg).background(c.accent.copy(alpha = 0.6f)), contentAlignment = Alignment.Center) {
+        if (doodle != null) {
+            com.cove.chat.ui.doodles.DoodleImage(doodle, paper = if (paper == Color.Unspecified) c.chatCanvas else paper)
+        } else Box(Modifier.size(48.dp).clip(CoveShapes.lg).background(c.accent.copy(alpha = 0.6f)), contentAlignment = Alignment.Center) {
             Icon(icon, null, tint = c.textMuted, modifier = Modifier.size(24.dp))
         }
         Spacer(Modifier.size(Spacing.md))
-        Text(title, color = c.textPrimary, style = CoveType.label, fontWeight = FontWeight.SemiBold)
+        Text(title, color = c.textPrimary, style = CoveType.label, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
         if (message != null) {
             Spacer(Modifier.size(Spacing.xs))
             Text(message, color = c.textMuted, style = CoveType.caption, textAlign = TextAlign.Center)

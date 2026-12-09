@@ -44,7 +44,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /** Ids shared with the web client's `chatBackground` setting (`app.slice.ts`). */
-val ChatBackgroundIds = listOf("none", "animals", "space", "games", "sweets", "travel", "nature", "food", "music", "tech", "weather")
+val ChatBackgroundIds = listOf("none") + com.cove.chat.themes.ChatPatternIds
+
+/** Picker label of a pattern (translated through [t]); the Cove set is called "Coastal", like on the web. */
+fun chatBackgroundLabel(id: String): String = when (id) {
+    "theme" -> "Theme"
+    "cove" -> "Coastal"
+    else -> id.replaceFirstChar { it.uppercase() }
+}
 
 /** The chosen chat background id (persisted in `PreferencesManager.chatBackground`). */
 object ChatBackgroundSettings {
@@ -83,6 +90,8 @@ private object PatternTiles {
             val sy = h / vb[1].toFloat()
             val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(out)
+            // The Recraft sticker sets (cove, botanical, ...) are filled shapes with cut-outs, not Lucide strokes.
+            if (lines.getOrNull(1)?.startsWith("#sym") == true) { drawStickers(lines, canvas, sx, sy); return@runCatching out }
             val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 style = Paint.Style.STROKE
                 strokeCap = Paint.Cap.ROUND
@@ -110,6 +119,58 @@ private object PatternTiles {
         }.getOrNull()
         cachedId = id; cachedScale = scale; cached = bmp
         return bmp
+    }
+}
+
+/**
+ * Draws a sticker pattern (see `scripts/gen-chat-patterns.mjs`): every `#use` places a symbol's pieces under a matrix; a
+ * piece is filled and/or stroked in white, or in black, which cuts the details out of what is already drawn (the web
+ * renders the same shapes as a luminance mask).
+ */
+private fun drawStickers(lines: List<String>, canvas: Canvas, sx: Float, sy: Float) {
+    class Piece(val fill: Char, val stroke: Char, val width: Float, val path: Path)
+    val symbols = HashMap<String, MutableList<Piece>>()
+    var current: MutableList<Piece>? = null
+    val white = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFFFFFF.toInt() }
+    val clear = Paint(Paint.ANTI_ALIAS_FLAG).apply { xfermode = android.graphics.PorterDuffXfermode(PorterDuff.Mode.CLEAR) }
+    val m = FloatArray(9)
+    val matrix = Matrix()
+    val avg = (sx + sy) / 2f
+    for (i in 1 until lines.size) {
+        val line = lines[i]
+        when {
+            line.startsWith("#sym ") -> current = symbols.getOrPut(line.substring(5).trim()) { mutableListOf() }
+            line.startsWith("P ") -> {
+                val bar = line.indexOf('|')
+                val head = line.substring(2, bar).split(' ')
+                val path = runCatching { PathParser.createPathFromPathData(line.substring(bar + 1)) }.getOrNull() ?: continue
+                current?.add(Piece(head[0][0], head[1][0], head[2].toFloat(), path))
+            }
+            line.startsWith("#use ") -> {
+                val parts = line.split(' ')
+                val v = FloatArray(6) { parts[2 + it].toFloat() }
+                m[0] = v[0] * sx; m[1] = v[2] * sx; m[2] = v[4] * sx
+                m[3] = v[1] * sy; m[4] = v[3] * sy; m[5] = v[5] * sy
+                m[6] = 0f; m[7] = 0f; m[8] = 1f
+                matrix.setValues(m)
+                val k = kotlin.math.sqrt(kotlin.math.abs(v[0] * v[3] - v[1] * v[2])) * avg
+                for (p in symbols[parts[1]] ?: continue) {
+                    val path = Path(p.path).also { it.transform(matrix) }
+                    if (p.fill != 'n') {
+                        val paint = if (p.fill == 'k') clear else white
+                        paint.style = Paint.Style.FILL
+                        canvas.drawPath(path, paint)
+                    }
+                    if (p.stroke != 'n' && p.width > 0f) {
+                        val paint = if (p.stroke == 'k') clear else white
+                        paint.style = Paint.Style.STROKE
+                        paint.strokeJoin = Paint.Join.ROUND
+                        paint.strokeWidth = p.width * k
+                        canvas.drawPath(path, paint)
+                    }
+                }
+            }
+        }
     }
 }
 

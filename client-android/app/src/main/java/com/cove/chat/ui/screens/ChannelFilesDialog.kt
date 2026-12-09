@@ -259,7 +259,10 @@ private fun LazyListScope.filesFooter(sf: SharedFilesState) {
     item(key = "shared-footer") {
         val c = CoveTheme.extendedColors
         Column(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            if (!sf.loading && sf.shown.isEmpty() && !sf.failed) Text("No files here yet.", color = c.textMuted, fontSize = CoveType.label.fontSize)
+            if (!sf.loading && sf.shown.isEmpty() && !sf.failed) com.cove.chat.ui.components.EmptyState(
+                title = "No files here yet.", message = "Files, voice notes and media shared in this chat show up here.",
+                doodle = com.cove.chat.ui.doodles.Doodle.NoFiles, modifier = Modifier.padding(vertical = 0.dp)
+            )
             if (sf.failed) Text("Couldn't load the files.", color = c.textMuted, fontSize = CoveType.label.fontSize)
             if (sf.cursor != null) CoveButton("Load more", { sf.load(reset = false) }, variant = ButtonVariant.Ghost, size = ButtonSize.Sm, loading = sf.loading)
         }
@@ -286,7 +289,9 @@ private fun LazyListScope.linkItems(sf: SharedFilesState) {
         Column(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             if (sf.linkScanning) Text("Scanning messages…", color = c.textMuted, fontSize = CoveType.label.fontSize)
             if (sf.linkFailed) Text("Couldn't load the files.", color = c.textMuted, fontSize = CoveType.label.fontSize)
-            if (!sf.linkScanning && !sf.linkFailed && sf.links.isEmpty()) Text("No links shared in this chat yet.", color = c.textMuted, fontSize = CoveType.label.fontSize)
+            if (!sf.linkScanning && !sf.linkFailed && sf.links.isEmpty()) com.cove.chat.ui.components.EmptyState(
+                title = "No links shared in this chat yet.", doodle = com.cove.chat.ui.doodles.Doodle.NoFiles, modifier = Modifier.padding(vertical = 0.dp)
+            )
             if (!sf.linkScanning && !sf.linkComplete && !sf.linkFailed) {
                 CoveButton("Scan older messages", { sf.linkRun++ }, variant = ButtonVariant.Ghost, size = ButtonSize.Sm)
             }

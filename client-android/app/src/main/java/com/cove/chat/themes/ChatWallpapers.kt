@@ -40,10 +40,11 @@ object ChatWallpapers {
     /** The doodle pattern Cove and Telegram (and every other theme) show by default. */
     const val DEFAULT_PATTERN = "nature"
 
-    private val COVE_LIGHT = ChatWallpaper("36 36% 93%", listOf("12 52% 50%", "36 55% 50%", "326 40% 52%", "176 40% 42%"), 0.42)
-    private val COVE_DARK = ChatWallpaper("24 16% 6%", listOf("14 54% 44%", "38 55% 42%", "326 40% 44%", "176 42% 38%"), 0.34)
-    private val TELEGRAM_LIGHT = ChatWallpaper("104 30% 88%", listOf("128 40% 36%", "172 42% 36%", "96 40% 40%", "190 40% 40%"), 0.42)
-    private val TELEGRAM_DARK = ChatWallpaper("240 22% 8%", listOf("240 46% 52%", "276 42% 50%", "210 52% 48%", "310 40% 48%"), 0.32)
+    // Tidewater: three evenly weighted stops (0 / 50 / 100), verbatim from `client-web/.../chat-gradients.ts`.
+    private val COVE_LIGHT = ChatWallpaper("39 39% 93%", listOf("209 48% 42%", "254 34% 60%", "16 55% 60%"), 0.42)
+    private val COVE_DARK = ChatWallpaper("214 35% 8%", listOf("211 50% 46%", "254 36% 52%", "14 52% 54%"), 0.34)
+    private val TELEGRAM_LIGHT = ChatWallpaper("104 30% 88%", listOf("128 40% 36%", "184 42% 36%", "226 40% 46%"), 0.42)
+    private val TELEGRAM_DARK = ChatWallpaper("240 22% 8%", listOf("216 52% 48%", "262 44% 52%", "318 40% 50%"), 0.32)
 
     /** Hand-tuned wallpapers of the two themes that have one. */
     fun authored(themeId: String, mode: ThemeMode): ChatWallpaper? = when (themeId) {
@@ -68,57 +69,57 @@ object ChatWallpapers {
     fun forTheme(themeId: String, resolved: ResolvedTheme): ChatWallpaper =
         authored(themeId, resolved.mode) ?: deriveWallpaper(WallpaperTokens.of(resolved.tokens), resolved.mode, TUNING[themeId]?.get(resolved.mode))
 
-    /** The stroke-vs-base contrast the derived wallpapers aim for ("calm": clearly visible, never harsh). */
-    const val TARGET_CONTRAST = 1.5
+    /** The stroke-vs-base contrast the derived wallpapers aim for: light bases a little higher (as visible as Cove light). */
+    const val TARGET_CONTRAST_LIGHT = 1.75
+    const val TARGET_CONTRAST_DARK = 1.5
 
-    private val LIGHTNESS = mapOf(
-        ThemeMode.Light to listOf(47.0, 43.0, 39.0, 35.0, 51.0, 55.0),
-        ThemeMode.Dark to listOf(52.0, 56.0, 60.0, 48.0, 64.0, 44.0),
-    )
+    /** Opacities tried, in order, for the derived pattern. */
+    private val OPACITIES = listOf(0.4, 0.34, 0.28, 0.46, 0.52)
 
     private fun clampN(n: Double, lo: Double, hi: Double) = min(hi, max(lo, n))
 
     /**
-     * Derives a calm wallpaper from a theme's palette (port of `deriveWallpaper`): the primary hue, its two analogous
-     * neighbours and, last and far away in the corner, the complementary hue; saturation 38 to 52%; and a stroke
-     * lightness and opacity such that the strongest stroke reaches about 1.5:1 against the base without making the
-     * translucent date and unread pills harder to read than they are on the plain base.
+     * Derives a calm wallpaper from a theme's palette (port of `deriveWallpaper`): the primary hue, a neighbour 62
+     * degrees along and, last and far away in the corner, the complementary hue (three evenly weighted stops); saturation
+     * 38 to 52%; each stop gets the lightness at which it reaches the target contrast against the base, at the first
+     * opacity that leaves the translucent date and unread pills as readable as on the plain base.
      */
     fun deriveWallpaper(tokens: WallpaperTokens, mode: ThemeMode, tuning: WallpaperTuning? = null): ChatWallpaper {
         val (ph, ps) = ThemeColor.tripletToHsl(tokens.primary).let { it[0] to it[1] }
         val (lh, ls) = ThemeColor.tripletToHsl(tokens.link).let { it[0] to it[1] }
         val hue = tuning?.hue ?: if (ps >= 12) ph else if (ls >= 12) lh else 30.0
         val sat = clampN(if (ps >= 12) ps * 0.8 else 40.0, 38.0, 52.0)
-        val hues = listOf(hue, hue + 34, hue - 34, hue + 180).map { (it + 360) % 360 }
+        val hues = listOf(hue, hue + 62, hue + 180).map { (it + 360) % 360 }
         val base = tokens.background
         fun pixel(c: String, alpha: Double) = ThemeColor.over(c, base, alpha)
         fun pillText(px: String): Double {
             val card = tokens.card ?: return Double.POSITIVE_INFINITY
             val muted = tokens.mutedForeground ?: return Double.POSITIVE_INFINITY
-            return ThemeColor.contrast(muted, ThemeColor.over(card, px, 0.7))
+            return ThemeColor.contrast(muted, ThemeColor.over(card, px, 0.85))
         }
         val floor = min(4.5, pillText(base)) - 0.25
+        // The base decides, not the mode: a theme can sit on a dark base in light mode (and the other way round).
+        val lightBase = ThemeColor.contrast(base, "0 0% 0%") > ThemeColor.contrast(base, "0 0% 100%")
+        val target = if (lightBase) TARGET_CONTRAST_LIGHT else TARGET_CONTRAST_DARK
+
+        /** The lightness at which a stop of this hue reaches the target contrast against the base at this opacity. */
+        fun solve(h: Double, alpha: Double): String {
+            var lo = if (lightBase) 20.0 else 30.0
+            var hi = if (lightBase) 75.0 else 90.0
+            repeat(14) {
+                val mid = (lo + hi) / 2
+                val ratio = ThemeColor.contrast(pixel(ThemeColor.hslTriplet(h, sat, mid), alpha), base)
+                if ((ratio > target) == lightBase) lo = mid else hi = mid
+            }
+            return ThemeColor.hslTriplet(h, sat, (lo + hi) / 2)
+        }
 
         var best: ChatWallpaper? = null
-        var bestGap = Double.POSITIVE_INFINITY
-        for (light in LIGHTNESS.getValue(mode)) {
-            val fill = hues.map { ThemeColor.hslTriplet(it, sat, light) }
-            fun strongest(alpha: Double) = fill.maxOf { ThemeColor.contrast(pixel(it, alpha), base) }
-            val opacity: Double = tuning?.opacity ?: run {
-                var lo = 0.2
-                var hi = 0.6
-                repeat(12) {
-                    val mid = (lo + hi) / 2
-                    if (strongest(mid) < TARGET_CONTRAST) lo = mid else hi = mid
-                }
-                (((lo + hi) / 2) * 100).roundToInt() / 100.0
-            }
-            val ratio = strongest(opacity)
-            val readable = fill.minOf { pillText(pixel(it, opacity)) } >= floor
-            val candidate = ChatWallpaper(base, fill, opacity)
-            val gap = abs(ratio - TARGET_CONTRAST) + if (readable) 0 else 10
-            if (gap < bestGap) { best = candidate; bestGap = gap }
-            if (ratio in 1.15..1.8 && readable) return candidate
+        for (alpha in tuning?.opacity?.let { listOf(it) } ?: OPACITIES) {
+            val fill = hues.map { solve(it, alpha) }
+            val candidate = ChatWallpaper(base, fill, alpha)
+            if (best == null) best = candidate
+            if (fill.minOf { pillText(pixel(it, alpha)) } >= floor) return candidate
         }
         return best!!
     }
