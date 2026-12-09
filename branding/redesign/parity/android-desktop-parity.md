@@ -35,3 +35,5 @@ Reference: client-web at main (PRs #152-#184). Desktop's UI is client-web, so on
 | Window background before the web view paints | theme background | n/a | partial: fixed #0D131B, so light themes flashed dark | fixed: web reports its theme background (`SetWindowBackground`), the shell recolours the window and saves it for the next start |
 | Notification popup background | | n/a | fixed #0D131B (popup follows dark default) | left, popup is shown after the page paints |
 | Window title, about/splash, installer artwork | "Cove" | n/a | no splash, about dialog or installer artwork exists in the repo; wails.json points at build/appicon.* which are current | none |
+| Account banner default | empty = theme primary (Harbour Blue), 16 presets | mismatch: indigo #5865F2 default and Discord-first presets | n/a | fixed in SettingsPages (empty default, web presets) |
+| Layout direction | independent of the language (5507a902) | match: the setting applies immediately through LocalLayoutDirection; verified on device; DirectionTest covers the resolution | n/a | none |

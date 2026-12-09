@@ -72,7 +72,8 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 
 private val BannerPresets = listOf(
-    "#5865F2", "#57F287", "#FEE75C", "#ED4245", "#EB459E", "#00A8FC", "#E67E22", "#9B59B6", "#1ABC9C"
+    "#D9826A", "#C4624A", "#57F287", "#FEE75C", "#ED4245", "#EB459E", "#00A8FC", "#E67E22", "#9B59B6", "#1ABC9C",
+    "#2ECC71", "#E91E63", "#3498DB", "#34495E", "#4E5058", "#2B2D31"
 )
 
 private val StatusChoices = listOf(
@@ -110,7 +111,8 @@ fun AccountSettings(onLogout: () -> Unit) {
     var me by remember { mutableStateOf<AuthUser?>(null) }
     var username by remember { mutableStateOf(prefs.username.orEmpty()) }
     var customMsg by remember { mutableStateOf("") }
-    var banner by remember { mutableStateOf("#5865F2") }
+    // Empty means the theme default (Harbour Blue), like the web.
+    var banner by remember { mutableStateOf("") }
     var status by remember { mutableStateOf("auto") }
     var oldPassword by remember { mutableStateOf("") }
     var newPassword by remember { mutableStateOf("") }
@@ -131,7 +133,7 @@ fun AccountSettings(onLogout: () -> Unit) {
         me = u
         username = u.username
         customMsg = u.customMsg.orEmpty()
-        banner = u.bannerColor?.takeIf { it.isNotBlank() } ?: "#5865F2"
+        banner = u.bannerColor.orEmpty()
         status = u.statusPreference.ifBlank { "auto" }
         avatarId = u.avatarId?.takeIf { it.isNotBlank() }
         gallery = galleryOf(u.avatarId, u.avatarIds)
@@ -191,7 +193,7 @@ fun AccountSettings(onLogout: () -> Unit) {
     var showBanner by remember { mutableStateOf(false) }
     val dirty = me != null && (
         username.trim() != me?.username || customMsg.trim() != (me?.customMsg ?: "") ||
-            !banner.equals(me?.bannerColor?.takeIf { it.isNotBlank() } ?: "#5865F2", true)
+            !banner.equals(me?.bannerColor.orEmpty(), true)
         )
 
     fun save() {
@@ -201,7 +203,7 @@ fun AccountSettings(onLogout: () -> Unit) {
             val req = UpdateProfileRequest(
                 username = username.trim().takeIf { it != me?.username },
                 customMsg = customMsg.trim().takeIf { it != (me?.customMsg ?: "") },
-                bannerColor = banner.takeIf { !it.equals(me?.bannerColor ?: "#5865F2", true) }
+                bannerColor = banner.takeIf { it.isNotBlank() && !it.equals(me?.bannerColor.orEmpty(), true) }
             )
             api.updateProfile(req).fold(onSuccess = { apply(it); toast("Profile saved") }, onFailure = { error = it.message })
             saving = false
