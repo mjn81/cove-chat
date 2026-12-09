@@ -28,26 +28,28 @@ export const ProfileAvatar = ({
 
 	return (
 		<div className="group relative">
-			<div className="relative flex h-[72px] w-[72px] items-center justify-center overflow-hidden rounded-full border-[4px] border-card bg-background">
-				<Avatar userId={userId} avatarId={primaryId} size={72} />
-				{isUploading && (
-					<div className="absolute inset-0 z-10 flex items-center justify-center rounded-full bg-overlay/60">
-						<IconLoader size={24} className="animate-spin text-overlay-foreground" />
-					</div>
-				)}
-			</div>
+			{/* The avatar itself is the "change photo" target; nothing is drawn over the picture. */}
 			<button
 				type="button"
 				onClick={onPickFile}
-				className={cn(
-					'absolute inset-0 z-20 flex cursor-pointer items-center justify-center rounded-full bg-overlay/40 transition-opacity focus-visible:opacity-100 group-hover:opacity-100',
-					primaryId ? 'opacity-0' : 'opacity-100',
-				)}
+				className="relative flex h-20 w-20 cursor-pointer items-center justify-center overflow-hidden rounded-full border-[3px] border-card bg-background outline-none focus-visible:ring-2 focus-visible:ring-ring"
 				title={t('account.change_avatar')}
 				aria-label={t('account.change_avatar')}
 			>
-				<IconCamera size={20} className="text-overlay-foreground" />
+				<Avatar userId={userId} avatarId={primaryId} size={74} />
+				{isUploading && (
+					<span className="absolute inset-0 z-10 flex items-center justify-center rounded-full bg-overlay/60">
+						<IconLoader size={24} className="animate-spin text-overlay-foreground" />
+					</span>
+				)}
 			</button>
+			{/* Small round camera badge at the bottom-end corner, with the same cut-out ring. */}
+			<span
+				aria-hidden="true"
+				className="pointer-events-none absolute -bottom-0.5 -end-0.5 z-20 flex h-7 w-7 items-center justify-center rounded-full border-[3px] border-card bg-secondary text-foreground"
+			>
+				<IconCamera size={13} />
+			</span>
 			{primaryId && (
 				<>
 					<button
@@ -62,7 +64,7 @@ export const ProfileAvatar = ({
 					<button
 						type="button"
 						onClick={onRemovePrimary}
-						className="absolute -bottom-1 -end-1 z-30 cursor-pointer rounded-full border-2 border-card bg-destructive p-1 text-destructive-foreground hover:bg-destructive/90 opacity-0 transition focus-visible:opacity-100 group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100"
+						className="absolute -start-1 -top-1 z-30 cursor-pointer rounded-full border-2 border-card bg-destructive p-1 text-destructive-foreground hover:bg-destructive/90 opacity-0 transition focus-visible:opacity-100 group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100"
 						title={t('account.remove_photo')}
 						aria-label={t('account.remove_photo')}
 					>

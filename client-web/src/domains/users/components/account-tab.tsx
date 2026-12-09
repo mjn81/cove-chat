@@ -83,12 +83,13 @@ export const AccountTab = () => {
 
 			{/* Profile header: banner, avatar with the name beside it, extra photos. No card. */}
 			<header className="space-y-3">
-				<div>
+				{/* One card: the banner is its top, the avatar overlaps the banner's bottom edge and the name sits beside it. */}
+				<div className="overflow-hidden rounded-xl border border-border/60 bg-card">
 					<button
 						type="button"
 						onClick={() => setShowColorPicker((v) => !v)}
 						style={{ backgroundColor: profile.bannerColor || 'hsl(var(--primary))' }}
-						className="relative flex h-20 w-full cursor-pointer select-none items-start justify-end rounded-xl p-2 transition-colors"
+						className="relative flex h-24 w-full cursor-pointer select-none items-start justify-end rounded-none p-2 transition-colors"
 						title={t('settings.change_banner_color')}
 						aria-label={t('settings.change_banner_color')}
 					>
@@ -98,7 +99,7 @@ export const AccountTab = () => {
 						</span>
 					</button>
 
-					<div className="-mt-9 flex items-end gap-3 px-3">
+					<div className="-mt-10 flex items-start gap-4 px-4 pb-4">
 						<ProfileAvatar
 							userId={user.id}
 							primaryId={user.avatar_id}
@@ -107,12 +108,14 @@ export const AccountTab = () => {
 							onView={() => openViewer(photos.gallery.indexOf(user.avatar_id ?? ''))}
 							onRemovePrimary={() => user.avatar_id && photos.remove(user.avatar_id)}
 						/>
-						<div className="min-w-0 flex-1">
-							<div dir="auto" className="truncate text-base font-bold leading-tight text-foreground">
+						{/* Under the banner's edge, level with the lower half of the avatar. */}
+						<div className="min-w-0 flex-1 pt-[46px]">
+							<div dir="auto" className="truncate text-lg font-bold leading-tight text-foreground">
 								{user.username}
 							</div>
-							<bdi dir="ltr" className="block truncate text-xs text-muted-foreground">
-								~{user.domain}
+							<bdi dir="ltr" className="mt-0.5 block truncate text-sm text-muted-foreground">
+								@{user.username}
+								{user.domain ? ` · ${user.domain}` : ''}
 							</bdi>
 						</div>
 					</div>
