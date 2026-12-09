@@ -16,6 +16,8 @@ export interface EmptyStateProps {
 	description?: string;
 	/** Optional call to action, usually a `Button`. */
 	action?: React.ReactNode;
+	/** Hero treatment: the icon sits in a round tinted badge and the text is larger (the empty chat page). */
+	badge?: boolean;
 	className?: string;
 }
 
@@ -30,6 +32,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
 	title,
 	description,
 	action,
+	badge,
 	className,
 }) => (
 	<div
@@ -43,10 +46,15 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
 				<Illustration surface={surface} />
 			</div>
 		) : (
-			icon && <div className="text-muted-foreground [&_svg]:size-8">{icon}</div>
+			icon &&
+			(badge ? (
+				<div className="mb-2 flex size-14 items-center justify-center rounded-full bg-primary/[0.12] text-primary [&_svg]:size-7">{icon}</div>
+			) : (
+				<div className="text-muted-foreground [&_svg]:size-8">{icon}</div>
+			))
 		)}
-		<p className="text-sm font-semibold text-foreground">{title}</p>
-		{description && <p className="max-w-xs text-xs text-muted-foreground">{description}</p>}
+		<p className={cn('font-semibold text-foreground', badge ? 'text-base' : 'text-sm')}>{title}</p>
+		{description && <p className={cn('max-w-xs', badge ? 'text-sm text-[color-mix(in_srgb,hsl(var(--muted-foreground)),hsl(var(--foreground))_35%)]' : 'text-xs text-muted-foreground')}>{description}</p>}
 		{action && <div className="pt-2">{action}</div>}
 	</div>
 );
