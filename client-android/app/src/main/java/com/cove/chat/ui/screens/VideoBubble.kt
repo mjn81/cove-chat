@@ -81,6 +81,7 @@ import java.io.File
 fun VideoBubble(channelId: String, meta: FileMeta, keyVersion: Int = 0) = LtrMedia { VideoBubbleBody(channelId, meta, keyVersion) }
 
 @Composable
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 private fun VideoBubbleBody(channelId: String, meta: FileMeta, keyVersion: Int) {
     val c = CoveTheme.extendedColors
     val context = LocalContext.current
