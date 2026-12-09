@@ -166,6 +166,8 @@ class SeenLogicTest {
     @Test fun menuRowsAreTranslated() {
         assertEquals("هنوز دیده نشده", tr("fa", "Not seen yet"))
         assertEquals("Henüz görülmedi", tr("tr", "Not seen yet"))
+        assertEquals("دیده‌شده توسط Alice، Bob", tr("fa", "Seen by Alice, Bob"))
+        assertEquals("شاهدها Alice، Bob", tr("ar", "Seen by Alice, Bob"))
         assertEquals("Прочитали: Alice, Bob", tr("ru", "Seen by Alice, Bob"))
         assertEquals("امروز ساعت 02:32 PM دیده شد", tr("fa", "Seen today at 02:32 PM"))
         assertEquals("Dün 14:32'de görüldü", tr("tr", "Seen yesterday at 14:32"))

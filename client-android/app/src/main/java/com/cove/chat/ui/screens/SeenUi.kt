@@ -129,7 +129,7 @@ internal fun SeenMenuRow(row: SeenSheetRow, onDismiss: () -> Unit) {
                 row.readers.forEachIndexed { i, id ->
                     UserAvatar(
                         id, size = SEEN_MENU_AVATAR, avatarId = row.avatarOf(id),
-                        modifier = Modifier.padding(start = SEEN_MENU_STEP * i).border(1.dp, MaterialTheme.colorScheme.surface, CircleShape)
+                        modifier = Modifier.padding(start = SEEN_MENU_STEP * i).border(2.dp, MaterialTheme.colorScheme.surface, CircleShape)
                     )
                 }
             }
@@ -158,8 +158,8 @@ internal fun SeenReadersDialog(info: SeenLogic.Info, nameOf: (String) -> String,
 }
 
 private const val SEEN_AVATARS = 3
-private val SEEN_MENU_AVATAR = 16.dp
-private val SEEN_MENU_STEP = 10.dp
+private val SEEN_MENU_AVATAR = 22.dp
+private val SEEN_MENU_STEP = 15.4.dp
 
 /** The "N new messages" divider above the first unread message. */
 @Composable

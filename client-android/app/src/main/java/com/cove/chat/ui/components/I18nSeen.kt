@@ -95,8 +95,8 @@ internal val SeenPatterns: List<Pattern> = listOf(
     ),
     localizedPattern(
         Regex("Seen by (.+)"),
-        { m -> "دیده‌شده توسط ${m.groupValues[1]}" },
-        { m -> "شاهدها ${m.groupValues[1]}" },
+        { m -> "دیده‌شده توسط ${m.groupValues[1].replace(", ", "، ")}" },
+        { m -> "شاهدها ${m.groupValues[1].replace(", ", "، ")}" },
         { m -> "Прочитали: ${m.groupValues[1]}" },
         { m -> "${m.groupValues[1]} gördü" }
     ),
