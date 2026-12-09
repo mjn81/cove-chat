@@ -48,6 +48,9 @@ data class UserSummary(
     @SerialName("banner_color") val bannerColor: String? = null,
     /** True for bot accounts (they get a BOT badge). */
     @SerialName("is_bot") val isBot: Boolean = false,
+    /** Set on a sub-bot (a bot created by another bot): the parent bot's id and username ("via @parent"). */
+    @SerialName("parent_bot_id") val parentBotId: String? = null,
+    @SerialName("parent_username") val parentUsername: String? = null,
     /** True for an account of another server (federation); their address is `username@domain`. */
     @SerialName("is_remote") val isRemote: Boolean = false,
     /** On a direct message or small group's member list: when this member last read the chat (only if they share it with you). */
@@ -108,6 +111,8 @@ data class Channel(
     @SerialName("member_system") val memberSystem: Map<String, Boolean> = emptyMap(),
     /** Flags bot accounts among the members (BOT badge). */
     @SerialName("member_bots") val memberBots: Map<String, Boolean> = emptyMap(),
+    /** Maps a sub-bot member's id to the username of the bot that created it ("via @parent"). */
+    @SerialName("member_bot_parents") val memberBotParents: Map<String, String> = emptyMap(),
     /** The home server of each member (federation); members left out are on this server. */
     @SerialName("member_domains") val memberDomains: Map<String, String> = emptyMap(),
     /** Flags members whose account lives on another server (the `@domain` badge). */

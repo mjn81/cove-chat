@@ -29,6 +29,7 @@ import { IconBell, IconBellOff, IconCheck, IconChevronLeft, IconChevronRight, Ic
 import { ReportDialog } from '@/domains/reports/components/report-dialog';
 import { canReportUser } from '@/domains/reports/utils/reports';
 import { useChannelStore } from '@/store/store';
+import { BotBadge } from '@/domains/bots/components/bot-badge';
 
 interface UserProfileModalProps {
 	userId: string | null;
@@ -87,7 +88,7 @@ const ActionLine: React.FC<{
 );
 
 export const UserProfileModal: React.FC<UserProfileModalProps> = ({
-	userId,
+	userId: openedUserId,
 	channelId,
 	open,
 	onOpenChange,
@@ -105,6 +106,9 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 	const { startVoice, callsBlocked } = useVoiceChat();
 	const liveDm = useChannelStore((state) => (dmChannel ? state.channels.find((c) => c.id === dmChannel.id) ?? dmChannel : undefined));
 
+	// A sub-bot's "via @parent" link opens the parent bot's profile in place; it resets when another profile is opened.
+	const [parentId, setParentId] = useState<{ from: string | null; id: string } | null>(null);
+	const userId = parentId && parentId.from === openedUserId ? parentId.id : openedUserId;
 	const [targetUser, setTargetUser] = useState<User | null>(null);
 	const [isLoading, setIsLoading] = useState(false);
 	const [activePhotoIndex, setActivePhotoIndex] = useState(0);
@@ -318,7 +322,19 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 							</div>
 						)}
 
-						<h2 className="mt-2 max-w-full truncate text-xl font-semibold text-foreground">{username}</h2>
+						<div className="mt-2 flex max-w-full items-center justify-center gap-2">
+							<h2 className="truncate text-xl font-semibold text-foreground">{username}</h2>
+							{targetUser?.is_bot && (
+								<BotBadge
+									parent={targetUser.parent_username}
+									onParentClick={
+										targetUser.parent_bot_id
+											? () => setParentId({ from: openedUserId, id: targetUser.parent_bot_id as string })
+											: undefined
+									}
+								/>
+							)}
+						</div>
 						<p className={cn('text-sm', statusKey === 'online' ? 'text-success' : 'text-muted-foreground')} data-testid="profile-status">
 							{t(`status.${statusKey}`)}
 						</p>

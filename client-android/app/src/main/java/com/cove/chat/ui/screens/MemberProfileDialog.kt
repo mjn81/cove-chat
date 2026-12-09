@@ -210,6 +210,10 @@ fun MemberProfileDialog(
             Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
                     Text(username, color = c.textPrimary, fontSize = 22.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                    if (profile?.isBot == true) {
+                        Spacer(Modifier.width(8.dp))
+                        com.cove.chat.ui.components.BotBadge(parent = profile?.parentUsername)
+                    }
                     if (remoteDomain != null) {
                         Spacer(Modifier.width(8.dp))
                         com.cove.chat.ui.components.RemoteBadge(remoteDomain)

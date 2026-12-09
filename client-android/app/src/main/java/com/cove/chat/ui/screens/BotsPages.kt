@@ -38,6 +38,7 @@ import com.cove.chat.CoveApp
 import com.cove.chat.bots.Bot
 import com.cove.chat.bots.BotLogic
 import com.cove.chat.bots.BotScopes
+import com.cove.chat.bots.SubBotLogic
 import com.cove.chat.bots.ChannelBot
 import com.cove.chat.bots.ChannelCommand
 import com.cove.chat.bots.CreateBotRequest
@@ -72,6 +73,18 @@ private fun copyToClipboard(context: Context, label: String, value: String) {
     val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
     cm.setPrimaryClip(ClipData.newPlainText(label, value))
     I18nToast.make(context, "Copied", Toast.LENGTH_SHORT).show()
+}
+
+@Composable
+private fun BotListRow(bot: Bot, onClick: () -> Unit) {
+    CoveListRow(
+        title = bot.username,
+        subtitle = statusLine(bot),
+        titleBadge = { BotBadge(parent = bot.parentUsername) },
+        onClick = onClick,
+        contentPadding = PaddingValues(vertical = Spacing.sm),
+        leading = { UserAvatar(bot.id, size = 40.dp, avatarId = bot.avatarId) }
+    )
 }
 
 private fun statusLine(b: Bot): String = listOf(
@@ -116,22 +129,19 @@ fun BotsSettings() {
         CoveButton("Create bot", onClick = { creating = true }, enabled = p?.canCreate == true)
         if (p != null && p.enabled && !p.canCreate) {
             Text(
-                if (p.maxPerUser > 0 && p.items.size >= p.maxPerUser && !all) "You have reached the limit of ${p.maxPerUser} bots." else "Only server admins can create bots on this server.",
+                if (p.maxPerUser > 0 && SubBotLogic.ownCount(p.items) >= p.maxPerUser && !all) "You have reached the limit of ${p.maxPerUser} bots." else "Only server admins can create bots on this server.",
                 color = c.textMuted, fontSize = CoveType.caption.fontSize
             )
         }
         if (isAdmin) CoveSwitchRow("Show every bot on the server", all, onChange = { all = it })
         if (loading && p == null) CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(24.dp))
         if (p != null && p.items.isEmpty()) EmptyState(icon = CoveStyledIcons.Bot, title = "You have no bots yet.")
-        p?.items?.forEach { bot ->
-            CoveListRow(
-                title = bot.username,
-                subtitle = statusLine(bot),
-                titleBadge = { BotBadge() },
-                onClick = { managing = bot },
-                contentPadding = PaddingValues(vertical = Spacing.sm),
-                leading = { UserAvatar(bot.id, size = 40.dp, avatarId = bot.avatarId) }
-            )
+        SubBotLogic.group(p?.items.orEmpty()).forEach { group ->
+            BotListRow(group.bot, onClick = { managing = group.bot })
+            if (group.subs.isNotEmpty()) Column(Modifier.padding(start = 24.dp), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                Text("Sub-bots (${group.subs.size})", color = c.textMuted, fontSize = CoveType.caption.fontSize, fontWeight = FontWeight.Bold)
+                group.subs.forEach { sub -> BotListRow(sub, onClick = { managing = sub }) }
+            }
         }
     }
 
@@ -288,7 +298,7 @@ private fun ManageBotDialog(bot: Bot, onDismiss: () -> Unit, onChanged: () -> Un
         }
     )
     if (confirmDelete) CoveConfirmDialog(
-        title = "Delete bot", message = "Delete ${bot.username}? It is removed from every channel and its token stops working. Its past messages stay.",
+        title = "Delete bot", message = SubBotLogic.deleteMessage(bot),
         confirmLabel = "Delete bot", destructive = true, onDismiss = { confirmDelete = false },
         onConfirm = {
             confirmDelete = false
@@ -344,7 +354,7 @@ fun ChannelBotsSection(channel: Channel, isAdmin: Boolean) {
         CoveListRow(
             title = cb.bot.username,
             subtitle = (cb.scopes.map(::scopeTitle).joinToString(" · ")) + if (cmds.isNotEmpty()) "\n" + cmds.joinToString(" ") { "/${it.name}" } else "",
-            titleBadge = { BotBadge() },
+            titleBadge = { BotBadge(parent = cb.bot.parentUsername) },
             contentPadding = PaddingValues(vertical = Spacing.xs),
             leading = { UserAvatar(cb.bot.id, size = 32.dp, avatarId = cb.bot.avatarId) },
             trailing = if (isAdmin) ({ CoveIconButton(CoveStyledIcons.Close, "Remove ${cb.bot.username}", { removing = cb.bot }, size = 44.dp, iconSize = 18.dp) }) else null
@@ -411,7 +421,7 @@ private fun InstallBotDialog(channelId: String, onDismiss: () -> Unit, onInstall
                 CoveTextField(query, { query = it }, placeholder = "Search public bots")
                 list.forEach { b ->
                     CoveListRow(
-                        title = b.username, subtitle = b.description.ifBlank { null }, titleBadge = { BotBadge() },
+                        title = b.username, subtitle = b.description.ifBlank { null }, titleBadge = { BotBadge(parent = b.parentUsername) },
                         onClick = { picked = b }, contentPadding = PaddingValues(vertical = Spacing.xs),
                         leading = { UserAvatar(b.id, size = 32.dp, avatarId = b.avatarId) }
                     )
@@ -419,7 +429,7 @@ private fun InstallBotDialog(channelId: String, onDismiss: () -> Unit, onInstall
                 if (list.isEmpty()) Text("No bots found.", color = c.textMuted, fontSize = CoveType.label.fontSize)
             } else {
                 CoveListRow(
-                    title = bot.username, subtitle = bot.description.ifBlank { null }, titleBadge = { BotBadge() },
+                    title = bot.username, subtitle = bot.description.ifBlank { null }, titleBadge = { BotBadge(parent = bot.parentUsername) },
                     contentPadding = PaddingValues(vertical = Spacing.xs), leading = { UserAvatar(bot.id, size = 32.dp, avatarId = bot.avatarId) },
                     trailing = { CoveIconButton(CoveStyledIcons.Close, "Choose another bot", { picked = null }, size = 44.dp, iconSize = 18.dp) }
                 )

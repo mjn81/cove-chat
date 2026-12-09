@@ -87,6 +87,8 @@ type ChannelResponse struct {
 	MemberSystem map[string]bool `json:"member_system,omitempty"`
 	// MemberBots flags bot accounts among the members (clients show a BOT badge).
 	MemberBots  map[string]bool `json:"member_bots,omitempty"`
+	// MemberBotParents maps a sub-bot member's id to the username of the bot that created it (clients show "via @parent").
+	MemberBotParents map[string]string `json:"member_bot_parents,omitempty"`
 	MemberRoles map[string]int  `json:"member_roles,omitempty"`
 	// FederatedDomain is set on a direct message with a user of another server; MemberRemote flags that member.
 	// FederatedDomains lists the other servers a channel is shared with (this server is its home).
@@ -174,6 +176,9 @@ type UserResponse struct {
 	ServerRole string `json:"server_role,omitempty"`
 	// IsBot marks bot accounts; clients show a BOT badge next to the name.
 	IsBot bool `json:"is_bot,omitempty"`
+	// ParentBotID and ParentUsername are set on a sub-bot (a bot created by another bot); clients show "via @parent".
+	ParentBotID    string `json:"parent_bot_id,omitempty"`
+	ParentUsername string `json:"parent_username,omitempty"`
 	// IsRemote marks a user of another server: their address is name@domain.
 	IsRemote bool `json:"is_remote,omitempty"`
 }

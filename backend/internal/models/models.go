@@ -47,6 +47,8 @@ type User struct {
 	Kind string `json:"kind,omitempty"`
 	// OwnerID is the account that created the bot (bots only).
 	OwnerID string `json:"owner_id,omitempty"`
+	// ParentBotID is set on a sub-bot: the id of the bot that created it (bots only).
+	ParentBotID string `json:"parent_bot_id,omitempty"`
 
 	// The fields below are only set on a remote account (Kind UserKindRemote): a local record standing for a user of
 	// another server, whose server is Domain. It has no password, cannot sign in and holds no server role.

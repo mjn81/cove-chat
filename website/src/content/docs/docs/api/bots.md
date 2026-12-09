@@ -25,7 +25,7 @@ Access tiers (see the RBAC table in the backend rules): `Authorization: Bot` is 
 
 ## 2. Getting a bot
 
-Who may create bots is an admin setting, **`bots.creation`**: `admins` (default, server admins and the owner), `users` (every signed-in account) or `disabled`. `bots.enabled` switches the whole API off, `bots.max_per_user` (default 5) caps the bots per account, `bots.rate_limit_rps` (default 25) is the per-token request rate, and `bots.webhook_allow_private` (owner only, default off) lets webhooks target private addresses.
+Who may create bots is an admin setting, **`bots.creation`**: `admins` (default, server admins and the owner), `users` (every signed-in account) or `disabled`. `bots.enabled` switches the whole API off, `bots.max_per_user` (default 5) caps the bots per account, `bots.max_sub_bots_per_bot` (default 5, 0 = off) caps the [sub-bots](#12-sub-bots) one bot may create, `bots.rate_limit_rps` (default 25) is the per-token request rate, and `bots.webhook_allow_private` (owner only, default off) lets webhooks target private addresses.
 
 ```http
 POST /api/bots            (signed in)
@@ -129,6 +129,7 @@ All under `Authorization: Bot`. `{id}` is a channel id.
 | `GET /api/bots/me/channels/{id}/members` | `members.read` | members (paged) |
 | `PUT` / `DELETE /api/bots/me/channels/{id}/keyboard` | `messages.send` | show or remove the action menu |
 | `POST /api/bots/me/dm` | contact | open a DM with a user who used the bot |
+| `POST` / `GET /api/bots/me/sub-bots`, `GET` / `PATCH` / `DELETE /api/bots/me/sub-bots/{id}`, `POST /api/bots/me/sub-bots/{id}/token` | - | create, list, change, delete and re-token the bot's own [sub-bots](#12-sub-bots) |
 | `POST /api/interactions/{id}/{token}/callback` | token | answer an interaction |
 
 Management (a person's session; the bot's owner or a server admin): `POST/GET /api/bots`, `POST /api/bots/{id}/start` (any signed-in person, public bots), `GET/PATCH/DELETE /api/bots/{id}`, `POST /api/bots/{id}/token`, `GET /api/bots/discover` (public bots), `GET /api/channels/{id}/bots`, `PUT/DELETE /api/channels/{id}/bots/{bot_id}`. Used by the web client: `GET /api/channels/{id}/commands`, `GET /api/channels/{id}/keyboards`, `POST /api/channels/{id}/interactions`.
@@ -197,9 +198,36 @@ Cove's encryption is **server-trusted**: channel keys are generated, wrapped by 
 - **A bot never receives a channel key.** It sends and receives **plaintext over TLS** and the server encrypts and decrypts with the channel key on its behalf, only for channels the bot is installed in (or a DM opened with it) and only what its scopes allow. Bot SDKs therefore need no cryptography.
 - **What the owner of a bot can read.** Whoever runs the bot sees the plaintext of every message the install lets it see, and so does the server that hosts the bot if it uses webhooks. Install only bots you trust; the install dialog says so. Without `messages.read` a bot sees only what is addressed to it.
 - **Whispers never include bots.** Whisper chats are end-to-end encrypted between two friends; the relay is not reachable from bot endpoints and bots cannot be befriended. The bot gateway never carries presence, keys or ciphertext.
-- **Logs** hold bot ids, channel ids and event types only, never message text, tokens or webhook secrets. Audit entries (`bot.create`, `bot.delete`, `bot.rotate_token`, `bot.disable`, `bot.enable`, `bot.install`, `bot.uninstall`, `bot.webhook_set`) never contain a secret.
+- **Logs** hold bot ids, channel ids and event types only, never message text, tokens or webhook secrets. Audit entries (`bot.create`, `bot.delete`, `bot.sub_create`, `bot.sub_delete`, `bot.rotate_token`, `bot.disable`, `bot.enable`, `bot.install`, `bot.uninstall`, `bot.webhook_set`) never contain a secret.
 - Deleting a bot removes its account, installs, commands and keyboard; its past messages stay in the history.
 
 ## 11. Compatibility
 
-`bots` is a capability: clients hide bot UI without it and servers without it simply lack the routes. `member_bots` (channel) and `is_bot` (users) are optional additive fields; the `bot` message type and the `keyboard_update` event are ignorable by older clients per the additive-change rules. Android and desktop-native clients do not render buttons or the action menu yet (the desktop app gets the web UI).
+`bots` is a capability: clients hide bot UI without it and servers without it simply lack the routes. `member_bots` (channel), `is_bot` (users) and the sub-bot fields `member_bot_parents`, `parent_bot_id`, `parent_username`, `sub_bot_count` are optional additive fields; the `bot` message type and the `keyboard_update` event are ignorable by older clients per the additive-change rules. Android and desktop-native clients do not render buttons or the action menu yet (the desktop app gets the web UI).
+
+## 12. Sub-bots
+
+A bot can create bots of its own, called **sub-bots**, with its own token (`Authorization: Bot <token>`). This is for bots that run a fleet of helpers, for example one bot per team or per tenant.
+
+| Route | Purpose |
+|---|---|
+| `POST /api/bots/me/sub-bots` | create one: `{ "username": "helperbot", "description": "…", "avatar_id": "…" }` (`name` is accepted instead of `username`; description and avatar are optional). Returns `201 { "bot": {…}, "token": "<id>.<secret>" }`. **The token is shown once.** |
+| `GET /api/bots/me/sub-bots` | list the bot's own sub-bots (paged; `can_create` and `max_sub_bots_per_bot` say whether another may be made) |
+| `GET` / `PATCH` / `DELETE /api/bots/me/sub-bots/{id}` | read, change (description, avatar) or delete one of its own sub-bots |
+| `POST /api/bots/me/sub-bots/{id}/token` | regenerate a sub-bot's token; the old one stops working at once and the sub-bot's gateway connections close |
+
+Another bot's sub-bot, or any bot that is not a sub-bot of the caller, answers **404** on these routes.
+
+**Limit.** The admin setting **`bots.max_sub_bots_per_bot`** (0-50, default 5) caps the sub-bots of one bot. `0` turns sub-bot creation off. Creating beyond the limit, or with the setting at 0, answers **409** with the error code **`sub_bot_limit`**. Sub-bots count toward their parent's limit and **not** toward the owner's `bots.max_per_user`.
+
+**One level only.** A sub-bot cannot create bots: it gets **403** with the code **`sub_bot_nesting`**.
+
+**Policy.** Sub-bot creation needs the Bot API to be on (`bots.enabled`) and `bots.creation` not to be `disabled`. If creation is restricted to admins (`bots.creation = admins`), a bot whose owner is not an admin may still create sub-bots whenever `bots.max_sub_bots_per_bot` is above 0: raising that setting is the admin's opt-in.
+
+**Ownership.** A sub-bot is owned by the person who owns its parent. It appears in that person's **Settings > Bots**, grouped under the parent, who can manage it there like any bot (token, disable, delete). Server admins see every sub-bot, with its parent, in the all-bots list. Bot objects carry `parent_bot_id` and `parent_username` (empty for an ordinary bot) and `sub_bot_count` (on a parent).
+
+**Deleting.** Deleting a bot, by its owner, an admin, or by deleting the owner's account, deletes its sub-bots too (the web and Android confirmation says how many). A bot deleting one of its own sub-bots removes just that one.
+
+**Tagging.** Wherever a bot shows the **BOT** badge (message header, member list, profile, @mention suggestions, Bots settings), a sub-bot shows the badge plus a small **via @parent** label; the profile also links to the parent bot's profile. The label comes from `parent_bot_id` and `parent_username` in the user payloads (`GET /api/users/{id}`, search, channel member lists) and from `member_bot_parents` (member id to parent username) on a channel.
+
+**Audit.** `bot.sub_create` (actor: the parent bot) and `bot.sub_delete` (actor: the parent bot, the owner or an admin) are written to the audit log, no secret included; `bot.rotate_token` covers regeneration. The example bot (`examples/bot-go`) has a `/spawn <name>` command that creates a sub-bot and replies with its username only, keeping the token out of the chat.

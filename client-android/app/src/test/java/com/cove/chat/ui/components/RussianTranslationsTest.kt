@@ -97,6 +97,7 @@ class RussianTranslationsTest {
             "Block bob? It can no longer message you or be started until you unblock it.", "bob blocked", "5 commands",
             "bob is offline right now. It will answer when it is back.", "Manage bob", "Remove bob from this channel?", "Remove bob",
             "Delete bob? It is removed from every channel and its token stops working. Its past messages stay.",
+            "Delete bob? It is removed from every channel and its token stops working. Its sub-bots are deleted too (2). Its past messages stay.", "via @bob", "Sub-bots (2)",
             "bob is offline and cannot answer right now.", "In 5 channels", "You have reached the limit of 5 bots.",
             "Missing value for \"x\".", "\"x\" has an invalid value.", "Unexpected value \"x\".", "\"x\" must be one of its listed choices.", "Messages are deleted after 30 days", "12.5 KB/s", "30 ms",
             "On another server: b.fed.test", "Look this person up on b.fed.test", "Delivered to b.fed.test",

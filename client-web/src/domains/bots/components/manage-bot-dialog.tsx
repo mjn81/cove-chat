@@ -14,6 +14,7 @@ import { SettingRow } from '@/components/setting-row';
 import { errorText } from '../hooks/use-bot-interaction';
 import { useDeleteBot, useRotateBotToken, useUpdateBot } from '../hooks/use-bots';
 import type { Bot } from '../types/bots.types';
+import { deleteBotMessage } from '../utils/sub-bots';
 
 interface ManageBotDialogProps {
 	bot: Bot | null;
@@ -162,7 +163,7 @@ export function ManageBotDialog({ bot, onClose, onSecret }: ManageBotDialogProps
 				onClose={() => setConfirmDelete(false)}
 				onConfirm={doDelete}
 				title={t('bots.manage.delete')}
-				message={t('bots.manage.delete_confirm', { name: bot.username })}
+				message={deleteBotMessage(bot, t)}
 				confirmText={t('bots.manage.delete')}
 				variant="danger"
 			/>

@@ -236,4 +236,26 @@ internal val BotsPatterns: List<Pattern> = listOf(
         { m -> "Значение «${m.groupValues[1]}» должно быть одним из перечисленных вариантов." },
         { m -> "“${m.groupValues[1]}” listelenen seçeneklerden biri olmalıdır." },
     ),
+    // Sub-bots: bots created by another bot.
+    localizedPattern(
+        Regex("via @(.+)"),
+        { m -> "از طریق ${ltr("@" + m.groupValues[1])}" },
+        { m -> "عبر ${ltr("@" + m.groupValues[1])}" },
+        { m -> "через ${ltr("@" + m.groupValues[1])}" },
+        { m -> "${ltr("@" + m.groupValues[1])} üzerinden" },
+    ),
+    localizedPattern(
+        Regex("Sub-bots \\((\\d+)\\)"),
+        { m -> "زیرربات‌ها (${m.groupValues[1]})" },
+        { m -> "الروبوتات الفرعية (${m.groupValues[1]})" },
+        { m -> "Дочерние боты (${m.groupValues[1]})" },
+        { m -> "Alt botlar (${m.groupValues[1]})" },
+    ),
+    localizedPattern(
+        Regex("Delete (.+)\\? It is removed from every channel and its token stops working\\. Its sub-bots are deleted too \\((\\d+)\\)\\. Its past messages stay\\.", RegexOption.DOT_MATCHES_ALL),
+        { m -> "${m.groupValues[1]} حذف شود؟ از همهٔ کانال‌ها برداشته می‌شود و توکن آن از کار می‌افتد. زیرربات‌های آن هم حذف می‌شوند (${m.groupValues[2]}). پیام‌های گذشتهٔ آن می‌مانند." },
+        { m -> "هل تريد حذف ${m.groupValues[1]}؟ تتم إزالته من كل القنوات ويتوقف رمزه عن العمل. تُحذف أيضًا روبوتاته الفرعية (${m.groupValues[2]}). تبقى رسائله السابقة." },
+        { m -> "Удалить ${m.groupValues[1]}? Бот будет убран из всех каналов, а его токен перестанет работать. Его дочерние боты тоже будут удалены (${m.groupValues[2]}). Прошлые сообщения останутся." },
+        { m -> "${m.groupValues[1]} silinsin mi? Her kanaldan kaldırılır ve belirteci çalışmayı durdurur. Alt botları da silinir (${m.groupValues[2]}). Geçmiş mesajları kalır." },
+    ),
 )

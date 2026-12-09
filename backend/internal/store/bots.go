@@ -22,6 +22,8 @@ var (
 	ErrBotNotFound = errors.New("store: bot not found")
 	// ErrBotLimit means the owner already has the most bots they may.
 	ErrBotLimit = errors.New("store: bot limit reached")
+	// ErrSubBotLimit means the parent bot already has the most sub-bots it may.
+	ErrSubBotLimit = errors.New("store: sub-bot limit reached")
 	// ErrInvalidBotToken is returned for a malformed, unknown or wrong token; it never says which.
 	ErrInvalidBotToken = errors.New("store: invalid bot token")
 	// ErrInteractionNotFound means the interaction does not exist or has expired.
@@ -57,6 +59,17 @@ func NewWebhookSecret() (string, error) {
 // token is returned only here and on rotation; only its hash is stored. The per-owner cap is checked in the same
 // transaction as the write so two concurrent requests cannot both pass it.
 func (s *Store) CreateBot(ownerID, username, description, domain string, maxPerOwner int) (*models.User, *models.Bot, string, error) {
+	return s.createBot(ownerID, "", username, description, domain, maxPerOwner)
+}
+
+// CreateSubBot creates a bot on behalf of parent. The sub-bot is owned by the parent's owner and records the parent;
+// it counts toward the parent's cap (maxPerParent, checked in the same transaction as the write), never toward the
+// owner's own bot cap.
+func (s *Store) CreateSubBot(parent *models.Bot, username, description, domain string, maxPerParent int) (*models.User, *models.Bot, string, error) {
+	return s.createBot(parent.OwnerID, parent.ID, username, description, domain, maxPerParent)
+}
+
+func (s *Store) createBot(ownerID, parentID, username, description, domain string, maxCount int) (*models.User, *models.Bot, string, error) {
 	if existing, _ := s.GetUserByUsername(username); existing != nil || IsReservedUsername(username) {
 		return nil, nil, "", ErrUsernameTaken
 	}
@@ -74,20 +87,24 @@ func (s *Store) CreateBot(ownerID, username, description, domain string, maxPerO
 	id := uuid.New().String()
 	u := &models.User{
 		ID: id, Username: username, Domain: domain, Status: "online", StatusPreference: "online",
-		CreatedAt: now, Kind: models.UserKindBot, OwnerID: ownerID,
+		CreatedAt: now, Kind: models.UserKindBot, OwnerID: ownerID, ParentBotID: parentID,
 	}
 	b := &models.Bot{
-		ID: id, OwnerID: ownerID, Description: description,
+		ID: id, OwnerID: ownerID, ParentBotID: parentID, Description: description,
 		TokenHash: hashSecret(secret), TokenCreatedAt: now, CreatedAt: now,
 	}
 	err = s.db.Tx(func(tx *db.Tx) error {
-		if maxPerOwner > 0 {
+		counted, limitErr := db.BotOwnerPrefix(ownerID), ErrBotLimit
+		if parentID != "" {
+			counted, limitErr = db.BotSubPrefix(parentID), ErrSubBotLimit
+		}
+		if maxCount > 0 || parentID != "" {
 			n := 0
-			if err := tx.Scan(db.BotOwnerPrefix(ownerID), func(string, []byte) error { n++; return nil }); err != nil {
+			if err := tx.Scan(counted, func(string, []byte) error { n++; return nil }); err != nil {
 				return err
 			}
-			if n >= maxPerOwner {
-				return ErrBotLimit
+			if n >= maxCount {
+				return limitErr
 			}
 		}
 		if err := tx.Set(db.UserRecordKey(id), u); err != nil {
@@ -95,6 +112,9 @@ func (s *Store) CreateBot(ownerID, username, description, domain string, maxPerO
 		}
 		if err := tx.Set(db.BotKey(id), b); err != nil {
 			return err
+		}
+		if parentID != "" {
+			return tx.Set(db.BotSubKey(parentID, id), struct{}{})
 		}
 		return tx.Set(db.BotOwnerKey(ownerID, id), struct{}{})
 	})
@@ -157,6 +177,21 @@ func (s *Store) ListBotsByOwner(ownerID string) ([]*models.Bot, error) {
 	out := make([]*models.Bot, 0)
 	for _, b := range all {
 		if b.OwnerID == ownerID {
+			out = append(out, b)
+		}
+	}
+	return out, nil
+}
+
+// ListSubBots returns the sub-bots of one bot, oldest first.
+func (s *Store) ListSubBots(parentID string) ([]*models.Bot, error) {
+	all, err := s.ListAllBots()
+	if err != nil {
+		return nil, err
+	}
+	out := make([]*models.Bot, 0)
+	for _, b := range all {
+		if b.ParentBotID == parentID {
 			out = append(out, b)
 		}
 	}
@@ -239,7 +274,11 @@ func (s *Store) DeleteBot(id string) ([]string, error) {
 				}
 			}
 		}
-		for _, k := range []string{db.BotKey(id), db.BotOwnerKey(b.OwnerID, id), db.UserRecordKey(id)} {
+		keys := []string{db.BotKey(id), db.BotOwnerKey(b.OwnerID, id), db.UserRecordKey(id)}
+		if b.ParentBotID != "" {
+			keys = append(keys, db.BotSubKey(b.ParentBotID, id))
+		}
+		for _, k := range keys {
 			if err := tx.Delete(k); err != nil {
 				return err
 			}

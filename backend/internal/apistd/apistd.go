@@ -58,6 +58,10 @@ const (
 	CodeBotsDisabled = "bots_disabled"
 	// CodeBotLimitReached means the owner already has the most bots the admin allows.
 	CodeBotLimitReached = "bot_limit_reached"
+	// CodeSubBotLimit means the bot already has the most sub-bots the admin allows (or sub-bots are switched off).
+	CodeSubBotLimit = "sub_bot_limit"
+	// CodeSubBotNesting means a sub-bot tried to create a bot; sub-bots are one level only.
+	CodeSubBotNesting = "sub_bot_nesting"
 	// CodeBotInstallRequired means a bot cannot be added to a channel as an ordinary member; it must be installed.
 	CodeBotInstallRequired = "bot_install_required"
 	// CodeBotContactRequired means a bot may not message a user who has not interacted with it.

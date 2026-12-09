@@ -442,6 +442,7 @@ func (h *Handler) SearchUsers(w http.ResponseWriter, r *http.Request) {
 			BannerColor: u.BannerColor,
 			CustomMsg:   u.CustomMsg,
 		})
+		res[len(res)-1].ParentBotID, res[len(res)-1].ParentUsername = h.parentOf(u)
 	}
 	writePage(w, res, cursor, limit, func(items []UserResponse, next string) UserPageResponse {
 		return UserPageResponse{Items: items, NextCursor: next}
@@ -482,6 +483,7 @@ func (h *Handler) GetUser(w http.ResponseWriter, r *http.Request) {
 		BannerColor:      u.BannerColor,
 		CustomMsg:        u.CustomMsg,
 	}
+	resp.ParentBotID, resp.ParentUsername = h.parentOf(u)
 	session := auth.SessionFromContext(r.Context())
 	if session != nil && session.UserID == u.ID {
 		resp.AllowChannelAdds = u.AllowChannelAdds

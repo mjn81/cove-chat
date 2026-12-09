@@ -16,13 +16,18 @@ type BotResponse struct {
 	Description string `json:"description,omitempty"`
 	AvatarID    string `json:"avatar_id,omitempty"`
 	OwnerID     string `json:"owner_id"`
-	Public      bool   `json:"public"`
-	Disabled    bool   `json:"disabled"`
+	// ParentBotID and ParentUsername are set on a sub-bot (a bot created by another bot); clients show "via @parent".
+	ParentBotID    string `json:"parent_bot_id,omitempty"`
+	ParentUsername string `json:"parent_username,omitempty"`
+	// SubBotCount is how many sub-bots this bot has created (deleting the bot deletes them too).
+	SubBotCount int  `json:"sub_bot_count"`
+	Public      bool `json:"public"`
+	Disabled    bool `json:"disabled"`
 	// WebhookURL is only filled in for the owner and admins.
 	WebhookURL string `json:"webhook_url,omitempty"`
 	// Online is true while the bot has an open gateway connection.
-	Online       bool      `json:"online"`
-	InstallCount int       `json:"install_count"`
+	Online       bool `json:"online"`
+	InstallCount int  `json:"install_count"`
 	// CommandCount is the number of global slash commands the bot registered (Explore shows it).
 	CommandCount int       `json:"command_count"`
 	CreatedAt    time.Time `json:"created_at"`
@@ -35,6 +40,21 @@ type CreateBotRequest struct {
 	Public      bool   `json:"public,omitempty"`
 	// WebhookURL is optional; HTTPS only.
 	WebhookURL string `json:"webhook_url,omitempty"`
+}
+
+// CreateSubBotRequest creates a sub-bot. Name is an alias of Username.
+type CreateSubBotRequest struct {
+	Username    string `json:"username" example:"helperbot"`
+	Name        string `json:"name,omitempty"`
+	Description string `json:"description,omitempty"`
+	// AvatarID is an optional uploaded file of the parent's owner or the parent.
+	AvatarID string `json:"avatar_id,omitempty"`
+}
+
+// UpdateSubBotRequest changes a sub-bot. Every field is optional.
+type UpdateSubBotRequest struct {
+	Description *string `json:"description,omitempty"`
+	AvatarID    *string `json:"avatar_id,omitempty"`
 }
 
 // CreateBotResponse is returned once: the token is never shown again (rotate to get a new one).
@@ -75,6 +95,8 @@ type BotPageResponse struct {
 	// CanCreate tells the UI whether the caller may create a bot now (policy, switch and their own cap).
 	CanCreate  bool `json:"can_create"`
 	MaxPerUser int  `json:"max_per_user"`
+	// MaxSubBots is bots.max_sub_bots_per_bot (0 means sub-bots are off).
+	MaxSubBots int  `json:"max_sub_bots_per_bot"`
 	Enabled    bool `json:"enabled"`
 }
 
