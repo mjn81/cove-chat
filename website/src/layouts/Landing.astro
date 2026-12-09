@@ -1,8 +1,9 @@
 ---
 import '../styles/tokens.css';
 import '../styles/landing.css';
-import '../styles/sections.css';
-import '../styles/responsive.css';
+import '../styles/pages.css';
+import '../styles/motion.css';
+import '../styles/sketch.css';
 import Nav from '../components/landing/Nav';
 import Footer from '../components/landing/Footer.astro';
 import { getReleaseInfo } from '../lib/github';
@@ -25,9 +26,10 @@ const ogImage = abs(url('/og.png'));
 const ogLocale: Record<Lang, string> = { en: 'en_US', fa: 'fa_IR', ar: 'ar_AR', ru: 'ru_RU', tr: 'tr_TR' };
 const links = [
   { label: d.features, href: localUrl(lang, '/#features') },
+  { label: d.how, href: localUrl(lang, '/#how') },
+  { label: d.selfHost, href: localUrl(lang, '/#quick') },
   { label: d.docs, href: localUrl(lang, '/docs/') },
   { label: d.roadmap, href: localUrl(lang, '/roadmap/') },
-  { label: d.download, href: localUrl(lang, '/download/') },
 ];
 
 const author = { '@type': 'Person', name: 'mjn', url: 'https://github.com/mjn81' };
@@ -78,8 +80,8 @@ if (path !== '/') {
     <meta name="description" content={description} />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
     <meta name="author" content="mjn" />
-    <meta name="theme-color" content="#23201f" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d131b" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f4efe6" media="(prefers-color-scheme: light)" />
     <link rel="canonical" href={canonical} />
     {LANGS.map((l) => <link rel="alternate" hreflang={l} href={abs(localUrl(l, path))} />)}
     <link rel="alternate" hreflang="x-default" href={abs(localUrl('en', path))} />
@@ -111,6 +113,8 @@ if (path !== '/') {
         try { t = localStorage.getItem('starlight-theme'); } catch {}
         if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
         document.documentElement.dataset.theme = t;
+        // Entrance animations only hide things once this class exists (see styles/motion.css).
+        document.documentElement.classList.add('js');
       })();
     </script>
   </head>
@@ -121,13 +125,31 @@ if (path !== '/') {
       <slot />
     </main>
     <Footer version={info.tag} lang={lang} />
+    <script is:inline>
+      // Scroll reveal: mark elements `.in` once, as they enter the viewport. The hero starts on load.
+      (function () {
+        const root = document.documentElement;
+        if (!root.classList.contains('js')) return;
+        const show = function (el) { el.classList.add('in'); };
+        const hero = document.querySelectorAll('[data-draw="load"]');
+        const els = document.querySelectorAll('[data-reveal], [data-draw="scroll"], [data-route], [data-type]');
+        requestAnimationFrame(function () { hero.forEach(show); });
+        if (!('IntersectionObserver' in window)) { els.forEach(show); return; }
+        const io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) {
+            if (e.isIntersecting) { show(e.target); io.unobserve(e.target); }
+          });
+        }, { threshold: 0.15, rootMargin: '0px 0px -6% 0px' });
+        els.forEach(function (el) { io.observe(el); });
+      })();
+    </script>
   </body>
   <script>
     // Inertial smooth scrolling for the marketing pages (not the docs). Skipped for reduced motion.
     import Lenis from 'lenis';
 
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const lenis = new Lenis({ anchors: { offset: -88 }, lerp: 0.1 });
+      const lenis = new Lenis({ anchors: { offset: -16 }, lerp: 0.1 });
       const raf = (t: number) => {
         lenis.raf(t);
         requestAnimationFrame(raf);

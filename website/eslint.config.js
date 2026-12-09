@@ -2,8 +2,7 @@ import tseslint from 'typescript-eslint';
 import astro from 'eslint-plugin-astro';
 
 export default tseslint.config(
-  // The Stageshow kit is vendored third-party code (MIT); we use it as shipped rather than lint-fix it.
-  { ignores: ['dist/', '.astro/', 'node_modules/', 'scripts/', 'src/components/stageshow/kit/'] },
+  { ignores: ['dist/', '.astro/', 'node_modules/', 'scripts/'] },
   ...tseslint.configs.recommended,
   ...astro.configs.recommended,
   {

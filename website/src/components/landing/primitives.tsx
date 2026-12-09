@@ -1,5 +1,5 @@
-import { useEffect, useRef, type CSSProperties, type ReactNode, type PointerEvent } from 'react';
-import { animate, motion, useInView, useMotionValue, useReducedMotion } from 'motion/react';
+import type { CSSProperties, ReactNode } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -32,77 +32,6 @@ export function BlurFade({
     >
       {children}
     </motion.div>
-  );
-}
-
-/**
- * Card whose border and fill glow follow the cursor.
- * Visuals live in `.spot` (landing.css); this only feeds `--mx/--my`.
- */
-export function SpotlightCard({
-  children,
-  className = '',
-  as: Tag = 'div',
-  href,
-}: {
-  children: ReactNode;
-  className?: string;
-  as?: 'div' | 'a';
-  href?: string;
-}) {
-  const ref = useRef<HTMLDivElement & HTMLAnchorElement>(null);
-  const onMove = (e: PointerEvent) => {
-    const el = ref.current;
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    el.style.setProperty('--mx', `${e.clientX - r.left}px`);
-    el.style.setProperty('--my', `${e.clientY - r.top}px`);
-  };
-  const props = { ref, className: `spot ${className}`, onPointerMove: onMove };
-  return Tag === 'a' ? (
-    <a {...props} href={href}>
-      <div className="spot-in">{children}</div>
-    </a>
-  ) : (
-    <div {...props}>
-      <div className="spot-in">{children}</div>
-    </div>
-  );
-}
-
-/** Light arc that orbits the parent's border. Parent needs `position: relative` and `--radius`. */
-export function BorderBeam({ size = 160, duration = 9 }: { size?: number; duration?: number }) {
-  return <span className="border-beam" style={{ ['--beam-size' as string]: `${size}px`, ['--beam-dur' as string]: `${duration}s` }} />;
-}
-
-/**
- * Counts up to `value` once visible, with an ease-out curve.
- * @param props.locale BCP 47 tag used to group digits.
- */
-export function NumberTicker({ value, className, locale = 'en-US' }: { value: number; className?: string; locale?: string }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true });
-  const reduce = useReducedMotion();
-  const mv = useMotionValue(0);
-
-  useEffect(() => {
-    if (!inView) return;
-    if (reduce) {
-      mv.set(value);
-      return;
-    }
-    const controls = animate(mv, value, { duration: 1.6, ease: EASE });
-    return () => controls.stop();
-  }, [inView, value, reduce, mv]);
-
-  useEffect(() => mv.on('change', (v) => {
-    if (ref.current) ref.current.textContent = Math.round(v).toLocaleString(locale);
-  }), [mv, locale]);
-
-  return (
-    <span ref={ref} className={className}>
-      0
-    </span>
   );
 }
 

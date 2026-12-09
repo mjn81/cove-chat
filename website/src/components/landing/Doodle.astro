@@ -1,0 +1,26 @@
+---
+/**
+ * Inlines one hand-drawn doodle (src/assets/doodles, prepared by scripts/gen-doodles.mjs). Inlined rather than <img> so the
+ * ink follows the text colour and the cut-outs follow the page colour (--doodle-paper), in light and dark.
+ * Purely decorative: aria-hidden, never focusable. `reveal` makes it draw itself when it scrolls into view (see motion.css).
+ */
+const svgs = import.meta.glob<string>('../../assets/doodles/*.svg', { query: '?raw', import: 'default', eager: true });
+
+interface Props {
+  name: string;
+  class?: string;
+  style?: string;
+  /** Rendered width in px: only used to size the outline stroke of the draw-in animation to about 2px. */
+  w?: number;
+  /** Draw in when scrolled into view (default). The hero cove sets `reveal={false}` and is started on load instead. */
+  reveal?: boolean;
+  /** Stagger index for the reveal. */
+  i?: number;
+}
+const { name, class: className, style, w = 300, reveal = true, i = 0 } = Astro.props;
+const svg = svgs[`../../assets/doodles/${name}.svg`];
+if (!svg) throw new Error(`Unknown doodle: ${name}`);
+const vbw = Number(/viewBox="[^"]*?\s([\d.]+)\s[\d.]+"/.exec(svg)?.[1] ?? 3000);
+const sw = ((vbw / w) * 2.2).toFixed(1);
+---
+<div class:list={['dd', className]} style={`${style ?? ''};--sw:${sw};--i:${i}`} aria-hidden="true" data-draw={reveal ? 'scroll' : 'load'} set:html={svg} />

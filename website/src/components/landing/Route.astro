@@ -1,0 +1,20 @@
+---
+/**
+ * Dotted route that links one feature stop to the next. It draws itself along its path when scrolled into view (a thick
+ * stroke inside a mask is dashed away and back, motion.css) and mirrors on right-to-left pages (landing.css).
+ */
+interface Props {
+  /** SVG path in the 1200x120 box. */
+  d: string;
+  /** Unique id for the mask. */
+  id: string;
+  class?: string;
+}
+const { d, id, class: className } = Astro.props;
+---
+<svg class:list={['route', className]} aria-hidden="true" focusable="false" viewBox="0 0 1200 120" preserveAspectRatio="none" data-route>
+  <mask id={id} maskUnits="userSpaceOnUse" x="0" y="0" width="1200" height="120">
+    <path class="route-mask" d={d} pathLength="1" fill="none" stroke="#fff" stroke-width="24" stroke-linecap="round"></path>
+  </mask>
+  <path d={d} mask={`url(#${id})`} fill="none" stroke="var(--border)" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round"></path>
+</svg>

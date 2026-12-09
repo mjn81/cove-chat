@@ -23,10 +23,6 @@ describe('languages', () => {
     expect(leafPaths(dict(lang)).sort()).toEqual(leafPaths(dict('en')).sort());
   });
 
-  it('keeps the separator the hero demo splits the call subtitle on', () => {
-    for (const lang of LANGS) expect(dict(lang).hero.callSub, lang).toContain(' - ');
-  });
-
   it('prefixes and swaps Russian paths', () => {
     expect(localUrl('ru', '/download/')).toBe('/ru/download/');
     expect(switchLangPath('/download/', 'ru')).toBe('/ru/download/');

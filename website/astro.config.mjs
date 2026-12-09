@@ -58,13 +58,13 @@ export default defineConfig({
     starlight({
       title: 'Cove',
       description: 'Documentation for Cove, the self-hosted encrypted chat platform.',
-      logo: { src: './src/assets/cove-mark.svg', alt: 'Cove' },
+      logo: { light: './src/assets/cove-mark.svg', dark: './src/assets/cove-mark-dark.svg', alt: 'Cove' },
       favicon: '/favicon.svg',
       routeMiddleware: './src/route-middleware.ts',
       head: [
         { tag: 'link', attrs: { rel: 'apple-touch-icon', href: `${base}/apple-touch-icon.png` } },
         { tag: 'link', attrs: { rel: 'manifest', href: `${base}/manifest.webmanifest` } },
-        { tag: 'meta', attrs: { name: 'theme-color', content: '#23201f' } },
+        { tag: 'meta', attrs: { name: 'theme-color', content: '#0d131b' } },
       ],
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/mjn81/cove-chat' }],
       editLink: { baseUrl: 'https://github.com/mjn81/cove-chat/edit/main/website/' },

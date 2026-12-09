@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { Check, Copy, Download, ExternalLink, FlaskConical, Globe, Laptop, Server, ShieldCheck, Smartphone, type LucideIcon } from 'lucide-react';
-import { BlurFade, GithubIcon, SpotlightCard } from './primitives';
+import { BlurFade, GithubIcon } from './primitives';
 import type { DownloadEntry, DownloadGroup } from '@/lib/downloads';
 import { detectOs, type DetectedOs } from '@/lib/detect-os';
 import { REPO_URL, RELEASES_URL } from '@/lib/site';
@@ -55,7 +55,7 @@ export default function Downloads({ groups, tag, lang }: { groups: DownloadGroup
           const m = d[g.id];
           return (
             <BlurFade key={g.id} delay={i * 0.07}>
-              <SpotlightCard className="dl-card">
+              <div className="dl-card">
                 <h3><Icon />{m.title}</h3>
                 <p>{m.text}</p>
                 <div className="rows">
@@ -67,7 +67,7 @@ export default function Downloads({ groups, tag, lang }: { groups: DownloadGroup
                     <div className={`row soon ${os === 'ios' ? 'rec' : ''}`}><span className="rl">{d.ios}{os === 'ios' && <span className="rec-tag">{d.yourOs}</span>}</span><span className="rm">{d.soon}</span></div>
                   )}
                 </div>
-              </SpotlightCard>
+              </div>
             </BlurFade>
           );
         })}

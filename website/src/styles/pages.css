@@ -1,0 +1,362 @@
+/* Secondary marketing pages (download, roadmap): same palette and fonts, no layout redesign. Tokens live in tokens.css. */
+main > .page-hero {
+  padding: 56px 0 8px;
+  text-align: center;
+}
+.page-hero h1 {
+  max-width: 18ch;
+  margin: 0 auto;
+  font-family: var(--font-head);
+  font-weight: 750;
+  font-size: clamp(36px, 5vw, 56px);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+}
+[dir='rtl'] .page-hero h1 {
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+.page-hero .lead {
+  max-width: 58ch;
+  margin: 16px auto 0;
+  font-size: 19px;
+  color: var(--muted-fg);
+}
+section.block {
+  padding: 56px 0 24px;
+  position: relative;
+}
+.landing main {
+  padding-bottom: 88px;
+}
+.landing main:has(.final) {
+  padding-bottom: 0;
+}
+
+/* Beta notice */
+.beta-note {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  max-width: 760px;
+  margin: 0 auto 40px;
+  padding-block: 14px;
+  border-block: 1.5px dashed color-mix(in srgb, var(--warning) 60%, var(--border));
+  color: var(--muted-fg);
+  font-size: 15px;
+  text-align: start;
+}
+.beta-note svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  margin-top: 2px;
+  color: var(--warning);
+}
+.beta-note b {
+  color: var(--fg);
+}
+
+/* Download matrix */
+.dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+}
+.dl > * {
+  display: flex;
+  min-width: 0;
+  padding-inline: 32px;
+}
+.dl > * > * {
+  flex: 1;
+  min-width: 0;
+}
+.dl > *:first-child {
+  padding-inline-start: 0;
+}
+.dl > *:last-child {
+  padding-inline-end: 0;
+}
+.dl > * + * {
+  border-inline-start: 1.5px dashed var(--border);
+}
+.dl-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.dl-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 26px;
+  font-weight: 700;
+}
+.dl-card h3 svg {
+  width: 22px;
+  height: 22px;
+  color: var(--primary);
+}
+:root[data-theme='dark'] .dl-card h3 svg {
+  color: var(--link);
+}
+.dl-card p {
+  margin: 10px 0 20px;
+  color: var(--muted-fg);
+}
+.rows {
+  display: flex;
+  flex-direction: column;
+  margin-top: auto;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  min-width: 0;
+  padding: 8px 4px;
+  border: 0;
+  border-bottom: 1.5px solid var(--border);
+  background: none;
+  color: var(--fg);
+  font: 500 15px var(--font-sans);
+  text-decoration: none;
+}
+a.row:hover,
+button.row:hover {
+  background: var(--secondary);
+}
+button.row {
+  width: 100%;
+  text-align: start;
+  cursor: pointer;
+}
+.row .rl {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 9px;
+  overflow-wrap: anywhere;
+}
+.row .rl svg {
+  width: 16px;
+  height: 16px;
+  color: var(--muted-fg);
+}
+.row .rm {
+  flex: none;
+  white-space: nowrap;
+  color: var(--muted-fg);
+  font: 400 13px var(--font-mono);
+}
+.row svg {
+  flex: none;
+}
+.row.soon {
+  opacity: 0.6;
+}
+.row.soon.rec {
+  opacity: 1;
+}
+.row.rec {
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
+}
+.rec-tag {
+  flex: none;
+  white-space: nowrap;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-fg);
+  font: 700 11px var(--font-sans);
+}
+.dl-foot {
+  display: flex;
+  justify-content: center;
+  gap: 8px 24px;
+  flex-wrap: wrap;
+  margin-top: 36px;
+  color: var(--muted-fg);
+  font-size: 15px;
+}
+.dl-foot a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--link);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.dl-foot > span {
+  gap: 6px;
+  display: inline-flex;
+  align-items: center;
+}
+.dl-foot svg {
+  width: 15px;
+  height: 15px;
+}
+@media (max-width: 860px) {
+  .dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+  .dl > *,
+  .dl > *:first-child,
+  .dl > *:last-child {
+    padding-inline: 0;
+  }
+  .dl > * + * {
+    border-inline-start: 0;
+  }
+}
+
+/* Roadmap */
+.filters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 40px;
+}
+.filter {
+  position: relative;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1.5px dashed var(--border);
+  border-radius: 999px;
+  background: none;
+  font: 700 15px var(--font-sans);
+  color: var(--muted-fg);
+  cursor: pointer;
+}
+.filter.on {
+  color: var(--primary-fg);
+  border-color: transparent;
+}
+.filter .bg {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--primary);
+}
+.filter span {
+  position: relative;
+  z-index: 1;
+}
+.timeline {
+  max-width: 760px;
+  margin: 0 auto;
+  position: relative;
+  padding-inline-start: 34px;
+}
+.timeline::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 8px;
+  top: 8px;
+  bottom: 8px;
+  border-inline-start: 3px dotted var(--border);
+}
+.phase {
+  margin-bottom: 44px;
+  position: relative;
+}
+.phase > h3 {
+  margin: 0 0 4px;
+  font-family: var(--font-head);
+  font-size: 26px;
+  font-weight: 700;
+}
+.phase > h3::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: -34px;
+  top: 9px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 4px solid var(--coral);
+}
+.phase > p {
+  margin: 0 0 14px;
+  color: var(--muted-fg);
+}
+.rcard {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px 0;
+  border-bottom: 1.5px dashed var(--border);
+}
+.rcard b {
+  font-size: 17px;
+}
+.rcard p {
+  margin: 2px 0 0;
+  color: var(--muted-fg);
+  font-size: 15px;
+}
+.rcard .rdate {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--muted-fg);
+  font-variant-numeric: tabular-nums;
+}
+.area {
+  margin-inline-start: auto;
+  flex: none;
+  padding: 1px 10px;
+  border-radius: 999px;
+  background: var(--secondary);
+  color: var(--muted-fg);
+  font: 500 12px var(--font-mono);
+}
+.st {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 3px;
+  display: grid;
+  place-items: center;
+  color: var(--muted-fg);
+}
+.st svg {
+  width: 20px;
+  height: 20px;
+}
+.st.done {
+  color: var(--success);
+}
+.st.wip {
+  color: var(--warning);
+}
+.st.wip svg {
+  animation: spin 3s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (max-width: 560px) {
+  .timeline {
+    padding-inline-start: 26px;
+  }
+  .rcard {
+    flex-wrap: wrap;
+  }
+  .rcard .area {
+    margin-inline-start: 32px;
+  }
+}

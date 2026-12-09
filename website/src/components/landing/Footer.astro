@@ -1,40 +1,60 @@
 ---
 import { APP_NAME, DISCUSSIONS_URL, ISSUES_URL, REPO_URL, RELEASES_URL } from '../../lib/site';
 import { dict, localUrl, type Lang } from '../../i18n';
+import Wave from './Wave.astro';
 interface Props { version: string | null; lang: Lang }
 const { version, lang } = Astro.props;
 const f = dict(lang).footer;
 const betaChip = dict(lang).beta.chip;
+const columns = [
+  {
+    title: f.product,
+    links: [
+      { label: f.features, href: localUrl(lang, '/#features') },
+      { label: f.download, href: localUrl(lang, '/download/') },
+      { label: f.roadmap, href: localUrl(lang, '/roadmap/') },
+      { label: f.changelog, href: RELEASES_URL, external: true },
+    ],
+  },
+  {
+    title: f.docs,
+    links: [
+      { label: f.quick, href: localUrl(lang, '/docs/getting-started/quick-start/') },
+      { label: f.selfHost, href: localUrl(lang, '/docs/self-hosting/docker/') },
+      { label: f.config, href: localUrl(lang, '/docs/configuration/reference/') },
+      { label: f.api, href: localUrl(lang, '/docs/api/rest/') },
+    ],
+  },
+  {
+    title: f.community,
+    links: [
+      { label: f.github, href: REPO_URL, external: true },
+      { label: f.issues, href: ISSUES_URL, external: true },
+      { label: f.discussions, href: DISCUSSIONS_URL, external: true },
+      { label: f.security, href: localUrl(lang, '/docs/security/reporting-vulnerabilities/') },
+    ],
+  },
+];
 ---
 <footer class="foot">
-  <div class="wrap">
-    <div class="fgrid">
-      <div>
-        <b style="color:var(--fg)">{APP_NAME}</b>
-        <p style="margin-top:8px;max-width:30ch">{f.tagline}</p>
-      </div>
-      <div>
-        <h6>{f.product}</h6>
-        <a href={localUrl(lang, '/#features')}>{f.features}</a>
-        <a href={localUrl(lang, '/download/')}>{f.download}</a>
-        <a href={localUrl(lang, '/roadmap/')}>{f.roadmap}</a>
-        <a href={RELEASES_URL} rel="noopener noreferrer">{f.changelog}</a>
-      </div>
-      <div>
-        <h6>{f.docs}</h6>
-        <a href={localUrl(lang, '/docs/getting-started/quick-start/')}>{f.quick}</a>
-        <a href={localUrl(lang, '/docs/self-hosting/docker/')}>{f.selfHost}</a>
-        <a href={localUrl(lang, '/docs/configuration/reference/')}>{f.config}</a>
-        <a href={localUrl(lang, '/docs/api/rest/')}>{f.api}</a>
-      </div>
-      <div>
-        <h6>{f.community}</h6>
-        <a href={REPO_URL} rel="noopener noreferrer">{f.github}</a>
-        <a href={ISSUES_URL} rel="noopener noreferrer">{f.issues}</a>
-        <a href={DISCUSSIONS_URL} rel="noopener noreferrer">{f.discussions}</a>
-        <a href={localUrl(lang, '/docs/security/reporting-vulnerabilities/')}>{f.security}</a>
-      </div>
+  <Wave edge="top" />
+  <div class="foot-in">
+    <div class="foot-brand">
+      <span class="foot-logo">
+        <svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M22 6H42C54 6 60 12 60 22V32C60 43 54 49 42 49H30L16 59V48.5C9 46 4 40 4 32V22C4 12 10 6 22 6z" fill="var(--primary)"></path><g fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"><path d="M16 23q4-5 8 0t8 0t8 0t8 0"></path><path d="M21 33q2.75-4 5.5 0t5.5 0t5.5 0t5.5 0"></path></g></svg>
+        <strong>{APP_NAME}</strong>
+      </span>
+      <span class="foot-tag">{f.tagline}</span>
     </div>
-    <div class="legal"><span>{f.legal} <a href="https://github.com/mjn81" rel="noopener noreferrer">mjn</a></span><span dir="ltr">{version ? `${version} ` : ''}<span class="beta-chip">{betaChip}</span></span></div>
+    {columns.map((col) => (
+      <div class="foot-col">
+        <strong>{col.title}</strong>
+        {col.links.map((l) => <a href={l.href} rel={l.external ? 'noopener noreferrer' : undefined}>{l.label}</a>)}
+      </div>
+    ))}
+    <div class="foot-legal">
+      <span>{f.legal} <a href="https://github.com/mjn81" rel="noopener noreferrer">mjn</a></span>
+      <span dir="ltr">{version ? `${version} ` : ''}<span class="beta-chip">{betaChip}</span></span>
+    </div>
   </div>
 </footer>

@@ -1,4 +1,4 @@
-/* Starlight refinements to match the landing site. */
+/* Starlight refinements to match the landing site (palette and fonts come from tokens.css). */
 :root {
   /* Wider reading column and slimmer sidebars: the defaults left large empty bands on desktop screens. */
   --sl-content-width: 60rem;
@@ -27,8 +27,30 @@
   transform: translateY(-2px);
 }
 .site-title {
+  font-family: var(--font-head);
   font-weight: 700;
-  letter-spacing: -0.01em;
+  font-size: 1.35rem;
+}
+/* Headings use the hand-drawn heading face, like the marketing pages. */
+.main-pane :is(h1, h2, h3, h4),
+.sl-markdown-content :is(h1, h2, h3, h4),
+.right-sidebar h2 {
+  font-family: var(--font-head);
+}
+.main-pane h1 {
+  font-weight: 750;
+}
+.main-pane :is(h2, h3, h4) {
+  font-weight: 700;
+}
+:root[dir='rtl'] .main-pane :is(h1, h2, h3, h4) {
+  letter-spacing: 0;
+}
+.sl-markdown-content a:not(.sl-link-button):not([class]) {
+  text-underline-offset: 3px;
+}
+:focus-visible {
+  outline-color: var(--coral);
 }
 header.header {
   backdrop-filter: blur(12px);
