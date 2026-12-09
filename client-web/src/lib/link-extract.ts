@@ -17,7 +17,7 @@ export interface ExtractedLink {
 // `[text](url)`: the url may contain one level of balanced parentheses (Wikipedia style).
 const MARKDOWN_LINK = /\[[^\]]*\]\(\s*((?:https?:\/\/|www\.)[^\s()]*(?:\([^\s()]*\)[^\s()]*)*)\s*\)/gi;
 const BARE_LINK = /(?:https?:\/\/|www\.)[^\s<>"'`]+/gi;
-const TRAILING_PUNCTUATION = /[.,!?;:'"\]}*_~]$/;
+const TRAILING_PUNCTUATION = /[.,!?;:'"\]}*_~\\]$/;
 const HOST = /^https?:\/\/(?:[^/?#@]*@)?([^/?#:]+)/i;
 
 /** Trims sentence punctuation and an unbalanced `)` off the end of a matched link. */

@@ -75,3 +75,12 @@ describe('mentions in other scripts', () => {
 		expect(tokenizeMessage('почта@иван')).toEqual([{ type: 'text', value: 'почта@иван' }]);
 	});
 });
+
+describe('invite links', () => {
+	it('leaves a trailing backslash out of the link', () => {
+		expect(tokenizeMessage('http://localhost:5173/join/bb4f-5d9c\\')).toEqual([
+			{ type: 'url', value: 'http://localhost:5173/join/bb4f-5d9c', href: 'http://localhost:5173/join/bb4f-5d9c' },
+			{ type: 'text', value: '\\' },
+		]);
+	});
+});

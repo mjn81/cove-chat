@@ -10,8 +10,22 @@ import { useGetInvitePreview, useJoinInvite } from '@/domains/channels/hooks/use
 import { useChannelStore } from '@/store/store';
 import type { Channel } from '@/types/api';
 
-/** The invite card's frame inside a message bubble: the bubble is the card, so nothing is drawn around the content. */
-const FlatShell = ({ children }: { className?: string; children: React.ReactNode }) => <div className="flex w-72 max-w-full flex-col gap-3 py-0.5">{children}</div>;
+/**
+ * The invite card's frame inside a message bubble: a lightly tinted surface with an accent bar on the leading edge,
+ * like the link preview card. The tint is made from the bubble's own text colour, so it works on own (blue) and
+ * incoming bubbles, in light and dark themes.
+ */
+const BubbleShell = ({ own, children }: { own: boolean; children: React.ReactNode }) => (
+	<div
+		data-bubble-chrome-ok
+		data-testid="invite-card"
+		className={`mt-1.5 flex w-72 max-w-full min-w-0 flex-col gap-2.5 rounded-lg border-s-[3px] py-2.5 pe-3 ps-3 text-start ${
+			own ? 'border-message-own-foreground/60 bg-message-own-foreground/[0.10]' : 'border-primary bg-foreground/[0.05]'
+		}`}
+	>
+		{children}
+	</div>
+);
 
 interface JoinPreviewProps {
 	inviteCode: string;
@@ -28,7 +42,10 @@ interface JoinPreviewProps {
  */
 export const JoinPreview: React.FC<JoinPreviewProps> = ({ inviteCode, onDone }) => {
 	const { t } = useTranslation();
-	const Shell = useBubble() ? FlatShell : Card;
+	const bubble = useBubble();
+	/** Frames the card: the tinted bubble form inside a message, a plain Card elsewhere. */
+	const frame = (className: string, children: React.ReactNode) =>
+		bubble ? <BubbleShell own={bubble.own}>{children}</BubbleShell> : <Card className={className}>{children}</Card>;
 	const refreshChannels = useChannelStore((state) => state.refreshChannels);
 	const setActiveChannel = useChannelStore((state) => state.setActiveChannel);
 	const preview = useGetInvitePreview(inviteCode);
@@ -51,47 +68,50 @@ export const JoinPreview: React.FC<JoinPreviewProps> = ({ inviteCode, onDone }) 
 	};
 
 	if (preview.isLoading) {
-		return (
-			<Shell className="mt-2 flex max-w-sm items-center justify-center bg-background p-4">
+		return frame(
+			'mt-2 flex max-w-sm items-center justify-center bg-background p-4',
+			<div className="flex items-center justify-center py-2">
 				<IconLoader size={18} className="animate-spin text-muted-foreground" />
-			</Shell>
+			</div>,
 		);
 	}
 
 	if (preview.isError || !preview.data) {
-		return (
-			<Shell className="mt-2 max-w-sm border-destructive/40 bg-background p-4">
-				<span className="text-xs font-medium text-destructive">
-					{preview.error?.message || t('channel.invite.preview.load_failed')}
-				</span>
-			</Shell>
+		return frame(
+			'mt-2 max-w-sm border-destructive/40 bg-background p-4',
+			<span className="text-xs font-medium text-destructive">
+				{preview.error?.message || t('channel.invite.preview.load_failed')}
+			</span>,
 		);
 	}
 
 	const data = preview.data;
-	return (
-		<Shell className="mt-2 flex max-w-sm flex-col gap-3 border-primary/20 bg-background p-4">
-			<div className="flex items-start gap-3">
+	/** On an own (blue) bubble the button is a translucent wash of the bubble's text colour, not a dark slab. */
+	const actionTone = bubble?.own
+		? 'border-0 bg-message-own-foreground/[0.18] text-message-own-foreground shadow-none hover:bg-message-own-foreground/[0.28]'
+		: '';
+	return frame(
+		'mt-2 flex max-w-sm flex-col gap-3 border-primary/20 bg-background p-4',
+		<>
+			<div className="flex items-center gap-3">
 				<ChannelAvatar id={data.id} name={data.name} avatarId={data.avatar_id} size={40} />
-				<div className="flex min-w-0 flex-col">
-					<span className="truncate text-sm font-bold text-foreground">{data.name}</span>
-					<span className="flex items-center gap-2 text-xs text-muted-foreground">
+				<div className="flex min-w-0 flex-1 flex-col">
+					<span dir="auto" className="align-ui-start truncate text-sm font-bold text-foreground">{data.name}</span>
+					<span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
 						<span className="flex items-center gap-1">
 							<IconUsers size={12} />
 							{t('channel.invite.preview.members', { count: data.member_count })}
 						</span>
 						<span className="flex items-center gap-1">
 							{data.is_private ? <IconLock size={12} /> : <IconGlobe size={12} />}
-							{data.is_private
-								? t('channel.invite.preview.private')
-								: t('channel.invite.preview.public')}
+							{data.is_private ? t('channel.invite.preview.private') : t('channel.invite.preview.public')}
 						</span>
 					</span>
 				</div>
 			</div>
 
 			{data.description && (
-				<p className="line-clamp-3 text-xs text-muted-foreground">{data.description}</p>
+				<p dir="auto" className="align-ui-start line-clamp-2 break-words text-xs text-muted-foreground">{data.description}</p>
 			)}
 
 			{join.error && (
@@ -101,14 +121,15 @@ export const JoinPreview: React.FC<JoinPreviewProps> = ({ inviteCode, onDone }) 
 			)}
 
 			{data.already_member ? (
-				<Button size="sm" variant="secondary" className="w-full font-bold" onClick={() => openChannel(data.id)}>
+				<Button size="sm" variant="secondary" className={`w-full font-bold ${actionTone}`} onClick={() => openChannel(data.id)}>
 					{t('channel.invite.preview.open')}
 				</Button>
 			) : (
-				<Button size="sm" className="w-full gap-2 font-bold" onClick={handleJoin} disabled={join.isPending}>
+				<Button size="sm" className={`w-full gap-2 font-bold ${actionTone}`} onClick={handleJoin} disabled={join.isPending}>
 					{join.isPending ? t('channel.invite.preview.joining') : t('channel.invite.preview.join')}
 				</Button>
 			)}
-		</Shell>
+		</>,
 	);
 };
+
