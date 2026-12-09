@@ -1,0 +1,57 @@
+{
+  "name": "@cove/icons",
+  "version": "0.1.0",
+  "description": "Cove icon pack: hand-drawn filled-outline icons as SVG, React components, Android VectorDrawables and Compose ImageVectors.",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "main": "./src/index.js",
+  "module": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./icons/*": {
+      "types": "./src/icons/*.d.ts",
+      "default": "./src/icons/*.js"
+    },
+    "./ids": {
+      "types": "./src/ids.d.ts",
+      "default": "./src/ids.js"
+    },
+    "./svg/*": "./svg/*",
+    "./mapping.json": "./mapping.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "svg",
+    "mapping.json",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/build.mjs --check",
+    "typecheck": "tsc -p tsconfig.json",
+    "verify": "node scripts/verify.mjs",
+    "test": "pnpm run check && pnpm run typecheck && pnpm run verify"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "clipper-lib": "^6.4.2",
+    "jsdom": "^31.0.1",
+    "paper": "^0.17.0",
+    "paperjs-offset": "^2.2.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "svgo": "^4.1.0",
+    "svgpath": "^2.7.0",
+    "typescript": "^7.0.2"
+  }
+}
