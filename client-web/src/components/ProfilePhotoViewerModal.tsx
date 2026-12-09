@@ -24,7 +24,8 @@ const isDirectUrl = (value: string) =>
 	value.startsWith('blob:') ||
 	value.startsWith('http://') ||
 	value.startsWith('https://') ||
-	value.startsWith('data:');
+	value.startsWith('data:') ||
+	value.startsWith('/'); // a bundled asset such as the Cove icon
 
 /**
  * Fullscreen gallery for a user's profile photos with download, arrow-key

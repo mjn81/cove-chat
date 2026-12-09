@@ -9,8 +9,6 @@ import {
 import { useReportJump } from '@/domains/reports/store/report-jump.store';
 import { logProfiler } from '@/utils/profiler';
 import { useAudioPlaylist } from '@/domains/messages/hooks/use-audio-playlist';
-import { BOTTOM_BAR_HEIGHT_CLASS } from '@/lib/layout';
-import { cn } from '@/lib/utils';
 
 import { useQueryClient } from '@tanstack/react-query';
 import { useMessages } from '@/hooks/useMessages';
@@ -28,7 +26,9 @@ const NO_IDS: string[] = [];
 import { useAuthStore, useCryptoStore, useWhisperStore } from '@/store/store';
 import { db } from '@/lib/db';
 import { resolveOldestPending } from '@/utils/pendingMessages';
-import { isDirectMessage, isSystemChannel } from '@/utils/channel';
+import { isDirectMessage } from '@/utils/channel';
+import { ComposerNotice } from '@/domains/messages/components/composer-notice';
+import { composerRestriction } from '@/domains/messages/utils/composer-restriction';
 import { useTranslation } from 'react-i18next';
 
 import { Lock } from 'lucide-react';
@@ -113,6 +113,8 @@ const ChatArea = memo(({ channel }: ChatAreaProps) => {
 		? channel.members?.find((m) => m !== user?.id) || channel.members?.[0]
 		: undefined;
 	const isWhisperActive = isDM && isWhisperModeActive && Boolean(otherMemberId && whisperPeerId === otherMemberId);
+	const peerBlocked = useAuthStore((state) => Boolean(otherMemberId && state.relationships.some((r) => r.to_user_id === otherMemberId && r.type === 'blocked')));
+	const restriction = composerRestriction(channel, peerBlocked);
 	const hasIncomingInviteForPeer = Boolean(isDM && incomingInvite && otherMemberId && incomingInvite.initiatorId === otherMemberId);
 	const isCallActiveInThisChannel = useVoiceStore(
 		(state) => state.isActive && state.activeChannelId === channel.id,
@@ -431,10 +433,8 @@ const ChatArea = memo(({ channel }: ChatAreaProps) => {
 						}}
 						onDelete={() => setConfirmDelete(true)}
 					/>
-				) : isSystemChannel(channel) ? (
-					<div className={cn('flex shrink-0 items-center justify-center border-t border-border/50 bg-secondary px-4 text-center text-xs text-muted-foreground', BOTTOM_BAR_HEIGHT_CLASS)}>
-						{t('systemChat.readOnly')}
-					</div>
+				) : restriction ? (
+					<ComposerNotice reason={restriction} />
 				) : (
 					<ChatInputArea
 						channel={channel}

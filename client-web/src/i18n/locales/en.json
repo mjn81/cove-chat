@@ -1509,6 +1509,13 @@
 	"systemChat": {
 		"readOnly": "This is an automated account. Replies aren't delivered."
 	},
+	"composerNotice": {
+		"system": "This is a system conversation. You can't reply here.",
+		"blocked": "You blocked this person. Unblock them to send a message.",
+		"readOnly": "You can't send messages in this channel.",
+		"adminsOnly": "Only admins can post here.",
+		"noPermission": "You don't have permission to post here."
+	},
 	"lock": {
 		"title": "{{app}} is locked",
 		"subtitle": "Enter your passcode to continue.",

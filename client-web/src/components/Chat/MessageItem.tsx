@@ -618,7 +618,7 @@ export const MessageItem = memo(
 							)}
 							<div className={`flex min-w-0 flex-col ${isOwn ? 'items-end' : 'items-start'} ${isMobile ? 'max-w-[85%]' : 'max-w-[68%]'}`}>
 								<BubbleContext.Provider value={bubbleCtx}>
-<div className="relative min-w-0 max-w-full">
+<div className="relative isolate min-w-0 max-w-full">
 <div
 	data-bubble={isOwn ? 'own' : 'incoming'}
 	data-bare={bareBubble ? '' : undefined}

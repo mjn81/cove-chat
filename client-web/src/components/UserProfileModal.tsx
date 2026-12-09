@@ -11,6 +11,7 @@ import { logger } from '@/utils/logger';
 import { useAuthStore } from '@/store/store';
 import { apiGetUser, getFileUrl } from '@/api/client';
 import { Avatar as MinidenticonAvatar } from '@/components/Avatar';
+import { SYSTEM_AVATAR_ID } from '@/domains/desktop/utils/sender-avatar';
 import { ProfilePhotoViewerModal } from '@/components/ProfilePhotoViewerModal';
 import { evictStaleAvatars, prewarmAvatars } from '@/lib/avatarCache';
 import type { Channel, User } from '@/types/api';
@@ -188,9 +189,11 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [userId, open]);
 
-	const photos: string[] = targetUser?.avatar_ids && targetUser.avatar_ids.length > 0
+	// The server's own Cove account has no stored photo: its avatar id is a sentinel for the bundled brand icon (never fetched as a file).
+	const rawPhotos: string[] = targetUser?.avatar_ids && targetUser.avatar_ids.length > 0
 		? targetUser.avatar_ids
 		: (targetUser?.avatar_id ? [targetUser.avatar_id] : []);
+	const photos = rawPhotos.map((p) => (p === SYSTEM_AVATAR_ID ? '/cove-icon.svg' : p));
 
 	const handlePrevPhoto = (e: React.MouseEvent) => {
 		e.stopPropagation();
@@ -268,7 +271,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 								) : currentPhotoId ? (
 									<>
 										<img
-											src={getFileUrl(currentPhotoId)}
+											src={currentPhotoId.startsWith('/') ? currentPhotoId : getFileUrl(currentPhotoId)}
 											alt={targetUser?.username}
 											className="h-full w-full object-cover transition-opacity duration-200"
 										/>

@@ -39,6 +39,9 @@ import { WhisperSafetyNumberModal } from '@/components/Chat/WhisperSafetyNumberM
 import { EmojiPrewarm } from '@/domains/emoji/components/emoji-prewarm';
 import { preloadComposerEmojiPanelWhenIdle } from '@/domains/messages/utils/emoji-panel-loader';
 
+/** The empty chat pane sits on the wallpaper: a soft translucent card keeps its text readable on every theme. */
+const EMPTY_CARD = 'mx-4 max-w-sm rounded-3xl border border-border/40 bg-card/[var(--chat-pill-alpha,0.85)] px-8 py-6 shadow-sm backdrop-blur-md';
+
 export default function AppPage() {
 	const activeChannel = useChannelStore((state) => state.activeChannel);
 	const refreshChannels = useChannelStore((state) => state.refreshChannels);
@@ -178,12 +181,14 @@ export default function AppPage() {
 								illustration={OfflineDoodle}
 								title={t('connection.offline_title')}
 								description={t('connection.offline_hint')}
+								className={EMPTY_CARD}
 							/>
 						) : (
 							<EmptyState
 								icon={<MessageSquare />}
 								title={t('empty_state.title')}
 								description={t('empty_state.description')}
+								className={EMPTY_CARD}
 							/>
 						)}
 					</div>

@@ -593,12 +593,12 @@ html[data-app-idle] :is(.animate-spin, .animate-pulse, .animate-bounce, .animate
 :root,
 .dark {
   --chat-background: hsl(214 35% 8%);
-  --chat-pattern-fill: linear-gradient(135deg, hsl(211 50% 46%) 0%, hsl(206 42% 42%) 33%, hsl(216 38% 48%) 67%, hsl(13 52% 54%) 100%);
+  --chat-pattern-fill: linear-gradient(135deg, hsl(211 50% 46%) 0%, hsl(254 36% 52%) 50%, hsl(14 52% 54%) 100%);
   --chat-pattern-opacity: 0.34;
 }
 .light {
   --chat-background: hsl(39 39% 93%);
-  --chat-pattern-fill: linear-gradient(135deg, hsl(209 48% 42%) 0%, hsl(206 44% 50%) 33%, hsl(214 40% 46%) 67%, hsl(12 55% 58%) 100%);
+  --chat-pattern-fill: linear-gradient(135deg, hsl(209 48% 42%) 0%, hsl(254 34% 60%) 50%, hsl(16 55% 60%) 100%);
   --chat-pattern-opacity: 0.42;
 }
 [data-cove-theme] {
@@ -613,11 +613,11 @@ html[data-app-idle] :is(.animate-spin, .animate-pulse, .animate-bounce, .animate
 }
 .dark[data-cove-theme='telegram'] {
   --chat-background: hsl(240 22% 8%);
-  --chat-pattern-fill: linear-gradient(135deg, hsl(240 46% 52%) 0%, hsl(276 42% 50%) 33%, hsl(210 52% 48%) 67%, hsl(310 40% 48%) 100%);
+  --chat-pattern-fill: linear-gradient(135deg, hsl(216 52% 48%) 0%, hsl(262 44% 52%) 50%, hsl(318 40% 50%) 100%);
   --chat-pattern-opacity: 0.32;
 }
 .light[data-cove-theme='telegram'] {
   --chat-background: hsl(104 30% 88%);
-  --chat-pattern-fill: linear-gradient(135deg, hsl(128 40% 36%) 0%, hsl(172 42% 36%) 33%, hsl(96 40% 40%) 67%, hsl(190 40% 40%) 100%);
+  --chat-pattern-fill: linear-gradient(135deg, hsl(128 40% 36%) 0%, hsl(184 42% 36%) 50%, hsl(226 40% 46%) 100%);
   --chat-pattern-opacity: 0.42;
 }

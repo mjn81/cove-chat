@@ -1509,6 +1509,13 @@
 	"systemChat": {
 		"readOnly": "Bu otomatik bir hesaptır. Yanıtlar iletilmez."
 	},
+	"composerNotice": {
+		"system": "Bu bir sistem sohbeti. Burada yanıt veremezsiniz.",
+		"blocked": "Bu kişiyi engellediniz. Mesaj göndermek için engeli kaldırın.",
+		"readOnly": "Bu kanalda mesaj gönderemezsiniz.",
+		"adminsOnly": "Burada yalnızca yöneticiler paylaşabilir.",
+		"noPermission": "Burada paylaşım yapma izniniz yok."
+	},
 	"lock": {
 		"title": "{{app}} kilitli",
 		"subtitle": "Devam etmek için parolanızı girin.",
