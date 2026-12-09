@@ -1,14 +1,27 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion, useReducedMotion, type Variants } from 'motion/react';
-import { ArrowRight, ArrowUpRight, Check, Languages } from 'lucide-react';
+import { ArrowUpRight, Check, Languages } from 'lucide-react';
 import ThemeToggle from '../ThemeToggle';
-import { GithubIcon, NumberTicker } from './primitives';
-import { APP_NAME, REPO_URL, url } from '@/lib/site';
+import { GithubIcon } from './primitives';
+import { APP_NAME, REPO_URL } from '@/lib/site';
 import { LANGS, LANG_META, dict, localUrl, switchLangPath, type Lang } from '@/i18n';
 
 export interface NavLink {
   label: string;
   href: string;
+}
+
+/** The Cove mark: shape and white waves are fixed, the bubble takes the palette's primary colour. */
+export function CoveMark({ size = 36 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+      <path d="M22 6H42C54 6 60 12 60 22V32C60 43 54 49 42 49H30L16 59V48.5C9 46 4 40 4 32V22C4 12 10 6 22 6z" fill="var(--primary)" />
+      <g fill="none" stroke="#FFFFFF" strokeWidth="4" strokeLinecap="round">
+        <path d="M16 23q4-5 8 0t8 0t8 0t8 0" />
+        <path d="M21 33q2.75-4 5.5 0t5.5 0t5.5 0t5.5 0" />
+      </g>
+    </svg>
+  );
 }
 
 /** Popover that closes on outside click or Escape. */
@@ -47,14 +60,16 @@ function LangSelect({ lang, label }: { lang: Lang; label: string }) {
   return (
     <div className="lang-wrap" ref={ref}>
       <button type="button" className="icon-btn lang-btn" aria-label={label} aria-expanded={open} onClick={() => setOpen(!open)}>
-        <Languages />{LANG_META[lang].short}
+        <Languages aria-hidden="true" />
+        {LANG_META[lang].short}
       </button>
       <AnimatePresence>
         {open && (
           <Pop>
             {LANGS.map((l) => (
-              <a key={l} href={path ? switchLangPath(path, l) : localUrl(l, '/')} hrefLang={l} lang={l} className={l === lang ? 'cur' : undefined}>
-                {LANG_META[l].label}{l === lang && <Check />}
+              <a key={l} href={path ? switchLangPath(path, l) : localUrl(l, '/')} hrefLang={l} lang={l} className={l === lang ? 'cur' : undefined} aria-current={l === lang ? 'true' : undefined}>
+                {LANG_META[l].label}
+                {l === lang && <Check aria-hidden="true" />}
               </a>
             ))}
           </Pop>
@@ -76,12 +91,12 @@ function MenuIcon({ open }: { open: boolean }) {
 }
 
 const listVariants: Variants = {
-  open: { transition: { staggerChildren: 0.07, delayChildren: 0.2 } },
+  open: { transition: { staggerChildren: 0.06, delayChildren: 0.15 } },
   closed: { transition: { staggerChildren: 0.03, staggerDirection: -1 } },
 };
 const itemVariants: Variants = {
-  closed: { opacity: 0, y: 28 },
-  open: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] } },
+  closed: { opacity: 0, y: 24 },
+  open: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] } },
 };
 
 /**
@@ -100,25 +115,22 @@ function MobileMenu({ open, links, lang, origin, onClose }: { open: boolean; lin
   return (
     <AnimatePresence>
       {open && (
-        <motion.div className="mnav" role="dialog" aria-modal="true" aria-label={d.nav.menu} data-lenis-prevent {...reveal} transition={{ duration: reduce ? 0.2 : 0.65, ease: [0.22, 1, 0.36, 1] }}>
+        <motion.div className="mnav" role="dialog" aria-modal="true" aria-label={d.nav.menu} data-lenis-prevent {...reveal} transition={{ duration: reduce ? 0.2 : 0.6, ease: [0.22, 1, 0.36, 1] }}>
           <motion.div className="mnav-body" variants={listVariants} initial="closed" animate="open" exit="closed">
             <nav className="mnav-links" aria-label={d.nav.menu}>
-              {links.map((l, i) => (
+              {links.map((l) => (
                 <motion.a key={l.href} href={l.href} className="mnav-link" variants={itemVariants} onClick={onClose}>
-                  <span className="mnav-idx">{String(i + 1).padStart(2, '0')}</span>
                   <span className="mnav-label">{l.label}</span>
-                  <ArrowUpRight className="mnav-arrow rtl-flip" />
                 </motion.a>
               ))}
             </nav>
             <motion.div className="mnav-foot" variants={itemVariants}>
-              <a className="btn primary" href={localUrl(lang, '/docs/getting-started/quick-start/')} onClick={onClose}>
-                {d.hero.start} <ArrowRight className="rtl-flip" />
+              <a className="btn primary" href={localUrl(lang, '/download/')} onClick={onClose}>
+                {d.nav.download}
               </a>
-              <a className="btn" href={REPO_URL} target="_blank" rel="noopener noreferrer">
-                <GithubIcon /> {d.nav.github}
+              <a className="btn ghost" href={REPO_URL} target="_blank" rel="noopener noreferrer">
+                <GithubIcon /> {d.nav.github} <ArrowUpRight aria-hidden="true" className="rtl-flip" />
               </a>
-              <span className="mnav-note">{APP_NAME} · {d.beta.chip}</span>
             </motion.div>
           </motion.div>
         </motion.div>
@@ -127,21 +139,12 @@ function MobileMenu({ open, links, lang, origin, onClose }: { open: boolean; lin
   );
 }
 
-/** Floating pill navigation: sliding hover highlight, language picker, theme ripple, mobile menu. */
+/** Site header: brand, section links, GitHub, language picker, theme switch and the Download button; a full-screen menu on small screens. */
 export default function Nav({ links, stars, lang }: { links: NavLink[]; stars: number | null; lang: Lang }) {
   const d = dict(lang);
-  const [hover, setHover] = useState<string | null>(null);
-  const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [origin, setOrigin] = useState({ x: 0, y: 0 });
   const menuBtn = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    const on = () => setScrolled(window.scrollY > 12);
-    on();
-    window.addEventListener('scroll', on, { passive: true });
-    return () => window.removeEventListener('scroll', on);
-  }, []);
 
   // The menu grows out of its button, so remember where the button is each time it opens.
   const toggleMenu = () => {
@@ -157,7 +160,7 @@ export default function Nav({ links, stars, lang }: { links: NavLink[]; stars: n
     const prev = html.style.overflow;
     html.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMenuOpen(false);
-    const mq = window.matchMedia('(min-width: 761px)');
+    const mq = window.matchMedia('(min-width: 861px)');
     const onMq = () => mq.matches && setMenuOpen(false);
     document.addEventListener('keydown', onKey);
     mq.addEventListener('change', onMq);
@@ -170,36 +173,36 @@ export default function Nav({ links, stars, lang }: { links: NavLink[]; stars: n
 
   return (
     <>
-    <motion.nav
-      className={`nav ${scrolled ? 'scrolled' : ''} ${menuOpen ? 'menu-open' : ''}`}
-      initial={{ y: -40, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-    >
-      <a className="logo" href={localUrl(lang, '/')}>
-        <img src={url('/favicon.svg')} width={26} height={26} alt="" style={{ display: 'block' }} />
-        {APP_NAME}
-        <span className="beta-chip">{d.beta.chip}</span>
-      </a>
-      <div className="nav-links" onMouseLeave={() => setHover(null)}>
-        {links.map((l) => (
-          <a key={l.href} href={l.href} onMouseEnter={() => setHover(l.href)}>
-            {hover === l.href && <motion.span layoutId="nav-pill" className="nav-pill" transition={{ type: 'spring', stiffness: 500, damping: 38 }} />}
-            {l.label}
+      <header className={`hdr ${menuOpen ? 'menu-open' : ''}`}>
+        <a className="brand" href={localUrl(lang, '/')}>
+          <CoveMark />
+          <span>{APP_NAME}</span>
+          <span className="beta-chip">{d.beta.chip}</span>
+        </a>
+        <nav className="hdr-links" aria-label={d.nav.menu}>
+          {links.map((l) => (
+            <a key={l.href} href={l.href}>
+              {l.label}
+            </a>
+          ))}
+        </nav>
+        <div className="hdr-right">
+          <a className="hdr-gh" href={REPO_URL} target="_blank" rel="noopener noreferrer" aria-label={d.nav.github}>
+            <GithubIcon />
+            <span className="hdr-gh-label">GitHub</span>
+            {stars !== null && stars > 0 && <span className="hdr-stars">{stars.toLocaleString(LANG_META[lang].numberLocale)}</span>}
           </a>
-        ))}
-      </div>
-      <a className="gh-pill" href={REPO_URL} target="_blank" rel="noopener noreferrer" aria-label={d.nav.github}>
-        <GithubIcon />
-        {stars !== null && stars > 0 ? <span className="num"><NumberTicker value={stars} locale={LANG_META[lang].numberLocale} /></span> : <span>{d.nav.star}</span>}
-      </a>
-      <LangSelect lang={lang} label={d.nav.language} />
-      <ThemeToggle lightLabel={d.nav.toLight} darkLabel={d.nav.toDark} />
-      <button ref={menuBtn} type="button" className="icon-btn menu-btn" aria-label={d.nav.menu} aria-expanded={menuOpen} onClick={toggleMenu}>
-        <MenuIcon open={menuOpen} />
-      </button>
-    </motion.nav>
-    <MobileMenu open={menuOpen} links={links} lang={lang} origin={origin} onClose={() => setMenuOpen(false)} />
+          <LangSelect lang={lang} label={d.nav.language} />
+          <ThemeToggle lightLabel={d.nav.toLight} darkLabel={d.nav.toDark} />
+          <a className="btn dark hdr-dl" href={localUrl(lang, '/download/')}>
+            {d.nav.download}
+          </a>
+          <button ref={menuBtn} type="button" className="icon-btn menu-btn" aria-label={d.nav.menu} aria-expanded={menuOpen} onClick={toggleMenu}>
+            <MenuIcon open={menuOpen} />
+          </button>
+        </div>
+      </header>
+      <MobileMenu open={menuOpen} links={links} lang={lang} origin={origin} onClose={() => setMenuOpen(false)} />
     </>
   );
 }

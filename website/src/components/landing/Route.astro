@@ -1,0 +1,12 @@
+---
+/** Dotted route that links one feature stop to the next. Mirrors itself on right-to-left pages (see landing.css). */
+interface Props {
+  /** SVG path in the 1200x120 box. */
+  d: string;
+  class?: string;
+}
+const { d, class: className } = Astro.props;
+---
+<svg class:list={['route', className]} aria-hidden="true" focusable="false" viewBox="0 0 1200 120" preserveAspectRatio="none">
+  <path d={d} fill="none" stroke="var(--border)" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round"></path>
+</svg>

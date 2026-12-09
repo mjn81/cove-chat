@@ -2,57 +2,14 @@ import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { CheckCircle2, Circle, Loader } from 'lucide-react';
 import { BlurFade } from './primitives';
-import { getRoadmap, previewPhases, type RoadmapItem, type RoadmapStatus } from '@/lib/roadmap';
-import { dict, localUrl, type Lang } from '@/i18n';
-
-const PHASE_COLOR: Record<string, string> = {
-  shipped: 'var(--success)',
-  now: 'var(--warning)',
-  next: 'var(--primary)',
-  later: 'var(--muted-fg)',
-  future: 'var(--muted-fg)',
-};
+import { getRoadmap, type RoadmapItem, type RoadmapStatus } from '@/lib/roadmap';
+import { dict, type Lang } from '@/i18n';
 
 function StatusIcon({ status, label }: { status: RoadmapStatus; label: string }) {
   return (
     <span className={`st ${status === 'done' ? 'done' : status === 'progress' ? 'wip' : ''}`} title={label} role="img" aria-label={label}>
       {status === 'done' ? <CheckCircle2 /> : status === 'progress' ? <Loader /> : <Circle />}
     </span>
-  );
-}
-
-const PREVIEW_COUNT = 6;
-
-/** Preview of the first three non-empty phases (Shipped / In progress / Next) for the landing page. Same height columns, "+N more" when truncated. */
-export function RoadmapPreview({ lang }: { lang: Lang }) {
-  const d = dict(lang).roadmap;
-  const phases = useMemo(() => previewPhases(getRoadmap(lang)), [lang]);
-  return (
-    <div className="road">
-      {phases.map((p, i) => {
-        const extra = p.items.length - PREVIEW_COUNT;
-        return (
-          <BlurFade key={p.id} delay={i * 0.08}>
-            <div className="col">
-              <header><span className="dot" style={{ background: PHASE_COLOR[p.id] }} />{p.title}</header>
-              <div className="sub">{p.subtitle}</div>
-              <div className="bar">
-                <motion.i initial={{ scaleX: 0 }} whileInView={{ scaleX: Math.max(p.progress, 0.03) }} viewport={{ once: true }} transition={{ duration: 1.3, delay: 0.3 + i * 0.1, ease: [0.22, 1, 0.36, 1] }} />
-              </div>
-              {p.items.slice(0, PREVIEW_COUNT).map((it) => (
-                <div className="item" key={it.id}>
-                  <StatusIcon status={it.status} label={d.status[it.status]} />
-                  <div>{it.title}</div>
-                </div>
-              ))}
-              {extra > 0 && (
-                <a className="item more" href={localUrl(lang, '/roadmap/')}>+{extra} {d.more}</a>
-              )}
-            </div>
-          </BlurFade>
-        );
-      })}
-    </div>
   );
 }
 

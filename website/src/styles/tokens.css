@@ -1,30 +1,46 @@
 /*
- * Design tokens, mirrored from client-web/src/index.css (warm neutrals + terracotta).
- * Shared by the landing site and Starlight docs. Dark is the default theme.
+ * Design tokens: palette "Harbour Blue" (Tidewater), shared by the landing site and the Starlight docs.
+ * Light is warm sand with navy ink and a coral spark; dark is deep harbour navy. Dark is the fallback theme.
+ * Fonts are self-hosted via Fontsource: Shantell Sans (headings), Atkinson Hyperlegible Next (body), JetBrains Mono (code).
+ * Inter stays as the Cyrillic fallback (Atkinson Next ships Latin only) and Vazirmatn serves Persian and Arabic.
  */
+@import '@fontsource-variable/shantell-sans';
+@import '@fontsource-variable/shantell-sans/wght-italic.css';
+@import '@fontsource-variable/atkinson-hyperlegible-next';
 @import '@fontsource-variable/inter';
 @import '@fontsource-variable/jetbrains-mono';
 @import '@fontsource-variable/vazirmatn';
 
 :root {
-  --bg: #23201f;
-  --fg: #e8e5e3;
-  --card: #2e2a29;
-  --accent: #3b3735;
-  --border: #46413e;
-  --muted-fg: #a39e9b;
-  --primary: #d9826a;
-  --primary-fg: #23201f;
-  --success: #58c48a;
-  --warning: #f5c265;
-  --danger: #f0616d;
-  --glow: rgba(217, 130, 106, 0.22);
-  --tone-violet: #a594f9;
-  --tone-blue: #6ea8f0;
-  --tone-pink: #ec86ae;
-  --tone-teal: #4fc9ba;
+  /* Palette A, dark */
+  --bg: #0d131b;
+  --fg: #e9edf1;
+  --card: #151e2b;
+  --secondary: #1c2735;
+  --accent: #243142;
+  --border: #273445;
+  --muted-fg: #9aa6b6;
+  --primary: #3a6ea5;
+  --primary-fg: #f3f5f7;
+  --link: #8eb1d7;
+  --coral: #e6957f;
+  --on-coral: #0d131b;
+  --success: #6bbd94;
+  --warning: #f4ca71;
+  --danger: #e76e6a;
+  --glow: rgba(58, 110, 165, 0.22);
+  /* Deep band (How it works, footer, code blocks) */
+  --deep: #151e2b;
+  --on-deep: #e9edf1;
+  --deep-soft: #9aa6b6;
+  --deep-rule: rgba(255, 255, 255, 0.18);
+  /* Doodles: ink follows currentColor, the cut-outs take the page colour */
+  --doodle-accent: var(--coral);
+  --doodle-paper: var(--bg);
+
   --radius: 14px;
-  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --font-sans: 'Atkinson Hyperlegible Next Variable', 'Inter Variable', system-ui, sans-serif;
+  --font-head: 'Shantell Sans Variable', 'Comic Neue', 'Inter Variable', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   color-scheme: dark;
@@ -35,14 +51,14 @@
   --sl-color-black: var(--bg);
   --sl-color-gray-6: var(--card);
   --sl-color-gray-5: var(--border);
-  --sl-color-gray-4: #6f6966;
+  --sl-color-gray-4: #677b92;
   --sl-color-gray-3: var(--muted-fg);
-  --sl-color-gray-2: #cfcac7;
-  --sl-color-gray-1: #e2dedb;
-  --sl-color-white: #fbf9f8;
-  --sl-color-accent-low: #4a2c25;
-  --sl-color-accent: #c4624a;
-  --sl-color-accent-high: var(--primary);
+  --sl-color-gray-2: #c5cdd8;
+  --sl-color-gray-1: #dde3ea;
+  --sl-color-white: #f3f5f7;
+  --sl-color-accent-low: #1b2e44;
+  --sl-color-accent: #3a6ea5;
+  --sl-color-accent-high: #8eb1d7;
   --sl-color-bg-nav: var(--bg);
   --sl-color-bg-sidebar: var(--bg);
   --sl-color-hairline: var(--border);
@@ -51,34 +67,48 @@
 }
 
 :root[data-theme='light'] {
-  --bg: #ffffff;
-  --fg: #201a16;
-  --card: #f8f4f0;
-  --accent: #efe8e1;
-  --border: #e8dfd6;
-  --muted-fg: #7a6e66;
-  --primary: #c4624a;
-  --primary-fg: #ffffff;
-  --success: #2e9a55;
-  --warning: #8a5a00;
-  --danger: #d63a3a;
-  --glow: rgba(196, 98, 74, 0.18);
-  --tone-violet: #7a5bdb;
-  --tone-blue: #2f74cc;
-  --tone-pink: #c94a80;
-  --tone-teal: #1a9486;
+  /* Palette A, light */
+  --bg: #f4efe6;
+  --fg: #16263b;
+  --card: #faf7f2;
+  --secondary: #ebe4d8;
+  --accent: #e3dbcc;
+  --border: #d6cdbd;
+  --muted-fg: #4f5a69;
+  --primary: #2e5e8c;
+  --primary-fg: #fbf8f4;
+  --link: #2e5e8c;
+  --coral: #e28168;
+  --on-coral: #16263b;
+  --success: #34654d;
+  --warning: #8a5300;
+  --danger: #992c29;
+  --glow: rgba(46, 94, 140, 0.16);
+  --deep: #16263b;
+  --on-deep: #f4efe6;
+  --deep-soft: rgba(250, 247, 242, 0.78);
+  --deep-rule: rgba(250, 247, 242, 0.25);
   color-scheme: light;
 
+  --sl-color-black: var(--bg);
+  --sl-color-gray-7: var(--secondary);
   --sl-color-gray-6: var(--card);
   --sl-color-gray-5: var(--border);
-  --sl-color-gray-4: #a99d94;
+  --sl-color-gray-4: #7d8794;
   --sl-color-gray-3: var(--muted-fg);
-  --sl-color-gray-2: #4f443d;
-  --sl-color-gray-1: #362d27;
-  --sl-color-white: #201a16;
-  --sl-color-accent-low: #f7dfd7;
-  --sl-color-accent: #c4624a;
-  --sl-color-accent-high: #8f3d29;
+  --sl-color-gray-2: #3a4a5e;
+  --sl-color-gray-1: #22344b;
+  --sl-color-white: #16263b;
+  --sl-color-accent-low: #dce6f0;
+  --sl-color-accent: #2e5e8c;
+  --sl-color-accent-high: #1f4468;
+}
+
+/* Persian and Arabic: Vazirmatn for both heading and body voices. */
+:root:lang(fa),
+:root:lang(ar) {
+  --font-sans: 'Vazirmatn Variable', 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+  --font-head: 'Vazirmatn Variable', 'Shantell Sans Variable', system-ui, sans-serif;
 }
 
 /* Theme switch ripple: the new theme is revealed through a growing circle (see lib/theme.ts). */
@@ -95,20 +125,19 @@
 }
 
 .icon-btn {
-  width: 2.25rem;
-  height: 2.25rem;
+  min-width: 44px;
+  height: 44px;
   display: inline-grid;
   place-items: center;
-  border: 1px solid var(--border);
+  border: 0;
   border-radius: 999px;
-  background: var(--card);
+  background: transparent;
   color: var(--fg);
   cursor: pointer;
-  transition: background 0.2s, border-color 0.2s;
+  transition: background 0.2s;
 }
 .icon-btn:hover {
-  background: var(--accent);
-  border-color: color-mix(in srgb, var(--primary) 50%, var(--border));
+  background: var(--secondary);
 }
 
 /* Custom scrollbars (Firefox, then WebKit/Blink). Applies to the page, code blocks and popovers. */

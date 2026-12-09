@@ -1,112 +1,200 @@
 ---
 import Landing from '../layouts/Landing.astro';
-import Hero from '../components/landing/Hero';
-import Marquee from '../components/landing/Marquee';
-import Features from '../components/landing/Features';
-import HowItWorks from '../components/landing/HowItWorks';
+import Doodle from '../components/landing/Doodle.astro';
+import Route from '../components/landing/Route.astro';
+import Wave from '../components/landing/Wave.astro';
 import QuickStart from '../components/landing/QuickStart';
-import Downloads from '../components/landing/Downloads';
-import { RoadmapPreview } from '../components/landing/Roadmap';
-import DocsPreview from '../components/landing/DocsPreview';
-import { OpenSource, Faq, FinalCta } from '../components/landing/OpenSource';
-import { getReleaseInfo } from '../lib/github';
-import { buildDownloads } from '../lib/downloads';
+import { REPO_URL, GOOD_FIRST_ISSUES_URL } from '../lib/site';
 import { dict, localUrl, type Lang } from '../i18n';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const d = dict(lang);
-const info = await getReleaseInfo();
-const groups = buildDownloads(info);
+const [h1, h2, h3] = d.hero.headline;
+const downloadPage = localUrl(lang, '/download/');
+
+const downloads = [
+  { ...d.download.server, meta: d.download.metaServer, cta: d.download.ctaServer },
+  { ...d.download.desktop, meta: d.download.metaDesktop, cta: d.download.ctaDesktop },
+  { ...d.download.mobile, meta: d.download.metaMobile, cta: d.download.ctaMobile },
+];
 ---
 <Landing lang={lang} title={d.meta.homeTitle} description={d.meta.homeDesc}>
-  <Hero client:load version={info.tag} lang={lang} />
-  <Marquee />
-
-  <section class="block" id="features">
-    <div class="wrap">
-      <div class="head center">
-        <div class="eyebrow">{d.features.eyebrow}</div>
-        <h2>{d.features.title}</h2>
-        <p class="lead">{d.features.lead}</p>
+  <!-- Hero: the cove -->
+  <section id="top" class="wrap hero">
+    <div class="hero-top">
+      <h1 class="hero-h">{h1}<br />{h2}<br /><span class="hl">{h3}</span></h1>
+      <div class="hero-side">
+        <p class="lede">{d.hero.lead}</p>
+        <div class="hero-cta">
+          <a class="btn primary lg" href="#quick">{d.hero.start}</a>
+          <a class="tlink" href="#download">{d.hero.downloadApps}</a>
+        </div>
       </div>
-      <Features client:visible={{ rootMargin: "600px" }} lang={lang} />
     </div>
+    <div class="cove">
+      <Doodle name="landing-cove" />
+      <span class="note note-server" aria-hidden="true">
+        <svg width="46" height="22" viewBox="0 0 46 22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" focusable="false"><path d="M44 12C30 4 16 4 4 12M4 12l7-6M4 12l8 4"></path></svg>
+        <span>{d.hero.noteServer}</span>
+      </span>
+      <span class="note note-community" aria-hidden="true">
+        <span>{d.hero.noteCommunity}</span>
+        <svg width="40" height="34" viewBox="0 0 40 34" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" focusable="false"><path d="M4 2c4 14 14 24 30 28M34 30l-9 1M34 30l-4-8"></path></svg>
+      </span>
+    </div>
+    <p class="trust">{d.hero.trust.join(' ~ ')}</p>
   </section>
 
-  <section class="block">
-    <div class="wrap center">
-      <div class="head">
-        <div class="eyebrow">{d.how.eyebrow}</div>
-        <h2>{d.how.title}</h2>
-        <p class="lead">{d.how.lead}</p>
+  <!-- Features: stops along the route -->
+  <section id="features" class="wrap features">
+    <h2 class="sec-h">{d.features.title}</h2>
+    <p class="sec-lead">{d.features.lead}</p>
+
+    <div class="stop">
+      <Doodle class="pic" name="encrypted-devices" style="max-width: 380px" />
+      <div class="stop-text">
+        <h3 class="stop-h">{d.features.enc.title}</h3>
+        <p class="measure">{d.features.enc.text}</p>
+        <p class="mono-line" dir="auto">{d.features.enc.chips.join(' · ')}</p>
       </div>
-      <HowItWorks client:visible={{ rootMargin: "600px" }} lang={lang} />
     </div>
-  </section>
 
-  <section class="block" id="quickstart">
-    <div class="wrap center">
-      <div class="head">
-        <div class="eyebrow">{d.quick.eyebrow}</div>
-        <h2>{d.quick.title}</h2>
-        <p class="lead">{d.quick.lead}</p>
+    <Route d="M330 6 C 420 110, 760 10, 880 112" />
+
+    <div class="duo">
+      <div class="duo-item">
+        <Doodle name="empty-conversations" style="width: 190px" />
+        <h3 class="duo-h">{d.features.whisper.title}</h3>
+        <p>{d.features.whisper.text}</p>
       </div>
-      <QuickStart client:visible={{ rootMargin: "600px" }} lang={lang} />
-    </div>
-  </section>
-
-  <section class="block" id="download">
-    <div class="wrap">
-      <div class="head center">
-        <div class="eyebrow">{d.download.eyebrow}</div>
-        <h2>{d.download.title}</h2>
-        <p class="lead">{d.download.lead}</p>
+      <div class="duo-item">
+        <Doodle name="calls" style="width: 300px" />
+        <h3 class="duo-h">{d.features.calls.title}</h3>
+        <p>{d.features.calls.text}</p>
       </div>
-      <Downloads client:visible={{ rootMargin: "600px" }} groups={groups} tag={info.tag} lang={lang} />
     </div>
-  </section>
 
-  <section class="block" id="roadmap">
-    <div class="wrap">
-      <div class="head center">
-        <div class="eyebrow">{d.roadmap.eyebrow}</div>
-        <h2>{d.roadmap.title}</h2>
-        <p class="lead">{d.roadmap.lead}</p>
+    <Route class="route-b" d="M880 6 C 760 110, 420 10, 320 112" />
+
+    <div class="stop rev">
+      <Doodle class="pic" name="one-binary" style="max-width: 420px" />
+      <div class="stop-text">
+        <h3 class="stop-h">{d.features.binary.title}</h3>
+        <p class="measure">{d.features.binary.text}</p>
+        <pre class="boot">{d.features.binary.boot.map((line) => <span dir="auto"><span class="prompt">›</span> {line}</span>)}</pre>
       </div>
-      <RoadmapPreview client:visible={{ rootMargin: "600px" }} lang={lang} />
-      <div class="cta" style="margin-top:28px"><a class="btn" href={localUrl(lang, '/roadmap/')}>{d.roadmap.seeFull}</a></div>
     </div>
-  </section>
 
-  <section class="block" id="docs">
-    <div class="wrap">
-      <div class="head center">
-        <div class="eyebrow">{d.docs.eyebrow}</div>
-        <h2>{d.docs.title}</h2>
-        <p class="lead">{d.docs.lead}</p>
+    <Route d="M330 6 C 420 110, 760 10, 880 112" />
+
+    <div class="duo">
+      <div class="duo-item">
+        <Doodle name="channel-welcome" style="width: 170px" />
+        <h3 class="duo-h">{d.features.admin.title}</h3>
+        <p>{d.features.admin.text}</p>
       </div>
-      <DocsPreview client:visible={{ rootMargin: "600px" }} lang={lang} />
-    </div>
-  </section>
-
-  <section class="block" id="oss">
-    <div class="wrap">
-      <div class="head center">
-        <div class="eyebrow">{d.oss.eyebrow}</div>
-        <h2>{d.oss.title}</h2>
-        <p class="lead">{d.oss.lead}</p>
+      <div class="duo-item">
+        <Doodle name="languages" style="width: 180px" />
+        <h3 class="duo-h">{d.features.i18n.title}</h3>
+        <p>{d.features.i18n.text}</p>
+        <p class="langs"><span lang="en">English</span><span lang="fa">فارسی</span><span lang="ar">العربية</span><span lang="ru">Русский</span><span lang="tr">Türkçe</span></p>
       </div>
-      <OpenSource client:visible={{ rootMargin: "600px" }} stars={info.stars} lang={lang} />
     </div>
   </section>
 
-  <section class="block">
-    <div class="wrap">
-      <div class="head center"><div class="eyebrow">{d.faq.eyebrow}</div><h2>{d.faq.title}</h2></div>
-      <Faq client:visible={{ rootMargin: "600px" }} lang={lang} />
+  <!-- How it works -->
+  <section id="how" class="band">
+    <Wave edge="top" />
+    <div class="band-in">
+      <div class="band-head">
+        <h2 class="sec-h">{d.how.title}</h2>
+        <p class="band-lead">{d.how.lead}</p>
+      </div>
+      <ol class="trio steps">
+        {d.how.steps.map((s, i) => (
+          <li>
+            <span class="step-n">{i + 1}</span>
+            <strong class="step-h">{s.title}</strong>
+            <span class="soft">{s.text}</span>
+          </li>
+        ))}
+      </ol>
+      <p class="honest"><strong>{d.how.noteStrong}</strong> {d.how.note}</p>
+    </div>
+    <Wave edge="bottom" />
+  </section>
+
+  <!-- Quick start -->
+  <section id="quick" class="wrap quick">
+    <div class="quick-text">
+      <h2 class="sec-h">{d.quick.title}</h2>
+      <p class="sec-lead">{d.quick.lead}</p>
+      <ol class="quick-steps">
+        {d.quick.steps.map((s, i) => (
+          <li><span class="qn">{i + 1}</span><span><strong>{s.title}.</strong> <span class="soft">{s.text}</span></span></li>
+        ))}
+      </ol>
+    </div>
+    <div class="quick-code">
+      <QuickStart client:load lang={lang} />
     </div>
   </section>
 
-  <div class="wrap"><FinalCta client:visible={{ rootMargin: "600px" }} lang={lang} /></div>
+  <!-- Download -->
+  <section id="download" class="wrap download">
+    <div class="download-head">
+      <div class="download-text">
+        <h2 class="sec-h">{d.download.title}</h2>
+        <p class="sec-lead">{d.download.lead}</p>
+      </div>
+      <Doodle class="download-pic" name="platforms" />
+    </div>
+    <div class="trio">
+      {downloads.map((x) => (
+        <div class="dl-item">
+          <strong class="dl-h">{x.title}</strong>
+          <span class="soft">{x.text}</span>
+          <span class="meta">{x.meta}</span>
+          <a class="tlink sm" href={downloadPage}>{x.cta}</a>
+        </div>
+      ))}
+    </div>
+    <p class="meta fine">{d.download.verifyNote}</p>
+  </section>
+
+  <!-- Open source + FAQ -->
+  <section id="faq" class="faq-sec">
+    <div class="faq-in">
+      <div class="oss">
+        <Doodle name="no-friends" style="width: 190px" />
+        <h2 class="oss-h">{d.oss.title}</h2>
+        <p class="soft">{d.oss.lead}</p>
+        <div class="oss-cta">
+          <a class="btn dark" href={REPO_URL} rel="noopener noreferrer">{d.oss.starCta}</a>
+          <a class="tlink" href={GOOD_FIRST_ISSUES_URL} rel="noopener noreferrer">{d.oss.issues}</a>
+        </div>
+      </div>
+      <div class="faq">
+        <h2 class="faq-h">{d.faq.title}</h2>
+        {d.faq.items.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Final call -->
+  <section class="wrap final">
+    <Doodle name="connect" style="width: 240px" />
+    <h2 class="final-h">{d.final.title}</h2>
+    <p class="sec-lead">{d.final.lead}</p>
+    <div class="final-cta">
+      <a class="btn primary xl" href="#quick">{d.final.start}</a>
+      <a class="tlink" href={localUrl(lang, '/docs/')}>{d.final.docs}</a>
+    </div>
+  </section>
 </Landing>

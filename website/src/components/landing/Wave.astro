@@ -1,0 +1,10 @@
+---
+/** Wavy edge of a dark band. `top` sits above the band, `bottom` below it (mirrored vertically). */
+interface Props {
+  edge: 'top' | 'bottom';
+}
+const { edge } = Astro.props;
+---
+<svg class={`wave wave-${edge}`} aria-hidden="true" focusable="false" viewBox="0 0 1440 40" preserveAspectRatio="none">
+  <path d="M0 20 Q 60 0 120 20 T 240 20 T 360 20 T 480 20 T 600 20 T 720 20 T 840 20 T 960 20 T 1080 20 T 1200 20 T 1320 20 T 1440 20 V40 H0z" fill="var(--deep)"></path>
+</svg>

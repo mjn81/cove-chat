@@ -1,8 +1,7 @@
 ---
 import '../styles/tokens.css';
 import '../styles/landing.css';
-import '../styles/sections.css';
-import '../styles/responsive.css';
+import '../styles/pages.css';
 import Nav from '../components/landing/Nav';
 import Footer from '../components/landing/Footer.astro';
 import { getReleaseInfo } from '../lib/github';
@@ -25,9 +24,10 @@ const ogImage = abs(url('/og.png'));
 const ogLocale: Record<Lang, string> = { en: 'en_US', fa: 'fa_IR', ar: 'ar_AR', ru: 'ru_RU', tr: 'tr_TR' };
 const links = [
   { label: d.features, href: localUrl(lang, '/#features') },
+  { label: d.how, href: localUrl(lang, '/#how') },
+  { label: d.selfHost, href: localUrl(lang, '/#quick') },
   { label: d.docs, href: localUrl(lang, '/docs/') },
   { label: d.roadmap, href: localUrl(lang, '/roadmap/') },
-  { label: d.download, href: localUrl(lang, '/download/') },
 ];
 
 const author = { '@type': 'Person', name: 'mjn', url: 'https://github.com/mjn81' };
@@ -78,8 +78,8 @@ if (path !== '/') {
     <meta name="description" content={description} />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
     <meta name="author" content="mjn" />
-    <meta name="theme-color" content="#23201f" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d131b" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f4efe6" media="(prefers-color-scheme: light)" />
     <link rel="canonical" href={canonical} />
     {LANGS.map((l) => <link rel="alternate" hreflang={l} href={abs(localUrl(l, path))} />)}
     <link rel="alternate" hreflang="x-default" href={abs(localUrl('en', path))} />
@@ -127,7 +127,7 @@ if (path !== '/') {
     import Lenis from 'lenis';
 
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const lenis = new Lenis({ anchors: { offset: -88 }, lerp: 0.1 });
+      const lenis = new Lenis({ anchors: { offset: -16 }, lerp: 0.1 });
       const raf = (t: number) => {
         lenis.raf(t);
         requestAnimationFrame(raf);
