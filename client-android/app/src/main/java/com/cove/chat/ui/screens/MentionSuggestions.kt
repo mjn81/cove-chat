@@ -1,7 +1,7 @@
 package com.cove.chat.ui.screens
 
 import com.cove.chat.ui.components.foldForSearch
-import com.cove.chat.ui.icons.CoveIcons
+import com.cove.chat.ui.icons.CoveStyledIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -85,7 +85,7 @@ fun MentionSuggestions(
             .background(c.popover)
     ) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(CoveIcons.AtSign, null, tint = c.textMuted, modifier = Modifier.size(16.dp))
+            Icon(CoveStyledIcons.AtSign, null, tint = c.textMuted, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(6.dp))
             Text(if (query.isEmpty()) "Members" else "Members matching \"$query\"", color = c.textMuted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
         }
@@ -95,7 +95,7 @@ fun MentionSuggestions(
                     Modifier.fillMaxWidth().clickable { onPickSpecial(name) }.padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(CoveIcons.AtSign, null, tint = androidx.compose.ui.graphics.Color(0xFFD9822B), modifier = Modifier.size(28.dp))
+                    Icon(CoveStyledIcons.AtSign, null, tint = androidx.compose.ui.graphics.Color(0xFFD9822B), modifier = Modifier.size(28.dp))
                     Spacer(Modifier.width(10.dp))
                     Column {
                         Text("@$name", color = c.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.Medium)

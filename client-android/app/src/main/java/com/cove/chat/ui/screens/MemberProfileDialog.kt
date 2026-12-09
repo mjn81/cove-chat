@@ -1,7 +1,7 @@
 package com.cove.chat.ui.screens
 
 import androidx.compose.foundation.background
-import com.cove.chat.ui.icons.CoveIcons
+import com.cove.chat.ui.icons.CoveStyledIcons
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -203,7 +203,7 @@ fun MemberProfileDialog(
                 Box(
                     Modifier.align(Alignment.TopEnd).padding(8.dp).size(36.dp).clip(CircleShape).clickable(onClick = onDismiss),
                     contentAlignment = Alignment.Center
-                ) { Icon(CoveIcons.Close, "Close", tint = Color.White, modifier = Modifier.size(20.dp)) }
+                ) { Icon(CoveStyledIcons.Close, "Close", tint = Color.White, modifier = Modifier.size(20.dp)) }
             }
 
             Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -229,13 +229,13 @@ fun MemberProfileDialog(
             if (!isSelf) {
                 Spacer(Modifier.height(16.dp))
                 Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    ActionTile(CoveIcons.Chat, "Message", !busy, Modifier.weight(1f)) { withDm { onOpenChat(it, username) } }
+                    ActionTile(CoveStyledIcons.Chat, "Message", !busy, Modifier.weight(1f)) { withDm { onOpenChat(it, username) } }
                     // A person on another server cannot be called or whispered to; only the Message tile remains.
                     if (remoteDomain == null) {
                         val reachable = canContact && relation != RelationState.Blocked && !busy
-                        ActionTile(CoveIcons.Phone, "Call", reachable, Modifier.weight(1f)) { withDm { onCall(it, username, false) } }
-                        ActionTile(CoveIcons.Video, "Video", reachable, Modifier.weight(1f)) { withDm { onCall(it, username, true) } }
-                        ActionTile(CoveIcons.Theater, "Whisper", reachable, Modifier.weight(1f)) { onStartWhisper(userId, username) }
+                        ActionTile(CoveStyledIcons.Phone, "Call", reachable, Modifier.weight(1f)) { withDm { onCall(it, username, false) } }
+                        ActionTile(CoveStyledIcons.Video, "Video", reachable, Modifier.weight(1f)) { withDm { onCall(it, username, true) } }
+                        ActionTile(CoveStyledIcons.Theater, "Whisper", reachable, Modifier.weight(1f)) { onStartWhisper(userId, username) }
                     }
                 }
                 if (busy) Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) {
@@ -247,26 +247,26 @@ fun MemberProfileDialog(
                 // Friendships stay on this server, so a remote person gets no friend rows at all.
                 if (remoteDomain == null) {
                     when (relation) {
-                        RelationState.None -> ProfileRow(CoveIcons.UserPlus, "Add friend", primary, !busy) { act("request") }
-                        RelationState.Requested -> ProfileRow(CoveIcons.Close, "Cancel friend request", c.textMuted, !busy) { act("cancel") }
+                        RelationState.None -> ProfileRow(CoveStyledIcons.UserPlus, "Add friend", primary, !busy) { act("request") }
+                        RelationState.Requested -> ProfileRow(CoveStyledIcons.Close, "Cancel friend request", c.textMuted, !busy) { act("cancel") }
                         RelationState.Incoming -> {
-                            ProfileRow(CoveIcons.UserCheck, "Accept friend request", primary, !busy) { act("accept") }
-                            ProfileRow(CoveIcons.Close, "Decline request", c.textMuted, !busy) { act("decline") }
+                            ProfileRow(CoveStyledIcons.UserCheck, "Accept friend request", primary, !busy) { act("accept") }
+                            ProfileRow(CoveStyledIcons.Close, "Decline request", c.textMuted, !busy) { act("decline") }
                         }
-                        RelationState.Friend -> ProfileRow(CoveIcons.UserMinus, "Remove friend", c.textPrimary, !busy) { act("remove") }
-                        RelationState.Blocked -> ProfileRow(CoveIcons.Ban, "Unblock", primary, !busy) { act("unblock") }
+                        RelationState.Friend -> ProfileRow(CoveStyledIcons.UserMinus, "Remove friend", c.textPrimary, !busy) { act("remove") }
+                        RelationState.Blocked -> ProfileRow(CoveStyledIcons.Ban, "Unblock", primary, !busy) { act("unblock") }
                     }
                 } else if (relation == RelationState.Blocked) {
-                    ProfileRow(CoveIcons.Ban, "Unblock", primary, !busy) { act("unblock") }
+                    ProfileRow(CoveStyledIcons.Ban, "Unblock", primary, !busy) { act("unblock") }
                 }
-                if (relation != RelationState.Blocked) ProfileRow(CoveIcons.Ban, "Block user", danger, !busy) { confirmBlock = true }
-                if (com.cove.chat.data.model.ReportLogic.canReportUser(userId, me, isSystem)) ProfileRow(CoveIcons.Flag, "Report user", danger, !busy) { showReport = true }
+                if (relation != RelationState.Blocked) ProfileRow(CoveStyledIcons.Ban, "Block user", danger, !busy) { confirmBlock = true }
+                if (com.cove.chat.data.model.ReportLogic.canReportUser(userId, me, isSystem)) ProfileRow(CoveStyledIcons.Flag, "Report user", danger, !busy) { showReport = true }
                 Spacer(Modifier.height(8.dp))
             } else {
                 if (onEditProfile != null) {
                     Spacer(Modifier.height(16.dp))
                     Box(Modifier.fillMaxWidth().height(1.dp).background(c.border))
-                    ProfileRow(CoveIcons.Edit, "Edit profile", primary, true, onEditProfile)
+                    ProfileRow(CoveStyledIcons.Edit, "Edit profile", primary, true, onEditProfile)
                 }
                 Spacer(Modifier.height(if (onEditProfile != null) 8.dp else 20.dp))
             }

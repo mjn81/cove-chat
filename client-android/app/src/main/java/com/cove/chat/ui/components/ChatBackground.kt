@@ -66,6 +66,11 @@ object MessageLayoutSettings {
     var bubbles by mutableStateOf(true)
 }
 
+/** Icon style choice (persisted in `PreferencesManager.iconStyle`): Standard line icons by default, or the hand-drawn set. */
+object IconStyleSettings {
+    var handDrawn by mutableStateOf(false)
+}
+
 /**
  * Doodle tile for one pattern. The web client masks `client-web/src/assets/patterns` SVGs at 360x740 css px;
  * converted copies (path data with transforms baked in, see the `assets/patterns` text files) are rasterised

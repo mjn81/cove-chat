@@ -1,7 +1,7 @@
 package com.cove.chat.ui.screens
 
 import android.graphics.BitmapFactory
-import com.cove.chat.ui.icons.CoveIcons
+import com.cove.chat.ui.icons.CoveStyledIcons
 import android.util.Base64
 import androidx.compose.foundation.Image
 import androidx.compose.ui.graphics.Color
@@ -147,12 +147,12 @@ fun LinkPreviewChip(state: ChipState, onDismiss: () -> Unit, modifier: Modifier 
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (state is ChipState.Loading) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = c.textMuted)
-        else Icon(CoveIcons.Link, null, tint = c.textMuted, modifier = Modifier.size(16.dp))
+        else Icon(CoveStyledIcons.Link, null, tint = c.textMuted, modifier = Modifier.size(16.dp))
         RawText(
             label, color = c.textMuted, fontSize = CoveType.label.fontSize, maxLines = 1, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f).padding(horizontal = 8.dp)
         )
-        CoveIconButton(CoveIcons.Close, t("Remove link preview"), onDismiss, size = 36.dp, iconSize = 16.dp)
+        CoveIconButton(CoveStyledIcons.Close, t("Remove link preview"), onDismiss, size = 36.dp, iconSize = 16.dp)
     }
 }
 
@@ -249,7 +249,7 @@ private fun PreviewPicture(state: ThumbState, video: Boolean, modifier: Modifier
     Box(modifier.background(c.border.copy(alpha = 0.5f)), contentAlignment = Alignment.Center) {
         if (state is ThumbState.Ready) Image(state.bitmap, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         if (video) Box(Modifier.size(32.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.55f)), contentAlignment = Alignment.Center) {
-            Icon(CoveIcons.Play, null, tint = Color.White, modifier = Modifier.size(20.dp))
+            Icon(CoveStyledIcons.Play, null, tint = Color.White, modifier = Modifier.size(20.dp))
         }
     }
 }

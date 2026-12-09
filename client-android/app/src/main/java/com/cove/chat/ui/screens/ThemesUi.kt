@@ -1,7 +1,7 @@
 package com.cove.chat.ui.screens
 
 import android.content.Intent
-import com.cove.chat.ui.icons.CoveIcons
+import com.cove.chat.ui.icons.CoveStyledIcons
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -223,9 +223,9 @@ fun ThemesSection() {
                     Text(t.definition.localName(), color = c.textPrimary, style = CoveType.body, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     t.definition.author?.let { Text("by $it", color = c.textMuted, fontSize = CoveType.caption.fontSize) }
                 }
-                SmallIcon(CoveIcons.Send, "Share to chat") { ThemeState.exportBytes(t.definition)?.let { shareTarget = it } }
-                SmallIcon(CoveIcons.FileDownload, "Export current theme") { ThemeState.exportBytes(t.definition)?.let { (n, b) -> shareThemeFile(context, n, b) } }
-                SmallIcon(CoveIcons.Trash, "Delete", tint = MaterialTheme.colorScheme.error) { toDelete = t }
+                SmallIcon(CoveStyledIcons.Send, "Share to chat") { ThemeState.exportBytes(t.definition)?.let { shareTarget = it } }
+                SmallIcon(CoveStyledIcons.FileDownload, "Export current theme") { ThemeState.exportBytes(t.definition)?.let { (n, b) -> shareThemeFile(context, n, b) } }
+                SmallIcon(CoveStyledIcons.Trash, "Delete", tint = MaterialTheme.colorScheme.error) { toDelete = t }
             }
         }
     }
@@ -364,7 +364,7 @@ fun ThemePreviewBar(modifier: Modifier = Modifier) {
         modifier.navigationBarsPadding().padding(12.dp).widthIn(max = 560.dp).fillMaxWidth().clip(CoveShapes.lg).background(bg).border(1.dp, tok(dark, "border"), CoveShapes.lg).padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(CoveIcons.Palette, null, tint = tok(dark, "primary"), modifier = Modifier.size(20.dp))
+        Icon(CoveStyledIcons.Palette, null, tint = tok(dark, "primary"), modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(8.dp))
         Column(Modifier.weight(1f)) {
             Text("Previewing ${preview.theme.localName()}", color = fg, style = CoveType.label, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -408,7 +408,7 @@ fun ThemeFileCard(channelId: String, meta: FileMeta, keyVersion: Int) {
             s is ThemeImport.Ready -> {
                 val installed = ThemeState.installed.any { it.definition.id == s.theme.id }
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(CoveIcons.Palette, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+                    Icon(CoveStyledIcons.Palette, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
                     Spacer(Modifier.width(8.dp))
                     Column(Modifier.weight(1f)) {
                         Text(s.theme.localName(), color = c.textPrimary, style = CoveType.body, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)

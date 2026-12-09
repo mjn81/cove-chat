@@ -1,7 +1,7 @@
 package com.cove.chat.ui.screens
 
 import com.cove.chat.ui.theme.CoveShapes
-import com.cove.chat.ui.icons.CoveIcons
+import com.cove.chat.ui.icons.CoveStyledIcons
 import com.cove.chat.ui.theme.CoveType
 import androidx.compose.material3.MaterialTheme
 import android.content.Context
@@ -286,7 +286,7 @@ private fun VoiceBubbleBody(channelId: String, meta: FileMeta, keyVersion: Int, 
             contentAlignment = Alignment.Center
         ) {
             if (thisLoading) CircularProgressIndicator(color = pal.onAccent, strokeWidth = 2.dp, modifier = Modifier.size(20.dp))
-            else Icon(if (thisPlaying) CoveIcons.Pause else CoveIcons.Play, if (thisPlaying) "Pause" else "Play", tint = pal.onAccent, modifier = Modifier.size(22.dp))
+            else Icon(if (thisPlaying) CoveStyledIcons.Pause else CoveStyledIcons.Play, if (thisPlaying) "Pause" else "Play", tint = pal.onAccent, modifier = Modifier.size(22.dp))
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (peaks != null && peaks.isNotEmpty()) {
@@ -316,7 +316,7 @@ private fun VoiceBubbleBody(channelId: String, meta: FileMeta, keyVersion: Int, 
             Row(Modifier.fillMaxWidth().padding(horizontal = 2.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text(mmss(shownSeconds), color = c.textMuted, fontSize = 10.sp, fontWeight = FontWeight.Medium)
                 Icon(
-                    CoveIcons.FileDownload, com.cove.chat.ui.components.t("Download Voice Note"), tint = c.textMuted,
+                    CoveStyledIcons.FileDownload, com.cove.chat.ui.components.t("Download Voice Note"), tint = c.textMuted,
                     modifier = Modifier.size(14.dp).clickable { scope.launch { openAttachment(context, channelId, meta) } }
                 )
             }
@@ -410,7 +410,7 @@ private fun VoicePlayerBarBody(modifier: Modifier) {
                 contentAlignment = Alignment.Center
             ) {
                 if (ctl.isLoading) CircularProgressIndicator(color = MaterialTheme.colorScheme.onPrimary, strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
-                else Icon(if (ctl.isPlaying) CoveIcons.Pause else CoveIcons.Play, if (ctl.isPlaying) "Pause" else "Play", tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(22.dp))
+                else Icon(if (ctl.isPlaying) CoveStyledIcons.Pause else CoveStyledIcons.Play, if (ctl.isPlaying) "Pause" else "Play", tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(22.dp))
             }
             Column(Modifier.weight(1f).padding(start = 8.dp)) {
                 Text(t.label, color = c.textPrimary, fontSize = CoveType.label.fontSize, fontWeight = FontWeight.Bold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
@@ -425,28 +425,28 @@ private fun VoicePlayerBarBody(modifier: Modifier) {
             Box {
                 Box(Modifier.size(32.dp).clip(CircleShape).clickable { volumeOpen = true }, contentAlignment = Alignment.Center) {
                     Icon(
-                        when { ctl.volume == 0f -> CoveIcons.VolumeOff; ctl.volume < 0.5f -> CoveIcons.Volume1; else -> CoveIcons.Volume },
+                        when { ctl.volume == 0f -> CoveStyledIcons.VolumeOff; ctl.volume < 0.5f -> CoveStyledIcons.Volume1; else -> CoveStyledIcons.Volume },
                         "Volume", tint = if (ctl.volume == 0f) c.textMuted else MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp)
                     )
                 }
                 DropdownMenu(expanded = volumeOpen, onDismissRequest = { volumeOpen = false }, containerColor = c.popover, shape = CoveShapes.md) {
                     Row(Modifier.padding(horizontal = 12.dp).widthIn(min = 180.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(CoveIcons.VolumeOff, "Mute", tint = c.textMuted, modifier = Modifier.size(18.dp).clickable { ctl.changeVolume(if (ctl.volume > 0f) 0f else 1f) })
+                        Icon(CoveStyledIcons.VolumeOff, "Mute", tint = c.textMuted, modifier = Modifier.size(18.dp).clickable { ctl.changeVolume(if (ctl.volume > 0f) 0f else 1f) })
                         Slider(value = ctl.volume, onValueChange = { ctl.changeVolume(it) }, modifier = Modifier.weight(1f).padding(start = 8.dp))
                     }
                 }
             }
             if (ctl.queue.size > 1) Box(Modifier.size(32.dp).clip(CircleShape).clickable { playlistOpen = true }, contentAlignment = Alignment.Center) {
-                Icon(CoveIcons.QueueMusic, "Playlist", tint = if (playlistOpen) MaterialTheme.colorScheme.primary else c.textMuted, modifier = Modifier.size(18.dp))
+                Icon(CoveStyledIcons.QueueMusic, "Playlist", tint = if (playlistOpen) MaterialTheme.colorScheme.primary else c.textMuted, modifier = Modifier.size(18.dp))
             }
             Box(Modifier.size(32.dp).clip(CircleShape).clickable { ctl.cycleRepeat() }, contentAlignment = Alignment.Center) {
                 Icon(
-                    if (ctl.repeat == RepeatMode.Once) CoveIcons.Repeat1 else CoveIcons.Repeat,
+                    if (ctl.repeat == RepeatMode.Once) CoveStyledIcons.Repeat1 else CoveStyledIcons.Repeat,
                     "Repeat", tint = if (ctl.repeat == RepeatMode.None) c.textMuted else MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp)
                 )
             }
             Box(Modifier.size(32.dp).clip(CircleShape).clickable { ctl.stop() }, contentAlignment = Alignment.Center) {
-                Icon(CoveIcons.Close, "Close player", tint = c.textMuted, modifier = Modifier.size(18.dp))
+                Icon(CoveStyledIcons.Close, "Close player", tint = c.textMuted, modifier = Modifier.size(18.dp))
             }
         }
         SeekBar(
@@ -479,7 +479,7 @@ private fun PlaylistSheet(onDismiss: () -> Unit, onPick: (VoiceTrack) -> Unit) {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
-                        if (current && ctl.isPlaying) CoveIcons.Pause else CoveIcons.Play, null,
+                        if (current && ctl.isPlaying) CoveStyledIcons.Pause else CoveStyledIcons.Play, null,
                         tint = if (current) MaterialTheme.colorScheme.primary else c.textMuted, modifier = Modifier.size(22.dp)
                     )
                     Spacer(Modifier.width(14.dp))

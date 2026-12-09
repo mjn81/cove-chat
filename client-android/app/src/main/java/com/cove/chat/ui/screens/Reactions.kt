@@ -1,7 +1,7 @@
 package com.cove.chat.ui.screens
 
 import androidx.compose.animation.AnimatedContent
-import com.cove.chat.ui.icons.CoveIcons
+import com.cove.chat.ui.icons.CoveStyledIcons
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
@@ -206,7 +206,7 @@ internal fun MessageActionSheet(
                 Box(
                     Modifier.size(44.dp).clip(CircleShape).background(c.card).clickable(role = Role.Button) { picker = true },
                     contentAlignment = Alignment.Center
-                ) { Icon(CoveIcons.Plus, more, tint = c.textPrimary, modifier = Modifier.size(22.dp)) }
+                ) { Icon(CoveStyledIcons.Plus, more, tint = c.textPrimary, modifier = Modifier.size(22.dp)) }
             }
             Box(Modifier.padding(horizontal = 16.dp, vertical = 6.dp).fillMaxWidth().height(1.dp).background(c.border.copy(alpha = 0.6f)))
             actions.forEach { a ->

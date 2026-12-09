@@ -79,6 +79,11 @@ class PreferencesManager(context: Context) {
         get() = if (prefs.getString("message_layout", "bubbles") == "rows") "rows" else "bubbles"
         set(value) = prefs.edit().putString("message_layout", if (value == "rows") "rows" else "bubbles").apply()
 
+    /** Icon style: `standard` (default, for everyone) or `doodle` (hand-drawn), same ids as the web setting. */
+    var iconStyle: String
+        get() = if (prefs.getString("icon_style", "standard") == "doodle") "doodle" else "standard"
+        set(value) = prefs.edit().putString("icon_style", if (value == "doodle") "doodle" else "standard").apply()
+
     /** Own avatar file id (from /api/me), cached so the footer can draw it before any network call. */
     var avatarId: String?
         get() = prefs.getString("avatar_id", null)

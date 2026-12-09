@@ -3,7 +3,7 @@
 package com.cove.chat.ui.screens
 
 import androidx.compose.foundation.background
-import com.cove.chat.ui.icons.CoveIcons
+import com.cove.chat.ui.icons.CoveStyledIcons
 import androidx.compose.foundation.border
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -154,12 +154,13 @@ internal fun GrowingCountedField(value: String, onValueChange: (String) -> Unit,
     )
 }
 
+@Composable
 private fun statusIcon(id: String): ImageVector = when (id) {
-    "auto" -> CoveIcons.Sparkles
-    "online" -> CoveIcons.Dot
-    "away" -> CoveIcons.Moon
-    "dnd" -> CoveIcons.MinusCircle
-    else -> CoveIcons.EyeOff
+    "auto" -> CoveStyledIcons.Sparkles
+    "online" -> CoveStyledIcons.Dot
+    "away" -> CoveStyledIcons.Moon
+    "dnd" -> CoveStyledIcons.MinusCircle
+    else -> CoveStyledIcons.EyeOff
 }
 
 /**
@@ -235,7 +236,7 @@ internal fun AccountHeader(
                         .padding(horizontal = Spacing.sm, vertical = 3.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
                 ) {
-                    Icon(CoveIcons.Palette, null, tint = Color.White, modifier = Modifier.size(12.dp))
+                    Icon(CoveStyledIcons.Palette, null, tint = Color.White, modifier = Modifier.size(12.dp))
                     Text("Banner colour", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                 }
             }
@@ -255,13 +256,13 @@ internal fun AccountHeader(
                             }
                         } else if (avatarId == null) {
                             Box(Modifier.size(AvatarOverlap.avatar).clip(CircleShape).background(Color.Black.copy(alpha = 0.4f)), contentAlignment = Alignment.Center) {
-                                Icon(CoveIcons.Camera, com.cove.chat.ui.components.t("Change photo"), tint = Color.White, modifier = Modifier.size(22.dp))
+                                Icon(CoveStyledIcons.Camera, com.cove.chat.ui.components.t("Change photo"), tint = Color.White, modifier = Modifier.size(22.dp))
                             }
                         }
                     }
                     if (avatarId != null && !busy) {
-                        AvatarBadge(CoveIcons.Maximize, com.cove.chat.ui.components.t("View photo"), scheme.surface, Color.White, Modifier.align(Alignment.TopEnd), onView, overlay = true)
-                        AvatarBadge(CoveIcons.Trash, com.cove.chat.ui.components.t("Remove photo"), scheme.error, scheme.onError, Modifier.align(Alignment.BottomEnd), onRemove)
+                        AvatarBadge(CoveStyledIcons.Maximize, com.cove.chat.ui.components.t("View photo"), scheme.surface, Color.White, Modifier.align(Alignment.TopEnd), onView, overlay = true)
+                        AvatarBadge(CoveStyledIcons.Trash, com.cove.chat.ui.components.t("Remove photo"), scheme.error, scheme.onError, Modifier.align(Alignment.BottomEnd), onRemove)
                     }
                 }
                 // Starts just below the banner edge so the text never straddles it.
@@ -288,7 +289,7 @@ internal fun AccountHeader(
                     Box(
                         Modifier.size(40.dp).clip(CircleShape).border(1.dp, c.border, CircleShape).clickable(enabled = !busy, onClick = onAdd),
                         contentAlignment = Alignment.Center
-                    ) { Icon(CoveIcons.Plus, com.cove.chat.ui.components.t("Add photo"), tint = scheme.primary, modifier = Modifier.size(20.dp)) }
+                    ) { Icon(CoveStyledIcons.Plus, com.cove.chat.ui.components.t("Add photo"), tint = scheme.primary, modifier = Modifier.size(20.dp)) }
                 }
             }
         }
@@ -333,7 +334,7 @@ internal fun BannerColorSheet(swatches: List<String>, selected: String, parse: (
                             .border(if (on) 3.dp else 1.dp, if (on) c.textPrimary else c.border, CircleShape)
                             .clickable { onPick(hex) },
                         contentAlignment = Alignment.Center
-                    ) { if (on) Icon(CoveIcons.Check, null, tint = Color.White, modifier = Modifier.size(22.dp)) }
+                    ) { if (on) Icon(CoveStyledIcons.Check, null, tint = Color.White, modifier = Modifier.size(22.dp)) }
                 }
             }
             Spacer(Modifier.width(1.dp))

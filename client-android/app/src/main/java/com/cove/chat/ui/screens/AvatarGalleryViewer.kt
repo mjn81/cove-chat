@@ -1,7 +1,7 @@
 package com.cove.chat.ui.screens
 
 import androidx.compose.foundation.ExperimentalFoundationApi
-import com.cove.chat.ui.icons.CoveIcons
+import com.cove.chat.ui.icons.CoveStyledIcons
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -60,7 +60,7 @@ fun AvatarGalleryViewer(photoIds: List<String>, startIndex: Int = 0, onDismiss: 
                 }
             }
             Box(Modifier.align(Alignment.TopStart).statusBarsPadding().padding(12.dp).size(44.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.4f)).clickable(onClick = onDismiss), contentAlignment = Alignment.Center) {
-                Icon(CoveIcons.Close, "Close", tint = Color.White, modifier = Modifier.size(24.dp))
+                Icon(CoveStyledIcons.Close, "Close", tint = Color.White, modifier = Modifier.size(24.dp))
             }
             if (photoIds.size > 1) {
                 Text(

@@ -1,7 +1,7 @@
 package com.cove.chat.ui.screens
 
 import androidx.compose.foundation.background
-import com.cove.chat.ui.icons.CoveIcons
+import com.cove.chat.ui.icons.CoveStyledIcons
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -97,7 +97,7 @@ private fun AudioFileBubbleBody(channelId: String, meta: FileMeta, keyVersion: I
             contentAlignment = Alignment.Center
         ) {
             if (loading) CircularProgressIndicator(color = pal.onAccent, strokeWidth = 2.dp, modifier = Modifier.size(22.dp))
-            else Icon(if (playing) CoveIcons.Pause else CoveIcons.Play, t(if (playing) "Pause" else "Play"), tint = pal.onAccent, modifier = Modifier.size(26.dp))
+            else Icon(if (playing) CoveStyledIcons.Pause else CoveStyledIcons.Play, t(if (playing) "Pause" else "Play"), tint = pal.onAccent, modifier = Modifier.size(26.dp))
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(meta.name, color = c.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, style = contentDirectionStyle())
@@ -144,7 +144,7 @@ private fun AudioFileBubbleBody(channelId: String, meta: FileMeta, keyVersion: I
             }
         }
         Icon(
-            CoveIcons.FileDownload, t("Download"), tint = c.textMuted,
+            CoveStyledIcons.FileDownload, t("Download"), tint = c.textMuted,
             modifier = Modifier.size(20.dp).clickable { scope.launch { openAttachment(context, channelId, meta) } }
         )
     }

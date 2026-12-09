@@ -1,7 +1,7 @@
 package com.cove.chat.ui.screens
 
 import android.os.SystemClock
-import com.cove.chat.ui.icons.CoveIcons
+import com.cove.chat.ui.icons.CoveStyledIcons
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -50,7 +50,7 @@ fun rememberSlowModeRemaining(deadline: Long): Int {
 fun SlowModeHint(intervalSeconds: Int, remainingSeconds: Int, modifier: Modifier = Modifier) {
     val c = CoveTheme.extendedColors
     Row(modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(CoveIcons.Clock, null, tint = c.textMuted, modifier = Modifier.size(14.dp))
+        Icon(CoveStyledIcons.Clock, null, tint = c.textMuted, modifier = Modifier.size(14.dp))
         Text(
             "Slow mode: " + SlowModeLogic.intervalLabel(intervalSeconds), color = c.textMuted, style = CoveType.caption,
             modifier = Modifier.padding(start = 6.dp)

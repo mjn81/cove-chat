@@ -1,7 +1,7 @@
 package com.cove.chat.ui.screens
 
 import androidx.compose.animation.core.animateFloatAsState
-import com.cove.chat.ui.icons.CoveIcons
+import com.cove.chat.ui.icons.CoveStyledIcons
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -138,7 +138,7 @@ internal fun PollCard(
             Text(body.question, color = c.textPrimary, fontSize = CoveType.body.fontSize, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f).padding(top = 4.dp))
             if (canView || canRetract || canClose) {
                 Box {
-                    CoveIconButton(CoveIcons.MoreVertical, "Poll options", { menu = true }, size = 32.dp, iconSize = 18.dp)
+                    CoveIconButton(CoveStyledIcons.MoreVertical, "Poll options", { menu = true }, size = 32.dp, iconSize = 18.dp)
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         if (canView) DropdownMenuItem(text = { Text("View votes") }, onClick = { menu = false; onViewVotes() })
                         if (canRetract) DropdownMenuItem(text = { Text("Retract vote") }, onClick = { menu = false; onRetract() })
@@ -210,7 +210,7 @@ private fun PollIndicator(selected: Boolean, multiple: Boolean, closed: Boolean)
         Modifier.size(20.dp).clip(shape).background(if (selected) primary else androidx.compose.ui.graphics.Color.Transparent).border(1.5.dp, edge, shape),
         contentAlignment = Alignment.Center
     ) {
-        if (selected) Icon(CoveIcons.Check, null, tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(14.dp))
+        if (selected) Icon(CoveStyledIcons.Check, null, tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(14.dp))
     }
 }
 
@@ -297,7 +297,7 @@ internal fun CreatePollDialog(onDismiss: () -> Unit, onCreate: (body: String, se
                     value, { if (it.length <= MAX_OPTION_CHARS) options[i] = it; error = null },
                     placeholder = "Option ${i + 1}",
                     trailing = {
-                        CoveIconButton(CoveIcons.Close, "Remove option", { options.removeAt(i); error = null }, enabled = options.size > PollLogic.MIN_OPTIONS, size = 28.dp, iconSize = 16.dp)
+                        CoveIconButton(CoveStyledIcons.Close, "Remove option", { options.removeAt(i); error = null }, enabled = options.size > PollLogic.MIN_OPTIONS, size = 28.dp, iconSize = 16.dp)
                     }
                 )
             }

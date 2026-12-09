@@ -1,7 +1,7 @@
 package com.cove.chat.ui.components
 
 import androidx.compose.foundation.background
-import com.cove.chat.ui.icons.CoveIcons
+import com.cove.chat.ui.icons.CoveStyledIcons
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -278,7 +278,7 @@ fun EmptyState(
     title: String,
     modifier: Modifier = Modifier,
     message: String? = null,
-    icon: ImageVector = CoveIcons.Search,
+    icon: ImageVector = CoveStyledIcons.Search,
     doodle: com.cove.chat.ui.doodles.Doodle? = null,
     /** The surface the illustration sits on (its knock-out shapes take this colour); default the chat area. */
     paper: Color = Color.Unspecified,

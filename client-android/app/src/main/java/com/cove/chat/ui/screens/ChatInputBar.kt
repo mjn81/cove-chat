@@ -1,7 +1,7 @@
 package com.cove.chat.ui.screens
 
 import com.cove.chat.ui.theme.CoveShapes
-import com.cove.chat.ui.icons.CoveIcons
+import com.cove.chat.ui.icons.CoveStyledIcons
 import com.cove.chat.ui.theme.CoveType
 import com.cove.chat.ui.theme.Radius
 import com.cove.chat.ui.components.CoveIconButton
@@ -267,11 +267,11 @@ fun ChatInputBar(
     if (sheetOpen) {
         AttachmentSheet(
             listOfNotNull(
-                AttachAction(CoveIcons.Image, "Photo or Video", Color(0xFF6EA8F0), onPickMedia),
-                AttachAction(CoveIcons.Music, "Audio", Color(0xFFEC86AE), onPickAudio),
-                AttachAction(CoveIcons.FileText, "Document / File", Color(0xFF4FC9BA), onPickFile),
-                AttachAction(CoveIcons.Video, "Video message", Color(0xFFA594F9), onVideo),
-                onPoll?.let { AttachAction(CoveIcons.Poll, "Poll", Color(0xFFF2A45B), it) }
+                AttachAction(CoveStyledIcons.Image, "Photo or Video", Color(0xFF6EA8F0), onPickMedia),
+                AttachAction(CoveStyledIcons.Music, "Audio", Color(0xFFEC86AE), onPickAudio),
+                AttachAction(CoveStyledIcons.FileText, "Document / File", Color(0xFF4FC9BA), onPickFile),
+                AttachAction(CoveStyledIcons.Video, "Video message", Color(0xFFA594F9), onVideo),
+                onPoll?.let { AttachAction(CoveStyledIcons.Poll, "Poll", Color(0xFFF2A45B), it) }
             ),
             container = palette.popover, accent = palette.accent, labelColor = palette.text, onDismiss = { sheetOpen = false }
         )
@@ -300,7 +300,7 @@ fun ChatInputBar(
                         RecordingRow(palette, locked, rtl, dragHint, discardT, liveLevels, ::cancelAnimated, onStopRecording, Modifier.weight(1f))
                     } else {
                         CoveIconButton(
-                            if (emojiOpen) CoveIcons.Keyboard else CoveIcons.Smile, if (emojiOpen) "Show keyboard" else "Add emoji",
+                            if (emojiOpen) CoveStyledIcons.Keyboard else CoveStyledIcons.Smile, if (emojiOpen) "Show keyboard" else "Add emoji",
                             { if (emojiOpen) { emojiOpen = false; keyboard?.show() } else { emojiOpen = true; keyboard?.hide() } },
                             tint = if (emojiOpen) palette.accent else palette.muted, size = 48.dp, iconSize = 24.dp
                         )
@@ -329,7 +329,7 @@ fun ChatInputBar(
                             )
                         }
                         if (scheduledCount > 0) Box(Modifier.size(48.dp).clip(CircleShape).clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = t("Scheduled messages")) { onOpenScheduled() }, contentAlignment = Alignment.Center) {
-                            Icon(CoveIcons.Clock, t("Scheduled messages"), tint = palette.accent, modifier = Modifier.size(24.dp))
+                            Icon(CoveStyledIcons.Clock, t("Scheduled messages"), tint = palette.accent, modifier = Modifier.size(24.dp))
                             com.cove.chat.ui.components.CoveBadge(scheduledCount, brand = false, modifier = Modifier.align(Alignment.TopEnd).padding(top = 6.dp, end = 4.dp))
                         }
                         Box(Modifier.size(48.dp).clip(CircleShape).clickable(enabled = !uploading) {
@@ -337,7 +337,7 @@ fun ChatInputBar(
                             if (onAttach != null) onAttach() else sheetOpen = true
                         }, contentAlignment = Alignment.Center) {
                             if (uploading) CircularProgressIndicator(color = palette.accent, strokeWidth = 2.dp, modifier = Modifier.size(22.dp))
-                            else Icon(CoveIcons.Attach, "Add attachment", tint = palette.muted, modifier = Modifier.size(24.dp).rotate(45f))
+                            else Icon(CoveStyledIcons.Attach, "Add attachment", tint = palette.muted, modifier = Modifier.size(24.dp).rotate(45f))
                         }
                     }
                 }
@@ -390,7 +390,7 @@ fun ChatInputBar(
                             contentAlignment = Alignment.Center
                         ) {
                             if (slowModeWaitSeconds > 0 && !recording) Text(com.cove.chat.data.model.SlowModeLogic.countdownLabel(slowModeWaitSeconds), color = palette.muted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                            else Icon(CoveIcons.Send, null, tint = tint, modifier = Modifier.size(24.dp))
+                            else Icon(CoveStyledIcons.Send, null, tint = tint, modifier = Modifier.size(24.dp))
                         }
                         if (split) {
                             Box(Modifier.fillMaxHeight().width(1.dp).background(c.link.copy(alpha = 0.28f)))
@@ -398,14 +398,14 @@ fun ChatInputBar(
                                 Modifier.fillMaxHeight().width(28.dp).alpha(if (canSend) 1f else 0.5f)
                                     .clickable(enabled = canSend, role = androidx.compose.ui.semantics.Role.Button, onClickLabel = t("More send options")) { scheduleMenu = true },
                                 contentAlignment = Alignment.Center
-                            ) { Icon(CoveIcons.ChevronDown, null, tint = c.link, modifier = Modifier.size(16.dp)) }
+                            ) { Icon(CoveStyledIcons.ChevronDown, null, tint = c.link, modifier = Modifier.size(16.dp)) }
                         }
                     }
                 }
                 if (onSchedule != null) DropdownMenu(expanded = scheduleMenu, onDismissRequest = { scheduleMenu = false }, containerColor = palette.popover) {
                     DropdownMenuItem(
                         text = { Text("Schedule message", color = palette.text) },
-                        leadingIcon = { Icon(CoveIcons.Clock, null, tint = palette.accent) },
+                        leadingIcon = { Icon(CoveStyledIcons.Clock, null, tint = palette.accent) },
                         enabled = canSend,
                         onClick = { scheduleMenu = false; onSchedule() }
                     )
@@ -508,7 +508,7 @@ private fun MicButton(
                 .then(if (recording) Modifier else Modifier.border(1.dp, palette.border, CircleShape)),
             contentAlignment = Alignment.Center
         ) {
-            Icon(CoveIcons.Mic, "Record voice message", tint = if (recording) MaterialTheme.colorScheme.onError else palette.accent, modifier = Modifier.size(24.dp))
+            Icon(CoveStyledIcons.Mic, "Record voice message", tint = if (recording) MaterialTheme.colorScheme.onError else palette.accent, modifier = Modifier.size(24.dp))
         }
     }
 }
@@ -521,8 +521,8 @@ private fun LockCapsule(hint: Float, palette: ComposerPalette, modifier: Modifie
         modifier.width(40.dp).height((96f - 28f * hint).dp).clip(shape).background(palette.card).border(1.dp, palette.border, shape),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center
     ) {
-        Icon(if (hint > 0.6f) CoveIcons.Lock else CoveIcons.LockOpen, null, tint = palette.accent, modifier = Modifier.size(20.dp))
-        Icon(CoveIcons.ChevronUp, null, tint = palette.muted, modifier = Modifier.size(18.dp).alpha(1f - hint))
+        Icon(if (hint > 0.6f) CoveStyledIcons.Lock else CoveStyledIcons.LockOpen, null, tint = palette.accent, modifier = Modifier.size(20.dp))
+        Icon(CoveStyledIcons.ChevronUp, null, tint = palette.muted, modifier = Modifier.size(18.dp).alpha(1f - hint))
     }
 }
 
@@ -548,7 +548,7 @@ private fun RecordingRow(
         modifier.heightIn(min = 48.dp).graphicsLayer { alpha = 1f - discardT; scaleX = 1f - 0.25f * discardT; scaleY = 1f - 0.25f * discardT },
         verticalAlignment = Alignment.CenterVertically
     ) {
-        if (locked) CoveIconButton(CoveIcons.Trash, "Cancel recording", onDelete, tint = error, size = 48.dp, iconSize = 24.dp)
+        if (locked) CoveIconButton(CoveStyledIcons.Trash, "Cancel recording", onDelete, tint = error, size = 48.dp, iconSize = 24.dp)
         else Spacer(Modifier.width(Spacing.lg))
         Box(Modifier.size(12.dp).alpha(pulse).clip(CircleShape).background(error))
         Spacer(Modifier.width(8.dp))
@@ -577,7 +577,7 @@ private fun RecordingRow(
             } else Spacer(Modifier.width(Spacing.md))
         } else {
             Row(Modifier.weight(1f).alpha(1f - dragHint * 0.6f), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-                Icon(CoveIcons.ChevronLeft, null, tint = palette.muted, modifier = Modifier.size(18.dp))
+                Icon(CoveStyledIcons.ChevronLeft, null, tint = palette.muted, modifier = Modifier.size(18.dp))
                 Text(if (rtl) "Slide right to cancel" else "Slide left to cancel", color = palette.muted, fontSize = 14.sp, maxLines = 1, modifier = Modifier.padding(end = Spacing.md))
             }
         }
@@ -598,7 +598,7 @@ private fun ReplyBanner(ctx: InputContext, palette: ComposerPalette, onCancel: (
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
-            if (ctx.isEdit) CoveIcons.Edit else CoveIcons.Reply, null,
+            if (ctx.isEdit) CoveStyledIcons.Edit else CoveStyledIcons.Reply, null,
             tint = palette.accent, modifier = Modifier.size(22.dp)
         )
         Spacer(Modifier.width(10.dp))
@@ -611,6 +611,6 @@ private fun ReplyBanner(ctx: InputContext, palette: ComposerPalette, onCancel: (
             )
             Text(ctx.snippet, color = palette.text.copy(alpha = 0.8f), fontSize = CoveType.label.fontSize, maxLines = 1, overflow = TextOverflow.Ellipsis, style = androidx.compose.ui.text.TextStyle(textDirection = androidx.compose.ui.text.style.TextDirection.Content))
         }
-        CoveIconButton(CoveIcons.Close, "Cancel", onCancel, tint = palette.muted, size = 36.dp, iconSize = 18.dp)
+        CoveIconButton(CoveStyledIcons.Close, "Cancel", onCancel, tint = palette.muted, size = 36.dp, iconSize = 18.dp)
     }
 }

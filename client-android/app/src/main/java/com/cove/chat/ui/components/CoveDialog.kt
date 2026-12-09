@@ -1,7 +1,7 @@
 package com.cove.chat.ui.components
 
 import androidx.compose.foundation.background
-import com.cove.chat.ui.icons.CoveIcons
+import com.cove.chat.ui.icons.CoveStyledIcons
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -64,7 +64,7 @@ fun CoveDialog(
                 Column(Modifier.fillMaxSize(), content = content)
                 if (showClose) {
                     CoveIconButton(
-                        CoveIcons.Close, "Close", onDismiss,
+                        CoveStyledIcons.Close, "Close", onDismiss,
                         Modifier.align(Alignment.TopEnd).padding(Spacing.lg),
                         variant = IconButtonVariant.Scrim, size = 32.dp, iconSize = 16.dp
                     )
@@ -95,7 +95,7 @@ fun CoveDialog(
                         color = if (titleColor != Color.Unspecified) titleColor else c.textPrimary,
                         modifier = Modifier.weight(1f).padding(vertical = Spacing.md)
                     )
-                    if (showClose) CoveIconButton(CoveIcons.Close, "Close", onDismiss)
+                    if (showClose) CoveIconButton(CoveStyledIcons.Close, "Close", onDismiss)
                 }
                 Box(Modifier.fillMaxWidth().height(1.dp).background(line))
             }

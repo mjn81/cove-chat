@@ -1,7 +1,7 @@
 package com.cove.chat.ui.screens
 
 import android.app.Activity
-import com.cove.chat.ui.icons.CoveIcons
+import com.cove.chat.ui.icons.CoveStyledIcons
 import android.content.Context
 import android.media.projection.MediaProjectionManager
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -187,10 +187,10 @@ fun CallScreen(
                 Text(line, color = if (status == "Connected" || status.isBlank()) c.textMuted else c.warning, fontSize = CoveType.label.fontSize, maxLines = 1)
             }
             if (udpCall) {
-                CoveIconButton(CoveIcons.Info, "Call statistics", { showStats = !showStats }, variant = IconButtonVariant.Ghost, size = 40.dp, iconSize = 22.dp)
+                CoveIconButton(CoveStyledIcons.Info, "Call statistics", { showStats = !showStats }, variant = IconButtonVariant.Ghost, size = 40.dp, iconSize = 22.dp)
             }
             if (networkPoor) {
-                Icon(CoveIcons.Warning, "Poor network, video quality reduced", tint = c.warning, modifier = Modifier.size(22.dp))
+                Icon(CoveStyledIcons.Warning, "Poor network, video quality reduced", tint = c.warning, modifier = Modifier.size(22.dp))
             }
         }
 
@@ -239,11 +239,11 @@ fun CallScreen(
         Row(Modifier.fillMaxWidth().padding(horizontal = Spacing.md, vertical = Spacing.md), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
             val err = MaterialTheme.colorScheme.error
             val prim = MaterialTheme.colorScheme.primary
-            CoveIconButton(if (muted) CoveIcons.MicOff else CoveIcons.Mic, if (muted) "Unmute" else "Mute", { rtc.toggleMute() }, variant = IconButtonVariant.Filled, size = 56.dp, iconSize = 26.dp, selected = muted, selectedColor = err)
-            CoveIconButton(if (videoOn) CoveIcons.Video else CoveIcons.VideoOff, if (videoOn) "Turn camera off" else "Turn camera on", { rtc.toggleVideo() }, variant = IconButtonVariant.Filled, size = 56.dp, iconSize = 26.dp, selected = videoOn, selectedColor = prim)
-            CoveIconButton(if (sharing) CoveIcons.StopShare else CoveIcons.ScreenShare, if (sharing) "Stop sharing" else "Share screen", { toggleShare() }, variant = IconButtonVariant.Filled, size = 56.dp, iconSize = 26.dp, selected = sharing, selectedColor = prim)
-            CoveIconButton(CoveIcons.More, "More call options", { showMore = true }, variant = IconButtonVariant.Filled, size = 56.dp, iconSize = 26.dp)
-            CoveIconButton(CoveIcons.EndCall, "Leave call", { onCallEnded() }, variant = IconButtonVariant.Filled, size = 56.dp, iconSize = 26.dp, selected = true, selectedColor = err)
+            CoveIconButton(if (muted) CoveStyledIcons.MicOff else CoveStyledIcons.Mic, if (muted) "Unmute" else "Mute", { rtc.toggleMute() }, variant = IconButtonVariant.Filled, size = 56.dp, iconSize = 26.dp, selected = muted, selectedColor = err)
+            CoveIconButton(if (videoOn) CoveStyledIcons.Video else CoveStyledIcons.VideoOff, if (videoOn) "Turn camera off" else "Turn camera on", { rtc.toggleVideo() }, variant = IconButtonVariant.Filled, size = 56.dp, iconSize = 26.dp, selected = videoOn, selectedColor = prim)
+            CoveIconButton(if (sharing) CoveStyledIcons.StopShare else CoveStyledIcons.ScreenShare, if (sharing) "Stop sharing" else "Share screen", { toggleShare() }, variant = IconButtonVariant.Filled, size = 56.dp, iconSize = 26.dp, selected = sharing, selectedColor = prim)
+            CoveIconButton(CoveStyledIcons.More, "More call options", { showMore = true }, variant = IconButtonVariant.Filled, size = 56.dp, iconSize = 26.dp)
+            CoveIconButton(CoveStyledIcons.EndCall, "Leave call", { onCallEnded() }, variant = IconButtonVariant.Filled, size = 56.dp, iconSize = 26.dp, selected = true, selectedColor = err)
         }
     }
 
@@ -299,17 +299,17 @@ internal fun CallTileView(
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (!tile.audioOn) {
-                Icon(CoveIcons.MicOff, null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(14.dp))
+                Icon(CoveStyledIcons.MicOff, null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(14.dp))
                 Spacer(Modifier.width(4.dp))
             }
             if (tile.isScreen) {
-                Icon(CoveIcons.ScreenShare, null, tint = c.onOverlay, modifier = Modifier.size(14.dp))
+                Icon(CoveStyledIcons.ScreenShare, null, tint = c.onOverlay, modifier = Modifier.size(14.dp))
                 Spacer(Modifier.width(4.dp))
             }
             Text(tile.name + if (tile.isSelf) " (you)" else "", color = c.onOverlay, fontSize = CoveType.caption.fontSize, fontWeight = FontWeight.Medium, maxLines = 1)
         }
         if (tile.isScreen) {
-            CoveIconButton(CoveIcons.Maximize, "Full screen", onFullscreen, variant = IconButtonVariant.Scrim, size = 40.dp, iconSize = 22.dp, modifier = Modifier.align(Alignment.TopEnd).padding(Spacing.xs))
+            CoveIconButton(CoveStyledIcons.Maximize, "Full screen", onFullscreen, variant = IconButtonVariant.Scrim, size = 40.dp, iconSize = 22.dp, modifier = Modifier.align(Alignment.TopEnd).padding(Spacing.xs))
         }
     }
 }

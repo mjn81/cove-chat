@@ -1,7 +1,7 @@
 package com.cove.chat.ui.screens
 
 import android.graphics.Bitmap
-import com.cove.chat.ui.icons.CoveIcons
+import com.cove.chat.ui.icons.CoveStyledIcons
 import android.provider.Settings
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
@@ -152,7 +152,7 @@ fun ImageUploadCard(u: UploadUi, onClose: () -> Unit, modifier: Modifier = Modif
         Box(Modifier.fillMaxWidth().aspectRatio(1.6f).clip(RoundedCornerShape(20.dp)).background(c.card)) {
             val bmp = u.preview
             if (bmp != null) RePixelImage(bmp, progress, reduce, ink = c.textPrimary, paper = c.card, Modifier.fillMaxSize())
-            else Icon(CoveIcons.FileUpload, null, tint = c.textMuted, modifier = Modifier.align(Alignment.Center).size(32.dp))
+            else Icon(CoveStyledIcons.FileUpload, null, tint = c.textMuted, modifier = Modifier.align(Alignment.Center).size(32.dp))
         }
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -167,7 +167,7 @@ fun ImageUploadCard(u: UploadUi, onClose: () -> Unit, modifier: Modifier = Modif
                     },
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(CoveIcons.Close, t("Close"), tint = c.textMuted, modifier = Modifier.size(16.dp))
+                    Icon(CoveStyledIcons.Close, t("Close"), tint = c.textMuted, modifier = Modifier.size(16.dp))
                 }
             } else {
                 Text(
@@ -179,7 +179,7 @@ fun ImageUploadCard(u: UploadUi, onClose: () -> Unit, modifier: Modifier = Modif
         Spacer(Modifier.height(4.dp))
         Row(Modifier.padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             if (u.done) {
-                Icon(CoveIcons.Check, null, tint = c.success, modifier = Modifier.size(14.dp))
+                Icon(CoveStyledIcons.Check, null, tint = c.success, modifier = Modifier.size(14.dp))
                 Spacer(Modifier.width(6.dp))
                 val dims = if (u.width > 0) " · " + ltr("${u.width} × ${u.height}") else ""
                 Text(t("Uploaded") + " · " + ltr(UploadLogic.sizeLabel(u.total)) + dims, color = c.success, fontSize = 12.sp)
@@ -423,7 +423,7 @@ fun FileUploadPill(u: UploadUi, modifier: Modifier = Modifier) {
                 Modifier.align(Alignment.CenterStart).padding(start = PILL_INSET).width(PILL_SEGMENT)
                     .graphicsLayer { alpha = (1f - shrink.value) * (1f - fill.value) },
                 contentAlignment = Alignment.Center
-            ) { Icon(CoveIcons.CloudUpload, null, tint = c.textPrimary, modifier = Modifier.size(17.dp)) }
+            ) { Icon(CoveStyledIcons.CloudUpload, null, tint = c.textPrimary, modifier = Modifier.size(17.dp)) }
             // The document and its percentage, sliding along the capsule (under the file name).
             Box(
                 Modifier.align(Alignment.CenterStart).width(PILL_BLOB)
@@ -460,7 +460,7 @@ fun FileUploadPill(u: UploadUi, modifier: Modifier = Modifier) {
                     contentAlignment = Alignment.Center
                 ) {
                     Row(Modifier.graphicsLayer { alpha = shrink.value }, verticalAlignment = Alignment.CenterVertically) {
-                        Icon(CoveIcons.Check, null, tint = c.successForeground, modifier = Modifier.size(15.dp))
+                        Icon(CoveStyledIcons.Check, null, tint = c.successForeground, modifier = Modifier.size(15.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(t("Uploaded"), color = c.successForeground, fontSize = PILL_LABEL_SP.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                     }
@@ -468,7 +468,7 @@ fun FileUploadPill(u: UploadUi, modifier: Modifier = Modifier) {
             }
             // The big check that pops in while the fill is solid and the pill has not shrunk yet.
             Icon(
-                CoveIcons.Check, null, tint = c.successForeground,
+                CoveStyledIcons.Check, null, tint = c.successForeground,
                 modifier = Modifier.align(Alignment.Center).size(24.dp).graphicsLayer {
                     val k = fill.value * (1f - shrink.value)
                     alpha = k; scaleX = 0.5f + 0.5f * k; scaleY = 0.5f + 0.5f * k
@@ -576,7 +576,7 @@ fun ImagePickerCard(onClick: () -> Unit, modifier: Modifier = Modifier) {
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Box(Modifier.size(40.dp).shadow(2.dp, RoundedCornerShape(12.dp)).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surface), contentAlignment = Alignment.Center) {
-                    Icon(CoveIcons.FileUpload, null, tint = c.textPrimary, modifier = Modifier.size(20.dp))
+                    Icon(CoveStyledIcons.FileUpload, null, tint = c.textPrimary, modifier = Modifier.size(20.dp))
                 }
                 Spacer(Modifier.height(10.dp))
                 Text("Tap to choose an image", color = c.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Medium)

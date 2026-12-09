@@ -1,7 +1,7 @@
 package com.cove.chat.ui.screens
 
 import androidx.compose.animation.animateColorAsState
-import com.cove.chat.ui.icons.CoveIcons
+import com.cove.chat.ui.icons.CoveStyledIcons
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -52,7 +52,7 @@ internal fun SwipeIndicator(drag: Float, trigger: Float, sign: Float, modifier: 
             contentAlignment = if (atLeft) Alignment.CenterStart else Alignment.CenterEnd
         ) {
             Icon(
-                if (reply) CoveIcons.Reply else CoveIcons.Forward, null, tint = Color.White,
+                if (reply) CoveStyledIcons.Reply else CoveStyledIcons.Forward, null, tint = Color.White,
                 modifier = Modifier.padding(horizontal = 16.dp).size(22.dp).graphicsLayer { this.alpha = alpha; scaleX = bump; scaleY = bump }
             )
         }
