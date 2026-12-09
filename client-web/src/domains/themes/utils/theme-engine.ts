@@ -1,6 +1,7 @@
 import { COVE_TOKENS, DEFAULT_THEME_ID, themeBackground } from '../data/builtin-themes';
 import { deriveWallpaper, patternFillCss, WALLPAPER_TUNING } from '../data/chat-gradients';
 import type { ResolvedTheme, ThemeDefinition, ThemeMode } from '../types/themes.types';
+import { syncDesktopWindowBackground } from '@/domains/desktop/utils/window-background';
 import { parseColorValue } from './color';
 import { resolveTheme } from './resolve-theme';
 import { THEME_TOKEN_NAMES } from './tokens';
@@ -106,7 +107,9 @@ export function createThemeEngine(root: HTMLElement): ThemeEngine {
 		apply(theme, mode) {
 			applied = { theme, mode };
 			if (previewing) return resolveTheme(theme, mode);
-			return paint(theme, mode);
+			const resolved = paint(theme, mode);
+			syncDesktopWindowBackground(root);
+			return resolved;
 		},
 		preview(theme, mode, options = {}) {
 			if (previewing) clearTimeout(previewing.timer);
