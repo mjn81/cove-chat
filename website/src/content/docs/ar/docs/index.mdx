@@ -1,0 +1,25 @@
+---
+title: وثائق Cove
+description: كل ما تحتاجه لتشغيل خادم Cove الخاص بك وإعداده وتأمينه وتوسيعه.
+template: splash
+hero:
+  tagline: شغّل خادم دردشة مشفّرًا خاصًا بك. ابدأ بالبدء السريع، ثم انتقل إلى الإعداد والأمان.
+  actions:
+    - text: البدء السريع
+      link: getting-started/quick-start/
+      icon: right-arrow
+    - text: مرجع الإعداد
+      link: configuration/reference/
+      variant: minimal
+---
+
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+<CardGrid>
+  <LinkCard title="البدء السريع" description="Docker في خمس دقائق." href="getting-started/quick-start/" />
+  <LinkCard title="الاستضافة الذاتية" description="Docker، الملف الثنائي، الوكيل العكسي، TLS، النسخ الاحتياطي." href="self-hosting/docker/" />
+  <LinkCard title="الإعداد" description="شرح كل مفتاح في config.toml." href="configuration/reference/" />
+  <LinkCard title="نموذج الأمان" description="ما يستطيع الخادم رؤيته وما لا يستطيع." href="security/encryption-model/" />
+  <LinkCard title="الإدارة" description="الأدوار والدعوات ولوحة المشرف." href="administration/admin-panel/" />
+  <LinkCard title="مرجع واجهة API" description="نقاط نهاية REST ومستويات الوصول." href="api/rest/" />
+</CardGrid>
