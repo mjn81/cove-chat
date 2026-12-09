@@ -71,7 +71,7 @@ describe('buildFeedItems', () => {
 		}
 	});
 
-	it('shows the header for an empty feed only when asked to (the empty Saved Messages chat)', () => {
+	it('shows the header for an empty feed only when asked to (an empty chat whose history has loaded)', () => {
 		expect(buildFeedItems([], false, labels)).toEqual([]);
 		expect(buildFeedItems([], false, labels, true)).toEqual([{ type: 'header', id: 'welcome-header' }]);
 		expect(buildFeedItems([], true, labels, true)).toEqual([]);

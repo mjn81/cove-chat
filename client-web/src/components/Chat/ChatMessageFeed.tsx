@@ -102,11 +102,11 @@ export const ChatMessageFeed = memo(
 					messages,
 					Boolean(hasNextPage),
 					dayLabels,
-					isSaved && Boolean(historyLoaded),
+					Boolean(historyLoaded),
 					unreadDivider,
 					pinEvents,
 				),
-			[messages, hasNextPage, dayLabels, isSaved, historyLoaded, unreadDivider, pinEvents],
+			[messages, hasNextPage, dayLabels, historyLoaded, unreadDivider, pinEvents],
 		);
 
 		// "Sent" / "Seen" ticks on the user's own messages (direct messages and small groups only).
@@ -395,7 +395,10 @@ export const ChatMessageFeed = memo(
 								data-index={virtualRow.index}
 								ref={virtualizer.measureElement}
 								data-chat-intro
-								className="chat-clearing mx-4 mt-6 mb-8 w-fit max-w-[calc(100%-2rem)] px-6 py-8"
+								className={`chat-clearing mx-4 w-fit max-w-[calc(100%-2rem)] px-6 py-8 ${
+									// The only item (an empty chat): centre the card in the feed, like an empty-chat card.
+									renderedItems.length === 1 ? 'my-auto self-center' : 'mt-6 mb-8'
+								}`}
 							>
 								{isSaved ? (
 									<div className="mb-4">
