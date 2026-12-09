@@ -2732,6 +2732,7 @@
 	"slowMode": {
 		"label": "Yavaş mod",
 		"hint": "Yavaş mod: {{interval}}",
+		"hint_exempt": "Yavaş mod: {{interval}} · yönetici olduğunuz için muafsınız",
 		"setting_hint": "Üyeler her aralıkta bir mesaj gönderebilir. Sahipler ve yöneticiler sınırlanmaz.",
 		"federated": "Başka sunucularla paylaşılan kanallarda kullanılamaz.",
 		"wait": "Bekleyin {{time}}",

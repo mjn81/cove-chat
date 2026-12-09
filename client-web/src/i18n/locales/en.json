@@ -2732,6 +2732,7 @@
 	"slowMode": {
 		"label": "Slow mode",
 		"hint": "Slow mode: {{interval}}",
+		"hint_exempt": "Slow mode: {{interval}} · you are exempt as an admin",
 		"setting_hint": "Members can send one message per interval. Owners and admins are not limited.",
 		"federated": "Not available in channels shared with other servers.",
 		"wait": "Wait {{time}}",
