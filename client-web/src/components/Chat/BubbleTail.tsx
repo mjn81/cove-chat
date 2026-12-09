@@ -13,7 +13,7 @@
  * edge. Android uses the same path (and the same 22 x 16 bottom corner).
  */
 const SHAPE =
-	'M-12 0H0V12.2C0 16 1.5 19.1 4.9 20.8C5.5 21.1 6.1 21.2 6.1 21.6C6.1 22 5.7 22 5.2 21.85C0 20.5 -5 19.7 -10 19.4Z';
+	'M-12 -8H0V12.2C0 16 1.5 19.1 4.9 20.8C5.5 21.1 6.1 21.2 6.1 21.6C6.1 22 5.7 22 5.2 21.85C0 20.5 -5 19.7 -10 19.4Z';
 const CURVE = 'M0 12.2C0 16 1.5 19.1 4.9 20.8C5.5 21.1 6.1 21.2 6.1 21.6C6.1 22 5.7 22 5.2 21.85C0 20.5 -5 19.7 -10 19.4';
 
 export function BubbleTail({ own }: { own: boolean }) {
@@ -28,7 +28,7 @@ export function BubbleTail({ own }: { own: boolean }) {
 				own ? '-end-[7px] fill-message-own rtl:-scale-x-100' : '-start-[7px] -scale-x-100 fill-message-incoming rtl:scale-x-100'
 			}`}
 			// On top of the bubble (it hides the bubble's own shadow along the join); its shadow is clipped at the inner edge.
-			style={{ filter: 'drop-shadow(var(--bubble-shadow))', clipPath: 'inset(-6px -6px -6px 0)' }}
+			style={{ filter: 'drop-shadow(var(--bubble-shadow))', clipPath: 'inset(0 -6px -6px 0)' }}
 		>
 			<path d={SHAPE} />
 			<path
