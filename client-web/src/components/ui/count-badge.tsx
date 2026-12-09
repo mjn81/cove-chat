@@ -12,6 +12,8 @@ export function badgeLabel(count: number, max = BADGE_MAX): string {
 
 const TONES = {
 	primary: 'bg-primary text-primary-foreground',
+	/** Unread counts: the palette's accent (coral in Tidewater). */
+	brand: 'bg-accent-brand text-accent-brand-foreground',
 	muted: 'bg-muted-foreground text-background',
 	success: 'bg-success text-success-foreground',
 } as const;

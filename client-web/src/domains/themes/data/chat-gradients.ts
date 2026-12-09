@@ -26,10 +26,10 @@ export interface ChatWallpaper {
 
 export const CHAT_WALLPAPERS: Record<'cove' | 'telegram', Record<ThemeMode, ChatWallpaper>> = {
 	cove: {
-		// Deep terracotta, bright amber, magenta-plum and a teal corner through the doodles ("calm": muted, 40-55% saturation, about 1.3-1.8:1 against the base), on a soft warm paper base.
-		light: { base: '36 36% 93%', fill: ['12 52% 50%', '36 55% 50%', '326 40% 52%', '176 40% 42%'], opacity: 0.42 },
-		// On the near-black warm charcoal the app already uses.
-		dark: { base: '24 16% 6%', fill: ['14 54% 44%', '38 55% 42%', '326 40% 44%', '176 42% 38%'], opacity: 0.34 },
+		// Tidewater: calm harbour blues with a coral spark in the last corner through the doodles ("calm": muted, 38-55% saturation, about 1.3-1.8:1 against the base), on the sand paper base.
+		light: { base: '39 39% 93%', fill: ['209 48% 42%', '206 44% 50%', '214 40% 46%', '12 55% 58%'], opacity: 0.42 },
+		// On the deep navy of the dark palette.
+		dark: { base: '214 35% 8%', fill: ['211 50% 46%', '206 42% 42%', '216 38% 48%', '13 52% 54%'], opacity: 0.34 },
 	},
 	telegram: {
 		// Greens and teals on a pale green base.

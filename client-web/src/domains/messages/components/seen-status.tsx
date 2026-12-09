@@ -39,7 +39,7 @@ export function SeenTicks({ info, nameOf, inline = true, tone }: SeenStatusProps
 	const Icon = seen ? CheckCheck : Check;
 	return (
 		<span
-			className={`${tone === 'overlay' ? '' : seen ? 'text-tick' : tone === 'bubble' ? 'opacity-70' : 'text-muted-foreground/70'} ${inline ? 'float-end relative top-[2px] ms-1 inline-flex select-none' : tone ? 'flex' : 'mt-0.5 flex'}`}
+			className={`${tone === 'overlay' ? '' : seen ? 'text-tick' : tone === 'bubble' ? 'opacity-80' : 'text-muted-foreground/70'} ${inline ? 'float-end relative top-[2px] ms-1 inline-flex select-none' : tone ? 'flex' : 'mt-0.5 flex'}`}
 			title={label}
 			data-testid="seen-ticks"
 			data-seen={seen ? 'true' : 'false'}
