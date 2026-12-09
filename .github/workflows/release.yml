@@ -230,7 +230,7 @@ jobs:
             type=raw,value=latest,enable=${{ needs.prepare.outputs.rc == 'false' }}
           labels: |
             org.opencontainers.image.version=${{ needs.prepare.outputs.version }}
-      - uses: docker/build-push-action@v6
+      - uses: docker/build-push-action@v7
         env:
           DOCKER_BUILD_RECORD_UPLOAD: "false"
         with:
