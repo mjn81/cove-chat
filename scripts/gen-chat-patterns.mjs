@@ -318,9 +318,10 @@ function stickerTxt(svg) {
 	const syms = new Map();
 	for (const g of svg.matchAll(/<g id="([^"]+)" transform="translate\(([-\d.e]+) ([-\d.e]+)\)">([\s\S]*?)<\/g>/g)) {
 		const [, id, gx, gy, body] = g;
-		const paths = [...body.matchAll(/<path ([^>]*?) d="([^"]+)"\/>/g)];
+		const paths = [...body.matchAll(/<path\s+(?:([^>]*?)\s+)?d="([^"]+)"\/>/g)];
 		const lines = [];
-		for (const [, attrs, d] of paths) {
+		for (let [, attrs, d] of paths) {
+			attrs = attrs ?? '';
 			const fill = /fill="([^"]+)"/.exec(attrs)?.[1];
 			const stroke = /stroke="([^"]+)"/.exec(attrs)?.[1];
 			const sw = /stroke-width="([\d.]+)"/.exec(attrs)?.[1] ?? '0';

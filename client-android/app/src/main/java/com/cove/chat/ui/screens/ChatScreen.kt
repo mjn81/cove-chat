@@ -1582,12 +1582,12 @@ internal fun DaySeparator(label: String) {
 @Composable
 private fun SavedEmptyState() {
     val c = CoveTheme.extendedColors
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 24.dp, bottom = 16.dp).introCard()) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 24.dp, bottom = 16.dp).introCard(), horizontalAlignment = Alignment.CenterHorizontally) {
         com.cove.chat.ui.components.SavedAvatar(64.dp)
         Spacer(Modifier.height(12.dp))
-        Text("Save messages here", color = c.textPrimary, fontSize = 28.sp, fontWeight = FontWeight.Bold, lineHeight = 34.sp)
+        Text("Save messages here", color = c.textPrimary, fontSize = 28.sp, fontWeight = FontWeight.Bold, lineHeight = 34.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         Spacer(Modifier.height(6.dp))
-        Text("Forward or save messages, files and notes here. Only you can see them.", color = c.textMuted, fontSize = CoveType.body.fontSize)
+        Text("Forward or save messages, files and notes here. Only you can see them.", color = c.textMuted, fontSize = CoveType.body.fontSize, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 
@@ -1600,20 +1600,20 @@ private fun Modifier.introCard(): Modifier =
 @Composable
 private fun WelcomeHeader(title: String, isDm: Boolean, peerId: String?, avatars: Map<String, String>?) {
     val c = CoveTheme.extendedColors
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 24.dp, bottom = 16.dp).introCard()) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 24.dp, bottom = 16.dp).introCard(), horizontalAlignment = Alignment.CenterHorizontally) {
         // Like the web: a direct chat starts with the other person's avatar, a channel with the welcome illustration.
         if (isDm && peerId != null) UserAvatar(peerId, size = 80.dp, avatarId = avatars?.get(peerId))
         else if (!isDm) com.cove.chat.ui.doodles.DoodleImage(com.cove.chat.ui.doodles.Doodle.ChannelWelcome, paper = c.card, modifier = Modifier.width(176.dp))
         Spacer(Modifier.height(12.dp))
         Text(
             if (isDm) title else "Welcome to #$title!",
-            color = c.textPrimary, fontSize = 28.sp, fontWeight = FontWeight.Bold, lineHeight = 34.sp
+            color = c.textPrimary, fontSize = 28.sp, fontWeight = FontWeight.Bold, lineHeight = 34.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
         Spacer(Modifier.height(6.dp))
         Text(
             if (isDm) "This is the beginning of your direct message history with $title."
             else "This is the start of the #$title channel.",
-            color = c.textMuted, fontSize = CoveType.body.fontSize
+            color = c.textMuted, fontSize = CoveType.body.fontSize, textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
     }
 }
