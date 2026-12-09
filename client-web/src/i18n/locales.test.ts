@@ -1,10 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import en from './locales/en.json';
 import fa from './locales/fa.json';
 import ar from './locales/ar.json';
 import ru from './locales/ru.json';
 import tr from './locales/tr.json';
-import i18n from './index';
+import i18n, { loadLanguage } from './index';
 import { RTL_TEXT_LANGUAGES } from './direction';
 
 // Regression guard for the translation-completeness finding: fa/ar previously
@@ -32,6 +32,11 @@ const RU_PLURAL_SUFFIX = /_(one|few|many|other)$/;
 
 /** Keys whose `{{count}}` is followed by a noun, so Russian needs all four forms. */
 const RU_PLURAL_KEYS = ['sidebar.members_count', 'chat.members', 'chat.forward.members', 'channel.invite.preview.members', 'chat.selection.delete_title', 'typing.people', 'seen.seen_by_count', 'seen.new_messages'];
+
+// Only English is bundled; the tests below read the other languages directly.
+beforeAll(async () => {
+	await Promise.all(['fa', 'ar', 'ru', 'tr'].map(loadLanguage));
+});
 
 describe('translation completeness', () => {
 	it('fa.json has every key that en.json has', () => {

@@ -9,7 +9,7 @@ if (typeof window !== 'undefined' && import.meta.env.DEV && isPerfEnabled()) {
 }
 
 import { createRoot } from 'react-dom/client';
-import i18n from '@/i18n'; // must be imported before App
+import i18n, { i18nReady } from '@/i18n'; // must be imported before App
 import './index.css';
 import './styles/cyrillic-font.css';
 import './styles/turkish-font.css';
@@ -24,7 +24,6 @@ import { VersionGate } from './domains/system/components/version-gate';
 import { syncTrayLabels } from './domains/desktop/utils/tray-labels';
 import { installPageActivity } from './lib/page-activity';
 
-syncTrayLabels(i18n);
 installPageActivity();
 
 const queryClient = new QueryClient({
@@ -41,17 +40,21 @@ if (typeof window !== 'undefined') {
 	(window as any).queryClient = queryClient;
 }
 
-createRoot(document.getElementById('root')!).render(
-	<StrictMode>
-		<ErrorBoundary label={i18n.t('errors.boundary_app')}>
-			<QueryClientProvider client={queryClient}>
-				<AppDirection>
-					<App />
-					<Toaster dir="auto" />
-					<DemoBanner />
-					<VersionGate />
-				</AppDirection>
-			</QueryClientProvider>
-		</ErrorBoundary>
-	</StrictMode>,
-);
+// The first screen is drawn once the language the user chose is loaded (only English is bundled).
+void i18nReady.then(() => {
+	syncTrayLabels(i18n);
+	createRoot(document.getElementById('root')!).render(
+		<StrictMode>
+			<ErrorBoundary label={i18n.t('errors.boundary_app')}>
+				<QueryClientProvider client={queryClient}>
+					<AppDirection>
+						<App />
+						<Toaster dir="auto" />
+						<DemoBanner />
+						<VersionGate />
+					</AppDirection>
+				</QueryClientProvider>
+			</ErrorBoundary>
+		</StrictMode>,
+	);
+});
