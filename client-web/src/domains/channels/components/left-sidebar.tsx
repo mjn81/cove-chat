@@ -6,6 +6,8 @@ import { toast } from 'sonner';
 
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { CountBadge } from '@/components/ui/count-badge';
+import { EmptyState } from '@/components/empty-state';
+import { EmptyConversationsDoodle } from '@/components/doodles';
 import { NavStrip } from '@/components/Layout/NavStrip';
 import { ConversationSearchDialog } from './conversation-search-dialog';
 import { DeleteChatModal } from '@/components/Chat/DeleteChatModal';
@@ -216,9 +218,17 @@ export default function LeftSidebar({ isCollapsed = false, onToggleCollapse }: L
 						</div>
 
 						{visibleChannels.length === 0 && !search && (
-							<div className="mt-6 px-4 text-center text-xs text-muted-foreground">
-								{isCollapsed ? t('sidebar.empty_collapsed') : t('sidebar.empty')}
-							</div>
+							isCollapsed ? (
+								<div className="mt-6 px-4 text-center text-xs text-muted-foreground">{t('sidebar.empty_collapsed')}</div>
+							) : (
+								<EmptyState
+									illustration={EmptyConversationsDoodle}
+									surface="popover"
+									title={t('sidebar.empty_title')}
+									description={t('sidebar.empty_hint')}
+									className="mt-2"
+								/>
+							)
 						)}
 
 						{search && (

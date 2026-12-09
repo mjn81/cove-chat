@@ -1,8 +1,9 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CornerUpLeft, Link2, Loader2 } from 'lucide-react';
+import { CornerUpLeft, Loader2 } from 'lucide-react';
 
 import { EmptyState } from '@/components/empty-state';
+import { NoFilesDoodle } from '@/components/doodles';
 import { GroupedSection } from '@/components/grouped-list';
 import { Button } from '@/components/ui/button';
 import type { LinkRow } from '@/lib/history-filter';
@@ -80,7 +81,7 @@ export function ChannelLinksList({ rows, memberNames, scanning, complete, failed
 			)}
 			{failed && <p className="text-sm text-destructive">{t('channel.files.load_failed')}</p>}
 			{!scanning && !failed && rows.length === 0 && (
-				<EmptyState icon={<Link2 />} title={t('channel.files.links_empty')} className="py-8" />
+				<EmptyState illustration={NoFilesDoodle} title={t('channel.files.links_empty')} className="py-8" />
 			)}
 			{!scanning && !complete && !failed && (
 				<Button type="button" variant="ghost" size="sm" onClick={onScanMore}>

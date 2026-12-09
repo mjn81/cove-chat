@@ -1,7 +1,7 @@
-import { useState } from 'react';
 import { WifiOff, Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAppStore } from '@/store/store';
+import { useEverConnected } from '@/hooks/use-ever-connected';
 
 // Avoids a flash of the banner on the very first connect (wsState starts as
 // 'disconnected' before the initial handshake completes) — only shows once
@@ -9,10 +9,7 @@ import { useAppStore } from '@/store/store';
 export function ConnectionBanner() {
 	const { t } = useTranslation();
 	const wsState = useAppStore((state) => state.wsState);
-	const [everConnected, setEverConnected] = useState(false);
-
-	// Latch during render (allowed for a component's own state) instead of syncing through an effect.
-	if (wsState === 'connected' && !everConnected) setEverConnected(true);
+	const everConnected = useEverConnected();
 
 	if (!everConnected || wsState === 'connected') return null;
 

@@ -150,8 +150,8 @@ describe('ChannelFilesTab', () => {
 	it('shows a titled empty state with a hint when the channel has no files', async () => {
 		pages.empty = true;
 		renderTab();
-		expect(await screen.findByText('No files here yet.')).toBeInTheDocument();
-		expect(screen.getByText('Files, voice notes and media shared in this chat show up here.')).toBeInTheDocument();
+		expect(await screen.findByText('Nothing washed up yet')).toBeInTheDocument();
+		expect(screen.getByText('Files shared in this chat will collect here.')).toBeInTheDocument();
 		// Only elements inside the tab, never a stray text node between them.
 		const strayText = [...screen.getByTestId('channel-files').childNodes].filter((n) => n.nodeType === Node.TEXT_NODE);
 		expect(strayText).toHaveLength(0);
@@ -159,9 +159,9 @@ describe('ChannelFilesTab', () => {
 
 	it('does not flash the empty state while the first page loads', async () => {
 		renderTab();
-		expect(screen.queryByText('No files here yet.')).not.toBeInTheDocument();
+		expect(screen.queryByText('Nothing washed up yet')).not.toBeInTheDocument();
 		await screen.findByTitle('holiday.png');
-		expect(screen.queryByText('No files here yet.')).not.toBeInTheDocument();
+		expect(screen.queryByText('Nothing washed up yet')).not.toBeInTheDocument();
 	});
 
 	describe('Links tab', () => {

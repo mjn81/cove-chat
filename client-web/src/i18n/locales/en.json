@@ -202,7 +202,9 @@
 		"settings": "Settings",
 		"log_out": "Log out",
 		"account_menu": "Account menu",
-		"unread_mentions": "Unread mentions: {{count}}"
+		"unread_mentions": "Unread mentions: {{count}}",
+		"empty_title": "Your cove is quiet",
+		"empty_hint": "Start a chat and the first message will wash ashore."
 	},
 	"chat": {
 		"copied": "Copied",
@@ -317,8 +319,8 @@
 		"playback_speed": "Playback speed",
 		"play": "Play",
 		"close_player": "Close player",
-		"welcome_channel": "Welcome to #{{name}}!",
-		"start_channel": "This is the start of the #{{name}} channel.",
+		"welcome_channel": "Welcome to #{{name}}",
+		"start_channel": "This is where the channel begins. Tie up and say hello.",
 		"start_dm": "This is the beginning of your direct message history with {{name}}.",
 		"scroll_latest": "Scroll to latest messages",
 		"encrypted_file": "Encrypted File",
@@ -343,7 +345,7 @@
 			"counter": "Pinned {{current}}/{{total}}",
 			"all": "All pinned messages",
 			"jump": "Go to pinned message",
-			"empty": "No pinned messages",
+			"empty": "Nothing anchored",
 			"event": "{{name}} pinned a message",
 			"limit": "This chat already has 50 pinned messages. Unpin one first.",
 			"unsupported": "Pinned messages aren't available in chats shared with other servers.",
@@ -358,7 +360,8 @@
 				"bot": "Bot message",
 				"other": "Message",
 				"poll": "Poll"
-			}
+			},
+			"empty_hint": "Pin a message to keep it close."
 		},
 		"next_mention": "Jump to next mention ({{count}})",
 		"mentioned_you": "{{sender}} mentioned you in #{{chat}}"
@@ -510,9 +513,9 @@
 			"links_open": "Open link",
 			"links_jump": "Jump to message",
 			"search": "Search by name",
-			"empty": "No files here yet.",
+			"empty": "Nothing washed up yet",
 			"load_failed": "Couldn't load the files.",
-			"empty_hint": "Files, voice notes and media shared in this chat show up here.",
+			"empty_hint": "Files shared in this chat will collect here.",
 			"unnamed": "Unnamed file",
 			"filter_files": "Files"
 		}
@@ -642,7 +645,14 @@
 		"notifications_push_failed": "Couldn't turn on push notifications.",
 		"push_title": "New message",
 		"push_body": "Open Cove to read it.",
-		"push_body_many": "{{n}} new messages. Open Cove to read them."
+		"push_body_many": "{{n}} new messages. Open Cove to read them.",
+		"chat_bg_cove": "Coastal",
+		"chat_bg_botanical": "Botanical",
+		"chat_bg_mythic": "Mythic",
+		"chat_bg_memphis": "Memphis",
+		"chat_bg_city": "City",
+		"chat_bg_studio": "Studio",
+		"chat_bg_science": "Science"
 	},
 	"image_editor": {
 		"title": "Edit photo",
@@ -847,7 +857,7 @@
 		"tab_blocked": "Blocked",
 		"search_friends": "Search friends...",
 		"no_match": "No friends match your search.",
-		"no_friends": "You have no friends added yet.",
+		"no_friends": "No one's moored here yet",
 		"unknown_user": "Unknown user",
 		"blocked_user": "Blocked user",
 		"message": "Message",
@@ -866,7 +876,8 @@
 		"add_friend": "Add friend",
 		"state_friends": "Friends",
 		"state_pending": "Pending",
-		"state_blocked": "Blocked"
+		"state_blocked": "Blocked",
+		"no_friends_hint": "Invite someone to share the harbour."
 	},
 	"composer": {
 		"upload_to": "Upload to {{target}}",
@@ -940,7 +951,7 @@
 		"filter_dms": "Direct messages",
 		"filter_channels": "Channels",
 		"filter_explore": "Explore public",
-		"empty_title": "No conversations found",
+		"empty_title": "Nothing on the horizon",
 		"empty_query": "No matches found for \"{{query}}\". Try another query or explore public channels.",
 		"empty_category": "You have no conversations in this category yet.",
 		"new_dm": "New DM",
@@ -954,7 +965,8 @@
 		"hint_select": "select",
 		"hint_close": "close",
 		"shortcut": "Shortcut:",
-		"filter_bots": "Bots"
+		"filter_bots": "Bots",
+		"empty_hint": "No matches for that. Try another word or check the spelling."
 	},
 	"calls": {
 		"nativeRequired": "Calls on this server need a native Cove app. Use the Cove desktop or Android app to join or start calls.",
@@ -1490,7 +1502,9 @@
 			"minute": "{{n}} min ago",
 			"hour": "{{n}} h ago",
 			"day": "{{n}} d ago"
-		}
+		},
+		"keysTitle": "Your keys stay with you",
+		"keysHint": "Messages are sealed on this device. Add another device to read them there too."
 	},
 	"systemChat": {
 		"readOnly": "This is an automated account. Replies aren't delivered."
@@ -1542,8 +1556,8 @@
 		"error": "Couldn't change this setting."
 	},
 	"serverSelect": {
-		"title": "Select a Server",
-		"subtitle": "Where are we heading today?",
+		"title": "Where are we heading today?",
+		"subtitle": "Enter your server's address to come into harbour.",
 		"address": "Server Address",
 		"placeholder": "https://chat.example.com",
 		"connect": "Connect",
@@ -2264,7 +2278,9 @@
 	},
 	"connection": {
 		"reconnecting": "Reconnecting…",
-		"lost": "Connection lost — reconnecting…"
+		"lost": "Connection lost — reconnecting…",
+		"offline_title": "The lighthouse is dark",
+		"offline_hint": "Reconnecting… We'll pick up where you left off."
 	},
 	"chat_search": {
 		"filters": "Search filters",
@@ -2379,11 +2395,12 @@
 	},
 	"notfound": {
 		"badge": "Wrong turn",
-		"title": "You're lost in the void.",
-		"body": "This page doesn't exist or has moved. Don't worry, even the best explorers get lost sometimes.",
+		"title": "You've sailed off the map",
+		"body": "This page isn't on any chart. Let's get you back to harbour.",
 		"home": "Take me home",
 		"report": "Report a bug",
-		"footer": "404 error"
+		"footer": "404 error",
+		"label": "Error 404"
 	},
 	"storage_stats": {
 		"images": "Images: {{size}}",

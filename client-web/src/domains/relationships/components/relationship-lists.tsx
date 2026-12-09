@@ -6,6 +6,7 @@ import { Check, MessageSquare, Search, UserMinus, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { EmptyState } from '@/components/empty-state';
+import { NoFriendsDoodle } from '@/components/doodles';
 import { IconButton } from '@/components/icon-button';
 import type { RelationshipAction, RelationshipResponse } from '@/types/api';
 import { RelationshipCard } from './relationship-card';
@@ -49,7 +50,11 @@ export const FriendsList = ({
 			</div>
 
 			{filtered.length === 0 ? (
-				<EmptyState title={query ? t('friends.no_match') : t('friends.no_friends')} />
+				query ? (
+				<EmptyState title={t('friends.no_match')} />
+			) : (
+				<EmptyState illustration={NoFriendsDoodle} title={t('friends.no_friends')} description={t('friends.no_friends_hint')} />
+			)
 			) : (
 				<div className="flex flex-col gap-2">
 					{filtered.map((f) => (

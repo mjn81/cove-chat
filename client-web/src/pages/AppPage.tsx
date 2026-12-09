@@ -16,6 +16,8 @@ import { NavStrip } from '@/components/Layout/NavStrip';
 import ChatArea from '@/components/ChatArea';
 import { ChatBackgroundPattern } from '@/components/Chat/ChatBackgroundPattern';
 import { EmptyState } from '@/components/empty-state';
+import { OfflineDoodle } from '@/components/doodles';
+import { useEverConnected } from '@/hooks/use-ever-connected';
 import { MessageSquare } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useTranslation } from 'react-i18next';
@@ -61,6 +63,8 @@ export default function AppPage() {
 		sidebarTab,
 		setSidebarTab,
 	} = useAppStore();
+	const wsState = useAppStore((state) => state.wsState);
+	const wasConnected = useEverConnected();
 
 	// An invite link in the URL opens a preview card; joining is always an explicit click.
 	const [inviteCode, setInviteCode] = useState<string | null>(() => {
@@ -169,11 +173,19 @@ export default function AppPage() {
 					<MacDragStrip />
 					<ChatBackgroundPattern variant="plain" />
 					<div className="relative flex flex-1 items-center justify-center">
-						<EmptyState
-							icon={<MessageSquare />}
-							title={t('empty_state.title')}
-							description={t('empty_state.description')}
-						/>
+						{wasConnected && wsState !== 'connected' ? (
+							<EmptyState
+								illustration={OfflineDoodle}
+								title={t('connection.offline_title')}
+								description={t('connection.offline_hint')}
+							/>
+						) : (
+							<EmptyState
+								icon={<MessageSquare />}
+								title={t('empty_state.title')}
+								description={t('empty_state.description')}
+							/>
+						)}
 					</div>
 				</>
 			)}

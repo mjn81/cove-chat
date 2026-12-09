@@ -202,7 +202,9 @@
 		"settings": "Ayarlar",
 		"log_out": "Çıkış yap",
 		"account_menu": "Hesap menüsü",
-		"unread_mentions": "Okunmamış bahsetmeler: {{count}}"
+		"unread_mentions": "Okunmamış bahsetmeler: {{count}}",
+		"empty_title": "Koyunuz sessiz",
+		"empty_hint": "Bir sohbet başlatın, ilk mesaj kıyıya vursun."
 	},
 	"chat": {
 		"copied": "Kopyalandı",
@@ -317,8 +319,8 @@
 		"playback_speed": "Oynatma hızı",
 		"play": "Oynat",
 		"close_player": "Oynatıcıyı kapat",
-		"welcome_channel": "#{{name}} kanalına hoş geldiniz!",
-		"start_channel": "Burası #{{name}} kanalının başlangıcıdır.",
+		"welcome_channel": "#{{name}} kanalına hoş geldiniz",
+		"start_channel": "Kanal burada başlıyor. Demir atın ve merhaba deyin.",
 		"start_dm": "Burası {{name}} ile doğrudan mesaj geçmişinizin başlangıcıdır.",
 		"scroll_latest": "En son mesajlara kaydır",
 		"encrypted_file": "Şifreli dosya",
@@ -343,7 +345,7 @@
 			"counter": "Sabitlenen {{current}}/{{total}}",
 			"all": "Tüm sabitlenmiş mesajlar",
 			"jump": "Sabitlenmiş mesaja git",
-			"empty": "Sabitlenmiş mesaj yok",
+			"empty": "Hiçbir şey demirlemedi",
 			"event": "{{name}} bir mesajı sabitledi",
 			"limit": "Bu sohbette zaten 50 sabitlenmiş mesaj var. Önce birinin sabitlemesini kaldırın.",
 			"unsupported": "Sabitlenmiş mesajlar, diğer sunucularla paylaşılan sohbetlerde kullanılamaz.",
@@ -358,7 +360,8 @@
 				"bot": "Bot mesajı",
 				"other": "Mesaj",
 				"poll": "Anket"
-			}
+			},
+			"empty_hint": "Bir mesajı yakında tutmak için sabitleyin."
 		},
 		"next_mention": "Sonraki bahsetmeye git ({{count}})",
 		"mentioned_you": "{{sender}} sizden #{{chat}} sohbetinde bahsetti"
@@ -510,9 +513,9 @@
 			"links_open": "Bağlantıyı aç",
 			"links_jump": "Mesaja git",
 			"search": "Ada göre ara",
-			"empty": "Henüz dosya yok.",
+			"empty": "Henüz kıyıya bir şey vurmadı",
 			"load_failed": "Dosyalar yüklenemedi.",
-			"empty_hint": "Bu sohbette paylaşılan dosyalar, sesli mesajlar ve medya burada görünür.",
+			"empty_hint": "Bu sohbette paylaşılan dosyalar burada toplanır.",
 			"unnamed": "Adsız dosya",
 			"filter_files": "Dosyalar"
 		}
@@ -642,7 +645,14 @@
 		"notifications_push_failed": "Anlık bildirimler açılamadı.",
 		"push_title": "Yeni mesaj",
 		"push_body": "Okumak için Cove'u açın.",
-		"push_body_many": "{{n}} yeni mesaj. Okumak için Cove'u açın."
+		"push_body_many": "{{n}} yeni mesaj. Okumak için Cove'u açın.",
+		"chat_bg_cove": "Sahil",
+		"chat_bg_botanical": "Botanik",
+		"chat_bg_mythic": "Mitik",
+		"chat_bg_memphis": "Memphis",
+		"chat_bg_city": "Şehir",
+		"chat_bg_studio": "Stüdyo",
+		"chat_bg_science": "Bilim"
 	},
 	"image_editor": {
 		"title": "Fotoğrafı düzenle",
@@ -847,7 +857,7 @@
 		"tab_blocked": "Engellenenler",
 		"search_friends": "Arkadaşlarda ara...",
 		"no_match": "Aramanızla eşleşen arkadaş yok.",
-		"no_friends": "Henüz eklenmiş arkadaşınız yok.",
+		"no_friends": "Buraya henüz kimse demirlemedi",
 		"unknown_user": "Bilinmeyen kullanıcı",
 		"blocked_user": "Engellenmiş kullanıcı",
 		"message": "Mesaj",
@@ -866,7 +876,8 @@
 		"add_friend": "Arkadaş ekle",
 		"state_friends": "Arkadaşlar",
 		"state_pending": "Beklemede",
-		"state_blocked": "Engellendi"
+		"state_blocked": "Engellendi",
+		"no_friends_hint": "Limanı paylaşmak için birini davet edin."
 	},
 	"composer": {
 		"upload_to": "{{target}} hedefine yükle",
@@ -940,7 +951,7 @@
 		"filter_dms": "Doğrudan mesajlar",
 		"filter_channels": "Kanallar",
 		"filter_explore": "Herkese açıkları keşfet",
-		"empty_title": "Sohbet bulunamadı",
+		"empty_title": "Ufukta hiçbir şey yok",
 		"empty_query": "\"{{query}}\" için eşleşme bulunamadı. Başka bir sorgu deneyin veya herkese açık kanalları keşfedin.",
 		"empty_category": "Bu kategoride henüz sohbetiniz yok.",
 		"new_dm": "Yeni DM",
@@ -954,7 +965,8 @@
 		"hint_select": "seç",
 		"hint_close": "kapat",
 		"shortcut": "Kısayol:",
-		"filter_bots": "Botlar"
+		"filter_bots": "Botlar",
+		"empty_hint": "Eşleşme bulunamadı. Başka bir kelime deneyin veya yazımı kontrol edin."
 	},
 	"calls": {
 		"nativeRequired": "Bu sunucudaki aramalar için yerel bir Cove uygulaması gerekir. Aramalara katılmak veya arama başlatmak için Cove masaüstü veya Android uygulamasını kullanın.",
@@ -1490,7 +1502,9 @@
 			"minute": "{{n}} dk önce",
 			"hour": "{{n}} sa önce",
 			"day": "{{n}} g önce"
-		}
+		},
+		"keysTitle": "Anahtarlarınız sizde kalır",
+		"keysHint": "Mesajlar bu cihazda mühürlenir. Onları orada da okumak için başka bir cihaz ekleyin."
 	},
 	"systemChat": {
 		"readOnly": "Bu otomatik bir hesaptır. Yanıtlar iletilmez."
@@ -1542,8 +1556,8 @@
 		"error": "Bu ayar değiştirilemedi."
 	},
 	"serverSelect": {
-		"title": "Bir sunucu seçin",
-		"subtitle": "Bugün nereye gidiyoruz?",
+		"title": "Bugün nereye gidiyoruz?",
+		"subtitle": "Limana girmek için sunucunuzun adresini girin.",
 		"address": "Sunucu adresi",
 		"placeholder": "https://chat.example.com",
 		"connect": "Bağlan",
@@ -2264,7 +2278,9 @@
 	},
 	"connection": {
 		"reconnecting": "Yeniden bağlanılıyor…",
-		"lost": "Bağlantı kesildi — yeniden bağlanılıyor…"
+		"lost": "Bağlantı kesildi — yeniden bağlanılıyor…",
+		"offline_title": "Fener sönük",
+		"offline_hint": "Yeniden bağlanılıyor… Kaldığınız yerden devam edeceğiz."
 	},
 	"chat_search": {
 		"filters": "Arama filtreleri",
@@ -2379,11 +2395,12 @@
 	},
 	"notfound": {
 		"badge": "Yanlış dönüş",
-		"title": "Boşlukta kayboldunuz.",
-		"body": "Bu sayfa mevcut değil veya taşınmış. Endişelenmeyin, en iyi kaşifler bile bazen kaybolur.",
+		"title": "Haritanın dışına yelken açtınız",
+		"body": "Bu sayfa hiçbir haritada yok. Sizi limana geri götürelim.",
 		"home": "Beni ana sayfaya götür",
 		"report": "Hata bildir",
-		"footer": "404 hatası"
+		"footer": "404 hatası",
+		"label": "Hata 404"
 	},
 	"storage_stats": {
 		"images": "Görseller: {{size}}",

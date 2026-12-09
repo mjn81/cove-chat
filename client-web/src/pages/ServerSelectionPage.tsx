@@ -15,6 +15,7 @@ import { Label } from '@/components/ui/label';
 import { setApiBaseUrl } from '@/api/client';
 import { isWails } from '@/utils/wails';
 import { APP_NAME } from '@/lib/brand';
+import { ConnectDoodle } from '@/components/doodles';
 import { DEMO_SERVER_URL, findReachableServer } from '@/lib/server-url';
 import { GetServerURL, SaveServerURL } from '../wailsjs/go/main/App';
 
@@ -74,7 +75,9 @@ export default function ServerSelectionPage() {
 	};
 
 	return (
-		<div className="flex h-screen w-full flex-col items-center justify-center bg-background relative overflow-hidden">
+		<div className="relative h-screen w-full overflow-y-auto bg-background">
+			<div className="flex min-h-full flex-col items-center justify-center px-4 pb-20 pt-6">
+			<ConnectDoodle surface="background" className="mb-2 max-h-52 w-72 max-w-full sm:max-h-64 sm:w-96" />
 			<Card className="w-full max-w-[480px] bg-background border-none sm:bg-secondary/50 sm:backdrop-blur-md sm:shadow-lg sm:p-4 text-foreground z-10">
 				<CardHeader className="text-center space-y-2 pb-6">
 					<CardTitle className="text-2xl font-bold text-foreground tracking-wide">
@@ -151,6 +154,7 @@ export default function ServerSelectionPage() {
 					</div>
 				</CardFooter>
 			</Card>
+			</div>
 
 			<div className="absolute bottom-8 flex flex-col items-center gap-1 opacity-40 hover:opacity-100 transition-opacity duration-300">
 				<p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground select-none">

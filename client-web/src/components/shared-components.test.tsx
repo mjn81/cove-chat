@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 
 import { EmptyState } from './empty-state';
+import { NotFoundDoodle } from './doodles';
 import { FormField } from './form-field';
 import { IconButton } from './icon-button';
 import { ListRow } from './list-row';
@@ -75,6 +76,15 @@ describe('SwitchRow', () => {
 });
 
 describe('EmptyState', () => {
+	it('draws an illustration hidden from assistive technology, with the surface as its paper colour', () => {
+		render(<EmptyState illustration={NotFoundDoodle} surface="popover" title="Lost" />);
+		const svg = screen.getByTestId('empty-state-illustration').querySelector('svg')!;
+		expect(svg.getAttribute('aria-hidden')).toBe('true');
+		expect(svg.style.getPropertyValue('--doodle-paper')).toBe('hsl(var(--popover))');
+		expect(svg.style.getPropertyValue('--doodle-accent')).toBe('hsl(var(--accent-brand))');
+	});
+
+
 	it('renders title, description and action', () => {
 		render(<EmptyState title="Nothing here" description="Try again" action={<button>Go</button>} />);
 		expect(screen.getByText('Nothing here')).toBeInTheDocument();

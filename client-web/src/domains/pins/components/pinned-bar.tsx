@@ -1,9 +1,10 @@
 import { memo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ListOrdered, Pin, PinOff } from 'lucide-react';
+import { ListOrdered, PinOff } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/empty-state';
+import { EmptyPinsDoodle } from '@/components/doodles';
 import { ModalShell } from '@/components/modal-shell';
 import { EmojiText } from '@/domains/emoji/components/emoji';
 import { formatClockTime } from '@/utils/datetime';
@@ -105,7 +106,7 @@ export function PinnedList({ channel, pins, open, onOpenChange, onJump }: Pinned
 	return (
 		<ModalShell open={open} onOpenChange={onOpenChange} title={t('chat.pins.all')} size="md">
 			{pins.length === 0 ? (
-				<EmptyState icon={<Pin />} title={t('chat.pins.empty')} />
+				<EmptyState illustration={EmptyPinsDoodle} surface="card" title={t('chat.pins.empty')} description={t('chat.pins.empty_hint')} />
 			) : (
 				<ul className="divide-y divide-border/50">
 					{pins.map((p) => (

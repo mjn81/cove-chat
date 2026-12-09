@@ -6,6 +6,7 @@ import { Globe, Laptop, Loader2, LogOut, MonitorSmartphone, Smartphone, X } from
 import { Button } from '@/components/ui/button';
 import { ConfirmModal } from '@/components/ConfirmModal';
 import { EmptyState } from '@/components/empty-state';
+import { EncryptedDevicesDoodle } from '@/components/doodles';
 import { IconButton } from '@/components/icon-button';
 import { ListRow } from '@/components/list-row';
 import { APIError } from '@/api/client';
@@ -89,9 +90,9 @@ export function DevicesSection() {
 
 			{sessions && others.length === 0 && (
 				<EmptyState
-					icon={<MonitorSmartphone />}
-					title={t('devices.noOthers')}
-					description={t('devices.noOthersHint')}
+					illustration={EncryptedDevicesDoodle}
+					title={t('devices.keysTitle')}
+					description={t('devices.keysHint')}
 				/>
 			)}
 

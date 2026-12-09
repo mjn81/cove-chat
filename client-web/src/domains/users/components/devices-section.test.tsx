@@ -72,6 +72,6 @@ describe('DevicesSection', () => {
 		render(<DevicesSection />);
 
 		expect(screen.queryByText('devices.terminateOthers')).toBeNull();
-		expect(screen.getByText('devices.noOthers')).toBeTruthy();
+		expect(screen.getByText('devices.keysTitle')).toBeTruthy();
 	});
 });
