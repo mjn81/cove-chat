@@ -60,7 +60,15 @@ export interface WallpaperTuning {
 	/** Replaces the computed opacity. */
 	opacity?: number;
 }
-export const WALLPAPER_TUNING: Record<string, Partial<Record<ThemeMode, WallpaperTuning>>> = {};
+/**
+ * Paper: the automatic wallpaper is too strong on the cream base. A warm sand hue (35) keeps it with the paper palette,
+ * and the lowest opacity the wallpaper tests allow (0.2) pins the strokes at the darkest lightness the solver
+ * will use, so they land at about 1.4:1 against the base instead of the 1.75:1 target: a faint texture.
+ * (Paper is a light theme, so the dark entry only covers it ever being resolved in dark mode.)
+ */
+export const WALLPAPER_TUNING: Record<string, Partial<Record<ThemeMode, WallpaperTuning>>> = {
+	paper: { light: { hue: 35, opacity: 0.2 }, dark: { hue: 35, opacity: 0.2 } },
+};
 
 const clampN = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 /** The stroke-vs-base contrast the derived wallpapers aim for ("calm": clearly visible, never harsh). */

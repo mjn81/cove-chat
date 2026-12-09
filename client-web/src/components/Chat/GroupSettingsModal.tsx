@@ -6,6 +6,7 @@ import { IconCamera, IconCheck, IconClose, IconCopy, IconGlobe, IconLoader, Icon
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { NativeSelect } from '@/components/ui/native-select';
 import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
@@ -373,12 +374,11 @@ export const GroupSettingsModal: React.FC<GroupSettingsModalProps> = ({
 
 					<div className="space-y-1.5">
 						<Label htmlFor="channel-retention">{t('channel.retention.label')}</Label>
-						<select
+						<NativeSelect
 							id="channel-retention"
 							value={retentionDays}
 							onChange={(e) => setRetentionDays(Number(e.target.value))}
 							disabled={!isAdmin}
-							className="h-10 w-full rounded-md border border-field hover:border-input bg-background px-3 text-sm text-foreground disabled:opacity-60"
 						>
 							<option value={0}>{t('channel.retention.inherit')}</option>
 							<option value={-1}>{t('channel.retention.forever')}</option>
@@ -387,25 +387,24 @@ export const GroupSettingsModal: React.FC<GroupSettingsModalProps> = ({
 									{t('channel.retention.days', { days: d })}
 								</option>
 							))}
-						</select>
+						</NativeSelect>
 						<p className="text-xs text-muted-foreground">{t('channel.retention.hint')}</p>
 					</div>
 
 					<div className="space-y-1.5">
 						<Label htmlFor="channel-slow-mode">{t('slowMode.label')}</Label>
-						<select
+						<NativeSelect
 							id="channel-slow-mode"
 							value={slowMode}
 							onChange={(e) => setSlowMode(Number(e.target.value))}
 							disabled={!isAdmin || sharedWith.length > 0}
-							className="h-10 w-full rounded-md border border-field hover:border-input bg-background px-3 text-sm text-foreground disabled:opacity-60"
 						>
 							{SLOW_MODE_OPTIONS.map((s) => (
 								<option key={s} value={s}>
 									{t(optionLabelKey(s))}
 								</option>
 							))}
-						</select>
+						</NativeSelect>
 						<p className="text-xs text-muted-foreground">{sharedWith.length > 0 ? t('slowMode.federated') : t('slowMode.setting_hint')}</p>
 					</div>
 

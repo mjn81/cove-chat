@@ -62,8 +62,16 @@ object ChatWallpapers {
     fun migrateBackground(stored: String?, alreadyMigrated: Boolean): String? =
         if (alreadyMigrated) null else if (stored == null || stored == "none") "theme" else null
 
-    /** Per-theme corrections for derived wallpapers (none needed so far, like the web table). */
-    val TUNING: Map<String, Map<ThemeMode, WallpaperTuning>> = emptyMap()
+    /**
+     * Per-theme corrections for derived wallpapers (same table as the web). Paper's automatic wallpaper is too strong:
+     * a warm sand hue and the lowest opacity (0.2) make it a faint texture (about 1.4:1 against the base).
+     */
+    val TUNING: Map<String, Map<ThemeMode, WallpaperTuning>> = mapOf(
+        "paper" to mapOf(
+            ThemeMode.Light to WallpaperTuning(hue = 35.0, opacity = 0.2),
+            ThemeMode.Dark to WallpaperTuning(hue = 35.0, opacity = 0.2),
+        ),
+    )
 
     /** The wallpaper of [themeId] in the mode the resolved theme is in. */
     fun forTheme(themeId: String, resolved: ResolvedTheme): ChatWallpaper =

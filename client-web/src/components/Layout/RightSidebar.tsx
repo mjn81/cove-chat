@@ -281,7 +281,7 @@ export default function RightSidebar({
 				{!isDM && (
 					<div
 						className={`relative z-10 shrink-0 border-t border-border/50 bg-secondary ${
-							isCollapsed ? 'flex items-center justify-center py-2.5' : 'flex h-[52px] items-center px-2'
+							isCollapsed ? 'flex h-[52px] items-center justify-center' : 'flex h-[52px] items-center px-2'
 						}`}
 					>
 						{isCollapsed ? (
