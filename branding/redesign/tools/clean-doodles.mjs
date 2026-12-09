@@ -4,7 +4,7 @@ import path from 'node:path';
 const root = new URL('../doodles/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const rawDir = path.join(root, 'raw');
 const PAPER = process.env.PAPER || 'var(--doodle-paper, transparent)';
-for (const f of fs.readdirSync(rawDir).filter(x => x.endsWith('.svg') && !/-v\d/.test(x) && x !== 'wallpaper-tile.svg')) {
+for (const f of fs.readdirSync(rawDir).filter(x => x.endsWith('.svg') && !/-v\d/.test(x) && x !== 'wallpaper-tile.svg' && (!process.env.ONLY || x === process.env.ONLY))) {
   let s = fs.readFileSync(path.join(rawDir, f), 'utf8');
   const vb = s.match(/viewBox="([^"]+)"/)[1];
   const [, , W, H] = vb.split(/\s+/).map(Number);
@@ -24,6 +24,7 @@ for (const f of fs.readdirSync(rawDir).filter(x => x.endsWith('.svg') && !/-v\d/
         if (covers) { dropped++; continue; }
         color = PAPER; paper++;
       } else if (r > 180 && r - b > 60 && g < 175) { color = 'var(--doodle-accent, #E8735A)'; acc++; }
+      else if (f === 'no-chat-open.svg' && r > 180 && g > 195 && b > 195) { color = 'var(--doodle-accent, #E8735A)'; acc++; } // light accent fill (the paper plane)
       else { color = 'currentColor'; ink++; }
     }
     out.push(`<path fill="${color}" d="${d.replace(/(\d+\.\d{1})\d+/g, '$1')}"/>`);
