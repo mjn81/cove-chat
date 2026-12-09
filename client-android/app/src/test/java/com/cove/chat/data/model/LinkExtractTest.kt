@@ -56,6 +56,17 @@ class LinkExtractTest {
         assertEquals(emptyList<ExtractedLink>(), extractLinks(""))
     }
 
+    @Test fun doesNotIncludeATrailingBackslash() {
+        assertEquals(listOf("http://localhost:5173/join/bb4f516b-5d9c819aefd9d8d"), urls("""http://localhost:5173/join/bb4f516b-5d9c819aefd9d8d\"""))
+        assertEquals(
+            listOf(
+                com.cove.chat.ui.components.MessageToken.Link("https://a.com/x", "https://a.com/x"),
+                com.cove.chat.ui.components.MessageToken.Plain("""\""")
+            ),
+            com.cove.chat.ui.components.tokenizeMessage("""https://a.com/x\""")
+        )
+    }
+
     @Test fun domainOfMirrorsTheExtractedDomain() {
         assertEquals("example.com", domainOf("https://WWW.Example.com/x"))
         assertEquals("not a url", domainOf("not a url"))

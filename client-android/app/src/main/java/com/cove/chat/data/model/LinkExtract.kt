@@ -18,7 +18,7 @@ data class ExtractedLink(
 // `[text](url)`: the url may contain one level of balanced parentheses (Wikipedia style).
 private val MARKDOWN_LINK = Regex("""\[[^\]]*]\(\s*((?:https?://|www\.)[^\s()]*(?:\([^\s()]*\)[^\s()]*)*)\s*\)""", RegexOption.IGNORE_CASE)
 private val BARE_LINK = Regex("""(?:https?://|www\.)[^\s<>"'`]+""", RegexOption.IGNORE_CASE)
-private val TRAILING_PUNCTUATION = Regex("""[.,!?;:'"\]}*_~]$""")
+private val TRAILING_PUNCTUATION = Regex("""[.,!?;:'"\]}*_~\\]$""")
 private val HOST = Regex("""^https?://(?:[^/?#@]*@)?([^/?#:]+)""", RegexOption.IGNORE_CASE)
 private val WWW = Regex("""^www\.""", RegexOption.IGNORE_CASE)
 
