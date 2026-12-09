@@ -59,7 +59,13 @@ func BlockedAddress(ip net.IP) bool { return blockedIP(ip) }
 // newHTTPClient builds the client webhooks use. The address check runs in the dialer's Control hook, after DNS
 // resolution and on the very address being connected to, so DNS rebinding cannot slip a private address past it.
 // Redirects are never followed (a redirect could point at an internal address) and no proxy is used.
-func newHTTPClient(allowPrivate func() bool) *http.Client {
+func newHTTPClient(allowPrivate func() bool) *http.Client { return newGuardedClient(allowPrivate, 5*time.Second, 0) }
+
+// NewFeedClient is the client marketplace feeds are fetched with: the same address guard as webhooks (applied on every
+// connection, so also on each redirect hop), but following up to 3 redirects, as feeds often move from http to https.
+func NewFeedClient(allowPrivate func() bool) *http.Client { return newGuardedClient(allowPrivate, 15*time.Second, 3) }
+
+func newGuardedClient(allowPrivate func() bool, timeout time.Duration, maxRedirects int) *http.Client {
 	dialer := &net.Dialer{
 		Timeout: 5 * time.Second,
 		Control: func(_, address string, _ syscall.RawConn) error {
@@ -74,9 +80,14 @@ func newHTTPClient(allowPrivate func() bool) *http.Client {
 		},
 	}
 	return &http.Client{
-		Timeout:       5 * time.Second,
+		Timeout:       timeout,
 		Transport:     &http.Transport{DialContext: dialer.DialContext, DisableKeepAlives: true},
-		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
+		CheckRedirect: func(_ *http.Request, via []*http.Request) error {
+			if len(via) > maxRedirects {
+				return http.ErrUseLastResponse
+			}
+			return nil
+		},
 	}
 }
 

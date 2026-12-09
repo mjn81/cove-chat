@@ -22,6 +22,8 @@ type SettingsInit struct {
 	Packs config.PacksConfig
 	// Bots is the live Bot API policy (zero value means the safe defaults).
 	Bots config.BotsConfig
+	// Marketplace is the live Bot Marketplace configuration (zero value means the defaults).
+	Marketplace config.MarketplaceConfig
 	// WhisperDisabled switches Whisper off (the zero value keeps it on, so older callers are unaffected).
 	WhisperDisabled bool
 }
@@ -131,6 +133,26 @@ func (s *Settings) Bots() config.BotsConfig {
 		return config.DefaultBots()
 	}
 	return s.init.Bots
+}
+
+// Marketplace returns the live Bot Marketplace configuration; a Settings built without one reports the defaults.
+func (s *Settings) Marketplace() config.MarketplaceConfig {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	if s.init.Marketplace.URL == "" {
+		return config.DefaultMarketplace()
+	}
+	return s.init.Marketplace
+}
+
+// SetMarketplace replaces the Bot Marketplace configuration. An invalid one is ignored.
+func (s *Settings) SetMarketplace(m config.MarketplaceConfig) {
+	if config.ValidateMarketplace(m) != nil {
+		return
+	}
+	s.mu.Lock()
+	s.init.Marketplace = m
+	s.mu.Unlock()
 }
 
 // RetentionDays returns the server-wide message retention in days (0 = keep for ever).

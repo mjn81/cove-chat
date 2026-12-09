@@ -31,6 +31,9 @@ type BotResponse struct {
 	// CommandCount is the number of global slash commands the bot registered (Explore shows it).
 	CommandCount int       `json:"command_count"`
 	CreatedAt    time.Time `json:"created_at"`
+	// MarketplaceID and MarketplaceVersion are set on a bot installed from the Bot Marketplace (clients show a "Marketplace" tag).
+	MarketplaceID      string `json:"marketplace_id,omitempty"`
+	MarketplaceVersion string `json:"marketplace_version,omitempty"`
 }
 
 // CreateBotRequest creates a bot account.

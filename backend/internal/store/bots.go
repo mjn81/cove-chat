@@ -274,7 +274,7 @@ func (s *Store) DeleteBot(id string) ([]string, error) {
 				}
 			}
 		}
-		keys := []string{db.BotKey(id), db.BotOwnerKey(b.OwnerID, id), db.UserRecordKey(id)}
+		keys := []string{db.BotKey(id), db.BotOwnerKey(b.OwnerID, id), db.UserRecordKey(id), db.MarketplaceKey(id)}
 		if b.ParentBotID != "" {
 			keys = append(keys, db.BotSubKey(b.ParentBotID, id))
 		}

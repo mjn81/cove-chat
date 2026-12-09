@@ -605,13 +605,9 @@
 		"layout_bubbles": "Balonlar",
 		"layout_rows": "Satırlar",
 		"layout_hint": "Balonlar kendi mesajlarınızı bir yana, diğerlerini öbür yana koyar. Satırlar her mesajı tam genişlikte tutar.",
-
 		"icon_style": "Simge stili",
-
 		"icon_style_standard": "Standart",
-
 		"icon_style_doodle": "El çizimi",
-
 		"icon_style_hint": "Standart temiz çizgi setidir. El çizimi simgelere eskiz görünümü verir.",
 		"language": "Dil",
 		"layout_direction": "Düzen yönü",
@@ -1017,7 +1013,8 @@
 			"notices": "Duyurular",
 			"emoji": "Emoji ve çıkartmalar",
 			"federation": "Federasyon",
-			"reports": "Bildirimler"
+			"reports": "Bildirimler",
+			"marketplace": "Pazar yeri"
 		},
 		"roles": {
 			"owner": "Sahip",
@@ -1108,6 +1105,12 @@
 					"request_rejected": "bir isteği reddetti:",
 					"event_rejected": "bir değişikliği reddetti:",
 					"delivery_failed": "iletilemedi:"
+				},
+				"marketplace": {
+					"install": "pazar yerinden bir bot kurdu",
+					"config": "pazar yeri botunun ayarlarını değiştirdi",
+					"update": "pazar yeri botunu güncelledi",
+					"uninstall": "pazar yeri botunu kaldırdı"
 				}
 			},
 			"verify": "Zinciri doğrula",
@@ -1176,7 +1179,8 @@
 				"bots": "Botlar",
 				"retention": "Mesaj saklama",
 				"federation": "Federasyon",
-				"whisper": "Whisper"
+				"whisper": "Whisper",
+				"marketplace": "Pazar yeri"
 			},
 			"keys": {
 				"server": {
@@ -1230,6 +1234,12 @@
 					"mode": "Hangi sunucular",
 					"allow": "İzin verilen alan adları",
 					"deny": "Engellenen alan adları"
+				},
+				"marketplace": {
+					"enabled": "Bot pazar yeri",
+					"url": "Pazar yeri katalog adresi",
+					"require_signature": "İmzalı katalog zorunlu olsun",
+					"public_key": "Katalog genel anahtarı (base64)"
 				}
 			}
 		},
@@ -1330,7 +1340,16 @@
 			"update_upload_wrong_platform": "Bu dosya farklı bir sistem veya mimari için derlenmiş.",
 			"update_upload_version": "Bu sürümün numarasını girin, örneğin 0.10.0.",
 			"update_no_upload": "Önce bir sürüm dosyası yükleyin.",
-			"update_too_old": "Bu sürüm doğrudan mevcut sürümünüzden yüklenemez. Önce bir ara sürüm yükleyin."
+			"update_too_old": "Bu sürüm doğrudan mevcut sürümünüzden yüklenemez. Önce bir ara sürüm yükleyin.",
+			"marketplace_disabled": "Bot pazar yeri bu sunucuda kapalı.",
+			"marketplace_failed": "Pazar yeri okunamadı. Birazdan tekrar deneyin.",
+			"marketplace_bot_not_found": "Bu pazar yeri botu bulunamadı.",
+			"marketplace_server_too_old": "Bu bot için sunucunun {{version}} veya daha yeni sürümü gerekir.",
+			"marketplace_limit": "Bu sunucu pazar yeri botu sınırına ulaştı.",
+			"marketplace_up_to_date": "Bu bot zaten güncel.",
+			"marketplace_kind_changed": "Bu güncelleme botun türünü değiştiriyor, bu yüzden uygulanamaz. Botu kaldırıp yeniden kurun.",
+			"marketplace_config_invalid": "Ayarlardan biri geçerli değil.",
+			"marketplace_bot_managed": "Bu botu sunucunun kendisi çalıştırır, bu yüzden jetonu yoktur."
 		},
 		"notices": {
 			"title": "Sunucu duyuruları",
@@ -1494,6 +1513,72 @@
 				"resume_description": "Bu sunucuyla yeniden mesajlaşılır.",
 				"accept-key_title": "{{domain}} için yeni anahtar kabul edilsin mi?",
 				"accept-key_description": "Bunu yalnızca {{key}} anahtarının kendilerine ait olduğunu sunucu işletmecisiyle doğruladıktan sonra yapın. Bu anahtarı elinde tutan o sunucu adına konuşabilir."
+			}
+		},
+		"marketplace": {
+			"description": "covechat.dev üzerinden hazır botlar. Bunlar sunucunun kendi çalıştırdığı basit kurallardan oluşur: internetten hiçbir kod çalıştırılmaz. Her biri sizin sahip olduğunuz sıradan bir bot hesabı olur.",
+			"search": "Bot ara",
+			"category": "Kategori",
+			"all_categories": "Tüm kategoriler",
+			"refresh": "Yeni botlara bak",
+			"installed": "Kurulu",
+			"update_available": "Güncelleme var",
+			"needs_newer_badge": "Sunucu {{version}} gerekir",
+			"needs_newer_server": "Bu bot için sunucunun {{version}} veya daha yeni sürümü gerekir. Kurmak için sunucuyu güncelleyin.",
+			"version": "Sürüm {{version}}",
+			"by": "{{author}} tarafından",
+			"installed_as": "@{{username}} olarak kuruldu",
+			"commands": "Komutlar",
+			"settings": "Ayarlar",
+			"no_settings": "Bu botun ayarı yok.",
+			"all_chats": "Botun bulunduğu tüm sohbetler",
+			"install": "Kur",
+			"save": "Ayarları kaydet",
+			"update_to": "{{version}} sürümüne güncelle",
+			"remove": "Kaldır",
+			"remove_title": "{{name}} kaldırılsın mı?",
+			"remove_message": "Bot hesabı silinir ve tüm sohbetlerden çıkarılır. Bu geri alınamaz.",
+			"installed_toast": "{{name}} kuruldu.",
+			"saved_toast": "Ayarlar kaydedildi.",
+			"updated_toast": "{{version}} sürümüne güncellendi.",
+			"removed_toast": "{{name}} kaldırıldı.",
+			"config_invalid": "\"{{field}}\" ayarı: {{reason}}",
+			"after_install_hint": "Kurduktan sonra botu sohbetin bot ayarlarından bir sohbete ekleyin. Bot yalnızca eklendiği sohbetlerde çalışır.",
+			"add_to_chat_hint": "Bot yalnızca eklendiği sohbetlerde çalışır. Sohbetin bot ayarlarından ekleyin.",
+			"unavailable": "Pazar yeri şu anda kullanılamıyor.",
+			"disabled_title": "Pazar yeri kapalı",
+			"disabled_description": "Sahibi bunu Ayarlar altındaki Pazar yeri bölümünden açabilir.",
+			"empty_title": "Henüz listelenmiş bot yok",
+			"empty_description": "Katalog boş. Daha sonra tekrar bakın.",
+			"no_match_title": "Eşleşen bot yok",
+			"no_match_description": "Başka bir arama ya da kategori deneyin.",
+			"showing_saved": "Yüklenebilen son liste gösteriliyor.",
+			"showing_builtin": "Yerleşik liste gösteriliyor.",
+			"problems": {
+				"fetch_failed": "Sitedeki kataloğa ulaşılamadı.",
+				"bad_signature": "Katalogun imzası uyuşmadığı için kullanılmadı.",
+				"no_public_key": "İmzalı katalog zorunlu ama genel anahtar ayarlanmamış.",
+				"invalid_catalog": "Katalog okunamadı.",
+				"unsigned": "Katalog imzalı değil ve bu sunucu imza istiyor."
+			},
+			"reasons": {
+				"unknown": "bu botun bir ayarı değil",
+				"required": "bu alan zorunlu",
+				"type": "değer türü yanlış",
+				"range": "izin verilen aralığın dışında",
+				"length": "çok uzun",
+				"pattern": "biçim yanlış",
+				"option": "seçeneklerden biri değil",
+				"channel": "sohbet bulunamadı",
+				"format": "biçim yanlış",
+				"invalid": "geçerli değil"
+			},
+			"categories": {
+				"community": "Topluluk",
+				"productivity": "Verimlilik",
+				"fun": "Eğlence",
+				"news": "Haberler",
+				"utilities": "Araçlar"
 			}
 		}
 	},
@@ -2602,7 +2687,9 @@
 			"block": "Botu engelle",
 			"block_message": "{{bot}} engellensin mi? Engelini kaldırana kadar size mesaj gönderemez veya başlatılamaz.",
 			"blocked": "{{bot}} engellendi"
-		}
+		},
+		"marketplace_tag": "Pazar yeri",
+		"marketplace_title": "Bot pazar yerinden kuruldu (sürüm {{version}})"
 	},
 	"federation": {
 		"shared_badge": "{{count}} sunucuyla paylaşılıyor",

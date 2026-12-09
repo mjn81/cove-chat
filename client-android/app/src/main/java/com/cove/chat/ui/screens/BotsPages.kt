@@ -80,7 +80,7 @@ private fun BotListRow(bot: Bot, onClick: () -> Unit) {
     CoveListRow(
         title = bot.username,
         subtitle = statusLine(bot),
-        titleBadge = { BotBadge(parent = bot.parentUsername) },
+        titleBadge = { BotBadge(parent = bot.parentUsername, marketplace = bot.marketplaceId != null) },
         onClick = onClick,
         contentPadding = PaddingValues(vertical = Spacing.sm),
         leading = { UserAvatar(bot.id, size = 40.dp, avatarId = bot.avatarId) }
@@ -354,7 +354,7 @@ fun ChannelBotsSection(channel: Channel, isAdmin: Boolean) {
         CoveListRow(
             title = cb.bot.username,
             subtitle = (cb.scopes.map(::scopeTitle).joinToString(" · ")) + if (cmds.isNotEmpty()) "\n" + cmds.joinToString(" ") { "/${it.name}" } else "",
-            titleBadge = { BotBadge(parent = cb.bot.parentUsername) },
+            titleBadge = { BotBadge(parent = cb.bot.parentUsername, marketplace = cb.bot.marketplaceId != null) },
             contentPadding = PaddingValues(vertical = Spacing.xs),
             leading = { UserAvatar(cb.bot.id, size = 32.dp, avatarId = cb.bot.avatarId) },
             trailing = if (isAdmin) ({ CoveIconButton(CoveStyledIcons.Close, "Remove ${cb.bot.username}", { removing = cb.bot }, size = 44.dp, iconSize = 18.dp) }) else null
@@ -421,7 +421,7 @@ private fun InstallBotDialog(channelId: String, onDismiss: () -> Unit, onInstall
                 CoveTextField(query, { query = it }, placeholder = "Search public bots")
                 list.forEach { b ->
                     CoveListRow(
-                        title = b.username, subtitle = b.description.ifBlank { null }, titleBadge = { BotBadge(parent = b.parentUsername) },
+                        title = b.username, subtitle = b.description.ifBlank { null }, titleBadge = { BotBadge(parent = b.parentUsername, marketplace = b.marketplaceId != null) },
                         onClick = { picked = b }, contentPadding = PaddingValues(vertical = Spacing.xs),
                         leading = { UserAvatar(b.id, size = 32.dp, avatarId = b.avatarId) }
                     )
@@ -429,7 +429,7 @@ private fun InstallBotDialog(channelId: String, onDismiss: () -> Unit, onInstall
                 if (list.isEmpty()) Text("No bots found.", color = c.textMuted, fontSize = CoveType.label.fontSize)
             } else {
                 CoveListRow(
-                    title = bot.username, subtitle = bot.description.ifBlank { null }, titleBadge = { BotBadge(parent = bot.parentUsername) },
+                    title = bot.username, subtitle = bot.description.ifBlank { null }, titleBadge = { BotBadge(parent = bot.parentUsername, marketplace = bot.marketplaceId != null) },
                     contentPadding = PaddingValues(vertical = Spacing.xs), leading = { UserAvatar(bot.id, size = 32.dp, avatarId = bot.avatarId) },
                     trailing = { CoveIconButton(CoveStyledIcons.Close, "Choose another bot", { picked = null }, size = 44.dp, iconSize = 18.dp) }
                 )

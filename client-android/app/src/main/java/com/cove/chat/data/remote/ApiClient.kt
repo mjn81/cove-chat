@@ -104,7 +104,13 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 
 /** A non-2xx API answer. [message] is the backend's `{"error": "..."}` text, safe to show to users. */
-class ApiException(message: String, val status: Int, val code: String? = null) : Exception(message)
+class ApiException(
+    message: String,
+    val status: Int,
+    val code: String? = null,
+    /** The error envelope's `details` (for example the setting a marketplace config was refused for). */
+    val details: kotlinx.serialization.json.JsonObject? = null
+) : Exception(message)
 
 class ApiClient(private val prefs: PreferencesManager) {
     private val json = Json {
@@ -158,7 +164,7 @@ class ApiClient(private val prefs: PreferencesManager) {
         val code = body?.code?.takeIf { it.isNotBlank() }
         // 426 / client_outdated: tell the root UI to explain it instead of leaving every screen with a vague failure.
         if (ApiStandard.isClientOutdated(status.value, code)) ClientOutdatedState.report(ApiStandard.minClientVersion(body?.details))
-        throw ApiException(msg, status.value, code)
+        throw ApiException(msg, status.value, code, body?.details)
     }
 
     suspend fun getVersion(): Result<ServerVersion> = runCatching {
@@ -734,6 +740,46 @@ class ApiClient(private val prefs: PreferencesManager) {
             bearer()
             setBody(TransferOwnerRequest(username, password, "TRANSFER"))
         }.ok()
+        Unit
+    }
+
+    // ── Bot Marketplace (admins only) ──
+
+    /** The catalog; [refresh] makes the server fetch it again instead of using its one-hour copy. */
+    suspend fun marketplaceList(refresh: Boolean = false): Result<com.cove.chat.data.model.MarketList> = runCatching {
+        client.get(url("/api/admin/marketplace")) { bearer(); if (refresh) parameter("refresh", 1) }.ok().body()
+    }
+
+    suspend fun marketplaceInstalled(): Result<List<com.cove.chat.data.model.MarketInstalled>> = runCatching {
+        client.get(url("/api/admin/marketplace/installed")) { bearer() }.ok().body<com.cove.chat.data.model.MarketInstalledList>().items
+    }
+
+    suspend fun marketplaceInstall(id: String, config: Map<String, JsonElement>): Result<com.cove.chat.data.model.MarketInstalled> = runCatching {
+        client.post(url("/api/admin/marketplace/install")) {
+            contentType(ContentType.Application.Json)
+            bearer()
+            setBody(com.cove.chat.data.model.MarketInstallRequest(id, config))
+        }.ok().body()
+    }
+
+    suspend fun marketplaceConfigure(botId: String, config: Map<String, JsonElement>): Result<com.cove.chat.data.model.MarketInstalled> = runCatching {
+        client.patch(url("/api/admin/marketplace/installed/${botId.encodeURLPath()}")) {
+            contentType(ContentType.Application.Json)
+            bearer()
+            setBody(com.cove.chat.data.model.MarketConfigRequest(config))
+        }.ok().body()
+    }
+
+    suspend fun marketplaceUpdate(botId: String): Result<com.cove.chat.data.model.MarketInstalled> = runCatching {
+        client.post(url("/api/admin/marketplace/installed/${botId.encodeURLPath()}/update")) {
+            contentType(ContentType.Application.Json)
+            bearer()
+            setBody(com.cove.chat.data.model.MarketConfigRequest())
+        }.ok().body()
+    }
+
+    suspend fun marketplaceUninstall(botId: String): Result<Unit> = runCatching {
+        client.delete(url("/api/admin/marketplace/installed/${botId.encodeURLPath()}")) { bearer() }.ok()
         Unit
     }
 

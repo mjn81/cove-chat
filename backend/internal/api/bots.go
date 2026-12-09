@@ -11,6 +11,7 @@ import (
 	"cove/backend/internal/bots"
 	"cove/backend/internal/config"
 	"cove/backend/internal/logger"
+	"cove/backend/internal/marketplace"
 	"cove/backend/internal/models"
 	"cove/backend/internal/store"
 )
@@ -38,6 +39,7 @@ func (h *Handler) botView(b *models.Bot, u *models.User, private bool) BotRespon
 	resp := BotResponse{
 		ID: b.ID, Username: u.Username, Description: b.Description, AvatarID: u.AvatarID, OwnerID: b.OwnerID,
 		Public: b.Public, Disabled: b.Disabled, CreatedAt: b.CreatedAt,
+		MarketplaceID: b.MarketplaceID, MarketplaceVersion: b.MarketplaceVersion,
 	}
 	resp.ParentBotID, resp.ParentUsername = h.parentOf(u)
 	if resp.ParentBotID == "" {
@@ -455,6 +457,10 @@ func (h *Handler) RotateBotToken(w http.ResponseWriter, r *http.Request) {
 	if b == nil {
 		return
 	}
+	if b.MarketplaceID != "" { // the server runs it itself, there is no token to hand out
+		writeErrorCode(w, http.StatusConflict, apistd.CodeConflict, "admin.errors.marketplace_bot_managed")
+		return
+	}
 	token, err := h.Store.RotateBotToken(b.ID)
 	if err != nil {
 		writeInternal(w, "rotate bot token "+b.ID, err, "apiErrors.bot_update_failed")
@@ -560,6 +566,11 @@ func (h *Handler) InstallBot(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		writeErrorCode(w, http.StatusBadRequest, apistd.CodeValidationFailed, "apiErrors.bot_scope_invalid")
 		return
+	}
+	if b.MarketplaceID != "" { // the kind decides what a marketplace bot may do, not the person adding it
+		if mi, err := h.Store.GetMarketplaceInstall(b.ID); err == nil {
+			scopes = marketplace.ScopesFor(mi.Kind)
+		}
 	}
 	members, err := h.Store.GetChannelMembers(ch.ID)
 	if err != nil {

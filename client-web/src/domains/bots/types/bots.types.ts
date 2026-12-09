@@ -53,6 +53,9 @@ export interface Bot {
 	/** Set on a sub-bot: the bot that created it. */
 	parent_bot_id?: string;
 	parent_username?: string;
+	/** Set on a bot installed from the Bot Marketplace: its catalog id and installed version. */
+	marketplace_id?: string;
+	marketplace_version?: string;
 	/** How many sub-bots this bot created; deleting the bot deletes them too. */
 	sub_bot_count?: number;
 	public: boolean;

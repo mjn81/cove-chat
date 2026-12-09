@@ -5,13 +5,16 @@ package com.cove.chat.ui.components
  * `{name}` placeholders from [args]. Unknown paths come back unchanged.
  */
 fun adm(path: String, vararg args: Pair<String, String>): String {
-    var text = t(AdminEn[path] ?: return path)
+    var text = t(adminSource(path) ?: return path)
     for ((name, value) in args) text = text.replace("{$name}", value)
     return text
 }
 
 /** Like [adm] but returns [fallback] (untranslated) when the path is unknown, for server-defined labels such as setting keys. */
-fun admOr(path: String, fallback: String): String = if (AdminEn.containsKey(path)) adm(path) else fallback
+fun admOr(path: String, fallback: String): String = if (adminSource(path) != null) adm(path) else fallback
+
+/** The English source of a web i18n path: the generated admin table, then the Bot Marketplace table. */
+private fun adminSource(path: String): String? = AdminEn[path] ?: MarketEn[path]
 
 /**
  * Turns a backend error into display text. The backend sends i18n keys (`admin.errors.password_invalid`),
@@ -23,7 +26,7 @@ fun adminError(raw: String?): String {
     val key = if (split < 0) message else message.substring(0, split)
     val detail = if (split < 0) null else message.substring(split + 2)
     val text = when {
-        AdminEn.containsKey(key) -> adm(key)
+        adminSource(key) != null -> adm(key)
         key.startsWith("admin.") -> adm("admin.errors.generic")
         else -> return t(message)
     }
