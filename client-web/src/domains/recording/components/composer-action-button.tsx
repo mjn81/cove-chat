@@ -1,6 +1,6 @@
 import { useCallback, useState, type MouseEvent as ReactMouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconCalendarClock, IconChevronDown, IconLoader, IconMic, IconSend, IconVideo } from '@cove/icons';
+import { IconCalendarClock, IconLoader, IconMic, IconSend, IconVideo } from '@cove/icons';
 
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useLongPress } from '@/hooks/use-long-press';
@@ -19,13 +19,11 @@ interface ComposerActionButtonProps {
 	/** Label for the send state (chat and Whisper word it differently). */
 	sendLabel: string;
 	/**
-	 * Offers "Schedule message" next to send (right-click, long press, and a small menu button). Leave out where
+	 * Offers "Schedule message" in a menu on the send button (right-click, long press, ContextMenu key). Leave out where
 	 * scheduling is not possible (attachments, other servers, Whisper).
 	 */
 	onSchedule?: () => void;
 	scheduleLabel?: string;
-	/** Label of the menu button that opens the send options. */
-	moreLabel?: string;
 	/** Slow mode: how long until the next message may be sent (e.g. "0:12"); the send button is disabled and shows it. */
 	waitLabel?: string;
 }
@@ -53,7 +51,6 @@ export function ComposerActionButton({
 	sendLabel,
 	onSchedule,
 	scheduleLabel,
-	moreLabel,
 	waitLabel,
 }: ComposerActionButtonProps) {
 	const { t } = useTranslation();
@@ -72,10 +69,10 @@ export function ComposerActionButton({
 	const longPress = useLongPress(flipMode, { delay: HOLD_MS });
 	const release = () => setPressing(false);
 	const [menuOpen, setMenuOpen] = useState(false);
-	const sendLongPress = useLongPress(() => setMenuOpen(true), { delay: 500 });
+	const sendLongPress = useLongPress(() => setMenuOpen(true), { delay: HOLD_MS });
 
 	if (hasContent || sending) {
-		const split = Boolean(onSchedule) && !sending;
+		const hasMenu = Boolean(onSchedule) && !sending;
 		const sendButton = (
 			<button
 				type="button"
@@ -84,13 +81,12 @@ export function ComposerActionButton({
 				className={cn(
 					buttonClass,
 					'text-link hover:text-link',
-					// In the split control the group is the pill: its parts are square-edged and clipped by it, so a hover never spills out.
-					split && 'h-full min-w-9 rounded-none hover:bg-link/15',
 					waitLabel && 'px-2 text-xs font-medium tabular-nums text-muted-foreground',
 				)}
 				title={sendLabel}
 				aria-label={sendLabel}
-				{...(onSchedule && !sending
+				aria-haspopup={hasMenu ? 'menu' : undefined}
+				{...(hasMenu
 					? {
 							...sendLongPress,
 							onContextMenu: (e: ReactMouseEvent) => {
@@ -109,33 +105,18 @@ export function ComposerActionButton({
 				)}
 			</button>
 		);
-		if (!split) return sendButton;
+		if (!hasMenu) return sendButton;
 		return (
-			// Send and its options read as one control: one pill, one height (the icon buttons' 36px), parts clipped to the pill.
-			<div data-testid="send-split" className="flex h-9 shrink-0 items-stretch overflow-hidden rounded-full bg-link/10">
-				{sendButton}
-				<DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
-					<DropdownMenuTrigger asChild>
-						<button
-							type="button"
-							// Keep the caret in the composer when the button is pressed.
-							onMouseDown={(e) => e.preventDefault()}
-							disabled={disabled}
-							className="flex h-full w-6 shrink-0 cursor-pointer items-center justify-center border-s border-background/60 text-link transition hover:bg-link/15 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-							title={moreLabel}
-							aria-label={moreLabel}
-						>
-							<IconChevronDown size={14} aria-hidden="true" />
-						</button>
-					</DropdownMenuTrigger>
-					<DropdownMenuContent align="end" side="top" onCloseAutoFocus={(e) => e.preventDefault()}>
-						<DropdownMenuItem onSelect={onSchedule}>
-							<IconCalendarClock />
-							{scheduleLabel}
-						</DropdownMenuItem>
-					</DropdownMenuContent>
-				</DropdownMenu>
-			</div>
+			// The menu is only opened by the handlers above (right-click, long press, ContextMenu key); a plain click still sends.
+			<DropdownMenu open={menuOpen} onOpenChange={(o) => !o && setMenuOpen(false)} modal={false}>
+				<DropdownMenuTrigger asChild>{sendButton}</DropdownMenuTrigger>
+				<DropdownMenuContent align="end" side="top" onCloseAutoFocus={(e) => e.preventDefault()}>
+					<DropdownMenuItem onSelect={onSchedule}>
+						<IconCalendarClock />
+						{scheduleLabel}
+					</DropdownMenuItem>
+				</DropdownMenuContent>
+			</DropdownMenu>
 		);
 	}
 

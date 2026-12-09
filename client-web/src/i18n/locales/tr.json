@@ -231,6 +231,7 @@
 			"forward": "İlet",
 			"delete": "Sil",
 			"delete_title": "{{count}} mesaj silinsin mi?",
+			"delete_title_one": "{{count}} mesaj silinsin mi?",
 			"delete_message": "Bu işlem mesajları sohbetteki herkes için kaldırır. Bu geri alınamaz."
 		},
 		"playlist": "Çalma listesi",
@@ -471,6 +472,7 @@
 			"add_members": "Üye ekle",
 			"search_users": "Kullanıcı adına göre ara...",
 			"skipped": "{{count}} kullanıcı eklenemedi: {{reasons}}",
+			"skipped_one": "{{count}} kullanıcı eklenemedi: {{reasons}}",
 			"add_selected": "Seçilen {{count}} kişiyi ekle",
 			"remove_selected": "{{name}} kişisini kaldır",
 			"copy_link": "Bağlantıyı kopyala",
@@ -1111,6 +1113,7 @@
 			"verify": "Zinciri doğrula",
 			"export": "Dışa aktar",
 			"verify_ok": "Zincir sağlam: {{count}} kayıt doğrulandı.",
+			"verify_ok_one": "Zincir sağlam: {{count}} kayıt doğrulandı.",
 			"verify_broken": "Zincir {{id}} kaydında bozulmuş: kayıt değiştirilmiş veya öncesindeki kayıt silinmiş.",
 			"verify_broken_head": "Zincir bozulmuş: günlüğün sonundaki kayıtlar silinmiş.",
 			"verify_failed": "Denetim günlüğü doğrulanamadı.",
@@ -1935,6 +1938,7 @@
 			"no_author": "Bilinmeyen yazar",
 			"license": "Lisans: {{license}}",
 			"notes": "{{count}} not",
+			"notes_one": "{{count}} not",
 			"preview": "Önizle",
 			"install": "Yükle",
 			"installed": "Yüklü",
@@ -1982,6 +1986,7 @@
 			"share": "Sohbette paylaş",
 			"share_title": "Temayı paylaş",
 			"shared": "Tema dosyası {{count}} sohbete gönderildi",
+			"shared_one": "Tema dosyası {{count}} sohbete gönderildi",
 			"save": "Temayı kaydet",
 			"groups": {
 				"surfaces": "Yüzeyler",
@@ -2288,6 +2293,7 @@
 			"title": "Çıkartma paketini paylaş",
 			"send": "Gönder",
 			"sent": "{{count}} sohbette paylaşıldı",
+			"sent_one": "{{count}} sohbette paylaşıldı",
 			"failed": "Paket paylaşılamadı."
 		}
 	},
@@ -2460,7 +2466,9 @@
 			"cannot_create": "Bu sunucuda yalnızca sunucu yöneticileri bot oluşturabilir.",
 			"disabled_server": "Bu sunucuda botlar kapatılmış.",
 			"limit_reached": "{{count}} bot sınırına ulaştınız.",
+			"limit_reached_one": "{{count}} bot sınırına ulaştınız.",
 			"installs": "{{count}} kanalda",
+			"installs_one": "{{count}} kanalda",
 			"manage": "Yönet"
 		},
 		"status": {
@@ -2562,6 +2570,7 @@
 			"empty": "Herkese açık bot bulunamadı.",
 			"no_description": "Açıklama yok",
 			"commands": "{{count}} komut",
+			"commands_one": "{{count}} komut",
 			"start": "Mesaj",
 			"offline": "{{bot}} şu anda çevrimdışı. Geri döndüğünde yanıt verecektir."
 		},
@@ -2732,6 +2741,7 @@
 	"slowMode": {
 		"label": "Yavaş mod",
 		"hint": "Yavaş mod: {{interval}}",
+		"hint_exempt": "Yavaş mod: {{interval}} · yönetici olduğunuz için muafsınız",
 		"setting_hint": "Üyeler her aralıkta bir mesaj gönderebilir. Sahipler ve yöneticiler sınırlanmaz.",
 		"federated": "Başka sunucularla paylaşılan kanallarda kullanılamaz.",
 		"wait": "Bekleyin {{time}}",

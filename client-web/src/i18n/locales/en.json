@@ -231,6 +231,7 @@
 			"forward": "Forward",
 			"delete": "Delete",
 			"delete_title": "Delete {{count}} messages?",
+			"delete_title_one": "Delete this message?",
 			"delete_message": "This removes them for everyone in the chat. This cannot be undone."
 		},
 		"playlist": "Playlist",
@@ -471,6 +472,7 @@
 			"add_members": "Add members",
 			"search_users": "Search by username...",
 			"skipped": "{{count}} user(s) could not be added: {{reasons}}",
+			"skipped_one": "{{count}} user could not be added: {{reasons}}",
 			"add_selected": "Add {{count}} selected",
 			"remove_selected": "Remove {{name}}",
 			"copy_link": "Copy link",
@@ -1111,6 +1113,7 @@
 			"verify": "Verify chain",
 			"export": "Export",
 			"verify_ok": "Chain intact: {{count}} entries verified.",
+			"verify_ok_one": "Chain intact: 1 entry verified.",
 			"verify_broken": "Chain broken at entry {{id}}: it was changed, or the entry before it was removed.",
 			"verify_broken_head": "Chain broken: entries at the end of the log were removed.",
 			"verify_failed": "Could not verify the audit log.",
@@ -1935,6 +1938,7 @@
 			"no_author": "Unknown author",
 			"license": "License: {{license}}",
 			"notes": "{{count}} note(s)",
+			"notes_one": "{{count}} note",
 			"preview": "Preview",
 			"install": "Install",
 			"installed": "Installed",
@@ -1982,6 +1986,7 @@
 			"share": "Share to chat",
 			"share_title": "Share theme",
 			"shared": "Theme file sent to {{count}} chat(s)",
+			"shared_one": "Theme file sent to {{count}} chat",
 			"save": "Save theme",
 			"groups": {
 				"surfaces": "Surfaces",
@@ -2288,6 +2293,7 @@
 			"title": "Share sticker pack",
 			"send": "Send",
 			"sent": "Shared in {{count}} chats",
+			"sent_one": "Shared in 1 chat",
 			"failed": "Could not share the pack."
 		}
 	},
@@ -2460,7 +2466,9 @@
 			"cannot_create": "Only server admins can create bots on this server.",
 			"disabled_server": "Bots are switched off on this server.",
 			"limit_reached": "You have reached the limit of {{count}} bots.",
+			"limit_reached_one": "You have reached the limit of 1 bot.",
 			"installs": "In {{count}} channels",
+			"installs_one": "In 1 channel",
 			"manage": "Manage"
 		},
 		"status": {
@@ -2562,6 +2570,7 @@
 			"empty": "No public bots found.",
 			"no_description": "No description",
 			"commands": "{{count}} commands",
+			"commands_one": "{{count}} command",
 			"start": "Message",
 			"offline": "{{bot}} is offline right now. It will answer when it is back."
 		},
@@ -2732,6 +2741,7 @@
 	"slowMode": {
 		"label": "Slow mode",
 		"hint": "Slow mode: {{interval}}",
+		"hint_exempt": "Slow mode: {{interval}} · you are exempt as an admin",
 		"setting_hint": "Members can send one message per interval. Owners and admins are not limited.",
 		"federated": "Not available in channels shared with other servers.",
 		"wait": "Wait {{time}}",

@@ -20,7 +20,10 @@ export function SlowModeHint({ state, className }: { state: SlowModeState; class
 			data-testid="slow-mode-hint"
 		>
 			<IconTimer size={13} aria-hidden="true" />
-			<span>{t('slowMode.hint', { interval: t(shortLabelKey(state.interval)) })}</span>
+			{/* Owners and admins are never held back: say so, so a missing countdown does not look like a broken setting. */}
+			<span data-testid={state.applies ? undefined : 'slow-mode-exempt'}>
+				{t(state.applies ? 'slowMode.hint' : 'slowMode.hint_exempt', { interval: t(shortLabelKey(state.interval)) })}
+			</span>
 			{state.waiting && (
 				<span className="ms-auto font-medium tabular-nums text-foreground" data-testid="slow-mode-wait">
 					{t('slowMode.wait', { time: formatCountdown(state.remaining) })}

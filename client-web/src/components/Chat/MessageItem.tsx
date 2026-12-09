@@ -6,7 +6,7 @@ import { type Message, type Channel } from '@/types/api';
 import { FileBubble } from './FileBubble';
 import { VideoMessageBubble } from './VideoMessageBubble';
 import { usePinActions, useIsPinned } from '@/domains/pins/hooks/use-pins';
-import { IconAlertCircle, IconBookmark, IconCheck, IconCheckCircle, IconCopy, IconCornerUpLeft, IconCornerUpRight, IconEdit, IconFlag, IconForward, IconLink, IconLoader, IconMore, IconPin, IconPinOff, IconReply, IconTrash } from '@cove/icons';
+import { IconAlertCircle, IconBookmark, IconCheck, IconCheckCircle, IconCopy, IconCornerUpLeft, IconCornerUpRight, IconEdit, IconFlag, IconForward, IconLink, IconMore, IconPin, IconPinOff, IconReply, IconTrash } from '@cove/icons';
 import { useTranslation } from 'react-i18next';
 import { wsEditMessage, wsDeleteMessage, wsSetReaction } from '@/ws';
 import { toast } from 'sonner';
@@ -40,7 +40,8 @@ import { PollMessage } from '@/domains/polls/components/poll-message';
 import { PackShareCard } from '@/domains/stickers/components/pack-share-card';
 import { BotBadge } from '@/domains/bots/components/bot-badge';
 import { DeliveryStatus } from '@/domains/federation/components/delivery-status';
-import { SeenSummary, SeenTicks } from '@/domains/messages/components/seen-status';
+import { firstLink } from '@/lib/link-preview';
+import { OwnStatus, SeenSummary } from '@/domains/messages/components/seen-status';
 import type { SeenInfo } from '@/domains/messages/utils/seen';
 import { RemoteBadge } from '@/domains/federation/components/remote-badge';
 import { otherServers } from '@/domains/federation/utils/federation';
@@ -348,22 +349,26 @@ export const MessageItem = memo(
 		const bare = bubble && (msg.type === 'sticker' || bigEmoji);
 			const bareBubble = bare || claim === 'bare';
 		/** Text flows its own time at the end of the last line; everything else gets a footer row. */
-		const flowsMeta = hasText && !isEditing && !packShareId && !bigEmoji;
+		/** A link in the text gets a preview card below it: the time then goes to the row under the card, not up on the text line. */
+		const hasLinkCard = hasText && !isEditing && (!!msg.preview || (!!msg.text && !!firstLink(msg.text)));
+		const flowsMeta = hasText && !isEditing && !packShareId && !bigEmoji && !hasLinkCard;
 		const showFooter = !flowsMeta && !claim && !isEditing;
 		const hasReactions = !msg.pending && !!msg.reactions && msg.reactions.length > 0;
 		/** With reactions, the time and ticks share their row (trailing end) instead of following the text. */
 		const metaInReactions = bubble && hasReactions && !claim && (flowsMeta || showFooter);
 		/** Telegram: own bubbles show the meta in the bubble's text colour at about 70%, incoming ones in the muted colour. */
 		const metaTone = isOwn ? 'text-message-own-foreground/80 dark:text-message-own-foreground' : 'text-muted-foreground';
+		/** Messages to another server show how far they got there; everything else shows sent / seen ticks. */
+		const fedStatus = otherServers(channel).length > 0 && !!msg.delivery;
 		const clock = <bdi dir="ltr">{formatTime(msg.sent_at)}</bdi>;
 		const renderMeta = (tone: 'bubble' | 'overlay') => (
 			<>
 				{tone === 'bubble' && msg.edited_at && <span>{t('chat.edited')}</span>}
 				{clock}
-				{isOwn && otherServers(channel).length > 0 && !msg.pending && (
+				{isOwn && fedStatus && !msg.pending && (
 					<DeliveryStatus msg={msg} domain={otherServers(channel).join(', ')} inline={false} tone={tone} />
 				)}
-				{isOwn && seen && !msg.pending && <SeenTicks info={seen} nameOf={seenName} inline={false} tone={tone} />}
+				{isOwn && !(fedStatus && !msg.pending) && <OwnStatus pending={msg.pending} seen={seen} nameOf={seenName} inline={false} tone={tone} />}
 			</>
 		);
 		const senderName = channel.member_names?.[msg.sender_id] || msg.sender_id;
@@ -451,7 +456,7 @@ export const MessageItem = memo(
 								)}
 								{/* The delivery tick sits at the end of the last text line, WhatsApp-style, instead of on its own row below. */}
 								{bubble ? (
-									hasReactions ? null : (
+									hasReactions || hasLinkCard ? null : (
 										<>
 											{/* Trailing spacer: an invisible copy of the meta keeps the last line clear of it. */}
 											<span aria-hidden="true" className="invisible ms-2 inline-flex select-none items-center gap-1 text-[11px] leading-none">{renderMeta('bubble')}</span>
@@ -459,10 +464,10 @@ export const MessageItem = memo(
 										</>
 									)
 								) : (
-									<span className="swipe-fixed inline-block align-baseline">{isOwn && otherServers(channel).length > 0 && !msg.pending && (
+									<span className="swipe-fixed inline-block align-baseline">{isOwn && fedStatus && !msg.pending && (
 									<DeliveryStatus msg={msg} domain={otherServers(channel).join(', ')} />
 								)}
-								{isOwn && seen && !msg.pending && <SeenTicks info={seen} nameOf={seenName} />}</span>
+								{isOwn && !(fedStatus && !msg.pending) && <OwnStatus pending={msg.pending} seen={seen} nameOf={seenName} />}</span>
 								)}
 							</div>
 						)}
@@ -471,12 +476,6 @@ export const MessageItem = memo(
 						)}
 						{msg.type === 'text' && !msg.preview && !isEditing && !msg.pending && msg.text && (
 							<FetchedLinkPreviewCard text={msg.text} />
-						)}
-						{msg.pending === 'sending' && (
-							<div className="flex items-center gap-1 text-[10px] text-muted-foreground mt-0.5">
-								<IconLoader size={10} className="animate-spin" />
-								<span>{t('chat.sending')}</span>
-							</div>
 						)}
 						{msg.pending === 'failed' && (
 							<div className="flex items-center gap-1.5 text-[10px] text-destructive mt-0.5">
@@ -517,10 +516,10 @@ export const MessageItem = memo(
 							<div className={`mt-1 flex items-center justify-end gap-1 text-[11px] leading-none select-none ${bare ? 'text-muted-foreground' : metaTone}`}>{renderMeta('bubble')}</div>
 						)
 					) : (
-						<div className="swipe-fixed">{isOwn && otherServers(channel).length > 0 && !msg.pending && msg.type !== 'text' && (
+						<div className="swipe-fixed">{isOwn && fedStatus && !msg.pending && msg.type !== 'text' && (
 					<DeliveryStatus msg={msg} domain={otherServers(channel).join(', ')} inline={false} />
 				)}
-				{isOwn && seen && !msg.pending && msg.type !== 'text' && <SeenTicks info={seen} nameOf={seenName} inline={false} />}</div>
+				{isOwn && !(fedStatus && !msg.pending) && msg.type !== 'text' && <OwnStatus pending={msg.pending} seen={seen} nameOf={seenName} inline={false} />}</div>
 					)}
 			</>
 		);

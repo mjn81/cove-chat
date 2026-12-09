@@ -421,7 +421,13 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 				)}
 
 				<div className={cn('flex items-end', isTiny ? 'gap-0 px-0.5' : 'gap-0.5 px-1')}>
-					<AttachMenu compact={isSmall} onPick={filePicker.open} onPoll={otherServers(channel).length === 0 ? () => setPollOpen(true) : undefined} />
+					<AttachMenu
+							compact={isSmall}
+							onPick={filePicker.open}
+							onPoll={otherServers(channel).length === 0 ? () => setPollOpen(true) : undefined}
+							onSchedule={scheduleAvailable(channel) ? () => setScheduleText(inputText.trim()) : undefined}
+							scheduleDisabled={!canSchedule}
+						/>
 					<input {...filePicker.inputProps} />
 
 					<RichInput
@@ -498,7 +504,6 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 										waitLabel={slow.waiting ? formatCountdown(slow.remaining) : undefined}
 										onSchedule={canSchedule ? () => setScheduleText(inputText.trim()) : undefined}
 										scheduleLabel={t('scheduled.schedule')}
-										moreLabel={t('scheduled.send_options')}
 									/>
 								)}
 							/>
