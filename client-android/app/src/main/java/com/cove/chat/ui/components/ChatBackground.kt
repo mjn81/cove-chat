@@ -162,6 +162,9 @@ private fun drawStickers(lines: List<String>, canvas: Canvas, sx: Float, sy: Flo
                 m[6] = 0f; m[7] = 0f; m[8] = 1f
                 matrix.setValues(m)
                 val k = kotlin.math.sqrt(kotlin.math.abs(v[0] * v[3] - v[1] * v[2])) * avg
+                // Optional stroke of this placement ("w|k width"), which pieces whose own stroke is `i` (inherit) take, like an SVG <use> stroke.
+                val useStroke = parts.getOrNull(8)?.firstOrNull() ?: 'n'
+                val useWidth = parts.getOrNull(9)?.toFloatOrNull() ?: 0f
                 for (p in symbols[parts[1]] ?: continue) {
                     val path = Path(p.path).also { it.transform(matrix) }
                     if (p.fill != 'n') {
@@ -169,11 +172,13 @@ private fun drawStickers(lines: List<String>, canvas: Canvas, sx: Float, sy: Flo
                         paint.style = Paint.Style.FILL
                         canvas.drawPath(path, paint)
                     }
-                    if (p.stroke != 'n' && p.width > 0f) {
-                        val paint = if (p.stroke == 'k') clear else white
+                    val stroke = if (p.stroke == 'i') useStroke else p.stroke
+                    val width = if (p.stroke == 'i') useWidth else p.width
+                    if (stroke != 'n' && width > 0f) {
+                        val paint = if (stroke == 'k') clear else white
                         paint.style = Paint.Style.STROKE
                         paint.strokeJoin = Paint.Join.ROUND
-                        paint.strokeWidth = p.width * k
+                        paint.strokeWidth = width * k
                         canvas.drawPath(path, paint)
                     }
                 }
