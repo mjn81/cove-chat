@@ -1840,7 +1840,7 @@ private fun MessageRow(
                 .fillMaxWidth()
                 .offset { androidx.compose.ui.unit.IntOffset(swipe.floatValue.toInt(), 0) }
                 .combinedClickable(onClick = onTap, onLongClick = onLongPress)
-                .padding(start = 14.dp, end = 14.dp, top = if (grouped) 3.dp else 7.dp, bottom = 3.dp) // 14dp: the 12dp tail hangs outside the bubble and must stay on screen
+                .padding(start = 12.dp, end = 12.dp, top = if (grouped) 3.dp else 7.dp, bottom = 3.dp) // 14dp: the 8.6dp tail tip hangs outside the bubble and must stay on screen
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
                 if (selecting) Box(Modifier.width(34.dp).padding(start = 4.dp, bottom = 6.dp)) { SelectCheck(selected) }

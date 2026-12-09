@@ -144,14 +144,14 @@ data class BubbleShape(val own: Boolean, val grouped: Boolean, val tail: Boolean
 /**
  * The smooth curved tail of the last bubble of a sender's block (web `BubbleTail.tsx`, same path): the bubble's square
  * bottom corner sweeps out in one concave curve into a small hook. Drawn for the physical right side, x = 0 is the
- * bubble's edge (the flat edge starts 1 unit inside it so no seam shows) and y = 16 its bottom edge; the left side
- * mirrors it. A 12 x 16 box, in dp. Built once.
+ * bubble's edge (the flat edge starts 1 unit inside it so no seam shows) and y = 20 its bottom edge; the left side
+ * mirrors it. A 10 x 20 box, in dp. Built once.
  */
 object BubbleTailPaths {
-    private const val SHAPE_D = "M-1 0H0C0.2 5.6 2.3 10.7 6.9 13.9C8.4 14.9 9.9 15.6 11.3 15.8C11.6 15.9 11.6 16 11.2 16H-1Z"
+    private const val SHAPE_D = "M-1 0H0C0 8.6 2.4 14.9 7.2 18.3C7.9 18.8 8.5 19.2 8.6 19.5C8.7 19.85 8.4 20 7.9 20H-1Z"
     val SHAPE: Path by lazy { PathParser().parsePathString(SHAPE_D).toPath() }
-    const val HEIGHT = 16f
-    const val WIDTH = 12f
+    const val HEIGHT = 20f
+    const val WIDTH = 10f
 }
 
 /**
