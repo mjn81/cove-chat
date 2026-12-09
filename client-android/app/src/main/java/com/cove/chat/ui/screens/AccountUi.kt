@@ -331,8 +331,8 @@ internal object AvatarOverlap {
     val banner = 96.dp
     /** The avatar overlaps the banner's bottom edge by half its height. */
     private val overlap = ring / 2
-    /** Avatar row: the lower half of the avatar plus 16dp under it. */
-    val rowHeight = ring / 2 + 16.dp + 4.dp
+    /** Avatar row: the whole avatar (its top half is over the banner) plus 16dp under it. */
+    val rowHeight = ring + 16.dp
     val total = banner - overlap + rowHeight
     /** Distance from the top of the avatar row to just under the banner edge. */
     val nameTop = overlap + 6.dp
