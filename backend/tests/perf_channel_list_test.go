@@ -3,7 +3,6 @@ package tests
 import (
 	"net/http"
 	"os"
-	"sort"
 	"testing"
 	"time"
 
@@ -35,18 +34,16 @@ func TestPerf_ChannelList(t *testing.T) {
 		createGroupChannel(t, srv, owner, "perf-"+string(rune('a'+c%26))+string(rune('a'+c/26)), ids...)
 	}
 
-	var runs []time.Duration
-	for i := 0; i < 30; i++ {
-		start := time.Now()
+	const calls = 200
+	start := time.Now()
+	for i := 0; i < calls; i++ {
 		resp := mustDo(t, newJSONReq(t, http.MethodGet, srv.URL+"/api/channels?limit=100", owner, nil))
 		wantStatus(t, resp, http.StatusOK)
 		var page api.ChannelPageResponse
 		decodeJSON(t, resp, &page)
-		runs = append(runs, time.Since(start))
 		if len(page.Items) != channels {
 			t.Fatalf("listed %d channels, want %d", len(page.Items), channels)
 		}
 	}
-	sort.Slice(runs, func(i, j int) bool { return runs[i] < runs[j] })
-	t.Logf("GET /api/channels with %d channels x %d members: median %v, p90 %v", channels, people+1, runs[len(runs)/2], runs[len(runs)*9/10])
+	t.Logf("GET /api/channels with %d channels x %d members: mean %v over %d calls", channels, people+1, time.Since(start)/calls, calls)
 }

@@ -151,7 +151,13 @@ func (d *DB) CountUnreadMessages(userID, channelID string) (int, error) {
 	if err := d.get(ucKey(userID, channelID), &uc); err != nil {
 		return 0, nil
 	}
+	return d.CountUnreadSince(userID, channelID, uc.LastReadAt)
+}
 
+// CountUnreadSince is CountUnreadMessages for a caller that already holds the membership: it takes the member's
+// LastReadAt instead of reading the membership row again.
+func (d *DB) CountUnreadSince(userID, channelID string, lastReadAt time.Time) (int, error) {
+	uc := models.UserChannel{LastReadAt: lastReadAt}
 	count := 0
 	prefix := fmt.Sprintf("%s%s:", prefixMessage, channelID)
 

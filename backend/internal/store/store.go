@@ -446,6 +446,22 @@ func (s *Store) ListUserChannels(userID string) ([]*models.Channel, error) {
 // channel id `after` ("" = first page), plus whether more exist. Only the channels of the page are enriched with the
 // last message and unread count, so a user with many channels no longer pays for all of them on every request.
 func (s *Store) ListUserChannelsPage(userID, after string, limit int) (page []*models.Channel, hasMore bool, err error) {
+	listed, hasMore, err := s.ListUserChannelsPageWithMemberships(userID, after, limit)
+	for _, l := range listed {
+		page = append(page, l.Channel)
+	}
+	return page, hasMore, err
+}
+
+// ListedChannel is a channel of a user's list with the user's own membership in it, which the list already read.
+type ListedChannel struct {
+	Channel    *models.Channel
+	Membership *models.UserChannel
+}
+
+// ListUserChannelsPageWithMemberships is ListUserChannelsPage that also hands back each membership, so a caller that
+// needs the member's role or preferences does not read the same row again for every channel.
+func (s *Store) ListUserChannelsPageWithMemberships(userID, after string, limit int) (page []ListedChannel, hasMore bool, err error) {
 	ucs, err := s.db.ListActiveMemberships(userID)
 	if err != nil {
 		return nil, false, err
@@ -466,7 +482,7 @@ func (s *Store) ListUserChannelsPage(userID, after string, limit int) (page []*m
 		if len(page) == limit {
 			return page, true, nil
 		}
-		page = append(page, ch)
+		page = append(page, ListedChannel{Channel: ch, Membership: uc})
 	}
 	return page, false, nil
 }
@@ -498,7 +514,7 @@ func (s *Store) enrichChannelForUser(ch *models.Channel, uc *models.UserChannel)
 	}
 	hideClearedLastMessage(ch, uc)
 	if uc.ClearedAt.IsZero() || ch.LastMessageAt.After(uc.ClearedAt) {
-		if count, err := s.db.CountUnreadMessages(uc.UserID, ch.ID); err == nil {
+		if count, err := s.db.CountUnreadSince(uc.UserID, ch.ID, uc.LastReadAt); err == nil {
 			ch.UnreadCount = count
 		}
 	}
