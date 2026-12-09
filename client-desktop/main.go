@@ -47,13 +47,16 @@ func main() {
 		}
 	})
 
+	// The last theme background the web UI reported, so a light theme does not start on a dark flash.
+	windowBg := savedWindowBackground()
+
 	err := wails.Run(&options.App{
 		Title:            "Cove",
 		Width:            1280,
 		Height:           820,
 		MinWidth:         800,
 		MinHeight:        600,
-		BackgroundColour: &options.RGBA{R: 13, G: 19, B: 27, A: 255},
+		BackgroundColour: &windowBg,
 
 		AssetServer: &assetserver.Options{
 			Assets: assets,

@@ -1203,7 +1203,14 @@ fun ChatScreen(
                     pinEvents[m.id]?.forEach { p -> PinEventLine(nameOf(p.pinnedBy)) { jumpTo(p.messageId) } }
                 }
             }
-            item(key = "welcome") { if (isSaved) SavedEmptyState() else WelcomeHeader(title, isDm) }
+            item(key = "welcome") {
+                // An empty chat shows the start block once its first page has loaded, centred in the feed like the web.
+                if (shown.isEmpty()) {
+                    if (historyFresh) Box(Modifier.fillParentMaxSize(), contentAlignment = Alignment.Center) {
+                        if (isSaved) SavedEmptyState() else WelcomeHeader(title, isDm)
+                    }
+                } else if (isSaved) SavedEmptyState() else WelcomeHeader(title, isDm)
+            }
         }
 
         // Jump to the first unread message while its divider is outside the view.

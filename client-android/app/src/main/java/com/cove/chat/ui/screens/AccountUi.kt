@@ -187,14 +187,14 @@ internal fun StatusPicker(options: List<Pair<String, String>>, selected: String,
             }
             Column(
                 Modifier.weight(1f).fillMaxHeight().clip(CoveShapes.sm)
-                    .then(if (on) Modifier.background(c.card).border(1.dp, scheme.primary.copy(alpha = 0.4f), CoveShapes.sm) else Modifier)
+                    .then(if (on) Modifier.background(scheme.primary.copy(alpha = 0.2f)).border(1.dp, scheme.primary, CoveShapes.sm) else Modifier)
                     .clickable { onSelect(id) }.padding(horizontal = 2.dp, vertical = Spacing.sm),
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Spacing.xs, Alignment.CenterVertically)
             ) {
                 Icon(statusIcon(id), null, tint = tint, modifier = Modifier.size(16.dp))
                 Text(
                     label, color = if (on) c.textPrimary else c.textMuted, fontSize = 11.sp, lineHeight = 13.sp,
-                    fontWeight = FontWeight.Medium, textAlign = TextAlign.Center, maxLines = 2, modifier = Modifier.fillMaxWidth()
+                    fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium, textAlign = TextAlign.Center, maxLines = 2, modifier = Modifier.fillMaxWidth()
                 )
             }
         }
