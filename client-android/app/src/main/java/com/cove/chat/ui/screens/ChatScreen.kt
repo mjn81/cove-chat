@@ -1603,7 +1603,7 @@ private fun WelcomeHeader(title: String, isDm: Boolean, peerId: String?, avatars
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 24.dp, bottom = 16.dp).introCard(), horizontalAlignment = Alignment.CenterHorizontally) {
         // Like the web: a direct chat starts with the other person's avatar, a channel with the welcome illustration.
         if (isDm && peerId != null) UserAvatar(peerId, size = 80.dp, avatarId = avatars?.get(peerId))
-        else if (!isDm) com.cove.chat.ui.doodles.DoodleImage(com.cove.chat.ui.doodles.Doodle.ChannelWelcome, paper = c.card, modifier = Modifier.width(176.dp))
+        else if (!isDm) com.cove.chat.ui.doodles.DoodleImage(com.cove.chat.ui.doodles.Doodle.ChatStart, paper = c.card, modifier = Modifier.width(176.dp))
         Spacer(Modifier.height(12.dp))
         Text(
             if (isDm) title else "Welcome to #$title!",
