@@ -94,7 +94,7 @@ function SeenMenuItem({ seen }: { seen: MessageMenuSeen }) {
 				<span className="flex h-4 w-4 shrink-0 items-center justify-center text-tick" aria-hidden>
 					<IconCheckCheck size={16} />
 				</span>
-				<span className="min-w-0 flex-1 truncate">{label}</span>
+				<span className="min-w-0 flex-1 break-words leading-snug">{label}</span>
 				<span className="ms-1 flex shrink-0 items-center" aria-hidden>
 					{info.seenBy.slice(0, STACK_SHOWN).map((r, i) => (
 						<Avatar key={r.userId} userId={r.userId} avatarId={avatarOf?.(r.userId)} size={16} className={cn('ring-1 ring-popover', i > 0 && '-ms-1.5')} />
