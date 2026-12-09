@@ -21,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
@@ -29,6 +30,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.PathParser
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
@@ -208,6 +211,50 @@ fun rememberWallpaper(): ChatWallpaper {
     val resolved = ThemeState.resolved
     val id = ThemeState.effective.id
     return remember(id, resolved) { ChatWallpapers.forTheme(id, resolved) }
+}
+
+/**
+ * Opacity of the translucent card that carries text sitting on the wallpaper (date chips, service lines, the start-of-chat
+ * block): 85% of the card colour, 92% over a photograph where the usual wash would let it show through (web `--chat-pill-alpha`).
+ */
+@Composable
+fun chatPillAlpha(): Float {
+    val onPhoto = ChatBackgroundSettings.id == THEME_BACKGROUND_ID || ThemeState.preview != null
+    return if (onPhoto && themeConfig() is ChatBackground.Image) 0.92f else 0.85f
+}
+
+/**
+ * The readable card behind centre text on the wallpaper: [alpha] of the card colour with the hairline border of the web's
+ * `bg-card/85 border-border/40`. The web adds a backdrop blur; Compose has no cheap blur of what is behind a node, so the
+ * card is simply a little more opaque than a blurred one would need to be.
+ */
+@Composable
+fun Modifier.chatCard(shape: androidx.compose.ui.graphics.Shape, alpha: Float = chatPillAlpha()): Modifier {
+    val c = CoveTheme.extendedColors
+    return this.clip(shape).background(c.card.copy(alpha = alpha)).border(1.dp, c.border.copy(alpha = 0.4f), shape)
+}
+
+/**
+ * Fades the wallpaper pattern out in a soft elliptical clearing behind centre text (the empty chat pane, the start-of-chat
+ * block): the base colour is solid over the middle ~45% and feathers to nothing at the edge, about 420 x 260 dp, so the
+ * text sits on the clean base instead of on a card.
+ */
+@Composable
+fun Modifier.wallpaperClearing(): Modifier {
+    val base = Color(ThemeColor.tripletToArgb(rememberWallpaper().base))
+    return this.drawBehind {
+        val w = 420.dp.toPx()
+        val h = 260.dp.toPx()
+        val cx = size.width / 2f
+        val cy = size.height / 2f
+        val brush = Brush.radialGradient(
+            0f to base, 0.45f to base, 1f to base.copy(alpha = 0f), center = androidx.compose.ui.geometry.Offset.Zero, radius = w / 2f
+        )
+        withTransform({
+            translate(cx, cy)
+            scale(1f, h / w, androidx.compose.ui.geometry.Offset.Zero)
+        }) { drawCircle(brush, radius = w / 2f, center = androidx.compose.ui.geometry.Offset.Zero) }
+    }
 }
 
 @Composable

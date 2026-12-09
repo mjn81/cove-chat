@@ -288,8 +288,8 @@ fun EmptyState(
     Column(modifier.fillMaxWidth().padding(vertical = 40.dp, horizontal = Spacing.lg), horizontalAlignment = Alignment.CenterHorizontally) {
         if (doodle != null) {
             com.cove.chat.ui.doodles.DoodleImage(doodle, paper = if (paper == Color.Unspecified) c.chatCanvas else paper)
-        } else Box(Modifier.size(48.dp).clip(CoveShapes.lg).background(c.accent.copy(alpha = 0.6f)), contentAlignment = Alignment.Center) {
-            Icon(icon, null, tint = c.textMuted, modifier = Modifier.size(24.dp))
+        } else Box(Modifier.size(56.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)), contentAlignment = Alignment.Center) {
+            Icon(icon, null, tint = c.textMuted, modifier = Modifier.size(26.dp))
         }
         Spacer(Modifier.size(Spacing.md))
         Text(title, color = c.textPrimary, style = CoveType.label, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)

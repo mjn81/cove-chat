@@ -38,15 +38,15 @@ class BuiltinThemesTest {
 
     @Test fun coveMatchesTheWebTokens() {
         val d = BuiltinThemes.COVE_DARK
-        assertHex("#120F0D", d["background"]!!); assertHex("#221F1C", d["card"]!!); assertHex("#A36652", d["primary"]!!)
-        assertHex("#D88169", d["link"]!!); assertHex("#F4F0EC", d["foreground"]!!); assertHex("#AFA79D", d["muted-foreground"]!!)
-        assertHex("#2A2622", d["secondary"]!!); assertHex("#35312C", d["accent"]!!); assertHex("#35302C", d["border"]!!)
-        assertHex("#A66654", d["message-own"]!!); assertHex("#FFFFFF", d["tick"]!!)
+        assertHex("#0D131B", d["background"]!!); assertHex("#151E2B", d["card"]!!); assertHex("#3A6EA5", d["primary"]!!)
+        assertHex("#8EB1D7", d["link"]!!); assertHex("#E9EDF1", d["foreground"]!!); assertHex("#9AA6B6", d["muted-foreground"]!!)
+        assertHex("#1C2735", d["secondary"]!!); assertHex("#243142", d["accent"]!!); assertHex("#273445", d["border"]!!)
+        assertHex("#294768", d["message-own"]!!); assertHex("#8EB1D7", d["tick"]!!)
         val l = BuiltinThemes.COVE_LIGHT
-        assertHex("#F5F4F1", l["background"]!!); assertHex("#FFFFFF", l["card"]!!); assertHex("#B45C46", l["primary"]!!)
-        assertHex("#9C5440", l["link"]!!); assertHex("#211C17", l["foreground"]!!); assertHex("#665E54", l["muted-foreground"]!!)
-        assertHex("#F0EEEA", l["secondary"]!!); assertHex("#E6E2DB", l["accent"]!!); assertHex("#D3CEC5", l["border"]!!)
-        assertHex("#F0D9D2", l["message-own"]!!); assertHex("#9C5440", l["tick"]!!)
+        assertHex("#F4EFE6", l["background"]!!); assertHex("#FAF7F2", l["card"]!!); assertHex("#2E5E8C", l["primary"]!!)
+        assertHex("#2E5E8C", l["link"]!!); assertHex("#16263B", l["foreground"]!!); assertHex("#4F5A69", l["muted-foreground"]!!)
+        assertHex("#EBE4D8", l["secondary"]!!); assertHex("#E3DBCC", l["accent"]!!); assertHex("#D6CDBD", l["border"]!!)
+        assertHex("#B1C5DB", l["message-own"]!!); assertHex("#2E5E8C", l["tick"]!!)
     }
 
     @Test fun telegramMatchesTheWebTokens() {

@@ -2,6 +2,7 @@ package com.cove.chat.ui.screens
 
 import androidx.compose.foundation.background
 import com.cove.chat.ui.icons.CoveIcons
+import com.cove.chat.ui.components.chatCard
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -122,7 +123,7 @@ internal fun PinEventLine(actor: String, onClick: () -> Unit) {
     val c = CoveTheme.extendedColors
     Box(Modifier.fillMaxWidth().padding(vertical = 6.dp), contentAlignment = Alignment.Center) {
         Row(
-            Modifier.clip(CircleShape).background(if (com.cove.chat.ui.components.MessageLayoutSettings.bubbles) c.card.copy(alpha = 0.7f) else c.card).clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 4.dp),
+            (if (com.cove.chat.ui.components.MessageLayoutSettings.bubbles) Modifier.chatCard(CircleShape) else Modifier.clip(CircleShape).background(c.card)).clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {

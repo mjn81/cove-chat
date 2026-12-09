@@ -68,6 +68,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -359,24 +361,45 @@ fun ChatInputBar(
                     )
                 }
                 if (sendT > 0f) {
-                    Box(
+                    // Send and its options read as one control (web `send-split`): one pill, parts clipped by it so a press
+                    // never spills out. Without scheduling (edits, attachments, Whisper) it is the plain send button.
+                    val split = onSchedule != null && !recording
+                    val sendActive = canSend || recording
+                    val tint = if (sendActive || slowModeWaitSeconds == 0) c.link else palette.muted
+                    Row(
                         Modifier.graphicsLayer { alpha = sendT; scaleX = 0.5f + 0.5f * sendT; scaleY = 0.5f + 0.5f * sendT }
-                            .size(48.dp).clip(CircleShape).background(if (canSend || recording) palette.accent else palette.muted.copy(alpha = 0.2f))
-                            .combinedClickable(
-                                enabled = showSend && (canSend || recording),
-                                onClick = {
-                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                    if (recording) onFinishRecording() else onSend()
-                                },
-                                onLongClick = if (!recording && onSchedule != null) ({
-                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    scheduleMenu = true
-                                }) else null
-                            ),
-                        contentAlignment = Alignment.Center
+                            .height(44.dp).clip(CircleShape).background(c.link.copy(alpha = if (split) 0.10f else 0f)),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        if (slowModeWaitSeconds > 0 && !recording) Text(com.cove.chat.data.model.SlowModeLogic.countdownLabel(slowModeWaitSeconds), color = palette.muted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                        else Icon(CoveIcons.Send, if (recording) "Send voice message" else "Send message", tint = palette.onAccent, modifier = Modifier.size(24.dp))
+                        Box(
+                            Modifier.fillMaxHeight().widthIn(min = 44.dp).padding(horizontal = if (slowModeWaitSeconds > 0 && !recording) 8.dp else 0.dp)
+                                .alpha(if (sendActive) 1f else 0.5f)
+                                .combinedClickable(
+                                    enabled = showSend && sendActive,
+                                    role = androidx.compose.ui.semantics.Role.Button,
+                                    onClickLabel = t(if (recording) "Send voice message" else "Send message"),
+                                    onClick = {
+                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        if (recording) onFinishRecording() else onSend()
+                                    },
+                                    onLongClick = if (split) ({
+                                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                        scheduleMenu = true
+                                    }) else null
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (slowModeWaitSeconds > 0 && !recording) Text(com.cove.chat.data.model.SlowModeLogic.countdownLabel(slowModeWaitSeconds), color = palette.muted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            else Icon(CoveIcons.Send, null, tint = tint, modifier = Modifier.size(24.dp))
+                        }
+                        if (split) {
+                            Box(Modifier.fillMaxHeight().width(1.dp).background(palette.card.copy(alpha = 0.6f)))
+                            Box(
+                                Modifier.fillMaxHeight().width(28.dp).alpha(if (canSend) 1f else 0.5f)
+                                    .clickable(enabled = canSend, role = androidx.compose.ui.semantics.Role.Button, onClickLabel = t("More send options")) { scheduleMenu = true },
+                                contentAlignment = Alignment.Center
+                            ) { Icon(CoveIcons.ChevronDown, null, tint = c.link, modifier = Modifier.size(16.dp)) }
+                        }
                     }
                 }
                 if (onSchedule != null) DropdownMenu(expanded = scheduleMenu, onDismissRequest = { scheduleMenu = false }, containerColor = palette.popover) {

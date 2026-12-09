@@ -2,6 +2,8 @@ package com.cove.chat.ui.screens
 
 import com.cove.chat.ui.components.ButtonSize
 import com.cove.chat.ui.icons.CoveIcons
+import com.cove.chat.ui.components.chatCard
+import com.cove.chat.ui.components.wallpaperClearing
 import com.cove.chat.ui.components.ButtonVariant
 import com.cove.chat.ui.components.CoveButton
 import com.cove.chat.ui.theme.CoveShapes
@@ -607,6 +609,13 @@ fun ChatScreen(
     val names = channel?.memberNames ?: emptyMap()
     fun nameOf(id: String) = if (id == me) app.preferencesManager.username ?: "You" else names[id] ?: "Unknown"
     val isDm = channel?.isDirectMessage == true
+    var peerBlocked by remember(channelId) { mutableStateOf(false) }
+    // A direct chat with someone the user blocked keeps the composer bar but cannot send (re-read after the profile closes).
+    LaunchedEffect(channelId, isDm, showProfile) {
+        val peer = channel?.takeIf { it.isDirectMessage }?.members?.firstOrNull { it != me }
+        if (peer != null) app.apiClient.getRelationships().onSuccess { rels -> peerBlocked = rels.any { it.type == "blocked" && it.toUserId == peer } }
+        else peerBlocked = false
+    }
     // Your private Saved Messages chat: no members, invite, rename, call or delete; only Clear history.
     val isSaved = channel?.isSaved == true
     var savedMenuOpen by remember { mutableStateOf(false) }
@@ -618,7 +627,8 @@ fun ChatScreen(
     val typingText = TypingLogic.summary(typerIds.map { names[it] })
     val appStarted = rememberIsStarted()
     LaunchedEffect(appStarted) { if (!appStarted) drafts.flushAll() }
-    val composerShown = channel?.isSystemChat != true && editing == null
+    val restriction = ComposerRestriction.of(channel?.isSystemChat == true, peerBlocked)
+    val composerShown = restriction == null && editing == null
     val typingSender = remember(channelId) { TypingLogic.Sender({ System.currentTimeMillis() }, { app.preferencesManager.sendTypingIndicators }) }
     LaunchedEffect(input, appStarted, composerShown) {
         when (typingSender.onTextChanged(input, appStarted && composerShown)) {
@@ -1318,13 +1328,8 @@ fun ChatScreen(
             }
         }
 
-        if (channel?.isSystemChat == true) {
-            androidx.compose.foundation.layout.Box(
-                Modifier.fillMaxWidth().background(CoveTheme.extendedColors.card).navigationBarsPadding().padding(16.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text("This is an automated account. Replies aren't delivered.", color = CoveTheme.extendedColors.textMuted, fontSize = CoveType.label.fontSize)
-            }
+        if (restriction != null) {
+            ComposerNotice(restriction)
         } else if (keyboardView.showMenu && activeKeyboard != null) {
             // The bot's action menu REPLACES the composer's input area until the user switches back to typing.
             ActionMenu(
@@ -1564,9 +1569,10 @@ internal fun DaySeparator(label: String) {
         Text(
             label, color = if (bubbles) c.textPrimary.copy(alpha = 0.7f) else c.textMuted, fontSize = CoveType.caption.fontSize, fontWeight = FontWeight.SemiBold,
             modifier = Modifier
-                .clip(CircleShape)
-                .background(if (bubbles) c.card.copy(alpha = 0.7f) else c.chatCanvas)
-                .border(1.dp, if (bubbles) c.border.copy(alpha = 0.4f) else hairline, CircleShape)
+                .then(
+                    if (bubbles) Modifier.chatCard(CircleShape)
+                    else Modifier.clip(CircleShape).background(c.chatCanvas).border(1.dp, hairline, CircleShape)
+                )
                 .padding(horizontal = 12.dp, vertical = 2.dp)
         )
     }
@@ -1576,22 +1582,25 @@ internal fun DaySeparator(label: String) {
 @Composable
 private fun SavedEmptyState() {
     val c = CoveTheme.extendedColors
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 48.dp, bottom = 16.dp)) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 24.dp, bottom = 16.dp).introCard()) {
         com.cove.chat.ui.components.SavedAvatar(64.dp)
         Spacer(Modifier.height(12.dp))
         Text("Save messages here", color = c.textPrimary, fontSize = 28.sp, fontWeight = FontWeight.Bold, lineHeight = 34.sp)
         Spacer(Modifier.height(6.dp))
         Text("Forward or save messages, files and notes here. Only you can see them.", color = c.textMuted, fontSize = CoveType.body.fontSize)
-        Spacer(Modifier.height(24.dp))
-        SectionDivider()
     }
 }
+
+/** The "beginning of this chat" block: the wallpaper fades out in a soft clearing behind it so the text reads on the clean base. */
+@Composable
+private fun Modifier.introCard(): Modifier =
+    this.wallpaperClearing().padding(horizontal = 24.dp, vertical = 32.dp)
 
 /** Start-of-conversation banner ("Welcome to #general!"). */
 @Composable
 private fun WelcomeHeader(title: String, isDm: Boolean, peerId: String?, avatars: Map<String, String>?) {
     val c = CoveTheme.extendedColors
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 48.dp, bottom = 16.dp)) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 24.dp, bottom = 16.dp).introCard()) {
         // Like the web: a direct chat starts with the other person's avatar, a channel with the welcome illustration.
         if (isDm && peerId != null) UserAvatar(peerId, size = 80.dp, avatarId = avatars?.get(peerId))
         else if (!isDm) com.cove.chat.ui.doodles.DoodleImage(com.cove.chat.ui.doodles.Doodle.ChannelWelcome, paper = c.card, modifier = Modifier.width(176.dp))
@@ -1606,8 +1615,6 @@ private fun WelcomeHeader(title: String, isDm: Boolean, peerId: String?, avatars
             else "This is the start of the #$title channel.",
             color = c.textMuted, fontSize = CoveType.body.fontSize
         )
-        Spacer(Modifier.height(24.dp))
-        SectionDivider()
     }
 }
 

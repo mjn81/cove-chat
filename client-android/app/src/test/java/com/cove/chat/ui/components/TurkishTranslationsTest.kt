@@ -29,7 +29,7 @@ class TurkishTranslationsTest {
     }
 
     @Test fun valuesAreTranslated() {
-        val unchanged = setOf("Cove Client", "config.toml", "English", "Bluetooth", "Whisper", "Whisper…", "BOT", "Emoji", "Video", "GIF")
+        val unchanged = setOf("Cove Client", "config.toml", "English", "Bluetooth", "Whisper", "Whisper…", "BOT", "Emoji", "Video", "GIF", "Memphis")
         val copies = Translations.tr.filter { (k, v) -> k !in unchanged && k == v }
         assertTrue("not translated: $copies", copies.isEmpty())
     }

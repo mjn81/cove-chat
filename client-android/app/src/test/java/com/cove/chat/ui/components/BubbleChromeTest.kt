@@ -60,7 +60,7 @@ class BubbleChromeTest {
             val fg = t.getValue("message-own-foreground")
             val fill = if (dark) ThemeColor.over("0 0% 0%", bubble, 0.2) else ThemeColor.over(fg, bubble, 0.2)
             val edge = if (dark) 0.85 else 0.6
-            val meta = if (dark) 1.0 else 0.7
+            val meta = if (dark) 1.0 else 0.8
             assertTrue("$name pill edge", ThemeColor.contrast(ThemeColor.over(fg, bubble, edge), bubble) >= 3.0)
             assertTrue("$name count on pill", ThemeColor.contrast(fg, fill) >= 4.5)
             assertTrue("$name chosen pill text", ThemeColor.contrast(bubble, fg) >= 4.5)

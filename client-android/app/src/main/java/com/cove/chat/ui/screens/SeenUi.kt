@@ -2,6 +2,7 @@ package com.cove.chat.ui.screens
 
 import androidx.compose.foundation.background
 import com.cove.chat.ui.icons.CoveIcons
+import com.cove.chat.ui.components.chatCard
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -126,7 +127,7 @@ fun UnreadDivider(count: Int) {
         Text(
             if (count == 1) "1 new message" else "$count new messages",
             color = primary, fontSize = CoveType.caption.fontSize, fontWeight = FontWeight.SemiBold,
-            modifier = if (pill) Modifier.clip(CircleShape).background(c.card.copy(alpha = 0.7f)).border(1.dp, c.border.copy(alpha = 0.4f), CircleShape).padding(horizontal = 12.dp, vertical = 2.dp) else Modifier
+            modifier = if (pill) Modifier.chatCard(CircleShape).padding(horizontal = 12.dp, vertical = 2.dp) else Modifier
         )
         Box(Modifier.weight(1f).height(1.dp).background(primary.copy(alpha = 0.4f)))
     }

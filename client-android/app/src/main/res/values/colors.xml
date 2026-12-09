@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Cove colours; hex values mirror client-web/src/index.css -->
-    <color name="ic_launcher_background">#C4624A</color>
-    <color name="cove_background">#23201F</color>          
-    <color name="cove_card">#2E2A29</color>
-    <color name="cove_popover">#1B1918</color>
-    <color name="cove_primary">#D9826A</color>
-    <color name="cove_primary_foreground">#210D08</color>
-    <color name="cove_accent">#3B3735</color>
-    <color name="cove_text_primary">#E8E5E3</color>
-    <color name="cove_text_muted">#AEA7A3</color>
-    <color name="cove_destructive">#E5707A</color>
-    <color name="cove_border">#46413E</color>
+    <color name="ic_launcher_background">#2E5E8C</color>
+    <color name="cove_background">#0D131B</color>          
+    <color name="cove_card">#151E2B</color>
+    <color name="cove_popover">#151E2B</color>
+    <color name="cove_primary">#3A6EA5</color>
+    <color name="cove_primary_foreground">#F3F5F7</color>
+    <color name="cove_accent">#243142</color>
+    <color name="cove_text_primary">#E9EDF1</color>
+    <color name="cove_text_muted">#9AA6B6</color>
+    <color name="cove_destructive">#E76E6A</color>
+    <color name="cove_border">#273445</color>
 
     
     <color name="cove_status_online">#23A55A</color>
@@ -20,8 +20,8 @@
     <color name="cove_status_offline">#80848E</color>
 
     
-    <color name="cove_mention_bg">#3B2E17</color>
-    <color name="cove_mention_fg">#F5C265</color>
+    <color name="cove_mention_bg">#272327</color>
+    <color name="cove_mention_fg">#F3B5A5</color>
 
     
     <color name="cove_whisper_bg">#121212</color>
@@ -30,9 +30,9 @@
     <color name="cove_whisper_accent">#292929</color>
 
     
-    <color name="cove_light_background">#FFFFFF</color>
-    <color name="cove_light_card">#F8F4F0</color>
-    <color name="cove_light_text_primary">#201A16</color>
-    <color name="cove_light_text_muted">#7A6E65</color>
-    <color name="cove_light_accent">#EFE8E1</color>
+    <color name="cove_light_background">#F4EFE6</color>
+    <color name="cove_light_card">#FAF7F2</color>
+    <color name="cove_light_text_primary">#16263B</color>
+    <color name="cove_light_text_muted">#4F5A69</color>
+    <color name="cove_light_accent">#E3DBCC</color>
 </resources>
