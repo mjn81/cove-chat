@@ -73,6 +73,10 @@ object InviteLinks {
      */
     fun codeOfPastedLink(text: String): String? = pasted.find(text.trim())?.groupValues?.get(1)
 
+    /** A pasted invite link, or a bare invite code of at least 8 characters, typed into the "Join with invite link" field. */
+    fun codeOfPastedInput(text: String): String? =
+        codeOfPastedLink(text) ?: text.trim().takeIf { Regex("[a-zA-Z0-9-]{8,}").matches(it) }
+
     /** The text sent to a friend (or shared) for an invite [url]. */
     fun shareText(channelName: String, url: String) = t("Join $channelName on Cove: $url")
 }

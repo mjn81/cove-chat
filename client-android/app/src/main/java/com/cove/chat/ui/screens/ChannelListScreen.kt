@@ -107,6 +107,8 @@ fun ChannelListScreen(
     var tab by remember { mutableStateOf(ListTab.All) }
     var showSearch by remember { mutableStateOf(false) }
     var showNew by remember { mutableStateOf(false) }
+    var plusMenu by remember { mutableStateOf(false) }
+    var showJoinLink by remember { mutableStateOf(false) }
     var showMyProfile by remember { mutableStateOf(false) }
     var version by remember { mutableStateOf("") }
     val connected by ws.connectionState.collectAsState(initial = false)
@@ -239,10 +241,14 @@ fun ChannelListScreen(
             }
             Spacer(Modifier.width(4.dp))
             Box(
-                Modifier.size(48.dp).clip(CoveShapes.inset).clickable { showNew = true },
+                Modifier.size(48.dp).clip(CoveShapes.inset).clickable { plusMenu = true },
                 contentAlignment = Alignment.Center
             ) {
                 Icon(CoveStyledIcons.Plus, contentDescription = "New conversation", tint = c.textMuted)
+                androidx.compose.material3.DropdownMenu(expanded = plusMenu, onDismissRequest = { plusMenu = false }) {
+                    androidx.compose.material3.DropdownMenuItem(text = { Text("New conversation") }, onClick = { plusMenu = false; showNew = true })
+                    androidx.compose.material3.DropdownMenuItem(text = { Text("Join with invite link") }, onClick = { plusMenu = false; showJoinLink = true })
+                }
             }
         }
 
@@ -327,6 +333,13 @@ fun ChannelListScreen(
             onOpenChannel = { ch -> showSearch = false; onChannelSelected(ch.id, ch.displayName(me)) },
             onJoined = { id -> showSearch = false; refreshTick++; onChannelSelected(id, channels.firstOrNull { it.id == id }?.displayName(me) ?: "") },
             onCreateNew = { showSearch = false; showNew = true }
+        )
+    }
+
+    if (showJoinLink) {
+        JoinWithLinkDialog(
+            onDismiss = { showJoinLink = false },
+            onOpenChannel = { id, name -> showJoinLink = false; refreshTick++; onChannelSelected(id, name) }
         )
     }
 

@@ -238,7 +238,7 @@ fun ConversationSearchDialog(
             Spacer(Modifier.width(Spacing.md))
             Box(Modifier.weight(1f)) {
                 if (query.isEmpty()) {
-                    Text("Search conversations, direct messages, or public channels...", color = c.textMuted.copy(alpha = 0.7f), style = CoveType.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(com.cove.chat.ui.components.JoinSearchHint, color = c.textMuted.copy(alpha = 0.7f), style = CoveType.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 BasicTextField(
                     value = query, onValueChange = { query = it }, singleLine = true,

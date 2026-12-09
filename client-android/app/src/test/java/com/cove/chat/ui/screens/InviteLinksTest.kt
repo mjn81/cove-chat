@@ -34,4 +34,12 @@ class InviteLinksTest {
         assertNull(InviteLinks.codeOfPastedLink("alice"))
         assertNull(InviteLinks.codeOfPastedLink("join the /join/ page"))
     }
+
+    @Test
+    fun joinFieldTakesALinkOrABareCode() {
+        assertEquals("abc-12345678", InviteLinks.codeOfPastedInput("https://x.org/join/abc-12345678"))
+        assertEquals("849df5ad-21117453193e260", InviteLinks.codeOfPastedInput(" 849df5ad-21117453193e260 "))
+        assertNull(InviteLinks.codeOfPastedInput("alice"))
+        assertNull(InviteLinks.codeOfPastedInput(""))
+    }
 }
