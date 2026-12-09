@@ -1,7 +1,7 @@
 package com.cove.chat.ui.screens
 
 import android.graphics.BitmapFactory
-import com.cove.chat.ui.icons.CoveIcons
+import com.cove.chat.ui.icons.CoveStyledIcons
 import android.graphics.ImageDecoder
 import android.graphics.drawable.AnimatedImageDrawable
 import android.graphics.drawable.Drawable
@@ -227,7 +227,7 @@ fun GifTab(info: GifInfo?, onGif: (GifResult) -> Unit) {
             Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp).height(40.dp).clip(CircleShape).background(c.card).border(1.dp, com.cove.chat.ui.components.FieldStyle.rest(c), CircleShape).padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(CoveIcons.Search, null, tint = c.textMuted, modifier = Modifier.size(18.dp))
+            Icon(CoveStyledIcons.Search, null, tint = c.textMuted, modifier = Modifier.size(18.dp))
             Box(Modifier.weight(1f).padding(horizontal = 8.dp), contentAlignment = Alignment.CenterStart) {
                 if (query.isEmpty()) Text("Search GIFs", color = c.textMuted, fontSize = 14.sp)
                 BasicTextField(
@@ -236,7 +236,7 @@ fun GifTab(info: GifInfo?, onGif: (GifResult) -> Unit) {
                 )
             }
             if (query.isNotEmpty()) Box(Modifier.size(32.dp).clickable { query = "" }.semantics { contentDescription = t("Clear search"); role = Role.Button }, contentAlignment = Alignment.Center) {
-                Icon(CoveIcons.Close, null, tint = c.textMuted, modifier = Modifier.size(16.dp))
+                Icon(CoveStyledIcons.Close, null, tint = c.textMuted, modifier = Modifier.size(16.dp))
             }
         }
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
@@ -317,7 +317,7 @@ fun GifBubble(channelId: String, meta: FileMeta, keyVersion: Int) {
                     contentAlignment = Alignment.Center,
                 ) {
                     if (!playing) Box(Modifier.size(48.dp).clip(CircleShape).background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.55f)), contentAlignment = Alignment.Center) {
-                        Icon(CoveIcons.Play, null, tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(28.dp))
+                        Icon(CoveStyledIcons.Play, null, tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(28.dp))
                     }
                 }
             }

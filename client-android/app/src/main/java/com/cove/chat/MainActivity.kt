@@ -38,6 +38,7 @@ class MainActivity : ComponentActivity() {
 
         com.cove.chat.ui.components.ChatBackgroundSettings.id = CoveApp.instance.preferencesManager.chatBackground
         com.cove.chat.ui.components.MessageLayoutSettings.bubbles = CoveApp.instance.preferencesManager.messageLayout == "bubbles"
+        com.cove.chat.ui.components.IconStyleSettings.handDrawn = CoveApp.instance.preferencesManager.iconStyle == "doodle"
         com.cove.chat.themes.ThemeState.init(applicationContext, CoveApp.instance.preferencesManager)
         com.cove.chat.ui.components.AppLanguage.code = CoveApp.instance.preferencesManager.language
         com.cove.chat.ui.components.AppLanguage.direction = CoveApp.instance.preferencesManager.direction
@@ -47,11 +48,16 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             CoveTheme {
-                Box(Modifier.fillMaxSize()) {
-                    NavGraph()
-                    com.cove.chat.ui.screens.ThemePreviewBar(Modifier.align(androidx.compose.ui.Alignment.BottomCenter))
-                    if (AppLock.locked) LockScreen()
-                    ClientOutdatedDialog()
+                androidx.compose.runtime.CompositionLocalProvider(
+                    com.cove.chat.ui.icons.LocalCoveIconStyle provides
+                        if (com.cove.chat.ui.components.IconStyleSettings.handDrawn) com.cove.chat.ui.icons.CoveIconStyle.Doodle else com.cove.chat.ui.icons.CoveIconStyle.Standard
+                ) {
+                    Box(Modifier.fillMaxSize()) {
+                        NavGraph()
+                        com.cove.chat.ui.screens.ThemePreviewBar(Modifier.align(androidx.compose.ui.Alignment.BottomCenter))
+                        if (AppLock.locked) LockScreen()
+                        ClientOutdatedDialog()
+                    }
                 }
             }
         }

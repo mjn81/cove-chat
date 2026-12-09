@@ -1,7 +1,7 @@
 package com.cove.chat.ui.screens
 
 import androidx.compose.material3.MaterialTheme
-import com.cove.chat.ui.icons.CoveIcons
+import com.cove.chat.ui.icons.CoveStyledIcons
 import androidx.compose.foundation.layout.PaddingValues
 import com.cove.chat.ui.components.CoveButton
 import com.cove.chat.ui.components.ButtonVariant
@@ -130,7 +130,7 @@ fun NewConversationDialog(onDismiss: () -> Unit, onCreated: (Channel) -> Unit) {
                         .padding(Spacing.md)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(CoveIcons.Lock, null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(22.dp))
+                        Icon(CoveStyledIcons.Lock, null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(22.dp))
                         Spacer(Modifier.width(Spacing.md))
                         CoveSwitchRow("Private Channel", isPrivate, caption = "Only invited members can find and join.") { isPrivate = it }
                     }

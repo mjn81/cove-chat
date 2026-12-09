@@ -1,7 +1,7 @@
 package com.cove.chat.ui.screens
 
 import com.cove.chat.ui.theme.CoveType
-import com.cove.chat.ui.icons.CoveIcons
+import com.cove.chat.ui.icons.CoveStyledIcons
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.size
 import com.cove.chat.ui.components.ButtonSize
@@ -230,7 +230,7 @@ fun LoginScreen(onLoginSuccess: () -> Unit, onChangeServer: () -> Unit) {
                     keyboardActions = KeyboardActions(onGo = { submit() }, onNext = { focus.moveFocus(FocusDirection.Down) }),
                     trailing = {
                         Icon(
-                            imageVector = if (showPassword) CoveIcons.EyeOff else CoveIcons.Eye,
+                            imageVector = if (showPassword) CoveStyledIcons.EyeOff else CoveStyledIcons.Eye,
                             contentDescription = if (showPassword) "Hide password" else "Show password",
                             tint = c.textMuted,
                             modifier = Modifier.clickable { showPassword = !showPassword }

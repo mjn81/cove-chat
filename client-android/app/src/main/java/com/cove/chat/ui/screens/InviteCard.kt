@@ -1,7 +1,7 @@
 package com.cove.chat.ui.screens
 
 import com.cove.chat.ui.components.t
-import com.cove.chat.ui.icons.CoveIcons
+import com.cove.chat.ui.icons.CoveStyledIcons
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -186,7 +186,7 @@ fun FriendPickerDialog(inviteBody: String, onDismiss: () -> Unit) {
                             contentPadding = PaddingValues(vertical = Spacing.xs),
                             onClick = { if (u.id in picked) picked.remove(u.id) else picked.add(u.id) },
                             leading = { UserAvatar(u.id, size = 36.dp, avatarId = u.avatarId) },
-                            trailing = { if (u.id in picked) Icon(CoveIcons.Check, "Selected", tint = MaterialTheme.colorScheme.primary) }
+                            trailing = { if (u.id in picked) Icon(CoveStyledIcons.Check, "Selected", tint = MaterialTheme.colorScheme.primary) }
                         )
                     }
                 }

@@ -1,7 +1,7 @@
 package com.cove.chat.ui.components
 
 import androidx.compose.foundation.Canvas
-import com.cove.chat.ui.icons.CoveIcons
+import com.cove.chat.ui.icons.CoveStyledIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -101,7 +101,7 @@ fun InitialsAvatar(id: String, name: String, size: Dp = 40.dp, modifier: Modifie
 fun SavedAvatar(size: Dp = 40.dp, modifier: Modifier = Modifier) {
     Box(modifier.size(size).clip(CircleShape).background(MaterialTheme.colorScheme.primary), contentAlignment = Alignment.Center) {
         androidx.compose.material3.Icon(
-            com.cove.chat.ui.icons.CoveIcons.BookmarkFilled, contentDescription = null,
+            com.cove.chat.ui.icons.CoveStyledIcons.BookmarkFilled, contentDescription = null,
             tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(size * 0.55f)
         )
     }

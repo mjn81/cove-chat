@@ -1,7 +1,7 @@
 package com.cove.chat.ui.screens
 
 import com.cove.chat.ui.theme.CoveShapes
-import com.cove.chat.ui.icons.CoveIcons
+import com.cove.chat.ui.icons.CoveStyledIcons
 import com.cove.chat.ui.theme.CoveType
 import androidx.compose.material3.MaterialTheme
 import com.cove.chat.ui.components.CoveListRow
@@ -57,10 +57,14 @@ import com.cove.chat.ui.components.UserAvatar
 import com.cove.chat.ui.theme.CoveTheme
 import com.cove.chat.ui.theme.ThemeSettings
 
-private enum class ListTab(val icon: ImageVector) {
-    All(CoveIcons.List),
-    Direct(CoveIcons.Chat),
-    Channels(CoveIcons.Hash)
+private enum class ListTab {
+    All, Direct, Channels;
+
+    val icon: ImageVector @Composable get() = when (this) {
+        All -> CoveStyledIcons.List
+        Direct -> CoveStyledIcons.Chat
+        Channels -> CoveStyledIcons.Hash
+    }
 }
 
 /** Last-message preview text, decrypted client-side (same wording rules as the web sidebar). */
@@ -229,7 +233,7 @@ fun ChannelListScreen(
                     .clickable { showSearch = true }.padding(horizontal = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(CoveIcons.Search, null, tint = c.textMuted, modifier = Modifier.size(18.dp))
+                Icon(CoveStyledIcons.Search, null, tint = c.textMuted, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
                 Text("Search...", color = c.textMuted, fontSize = CoveType.body.fontSize, maxLines = 1, modifier = Modifier.weight(1f))
             }
@@ -238,7 +242,7 @@ fun ChannelListScreen(
                 Modifier.size(48.dp).clip(CoveShapes.inset).clickable { showNew = true },
                 contentAlignment = Alignment.Center
             ) {
-                Icon(CoveIcons.Plus, contentDescription = "New conversation", tint = c.textMuted)
+                Icon(CoveStyledIcons.Plus, contentDescription = "New conversation", tint = c.textMuted)
             }
         }
 
@@ -298,10 +302,10 @@ fun ChannelListScreen(
                 }
             }
             Box(Modifier.size(48.dp).clip(CoveShapes.inset).clickable(onClick = ::openSavedMessages), contentAlignment = Alignment.Center) {
-                Icon(CoveIcons.Bookmark, contentDescription = com.cove.chat.ui.components.t("Saved Messages"), tint = c.textMuted)
+                Icon(CoveStyledIcons.Bookmark, contentDescription = com.cove.chat.ui.components.t("Saved Messages"), tint = c.textMuted)
             }
             Box(Modifier.size(48.dp).clip(CoveShapes.inset).clickable(onClick = onOpenSettings), contentAlignment = Alignment.Center) {
-                Icon(CoveIcons.Settings, contentDescription = "Settings", tint = c.textMuted)
+                Icon(CoveStyledIcons.Settings, contentDescription = "Settings", tint = c.textMuted)
             }
         }
     }

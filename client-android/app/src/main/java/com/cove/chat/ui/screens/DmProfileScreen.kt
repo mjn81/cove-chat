@@ -1,7 +1,7 @@
 package com.cove.chat.ui.screens
 
 import androidx.compose.foundation.background
-import com.cove.chat.ui.icons.CoveIcons
+import com.cove.chat.ui.icons.CoveStyledIcons
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -140,21 +140,21 @@ fun DmProfileScreen(
 
     val actions = buildList {
         if (remoteDomain == null) when (relation) {
-            RelationState.None -> add(ProfileAction(CoveIcons.UserPlus, "Add friend", primary) { act("request") })
-            RelationState.Requested -> add(ProfileAction(CoveIcons.Close, "Cancel friend request", c.textMuted) { act("cancel") })
+            RelationState.None -> add(ProfileAction(CoveStyledIcons.UserPlus, "Add friend", primary) { act("request") })
+            RelationState.Requested -> add(ProfileAction(CoveStyledIcons.Close, "Cancel friend request", c.textMuted) { act("cancel") })
             RelationState.Incoming -> {
-                add(ProfileAction(CoveIcons.UserCheck, "Accept friend request", primary) { act("accept") })
-                add(ProfileAction(CoveIcons.Close, "Decline request", c.textMuted) { act("decline") })
+                add(ProfileAction(CoveStyledIcons.UserCheck, "Accept friend request", primary) { act("accept") })
+                add(ProfileAction(CoveStyledIcons.Close, "Decline request", c.textMuted) { act("decline") })
             }
-            RelationState.Friend -> add(ProfileAction(CoveIcons.UserMinus, "Remove friend", c.textPrimary) { act("remove") })
+            RelationState.Friend -> add(ProfileAction(CoveStyledIcons.UserMinus, "Remove friend", c.textPrimary) { act("remove") })
             RelationState.Blocked -> Unit
         }
-        add(ProfileAction(CoveIcons.FileDownload, "Export chat", c.textPrimary, onExport))
-        if (onClearHistory != null) add(ProfileAction(CoveIcons.Trash, "Clear history", danger, onClearHistory))
-        if (onRemoveChat != null) add(ProfileAction(CoveIcons.Trash, "Remove conversation", danger, onRemoveChat))
-        if (relation == RelationState.Blocked) add(ProfileAction(CoveIcons.Ban, "Unblock", primary) { act("unblock") })
-        else add(ProfileAction(CoveIcons.Ban, "Block user", danger) { confirmBlock = true })
-        if (ReportLogic.canReportUser(peerId, me, isSystem)) add(ProfileAction(CoveIcons.Flag, "Report user", danger) { showReport = true })
+        add(ProfileAction(CoveStyledIcons.FileDownload, "Export chat", c.textPrimary, onExport))
+        if (onClearHistory != null) add(ProfileAction(CoveStyledIcons.Trash, "Clear history", danger, onClearHistory))
+        if (onRemoveChat != null) add(ProfileAction(CoveStyledIcons.Trash, "Remove conversation", danger, onRemoveChat))
+        if (relation == RelationState.Blocked) add(ProfileAction(CoveStyledIcons.Ban, "Unblock", primary) { act("unblock") })
+        else add(ProfileAction(CoveStyledIcons.Ban, "Block user", danger) { confirmBlock = true })
+        if (ReportLogic.canReportUser(peerId, me, isSystem)) add(ProfileAction(CoveStyledIcons.Flag, "Report user", danger) { showReport = true })
     }
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
@@ -194,21 +194,21 @@ fun DmProfileScreen(
                 item(key = "quick") {
                     Column(Modifier.fillMaxWidth().padding(top = 16.dp)) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            ActionTile(CoveIcons.Chat, "Message", true, Modifier.weight(1f), onDismiss)
-                            if (remoteDomain == null) ActionTile(CoveIcons.Phone, "Call", reachable, Modifier.weight(1f)) { onCall(false) }
-                            ActionTile(if (muted) CoveIcons.Bell else CoveIcons.BellOff, if (muted) "Unmute" else "Mute", true, Modifier.weight(1f)) {
+                            ActionTile(CoveStyledIcons.Chat, "Message", true, Modifier.weight(1f), onDismiss)
+                            if (remoteDomain == null) ActionTile(CoveStyledIcons.Phone, "Call", reachable, Modifier.weight(1f)) { onCall(false) }
+                            ActionTile(if (muted) CoveStyledIcons.Bell else CoveStyledIcons.BellOff, if (muted) "Unmute" else "Mute", true, Modifier.weight(1f)) {
                                 if (muted) onUnmute() else muteSheet = true
                             }
-                            ActionTile(CoveIcons.Search, "Search", true, Modifier.weight(1f), onSearch)
+                            ActionTile(CoveStyledIcons.Search, "Search", true, Modifier.weight(1f), onSearch)
                             if (moreHasItems) Box(Modifier.weight(1f)) {
-                                ActionTile(CoveIcons.More, "More", true, Modifier.fillMaxWidth()) { moreOpen = true }
+                                ActionTile(CoveStyledIcons.More, "More", true, Modifier.fillMaxWidth()) { moreOpen = true }
                                 DropdownMenu(expanded = moreOpen, onDismissRequest = { moreOpen = false }) {
                                     DropdownMenuItem(
-                                        text = { Text("Video") }, leadingIcon = { Icon(CoveIcons.Video, null, modifier = Modifier.size(18.dp)) },
+                                        text = { Text("Video") }, leadingIcon = { Icon(CoveStyledIcons.Video, null, modifier = Modifier.size(18.dp)) },
                                         onClick = { moreOpen = false; onCall(true) }
                                     )
                                     DropdownMenuItem(
-                                        text = { Text("Whisper") }, leadingIcon = { Icon(CoveIcons.Theater, null, modifier = Modifier.size(18.dp)) },
+                                        text = { Text("Whisper") }, leadingIcon = { Icon(CoveStyledIcons.Theater, null, modifier = Modifier.size(18.dp)) },
                                         onClick = { moreOpen = false; onWhisper() }
                                     )
                                 }
@@ -254,7 +254,7 @@ fun DmProfileScreen(
                 sharedFilesItems(sf)
             }
             Box(Modifier.padding(4.dp).size(48.dp).clip(CircleShape).clickable(onClick = onDismiss), contentAlignment = Alignment.Center) {
-                Icon(CoveIcons.ChevronLeft, "Back", tint = c.textPrimary, modifier = Modifier.size(26.dp))
+                Icon(CoveStyledIcons.ChevronLeft, "Back", tint = c.textPrimary, modifier = Modifier.size(26.dp))
             }
         }
     }

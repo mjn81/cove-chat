@@ -1,7 +1,7 @@
 package com.cove.chat.ui.screens
 
 import android.content.Context
-import com.cove.chat.ui.icons.CoveIcons
+import com.cove.chat.ui.icons.CoveStyledIcons
 import android.net.Uri
 import android.provider.OpenableColumns
 import android.widget.Toast
@@ -398,16 +398,16 @@ private fun RegistrationPanel() {
                             inv.note?.takeIf { it.isNotBlank() }?.let { Text(it, color = c.textMuted, style = CoveType.caption) }
                         }
                         CoveIconButton(
-                            if (shown[inv.code] == true) CoveIcons.EyeOff else CoveIcons.Eye,
+                            if (shown[inv.code] == true) CoveStyledIcons.EyeOff else CoveStyledIcons.Eye,
                             adm(if (shown[inv.code] == true) "admin.invites.hide" else "admin.invites.show"),
                             { shown[inv.code] = shown[inv.code] != true }
                         )
-                        CoveIconButton(CoveIcons.Copy, adm("admin.invites.copy"), {
+                        CoveIconButton(CoveStyledIcons.Copy, adm("admin.invites.copy"), {
                             clipboard.setText(AnnotatedString(inv.code))
                             toast(context, adm("admin.invites.copied"))
                         })
                         if (inv.source == "panel" && status != "revoked") {
-                            CoveIconButton(CoveIcons.Trash, adm("admin.invites.revoke"), {
+                            CoveIconButton(CoveStyledIcons.Trash, adm("admin.invites.revoke"), {
                                 scope.launch {
                                     api.adminRevokeInvite(inv.code).fold({ invites.reload() }, { toast(context, adminError(it.message)) })
                                 }
@@ -461,7 +461,7 @@ private fun InviteForm(onCreated: () -> Unit) {
                         expiresAt?.format(dateFormat) ?: "None",
                         onClick = { pickDate = true }, variant = ButtonVariant.Outline, size = ButtonSize.Md, modifier = Modifier.weight(1f)
                     )
-                    if (expiresAt != null) CoveIconButton(CoveIcons.Close, "Clear", { expiresAt = null })
+                    if (expiresAt != null) CoveIconButton(CoveStyledIcons.Close, "Clear", { expiresAt = null })
                 }
             }
             FormField(adm("admin.invites.code"), hint = adm("admin.invites.code_hint")) {
@@ -632,7 +632,7 @@ private fun AdminsPanel(isOwner: Boolean, onRoleChanged: () -> Unit) {
             list.forEach { a: AdminAccount ->
                 AdminCard {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(CoveIcons.Admin, null, tint = c.textMuted, modifier = Modifier.size(20.dp))
+                        Icon(CoveStyledIcons.Admin, null, tint = c.textMuted, modifier = Modifier.size(20.dp))
                         Spacer(Modifier.size(Spacing.md))
                         Column(Modifier.weight(1f)) {
                             Text(a.username, color = c.textPrimary, style = CoveType.body, fontWeight = FontWeight.Medium)
@@ -640,7 +640,7 @@ private fun AdminsPanel(isOwner: Boolean, onRoleChanged: () -> Unit) {
                         }
                         if (isOwner && a.role == "admin") {
                             CoveButton(adm("admin.admins.make_owner"), { pending = PendingAdminAction("transfer", a.username) }, variant = ButtonVariant.Outline, size = ButtonSize.Sm)
-                            CoveIconButton(CoveIcons.Trash, adm("admin.admins.remove"), { pending = PendingAdminAction("revoke", a.username) }, variant = IconButtonVariant.Destructive)
+                            CoveIconButton(CoveStyledIcons.Trash, adm("admin.admins.remove"), { pending = PendingAdminAction("revoke", a.username) }, variant = IconButtonVariant.Destructive)
                         }
                     }
                 }

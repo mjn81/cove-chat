@@ -1,7 +1,7 @@
 package com.cove.chat.ui.components
 
 import androidx.compose.foundation.background
-import com.cove.chat.ui.icons.CoveIcons
+import com.cove.chat.ui.icons.CoveStyledIcons
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
@@ -139,7 +139,7 @@ fun CoveCalendar(
                 NavButton(
                     enabled = !CalendarLogic.monthOutOfRange(month.minusMonths(1), min, max), desc = t("Previous month"),
                     onClick = { active = CalendarLogic.clamp(active.minusMonths(1), min, max) }
-                ) { Icon(CoveIcons.ChevronLeft, null, tint = c.textPrimary) }
+                ) { Icon(CoveStyledIcons.ChevronLeft, null, tint = c.textPrimary) }
                 Row(
                     Modifier.height(36.dp).clip(CoveShapes.md)
                         .clickable(onClickLabel = t("Choose month and year")) { pickerYear = active.year; monthView = true }
@@ -148,12 +148,12 @@ fun CoveCalendar(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(monthTitle, color = c.textPrimary, fontWeight = FontWeight.Medium, style = CoveType.body)
-                    Icon(CoveIcons.ChevronDown, null, tint = c.textMuted, modifier = Modifier.size(16.dp))
+                    Icon(CoveStyledIcons.ChevronDown, null, tint = c.textMuted, modifier = Modifier.size(16.dp))
                 }
                 NavButton(
                     enabled = !CalendarLogic.monthOutOfRange(month.plusMonths(1), min, max), desc = t("Next month"),
                     onClick = { active = CalendarLogic.clamp(active.plusMonths(1), min, max) }
-                ) { Icon(CoveIcons.ChevronRight, null, tint = c.textPrimary) }
+                ) { Icon(CoveStyledIcons.ChevronRight, null, tint = c.textPrimary) }
             }
             Row(Modifier.fillMaxWidth().padding(top = Spacing.xs)) {
                 CalendarLogic.weekdays(firstDay).forEach { d ->
@@ -215,11 +215,11 @@ fun CoveCalendar(
         } else {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                 NavButton(enabled = true, desc = t("Previous year"), onClick = { pickerYear -= 1 }) {
-                    Icon(CoveIcons.ChevronLeft, null, tint = c.textPrimary)
+                    Icon(CoveStyledIcons.ChevronLeft, null, tint = c.textPrimary)
                 }
                 Text(numbers.format(pickerYear), color = c.textPrimary, fontWeight = FontWeight.Medium, style = CoveType.body, modifier = Modifier.semantics { heading() })
                 NavButton(enabled = true, desc = t("Next year"), onClick = { pickerYear += 1 }) {
-                    Icon(CoveIcons.ChevronRight, null, tint = c.textPrimary)
+                    Icon(CoveStyledIcons.ChevronRight, null, tint = c.textPrimary)
                 }
             }
             Column(Modifier.padding(top = Spacing.xs).semantics { contentDescription = t("Choose month and year") }) {

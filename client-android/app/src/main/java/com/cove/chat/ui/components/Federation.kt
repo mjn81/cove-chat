@@ -1,7 +1,7 @@
 package com.cove.chat.ui.components
 
 import androidx.compose.foundation.background
-import com.cove.chat.ui.icons.CoveIcons
+import com.cove.chat.ui.icons.CoveStyledIcons
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -84,7 +84,7 @@ fun RemoteBadge(domain: String, modifier: Modifier = Modifier) {
             .padding(horizontal = 5.dp, vertical = 1.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(CoveIcons.Globe, null, tint = c.textMuted, modifier = Modifier.size(10.dp))
+        Icon(CoveStyledIcons.Globe, null, tint = c.textMuted, modifier = Modifier.size(10.dp))
         Spacer(Modifier.width(2.dp))
         Text(
             domain, color = c.textMuted, fontSize = 10.sp, fontWeight = FontWeight.Medium,
@@ -108,7 +108,7 @@ fun SharedBadge(domains: List<String>, modifier: Modifier = Modifier) {
             .padding(horizontal = 5.dp, vertical = 1.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(CoveIcons.Globe, null, tint = c.textMuted, modifier = Modifier.size(10.dp))
+        Icon(CoveStyledIcons.Globe, null, tint = c.textMuted, modifier = Modifier.size(10.dp))
         Spacer(Modifier.width(2.dp))
         Text(
             if (domains.size == 1) "Shared with 1 server" else "Shared with ${domains.size} servers",
@@ -126,7 +126,7 @@ fun SharedBadge(domains: List<String>, modifier: Modifier = Modifier) {
 fun DeliveryTick(domain: String, modifier: Modifier = Modifier) {
     val c = CoveTheme.extendedColors
     Icon(
-        CoveIcons.CheckCheck,
+        CoveStyledIcons.CheckCheck,
         contentDescription = t("Delivered to $domain"),
         tint = LocalBubbleMeta.current ?: c.textMuted.copy(alpha = 0.7f),
         modifier = modifier.size(12.dp)
@@ -139,14 +139,14 @@ fun DeliveryStatusLine(domain: String, state: String, error: String?, modifier: 
     val c = CoveTheme.extendedColors
     when (state) {
         "pending" -> Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            Icon(CoveIcons.Clock, null, tint = c.textMuted, modifier = Modifier.size(10.dp))
+            Icon(CoveStyledIcons.Clock, null, tint = c.textMuted, modifier = Modifier.size(10.dp))
             Text(
                 "Waiting to be delivered to $domain", color = c.textMuted, fontSize = 10.sp,
                 maxLines = 1, overflow = TextOverflow.Ellipsis
             )
         }
         "failed" -> Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            Icon(CoveIcons.AlertCircle, null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(10.dp))
+            Icon(CoveStyledIcons.AlertCircle, null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(10.dp))
             // Built as one already-translated string (the reason must not feed the failed-prefix pattern again).
             Text(
                 AnnotatedString(t("Not delivered to $domain.") + " " + deliveryReasonText(error)),

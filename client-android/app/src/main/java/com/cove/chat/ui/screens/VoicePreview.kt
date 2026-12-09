@@ -1,7 +1,7 @@
 package com.cove.chat.ui.screens
 
 import android.media.MediaPlayer
-import com.cove.chat.ui.icons.CoveIcons
+import com.cove.chat.ui.icons.CoveStyledIcons
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -114,11 +114,11 @@ internal fun VoicePreview(
 
     val handlePx = with(density) { 22.dp.toPx() }
     Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
-        CoveIconButton(CoveIcons.Trash, "Discard recording", onDiscard, tint = MaterialTheme.colorScheme.error, size = 48.dp, iconSize = 24.dp)
+        CoveIconButton(CoveStyledIcons.Trash, "Discard recording", onDiscard, tint = MaterialTheme.colorScheme.error, size = 48.dp, iconSize = 24.dp)
         Box(
             Modifier.size(40.dp).clip(CircleShape).background(palette.accent.copy(alpha = 0.16f)).clickable(enabled = player != null) { playing = !playing },
             contentAlignment = Alignment.Center
-        ) { Icon(if (playing) CoveIcons.Pause else CoveIcons.Play, if (playing) "Pause" else "Play", tint = palette.accent, modifier = Modifier.size(26.dp)) }
+        ) { Icon(if (playing) CoveStyledIcons.Pause else CoveStyledIcons.Play, if (playing) "Pause" else "Play", tint = palette.accent, modifier = Modifier.size(26.dp)) }
         Spacer(Modifier.width(10.dp))
 
         Canvas(
@@ -184,7 +184,7 @@ internal fun VoicePreview(
             contentAlignment = Alignment.Center
         ) {
             if (sending) CircularProgressIndicator(color = palette.onAccent, strokeWidth = 2.dp, modifier = Modifier.size(22.dp))
-            else Icon(CoveIcons.Send, "Send voice message", tint = palette.onAccent, modifier = Modifier.size(22.dp))
+            else Icon(CoveStyledIcons.Send, "Send voice message", tint = palette.onAccent, modifier = Modifier.size(22.dp))
         }
     }
 }

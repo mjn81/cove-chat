@@ -1,7 +1,7 @@
 package com.cove.chat.ui.screens
 
 import androidx.compose.foundation.layout.Box
-import com.cove.chat.ui.icons.CoveIcons
+import com.cove.chat.ui.icons.CoveStyledIcons
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
@@ -116,16 +116,16 @@ fun ChatItemMenu(expanded: Boolean, onDismiss: () -> Unit, ch: Channel, now: Lon
                 leadingIcon = { Icon(icon, null, modifier = Modifier.size(18.dp)) },
                 onClick = { onDismiss(); action() }
             )
-        if (muted) item("Unmute", CoveIcons.Bell) { ctl.unmute(ch) }
+        if (muted) item("Unmute", CoveStyledIcons.Bell) { ctl.unmute(ch) }
         // The lengths open as a bottom sheet (MuteSheet) instead of four more rows in this small menu.
-        if (!muted) item("Mute…", CoveIcons.BellOff) { onMute() }
+        if (!muted) item("Mute…", CoveStyledIcons.BellOff) { onMute() }
         if (!ch.archived) {
-            item(if (ch.pinned) "Unpin" else "Pin", CoveIcons.Pin) { ctl.togglePin(ch) }
-            if (ch.pinned && ChatListLogic.canMoveUp(pinnedIds, ch.id)) item("Move up", CoveIcons.ArrowUp) { ctl.move(ch, -1) }
-            if (ch.pinned && ChatListLogic.canMoveDown(pinnedIds, ch.id)) item("Move down", CoveIcons.ArrowDown) { ctl.move(ch, 1) }
+            item(if (ch.pinned) "Unpin" else "Pin", CoveStyledIcons.Pin) { ctl.togglePin(ch) }
+            if (ch.pinned && ChatListLogic.canMoveUp(pinnedIds, ch.id)) item("Move up", CoveStyledIcons.ArrowUp) { ctl.move(ch, -1) }
+            if (ch.pinned && ChatListLogic.canMoveDown(pinnedIds, ch.id)) item("Move down", CoveStyledIcons.ArrowDown) { ctl.move(ch, 1) }
         }
-        if (ch.archived) item("Unarchive", CoveIcons.Unarchive) { ctl.setArchived(ch, false) }
-        else item("Archive", CoveIcons.Archive) { ctl.setArchived(ch, true) }
+        if (ch.archived) item("Unarchive", CoveStyledIcons.Unarchive) { ctl.setArchived(ch, false) }
+        else item("Archive", CoveStyledIcons.Archive) { ctl.setArchived(ch, true) }
     }
 }
 
@@ -164,7 +164,7 @@ fun ChatListItem(
                 ch.isDirectMessage && ch.members.any { it != me && ch.memberBots[it] == true } -> ({ com.cove.chat.ui.components.BotBadge() })
                 else -> null
             },
-            titleIcon = if (muted) CoveIcons.BellOff else null,
+            titleIcon = if (muted) CoveStyledIcons.BellOff else null,
             titleIconTint = CoveTheme.extendedColors.textMuted,
             leading = {
                 if (ch.isDirectMessage) {
@@ -176,7 +176,7 @@ fun ChatListItem(
             },
             trailing = if (ch.unreadCount > 0 || ch.unreadMentions > 0 || ch.pinned) ({
                 if (ch.pinned) {
-                    Icon(CoveIcons.Pin, "Pinned", tint = CoveTheme.extendedColors.textMuted, modifier = Modifier.size(14.dp))
+                    Icon(CoveStyledIcons.Pin, "Pinned", tint = CoveTheme.extendedColors.textMuted, modifier = Modifier.size(14.dp))
                     if (ch.unreadCount > 0 || ch.unreadMentions > 0) Spacer(Modifier.width(6.dp))
                 }
                 if (ch.unreadMentions > 0) {
@@ -202,7 +202,7 @@ fun ArchivedRow(count: Int, unread: Int, onClick: () -> Unit) {
             Box(
                 Modifier.size(40.dp).clip(CircleShape).background(CoveTheme.extendedColors.accent),
                 contentAlignment = Alignment.Center
-            ) { Icon(CoveIcons.Archive, null, tint = CoveTheme.extendedColors.textMuted, modifier = Modifier.size(20.dp)) }
+            ) { Icon(CoveStyledIcons.Archive, null, tint = CoveTheme.extendedColors.textMuted, modifier = Modifier.size(20.dp)) }
         },
         trailing = if (unread > 0) ({ CoveBadge(unread) }) else null
     )
@@ -223,7 +223,7 @@ fun ArchivedListView(
     val c = CoveTheme.extendedColors
     androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth().height(44.dp).clickable(onClick = onBack).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(CoveIcons.ArrowLeft, "Back", tint = c.textMuted, modifier = Modifier.size(20.dp))
+            Icon(CoveStyledIcons.ArrowLeft, "Back", tint = c.textMuted, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(12.dp))
             Text("Archived", color = c.textPrimary, fontSize = CoveType.label.fontSize, fontWeight = FontWeight.Bold)
         }

@@ -1,7 +1,7 @@
 package com.cove.chat.ui.screens
 
 import com.cove.chat.ui.theme.CoveShapes
-import com.cove.chat.ui.icons.CoveIcons
+import com.cove.chat.ui.icons.CoveStyledIcons
 import com.cove.chat.ui.theme.CoveType
 import androidx.compose.material3.MaterialTheme
 import com.cove.chat.ui.components.CoveIconButton
@@ -204,7 +204,7 @@ private fun VideoBubbleBody(channelId: String, meta: FileMeta, keyVersion: Int) 
         if (loading || !playing) {
             Box(Modifier.size(56.dp).clip(CoveShapes.lg).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.9f)), contentAlignment = Alignment.Center) {
                 if (loading) CircularProgressIndicator(color = CoveTheme.extendedColors.onOverlay, strokeWidth = 2.dp, modifier = Modifier.size(26.dp))
-                else Icon(if (ended) CoveIcons.Play else CoveIcons.Play, "Play video", tint = CoveTheme.extendedColors.onOverlay, modifier = Modifier.size(30.dp))
+                else Icon(if (ended) CoveStyledIcons.Play else CoveStyledIcons.Play, "Play video", tint = CoveTheme.extendedColors.onOverlay, modifier = Modifier.size(30.dp))
             }
         }
 
@@ -219,13 +219,13 @@ private fun VideoBubbleBody(channelId: String, meta: FileMeta, keyVersion: Int) 
             )
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (player != null) {
-                    CoveIconButton(if (muted) CoveIcons.VolumeOff else CoveIcons.Volume, if (muted) "Unmute" else "Mute", variant = IconButtonVariant.Scrim, size = 28.dp, iconSize = 14.dp, onClick = {
+                    CoveIconButton(if (muted) CoveStyledIcons.VolumeOff else CoveStyledIcons.Volume, if (muted) "Unmute" else "Mute", variant = IconButtonVariant.Scrim, size = 28.dp, iconSize = 14.dp, onClick = {
                         muted = !muted
                         player?.volume = if (muted) 0f else 1f
                     })
-                    CoveIconButton(CoveIcons.Maximize, "Fullscreen", variant = IconButtonVariant.Scrim, size = 28.dp, iconSize = 14.dp, onClick = { fullscreen = true })
+                    CoveIconButton(CoveStyledIcons.Maximize, "Fullscreen", variant = IconButtonVariant.Scrim, size = 28.dp, iconSize = 14.dp, onClick = { fullscreen = true })
                 } else {
-                    CoveIconButton(CoveIcons.FileDownload, "Download", variant = IconButtonVariant.Scrim, size = 28.dp, iconSize = 14.dp, onClick = { scope.launch { openAttachment(context, channelId, meta) } })
+                    CoveIconButton(CoveStyledIcons.FileDownload, "Download", variant = IconButtonVariant.Scrim, size = 28.dp, iconSize = 14.dp, onClick = { scope.launch { openAttachment(context, channelId, meta) } })
                 }
             }
         }

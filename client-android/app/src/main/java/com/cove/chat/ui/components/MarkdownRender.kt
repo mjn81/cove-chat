@@ -1,7 +1,7 @@
 package com.cove.chat.ui.components
 
 import androidx.compose.foundation.background
-import com.cove.chat.ui.icons.CoveIcons
+import com.cove.chat.ui.icons.CoveStyledIcons
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -109,7 +109,7 @@ fun MdCodeBlock(code: String, lang: String, textColor: Color, fontSize: TextUnit
                 Modifier.clip(RoundedCornerShape(4.dp)).clickable { clipboard.setText(AnnotatedString(code)); copied = true }.padding(horizontal = 6.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(if (copied) CoveIcons.Check else CoveIcons.Copy, null, tint = if (copied) c.success else c.textMuted, modifier = Modifier.size(13.dp))
+                Icon(if (copied) CoveStyledIcons.Check else CoveStyledIcons.Copy, null, tint = if (copied) c.success else c.textMuted, modifier = Modifier.size(13.dp))
                 Text(if (copied) "Copied" else "Copy code", color = c.textMuted, fontSize = 11.sp, modifier = Modifier.padding(start = 4.dp))
             }
         }

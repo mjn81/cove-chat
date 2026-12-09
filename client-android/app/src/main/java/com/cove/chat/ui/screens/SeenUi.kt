@@ -1,7 +1,7 @@
 package com.cove.chat.ui.screens
 
 import androidx.compose.foundation.background
-import com.cove.chat.ui.icons.CoveIcons
+import com.cove.chat.ui.icons.CoveStyledIcons
 import com.cove.chat.ui.components.chatCard
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -52,7 +52,7 @@ fun SeenTicks(info: SeenLogic.Info, onClick: () -> Unit, modifier: Modifier = Mo
     val seen = info.seenBy.isNotEmpty()
     val label = t(if (seen) "Seen" else "Sent")
     Icon(
-        if (seen) CoveIcons.CheckCheck else CoveIcons.Check,
+        if (seen) CoveStyledIcons.CheckCheck else CoveStyledIcons.Check,
         contentDescription = label,
         tint = if (seen) c.tick else (com.cove.chat.ui.components.LocalBubbleMeta.current ?: c.textMuted.copy(alpha = 0.7f)),
         modifier = modifier.size(12.dp).clickable(onClick = onClick)
@@ -85,7 +85,7 @@ fun SeenFooter(
                     .padding(vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(CoveIcons.CheckCheck, null, tint = muted, modifier = Modifier.size(12.dp))
+                Icon(CoveStyledIcons.CheckCheck, null, tint = muted, modifier = Modifier.size(12.dp))
                 Spacer(Modifier.width(4.dp))
                 Box(Modifier.width(14.dp + SEEN_AVATAR_STEP * (shown.size - 1))) {
                     shown.forEachIndexed { i, r ->
@@ -148,7 +148,7 @@ fun UnreadPill(count: Int, above: Boolean, onClick: () -> Unit, modifier: Modifi
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(if (above) CoveIcons.ArrowUp else CoveIcons.ArrowDown, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(14.dp))
+        Icon(if (above) CoveStyledIcons.ArrowUp else CoveStyledIcons.ArrowDown, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(14.dp))
         androidx.compose.material3.Text(t("${BadgeLogic.text(count)} new"), color = MaterialTheme.colorScheme.onPrimary, style = badgeTextStyle(CoveType.caption.fontSize, FontWeight.SemiBold))
     }
 }

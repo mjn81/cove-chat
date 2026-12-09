@@ -1,7 +1,7 @@
 package com.cove.chat.ui.screens
 
 import android.widget.Toast
-import com.cove.chat.ui.icons.CoveIcons
+import com.cove.chat.ui.icons.CoveStyledIcons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -43,11 +43,12 @@ import java.time.Duration
 import java.time.Instant
 
 /** Icon that best matches where the session runs. */
+@Composable
 private fun deviceIcon(s: SessionInfo): ImageVector = when {
-    s.platform == "Android" || s.platform == "iOS" -> CoveIcons.Smartphone
-    s.appName.contains("Desktop", ignoreCase = true) -> CoveIcons.Laptop
-    s.platform.isNotBlank() -> CoveIcons.Globe
-    else -> CoveIcons.Devices
+    s.platform == "Android" || s.platform == "iOS" -> CoveStyledIcons.Smartphone
+    s.appName.contains("Desktop", ignoreCase = true) -> CoveStyledIcons.Laptop
+    s.platform.isNotBlank() -> CoveStyledIcons.Globe
+    else -> CoveStyledIcons.Devices
 }
 
 /** "Online now", "5 min ago", "3 h ago", "2 d ago" for an RFC 3339 timestamp; clock skew never goes negative. */
@@ -133,7 +134,7 @@ fun DevicesPage() {
                         title = s.deviceName.ifBlank { "Unknown device" },
                         subtitle = listOf(details(s), com.cove.chat.ui.components.t(activeAgo(s.lastActiveAt))).filter { it.isNotBlank() }.joinToString(" · "),
                         leading = { Icon(deviceIcon(s), null, tint = c.textMuted, modifier = Modifier.size(22.dp)) },
-                        trailing = { CoveIconButton(CoveIcons.Close, "Terminate session", { pending = s }) },
+                        trailing = { CoveIconButton(CoveStyledIcons.Close, "Terminate session", { pending = s }) },
                         contentPadding = PaddingValues(horizontal = Spacing.lg, vertical = Spacing.md)
                     )
                 }

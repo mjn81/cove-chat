@@ -39,6 +39,10 @@ internal val TidewaterFa: Map<String, String> = mapOf(
     "Page not found" to "صفحه پیدا نشد",
     "This page doesn't exist or has moved." to "این صفحه وجود ندارد یا جابه‌جا شده است.",
     "Take me home" to "مرا به خانه ببر",
+    "ICON STYLE" to "سبک آیکون",
+    "Standard" to "استاندارد",
+    "Hand-drawn" to "دست‌کشیده",
+    "Standard is the clean line set. Hand-drawn gives icons a sketched look." to "استاندارد مجموعه‌ای ساده و خطی است. دست‌کشیده به آیکون‌ها ظاهری طراحی‌شده با دست می‌دهد.",
 )
 
 internal val TidewaterAr: Map<String, String> = mapOf(
@@ -74,6 +78,10 @@ internal val TidewaterAr: Map<String, String> = mapOf(
     "Page not found" to "الصفحة غير موجودة",
     "This page doesn't exist or has moved." to "هذه الصفحة غير موجودة أو تم نقلها.",
     "Take me home" to "خذني إلى الرئيسية",
+    "ICON STYLE" to "نمط الأيقونات",
+    "Standard" to "قياسي",
+    "Hand-drawn" to "مرسوم يدويًا",
+    "Standard is the clean line set. Hand-drawn gives icons a sketched look." to "القياسي مجموعة خطوط نظيفة. المرسوم يدويًا يمنح الأيقونات مظهرًا مرسومًا باليد.",
 )
 
 internal val TidewaterRu: Map<String, String> = mapOf(
@@ -109,6 +117,10 @@ internal val TidewaterRu: Map<String, String> = mapOf(
     "Page not found" to "Страница не найдена",
     "This page doesn't exist or has moved." to "Этой страницы нет, или она переехала.",
     "Take me home" to "На главную",
+    "ICON STYLE" to "СТИЛЬ ЗНАЧКОВ",
+    "Standard" to "Стандартный",
+    "Hand-drawn" to "Нарисованный от руки",
+    "Standard is the clean line set. Hand-drawn gives icons a sketched look." to "Стандартный: аккуратные линии. Нарисованный от руки придаёт значкам вид эскиза.",
 )
 
 internal val TidewaterTr: Map<String, String> = mapOf(
@@ -144,4 +156,8 @@ internal val TidewaterTr: Map<String, String> = mapOf(
     "Page not found" to "Sayfa bulunamadı",
     "This page doesn't exist or has moved." to "Bu sayfa mevcut değil veya taşınmış.",
     "Take me home" to "Beni ana sayfaya götür",
+    "ICON STYLE" to "SİMGE STİLİ",
+    "Standard" to "Standart",
+    "Hand-drawn" to "El çizimi",
+    "Standard is the clean line set. Hand-drawn gives icons a sketched look." to "Standart temiz çizgi setidir. El çizimi simgelere eskiz görünümü verir.",
 )

@@ -1,7 +1,7 @@
 package com.cove.chat.ui.screens
 
 import android.graphics.BitmapFactory
-import com.cove.chat.ui.icons.CoveIcons
+import com.cove.chat.ui.icons.CoveStyledIcons
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -327,12 +327,12 @@ private fun FileListRow(r: SharedFileRow, onClick: () -> Unit) {
 private fun iconAndTint(kind: FileIconKind): Pair<ImageVector, Color> {
     val c = CoveTheme.extendedColors
     return when (kind) {
-        FileIconKind.Document -> CoveIcons.FileText to MaterialTheme.colorScheme.primary
-        FileIconKind.Archive -> CoveIcons.FolderZip to c.warning
-        FileIconKind.Audio -> CoveIcons.Music to c.success
-        FileIconKind.Video -> CoveIcons.Video to c.statusDnd
-        FileIconKind.Image -> CoveIcons.Image to c.statusIdle
-        FileIconKind.Generic -> CoveIcons.File to c.textMuted
+        FileIconKind.Document -> CoveStyledIcons.FileText to MaterialTheme.colorScheme.primary
+        FileIconKind.Archive -> CoveStyledIcons.FolderZip to c.warning
+        FileIconKind.Audio -> CoveStyledIcons.Music to c.success
+        FileIconKind.Video -> CoveStyledIcons.Video to c.statusDnd
+        FileIconKind.Image -> CoveStyledIcons.Image to c.statusIdle
+        FileIconKind.Generic -> CoveStyledIcons.File to c.textMuted
     }
 }
 
@@ -351,7 +351,7 @@ private fun LinkListRow(r: LinkRow, uriHandler: UriHandler, onJump: ((String) ->
             Text(linkTitle(r.message.text, r.url, r.domain), color = c.textPrimary, fontSize = CoveType.body.fontSize, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(r.domain, color = c.textMuted, fontSize = CoveType.caption.fontSize, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        if (onJump != null) CoveIconButton(CoveIcons.Chat, "Jump to message", { onJump(r.message.id) }, size = 40.dp, iconSize = 18.dp)
+        if (onJump != null) CoveIconButton(CoveStyledIcons.Chat, "Jump to message", { onJump(r.message.id) }, size = 40.dp, iconSize = 18.dp)
     }
 }
 
@@ -371,7 +371,7 @@ private fun MediaTile(channelId: String, row: SharedFileRow, onClick: () -> Unit
                 .background(Color.Black.copy(alpha = 0.55f)).padding(horizontal = 5.dp, vertical = 2.dp))
         if (row.isVideo) {
             Box(Modifier.size(28.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.55f)), contentAlignment = Alignment.Center) {
-                Icon(CoveIcons.PlayFilled, null, tint = Color.White, modifier = Modifier.size(18.dp))
+                Icon(CoveStyledIcons.PlayFilled, null, tint = Color.White, modifier = Modifier.size(18.dp))
             }
             row.duration?.let { d ->
                 Text(formatDuration(d), color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Medium,

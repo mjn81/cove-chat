@@ -1,7 +1,7 @@
 package com.cove.chat.ui.screens
 
 import androidx.compose.foundation.background
-import com.cove.chat.ui.icons.CoveIcons
+import com.cove.chat.ui.icons.CoveStyledIcons
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -126,7 +126,7 @@ fun PackShareCard(packId: String, modifier: Modifier = Modifier) {
             .clickable(enabled = pack != null) { open = true }.embeddedCard(CoveShapes.md, c),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(CoveIcons.StickyNote, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp))
+        Icon(CoveStyledIcons.StickyNote, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp))
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             val p = pack

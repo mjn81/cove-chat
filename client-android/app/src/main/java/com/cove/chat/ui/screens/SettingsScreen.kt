@@ -1,7 +1,7 @@
 package com.cove.chat.ui.screens
 
 import androidx.compose.foundation.horizontalScroll
-import com.cove.chat.ui.icons.CoveIcons
+import com.cove.chat.ui.icons.CoveStyledIcons
 import com.cove.chat.ui.components.ChatBackgroundIds
 import com.cove.chat.ui.components.ChatBackgroundSettings
 import com.cove.chat.ui.components.MessageLayoutSettings
@@ -71,18 +71,32 @@ import com.cove.chat.ui.theme.CoveTextPrimaryLight
 import com.cove.chat.ui.theme.ThemeSettings
 import kotlinx.coroutines.launch
 
-private enum class SettingsPage(val title: String, val icon: ImageVector) {
-    Account("My Account", CoveIcons.User),
-    Friends("Friends", CoveIcons.Users),
-    Privacy("Privacy & Safety", CoveIcons.Shield),
-    Devices("Devices", CoveIcons.Devices),
-    Appearance("Appearance", CoveIcons.Palette),
-    Notifications("Notifications", CoveIcons.Bell),
-    Voice("Voice & Video", CoveIcons.SoundWave),
-    Bots("Bots", CoveIcons.Bot),
-    Storage("Data & Storage", CoveIcons.HardDrive),
-    Admin("Server admin", CoveIcons.Admin),
-    Updates("App updates", CoveIcons.SystemUpdate)
+private enum class SettingsPage(val title: String) {
+    Account("My Account"),
+    Friends("Friends"),
+    Privacy("Privacy & Safety"),
+    Devices("Devices"),
+    Appearance("Appearance"),
+    Notifications("Notifications"),
+    Voice("Voice & Video"),
+    Bots("Bots"),
+    Storage("Data & Storage"),
+    Admin("Server admin"),
+    Updates("App updates");
+
+    val icon: ImageVector @Composable get() = when (this) {
+        Account -> CoveStyledIcons.User
+        Friends -> CoveStyledIcons.Users
+        Privacy -> CoveStyledIcons.Shield
+        Devices -> CoveStyledIcons.Devices
+        Appearance -> CoveStyledIcons.Palette
+        Notifications -> CoveStyledIcons.Bell
+        Voice -> CoveStyledIcons.SoundWave
+        Bots -> CoveStyledIcons.Bot
+        Storage -> CoveStyledIcons.HardDrive
+        Admin -> CoveStyledIcons.Admin
+        Updates -> CoveStyledIcons.SystemUpdate
+    }
 }
 
 /**
@@ -132,7 +146,7 @@ fun SettingsScreen(onClose: () -> Unit, onLogout: () -> Unit, onOpenChat: (Strin
                 Box(
                     Modifier.align(Alignment.CenterEnd).size(36.dp).clip(CircleShape).background(c.chatCanvas.copy(alpha = 0.5f)).clickable(onClick = onClose),
                     contentAlignment = Alignment.Center
-                ) { Icon(CoveIcons.Close, "Close", tint = c.textPrimary, modifier = Modifier.size(20.dp)) }
+                ) { Icon(CoveStyledIcons.Close, "Close", tint = c.textPrimary, modifier = Modifier.size(20.dp)) }
             }
             Column(Modifier.padding(horizontal = 12.dp)) {
                 // Quiet entry, only while a newer version exists (never a dialog).
@@ -174,7 +188,7 @@ fun SettingsScreen(onClose: () -> Unit, onLogout: () -> Unit, onOpenChat: (Strin
                     Modifier.fillMaxWidth().clickable { logout() }.padding(horizontal = 12.dp, vertical = 16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(CoveIcons.Logout, null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(22.dp))
+                    Icon(CoveStyledIcons.Logout, null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(22.dp))
                     Spacer(Modifier.width(16.dp))
                     Text("Log Out", color = MaterialTheme.colorScheme.error, fontSize = CoveType.body.fontSize, fontWeight = FontWeight.Medium)
                 }
@@ -183,7 +197,7 @@ fun SettingsScreen(onClose: () -> Unit, onLogout: () -> Unit, onOpenChat: (Strin
             Column(Modifier.fillMaxWidth().background(c.card).statusBarsPadding()) {
             Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(48.dp).clickable { page = null }, contentAlignment = Alignment.Center) {
-                    Icon(CoveIcons.ChevronLeft, "Back", tint = c.textPrimary, modifier = Modifier.size(26.dp))
+                    Icon(CoveStyledIcons.ChevronLeft, "Back", tint = c.textPrimary, modifier = Modifier.size(26.dp))
                 }
                 Text(AppLanguage.uppercase(AppLanguage.translate(current.title)), color = c.textMuted, fontSize = CoveType.body.fontSize, fontWeight = FontWeight.Bold)
             }
@@ -231,6 +245,23 @@ private fun AppearancePage() {
     Spacer(Modifier.height(8.dp))
     Text("Bubbles put your messages on one side and others on the other. Rows keep every message full width.", color = c.textMuted, fontSize = CoveType.caption.fontSize)
     Spacer(Modifier.height(32.dp))
+    Text("ICON STYLE", color = c.textMuted, fontSize = CoveType.caption.fontSize, fontWeight = FontWeight.Bold)
+    Spacer(Modifier.height(12.dp))
+    CoveSegmented(
+        listOf(Segment("Standard"), Segment("Hand-drawn")), if (com.cove.chat.ui.components.IconStyleSettings.handDrawn) 1 else 0,
+        { com.cove.chat.ui.components.IconStyleSettings.handDrawn = it == 1; prefs.iconStyle = if (it == 1) "doodle" else "standard" }
+    )
+    Spacer(Modifier.height(12.dp))
+    // A row of eight icons drawn in the active style.
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        listOf(
+            CoveStyledIcons.Send, CoveStyledIcons.Search, CoveStyledIcons.Bell, CoveStyledIcons.Chat,
+            CoveStyledIcons.Mic, CoveStyledIcons.Lock, CoveStyledIcons.CheckCheck, CoveStyledIcons.Settings
+        ).forEach { Icon(it, null, tint = c.textPrimary, modifier = Modifier.size(22.dp)) }
+    }
+    Spacer(Modifier.height(8.dp))
+    Text("Standard is the clean line set. Hand-drawn gives icons a sketched look.", color = c.textMuted, fontSize = CoveType.caption.fontSize)
+    Spacer(Modifier.height(32.dp))
     EmojiSettingsSection()
     Spacer(Modifier.height(32.dp))
     Text("LANGUAGE", color = c.textMuted, fontSize = CoveType.caption.fontSize, fontWeight = FontWeight.Bold)
@@ -242,7 +273,7 @@ private fun AppearancePage() {
                 title = name, subtitle = native, selected = on,
                 onClick = { AppLanguage.code = code; prefs.language = code },
                 contentPadding = PaddingValues(Spacing.md),
-                trailing = if (on) ({ Icon(CoveIcons.Check, null, tint = MaterialTheme.colorScheme.primary) }) else null
+                trailing = if (on) ({ Icon(CoveStyledIcons.Check, null, tint = MaterialTheme.colorScheme.primary) }) else null
             )
         }
     }
@@ -258,7 +289,7 @@ private fun AppearancePage() {
                 title = name, subtitle = hint.ifEmpty { null }, selected = on,
                 onClick = { AppLanguage.direction = value; prefs.direction = value },
                 contentPadding = PaddingValues(Spacing.md),
-                trailing = if (on) ({ Icon(CoveIcons.Check, null, tint = MaterialTheme.colorScheme.primary) }) else null
+                trailing = if (on) ({ Icon(CoveStyledIcons.Check, null, tint = MaterialTheme.colorScheme.primary) }) else null
             )
         }
     }

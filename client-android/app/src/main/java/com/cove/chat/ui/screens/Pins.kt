@@ -1,7 +1,7 @@
 package com.cove.chat.ui.screens
 
 import androidx.compose.foundation.background
-import com.cove.chat.ui.icons.CoveIcons
+import com.cove.chat.ui.icons.CoveStyledIcons
 import com.cove.chat.ui.components.chatCard
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -71,7 +71,7 @@ internal fun PinnedBar(
                     Text(textOf(pins[current]), color = c.textPrimary, fontSize = CoveType.label.fontSize, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
-            CoveIconButton(CoveIcons.List, "All pinned messages", onList, size = 44.dp, iconSize = 20.dp)
+            CoveIconButton(CoveStyledIcons.List, "All pinned messages", onList, size = 44.dp, iconSize = 20.dp)
         }
         com.cove.chat.ui.components.SectionDivider()
     }
@@ -127,7 +127,7 @@ internal fun PinEventLine(actor: String, onClick: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            Icon(CoveIcons.Pin, null, tint = c.textMuted, modifier = Modifier.size(12.dp).mirrorInRtl())
+            Icon(CoveStyledIcons.Pin, null, tint = c.textMuted, modifier = Modifier.size(12.dp).mirrorInRtl())
             Text("$actor pinned a message", color = c.textMuted, fontSize = CoveType.caption.fontSize, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
