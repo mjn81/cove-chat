@@ -31,6 +31,7 @@ const DOODLES = {
 	'no-files': ['NoFilesDoodle', [7, 8, 9], [{ path: 5, around: [7, 8, 9], grow: 76, keep: [3100, 1380, 3420, 1720] }, { path: 5, rect: [3330, 1736, 3470, 1815] }]],
 	'no-friends': ['NoFriendsDoodle', [6]],
 	'empty-pins': ['EmptyPinsDoodle', []], // its stray coral dot is found by shape below
+	'no-chat-open': ['NoChatOpenDoodle', []],
 };
 
 const blocks = [];
