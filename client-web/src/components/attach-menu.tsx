@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { IconFileText, IconImage, IconMusic, IconPlus, IconPoll } from '@cove/icons';
+import { IconCalendarClock, IconFileText, IconImage, IconMusic, IconPlus, IconPoll } from '@cove/icons';
 
 import {
 	DropdownMenu,
@@ -18,10 +18,14 @@ interface AttachMenuProps {
 	onPick: (mode: UploadMode) => void;
 	/** Opens the "Create poll" dialog; the entry is hidden when missing (a chat that cannot take polls). */
 	onPoll?: () => void;
+	/** Opens "Schedule message" for the typed text; the entry is hidden when missing (a chat that cannot schedule). */
+	onSchedule?: () => void;
+	/** Nothing typed yet (or attachments are waiting): the entry shows but cannot be picked. */
+	scheduleDisabled?: boolean;
 }
 
 /** "+" button with the photo/video, audio and document choices. */
-export const AttachMenu = ({ compact, disabled, onPick, onPoll }: AttachMenuProps) => {
+export const AttachMenu = ({ compact, disabled, onPick, onPoll, onSchedule, scheduleDisabled }: AttachMenuProps) => {
 	const { t } = useTranslation();
 	const itemClass = 'flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium';
 
@@ -65,6 +69,12 @@ export const AttachMenu = ({ compact, disabled, onPick, onPoll }: AttachMenuProp
 					<DropdownMenuItem onClick={onPoll} className={itemClass}>
 						<IconPoll size={16} className="text-primary" />
 						<span>{t('poll.create')}</span>
+					</DropdownMenuItem>
+				)}
+				{onSchedule && (
+					<DropdownMenuItem onClick={onSchedule} disabled={scheduleDisabled} className={itemClass}>
+						<IconCalendarClock size={16} className="text-primary" />
+						<span>{t('scheduled.schedule')}</span>
 					</DropdownMenuItem>
 				)}
 			</DropdownMenuContent>
