@@ -67,7 +67,7 @@ internal val AdminTr: Map<String, String> = mapOf(
     "Needs restart" to "Yeniden başlatma gerekir",
     "Whisper" to "Whisper",
     "Whisper (encrypted secret chats)" to "Whisper (şifreli gizli sohbetler)",
-    "Lets friends start end-to-end encrypted secret chats. Turn it off to hide Whisper in every app and stop all sessions; nothing is deleted." to "Arkadaşların uçtan uca şifreli gizli sohbetler başlatmasına izin verir. Kapatırsanız Whisper tüm uygulamalarda gizlenir ve tüm oturumlar durur; hiçbir şey silinmez.",
+    "End-to-end encrypted secret chats between friends. Turning it off hides Whisper in every app; nothing is deleted." to "Arkadaşlar arasında uçtan uca şifreli gizli sohbetler. Kapatırsanız Whisper tüm uygulamalarda gizlenir; hiçbir şey silinmez.",
     "Discard changes" to "Değişiklikleri at",
     "Confirm with your password" to "Şifrenizle onaylayın",
     "These settings change how the server is exposed. Only the owner can change them." to "Bu ayarlar sunucunun dışa nasıl açıldığını değiştirir. Bunları yalnızca sahip değiştirebilir.",

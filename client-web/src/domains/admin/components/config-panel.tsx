@@ -164,7 +164,7 @@ export function ConfigPanel() {
 								<SettingRow
 									key={s.key}
 										// Wide inputs (w-56 / w-72) drop under their title on a phone instead of pushing the page wider than the screen.
-										className="flex-wrap"
+										className={s.type === 'bool' ? undefined : 'flex-wrap'}
 									title={t(`admin.config.keys.${s.key}`, { defaultValue: s.key })}
 									description={[
 										t(`admin.config.hint_${s.key.replace('.', '_')}`, { defaultValue: '' }),

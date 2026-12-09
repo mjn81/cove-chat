@@ -1163,7 +1163,7 @@
 			"restart_needed": "Bazı değişiklikler sunucu yeniden başlatıldıktan sonra uygulanır.",
 			"owner_only": "Yalnızca sahip",
 			"needs_restart": "Yeniden başlatma gerekir",
-			"hint_whisper_enabled": "Arkadaşların uçtan uca şifreli gizli sohbetler başlatmasına izin verir. Kapatırsanız Whisper tüm uygulamalarda gizlenir ve tüm oturumlar durur; hiçbir şey silinmez.",
+			"hint_whisper_enabled": "Arkadaşlar arasında uçtan uca şifreli gizli sohbetler. Kapatırsanız Whisper tüm uygulamalarda gizlenir; hiçbir şey silinmez.",
 			"discard": "Değişiklikleri at",
 			"confirm_title": "Şifrenizle onaylayın",
 			"confirm_description": "Bu ayarlar sunucunun dışa nasıl açıldığını değiştirir. Bunları yalnızca sahip değiştirebilir.",
