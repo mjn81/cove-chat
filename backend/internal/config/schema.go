@@ -92,6 +92,8 @@ var schema = []Setting{
 		get: func(c *Config) any { return c.Packs.MaxStickersPerPack }},
 	{Key: "packs.max_user_storage_mb", Group: "emoji", Type: "int", Min: 1, Max: 1024,
 		get: func(c *Config) any { return c.Packs.MaxUserStorageMB }},
+	{Key: "whisper.enabled", Group: "whisper", Type: "bool",
+		get: func(c *Config) any { return c.Whisper.Enabled }},
 	{Key: "bots.enabled", Group: "bots", Type: "bool",
 		get: func(c *Config) any { return c.Bots.Enabled }},
 	{Key: "bots.creation", Group: "bots", Type: "enum", Options: []string{BotCreationAdmins, BotCreationUsers, BotCreationDisabled},

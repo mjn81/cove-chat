@@ -19,6 +19,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -235,7 +236,7 @@ fun MemberProfileDialog(
                         val reachable = canContact && relation != RelationState.Blocked && !busy
                         ActionTile(CoveStyledIcons.Phone, "Call", reachable, Modifier.weight(1f)) { withDm { onCall(it, username, false) } }
                         ActionTile(CoveStyledIcons.Video, "Video", reachable, Modifier.weight(1f)) { withDm { onCall(it, username, true) } }
-                        ActionTile(CoveStyledIcons.Theater, "Whisper", reachable, Modifier.weight(1f)) { onStartWhisper(userId, username) }
+                        if (CoveApp.instance.serverFeatures.whisper.collectAsState().value) ActionTile(CoveStyledIcons.Theater, "Whisper", reachable, Modifier.weight(1f)) { onStartWhisper(userId, username) }
                     }
                 }
                 if (busy) Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) {

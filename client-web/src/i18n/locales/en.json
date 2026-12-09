@@ -1163,6 +1163,7 @@
 			"restart_needed": "Some changes apply after the server restarts.",
 			"owner_only": "Owner only",
 			"needs_restart": "Needs restart",
+			"hint_whisper_enabled": "End-to-end encrypted secret chats between friends. Turning it off hides Whisper in every app; nothing is deleted.",
 			"discard": "Discard changes",
 			"confirm_title": "Confirm with your password",
 			"confirm_description": "These settings change how the server is exposed. Only the owner can change them.",
@@ -1174,7 +1175,8 @@
 				"updates": "Updates",
 				"bots": "Bots",
 				"retention": "Message retention",
-				"federation": "Federation"
+				"federation": "Federation",
+				"whisper": "Whisper"
 			},
 			"keys": {
 				"server": {
@@ -1218,6 +1220,9 @@
 				},
 				"retention": {
 					"messages_days": "Delete messages after (days, 0 = never)"
+				},
+				"whisper": {
+					"enabled": "Whisper (encrypted secret chats)"
 				},
 				"federation": {
 					"enabled": "Talk to other servers",

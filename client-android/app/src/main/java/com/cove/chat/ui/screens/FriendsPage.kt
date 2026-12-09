@@ -27,6 +27,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import com.cove.chat.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -132,7 +133,7 @@ fun FriendsPage(onOpenChat: (channelId: String, name: String) -> Unit, onStartWh
                     val name = f.user?.username ?: "Unknown"
                     CoveListRow(title = name, contentPadding = PaddingValues(vertical = Spacing.xs), leading = { UserAvatar(f.toUserId, size = 36.dp, avatarId = f.user?.avatarId) }, trailing = {
                         CoveButton("Message", variant = ButtonVariant.Ghost, size = ButtonSize.Sm, contentColor = MaterialTheme.colorScheme.primary, onClick = { startDm(f.toUserId, name) })
-                        CoveButton("Whisper", variant = ButtonVariant.Ghost, size = ButtonSize.Sm, contentColor = MaterialTheme.colorScheme.primary, onClick = { onStartWhisper(f.toUserId, name) })
+                        if (CoveApp.instance.serverFeatures.whisper.collectAsState().value) CoveButton("Whisper", variant = ButtonVariant.Ghost, size = ButtonSize.Sm, contentColor = MaterialTheme.colorScheme.primary, onClick = { onStartWhisper(f.toUserId, name) })
                         CoveButton("Remove", variant = ButtonVariant.Ghost, size = ButtonSize.Sm, contentColor = MaterialTheme.colorScheme.error, onClick = { act(f.toUserId, "remove") })
                     })
                 }

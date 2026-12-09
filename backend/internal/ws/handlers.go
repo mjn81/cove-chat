@@ -485,6 +485,24 @@ func (c *Client) sendWhisperError(sessionID, errMsg string) {
 	}
 }
 
+// WhisperDisabledMessage is the error text clients get for a whisper request while the admin has Whisper switched off.
+const WhisperDisabledMessage = "whisper disabled on this server"
+
+// sendWhisperDisabled answers a whisper request with a whisper_error carrying code "whisper_disabled" (the WebSocket
+// counterpart of an HTTP 403: the event has no status line, so the code is the machine-readable part).
+func (c *Client) sendWhisperDisabled(sessionID string) {
+	payload, _ := json.Marshal(map[string]any{
+		"session_id": sessionID,
+		"error":      WhisperDisabledMessage,
+		"code":       "whisper_disabled",
+		"status":     403,
+	})
+	select {
+	case c.send <- &envelope{msg: &models.WSMessage{Type: "whisper_error", Payload: payload}}:
+	default:
+	}
+}
+
 // handleWhisperInit handles an initiation request for an E2EE session.
 // Validates friendship, checks that the target user is online,
 // registers the session in Hub RAM, and blindly relays the public key.

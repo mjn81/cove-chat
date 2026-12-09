@@ -40,6 +40,9 @@ class CoveApp : Application() {
         private set
     lateinit var whisperManager: com.cove.chat.whisper.WhisperManager
         private set
+
+    /** Which optional server features are on (Whisper), from the server's capability list. */
+    val serverFeatures = com.cove.chat.data.remote.ServerFeatures()
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     /** Unsent text per chat, kept on this phone at once and synced (encrypted) with the user's other devices. */
@@ -64,6 +67,7 @@ class CoveApp : Application() {
         draftSync.reset()
         com.cove.chat.push.PushRegistration.forget(this)
         whisperManager.reset()
+        serverFeatures.reset()
         preferencesManager.clearAuth()
         LocalData.wipe(this)
         BackgroundConnection.sync(this)
@@ -100,7 +104,7 @@ class CoveApp : Application() {
         whisperManager = com.cove.chat.whisper.WhisperManager(this, webSocketManager, { preferencesManager.userId }, { preferencesManager.username })
         whisperManager.notifier = object : com.cove.chat.whisper.WhisperNotifier {
             override fun request(invite: com.cove.chat.whisper.WhisperInvite) {
-                if (preferencesManager.notificationsEnabled) notificationHelper.showWhisperRequest(invite)
+                if (serverFeatures.whisper.value && preferencesManager.notificationsEnabled) notificationHelper.showWhisperRequest(invite)
             }
             override fun cancelRequest(sessionId: String) = notificationHelper.cancelWhisperRequest(sessionId)
             override fun message(session: com.cove.chat.whisper.WhisperSession) {
@@ -109,6 +113,13 @@ class CoveApp : Application() {
         }
         appScope.launch {
             webSocketManager.messageFlow.collect { m -> notifyIncoming(m) }
+        }
+        // The server's capability list (on connect, and again when an admin switches Whisper): hide its UI at once.
+        appScope.launch {
+            webSocketManager.capabilitiesFlow.collect { caps ->
+                serverFeatures.update(caps)
+                if (!serverFeatures.whisper.value) withContext(Dispatchers.Main) { whisperManager.dropPendingInvites() }
+            }
         }
         appScope.launch {
             webSocketManager.authFailedFlow.collect {

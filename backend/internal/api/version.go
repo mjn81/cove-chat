@@ -44,6 +44,9 @@ func (h *Handler) GetVersion(w http.ResponseWriter, r *http.Request) {
 // capabilities lists the optional features switched on right now.
 func (h *Handler) capabilities() []string {
 	caps := apistd.CapabilitiesForMode(h.VoiceMode)
+	if !h.whisperEnabled() {
+		caps = apistd.WithoutCapability(caps, apistd.CapWhisper)
+	}
 	if h.Federation.Enabled() {
 		caps = append(caps, apistd.CapFederation)
 	}

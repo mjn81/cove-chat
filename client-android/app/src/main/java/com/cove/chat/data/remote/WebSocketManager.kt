@@ -106,6 +106,10 @@ class WebSocketManager(private val prefs: PreferencesManager) {
     private val _messageErrorFlow = MutableSharedFlow<com.cove.chat.polls.MessageError>(extraBufferCapacity = 16)
     val messageErrorFlow: SharedFlow<com.cove.chat.polls.MessageError> = _messageErrorFlow.asSharedFlow()
 
+    /** The server's capability list from each `hello` event: sent on connect and again when an admin switches a feature. */
+    private val _capabilitiesFlow = MutableSharedFlow<List<String>>(extraBufferCapacity = 8)
+    val capabilitiesFlow: SharedFlow<List<String>> = _capabilitiesFlow.asSharedFlow()
+
     /** Whisper (ephemeral E2EE) relay events, handled by WhisperManager. */
     private val _whisperFlow = MutableSharedFlow<Pair<String, JsonElement>>(extraBufferCapacity = 64)
     val whisperFlow: SharedFlow<Pair<String, JsonElement>> = _whisperFlow.asSharedFlow()
@@ -310,6 +314,11 @@ class WebSocketManager(private val prefs: PreferencesManager) {
                     val ch = obj["channel_id"]?.jsonPrimitive?.content ?: return
                     val users = (obj["users"] as? kotlinx.serialization.json.JsonArray)?.map { it.jsonPrimitive.content }.orEmpty()
                     _voiceFlow.emit(ch to users)
+                }
+                "hello" -> {
+                    val caps = (payload.jsonObject["capabilities"] as? kotlinx.serialization.json.JsonArray)
+                        ?.mapNotNull { (it as? kotlinx.serialization.json.JsonPrimitive)?.content }
+                    if (caps != null) _capabilitiesFlow.emit(caps)
                 }
                 "whisper_init", "whisper_accept", "whisper_reject", "whisper_msg", "whisper_close", "whisper_error" ->
                     _whisperFlow.emit(Pair(type, payload))

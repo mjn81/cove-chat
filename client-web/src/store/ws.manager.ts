@@ -19,6 +19,7 @@ import { useVoiceStore } from './voiceStore';
 import { buildMessagePreview } from '@/utils/messagePreview';
 import { markNewestSendingFailed } from '@/utils/pendingMessages';
 import { initWhisperListeners } from './whisperStore';
+import { applyHelloCapabilities } from '@/domains/system/utils/server-features';
 import { useTypingStore } from './typingStore';
 import { useSeenStore } from './seenStore';
 import { isDirectMessage } from '@/utils/channel';
@@ -160,6 +161,10 @@ export function initWebSocket() {
 		// a dropped connection can never go unnoticed indefinitely.
 		setInterval(reconnectIfNeeded, 15_000);
 	}
+
+	onWS('hello', (payload: unknown) => {
+		applyHelloCapabilities((window as any).queryClient, payload);
+	});
 
 	onWS('channel_key', (payload: any) => {
 		const { channel_id } = payload;

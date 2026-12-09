@@ -169,6 +169,17 @@ func CapabilitiesForMode(mode string) []string {
 	return Capabilities(true)
 }
 
+// WithoutCapability returns caps without name.
+func WithoutCapability(caps []string, name string) []string {
+	out := make([]string, 0, len(caps))
+	for _, c := range caps {
+		if c != name {
+			out = append(out, c)
+		}
+	}
+	return out
+}
+
 // Client is what a request's X-Cove-Client header says about the caller.
 type Client struct {
 	// Known is false when the header is absent or unparsable (old clients, curl). Such callers are tolerated.

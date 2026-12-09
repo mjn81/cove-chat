@@ -77,6 +77,7 @@ export type WSEventType =
 	| 'whisper_msg'
 	| 'whisper_close'
 	| 'whisper_error'
+	| 'hello'
 	| 'call_joined'
 	| 'call_publish_answer'
 	| 'call_subscribe_offer'
@@ -464,8 +465,9 @@ function handleInbound(msg: { type: string; payload: unknown }) {
 			emit(msg.type as WSEventType, msg.payload);
 			break;
 		case 'hello':
-			// Version/capability handshake. The same data comes from GET /api/version (useServerCapabilities),
-			// so there is nothing to do here; listing it keeps it out of the "unknown" log below.
+			// Version/capability handshake, sent on connect and again when an admin switches a feature (Whisper) on
+			// or off. The listener in ws.manager refreshes the capability cache that GET /api/version fills.
+			emit('hello', msg.payload);
 			break;
 		default:
 			// Forward compatibility (docs/api-standard.md section 5): events from a newer server are ignored.
