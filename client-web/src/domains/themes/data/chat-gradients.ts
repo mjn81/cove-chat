@@ -61,12 +61,13 @@ export interface WallpaperTuning {
 	opacity?: number;
 }
 /**
- * Paper: its brown primary puts the second stop on a yellow-green (hue 92) that reads as the brightest thing on the
- * cream base. Starting at the Cove blue instead gives the same calm blue / violet / coral run as the default wallpaper.
+ * Paper: the automatic wallpaper is too strong on the cream base. A warm sand hue (35) keeps it with the paper palette,
+ * and the lowest opacity the wallpaper tests allow (0.2) pins the strokes at the darkest lightness the solver
+ * will use, so they land at about 1.4:1 against the base instead of the 1.75:1 target: a faint texture.
  * (Paper is a light theme, so the dark entry only covers it ever being resolved in dark mode.)
  */
 export const WALLPAPER_TUNING: Record<string, Partial<Record<ThemeMode, WallpaperTuning>>> = {
-	paper: { light: { hue: 209 }, dark: { hue: 209 } },
+	paper: { light: { hue: 35, opacity: 0.2 }, dark: { hue: 35, opacity: 0.2 } },
 };
 
 const clampN = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));

@@ -9,14 +9,15 @@ const over = (top: string, under: string, alpha: number) => hexToHslTriplet(mixH
 describe('the Paper wallpaper tuning', () => {
 	const paper = getBuiltinTheme('paper')!;
 
-	it.each(['light', 'dark'] as const)('keeps the stops off the bright yellow-green band, near the target contrast (%s)', (mode) => {
+	it.each(['light', 'dark'] as const)('is a warm, quiet texture: sand hue, well under the target contrast (%s)', (mode) => {
 		const t = resolveTheme(paper, mode).tokens;
 		const wp = deriveWallpaper(t, mode, WALLPAPER_TUNING.paper?.[mode]);
+		expect(wp.opacity).toBe(0.2);
+		expect(Number(wp.fill[0].split(' ')[0])).toBe(35);
 		for (const stop of wp.fill) {
-			const h = Number(stop.split(' ')[0]);
-			expect(h < 60 || h > 150).toBe(true);
 			const ratio = contrastRatio(over(stop, wp.base, wp.opacity), wp.base);
-			expect(Math.abs(ratio - WALLPAPER_TARGET_CONTRAST.light)).toBeLessThanOrEqual(0.15);
+			expect(ratio).toBeLessThanOrEqual(1.5);
+			expect(ratio).toBeLessThan(WALLPAPER_TARGET_CONTRAST.light - 0.25);
 		}
 	});
 });

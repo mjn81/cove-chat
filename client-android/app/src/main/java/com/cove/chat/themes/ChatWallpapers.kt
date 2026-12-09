@@ -63,13 +63,13 @@ object ChatWallpapers {
         if (alreadyMigrated) null else if (stored == null || stored == "none") "theme" else null
 
     /**
-     * Per-theme corrections for derived wallpapers (same table as the web). Paper's brown primary puts its second stop
-     * on a bright yellow-green (hue 92); starting at the Cove blue gives the default wallpaper's calm blue / violet / coral.
+     * Per-theme corrections for derived wallpapers (same table as the web). Paper's automatic wallpaper is too strong:
+     * a warm sand hue and the lowest opacity (0.2) make it a faint texture (about 1.4:1 against the base).
      */
     val TUNING: Map<String, Map<ThemeMode, WallpaperTuning>> = mapOf(
         "paper" to mapOf(
-            ThemeMode.Light to WallpaperTuning(hue = 209.0),
-            ThemeMode.Dark to WallpaperTuning(hue = 209.0),
+            ThemeMode.Light to WallpaperTuning(hue = 35.0, opacity = 0.2),
+            ThemeMode.Dark to WallpaperTuning(hue = 35.0, opacity = 0.2),
         ),
     )
 
