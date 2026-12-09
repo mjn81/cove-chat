@@ -16,7 +16,8 @@ import './styles/turkish-font.css';
 import './styles/emoji-font.css';
 import App from './App.tsx';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { queryClient } from './lib/query-client';
 import { Toaster } from './components/ui/sonner';
 import { AppDirection } from './components/app-direction';
 import { DemoBanner } from './domains/demo/components/demo-banner';
@@ -26,15 +27,6 @@ import { installPageActivity } from './lib/page-activity';
 
 installPageActivity();
 
-const queryClient = new QueryClient({
-	defaultOptions: {
-		queries: {
-			refetchOnWindowFocus: false,
-			retry: 1,
-			staleTime: 5000,
-		},
-	},
-});
 
 if (typeof window !== 'undefined') {
 	(window as any).queryClient = queryClient;

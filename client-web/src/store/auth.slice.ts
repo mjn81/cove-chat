@@ -1,4 +1,5 @@
 // auth.slice.ts
+import { queryClient } from '@/lib/query-client';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
@@ -170,6 +171,7 @@ export const useAuthStore = create<AuthSlice>()(
 
 				disconnectWS();
 				useChannelStore.getState().resetChannels();
+				queryClient.clear();
 				clearDesktopToken();
 				// The server dropped this session's push subscription with the session; drop the browser's own too.
 				await dropLocalSubscription();
