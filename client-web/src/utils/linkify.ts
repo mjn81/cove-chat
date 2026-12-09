@@ -10,7 +10,7 @@ const TOKEN_RE =
 	/([A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+)|((?:https?:\/\/|www\.)[^\s<>"']+)|(@[\p{L}\p{M}\p{N}_]+)/gu;
 
 // `*_~` are included so `**https://x.com**` keeps the emphasis markers out of the link.
-const TRAILING_PUNCT = /[.,!?;:'"\]}*_~]$/;
+const TRAILING_PUNCT = /[.,!?;:'"\]}*_~\\]$/;
 
 /** Counts occurrences of [ch] in [s]. */
 const count = (s: string, ch: string) => s.split(ch).length - 1;
