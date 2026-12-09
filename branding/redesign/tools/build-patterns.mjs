@@ -23,23 +23,25 @@ const W = 1440, H = 2960; // same viewBox as nature.svg; rendered at 360x740 (PA
 /** Per sheet: seed, clustering gap, clusters to drop, clusters to merge. Indices are shown by --debug. */
 const CONFIG = {
 	// coastal set: squiggle fragments 34-40 dropped
-	cove: { sheet: 'cove-motifs', seed: 7, gap: 30, drop: [34, 35, 36, 37, 38, 39, 40], merge: [] },
+	cove: { sheet: 'cove-motifs', seed: 7, gap: 30, target: 105, erode: 1.6, drop: [34, 35, 36, 37, 38, 39, 40], merge: [] },
 	// 5 = a ring of dots with no meaning
-	botanical: { seed: 11, gap: 40, drop: [5], merge: [] },
+	botanical: { seed: 11, gap: 40, target: 128, drop: [5], merge: [] },
 	// 11 and 13 = shapeless squiggles; 31-36 = sparkle debris
-	mythic: { seed: 23, gap: 40, drop: [11, 13, 31, 32, 33, 34, 35, 36], merge: [] },
+	mythic: { seed: 23, gap: 40, target: 120, drop: [11, 13, 31, 32, 33, 34, 35, 36], merge: [] },
 	// the two 3x3 dot grids and the dash groups were split into single dots by the gap rule: merged back
-	memphis: { seed: 5, gap: 40, drop: [], merge: [[45,47], [45,55], [45,58], [45,49], [45,54], [45,57], [45,61], [45,48], [46,60], [46,53], [46,59], [46,56], [46,50], [46,51], [46,52], [46,62], [37, 41], [37, 43], [38, 36], [38, 40], [38, 44], [39, 42]] },
+	memphis: { seed: 5, gap: 40, target: 122, drop: [], merge: [[45,47], [45,55], [45,58], [45,49], [45,54], [45,57], [45,61], [45,48], [46,60], [46,53], [46,59], [46,56], [46,50], [46,51], [46,52], [46,62], [37, 41], [37, 43], [38, 36], [38, 40], [38, 44], [39, 42]] },
 	// 16/17/19/20 = broken awning and window frames, 21-23 = bare arches, 5/6/10 = bare rounded squares, 8 = a plain circle
-	city: { seed: 31, gap: 40, drop: [5, 6, 8, 10, 16, 17, 19, 20, 21, 22, 23], merge: [] },
+	city: { seed: 31, gap: 40, target: 108, erode: 0.9, drop: [5, 6, 8, 10, 16, 17, 19, 20, 21, 22, 23], merge: [] },
 	// 22-24 and 27-34 = loose arcs, scribbles and letter fragments
-	studio: { seed: 13, gap: 40, drop: [22, 23, 24, 27, 28, 29, 30, 31, 32, 33, 34], merge: [] },
+	studio: { seed: 13, gap: 40, target: 120, drop: [22, 23, 24, 27, 28, 29, 30, 31, 32, 33, 34], merge: [] },
 	// 19-21, 23, 24, 27 = squiggles, 3 = bare circles
-	science: { seed: 41, gap: 40, drop: [3, 19, 20, 21, 23, 24, 27], merge: [] },
+	science: { seed: 41, gap: 40, target: 128, drop: [3, 19, 20, 21, 23, 24, 27], merge: [] },
 };
 
-const TARGET = +(process.env.TARGET || 150); // longest side of a full-size motif, in tile units (about 38px at 360px wide)
-const COLS = +(process.env.COLS || 7), ROWS = +(process.env.ROWS || 14);
+// Per sheet (CONFIG): `target` = longest side of a full-size motif in tile units (4 units = 1px at 360px wide), `cols` x `rows` = the
+// staggered grid, `erode` = how many tile units of stroke are shaved off the line art (thins heavy sheets to nature's 1px line).
+// They are tuned so each tile's ink coverage and icon size match nature.svg at 360x740 (see the coverage report in the PR).
+let TARGET = 110, COLS = 9, ROWS = 18, ERODE = 0;
 const SMALL_FRACTION = 0.45; // motifs under this fraction of the median size are "confetti"
 
 function rng(seed) {
@@ -95,6 +97,7 @@ function debugSheet(id, cfg) {
 }
 
 function build(id, cfg) {
+	TARGET = cfg.target ?? 110; COLS = cfg.cols ?? 9; ROWS = cfg.rows ?? 18; ERODE = cfg.erode ?? 0;
 	const file = path.join(root, 'patterns-raw', (cfg.sheet || id) + '.svg');
 	const { paths } = parseSheet(file);
 	const all = cluster(paths, cfg.gap, cfg.merge, cfg.drop).filter((m) => !m.dropped && m.hasInk);
@@ -131,7 +134,7 @@ function build(id, cfg) {
 	const place = (m, x, y, sc, rot) => placed.push({ m, x, y, sc, rot, flip: rnd() < 0.5 ? -1 : 1, rad: m.r * sc * 0.82 });
 	for (const i of order) {
 		const cell = cells[i], m = big[grid[key(cell.r, cell.c)]];
-		const rot = (rnd() - 0.5) * 2 * 16, sc = 0.88 + rnd() * 0.26, rad = m.r * sc * 0.82;
+		const rot = (rnd() - 0.5) * 2 * 16, sc = 0.78 + rnd() * 0.42, rad = m.r * sc * 0.82;
 		let best = null;
 		for (let t = 0; t < 40; t++) {
 			const x = ((cell.x + (rnd() - 0.5) * 2 * cw * 0.2) % W + W) % W, y = ((cell.y + (rnd() - 0.5) * 2 * rh * 0.24) % H + H) % H;
@@ -161,7 +164,7 @@ function build(id, cfg) {
 
 	// ---- output: motifs as <g> in <defs>, instantiated with <use>, composed inside one mask ----
 	const used = [...new Set(placed.map((p) => p.m))];
-	const defs = used.map((m) => `<g id="m${m.idx}" transform="translate(${-m.cx.toFixed(1)} ${-m.cy.toFixed(1)})">${m.paths.map((p) => `<path${p.paper ? ' fill="#000"' : ''} d="${p.d}"/>`).join('')}</g>`).join('');
+	const defs = used.map((m) => `<g id="m${m.idx}" transform="translate(${-m.cx.toFixed(1)} ${-m.cy.toFixed(1)})">${m.paths.map((p) => `<path${p.paper ? ' fill="#000"' : ERODE ? ` stroke="#000" stroke-width="${(ERODE / m.norm).toFixed(1)}" stroke-linejoin="round"` : ''} d="${p.d}"/>`).join('')}</g>`).join('');
 	const uses = [];
 	let copies = 0;
 	for (const p of placed) {

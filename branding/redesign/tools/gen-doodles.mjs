@@ -13,14 +13,14 @@ const bboxes = JSON.parse(fs.readFileSync(path.join(root, 'doodles/bboxes.json')
 /** name -> [component name, path indexes to drop (stray accent dots)] */
 const DOODLES = {
 	'not-found': ['NotFoundDoodle', []],
-	'empty-conversations': ['EmptyConversationsDoodle', [3]],
+	'empty-conversations': ['EmptyConversationsDoodle', [1, 3]],
 	'no-search-results': ['NoSearchResultsDoodle', []],
 	offline: ['OfflineDoodle', []],
-	connect: ['ConnectDoodle', []],
+	connect: ['ConnectDoodle', [13]],
 	'channel-welcome': ['ChannelWelcomeDoodle', []],
 	'encrypted-devices': ['EncryptedDevicesDoodle', []],
-	'no-files': ['NoFilesDoodle', []],
-	'no-friends': ['NoFriendsDoodle', []],
+	'no-files': ['NoFilesDoodle', [8]],
+	'no-friends': ['NoFriendsDoodle', [6]],
 	'empty-pins': ['EmptyPinsDoodle', []], // its stray coral dot is found by shape below
 };
 

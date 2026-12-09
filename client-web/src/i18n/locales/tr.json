@@ -203,8 +203,8 @@
 		"log_out": "Çıkış yap",
 		"account_menu": "Hesap menüsü",
 		"unread_mentions": "Okunmamış bahsetmeler: {{count}}",
-		"empty_title": "Koyunuz sessiz",
-		"empty_hint": "Bir sohbet başlatın, ilk mesaj kıyıya vursun."
+		"empty_title": "Henüz sohbet yok",
+		"empty_hint": "Bir tane başlatın, burada görünsün."
 	},
 	"chat": {
 		"copied": "Kopyalandı",
@@ -319,8 +319,8 @@
 		"playback_speed": "Oynatma hızı",
 		"play": "Oynat",
 		"close_player": "Oynatıcıyı kapat",
-		"welcome_channel": "#{{name}} kanalına hoş geldiniz",
-		"start_channel": "Kanal burada başlıyor. Demir atın ve merhaba deyin.",
+		"welcome_channel": "#{{name}} kanalına hoş geldiniz!",
+		"start_channel": "Burası #{{name}} kanalının başlangıcıdır.",
 		"start_dm": "Burası {{name}} ile doğrudan mesaj geçmişinizin başlangıcıdır.",
 		"scroll_latest": "En son mesajlara kaydır",
 		"encrypted_file": "Şifreli dosya",
@@ -345,7 +345,7 @@
 			"counter": "Sabitlenen {{current}}/{{total}}",
 			"all": "Tüm sabitlenmiş mesajlar",
 			"jump": "Sabitlenmiş mesaja git",
-			"empty": "Hiçbir şey demirlemedi",
+			"empty": "Sabitlenmiş mesaj yok",
 			"event": "{{name}} bir mesajı sabitledi",
 			"limit": "Bu sohbette zaten 50 sabitlenmiş mesaj var. Önce birinin sabitlemesini kaldırın.",
 			"unsupported": "Sabitlenmiş mesajlar, diğer sunucularla paylaşılan sohbetlerde kullanılamaz.",
@@ -361,7 +361,7 @@
 				"other": "Mesaj",
 				"poll": "Anket"
 			},
-			"empty_hint": "Bir mesajı yakında tutmak için sabitleyin."
+			"empty_hint": "Bir mesajı sabitleyin, hep elinizin altında olsun."
 		},
 		"next_mention": "Sonraki bahsetmeye git ({{count}})",
 		"mentioned_you": "{{sender}} sizden #{{chat}} sohbetinde bahsetti"
@@ -513,9 +513,9 @@
 			"links_open": "Bağlantıyı aç",
 			"links_jump": "Mesaja git",
 			"search": "Ada göre ara",
-			"empty": "Henüz kıyıya bir şey vurmadı",
+			"empty": "Henüz dosya yok.",
 			"load_failed": "Dosyalar yüklenemedi.",
-			"empty_hint": "Bu sohbette paylaşılan dosyalar burada toplanır.",
+			"empty_hint": "Bu sohbette paylaşılan dosyalar, sesli mesajlar ve medya burada görünür.",
 			"unnamed": "Adsız dosya",
 			"filter_files": "Dosyalar"
 		}
@@ -857,7 +857,7 @@
 		"tab_blocked": "Engellenenler",
 		"search_friends": "Arkadaşlarda ara...",
 		"no_match": "Aramanızla eşleşen arkadaş yok.",
-		"no_friends": "Buraya henüz kimse demirlemedi",
+		"no_friends": "Henüz eklenmiş arkadaşınız yok.",
 		"unknown_user": "Bilinmeyen kullanıcı",
 		"blocked_user": "Engellenmiş kullanıcı",
 		"message": "Mesaj",
@@ -877,7 +877,7 @@
 		"state_friends": "Arkadaşlar",
 		"state_pending": "Beklemede",
 		"state_blocked": "Engellendi",
-		"no_friends_hint": "Limanı paylaşmak için birini davet edin."
+		"no_friends_hint": "Sohbet başlatmak için birini ekleyin."
 	},
 	"composer": {
 		"upload_to": "{{target}} hedefine yükle",
@@ -951,7 +951,7 @@
 		"filter_dms": "Doğrudan mesajlar",
 		"filter_channels": "Kanallar",
 		"filter_explore": "Herkese açıkları keşfet",
-		"empty_title": "Ufukta hiçbir şey yok",
+		"empty_title": "Sohbet bulunamadı",
 		"empty_query": "\"{{query}}\" için eşleşme bulunamadı. Başka bir sorgu deneyin veya herkese açık kanalları keşfedin.",
 		"empty_category": "Bu kategoride henüz sohbetiniz yok.",
 		"new_dm": "Yeni DM",
@@ -966,7 +966,7 @@
 		"hint_close": "kapat",
 		"shortcut": "Kısayol:",
 		"filter_bots": "Botlar",
-		"empty_hint": "Eşleşme bulunamadı. Başka bir kelime deneyin veya yazımı kontrol edin."
+		"empty_hint": "Başka bir kelime deneyin veya yazımı kontrol edin."
 	},
 	"calls": {
 		"nativeRequired": "Bu sunucudaki aramalar için yerel bir Cove uygulaması gerekir. Aramalara katılmak veya arama başlatmak için Cove masaüstü veya Android uygulamasını kullanın.",
@@ -1503,8 +1503,8 @@
 			"hour": "{{n}} sa önce",
 			"day": "{{n}} g önce"
 		},
-		"keysTitle": "Anahtarlarınız sizde kalır",
-		"keysHint": "Mesajlar bu cihazda mühürlenir. Onları orada da okumak için başka bir cihaz ekleyin."
+		"keysTitle": "Anahtarlar cihazlarınızda",
+		"keysHint": "Mesajlar bu cihazda şifrelenir. Onları orada da okumak için başka bir cihaz ekleyin."
 	},
 	"systemChat": {
 		"readOnly": "Bu otomatik bir hesaptır. Yanıtlar iletilmez."
@@ -1556,8 +1556,8 @@
 		"error": "Bu ayar değiştirilemedi."
 	},
 	"serverSelect": {
-		"title": "Bugün nereye gidiyoruz?",
-		"subtitle": "Limana girmek için sunucunuzun adresini girin.",
+		"title": "Bir sunucuya bağlanın",
+		"subtitle": "Devam etmek için sunucunuzun adresini girin.",
 		"address": "Sunucu adresi",
 		"placeholder": "https://chat.example.com",
 		"connect": "Bağlan",
@@ -2279,8 +2279,8 @@
 	"connection": {
 		"reconnecting": "Yeniden bağlanılıyor…",
 		"lost": "Bağlantı kesildi — yeniden bağlanılıyor…",
-		"offline_title": "Fener sönük",
-		"offline_hint": "Yeniden bağlanılıyor… Kaldığınız yerden devam edeceğiz."
+		"offline_title": "Çevrimdışısınız",
+		"offline_hint": "Otomatik olarak yeniden bağlanacağız."
 	},
 	"chat_search": {
 		"filters": "Arama filtreleri",
@@ -2395,8 +2395,8 @@
 	},
 	"notfound": {
 		"badge": "Yanlış dönüş",
-		"title": "Haritanın dışına yelken açtınız",
-		"body": "Bu sayfa hiçbir haritada yok. Sizi limana geri götürelim.",
+		"title": "Sayfa bulunamadı",
+		"body": "Bu sayfa mevcut değil veya taşınmış.",
 		"home": "Beni ana sayfaya götür",
 		"report": "Hata bildir",
 		"footer": "404 hatası",
