@@ -45,17 +45,32 @@ internal fun isolate(name: String): String = "⁨$name⁩"
 
 private fun whenLabel(at: Long): String = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(at))
 
-/** One tick = sent, two ticks = seen. Tapping them lists who has seen the message and when. */
+/**
+ * The status mark in the time row of one of the user's own messages: one check = sent, two = seen (direct messages and small
+ * groups with read receipts; [info] is null elsewhere, which always shows one check), a clock while it is being sent and an
+ * error mark when sending failed ([pending] = "sending" / "failed"). Coloured like the time. Tapping the checks lists who has
+ * seen the message and when (only when there is a seen list).
+ */
 @Composable
-fun SeenTicks(info: SeenLogic.Info, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun OwnStatus(info: SeenLogic.Info?, onClick: () -> Unit, modifier: Modifier = Modifier, pending: String? = null) {
     val c = CoveTheme.extendedColors
-    val seen = info.seenBy.isNotEmpty()
-    val label = t(if (seen) "Seen" else "Sent")
+    val tone = com.cove.chat.ui.components.LocalBubbleMeta.current ?: c.textMuted.copy(alpha = 0.7f)
+    if (pending != null) {
+        val failed = pending == "failed"
+        Icon(
+            if (failed) CoveStyledIcons.AlertCircle else CoveStyledIcons.Clock,
+            contentDescription = t(if (failed) "Couldn't send" else "Sending"),
+            tint = if (failed) MaterialTheme.colorScheme.error else tone,
+            modifier = modifier.size(12.dp)
+        )
+        return
+    }
+    val seen = info != null && info.seenBy.isNotEmpty()
     Icon(
         if (seen) CoveStyledIcons.CheckCheck else CoveStyledIcons.Check,
-        contentDescription = label,
-        tint = if (seen) c.tick else (com.cove.chat.ui.components.LocalBubbleMeta.current ?: c.textMuted.copy(alpha = 0.7f)),
-        modifier = modifier.size(12.dp).clickable(onClick = onClick)
+        contentDescription = t(if (seen) "Seen" else "Sent"),
+        tint = tone,
+        modifier = modifier.size(12.dp).then(if (info != null) Modifier.clickable(onClick = onClick) else Modifier)
     )
 }
 

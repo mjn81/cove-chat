@@ -131,7 +131,7 @@ fun PackShareCard(packId: String, modifier: Modifier = Modifier) {
         Column(Modifier.weight(1f)) {
             val p = pack
             Text(p?.name ?: if (failed) "This sticker pack isn't available." else "Loading…", color = c.textPrimary, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (p != null) Text("${p.itemCount} stickers", color = c.textMuted, style = CoveType.caption)
+            if (p != null) Text(com.cove.chat.ui.components.countOf(p.itemCount, "sticker"), color = c.textMuted, style = CoveType.caption)
         }
         if (pack != null) CoveButton(if (pack?.installed == true) "View" else "Add stickers", { open = true }, size = ButtonSize.Lg, variant = ButtonVariant.Secondary)
     }

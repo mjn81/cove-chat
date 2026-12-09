@@ -168,9 +168,6 @@ object Translations {
             { "تعذّرت دعوة ${it.groupValues[1]}: لم يقبلها خادمه." },
             { "Не удалось пригласить ${it.groupValues[1]}: их сервер не принял приглашение." },
             { "${it.groupValues[1]} davet edilemedi: sunucusu kabul etmedi." }),
-        p("Add (\\d+) (?:member|members)", { "افزودن ${it.groupValues[1]} عضو" }, { "إضافة ${it.groupValues[1]} أعضاء" },
-            { "Добавить ${it.groupValues[1]} ${ruPlural(it.groupValues[1], "участника", "участников", "участников")}" },
-            { "${it.groupValues[1]} üye ekle" }),
         p("Couldn't add (.+): (.+)", { "افزودن ${it.groupValues[1]} ممکن نبود: ${it.groupValues[2]}" }, { "تعذّرت إضافة ${it.groupValues[1]}: ${it.groupValues[2]}" },
             { "Не удалось добавить ${it.groupValues[1]}: ${it.groupValues[2]}" },
             { "${it.groupValues[1]} eklenemedi: ${it.groupValues[2]}" }),
@@ -189,17 +186,9 @@ object Translations {
         p("Sign (.+) out of your account\\?", { "${it.groupValues[1]} از حساب شما خارج شود؟" }, { "هل تريد تسجيل خروج ${it.groupValues[1]} من حسابك؟" },
             { "Выполнить выход из вашего аккаунта на устройстве «${it.groupValues[1]}»?" },
             { "${it.groupValues[1]} cihazının hesabınızdaki oturumu kapatılsın mı?" }),
-        p("(\\d+) members", { "${it.groupValues[1]} عضو" }, { "${it.groupValues[1]} أعضاء" },
-            { "${it.groupValues[1]} ${ruPlural(it.groupValues[1], "участник", "участника", "участников")}" },
-            { "${it.groupValues[1]} üye" }),
         p("(\\d+) in call", { "${it.groupValues[1]} نفر در تماس" }, { "${it.groupValues[1]} في المكالمة" },
             { "В звонке: ${it.groupValues[1]}" },
             { "Aramada ${it.groupValues[1]} kişi" }),
-        p("(Private|Public) · (\\d+) members",
-            { "${if (it.groupValues[1] == "Private") "خصوصی" else "عمومی"} · ${it.groupValues[2]} عضو" },
-            { "${if (it.groupValues[1] == "Private") "خاصة" else "عامة"} · ${it.groupValues[2]} أعضاء" },
-            { "${if (it.groupValues[1] == "Private") "Приватный" else "Публичный"} · ${it.groupValues[2]} ${ruPlural(it.groupValues[2], "участник", "участника", "участников")}" },
-            { "${if (it.groupValues[1] == "Private") "Özel" else "Herkese açık"} · ${it.groupValues[2]} üye" }),
         p("(OWNER|ADMIN|MEMBER) — (\\d+)", { "${word(it.groupValues[1], "fa")} — ${it.groupValues[2]}" }, { "${word(it.groupValues[1], "ar")} — ${it.groupValues[2]}" },
             { "${word(it.groupValues[1], "ru")} — ${it.groupValues[2]}" },
             { "${word(it.groupValues[1], "tr")} — ${it.groupValues[2]}" }),
@@ -263,7 +252,7 @@ object Translations {
             { "أرسل ${mapOf("photo" to "صورة", "file" to "ملفًا", "voice message" to "رسالة صوتية", "video message" to "رسالة فيديو")[it.groupValues[1]]}" },
             { mapOf("photo" to "Отправлено фото", "file" to "Отправлен файл", "voice message" to "Отправлено голосовое сообщение", "video message" to "Отправлено видеосообщение").getValue(it.groupValues[1]) },
             { mapOf("photo" to "Bir fotoğraf gönderdi", "file" to "Bir dosya gönderdi", "voice message" to "Bir sesli mesaj gönderdi", "video message" to "Bir video mesajı gönderdi").getValue(it.groupValues[1]) })
-    ) + BotsPatterns + Phase0Patterns + FederationPatterns + TypingPatterns + SeenPatterns + ChatPrefsPatterns + ReactionsPatterns + PinsPatterns + LinkPreviewPatterns + GifsPatterns + PollsPatterns + SlowModePatterns + ExportPatterns + OwnerUiPatterns
+    ) + CountPatterns + BotsPatterns + Phase0Patterns + FederationPatterns + TypingPatterns + SeenPatterns + ChatPrefsPatterns + ReactionsPatterns + PinsPatterns + LinkPreviewPatterns + GifsPatterns + PollsPatterns + SlowModePatterns + ExportPatterns + OwnerUiPatterns
 
     val fa: Map<String, String> = mapOf(
         "ADMIN" to "مدیر", "OWNER" to "مالک", "MEMBER" to "عضو",

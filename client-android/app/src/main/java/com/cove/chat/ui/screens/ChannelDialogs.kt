@@ -310,7 +310,7 @@ fun ChannelSettingsDialog(
                 Column(Modifier.weight(1f)) {
                     Text(channel.name, color = c.textPrimary, fontSize = CoveType.title.fontSize, fontWeight = FontWeight.Bold, maxLines = 1)
                     Text(
-                        (if (channel.isPrivate) "Private" else "Public") + " · ${channel.members.size} members",
+                        (if (channel.isPrivate) "Private" else "Public") + " · " + com.cove.chat.ui.components.countOf(channel.members.size, "member"),
                         color = c.textMuted, fontSize = CoveType.label.fontSize
                     )
                     if (channel.federatedDomain.isNotBlank()) RemoteBadge(channel.federatedDomain)

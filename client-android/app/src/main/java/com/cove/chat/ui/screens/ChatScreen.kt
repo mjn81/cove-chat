@@ -1047,7 +1047,7 @@ fun ChatScreen(
                             com.cove.chat.ui.components.SharedBadge(sharedWith)
                         }
                     }
-                    if (!isDm && !isSaved) Text("${channel?.members?.size ?: 0} members", color = c.textMuted, fontSize = CoveType.caption.fontSize, lineHeight = 1.2.em, maxLines = 1)
+                    if (!isDm && !isSaved) Text(com.cove.chat.ui.components.countOf(channel?.members?.size ?: 0, "member"), color = c.textMuted, fontSize = CoveType.caption.fontSize, lineHeight = 1.2.em, maxLines = 1)
                 }
                 }
                 CoveIconButton(CoveStyledIcons.Search, "Search", { searching = true }, size = 48.dp, iconSize = 22.dp)
@@ -1321,7 +1321,7 @@ fun ChatScreen(
 
         if (typingText.isNotEmpty()) TypingIndicatorRow(typingText)
         LinkPreviewChip(composerPreview.state, onDismiss = { composerPreview.dismiss() })
-        if (com.cove.chat.data.model.SlowModeLogic.isOn(channel) && channel?.isSystemChat != true) SlowModeHint(channel?.slowModeSeconds ?: 0, slowRemaining)
+        if (com.cove.chat.data.model.SlowModeLogic.isOn(channel) && channel?.isSystemChat != true) SlowModeHint(channel?.slowModeSeconds ?: 0, slowRemaining, exempt = com.cove.chat.data.model.SlowModeLogic.isExempt(myRole))
         pendingUpload?.let { u ->
             Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), contentAlignment = Alignment.Center) {
                 if (u.isImage) ImageUploadCard(u, onClose = { pendingUpload = null }) else FileUploadPill(u)
@@ -1701,6 +1701,8 @@ private fun MessageRow(
     // Delivery to the other server of a federated DM (own messages only): "delivered" is the tick at the
     // end of the last text line, "pending"/"failed" render as their own little row below the bubble.
     val delivery = deliveryDomain?.let { d -> m.delivery.takeIf { it.isNotBlank() }?.let { s -> d to s } }
+    // Every own message carries a sent / seen status mark, except where delivery to another server stands in for it.
+    val ownStatus = own && delivery == null
     val plainTextFlow = fileMeta == null && m.type != "invite" && m.type != "bot" && m.type != "sticker" && m.type != "poll" &&
         !(m.type == "text" && com.cove.chat.emoji.StickerLogic.parseShare(text) != null) &&
         com.cove.chat.data.remote.ApiStandard.isKnownMessageType(m.type) &&
@@ -1775,7 +1777,7 @@ private fun MessageRow(
                         highlightTerm = highlightTerm,
                         endBadge = when {
                             delivery?.second == "delivered" -> ({ Box(stay) { com.cove.chat.ui.components.DeliveryTick(delivery!!.first) } })
-                            seen != null -> ({ Box(stay) { SeenTicks(seen, onToggleSeen) } })
+                            ownStatus -> ({ Box(stay) { OwnStatus(seen, onToggleSeen) } })
                             else -> null
                         }
                     )
@@ -1818,7 +1820,8 @@ private fun MessageRow(
         val hasHeader = showName || m.replyToId != null
         val placement = when {
             bleed -> com.cove.chat.ui.components.MetaPlacement.None
-            claim == null && plainTextFlow && m.type == "text" -> com.cove.chat.ui.components.MetaPlacement.Flow
+            // A link preview card hangs under the text: the time and ticks go to the row under the card, not up on the text line.
+            claim == null && plainTextFlow && m.type == "text" && m.preview == null -> com.cove.chat.ui.components.MetaPlacement.Flow
             else -> com.cove.chat.ui.components.MetaPlacement.Row
         }
         val metaColor = if (claim == com.cove.chat.ui.components.BubbleClaim.Bare) c.textMuted else com.cove.chat.ui.components.bubbleMetaColor(c, own)
@@ -1830,7 +1833,7 @@ private fun MessageRow(
                 Text(com.cove.chat.ui.components.ltr(m.timeLabel()), color = tone, fontSize = 11.sp, maxLines = 1)
                 when {
                     delivery?.second == "delivered" -> com.cove.chat.ui.components.DeliveryTick(delivery.first)
-                    seen != null -> SeenTicks(seen, onToggleSeen)
+                    ownStatus -> OwnStatus(seen, onToggleSeen)
                 }
             }
         }
@@ -2009,7 +2012,7 @@ private fun MessageRow(
                     )
                 }
                 // Files, voice notes and the like have no text line to carry the ticks: they get a row of their own.
-                if (seen != null && !plainTextFlow) SeenTicks(seen, onToggleSeen, Modifier.padding(top = 2.dp).then(stay))
+                if (ownStatus && !plainTextFlow) OwnStatus(seen, onToggleSeen, Modifier.padding(top = 2.dp).then(stay))
                 if (seen != null) Box(stay) { SeenFooter(seen, seenName, seenExpanded, onToggleSeen, avatarOf = seenAvatar) }
                 ReactionChips(m.reactions, onToggleReaction, onShowWho)
             }

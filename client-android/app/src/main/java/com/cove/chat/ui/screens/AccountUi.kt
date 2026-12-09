@@ -57,6 +57,7 @@ import com.cove.chat.ui.components.ButtonVariant
 import com.cove.chat.ui.components.CoveButton
 import com.cove.chat.ui.components.Text
 import com.cove.chat.ui.components.UserAvatar
+import androidx.compose.foundation.layout.offset
 import com.cove.chat.ui.theme.CoveShapes
 import com.cove.chat.ui.theme.CoveTheme
 import com.cove.chat.ui.theme.CoveType
@@ -215,22 +216,29 @@ internal fun UnsavedStrip(saving: Boolean, onReset: () -> Unit, onSave: () -> Un
 }
 
 /**
- * The page header: a short banner with a small "Banner colour" chip in its corner, the avatar overlapping its bottom edge
- * with the name and @username beside it, and, only with two or more photos, a compact thumbnail row.
- * Tapping the avatar changes the photo; the small badges on it view and remove it.
+ * The page header, one card (web `account-tab.tsx`): the banner is its top with a small "Banner colour" chip in the corner,
+ * the 80dp avatar overlaps the banner's bottom edge with a 3dp cut-out ring in the card colour and a small camera badge at
+ * its bottom-end corner, and the name and "@username · server" sit beside it under the banner edge. Below the card, only with
+ * two or more photos, a compact thumbnail row. Tapping the avatar changes the photo; the small badge on its top corner views
+ * it and the one on its start corner removes it.
  */
 @Composable
 internal fun AccountHeader(
     userId: String, name: String, avatarId: String?, bannerColor: Color,
     gallery: List<String>, busy: Boolean, canAdd: Boolean,
     onBanner: () -> Unit, onAvatar: () -> Unit, onView: () -> Unit, onRemove: () -> Unit,
-    onPhoto: (String) -> Unit, onAdd: () -> Unit
+    onPhoto: (String) -> Unit, onAdd: () -> Unit,
+    domain: String? = null
 ) {
     val c = CoveTheme.extendedColors
     val scheme = MaterialTheme.colorScheme
+    val card = c.card
     Column(Modifier.fillMaxWidth()) {
-        Box(Modifier.fillMaxWidth().height(AvatarOverlap.total)) {
-            Box(Modifier.fillMaxWidth().height(AvatarOverlap.banner).clip(CoveShapes.md).background(bannerColor).clickable(onClick = onBanner)) {
+        Box(
+            Modifier.fillMaxWidth().height(AvatarOverlap.total).clip(CoveShapes.lg).background(card)
+                .border(1.dp, c.border.copy(alpha = 0.6f), CoveShapes.lg)
+        ) {
+            Box(Modifier.fillMaxWidth().height(AvatarOverlap.banner).background(bannerColor).clickable(onClick = onBanner)) {
                 Row(
                     Modifier.align(Alignment.TopEnd).padding(Spacing.sm).clip(CoveShapes.sm).background(Color.Black.copy(alpha = 0.4f))
                         .padding(horizontal = Spacing.sm, vertical = 3.dp),
@@ -241,12 +249,14 @@ internal fun AccountHeader(
                 }
             }
             Row(
-                Modifier.align(Alignment.BottomStart).fillMaxWidth().height(AvatarOverlap.rowHeight).padding(horizontal = Spacing.md),
-                verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(Spacing.md)
+                Modifier.align(Alignment.BottomStart).fillMaxWidth().height(AvatarOverlap.rowHeight).padding(horizontal = Spacing.lg),
+                verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(Spacing.lg)
             ) {
                 Box(Modifier.size(AvatarOverlap.ring)) {
+                    // The ring is the card colour, so the avatar reads as cut out of the banner.
                     Box(
-                        Modifier.size(AvatarOverlap.ring).clip(CircleShape).background(scheme.background).clickable(enabled = !busy, onClick = onAvatar),
+                        Modifier.size(AvatarOverlap.ring).clip(CircleShape).background(card).padding(AvatarOverlap.ringWidth).clip(CircleShape)
+                            .clickable(enabled = !busy, onClick = onAvatar),
                         contentAlignment = Alignment.Center
                     ) {
                         UserAvatar(userId, size = AvatarOverlap.avatar, avatarId = avatarId)
@@ -254,21 +264,26 @@ internal fun AccountHeader(
                             Box(Modifier.size(AvatarOverlap.avatar).clip(CircleShape).background(Color.Black.copy(alpha = 0.6f)), contentAlignment = Alignment.Center) {
                                 CircularProgressIndicator(strokeWidth = 2.dp, color = Color.White, modifier = Modifier.size(22.dp))
                             }
-                        } else if (avatarId == null) {
-                            Box(Modifier.size(AvatarOverlap.avatar).clip(CircleShape).background(Color.Black.copy(alpha = 0.4f)), contentAlignment = Alignment.Center) {
-                                Icon(CoveStyledIcons.Camera, com.cove.chat.ui.components.t("Change photo"), tint = Color.White, modifier = Modifier.size(22.dp))
-                            }
                         }
                     }
+                    // Camera badge: nothing is drawn over the picture itself.
+                    if (!busy) Box(
+                        Modifier.align(Alignment.BottomEnd).offset(x = 2.dp, y = 2.dp).size(AvatarOverlap.badge).clip(CircleShape).background(card)
+                            .padding(AvatarOverlap.ringWidth).clip(CircleShape).background(scheme.secondary),
+                        contentAlignment = Alignment.Center
+                    ) { Icon(CoveStyledIcons.Camera, com.cove.chat.ui.components.t("Change photo"), tint = scheme.onSecondary, modifier = Modifier.size(13.dp)) }
                     if (avatarId != null && !busy) {
                         AvatarBadge(CoveStyledIcons.Maximize, com.cove.chat.ui.components.t("View photo"), scheme.surface, Color.White, Modifier.align(Alignment.TopEnd), onView, overlay = true)
-                        AvatarBadge(CoveStyledIcons.Trash, com.cove.chat.ui.components.t("Remove photo"), scheme.error, scheme.onError, Modifier.align(Alignment.BottomEnd), onRemove)
+                        AvatarBadge(CoveStyledIcons.Trash, com.cove.chat.ui.components.t("Remove photo"), scheme.error, scheme.onError, Modifier.align(Alignment.TopStart), onRemove)
                     }
                 }
                 // Starts just below the banner edge so the text never straddles it.
                 Column(Modifier.weight(1f).padding(top = AvatarOverlap.nameTop)) {
                     Text(name, color = c.textPrimary, fontSize = CoveType.title.fontSize, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(com.cove.chat.ui.components.ltr("@$name"), color = c.textMuted, fontSize = CoveType.label.fontSize, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        com.cove.chat.ui.components.ltr("@$name" + if (!domain.isNullOrBlank()) " · $domain" else ""),
+                        color = c.textMuted, fontSize = CoveType.label.fontSize, maxLines = 1, overflow = TextOverflow.Ellipsis
+                    )
                 }
             }
         }
@@ -307,16 +322,20 @@ private fun AvatarBadge(icon: ImageVector, description: String, background: Colo
 }
 
 internal object AvatarOverlap {
-    val avatar = 64.dp
-    /** Avatar plus its 4dp ring. */
-    val ring = 72.dp
-    val banner = 80.dp
+    /** The avatar with its ring: 80dp, the ring 3dp of it. */
+    val ring = 80.dp
+    val ringWidth = 3.dp
+    val avatar = ring - ringWidth * 2
+    /** The camera badge, ring included. */
+    val badge = 28.dp
+    val banner = 96.dp
     /** The avatar overlaps the banner's bottom edge by half its height. */
     private val overlap = ring / 2
-    val rowHeight = ring / 2 + 4.dp + 46.dp
+    /** Avatar row: the lower half of the avatar plus 16dp under it. */
+    val rowHeight = ring / 2 + 16.dp + 4.dp
     val total = banner - overlap + rowHeight
     /** Distance from the top of the avatar row to just under the banner edge. */
-    val nameTop = overlap + 4.dp
+    val nameTop = overlap + 6.dp
 }
 
 /** The banner colour picker, opened from the chip in the banner corner. */

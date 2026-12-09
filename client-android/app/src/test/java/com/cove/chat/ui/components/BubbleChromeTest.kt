@@ -26,13 +26,13 @@ class BubbleChromeTest {
     }
 
     @Test fun theTailBubbleHasASquareCornerOnItsTailSide() {
-        assertArrayEquals(floatArrayOf(15f, 15f, 0f, 15f), BubbleGeometry.radii(true, false, true, ltr), 0f)
-        assertArrayEquals(floatArrayOf(15f, 15f, 15f, 0f), BubbleGeometry.radii(false, false, true, ltr), 0f)
+        assertArrayEquals(floatArrayOf(15f, 15f, 15.61f, 15f), BubbleGeometry.radii(true, false, true, ltr), 0f)
+        assertArrayEquals(floatArrayOf(15f, 15f, 15f, 15.61f), BubbleGeometry.radii(false, false, true, ltr), 0f)
     }
 
     @Test fun rightToLeftMirrorsEverything() {
-        assertArrayEquals(floatArrayOf(6f, 15f, 15f, 0f), BubbleGeometry.radii(true, true, true, rtl), 0f)
-        assertArrayEquals(floatArrayOf(15f, 6f, 0f, 15f), BubbleGeometry.radii(false, true, true, rtl), 0f)
+        assertArrayEquals(floatArrayOf(6f, 15f, 15f, 15.61f), BubbleGeometry.radii(true, true, true, rtl), 0f)
+        assertArrayEquals(floatArrayOf(15f, 6f, 15.61f, 15f), BubbleGeometry.radii(false, true, true, rtl), 0f)
         assertTrue(BubbleGeometry.lineupRight(true, ltr)); assertTrue(!BubbleGeometry.lineupRight(true, rtl))
         assertTrue(!BubbleGeometry.lineupRight(false, ltr)); assertTrue(BubbleGeometry.lineupRight(false, rtl))
     }

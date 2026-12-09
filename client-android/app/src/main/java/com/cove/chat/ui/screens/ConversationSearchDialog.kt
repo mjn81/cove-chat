@@ -359,7 +359,7 @@ fun ConversationSearchDialog(
                     items(groups, key = { "ch-" + it.id }) { ch ->
                         CoveListRow(
                             title = if (ch.isSaved) ch.displayName(me) else ch.name,
-                            subtitle = if (ch.isSaved) "" else ch.description.ifBlank { "${ch.members.size} members" },
+                            subtitle = if (ch.isSaved) "" else ch.description.ifBlank { com.cove.chat.ui.components.countOf(ch.members.size, "member") },
                             titleIcon = if (ch.isSaved) CoveStyledIcons.Bookmark else CoveStyledIcons.Hash, titleIconTint = c.textMuted,
                             compact = true, onClick = { onOpenChannel(ch) },
                             contentPadding = PaddingValues(horizontal = Spacing.md, vertical = Spacing.sm),
@@ -372,7 +372,7 @@ fun ConversationSearchDialog(
                     item { SectionHeader("Public Channels", loading = exploring) }
                     items(publicExplore, key = { "ex-" + it.id }) { ch ->
                         CoveListRow(
-                            title = ch.name, subtitle = ch.description.ifBlank { "${ch.memberCount} members" },
+                            title = ch.name, subtitle = ch.description.ifBlank { com.cove.chat.ui.components.countOf(ch.memberCount, "member") },
                             titleIcon = CoveStyledIcons.Compass, titleIconTint = MaterialTheme.colorScheme.primary,
                             compact = true, onClick = { join(ch) },
                             contentPadding = PaddingValues(horizontal = Spacing.md, vertical = Spacing.sm),

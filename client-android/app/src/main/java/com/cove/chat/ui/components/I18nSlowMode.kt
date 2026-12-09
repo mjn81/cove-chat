@@ -88,6 +88,14 @@ private fun unitOf(token: String): String = when (token.first()) { 's' -> "secon
 
 /** The composer hint ("Slow mode: 30s") and the refusal toast ("Slow mode is on: wait 30 seconds before sending again"). */
 internal val SlowModePatterns = listOf(
+    // What owners and admins see instead of the countdown (web `slowMode.hint_exempt`).
+    localizedPattern(
+        Regex("Slow mode: (\\d+)([smh]) · you are exempt as an admin"),
+        { "حالت آهسته: ${slowUnit("fa", it.groupValues[1], unitOf(it.groupValues[2]))} · به‌عنوان مدیر از آن معاف هستید" },
+        { "الوضع البطيء: ${slowUnit("ar", it.groupValues[1], unitOf(it.groupValues[2]))} · أنت معفى منه بصفتك مشرفًا" },
+        { "Медленный режим: ${slowUnit("ru", it.groupValues[1], unitOf(it.groupValues[2]))} · вы освобождены от него как администратор" },
+        { "Yavaş mod: ${slowUnit("tr", it.groupValues[1], unitOf(it.groupValues[2]))} · yönetici olduğunuz için muafsınız" }
+    ),
     localizedPattern(
         Regex("Slow mode: (\\d+)([smh])"),
         { "حالت آهسته: ${slowUnit("fa", it.groupValues[1], unitOf(it.groupValues[2]))}" },
