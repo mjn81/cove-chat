@@ -98,6 +98,8 @@ var schema = []Setting{
 		get: func(c *Config) any { return c.Bots.Creation }},
 	{Key: "bots.max_per_user", Group: "bots", Type: "int", Min: 1, Max: 50,
 		get: func(c *Config) any { return c.Bots.MaxPerUser }},
+	{Key: "bots.max_sub_bots_per_bot", Group: "bots", Type: "int", Min: 0, Max: 50,
+		get: func(c *Config) any { return c.Bots.MaxSubBotsPerBot }},
 	{Key: "bots.webhook_allow_private", Group: "bots", Type: "bool", OwnerOnly: true,
 		get: func(c *Config) any { return c.Bots.WebhookAllowPrivate }},
 	{Key: "bots.rate_limit_rps", Group: "bots", Type: "int", Min: 1, Max: 500,

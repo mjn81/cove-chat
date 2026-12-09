@@ -195,5 +195,6 @@ mode = "open"
 # enabled = true                # false: the whole Bot API (management, bot endpoints, gateway, webhooks) is off
 # creation = "admins"           # who may create bots: "admins" (default), "users" or "disabled"
 # max_per_user = 5              # bots one account may own
+# max_sub_bots_per_bot = 5      # sub-bots one bot may create through the Bot API; 0 turns sub-bots off
 # webhook_allow_private = false # true lets webhooks reach private networks (owner only; off prevents server-side request forgery)
 # rate_limit_rps = 25           # requests per second per bot token

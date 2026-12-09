@@ -11,6 +11,7 @@ import { useAuthStore } from '@/store/store';
 import { useGetBots } from '../hooks/use-bots';
 import type { Bot, CreateBotResponse } from '../types/bots.types';
 import { BotBadge } from './bot-badge';
+import { groupBots } from '../utils/sub-bots';
 import { BotSecretDialog } from './bot-secret-dialog';
 import { CreateBotDialog } from './create-bot-dialog';
 import { ManageBotDialog } from './manage-bot-dialog';
@@ -25,6 +26,27 @@ function statusLine(bot: Bot, t: Translate): string {
 		t('bots.list.installs', { count: bot.install_count }),
 	];
 	return parts.join(' · ');
+}
+
+function BotRow({ bot, onManage }: { bot: Bot; onManage: (bot: Bot) => void }) {
+	const { t } = useTranslation();
+	return (
+		<ListRow
+			leading={<Avatar userId={bot.id} avatarId={bot.avatar_id} size={36} />}
+			title={
+				<span className="flex items-center gap-2">
+					<span className="truncate">{bot.username}</span>
+					<BotBadge parent={bot.parent_username} />
+				</span>
+			}
+			subtitle={statusLine(bot, t)}
+			trailing={
+				<Button size="sm" variant="secondary" onClick={() => onManage(bot)}>
+					{t('bots.list.manage')}
+				</Button>
+			}
+		/>
+	);
 }
 
 /** Settings > Bots: create and manage the bots you own (server admins can list every bot on the server). */
@@ -57,7 +79,7 @@ export function BotsTab() {
 				</Button>
 				{data && data.enabled && !data.can_create && (
 					<p className="text-xs text-muted-foreground">
-						{data.items.length >= data.max_per_user && !all
+						{data.items.filter((b) => !b.parent_bot_id).length >= data.max_per_user && !all
 							? t('bots.list.limit_reached', { count: data.max_per_user })
 							: t('bots.list.cannot_create')}
 					</p>
@@ -77,24 +99,21 @@ export function BotsTab() {
 					<p className="text-sm">{t('bots.list.empty')}</p>
 				</div>
 			)}
-			<div className="space-y-1">
-				{data?.items.map((bot) => (
-					<ListRow
-						key={bot.id}
-						leading={<Avatar userId={bot.id} avatarId={bot.avatar_id} size={36} />}
-						title={
-							<span className="flex items-center gap-2">
-								<span className="truncate">{bot.username}</span>
-								<BotBadge />
-							</span>
-						}
-						subtitle={statusLine(bot, t)}
-						trailing={
-							<Button size="sm" variant="secondary" onClick={() => setManaging(bot)}>
-								{t('bots.list.manage')}
-							</Button>
-						}
-					/>
+			<div className="space-y-3" data-testid="bots-list">
+				{groupBots(data?.items ?? []).map(({ bot, subs }) => (
+					<div key={bot.id} className="space-y-1" data-testid={`bot-group-${bot.username}`}>
+						<BotRow bot={bot} onManage={setManaging} />
+						{subs.length > 0 && (
+							<div className="ms-6 space-y-1 border-s border-border ps-3">
+								<p className="px-1 pt-1 text-xs font-medium text-muted-foreground">
+									{t('bots.list.sub_bots', { count: subs.length })}
+								</p>
+								{subs.map((sub) => (
+									<BotRow key={sub.id} bot={sub} onManage={setManaging} />
+								))}
+							</div>
+						)}
+					</div>
 				))}
 			</div>
 

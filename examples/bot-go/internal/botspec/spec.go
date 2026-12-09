@@ -7,7 +7,7 @@ package botspec
 const Name = "covebot"
 
 // Description is shown in Explore and in the bot settings.
-const Description = "Sample bot: /ping, /roll, /poll, /counter, /menu and /help."
+const Description = "Sample bot: /ping, /roll, /poll, /counter, /menu, /spawn and /help."
 
 // WelcomeMarker starts every welcome message so the seed can tell it has already posted one.
 const WelcomeMarker = "Welcome to the Cove bot lab"
@@ -25,6 +25,9 @@ var Commands = map[string]any{"commands": []map[string]any{
 	}}},
 	{"name": "counter", "description": "A message with a +1 button"},
 	{"name": "menu", "description": "Show the bot's action menu in this channel"},
+	{"name": "spawn", "description": "Create a sub-bot (a bot of its own, tagged \"via\" this bot)", "options": []map[string]any{{
+		"name": "name", "description": "Username for the new bot (2-32 lowercase letters, digits, _ . -)", "type": "string", "required": true,
+	}}},
 }}
 
 // Menu is the body of PUT /api/bots/me/channels/{id}/keyboard.

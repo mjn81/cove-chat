@@ -161,7 +161,8 @@ fun ChatListItem(
             onLongClick = { menu = true },
             titleBadge = when {
                 ch.isFederated -> ({ com.cove.chat.ui.components.RemoteBadge(ch.federatedDomain) })
-                ch.isDirectMessage && ch.members.any { it != me && ch.memberBots[it] == true } -> ({ com.cove.chat.ui.components.BotBadge() })
+                ch.isDirectMessage && ch.members.any { it != me && ch.memberBots[it] == true } ->
+                    ({ com.cove.chat.ui.components.BotBadge(parent = ch.members.firstOrNull { it != me && ch.memberBots[it] == true }?.let { ch.memberBotParents[it] }) })
                 else -> null
             },
             titleIcon = if (muted) CoveStyledIcons.BellOff else null,

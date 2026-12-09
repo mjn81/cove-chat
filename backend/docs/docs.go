@@ -3540,6 +3540,382 @@ const docTemplate = `{
                 }
             }
         },
+        "/api/bots/me/sub-bots": {
+            "get": {
+                "security": [
+                    {
+                        "BotAuth": []
+                    }
+                ],
+                "description": "Paged (` + "`" + `{items, next_cursor}` + "`" + `), oldest first. ` + "`" + `can_create` + "`" + ` says whether another sub-bot may be created now.\n**Access:** Bot.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "bot-api"
+                ],
+                "summary": "List my sub-bots",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Page size (1-100, default 50)",
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Opaque cursor",
+                        "name": "cursor",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.BotPageResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BotAuth": []
+                    }
+                ],
+                "description": "A bot creates a bot of its own. The sub-bot is owned by the parent's human owner (it shows in their\nBots settings under the parent), records ` + "`" + `parent_bot_id` + "`" + `, and counts toward ` + "`" + `bots.max_sub_bots_per_bot` + "`" + `\n(default 5; 0 switches sub-bots off, answering 409 ` + "`" + `sub_bot_limit` + "`" + `). A sub-bot cannot create bots\n(403 ` + "`" + `sub_bot_nesting` + "`" + `). The token is returned **once**. A positive limit also lets a bot owned by a\nnon-admin create sub-bots when bot creation is restricted to admins.\n**Access:** Bot (` + "`" + `Authorization: Bot \u003ctoken\u003e` + "`" + `).",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "bot-api"
+                ],
+                "summary": "Create a sub-bot",
+                "parameters": [
+                    {
+                        "description": "Sub-bot",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.CreateSubBotRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.CreateBotResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/bots/me/sub-bots/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "BotAuth": []
+                    }
+                ],
+                "description": "**Access:** Bot; only its own sub-bots (anything else answers 404).",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "bot-api"
+                ],
+                "summary": "Get a sub-bot",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Sub-bot ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.BotResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "BotAuth": []
+                    }
+                ],
+                "description": "Removes one of the bot's own sub-bots with its installs, commands and keyboards, and closes its\nconnections. Messages it sent stay in the history.\n**Access:** Bot; only its own sub-bots (anything else answers 404).",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "bot-api"
+                ],
+                "summary": "Delete a sub-bot",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Sub-bot ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.StatusResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "patch": {
+                "security": [
+                    {
+                        "BotAuth": []
+                    }
+                ],
+                "description": "Changes the description and avatar of one of the bot's own sub-bots.\n**Access:** Bot; only its own sub-bots (anything else answers 404).",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "bot-api"
+                ],
+                "summary": "Update a sub-bot",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Sub-bot ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Changes",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.UpdateSubBotRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.BotResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/bots/me/sub-bots/{id}/token": {
+            "post": {
+                "security": [
+                    {
+                        "BotAuth": []
+                    }
+                ],
+                "description": "Issues a new token (returned once) and invalidates the old one immediately; the sub-bot's open\ngateway connections are closed.\n**Access:** Bot; only its own sub-bots (anything else answers 404).",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "bot-api"
+                ],
+                "summary": "Regenerate a sub-bot's token",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Sub-bot ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.BotTokenResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/api/bots/{id}": {
             "get": {
                 "security": [
@@ -6629,6 +7005,186 @@ const docTemplate = `{
                     },
                     "500": {
                         "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/gifs/search": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Like trending, for the search words in ` + "`" + `q` + "`" + ` (at most 50 characters; the server never logs them). An empty ` + "`" + `q` + "`" + ` is trending.\n**Access:** Authenticated.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "gifs"
+                ],
+                "summary": "Search GIFs",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Search words",
+                        "name": "q",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Cursor from the previous page's ` + "`" + `next` + "`" + `",
+                        "name": "pos",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Page size, default 24, at most 48",
+                        "name": "limit",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.GifListResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "The feature is switched off on this server",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "502": {
+                        "description": "Bad Gateway",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/gifs/trending": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Optional, OFF by default (config ` + "`" + `[gifs] enabled` + "`" + `; advertised as ` + "`" + `gifs` + "`" + ` in /api/server-info). The server asks the GIF\nprovider on the user's behalf, so the provider sees the server's address and never the user's. Results are cached for\ntwo minutes and rate limited per account. **Access:** Authenticated.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "gifs"
+                ],
+                "summary": "Trending GIFs",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Cursor from the previous page's ` + "`" + `next` + "`" + `",
+                        "name": "pos",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Page size, default 24, at most 48",
+                        "name": "limit",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.GifListResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "The feature is switched off on this server",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "502": {
+                        "description": "Bad Gateway",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/gifs/{id}/media": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Returns the bytes of one GIF: ` + "`" + `kind=preview` + "`" + ` is a small animated rendition for the picker grid, ` + "`" + `kind=full` + "`" + ` the GIF to send as an\nattachment (at most 4 MiB). Only the provider's own media hosts are ever contacted, never a private address, with no\nredirects; the answer is verified to be an image and cached in memory for ten minutes. **Access:** Authenticated.",
+                "produces": [
+                    "image/gif",
+                    "image/webp"
+                ],
+                "tags": [
+                    "gifs"
+                ],
+                "summary": "GIF media through the proxy",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "GIF id from a listing",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "preview (default) or full",
+                        "name": "kind",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "file"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "502": {
+                        "description": "Bad Gateway",
                         "schema": {
                             "$ref": "#/definitions/internal_api.ErrorResponse"
                         }
@@ -10346,6 +10902,10 @@ const docTemplate = `{
                 "max_per_user": {
                     "type": "integer"
                 },
+                "max_sub_bots_per_bot": {
+                    "description": "MaxSubBots is bots.max_sub_bots_per_bot (0 means sub-bots are off).",
+                    "type": "integer"
+                },
                 "next_cursor": {
                     "type": "string"
                 }
@@ -10383,8 +10943,19 @@ const docTemplate = `{
                 "owner_id": {
                     "type": "string"
                 },
+                "parent_bot_id": {
+                    "description": "ParentBotID and ParentUsername are set on a sub-bot (a bot created by another bot); clients show \"via @parent\".",
+                    "type": "string"
+                },
+                "parent_username": {
+                    "type": "string"
+                },
                 "public": {
                     "type": "boolean"
+                },
+                "sub_bot_count": {
+                    "description": "SubBotCount is how many sub-bots this bot has created (deleting the bot deletes them too).",
+                    "type": "integer"
                 },
                 "username": {
                     "type": "string",
@@ -10691,6 +11262,13 @@ const docTemplate = `{
                         "type": "string"
                     }
                 },
+                "member_bot_parents": {
+                    "description": "MemberBotParents maps a sub-bot member's id to the username of the bot that created it (clients show \"via @parent\").",
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    }
+                },
                 "member_bots": {
                     "description": "MemberBots flags bot accounts among the members (clients show a BOT badge).",
                     "type": "object",
@@ -10832,6 +11410,9 @@ const docTemplate = `{
                     "type": "boolean"
                 },
                 "bots.max_per_user": {
+                    "type": "integer"
+                },
+                "bots.max_sub_bots_per_bot": {
                     "type": "integer"
                 },
                 "bots.rate_limit_rps": {
@@ -11169,6 +11750,25 @@ const docTemplate = `{
                 }
             }
         },
+        "internal_api.CreateSubBotRequest": {
+            "type": "object",
+            "properties": {
+                "avatar_id": {
+                    "description": "AvatarID is an optional uploaded file of the parent's owner or the parent.",
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "username": {
+                    "type": "string",
+                    "example": "helperbot"
+                }
+            }
+        },
         "internal_api.CustomEmojiListResponse": {
             "type": "object",
             "properties": {
@@ -11470,6 +12070,55 @@ const docTemplate = `{
                 "domain": {
                     "type": "string",
                     "example": "chat.example.org"
+                }
+            }
+        },
+        "internal_api.GifInfo": {
+            "type": "object",
+            "properties": {
+                "attribution": {
+                    "description": "Attribution is the credit line the provider's terms require next to its content.",
+                    "type": "string",
+                    "example": "Powered by GIPHY"
+                },
+                "provider": {
+                    "description": "Provider is the GIF source id (\"giphy\").",
+                    "type": "string",
+                    "example": "giphy"
+                }
+            }
+        },
+        "internal_api.GifListResponse": {
+            "type": "object",
+            "properties": {
+                "next": {
+                    "description": "Next is the cursor for the following page (pass it as pos); empty on the last page.",
+                    "type": "string"
+                },
+                "results": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_api.GifResult"
+                    }
+                }
+            }
+        },
+        "internal_api.GifResult": {
+            "type": "object",
+            "properties": {
+                "height": {
+                    "type": "integer"
+                },
+                "id": {
+                    "type": "string",
+                    "example": "xT9IgzoKnwFNmISR8I"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "width": {
+                    "description": "Width and Height are the full rendition's size in pixels (0 = unknown).",
+                    "type": "integer"
                 }
             }
         },
@@ -12638,10 +13287,23 @@ const docTemplate = `{
                     "description": "FederationDomain is this server's name towards other servers (users' addresses are name@domain). Absent while\nfederation is off.",
                     "type": "string"
                 },
+                "gifs": {
+                    "description": "Gifs is present when the GIF picker is enabled (config [gifs]): the picker button is shown only then. Additive.",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/internal_api.GifInfo"
+                        }
+                    ]
+                },
                 "link_preview": {
                     "description": "LinkPreview is true when POST /api/link-preview is enabled. Off by default: enabling it means the server sees the\nURLs people preview. Additive.",
                     "type": "boolean",
                     "example": false
+                },
+                "max_file_size_mb": {
+                    "description": "MaxFileSizeMB is the largest upload the server accepts, in MiB (config [server] max_file_size_mb). Additive.",
+                    "type": "integer",
+                    "example": 100
                 },
                 "needs_owner": {
                     "description": "NeedsOwner is true on a fresh server: the next account created becomes the owner.",
@@ -13088,6 +13750,17 @@ const docTemplate = `{
                 }
             }
         },
+        "internal_api.UpdateSubBotRequest": {
+            "type": "object",
+            "properties": {
+                "avatar_id": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                }
+            }
+        },
         "internal_api.UpdateUploadInfo": {
             "type": "object",
             "properties": {
@@ -13286,6 +13959,13 @@ const docTemplate = `{
                 },
                 "last_read_at": {
                     "description": "LastReadAt is only filled in on the member list of a direct message or small group (up to 20 members, this\nserver only): when that member last read the chat. It is left out for the caller, for members who turned read\nreceipts off or who have a block with the caller in either direction, and for everyone when the caller turned them off.",
+                    "type": "string"
+                },
+                "parent_bot_id": {
+                    "description": "ParentBotID and ParentUsername are set on a sub-bot (a bot created by another bot); clients show \"via @parent\".",
+                    "type": "string"
+                },
+                "parent_username": {
                     "type": "string"
                 },
                 "send_read_receipts": {

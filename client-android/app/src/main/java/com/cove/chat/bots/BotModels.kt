@@ -55,6 +55,11 @@ data class Bot(
     val description: String = "",
     @SerialName("avatar_id") val avatarId: String? = null,
     @SerialName("owner_id") val ownerId: String = "",
+    /** Set on a sub-bot (created by another bot): the parent's id and username. */
+    @SerialName("parent_bot_id") val parentBotId: String? = null,
+    @SerialName("parent_username") val parentUsername: String? = null,
+    /** How many sub-bots this bot created; deleting the bot deletes them too. */
+    @SerialName("sub_bot_count") val subBotCount: Int = 0,
     val public: Boolean = false,
     val disabled: Boolean = false,
     @SerialName("webhook_url") val webhookUrl: String? = null,
@@ -71,6 +76,7 @@ data class BotPage(
     @SerialName("next_cursor") val nextCursor: String? = null,
     @SerialName("can_create") val canCreate: Boolean = false,
     @SerialName("max_per_user") val maxPerUser: Int = 0,
+    @SerialName("max_sub_bots_per_bot") val maxSubBots: Int = 0,
     val enabled: Boolean = true
 )
 

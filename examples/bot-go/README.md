@@ -14,6 +14,10 @@ COVE_URL=https://chat.example.com COVE_BOT_TOKEN='<id>.<secret>' go run .
 
 4. In the channel type `/ping`, `/roll`, `/counter` or `/menu`, or mention the bot with `@yourbot`.
 
+## Sub-bots: `/spawn <name>`
+
+`/spawn pingbot2` makes the bot create a **sub-bot** through `POST /api/bots/me/sub-bots` and reply with its username (the reply never contains the token). The server returns the sub-bot's token once; the example stores it in `.subbots.local` (owner-only, git-ignored) next to the program. A sub-bot belongs to the same person, shows **BOT via @covebot** everywhere, counts toward `bots.max_sub_bots_per_bot` (default 5; 0 turns sub-bots off) and cannot create bots itself. If you rotate or lose a token, `POST /api/bots/me/sub-bots/{id}/token` issues a new one. See the sub-bots section of [docs/bots-api.md](../../docs/bots-api.md).
+
 ## Local dev: seed and run
 
 ```bash

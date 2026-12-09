@@ -138,6 +138,12 @@ func TestBots_WebhookSecretOnCreateAndRotate(t *testing.T) {
 // botRoutes is every route of the Bot tier; they must reject anything but a bot token.
 var botRoutes = []struct{ method, path string }{
 	{"GET", "/api/bots/me"},
+	{"POST", "/api/bots/me/sub-bots"},
+	{"GET", "/api/bots/me/sub-bots"},
+	{"GET", "/api/bots/me/sub-bots/x"},
+	{"PATCH", "/api/bots/me/sub-bots/x"},
+	{"DELETE", "/api/bots/me/sub-bots/x"},
+	{"POST", "/api/bots/me/sub-bots/x/token"},
 	{"GET", "/api/bots/me/commands"},
 	{"PUT", "/api/bots/me/commands"},
 	{"DELETE", "/api/bots/me/commands/x"},

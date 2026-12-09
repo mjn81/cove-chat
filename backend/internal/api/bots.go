@@ -39,6 +39,12 @@ func (h *Handler) botView(b *models.Bot, u *models.User, private bool) BotRespon
 		ID: b.ID, Username: u.Username, Description: b.Description, AvatarID: u.AvatarID, OwnerID: b.OwnerID,
 		Public: b.Public, Disabled: b.Disabled, CreatedAt: b.CreatedAt,
 	}
+	resp.ParentBotID, resp.ParentUsername = h.parentOf(u)
+	if resp.ParentBotID == "" {
+		if subs, err := h.Store.ListSubBots(b.ID); err == nil {
+			resp.SubBotCount = len(subs)
+		}
+	}
 	if private {
 		resp.WebhookURL = b.WebhookURL
 	}
@@ -205,8 +211,14 @@ func (h *Handler) ListBots(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	mine, _ := h.Store.ListBotsByOwner(caller.ID)
+	own := 0
+	for _, b := range mine {
+		if b.ParentBotID == "" { // sub-bots do not count toward the person's own cap
+			own++
+		}
+	}
 	cfg := h.botSettings()
-	canCreate := h.mayCreateBots(caller) && len(mine) < cfg.MaxPerUser
+	canCreate := h.mayCreateBots(caller) && own < cfg.MaxPerUser
 	items := make([]BotResponse, 0, len(list))
 	for _, b := range list {
 		if u, err := h.Store.GetUser(b.ID); err == nil {
@@ -410,24 +422,15 @@ func (h *Handler) UpdateBot(w http.ResponseWriter, r *http.Request) {
 //	@Failure     500 {object} ErrorResponse
 //	@Router      /api/bots/{id} [delete]
 func (h *Handler) DeleteBot(w http.ResponseWriter, r *http.Request) {
-	caller, b, u := h.loadManagedBot(w, r)
+	caller, b, _ := h.loadManagedBot(w, r)
 	if b == nil {
 		return
 	}
-	if h.Bots != nil {
-		h.Bots.DisconnectBot(b.ID)
-	}
-	channels, err := h.Store.DeleteBot(b.ID)
-	if err != nil {
+	// A bot's sub-bots go with it.
+	if err := h.removeBotTree(caller, b); err != nil {
 		writeInternal(w, "delete bot "+b.ID, err, "apiErrors.bot_delete_failed")
 		return
 	}
-	if h.Hub != nil {
-		for _, ch := range channels {
-			h.Hub.BroadcastMemberLeft(ch, b.ID)
-		}
-	}
-	h.audit(caller, "bot.delete", u.Username)
 	writeJSON(w, http.StatusOK, StatusResponse{Status: "success"})
 }
 
@@ -944,18 +947,11 @@ func (h *Handler) deleteOwnedBots(ownerID string) {
 		return
 	}
 	for _, b := range owned {
-		if h.Bots != nil {
-			h.Bots.DisconnectBot(b.ID)
-		}
-		channels, err := h.Store.DeleteBot(b.ID)
-		if err != nil {
-			logger.Warnf("api: could not delete bot %s of deleted account %s: %v", b.ID, ownerID, err)
-			continue
-		}
-		if h.Hub != nil {
-			for _, ch := range channels {
-				h.Hub.BroadcastMemberLeft(ch, b.ID)
+		if err := h.removeBotTree(nil, b); err != nil {
+			if errors.Is(err, store.ErrBotNotFound) { // already removed with its parent
+				continue
 			}
+			logger.Warnf("api: could not delete bot %s of deleted account %s: %v", b.ID, ownerID, err)
 		}
 	}
 }

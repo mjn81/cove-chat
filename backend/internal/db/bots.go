@@ -13,6 +13,7 @@ package db
 const (
 	prefixBot        = "bot:"
 	prefixBotOwner   = "botown:"
+	prefixBotSub     = "botsub:" // botsub:{parent_id}:{bot_id} struct{}, the sub-bots a bot created
 	prefixBotInstall = "bi:"
 	prefixBotInstBy  = "bii:"
 	prefixBotContact = "bc:"
@@ -32,6 +33,12 @@ func BotOwnerKey(ownerID, botID string) string { return prefixBotOwner + ownerID
 
 // BotOwnerPrefix is the prefix shared by one owner's bots.
 func BotOwnerPrefix(ownerID string) string { return prefixBotOwner + ownerID + ":" }
+
+// BotSubKey is the index key of one sub-bot under its parent bot.
+func BotSubKey(parentID, botID string) string { return prefixBotSub + parentID + ":" + botID }
+
+// BotSubPrefix is the prefix shared by one bot's sub-bots.
+func BotSubPrefix(parentID string) string { return prefixBotSub + parentID + ":" }
 
 // BotInstallKey is the key of a bot install in a channel.
 func BotInstallKey(channelID, botID string) string { return prefixBotInstall + channelID + ":" + botID }

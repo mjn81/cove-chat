@@ -114,7 +114,7 @@ function InstallDialog({ channelId, onClose }: { channelId: string; onClose: () 
 									title={
 										<span className="flex items-center gap-2">
 											<span className="truncate">{b.username}</span>
-											<BotBadge />
+											<BotBadge parent={b.parent_username} />
 										</span>
 									}
 									subtitle={b.description}
@@ -130,7 +130,7 @@ function InstallDialog({ channelId, onClose }: { channelId: string; onClose: () 
 							title={
 								<span className="flex items-center gap-2">
 									<span className="truncate">{picked.username}</span>
-									<BotBadge />
+									<BotBadge parent={picked.parent_username} />
 								</span>
 							}
 							subtitle={picked.description}
@@ -191,7 +191,7 @@ export function ChannelBotsSection({ channel }: { channel: Channel }) {
 					title={
 						<span className="flex items-center gap-2">
 							<span className="truncate">{cb.bot.username}</span>
-							<BotBadge />
+							<BotBadge parent={cb.bot.parent_username} />
 						</span>
 					}
 					subtitle={cb.scopes.map((s) => t(`bots.scope.${scopeKey(s)}.label`)).join(' · ')}

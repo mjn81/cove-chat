@@ -28,7 +28,7 @@ import {
 import { useRef } from 'react';
 import { ChannelRole, isAdmin, isOwner } from '@/utils/role';
 import { useTranslation } from 'react-i18next';
-import { BotBadge } from '@/domains/bots/components/bot-badge';
+import { BotBadge, BotVia } from '@/domains/bots/components/bot-badge';
 
 interface Member {
 	id: string;
@@ -39,6 +39,8 @@ interface Member {
 	role: number;
 	/** Bot accounts get a BOT badge and are managed from the channel's Bots section, not kicked or promoted. */
 	isBot?: boolean;
+	/** For a sub-bot: the username of the bot that created it. */
+	botParent?: string;
 	/** On another server: always a plain member, so no role can be given. */
 	isRemote?: boolean;
 }
@@ -91,6 +93,7 @@ export default function RightSidebar({
 			avatar_id: activeChannel.member_avatars?.[id],
 			role: activeChannel.member_roles?.[id] ?? 0,
 			isBot: activeChannel.member_bots?.[id] === true,
+			botParent: activeChannel.member_bot_parents?.[id],
 			isRemote: activeChannel.member_remote?.[id] === true,
 		}));
 	}, [activeChannel]);
@@ -467,8 +470,9 @@ const MemberRow = memo(
 												>
 													{member.username}
 												</span>
-												{member.isBot && <BotBadge />}
+												{member.isBot && <BotBadge parent={member.botParent} hideVia />}
 											</div>
+											{member.isBot && member.botParent && <BotVia parent={member.botParent} className="max-w-full" />}
 										</div>
 									)}
 								</div>

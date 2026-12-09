@@ -1213,6 +1213,7 @@
 					"enabled": "Bot API enabled",
 					"creation": "Who can create bots",
 					"max_per_user": "Max bots per user",
+					"max_sub_bots_per_bot": "Max sub-bots per bot (0 = off)",
 					"webhook_allow_private": "Allow webhooks to private networks",
 					"rate_limit_rps": "Bot requests per second"
 				},
@@ -1774,6 +1775,9 @@
 		"bot_install_failed": "Couldn't change the bot's installation.",
 		"bot_install_required": "Bots can only be added to a channel through the Bots tab.",
 		"bot_limit_reached": "You have reached the maximum number of bots.",
+		"sub_bots_disabled": "Sub-bots are turned off on this server.",
+		"sub_bot_limit_reached": "This bot has reached the maximum number of sub-bots.",
+		"sub_bot_nesting": "A sub-bot cannot create bots.",
 		"bot_name_invalid": "Bot names use 2-32 lowercase letters, digits, _ . or -.",
 		"bot_no_roles": "Bots can't be given a role.",
 		"bot_not_found": "Bot not found.",
@@ -2458,6 +2462,8 @@
 	},
 	"bots": {
 		"badge": "Bot",
+		"via": "via @{{parent}}",
+		"via_title": "Sub-bot created by @{{parent}}",
 		"settings": {
 			"tab": "Bots"
 		},
@@ -2473,6 +2479,7 @@
 			"limit_reached_one": "You have reached the limit of 1 bot.",
 			"installs": "In {{count}} channels",
 			"installs_one": "In 1 channel",
+			"sub_bots": "Sub-bots ({{count}})",
 			"manage": "Manage"
 		},
 		"status": {
@@ -2514,6 +2521,7 @@
 			"rotate_token": "Rotate token",
 			"rotate_token_hint": "Issues a new token and disconnects the bot immediately.",
 			"rotate_webhook": "New signing secret",
+			"delete_confirm_subs": "Delete {{name}}? It is removed from every channel and its token stops working. Its sub-bots are deleted too ({{count}}). Its past messages stay.",
 			"delete": "Delete bot",
 			"delete_confirm": "Delete {{name}}? It is removed from every channel and its token stops working. Its past messages stay.",
 			"deleted": "Bot deleted"

@@ -3,6 +3,7 @@ import { IconAtSign } from '@cove/icons';
 
 import { Avatar } from '@/components/Avatar';
 import { cn } from '@/lib/utils';
+import { BotBadge, BotVia } from '@/domains/bots/components/bot-badge';
 import type { MentionMember } from '../utils/mention';
 import { MENTION_EVERYONE_ID, MENTION_HERE_ID } from '../utils/mention-meta';
 
@@ -58,7 +59,15 @@ export const MentionPopup = ({ query, members, selectedIndex, onHover, onPick }:
 						) : (
 							<>
 								<Avatar userId={m.id} size={24} />
-								<span className="font-medium">{m.username}</span>
+								<span className="flex min-w-0 flex-col">
+									<span className="flex min-w-0 items-center gap-2">
+										<span className="truncate font-medium">{m.username}</span>
+										{m.is_bot && <BotBadge parent={m.parent_username} hideVia />}
+									</span>
+									{m.is_bot && m.parent_username && (
+										<BotVia parent={m.parent_username} className="max-w-full text-inherit opacity-80" />
+									)}
+								</span>
 							</>
 						)}
 					</button>

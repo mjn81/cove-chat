@@ -3,9 +3,10 @@
 // It shows every part of the Bot API a typical bot needs:
 //
 //   - connecting to the gateway (or receiving signed webhooks) and reconnecting with backoff,
-//   - registering slash commands (/ping, /help, /roll, /poll, /counter, /menu),
+//   - registering slash commands (/ping, /help, /roll, /poll, /counter, /menu, /spawn),
 //   - answering interactions with a message, an edited message (update_message) and an acknowledgement,
 //   - buttons on a message (a counter and a poll) and the keyboard-replacing action menu,
+//   - creating a sub-bot (/spawn <name>): a bot of its own that shows "via @thisbot" and counts toward bots.max_sub_bots_per_bot,
 //   - greeting a person who starts a chat with it from Explore (bot_start) and replying to mentions.
 //
 // Configuration comes from the environment, or from a .env.local file next to the program (written by the dev seed,
@@ -178,6 +179,56 @@ func (b *bot) say(ctx context.Context, channelID string, m message) {
 	}
 }
 
+// spawn creates a sub-bot through POST /api/bots/me/sub-bots and returns the text to reply with. The reply only names
+// the new bot: its token is shown by the server once, so it goes to a private file next to the program (mode 0600),
+// never into the chat and never into the log.
+func (b *bot) spawn(ctx context.Context, name string) string {
+	var out struct {
+		Bot struct {
+			Username string `json:"username"`
+		} `json:"bot"`
+		Token string `json:"token"`
+	}
+	err := b.api.call(ctx, http.MethodPost, "/api/bots/me/sub-bots", map[string]any{"username": name, "description": "Sub-bot of " + botspec.Name}, &out)
+	if err != nil {
+		log.Printf("creating sub-bot %q: %v", name, err)
+		// The server's error code says why: sub_bot_limit (limit reached or sub-bots off), sub_bot_nesting (this bot is
+		// itself a sub-bot), 409 (name taken) or 400 (invalid name).
+		return "I could not create that sub-bot: " + friendlySpawnError(err)
+	}
+	if err := saveSubBotToken(out.Bot.Username, out.Token); err != nil {
+		log.Printf("saving the token of sub-bot %s: %v", out.Bot.Username, err)
+		return "Created @" + out.Bot.Username + ", but I could not store its token, so rotate it from Settings > Bots."
+	}
+	return "Created sub-bot @" + out.Bot.Username + ". Its token is saved on my host (not shown here); it is also listed under Settings > Bots."
+}
+
+func friendlySpawnError(err error) string {
+	switch msg := err.Error(); {
+	case strings.Contains(msg, "sub_bot_limit"):
+		return "this bot has reached its sub-bot limit (or the server has sub-bots turned off)."
+	case strings.Contains(msg, "sub_bot_nesting"):
+		return "a sub-bot cannot create bots."
+	case strings.Contains(msg, "409"):
+		return "that name is already taken."
+	case strings.Contains(msg, "400"):
+		return "names use 2-32 lowercase letters, digits, _ . or -."
+	default:
+		return "the server refused it."
+	}
+}
+
+// saveSubBotToken appends "<username> <token>" to .subbots.local with owner-only permissions.
+func saveSubBotToken(username, token string) error {
+	f, err := os.OpenFile(".subbots.local", os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	_, err = fmt.Fprintf(f, "%s %s\n", username, token)
+	return err
+}
+
 func (b *bot) setMenu(ctx context.Context, channelID string) {
 	if err := b.api.call(ctx, http.MethodPut, "/api/bots/me/channels/"+channelID+"/keyboard", botspec.Menu, nil); err != nil {
 		log.Printf("setting keyboard: %v", err)
@@ -206,7 +257,7 @@ func pollMessage(p *poll) message {
 	}
 }
 
-const helpText = "I can: /ping, /roll <sides>, /poll <question>, /counter and /menu (an action menu that replaces your keyboard). " +
+const helpText = "I can: /ping, /roll <sides>, /poll <question>, /counter, /spawn <name> (make a sub-bot) and /menu (an action menu that replaces your keyboard). " +
 	"Buttons on my messages talk back to me too."
 
 func roll(sides int) int {
@@ -240,6 +291,9 @@ func (b *bot) onInteraction(ctx context.Context, in interaction) {
 		case "menu":
 			b.answer(ctx, in, "ack", message{})
 			b.setMenu(ctx, in.ChannelID)
+		case "spawn":
+			name, _ := in.Data.Options["name"].(string)
+			b.answer(ctx, in, "message", message{Text: b.spawn(ctx, strings.TrimPrefix(strings.TrimSpace(name), "@"))})
 		}
 	case "button":
 		b.onButton(ctx, in)

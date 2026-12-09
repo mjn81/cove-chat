@@ -30,8 +30,10 @@ var AllBotScopes = []string{ScopeMessagesRead, ScopeMessagesSend, ScopeMembersRe
 // Bot is the bot-specific record stored under bot:{id}; the bot's identity (username, avatar) is its User record
 // with the same id.
 type Bot struct {
-	ID          string `json:"id"`
-	OwnerID     string `json:"owner_id"`
+	ID      string `json:"id"`
+	OwnerID string `json:"owner_id"`
+	// ParentBotID is the bot that created this sub-bot; empty for an ordinary bot. A sub-bot is owned by its parent's owner.
+	ParentBotID string `json:"parent_bot_id,omitempty"`
 	Description string `json:"description,omitempty"`
 	// TokenHash is the hex SHA-256 of the token secret. The secret itself is shown once and never stored.
 	TokenHash      string    `json:"token_hash"`
