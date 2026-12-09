@@ -22,6 +22,8 @@ type SettingsInit struct {
 	Packs config.PacksConfig
 	// Bots is the live Bot API policy (zero value means the safe defaults).
 	Bots config.BotsConfig
+	// WhisperDisabled switches Whisper off (the zero value keeps it on, so older callers are unaffected).
+	WhisperDisabled bool
 }
 
 // Settings holds the configuration values that can change while the server
@@ -173,4 +175,25 @@ func (h *Handler) botSettings() config.BotsConfig {
 		return config.DefaultBots()
 	}
 	return h.Settings.Bots()
+}
+
+// WhisperEnabled reports whether Whisper (end-to-end encrypted secret chats) is switched on.
+func (s *Settings) WhisperEnabled() bool {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return !s.init.WhisperDisabled
+}
+
+// SetWhisperEnabled switches Whisper on or off and reports whether the value changed.
+func (s *Settings) SetWhisperEnabled(on bool) (changed bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	changed = s.init.WhisperDisabled == on
+	s.init.WhisperDisabled = !on
+	return changed
+}
+
+// whisperEnabled is what the handlers use; a Handler built without live settings has Whisper on.
+func (h *Handler) whisperEnabled() bool {
+	return h.Settings == nil || h.Settings.WhisperEnabled()
 }

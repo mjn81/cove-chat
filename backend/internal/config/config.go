@@ -32,6 +32,7 @@ type Config struct {
 	Emoji        EmojiConfig        `toml:"emoji"`
 	Packs        PacksConfig        `toml:"packs"`
 	Bots         BotsConfig         `toml:"bots"`
+	Whisper      WhisperConfig      `toml:"whisper"`
 	Metrics      MetricsConfig      `toml:"metrics"`
 	Retention    RetentionConfig    `toml:"retention"`
 	Privacy      PrivacyConfig      `toml:"privacy"`
@@ -341,6 +342,7 @@ func defaults() *Config {
 		Federation: DefaultFederation(),
 		Emoji:   EmojiConfig{EnabledStyles: append([]string(nil), EmojiStyleIDs...), DefaultStyle: DefaultEmojiStyle},
 		Bots:    DefaultBots(),
+		Whisper: WhisperConfig{Enabled: true},
 		Packs:   PacksConfig{UserUploadsEnabled: true, MaxPacksPerUser: 10, MaxStickersPerPack: 60, MaxUserStorageMB: 20},
 		Sessions: SessionsConfig{LoginNotifications: true},
 		Update:   UpdateConfig{ManifestURL: "https://covechat.dev/releases/manifest.json", GitHubFallback: true, NotifyAdmins: true},

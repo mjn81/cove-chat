@@ -422,6 +422,11 @@ class WhisperManager(
         }
     }
 
+    /** The admin switched Whisper off: pending requests can no longer be accepted, so forget them. Sessions stay on disk. */
+    fun dropPendingInvites() {
+        invites.clear(); invite = null
+    }
+
     /** Called when the user signs out: drops everything held in memory (stored history stays encrypted on disk). */
     fun reset() {
         sessions.values.forEach { clearTemp(it); it.key = null; it.messages.clear() }

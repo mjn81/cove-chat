@@ -288,6 +288,7 @@ func main() {
 			Emoji:                 cfg.Emoji,
 			Packs:                 cfg.Packs,
 			Bots:                  cfg.Bots,
+			WhisperDisabled:       !cfg.Whisper.Enabled,
 			RetentionMessagesDays: cfg.Retention.MessagesDays,
 		}),
 		Demo:               cfg.Demo,
@@ -311,6 +312,7 @@ func main() {
 	hub := ws.NewHub(dataStore, sessions, kek, cfg.Server.Dev, cfg.Server.FrontendOrigin)
 	apiHandler.Hub = hub
 	hub.SetMinClientVersion(cfg.Server.MinClientVersion)
+	hub.SetWhisperEnabled(apiHandler.Settings.WhisperEnabled)
 
 	// Push notifications (off by default): content-free wake-ups for devices of members who are offline.
 	if cfg.Push.Enabled {

@@ -102,6 +102,8 @@ type ConfigChanges struct {
 	PacksMaxStickers      *int      `json:"packs.max_stickers_per_pack,omitempty"`
 	PacksMaxUserStorageMB *int      `json:"packs.max_user_storage_mb,omitempty"`
 
+	WhisperEnabled          *bool   `json:"whisper.enabled,omitempty"`
+
 	BotsEnabled             *bool   `json:"bots.enabled,omitempty"`
 	BotsCreation            *string `json:"bots.creation,omitempty" enums:"admins,users,disabled"`
 	BotsMaxPerUser          *int    `json:"bots.max_per_user,omitempty"`
@@ -435,6 +437,10 @@ func (h *Handler) applyLiveSettings() {
 	h.Settings.SetPacks(cfg.Packs)
 	h.Settings.SetBots(cfg.Bots)
 	h.Settings.SetRetentionDays(cfg.Retention.MessagesDays)
+	if h.Settings.SetWhisperEnabled(cfg.Whisper.Enabled) && h.Hub != nil {
+		// Connected clients learn the new capability list at once (on every node: each runs this on a settings change).
+		h.Hub.BroadcastCapabilities()
+	}
 	if h.Federation != nil {
 		if err := h.Federation.Apply(federation.SettingsFrom(cfg)); err != nil {
 			logger.Errorf("admin: federation could not be applied: %v", err)

@@ -96,6 +96,8 @@ type Hub struct {
 	// voiceMode is the configured calling engine; "raw_udp" makes the hello event advertise the encrypted UDP media
 	// capability instead of inferring the engine from whether rtc is set (the UDP media router is also an RTCSignalHandler).
 	voiceMode string
+	// whisperEnabled reports the live Whisper switch; nil means on (set once before serving).
+	whisperEnabled func() bool
 
 	// background counts connection work that still reads the store (the handler goroutine and the channel-key
 	// push). Close waits for it, so shutting down never closes the database underneath a live connection.
@@ -190,9 +192,24 @@ func (h *Hub) helloMessage() *models.WSMessage {
 	return &models.WSMessage{Type: "hello", Payload: payload}
 }
 
+// SetWhisperEnabled wires the live Whisper switch in (the admin setting). Without it Whisper is on. Call before serving.
+func (h *Hub) SetWhisperEnabled(f func() bool) { h.whisperEnabled = f }
+
+// WhisperEnabled reports whether Whisper is switched on right now.
+func (h *Hub) WhisperEnabled() bool { return h.whisperEnabled == nil || h.whisperEnabled() }
+
+// BroadcastCapabilities sends every connected client a fresh hello event, so a feature switch an admin just changed
+// (Whisper) reaches open apps at once. Clients treat hello as the current capability list.
+func (h *Hub) BroadcastCapabilities() {
+	h.sendAll(h.helloMessage())
+}
+
 // capabilities lists what the hello event advertises.
 func (h *Hub) capabilities() []string {
 	caps := h.callCapabilities()
+	if !h.WhisperEnabled() {
+		caps = apistd.WithoutCapability(caps, apistd.CapWhisper)
+	}
 	if h.federation != nil && h.federation.Enabled() {
 		caps = append(caps, apistd.CapFederation)
 	}
@@ -501,7 +518,9 @@ func (h *Hub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	h.announceOnline(session.UserID)
 
 	// Replay any pending incoming whisper invitations for this user
-	h.ReplayPendingWhisperInvites(client)
+	if h.WhisperEnabled() {
+		h.ReplayPendingWhisperInvites(client)
+	}
 
 	// Synchronize active voice sessions for channels this user is a member of
 	if h.rtc != nil {

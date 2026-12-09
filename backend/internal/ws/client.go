@@ -117,14 +117,26 @@ func (c *Client) handleMessage(ctx context.Context, msg *models.WSMessage) error
 		return c.handleTyping(msg)
 	case "read_receipt":
 		return c.handleReadReceipt(msg)
-	case "whisper_init":
-		return c.handleWhisperInit(msg)
-	case "whisper_accept":
-		return c.handleWhisperAccept(msg)
+	case "whisper_init", "whisper_accept", "whisper_msg":
+		// Whisper switched off by the admin: nothing is relayed and no invitation can be accepted. Declining and
+		// closing stay possible so clients can still tidy up.
+		if !c.hub.WhisperEnabled() {
+			var ref struct {
+				SessionID string `json:"session_id"`
+			}
+			_ = json.Unmarshal(msg.Payload, &ref)
+			c.sendWhisperDisabled(ref.SessionID)
+			return nil
+		}
+		switch msg.Type {
+		case "whisper_init":
+			return c.handleWhisperInit(msg)
+		case "whisper_accept":
+			return c.handleWhisperAccept(msg)
+		}
+		return c.handleWhisperMsg(msg)
 	case "whisper_reject":
 		return c.handleWhisperReject(msg)
-	case "whisper_msg":
-		return c.handleWhisperMsg(msg)
 	case "whisper_close":
 		return c.handleWhisperClose(msg)
 	case "call_join", "call_leave", "call_publish_offer", "call_subscribe_answer",

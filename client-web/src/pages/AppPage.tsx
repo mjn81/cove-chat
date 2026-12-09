@@ -21,7 +21,8 @@ import { useEverConnected } from '@/hooks/use-ever-connected';
 import { cn } from '@/lib/utils';
 import { useTranslation } from 'react-i18next';
 
-import { useAppStore, useChannelStore, initWhisperListeners } from '@/store/store';
+import { useAppStore, useChannelStore, useWhisperStore, initWhisperListeners } from '@/store/store';
+import { useServerCapabilities } from '@/domains/system/api/use-server-capabilities';
 import { onWS } from '@/ws';
 import { ensureZstdReady } from '@/utils/file';
 import { requestNotificationPermission } from '@/utils/notifications';
@@ -32,6 +33,7 @@ import { VoiceChatController } from '@/components/Voice/VoiceChatController';
 import { IncomingCallModal } from '@/components/Voice/IncomingCallModal';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { ConnectionBanner } from '@/components/ConnectionBanner';
+import { useServerFeature } from '@/domains/system/hooks/use-server-feature';
 import { WhisperIncomingToast } from '@/components/WhisperIncomingToast';
 import { WhisperStartModal } from '@/components/Chat/WhisperStartModal';
 import { WhisperSafetyNumberModal } from '@/components/Chat/WhisperSafetyNumberModal';
@@ -46,6 +48,17 @@ export default function AppPage() {
 	const refreshChannels = useChannelStore((state) => state.refreshChannels);
 
 	const { t } = useTranslation();
+	// Whisper switched off by the server admin: its UI is not rendered, and anything still open is closed.
+	const whisperEnabled = useServerFeature('whisper');
+	const { isLoaded: capabilitiesLoaded } = useServerCapabilities();
+	useEffect(() => {
+		if (!capabilitiesLoaded || whisperEnabled) return;
+		const w = useWhisperStore.getState();
+		w.exitWhisperMode();
+		w.closeStartModal();
+		w.closeSafetyNumberModal();
+		w.dismissInvite();
+	}, [capabilitiesLoaded, whisperEnabled]);
 	// Warm the emoji picker chunk and data in idle time so the first open is instant.
 	useEffect(() => preloadComposerEmojiPanelWhenIdle(), []);
 	const isMobile = useMediaQuery('(max-width: 768px)');
@@ -295,9 +308,13 @@ export default function AppPage() {
 				<VoiceChatController />
 			</ErrorBoundary>
 			<IncomingCallModal />
-			<WhisperIncomingToast />
-			<WhisperStartModal />
-			<WhisperSafetyNumberModal />
+			{whisperEnabled && (
+				<>
+					<WhisperIncomingToast />
+					<WhisperStartModal />
+					<WhisperSafetyNumberModal />
+				</>
+			)}
 			<ModalShell
 				size="sm"
 				open={!!inviteCode}

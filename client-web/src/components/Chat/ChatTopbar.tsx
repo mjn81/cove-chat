@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState, Profiler } from 'react';
+import { useServerFeature } from '@/domains/system/hooks/use-server-feature';
 import { CountBadge } from '@/components/ui/count-badge';
 import { EmojiText } from '@/domains/emoji/components/emoji';
 import { statusDotClass } from '@/domains/users/utils/status';
@@ -119,6 +120,7 @@ export const ChatTopbar: React.FC<ChatTopbarProps> = ({
 	const participantCount = channelParticipants?.length ?? 0;
 	const hasOngoingCall = participantCount > 0;
 
+	const whisperEnabled = useServerFeature('whisper');
 	const isWhisperModeActive = useWhisperStore((state) => state.isWhisperModeActive);
 	const whisperPeerId = useWhisperStore((state) => state.whisperPeerId);
 	const whisperSession = useWhisperStore((state) => state.activeSession);
@@ -296,9 +298,10 @@ export const ChatTopbar: React.FC<ChatTopbarProps> = ({
 					)}
 
 					<div className={searchTakesOver ? 'hidden' : 'contents'}>
-					{isDM && !remoteDomain && otherMemberId !== currentUserId && (
+					{whisperEnabled && isDM && !remoteDomain && otherMemberId !== currentUserId && (
 						<button
 							type="button"
+							data-testid="whisper-topbar-button"
 							onClick={async () => {
 								if (!isFriend) return;
 								if (hasIncomingInviteForPeer && incomingInvite) {

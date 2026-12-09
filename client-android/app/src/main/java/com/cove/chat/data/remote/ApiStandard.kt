@@ -54,6 +54,14 @@ object ApiStandard {
     /** Whether the server talks to other Cove servers (capability "federation"); `name@server` search needs it. */
     fun supportsFederation(capabilities: List<String>?): Boolean = hasCapability(capabilities, "federation")
 
+    /**
+     * Whether Whisper (end-to-end encrypted secret chats) is on. The admin can switch it off, in which case the server
+     * leaves "whisper" out of its capability list. A missing or empty list (not asked yet, or a server that predates
+     * the capability list) keeps it on, so nothing disappears until a server actually reports it off.
+     */
+    fun supportsWhisper(capabilities: List<String>?): Boolean =
+        capabilities.isNullOrEmpty() || hasCapability(capabilities, "whisper")
+
     /** Whether a server advertises [name]. A missing list (old server) means no optional features. */
     fun hasCapability(capabilities: List<String>?, name: String): Boolean = capabilities?.contains(name) == true
 

@@ -42,6 +42,7 @@ import { usePins } from '@/domains/pins/hooks/use-pins';
 import { pinEvents } from '@/domains/pins/utils/pins';
 import { ForwardModal } from './Chat/ForwardModal';
 import { ChatBackgroundPattern } from './Chat/ChatBackgroundPattern';
+import { useServerFeature } from '@/domains/system/hooks/use-server-feature';
 import { WhisperChatArea } from '@/domains/whisper/components/whisper-chat-area';
 import { VoiceCallStage } from './Voice/VoiceCallStage';
 import { useVoiceStore } from '@/store/voiceStore';
@@ -112,7 +113,8 @@ const ChatArea = memo(({ channel }: ChatAreaProps) => {
 	const otherMemberId = isDM
 		? channel.members?.find((m) => m !== user?.id) || channel.members?.[0]
 		: undefined;
-	const isWhisperActive = isDM && isWhisperModeActive && Boolean(otherMemberId && whisperPeerId === otherMemberId);
+	const whisperEnabled = useServerFeature('whisper');
+	const isWhisperActive = whisperEnabled && isDM && isWhisperModeActive && Boolean(otherMemberId && whisperPeerId === otherMemberId);
 	const peerBlocked = useAuthStore((state) => Boolean(otherMemberId && state.relationships.some((r) => r.to_user_id === otherMemberId && r.type === 'blocked')));
 	const restriction = composerRestriction(channel, peerBlocked);
 	const hasIncomingInviteForPeer = Boolean(isDM && incomingInvite && otherMemberId && incomingInvite.initiatorId === otherMemberId);
@@ -344,7 +346,7 @@ const ChatArea = memo(({ channel }: ChatAreaProps) => {
 				{isCallActiveInThisChannel && (
 					<VoiceCallStage channel={channel} />
 				)}
-				{hasIncomingInviteForPeer && incomingInvite && (
+				{whisperEnabled && hasIncomingInviteForPeer && incomingInvite && (
 					<div className="bg-secondary/40 border-b border-border px-4 py-2.5 flex items-center justify-between gap-3 text-xs z-10 animate-in fade-in slide-in-from-top-2 duration-150">
 						<div className="flex items-center gap-2.5 min-w-0">
 							<IconLock className="w-4 h-4 text-muted-foreground shrink-0" />

@@ -25,6 +25,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -136,6 +137,7 @@ fun DmProfileScreen(
     val photos = galleryOf(profile?.avatarId ?: avatarId, profile?.avatarIds)
     val sf = rememberSharedFiles(channel, onJump)
     val reachable = canContact && relation != RelationState.Blocked
+    val whisperOn by app.serverFeatures.whisper.collectAsState()
     val moreHasItems = remoteDomain == null && reachable
 
     val actions = buildList {
@@ -207,7 +209,7 @@ fun DmProfileScreen(
                                         text = { Text("Video") }, leadingIcon = { Icon(CoveStyledIcons.Video, null, modifier = Modifier.size(18.dp)) },
                                         onClick = { moreOpen = false; onCall(true) }
                                     )
-                                    DropdownMenuItem(
+                                    if (whisperOn) DropdownMenuItem(
                                         text = { Text("Whisper") }, leadingIcon = { Icon(CoveStyledIcons.Theater, null, modifier = Modifier.size(18.dp)) },
                                         onClick = { moreOpen = false; onWhisper() }
                                     )

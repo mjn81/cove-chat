@@ -588,6 +588,7 @@ private fun ConfigPanel(isOwner: Boolean) {
 private fun SettingEditor(setting: ConfigSetting, value: String, enabled: Boolean, onChange: (String) -> Unit) {
     val label = admOr("admin.config.keys.${setting.key}", setting.key)
     val caption = listOfNotNull(
+        admOr("admin.config.hint_${setting.key.replace('.', '_')}", "").ifEmpty { null },
         if (setting.ownerOnly) adm("admin.config.owner_only") else null,
         if (setting.restartRequired) adm("admin.config.needs_restart") else null
     ).joinToString(" · ").ifEmpty { null }

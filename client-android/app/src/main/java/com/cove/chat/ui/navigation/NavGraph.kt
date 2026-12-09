@@ -6,6 +6,7 @@ import com.cove.chat.data.remote.ApiStandard
 import com.cove.chat.ui.components.I18nToast
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -96,7 +97,8 @@ fun NavGraph() {
     // Whisper: incoming requests anywhere in the app, and the expiry chooser when starting one.
     val whisper = CoveApp.instance.whisperManager
     var startWhisperFor by remember { mutableStateOf<Pair<String, String>?>(null) }
-    whisper.invite?.let { inv ->
+    val whisperOn by CoveApp.instance.serverFeatures.whisper.collectAsState()
+    whisper.invite?.takeIf { whisperOn }?.let { inv ->
         if (!prefs.authToken.isNullOrBlank()) {
             WhisperInviteDialog(
                 invite = inv,
@@ -105,7 +107,7 @@ fun NavGraph() {
             )
         }
     }
-    startWhisperFor?.let { (peerId, peerName) ->
+    startWhisperFor?.takeIf { whisperOn }?.let { (peerId, peerName) ->
         WhisperStartDialog(
             peerName = peerName,
             onDismiss = { startWhisperFor = null },

@@ -39,6 +39,9 @@ type ChannelBroadcaster interface {
 	PublishMessage(eventType string, msg *models.Message)
 	// PublishChannelEvent broadcasts a JSON event (keyboard updates) to the channel's members.
 	PublishChannelEvent(channelID, eventType string, payload any)
+	// BroadcastCapabilities sends every connected client the current capability list (a "hello" event) after an
+	// admin changed a feature switch.
+	BroadcastCapabilities()
 }
 
 // Handler bundles all HTTP handler dependencies.
