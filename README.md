@@ -75,7 +75,8 @@ Messages are encrypted in the client with AES-256-GCM and stored encrypted. Cove
 - Slash commands, message buttons and reply keyboards
 - Bot accounts with scoped installation into channels and DMs, created by admins or by all users depending on the server setting
 - Sample bots in [`examples/`](examples/), including a Go bot and one backed by a local Ollama model
-<!-- sub-bots, marketplace: add when merged -->
+- Bots can create sub-bots through the Bot API, up to an admin-set limit per bot. Sub-bots carry a BOT badge and a "via @parent" tag
+<!-- marketplace: add when merged -->
 
 ### Self-hosting and administration
 
@@ -105,7 +106,7 @@ Messages are encrypted in the client with AES-256-GCM and stored encrypted. Cove
 ### Languages
 
 - English, Persian, Arabic, Russian and Turkish in the web, desktop and Android apps and on the website, with full right-to-left layouts
-- Documentation in English, Persian and Turkish (Russian partly translated)
+- Documentation in English, Persian, Arabic, Russian and Turkish
 
 ## Screenshots
 
@@ -180,7 +181,7 @@ On first launch, enter your server's address. See [connecting a client](https://
 | [API](https://covechat.dev/docs/api/rest/) | REST reference and the [API standard](docs/api-standard.md) |
 | [UDP media protocol](docs/udp-media.md) | Air-gapped calling |
 
-The documentation is available in English, Persian and Turkish. See the [roadmap](https://covechat.dev/roadmap/) for what is planned and the [CHANGELOG](CHANGELOG.md) for release history.
+The documentation is available in English, Persian, Arabic, Russian and Turkish. See the [roadmap](https://covechat.dev/roadmap/) for what is planned and the [CHANGELOG](CHANGELOG.md) for release history.
 
 ## Repository layout
 
