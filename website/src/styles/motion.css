@@ -216,17 +216,4 @@
       transform: translateX(-240px);
     }
   }
-  .btn,
-  .landing .tlink {
-    transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease), opacity 0.2s;
-  }
-  .btn:hover {
-    transform: translateY(-2px);
-  }
-  .btn.primary:hover {
-    box-shadow: 0 10px 20px -10px var(--primary);
-  }
-  .btn.dark:hover {
-    box-shadow: 0 10px 20px -10px var(--fg);
-  }
 }

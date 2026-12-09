@@ -1,0 +1,169 @@
+/*
+ * Hand-drawn hover and focus: a wobbly marker outline around buttons, a squiggle underline under text links.
+ * Both are masked SVG shapes painted with currentColor / coral, so they follow the theme and need no extra markup.
+ * Static by default (visible on hover and :focus-visible); only animated when motion is allowed.
+ */
+.landing {
+  --sk-ink: var(--coral);
+  --sk-box: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'%3E%3Cpath d='M9 2.5C30 0.5 68 4 91 1.8c6 .6 8.5 5 8 18-.4 13-1.5 16.5-8 17.6C68 40 30 36 9 38.2 3 37.5 1 33 1.4 20 1.8 7.5 3 3 9 2.5Z' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  --sk-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='6' viewBox='0 0 16 6'%3E%3Cpath d='M0 3Q4 0 8 3T16 3' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+/* ---------- Outline box (buttons) ---------- */
+.landing .btn,
+.landing .qs-copy {
+  position: relative;
+  transition: transform 0.22s var(--ease);
+}
+.landing .btn::after,
+.landing .qs-copy::after,
+.landing .tlink::before,
+.landing .hdr-links a::before,
+.landing .foot-col a::before,
+.landing .foot-legal a::before {
+  content: '';
+  position: absolute;
+  inset: -6px -8px;
+  background: var(--sk-ink);
+  -webkit-mask: var(--sk-box) center / 100% 100% no-repeat;
+  mask: var(--sk-box) center / 100% 100% no-repeat;
+  opacity: 0;
+  pointer-events: none;
+}
+.landing .btn:hover::after,
+.landing .btn:focus-visible::after,
+.landing .qs-copy:hover::after,
+.landing .qs-copy:focus-visible::after {
+  opacity: 1;
+}
+/* Text links only get the box for keyboard focus; hover gets the squiggle. */
+.landing .tlink:focus-visible::before,
+.landing .hdr-links a:focus-visible::before,
+.landing .foot-col a:focus-visible::before,
+.landing .foot-legal a:focus-visible::before {
+  opacity: 1;
+}
+.landing a:focus-visible,
+.landing .btn:focus-visible,
+.landing .qs-copy:focus-visible {
+  outline: none;
+}
+
+/* ---------- Squiggle underline (text links) ---------- */
+.landing .tlink,
+.landing .hdr-links a,
+.landing .foot-col a,
+.landing .foot-legal a {
+  position: relative;
+  text-decoration: none;
+}
+.landing .tlink::after,
+.landing .hdr-links a::after,
+.landing .foot-col a::after,
+.landing .foot-legal a::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: 9px;
+  height: 6px;
+  background: currentColor;
+  -webkit-mask: var(--sk-line) left bottom / 16px 6px repeat-x;
+  mask: var(--sk-line) left bottom / 16px 6px repeat-x;
+  pointer-events: none;
+}
+.landing .tlink.sm::after {
+  bottom: 8px;
+}
+.landing .foot-legal a::after {
+  bottom: -4px;
+}
+.landing .tlink {
+  padding-inline: 6px;
+}
+/* Nav, footer and legal links only show the squiggle on hover or focus. */
+.landing .hdr-links a::after,
+.landing .foot-col a::after {
+  opacity: 0;
+}
+.landing .hdr-links a:hover::after,
+.landing .hdr-links a:focus-visible::after,
+.landing .foot-col a:hover::after,
+.landing .foot-col a:focus-visible::after {
+  opacity: 1;
+}
+.landing .hdr-links a::after {
+  bottom: 8px;
+}
+.landing .foot-col a::after {
+  bottom: 4px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Buttons: the marker outline is drawn in, the primary pill tilts, pressing squashes. */
+  .landing .btn:hover::after,
+  .landing .btn:focus-visible::after,
+  .landing .qs-copy:hover::after,
+  .landing .qs-copy:focus-visible::after {
+    animation: sk-draw 0.45s var(--ease) both;
+  }
+  .landing .btn.primary:hover {
+    transform: rotate(-1.5deg);
+  }
+  .landing .btn.dark:hover,
+  .landing .btn.ghost:hover {
+    transform: rotate(1deg);
+  }
+  .landing .btn:active,
+  .landing .qs-copy:active {
+    transform: scale(0.95, 0.92);
+    transition-duration: 0.08s;
+  }
+  [dir='rtl'] .landing .btn:hover::after,
+  [dir='rtl'] .landing .btn:focus-visible::after,
+  [dir='rtl'] .landing .qs-copy:hover::after,
+  [dir='rtl'] .landing .qs-copy:focus-visible::after {
+    animation-name: sk-draw-rtl;
+  }
+
+  /* Links: the squiggle draws in from the reading start. */
+  .landing .tlink:hover::after,
+  .landing .hdr-links a:hover::after,
+  .landing .foot-col a:hover::after,
+  .landing .foot-legal a:hover::after,
+  .landing .tlink:focus-visible::after,
+  .landing .hdr-links a:focus-visible::after,
+  .landing .foot-col a:focus-visible::after,
+  .landing .foot-legal a:focus-visible::after {
+    animation: sk-draw 0.4s var(--ease) both;
+  }
+  [dir='rtl'] .landing .tlink:hover::after,
+  [dir='rtl'] .landing .hdr-links a:hover::after,
+  [dir='rtl'] .landing .foot-col a:hover::after,
+  [dir='rtl'] .landing .foot-legal a:hover::after,
+  [dir='rtl'] .landing .tlink:focus-visible::after,
+  [dir='rtl'] .landing .hdr-links a:focus-visible::after,
+  [dir='rtl'] .landing .foot-col a:focus-visible::after,
+  [dir='rtl'] .landing .foot-legal a:focus-visible::after {
+    animation-name: sk-draw-rtl;
+  }
+  @keyframes sk-draw {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+  @keyframes sk-draw-rtl {
+    from {
+      clip-path: inset(0 0 0 100%);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+}
+
+.landing .foot-col a {
+  align-self: flex-start;
+}
