@@ -427,6 +427,27 @@ class ApiClient(private val prefs: PreferencesManager) {
         client.post(url("/api/reports")) { contentType(ContentType.Application.Json); bearer(); setBody(req) }.ok().body()
     }
 
+    /**
+     * One page of a moderation queue, newest first: the whole server's (server admins) or [channelId]'s (its owner and
+     * admins). [status] is "open" or "closed".
+     */
+    suspend fun getReports(channelId: String?, status: String, cursor: String? = null): Result<com.cove.chat.data.model.ReportPage> = runCatching {
+        val path = if (channelId != null) "/api/channels/${channelId.encodeURLPath()}/reports" else "/api/admin/reports"
+        client.get(url(path)) {
+            bearer()
+            parameter("status", status)
+            parameter("limit", 25)
+            cursor?.let { parameter("cursor", it) }
+        }.ok().body()
+    }
+
+    /** Closes a report: [action] is dismiss, resolve, delete_message or warn (with [note]). 409 `report_closed` if someone did already. */
+    suspend fun closeReport(id: String, action: String, note: String? = null): Result<Unit> = runCatching {
+        client.post(url("/api/reports/${id.encodeURLPath()}/close")) {
+            contentType(ContentType.Application.Json); bearer(); setBody(com.cove.chat.data.model.ReportCloseRequest(action, note))
+        }.ok(); Unit
+    }
+
     /** One page of a channel's files (newest first). [kind] is "media", "audio", "document" or null for all. */
     suspend fun getChannelFiles(channelId: String, kind: String?, cursor: String? = null): Result<PageResponse<ChannelFile>> = runCatching {
         page<ChannelFile>("/api/channels/$channelId/files", cursor, 50) { kind?.let { parameter("kind", it) } }

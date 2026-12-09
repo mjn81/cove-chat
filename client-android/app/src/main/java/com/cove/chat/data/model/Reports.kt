@@ -135,3 +135,53 @@ object ReportLogic {
         else -> "Couldn't send the report."
     }
 }
+
+/** A person named in a report (the reporter, the reported one or whoever closed it). */
+@Serializable
+data class ReportPerson(val id: String = "", val username: String = "")
+
+/** One report as the moderators' queue lists it (`GET /api/admin/reports`, `GET /api/channels/{id}/reports`). */
+@Serializable
+data class ReportItem(
+    val id: String,
+    val kind: String = "message",
+    val reporter: ReportPerson = ReportPerson(),
+    val target: ReportPerson = ReportPerson(),
+    @SerialName("channel_id") val channelId: String? = null,
+    @SerialName("channel_name") val channelName: String? = null,
+    @SerialName("message_id") val messageId: String? = null,
+    val reason: String = "other",
+    val note: String? = null,
+    val evidence: ReportEvidence? = null,
+    val status: String = "open",
+    val action: String? = null,
+    @SerialName("created_at") val createdAt: String = "",
+    @SerialName("resolved_by") val resolvedBy: ReportPerson? = null,
+    @SerialName("resolved_at") val resolvedAt: String? = null
+)
+
+/** A page of a moderation queue; [openCount] is the number of open reports in all. */
+@Serializable
+data class ReportPage(
+    val items: List<ReportItem> = emptyList(),
+    @SerialName("next_cursor") val nextCursor: String? = null,
+    @SerialName("open_count") val openCount: Int = 0
+)
+
+/** Body of `POST /api/reports/{id}/close`. */
+@Serializable
+data class ReportCloseRequest(val action: String, val note: String? = null)
+
+/** What the moderation queue offers for a report; pure so it is unit-tested directly. */
+object ReportQueueLogic {
+    const val WARN_NOTE_MAX = 300
+
+    /** Deleting needs a message report; warning needs a person who can be written to (every report has one). */
+    fun canDeleteMessage(r: ReportItem): Boolean = r.kind == "message"
+
+    /** The translation path of what a closed report was closed with. */
+    fun actionLabelPath(action: String?): String = "reports.queue.actions.${action ?: "resolved"}"
+
+    /** The warning note to send: trimmed, cut to [WARN_NOTE_MAX]; null when empty. */
+    fun warnNote(note: String): String? = ReportLogic.clean(note, WARN_NOTE_MAX).ifEmpty { null }
+}

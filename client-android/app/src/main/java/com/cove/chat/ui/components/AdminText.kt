@@ -14,7 +14,7 @@ fun adm(path: String, vararg args: Pair<String, String>): String {
 fun admOr(path: String, fallback: String): String = if (adminSource(path) != null) adm(path) else fallback
 
 /** The English source of a web i18n path: the generated admin table, then the Bot Marketplace table. */
-private fun adminSource(path: String): String? = AdminEn[path] ?: MarketEn[path]
+private fun adminSource(path: String): String? = AdminEn[path] ?: MarketEn[path] ?: ReportsQueueEn[path]
 
 /**
  * Turns a backend error into display text. The backend sends i18n keys (`admin.errors.password_invalid`),

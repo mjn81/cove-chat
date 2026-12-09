@@ -1,6 +1,7 @@
 package com.cove.chat.ui.screens
 
 import com.cove.chat.ui.theme.CoveType
+import com.cove.chat.ui.components.adm
 import com.cove.chat.ui.icons.CoveStyledIcons
 import com.cove.chat.ui.components.ButtonVariant
 import com.cove.chat.ui.components.ButtonSize
@@ -215,6 +216,7 @@ fun ChannelSettingsDialog(
     // Slow mode: group channels only, not Saved Messages and not a channel shared with another server.
     val canSlowMode = com.cove.chat.data.model.SlowModeLogic.canConfigure(channel, myRole)
     var showFiles by remember { mutableStateOf(false) }
+    var showReports by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
     var results by remember { mutableStateOf<List<UserSummary>>(emptyList()) }
     val selected = remember { mutableStateMapOf<String, UserSummary>() }
@@ -333,6 +335,19 @@ fun ChannelSettingsDialog(
                 trailing = { Icon(CoveStyledIcons.ChevronRight, null, tint = c.textMuted, modifier = Modifier.size(20.dp)) }
             )
             if (showFiles) ChannelFilesDialog(channel, onDismiss = { showFiles = false }, onJump = onJumpToMessage?.let { jump -> { id -> showFiles = false; jump(id) } })
+            // The reports filed in this chat, for its owner and admins (web: Channel info > Reports).
+            if (isAdmin) {
+                CoveListRow(
+                    title = adm("reports.queue.title"),
+                    onClick = { showReports = true },
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = Spacing.md, vertical = Spacing.md),
+                    leading = { Icon(CoveStyledIcons.Flag, null, tint = c.textMuted, modifier = Modifier.size(22.dp)) },
+                    trailing = { Icon(CoveStyledIcons.ChevronRight, null, tint = c.textMuted, modifier = Modifier.size(20.dp)) }
+                )
+            }
+            if (showReports) CoveDialog({ showReports = false }, title = adm("reports.queue.title")) {
+                Column(Modifier.heightIn(max = 600.dp).verticalScroll(rememberScrollState()).padding(16.dp)) { ReportsQueue(channel.id) }
+            }
             if (isAdmin) {
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                     CoveButton("Change photo", { pickAvatar.launch("image/*") }, variant = ButtonVariant.Secondary, size = ButtonSize.Sm, enabled = !avatarBusy)
