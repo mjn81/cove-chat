@@ -57,3 +57,13 @@ export function buildInviteUrl(
 	const base = where.desktop ? where.serverUrl : where.origin;
 	return `${base.replace(/\/$/, '')}/join/${code}`;
 }
+
+/**
+ * The invite code in text the user pasted into the search ("https://chat.example.org/join/abc123"), or null.
+ * The desktop app has no address bar and a phone has no app link, so pasting is the way to open an invite that
+ * arrived outside Cove.
+ */
+export function inviteCodeFromText(text: string): string | null {
+	const match = text.trim().match(/\/join\/([a-zA-Z0-9-]+)\/?(?:[?#].*)?$/);
+	return match ? match[1] : null;
+}

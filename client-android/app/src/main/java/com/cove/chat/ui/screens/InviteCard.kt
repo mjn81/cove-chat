@@ -65,6 +65,14 @@ object InviteLinks {
     /** The invite code of the first `/join/<code>` link in [text], or null. */
     fun code(text: String): String? = pattern.find(text)?.groupValues?.get(1)
 
+    private val pasted = Regex("/join/([a-zA-Z0-9-]+)/?(?:[?#].*)?$")
+
+    /**
+     * The invite code when [text] is a pasted invite link (the whole text, "https://chat.example.org/join/abc123"), else null.
+     * The app has no web address to follow, so pasting the link into the search is how an invite from outside Cove opens.
+     */
+    fun codeOfPastedLink(text: String): String? = pasted.find(text.trim())?.groupValues?.get(1)
+
     /** The text sent to a friend (or shared) for an invite [url]. */
     fun shareText(channelName: String, url: String) = t("Join $channelName on Cove: $url")
 }

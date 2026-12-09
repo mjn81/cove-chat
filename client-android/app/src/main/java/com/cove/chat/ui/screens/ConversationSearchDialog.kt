@@ -268,7 +268,15 @@ fun ConversationSearchDialog(
         }
         SectionDivider()
 
-        if (filter == SearchFilter.Bots) {
+        val pastedInvite = remember(query) { InviteLinks.codeOfPastedLink(query) }
+        if (pastedInvite != null) {
+            // A pasted invite link opens as the join card (the same card an invite in a message has).
+            Column(Modifier.fillMaxWidth().padding(Spacing.md)) {
+                InviteCard(pastedInvite, onOpenChannel = { id, _ ->
+                    scope.launch { api.getChannels().onSuccess { list -> list.firstOrNull { it.id == id }?.let(onOpenChannel) } }
+                })
+            }
+        } else if (filter == SearchFilter.Bots) {
             LazyColumn(Modifier.fillMaxWidth().heightIn(max = 420.dp).padding(Spacing.sm), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 item { SectionHeader("Public bots", loading = loadingBots) }
                 if (bots.isEmpty() && !loadingBots) item { Text("No public bots found.", color = c.textMuted, style = CoveType.label, modifier = Modifier.padding(Spacing.lg)) }
