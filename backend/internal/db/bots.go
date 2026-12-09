@@ -20,7 +20,14 @@ const (
 	prefixBotCommand = "bcmd:"
 	prefixKeyboard   = "bkb:"
 	prefixInteract   = "bint:"
+	prefixBotMarket  = "botmp:" // botmp:{bot_id} models.MarketplaceInstall, the install record of a marketplace bot
 )
+
+// MarketplaceKey is the key of a marketplace bot's install record.
+func MarketplaceKey(botID string) string { return prefixBotMarket + botID }
+
+// MarketplacePrefix is the prefix shared by all marketplace install records.
+func MarketplacePrefix() string { return prefixBotMarket }
 
 // BotKey is the key of a bot record.
 func BotKey(botID string) string { return prefixBot + botID }

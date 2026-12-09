@@ -96,6 +96,7 @@ private enum class AdminTab(val labelKey: String) {
     Overview("admin.tabs.overview"),
     Registration("admin.tabs.registration"),
     Config("admin.tabs.config"),
+    Marketplace("admin.tabs.marketplace"),
     Admins("admin.tabs.admins"),
     Notices("admin.tabs.notices"),
     Data("admin.tabs.data")
@@ -130,6 +131,7 @@ fun AdminPage(onLogout: () -> Unit) {
         AdminTab.Overview -> OverviewPanel(isOwner)
         AdminTab.Registration -> RegistrationPanel()
         AdminTab.Config -> ConfigPanel(isOwner)
+        AdminTab.Marketplace -> MarketplacePanel()
         AdminTab.Admins -> AdminsPanel(isOwner, onRoleChanged = { role = app.preferencesManager.serverRole })
         AdminTab.Notices -> NoticePanel()
         AdminTab.Data -> DataPanel(onLogout)

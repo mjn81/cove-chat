@@ -7,6 +7,7 @@ import { ConfigPanel } from './config-panel';
 import { DataPanel } from './data-panel';
 import { EmojiStickersPanel } from './emoji-stickers-panel';
 import { FederationPanel } from './federation-panel';
+import { MarketplacePanel } from './marketplace-panel';
 import { NoticePanel } from './notice-panel';
 import { OverviewPanel } from './overview-panel';
 import { RegistrationPanel } from './registration-panel';
@@ -32,6 +33,7 @@ export function AdminTab() {
 					<TabsTrigger value="config">{t('admin.tabs.config')}</TabsTrigger>
 					<TabsTrigger value="emoji">{t('admin.tabs.emoji')}</TabsTrigger>
 					<TabsTrigger value="federation">{t('admin.tabs.federation')}</TabsTrigger>
+					<TabsTrigger value="marketplace">{t('admin.tabs.marketplace')}</TabsTrigger>
 					<TabsTrigger value="reports">{t('admin.tabs.reports')}</TabsTrigger>
 					<TabsTrigger value="admins">{t('admin.tabs.admins')}</TabsTrigger>
 					{role === 'owner' && <TabsTrigger value="notices">{t('admin.tabs.notices')}</TabsTrigger>}
@@ -51,6 +53,9 @@ export function AdminTab() {
 				</TabsContent>
 				<TabsContent value="federation" className="mt-6">
 					<FederationPanel />
+				</TabsContent>
+				<TabsContent value="marketplace" className="mt-6">
+					<MarketplacePanel />
 				</TabsContent>
 				<TabsContent value="reports" className="mt-6">
 					<AdminReportsPanel />

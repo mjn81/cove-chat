@@ -60,6 +60,9 @@ data class Bot(
     @SerialName("parent_username") val parentUsername: String? = null,
     /** How many sub-bots this bot created; deleting the bot deletes them too. */
     @SerialName("sub_bot_count") val subBotCount: Int = 0,
+    /** Set on a bot installed from the Bot Marketplace: its catalog id and installed version. */
+    @SerialName("marketplace_id") val marketplaceId: String? = null,
+    @SerialName("marketplace_version") val marketplaceVersion: String? = null,
     val public: Boolean = false,
     val disabled: Boolean = false,
     @SerialName("webhook_url") val webhookUrl: String? = null,

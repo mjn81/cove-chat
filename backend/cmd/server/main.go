@@ -62,6 +62,7 @@ import (
 	"cove/backend/internal/gifs"
 	"cove/backend/internal/linkpreview"
 	"cove/backend/internal/logger"
+	"cove/backend/internal/marketplace"
 	"cove/backend/internal/mediarouter"
 	"cove/backend/internal/memory"
 	"cove/backend/internal/middleware"
@@ -288,6 +289,7 @@ func main() {
 			Emoji:                 cfg.Emoji,
 			Packs:                 cfg.Packs,
 			Bots:                  cfg.Bots,
+			Marketplace:           cfg.Marketplace,
 			WhisperDisabled:       !cfg.Whisper.Enabled,
 			RetentionMessagesDays: cfg.Retention.MessagesDays,
 		}),
@@ -348,6 +350,18 @@ func main() {
 	defer botDispatcher.Close()
 	apiHandler.Bots = botDispatcher
 	hub.SetBotSink(botDispatcher)
+
+	// Bot Marketplace: ready-made bots run by the server itself from declarative definitions (docs/marketplace.md).
+	// Chat events reach them through the dispatcher on whichever node they happen; the time-driven kinds (scheduled,
+	// rss) run in the leader jobs below, so a cluster runs them once.
+	apiHandler.Marketplace = api.NewMarketplaceSource(apiHandler.Settings)
+	marketEngine := marketplace.NewEngine(marketplace.Deps{
+		Store: dataStore, KEK: kek, Hub: hub, Bots: botDispatcher,
+		Client:  bots.NewFeedClient(func() bool { return apiHandler.Settings.Bots().WebhookAllowPrivate }),
+		Enabled: func() bool { return apiHandler.Settings.Marketplace().Enabled },
+	})
+	defer marketEngine.Close()
+	botDispatcher.SetInternal(marketEngine.Handle)
 	if _, err := apiHandler.NotifyAdminsOfDatabaseRepair(repaired); err != nil {
 		logger.Warnf("could not tell the admins about the database repair: %v", err)
 	}
@@ -543,6 +557,8 @@ func main() {
 		run(func() { purger.Run(ctx, time.Hour) })
 		// Send scheduled messages when they are due (and those that came due while the server was down).
 		run(func() { hub.RunScheduledSender(ctx, 5*time.Second) })
+		// Marketplace bots that post on a schedule or from a feed.
+		run(func() { marketEngine.Run(ctx, 30*time.Second) })
 		// Tell the owner and admins (once per version) when a new release is out.
 		run(func() { apiHandler.RunUpdateNotifier(ctx, 2*time.Minute, 12*time.Hour) })
 		wg.Wait()

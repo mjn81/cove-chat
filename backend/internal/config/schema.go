@@ -106,6 +106,15 @@ var schema = []Setting{
 		get: func(c *Config) any { return c.Bots.WebhookAllowPrivate }},
 	{Key: "bots.rate_limit_rps", Group: "bots", Type: "int", Min: 1, Max: 500,
 		get: func(c *Config) any { return c.Bots.RateLimitRPS }},
+	{Key: "marketplace.enabled", Group: "marketplace", Type: "bool",
+		get: func(c *Config) any { return c.Marketplace.Enabled }},
+	// What the server accepts as a catalog, so owner only.
+	{Key: "marketplace.url", Group: "marketplace", Type: "string", OwnerOnly: true,
+		get: func(c *Config) any { return c.Marketplace.URL }},
+	{Key: "marketplace.require_signature", Group: "marketplace", Type: "bool", OwnerOnly: true,
+		get: func(c *Config) any { return c.Marketplace.RequireSignature }},
+	{Key: "marketplace.public_key", Group: "marketplace", Type: "string", OwnerOnly: true,
+		get: func(c *Config) any { return c.Marketplace.PublicKey }},
 	// Deletes data, so only the owner (with their password) may change it. Applied live: the next hourly purge uses it.
 	{Key: "retention.messages_days", Group: "retention", Type: "int", Min: 0, Max: 36500, OwnerOnly: true,
 		get: func(c *Config) any { return c.Retention.MessagesDays }},
@@ -234,6 +243,12 @@ func coerce(s Setting, v any) (any, error) {
 		}
 		if len(str) > 512 {
 			return nil, fmt.Errorf("is too long")
+		}
+		if s.Key == "marketplace.url" {
+			// A bad address would make the whole file fail validation on the next read.
+			if err := ValidateMarketplace(MarketplaceConfig{URL: str}); err != nil {
+				return nil, fmt.Errorf("must be an http or https address")
+			}
 		}
 		return str, nil
 	}

@@ -51,6 +51,10 @@ type Dispatcher struct {
 	// cluster is nil on a single server; see cluster.go.
 	cluster *cluster.Node
 
+	// internal runs bots the server itself hosts (marketplace bots): when it reports true for a bot, the event is
+	// handled there and goes to no gateway or webhook. See SetInternal.
+	internal func(botID, eventType string, payload any) bool
+
 	events chan func()
 	ctx    context.Context
 	cancel context.CancelFunc
@@ -78,6 +82,10 @@ func NewDispatcher(cfg Config) *Dispatcher {
 	go d.worker()
 	return d
 }
+
+// SetInternal registers the handler for bots the server hosts itself (marketplace bots). It runs on Deliver before any
+// gateway or webhook is considered and must not block. Call once, before serving.
+func (d *Dispatcher) SetInternal(fn func(botID, eventType string, payload any) bool) { d.internal = fn }
 
 // Close stops the worker and every gateway connection and waits for in-flight deliveries to give up.
 func (d *Dispatcher) Close() {
@@ -170,6 +178,9 @@ type wire struct {
 func (d *Dispatcher) Deliver(botID, eventType string, payload any) bool {
 	if !d.enabled() {
 		return false
+	}
+	if fn := d.internal; fn != nil && fn(botID, eventType, payload) {
+		return true
 	}
 	raw, err := json.Marshal(payload)
 	if err != nil {

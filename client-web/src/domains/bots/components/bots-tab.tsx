@@ -37,6 +37,14 @@ function BotRow({ bot, onManage }: { bot: Bot; onManage: (bot: Bot) => void }) {
 				<span className="flex items-center gap-2">
 					<span className="truncate">{bot.username}</span>
 					<BotBadge parent={bot.parent_username} />
+					{bot.marketplace_id && (
+						<span
+							title={t('bots.marketplace_title', { version: bot.marketplace_version })}
+							className="inline-flex shrink-0 items-center rounded-sm border border-border px-1.5 text-[10px] font-medium leading-4 text-muted-foreground"
+						>
+							{t('bots.marketplace_tag')}
+						</span>
+					)}
 				</span>
 			}
 			subtitle={statusLine(bot, t)}

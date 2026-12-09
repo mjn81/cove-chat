@@ -32,6 +32,7 @@ type Config struct {
 	Emoji        EmojiConfig        `toml:"emoji"`
 	Packs        PacksConfig        `toml:"packs"`
 	Bots         BotsConfig         `toml:"bots"`
+	Marketplace  MarketplaceConfig  `toml:"marketplace"`
 	Whisper      WhisperConfig      `toml:"whisper"`
 	Metrics      MetricsConfig      `toml:"metrics"`
 	Retention    RetentionConfig    `toml:"retention"`
@@ -342,6 +343,7 @@ func defaults() *Config {
 		Federation: DefaultFederation(),
 		Emoji:   EmojiConfig{EnabledStyles: append([]string(nil), EmojiStyleIDs...), DefaultStyle: DefaultEmojiStyle},
 		Bots:    DefaultBots(),
+		Marketplace: DefaultMarketplace(),
 		Whisper: WhisperConfig{Enabled: true},
 		Packs:   PacksConfig{UserUploadsEnabled: true, MaxPacksPerUser: 10, MaxStickersPerPack: 60, MaxUserStorageMB: 20},
 		Sessions: SessionsConfig{LoginNotifications: true},
@@ -564,6 +566,9 @@ func (c *Config) Validate() error {
 	}
 	if c.Packs.MaxPacksPerUser < 0 || c.Packs.MaxStickersPerPack < 0 || c.Packs.MaxUserStorageMB < 0 {
 		return fmt.Errorf("config: packs limits cannot be negative")
+	}
+	if err := ValidateMarketplace(c.Marketplace); err != nil {
+		return err
 	}
 	if err := ValidateBots(c.Bots); err != nil {
 		return err
