@@ -1,0 +1,1124 @@
+[
+ {
+  "id": "admin",
+  "origin": "sheet-9:2,0",
+  "bytes": 1084,
+  "directional": false
+ },
+ {
+  "id": "alert-circle",
+  "origin": "sheet-3:0,0",
+  "bytes": 505,
+  "directional": false
+ },
+ {
+  "id": "archive",
+  "origin": "sheet-3:1,0",
+  "bytes": 982,
+  "directional": false
+ },
+ {
+  "id": "arrow-down",
+  "origin": "sheet-9:0,0",
+  "bytes": 494,
+  "directional": false
+ },
+ {
+  "id": "arrow-left",
+  "origin": "sheet-9:0,0",
+  "bytes": 493,
+  "directional": true
+ },
+ {
+  "id": "arrow-right",
+  "origin": "sheet-9:0,0",
+  "bytes": 516,
+  "directional": true
+ },
+ {
+  "id": "arrow-up",
+  "origin": "sheet-9:0,0",
+  "bytes": 489,
+  "directional": false
+ },
+ {
+  "id": "arrow-up-right",
+  "origin": "sheet-9:0,0",
+  "bytes": 583,
+  "directional": false
+ },
+ {
+  "id": "at-sign",
+  "origin": "sheet-8:1,3",
+  "bytes": 784,
+  "directional": false
+ },
+ {
+  "id": "attach",
+  "origin": "sheet-1:2,2",
+  "bytes": 969,
+  "directional": false
+ },
+ {
+  "id": "ball",
+  "origin": "sheet-8:2,1",
+  "bytes": 1050,
+  "directional": false
+ },
+ {
+  "id": "ban",
+  "origin": "sheet-8:2,0",
+  "bytes": 856,
+  "directional": false
+ },
+ {
+  "id": "bell",
+  "origin": "sheet-1:2,0",
+  "bytes": 865,
+  "directional": false
+ },
+ {
+  "id": "bell-off",
+  "origin": "hand",
+  "bytes": 997,
+  "directional": false
+ },
+ {
+  "id": "bookmark",
+  "origin": "sheet-3:1,2",
+  "bytes": 922,
+  "directional": false
+ },
+ {
+  "id": "bookmark-filled",
+  "origin": "hand",
+  "bytes": 292,
+  "directional": false
+ },
+ {
+  "id": "bot",
+  "origin": "sheet-3:1,3",
+  "bytes": 1378,
+  "directional": false
+ },
+ {
+  "id": "calendar",
+  "origin": "sheet-3:2,0",
+  "bytes": 1185,
+  "directional": false
+ },
+ {
+  "id": "calendar-clock",
+  "origin": "sheet-3:2,1",
+  "bytes": 1351,
+  "directional": false
+ },
+ {
+  "id": "camera",
+  "origin": "sheet-3:2,2",
+  "bytes": 1016,
+  "directional": false
+ },
+ {
+  "id": "chat",
+  "origin": "sheet-1:0,0",
+  "bytes": 585,
+  "directional": false
+ },
+ {
+  "id": "check",
+  "origin": "sheet-2:1,0",
+  "bytes": 414,
+  "directional": false
+ },
+ {
+  "id": "check-check",
+  "origin": "hand",
+  "bytes": 524,
+  "directional": false
+ },
+ {
+  "id": "check-circle",
+  "origin": "sheet-3:2,3",
+  "bytes": 530,
+  "directional": false
+ },
+ {
+  "id": "checkbox",
+  "origin": "sheet-3:3,0",
+  "bytes": 993,
+  "directional": false
+ },
+ {
+  "id": "chevron-down",
+  "origin": "sheet-9:0,1",
+  "bytes": 437,
+  "directional": false
+ },
+ {
+  "id": "chevron-left",
+  "origin": "sheet-9:0,1",
+  "bytes": 433,
+  "directional": true
+ },
+ {
+  "id": "chevron-right",
+  "origin": "sheet-9:0,1",
+  "bytes": 432,
+  "directional": true
+ },
+ {
+  "id": "chevron-up",
+  "origin": "sheet-9:0,1",
+  "bytes": 427,
+  "directional": false
+ },
+ {
+  "id": "chevrons-down",
+  "origin": "sheet-9:3,3",
+  "bytes": 732,
+  "directional": false
+ },
+ {
+  "id": "circle",
+  "origin": "sheet-6:4,0",
+  "bytes": 272,
+  "directional": false
+ },
+ {
+  "id": "circle-arrow-down",
+  "origin": "hand",
+  "bytes": 1229,
+  "directional": false
+ },
+ {
+  "id": "clock",
+  "origin": "sheet-2:3,0",
+  "bytes": 561,
+  "directional": false
+ },
+ {
+  "id": "close",
+  "origin": "sheet-2:0,3",
+  "bytes": 787,
+  "directional": false
+ },
+ {
+  "id": "cloud-upload",
+  "origin": "sheet-3:3,2",
+  "bytes": 1046,
+  "directional": false
+ },
+ {
+  "id": "compass",
+  "origin": "sheet-3:3,3",
+  "bytes": 583,
+  "directional": false
+ },
+ {
+  "id": "copy",
+  "origin": "sheet-3:3,1",
+  "bytes": 1091,
+  "directional": false
+ },
+ {
+  "id": "corner-down-left",
+  "origin": "hand",
+  "bytes": 492,
+  "directional": true
+ },
+ {
+  "id": "corner-up-left",
+  "origin": "hand",
+  "bytes": 509,
+  "directional": true
+ },
+ {
+  "id": "corner-up-right",
+  "origin": "hand",
+  "bytes": 507,
+  "directional": true
+ },
+ {
+  "id": "devices",
+  "origin": "sheet-5:3,3",
+  "bytes": 1394,
+  "directional": false
+ },
+ {
+  "id": "dot",
+  "origin": "hand",
+  "bytes": 205,
+  "directional": false
+ },
+ {
+  "id": "download",
+  "origin": "hand",
+  "bytes": 507,
+  "directional": false
+ },
+ {
+  "id": "dumbbell",
+  "origin": "hand",
+  "bytes": 702,
+  "directional": false
+ },
+ {
+  "id": "edit",
+  "origin": "sheet-2:2,1",
+  "bytes": 910,
+  "directional": false
+ },
+ {
+  "id": "end-call",
+  "origin": "sheet-6:1,2",
+  "bytes": 774,
+  "directional": false
+ },
+ {
+  "id": "eraser",
+  "origin": "hand",
+  "bytes": 721,
+  "directional": false
+ },
+ {
+  "id": "external-link",
+  "origin": "sheet-4:0,0",
+  "bytes": 1066,
+  "directional": false
+ },
+ {
+  "id": "eye",
+  "origin": "sheet-4:0,1",
+  "bytes": 747,
+  "directional": false
+ },
+ {
+  "id": "eye-off",
+  "origin": "sheet-4:0,2",
+  "bytes": 1315,
+  "directional": false
+ },
+ {
+  "id": "file",
+  "origin": "sheet-2:2,2",
+  "bytes": 861,
+  "directional": false
+ },
+ {
+  "id": "file-audio",
+  "origin": "hand",
+  "bytes": 1428,
+  "directional": false
+ },
+ {
+  "id": "file-download",
+  "origin": "sheet-9:2,3",
+  "bytes": 1466,
+  "directional": false
+ },
+ {
+  "id": "file-image",
+  "origin": "hand",
+  "bytes": 1311,
+  "directional": false
+ },
+ {
+  "id": "file-spreadsheet",
+  "origin": "hand",
+  "bytes": 1327,
+  "directional": false
+ },
+ {
+  "id": "file-text",
+  "origin": "sheet-4:1,0",
+  "bytes": 1141,
+  "directional": false
+ },
+ {
+  "id": "file-upload",
+  "origin": "sheet-9:3,0",
+  "bytes": 1355,
+  "directional": false
+ },
+ {
+  "id": "file-video",
+  "origin": "hand",
+  "bytes": 1072,
+  "directional": false
+ },
+ {
+  "id": "film",
+  "origin": "hand",
+  "bytes": 771,
+  "directional": false
+ },
+ {
+  "id": "filter",
+  "origin": "hand",
+  "bytes": 498,
+  "directional": false
+ },
+ {
+  "id": "flag",
+  "origin": "sheet-4:1,3",
+  "bytes": 620,
+  "directional": false
+ },
+ {
+  "id": "flame",
+  "origin": "sheet-4:2,0",
+  "bytes": 681,
+  "directional": false
+ },
+ {
+  "id": "flask",
+  "origin": "sheet-4:2,1",
+  "bytes": 1058,
+  "directional": false
+ },
+ {
+  "id": "flip-camera",
+  "origin": "sheet-4:2,2",
+  "bytes": 1569,
+  "directional": false
+ },
+ {
+  "id": "flip-horizontal",
+  "origin": "hand",
+  "bytes": 1052,
+  "directional": false
+ },
+ {
+  "id": "folder",
+  "origin": "sheet-4:1,1",
+  "bytes": 921,
+  "directional": false
+ },
+ {
+  "id": "folder-open",
+  "origin": "hand",
+  "bytes": 647,
+  "directional": false
+ },
+ {
+  "id": "folder-zip",
+  "origin": "sheet-4:1,2",
+  "bytes": 1132,
+  "directional": false
+ },
+ {
+  "id": "forward",
+  "origin": "sheet-2:1,2",
+  "bytes": 619,
+  "directional": true
+ },
+ {
+  "id": "globe",
+  "origin": "sheet-2:3,1",
+  "bytes": 1479,
+  "directional": false
+ },
+ {
+  "id": "hard-drive",
+  "origin": "sheet-4:2,3",
+  "bytes": 978,
+  "directional": false
+ },
+ {
+  "id": "hash",
+  "origin": "sheet-1:0,2",
+  "bytes": 1130,
+  "directional": false
+ },
+ {
+  "id": "headphone-off",
+  "origin": "hand",
+  "bytes": 1089,
+  "directional": false
+ },
+ {
+  "id": "headphones",
+  "origin": "sheet-4:3,0",
+  "bytes": 919,
+  "directional": false
+ },
+ {
+  "id": "help",
+  "origin": "sheet-3:0,3",
+  "bytes": 663,
+  "directional": false
+ },
+ {
+  "id": "home",
+  "origin": "sheet-2:0,0",
+  "bytes": 1041,
+  "directional": false
+ },
+ {
+  "id": "image",
+  "origin": "hand",
+  "bytes": 965,
+  "directional": false
+ },
+ {
+  "id": "image-off",
+  "origin": "sheet-4:3,1",
+  "bytes": 1114,
+  "directional": false
+ },
+ {
+  "id": "image-plus",
+  "origin": "sheet-4:3,2",
+  "bytes": 975,
+  "directional": false
+ },
+ {
+  "id": "info",
+  "origin": "sheet-3:0,2",
+  "bytes": 592,
+  "directional": false
+ },
+ {
+  "id": "key",
+  "origin": "sheet-4:3,3",
+  "bytes": 1029,
+  "directional": false
+ },
+ {
+  "id": "keyboard",
+  "origin": "sheet-5:0,0",
+  "bytes": 1393,
+  "directional": false
+ },
+ {
+  "id": "laptop",
+  "origin": "sheet-5:0,1",
+  "bytes": 1009,
+  "directional": false
+ },
+ {
+  "id": "leaf",
+  "origin": "sheet-8:2,2",
+  "bytes": 676,
+  "directional": false
+ },
+ {
+  "id": "lightbulb",
+  "origin": "sheet-8:2,3",
+  "bytes": 1006,
+  "directional": false
+ },
+ {
+  "id": "link",
+  "origin": "sheet-5:1,1",
+  "bytes": 813,
+  "directional": false
+ },
+ {
+  "id": "list",
+  "origin": "sheet-5:0,2",
+  "bytes": 845,
+  "directional": true
+ },
+ {
+  "id": "list-ordered",
+  "origin": "sheet-5:1,0",
+  "bytes": 1038,
+  "directional": true
+ },
+ {
+  "id": "loader",
+  "origin": "sheet-9:1,0",
+  "bytes": 1162,
+  "directional": false
+ },
+ {
+  "id": "lock",
+  "origin": "sheet-1:3,2",
+  "bytes": 850,
+  "directional": false
+ },
+ {
+  "id": "lock-open",
+  "origin": "hand",
+  "bytes": 1036,
+  "directional": false
+ },
+ {
+  "id": "login",
+  "origin": "sheet-5:1,3",
+  "bytes": 930,
+  "directional": true
+ },
+ {
+  "id": "logout",
+  "origin": "sheet-5:1,3",
+  "bytes": 1054,
+  "directional": true
+ },
+ {
+  "id": "maximize",
+  "origin": "sheet-5:2,0",
+  "bytes": 771,
+  "directional": false
+ },
+ {
+  "id": "maximize-2",
+  "origin": "hand",
+  "bytes": 654,
+  "directional": false
+ },
+ {
+  "id": "megaphone",
+  "origin": "sheet-5:2,1",
+  "bytes": 1049,
+  "directional": false
+ },
+ {
+  "id": "message-square",
+  "origin": "sheet-5:2,2",
+  "bytes": 887,
+  "directional": false
+ },
+ {
+  "id": "message-warning",
+  "origin": "sheet-5:2,3",
+  "bytes": 844,
+  "directional": false
+ },
+ {
+  "id": "mic",
+  "origin": "sheet-1:1,1",
+  "bytes": 1033,
+  "directional": false
+ },
+ {
+  "id": "mic-off",
+  "origin": "sheet-5:3,0",
+  "bytes": 1151,
+  "directional": false
+ },
+ {
+  "id": "minimize",
+  "origin": "hand",
+  "bytes": 978,
+  "directional": false
+ },
+ {
+  "id": "minimize-2",
+  "origin": "hand",
+  "bytes": 647,
+  "directional": false
+ },
+ {
+  "id": "minus",
+  "origin": "sheet-9:0,3",
+  "bytes": 296,
+  "directional": false
+ },
+ {
+  "id": "minus-circle",
+  "origin": "sheet-5:3,1",
+  "bytes": 380,
+  "directional": false
+ },
+ {
+  "id": "monitor",
+  "origin": "sheet-5:3,2",
+  "bytes": 853,
+  "directional": false
+ },
+ {
+  "id": "moon",
+  "origin": "sheet-2:3,2",
+  "bytes": 1168,
+  "directional": false
+ },
+ {
+  "id": "more",
+  "origin": "sheet-6:0,0",
+  "bytes": 362,
+  "directional": false
+ },
+ {
+  "id": "more-vertical",
+  "origin": "sheet-6:0,0",
+  "bytes": 366,
+  "directional": false
+ },
+ {
+  "id": "music",
+  "origin": "sheet-6:0,1",
+  "bytes": 561,
+  "directional": false
+ },
+ {
+  "id": "music-file",
+  "origin": "sheet-9:2,2",
+  "bytes": 988,
+  "directional": false
+ },
+ {
+  "id": "palette",
+  "origin": "sheet-6:0,2",
+  "bytes": 1133,
+  "directional": false
+ },
+ {
+  "id": "panel-right",
+  "origin": "hand",
+  "bytes": 637,
+  "directional": true
+ },
+ {
+  "id": "panel-right-close",
+  "origin": "hand",
+  "bytes": 843,
+  "directional": true
+ },
+ {
+  "id": "pause",
+  "origin": "sheet-6:1,0",
+  "bytes": 355,
+  "directional": false
+ },
+ {
+  "id": "phone",
+  "origin": "sheet-6:1,2",
+  "bytes": 806,
+  "directional": false
+ },
+ {
+  "id": "phone-call",
+  "origin": "hand",
+  "bytes": 1252,
+  "directional": false
+ },
+ {
+  "id": "pin",
+  "origin": "sheet-1:3,1",
+  "bytes": 934,
+  "directional": false
+ },
+ {
+  "id": "pin-off",
+  "origin": "hand",
+  "bytes": 1019,
+  "directional": false
+ },
+ {
+  "id": "plane",
+  "origin": "hand",
+  "bytes": 863,
+  "directional": false
+ },
+ {
+  "id": "play",
+  "origin": "sheet-6:1,1",
+  "bytes": 631,
+  "directional": false
+ },
+ {
+  "id": "play-filled",
+  "origin": "hand",
+  "bytes": 259,
+  "directional": false
+ },
+ {
+  "id": "plus",
+  "origin": "sheet-9:0,2",
+  "bytes": 506,
+  "directional": false
+ },
+ {
+  "id": "plus-circle",
+  "origin": "sheet-2:0,2",
+  "bytes": 614,
+  "directional": false
+ },
+ {
+  "id": "poll",
+  "origin": "sheet-8:1,2",
+  "bytes": 1085,
+  "directional": false
+ },
+ {
+  "id": "queue-music",
+  "origin": "hand",
+  "bytes": 936,
+  "directional": false
+ },
+ {
+  "id": "ratio",
+  "origin": "hand",
+  "bytes": 866,
+  "directional": false
+ },
+ {
+  "id": "refresh",
+  "origin": "sheet-6:2,2",
+  "bytes": 916,
+  "directional": false
+ },
+ {
+  "id": "repeat",
+  "origin": "hand",
+  "bytes": 921,
+  "directional": true
+ },
+ {
+  "id": "repeat-1",
+  "origin": "hand",
+  "bytes": 1090,
+  "directional": true
+ },
+ {
+  "id": "reply",
+  "origin": "sheet-2:1,2",
+  "bytes": 587,
+  "directional": true
+ },
+ {
+  "id": "rotate-ccw",
+  "origin": "sheet-6:2,3",
+  "bytes": 633,
+  "directional": false
+ },
+ {
+  "id": "rotate-cw",
+  "origin": "sheet-6:2,3",
+  "bytes": 652,
+  "directional": false
+ },
+ {
+  "id": "save",
+  "origin": "sheet-6:3,0",
+  "bytes": 1297,
+  "directional": false
+ },
+ {
+  "id": "scissors",
+  "origin": "sheet-6:3,1",
+  "bytes": 912,
+  "directional": false
+ },
+ {
+  "id": "screen-share",
+  "origin": "hand",
+  "bytes": 1180,
+  "directional": false
+ },
+ {
+  "id": "search",
+  "origin": "sheet-1:2,1",
+  "bytes": 426,
+  "directional": false
+ },
+ {
+  "id": "send",
+  "origin": "sheet-1:2,3",
+  "bytes": 817,
+  "directional": true
+ },
+ {
+  "id": "server-cog",
+  "origin": "sheet-6:3,2",
+  "bytes": 1587,
+  "directional": false
+ },
+ {
+  "id": "settings",
+  "origin": "sheet-1:1,3",
+  "bytes": 1808,
+  "directional": false
+ },
+ {
+  "id": "shapes",
+  "origin": "hand",
+  "bytes": 1193,
+  "directional": false
+ },
+ {
+  "id": "share",
+  "origin": "sheet-7:0,0",
+  "bytes": 836,
+  "directional": false
+ },
+ {
+  "id": "shield",
+  "origin": "sheet-2:3,3",
+  "bytes": 791,
+  "directional": false
+ },
+ {
+  "id": "shield-alert",
+  "origin": "sheet-7:0,2",
+  "bytes": 975,
+  "directional": false
+ },
+ {
+  "id": "shield-check",
+  "origin": "sheet-7:0,1",
+  "bytes": 997,
+  "directional": false
+ },
+ {
+  "id": "signal",
+  "origin": "sheet-7:0,3",
+  "bytes": 1277,
+  "directional": false
+ },
+ {
+  "id": "signal-high",
+  "origin": "sheet-7:0,3",
+  "bytes": 957,
+  "directional": false
+ },
+ {
+  "id": "signal-low",
+  "origin": "sheet-7:0,3",
+  "bytes": 385,
+  "directional": false
+ },
+ {
+  "id": "signal-medium",
+  "origin": "sheet-7:0,3",
+  "bytes": 623,
+  "directional": false
+ },
+ {
+  "id": "sliders",
+  "origin": "sheet-6:3,3",
+  "bytes": 1130,
+  "directional": false
+ },
+ {
+  "id": "smartphone",
+  "origin": "sheet-7:1,0",
+  "bytes": 902,
+  "directional": false
+ },
+ {
+  "id": "smile",
+  "origin": "sheet-1:3,0",
+  "bytes": 764,
+  "directional": false
+ },
+ {
+  "id": "sound-wave",
+  "origin": "sheet-8:3,3",
+  "bytes": 890,
+  "directional": false
+ },
+ {
+  "id": "sparkles",
+  "origin": "hand",
+  "bytes": 1321,
+  "directional": false
+ },
+ {
+  "id": "square",
+  "origin": "sheet-6:4,1",
+  "bytes": 794,
+  "directional": false
+ },
+ {
+  "id": "square-slash",
+  "origin": "hand",
+  "bytes": 756,
+  "directional": false
+ },
+ {
+  "id": "star",
+  "origin": "sheet-7:1,2",
+  "bytes": 1131,
+  "directional": false
+ },
+ {
+  "id": "sticker",
+  "origin": "sheet-7:1,3",
+  "bytes": 940,
+  "directional": false
+ },
+ {
+  "id": "sticky-note",
+  "origin": "sheet-9:3,2",
+  "bytes": 1061,
+  "directional": false
+ },
+ {
+  "id": "stop-share",
+  "origin": "sheet-8:1,1",
+  "bytes": 1176,
+  "directional": false
+ },
+ {
+  "id": "sun",
+  "origin": "sheet-7:2,0",
+  "bytes": 1175,
+  "directional": false
+ },
+ {
+  "id": "system-update",
+  "origin": "hand",
+  "bytes": 860,
+  "directional": false
+ },
+ {
+  "id": "tag",
+  "origin": "sheet-9:2,1",
+  "bytes": 952,
+  "directional": false
+ },
+ {
+  "id": "terminal",
+  "origin": "sheet-8:3,2",
+  "bytes": 1246,
+  "directional": false
+ },
+ {
+  "id": "theater",
+  "origin": "sheet-8:3,1",
+  "bytes": 1555,
+  "directional": false
+ },
+ {
+  "id": "timer",
+  "origin": "sheet-7:2,1",
+  "bytes": 949,
+  "directional": false
+ },
+ {
+  "id": "trash",
+  "origin": "sheet-2:2,0",
+  "bytes": 962,
+  "directional": false
+ },
+ {
+  "id": "triangle",
+  "origin": "sheet-6:4,2",
+  "bytes": 794,
+  "directional": false
+ },
+ {
+  "id": "unarchive",
+  "origin": "sheet-3:1,1",
+  "bytes": 1039,
+  "directional": false
+ },
+ {
+  "id": "upload",
+  "origin": "hand",
+  "bytes": 530,
+  "directional": false
+ },
+ {
+  "id": "user",
+  "origin": "sheet-2:0,1",
+  "bytes": 822,
+  "directional": false
+ },
+ {
+  "id": "user-check",
+  "origin": "hand",
+  "bytes": 1012,
+  "directional": false
+ },
+ {
+  "id": "user-minus",
+  "origin": "sheet-7:2,2",
+  "bytes": 888,
+  "directional": false
+ },
+ {
+  "id": "user-plus",
+  "origin": "sheet-7:2,3",
+  "bytes": 800,
+  "directional": false
+ },
+ {
+  "id": "users",
+  "origin": "sheet-1:0,1",
+  "bytes": 1249,
+  "directional": false
+ },
+ {
+  "id": "utensils",
+  "origin": "sheet-7:3,0",
+  "bytes": 1556,
+  "directional": false
+ },
+ {
+  "id": "verified",
+  "origin": "sheet-9:1,3",
+  "bytes": 1337,
+  "directional": false
+ },
+ {
+  "id": "video",
+  "origin": "sheet-1:1,0",
+  "bytes": 1268,
+  "directional": false
+ },
+ {
+  "id": "video-off",
+  "origin": "sheet-8:1,0",
+  "bytes": 1328,
+  "directional": false
+ },
+ {
+  "id": "volume",
+  "origin": "sheet-7:3,1",
+  "bytes": 1229,
+  "directional": false
+ },
+ {
+  "id": "volume-1",
+  "origin": "sheet-7:3,1",
+  "bytes": 1017,
+  "directional": false
+ },
+ {
+  "id": "volume-off",
+  "origin": "sheet-7:3,2",
+  "bytes": 994,
+  "directional": false
+ },
+ {
+  "id": "wand",
+  "origin": "sheet-7:3,3",
+  "bytes": 922,
+  "directional": false
+ },
+ {
+  "id": "warning",
+  "origin": "sheet-3:0,1",
+  "bytes": 951,
+  "directional": false
+ },
+ {
+  "id": "wifi-off",
+  "origin": "sheet-8:0,0",
+  "bytes": 1120,
+  "directional": false
+ },
+ {
+  "id": "zap",
+  "origin": "sheet-8:0,1",
+  "bytes": 814,
+  "directional": false
+ },
+ {
+  "id": "zoom-in",
+  "origin": "sheet-8:0,2",
+  "bytes": 876,
+  "directional": false
+ },
+ {
+  "id": "zoom-out",
+  "origin": "sheet-8:0,3",
+  "bytes": 753,
+  "directional": false
+ }
+]
