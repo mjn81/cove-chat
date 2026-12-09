@@ -76,7 +76,7 @@ Messages are encrypted in the client with AES-256-GCM and stored encrypted. Cove
 - Bot accounts with scoped installation into channels and DMs, created by admins or by all users depending on the server setting
 - Sample bots in [`examples/`](examples/), including a Go bot and one backed by a local Ollama model
 - Bots can create sub-bots through the Bot API, up to an admin-set limit per bot. Sub-bots carry a BOT badge and a "via @parent" tag
-<!-- marketplace: add when merged -->
+- Admins add ready-made bots from the [covechat.dev marketplace](https://covechat.dev/marketplace/) in Server admin > Marketplace. They run from simple rules on the server with no downloaded code, and a built-in list is used when the server is offline ([details](docs/marketplace.md))
 
 ### Self-hosting and administration
 
@@ -178,6 +178,7 @@ On first launch, enter your server's address. See [connecting a client](https://
 | [Administration](https://covechat.dev/docs/administration/admin-panel/) | Admin panel, audit log, updates, monitoring |
 | [Security](https://covechat.dev/docs/security/encryption-model/) | Encryption model, Whisper, hardening checklist |
 | [Bots](docs/bots-api.md) | Build integrations |
+| [Bot marketplace](docs/marketplace.md) | Ready-made bots for admins |
 | [API](https://covechat.dev/docs/api/rest/) | REST reference and the [API standard](docs/api-standard.md) |
 | [UDP media protocol](docs/udp-media.md) | Air-gapped calling |
 
