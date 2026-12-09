@@ -1,4 +1,4 @@
-import { X } from 'lucide-react';
+import { IconClose } from '@cove/icons';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -192,7 +192,7 @@ function PopupCard({ item, first, leaving, reducedMotion, onOpen, onClose }: Pop
 						onClose(item.id);
 					}}
 				>
-					<X className="size-4" />
+					<IconClose className="size-4" />
 				</Button>
 			</div>
 		</div>

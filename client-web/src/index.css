@@ -212,6 +212,11 @@
   --swipe-reply: 12 70% 46%;
 }
 
+/* Cove icons: direction-sensitive glyphs (arrows, chevrons, send, reply...) mirror through this variable. */
+[dir="rtl"] {
+  --cove-dir: -1;
+}
+
 @layer base {
   * {
     @apply border-border;

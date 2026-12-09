@@ -1,4 +1,4 @@
-import { AlertCircle, CheckCheck, Clock } from 'lucide-react';
+import { IconAlertCircle, IconCheckCheck, IconClock } from '@cove/icons';
 import { useTranslation } from 'react-i18next';
 
 import type { Message } from '@/types/api';
@@ -30,7 +30,7 @@ export function DeliveryStatus({
 				className={`${tone ? (tone === 'bubble' ? 'opacity-80' : '') : 'text-muted-foreground/70'} ${inline ? 'float-end relative top-[2px] ms-1 inline-flex select-none' : tone ? 'flex' : 'mt-0.5 flex'}`}
 				title={label}
 			>
-				<CheckCheck size={12} aria-hidden />
+				<IconCheckCheck size={12} aria-hidden />
 				<span className="sr-only">{label}</span>
 			</span>
 		);
@@ -41,7 +41,7 @@ export function DeliveryStatus({
 				className={`text-[10px] ${tone ? '' : 'text-muted-foreground'} ${inline ? 'float-end relative top-[1px] ms-1 inline-flex max-w-[70%] select-none items-center gap-1' : 'mt-0.5 flex items-center gap-1'}`}
 				title={t('federation.delivery.pending', { domain })}
 			>
-				<Clock size={10} aria-hidden className="shrink-0" />
+				<IconClock size={10} aria-hidden className="shrink-0" />
 				<span>{t('federation.delivery.pending', { domain })}</span>
 			</span>
 		);
@@ -54,7 +54,7 @@ export function DeliveryStatus({
 				title={label}
 				className={`text-[10px] text-destructive ${inline ? 'float-end relative top-[1px] ms-1 inline-flex max-w-[70%] select-none items-center gap-1' : 'mt-0.5 flex items-center gap-1'}`}
 			>
-				<AlertCircle size={10} aria-hidden className="shrink-0" />
+				<IconAlertCircle size={10} aria-hidden className="shrink-0" />
 				<span>{label}</span>
 			</span>
 		);

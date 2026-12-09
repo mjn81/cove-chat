@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ListFilter } from 'lucide-react';
+import { IconFilter } from '@cove/icons';
 
 import { DatePicker } from '@/components/date-picker';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -50,7 +50,7 @@ export function ChatSearchFilters({ channel, filters, onFiltersChange }: Props) 
 						count > 0 && 'text-link',
 					)}
 				>
-					<ListFilter className="h-4 w-4" aria-hidden />
+					<IconFilter className="h-4 w-4" aria-hidden />
 					{count > 0 && (
 						<span className="absolute end-0.5 top-0.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-primary px-0.5 text-[9px] font-bold leading-none text-primary-foreground">
 							{count}

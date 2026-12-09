@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { Download, Upload } from 'lucide-react';
+import { IconDownload, IconUpload } from '@cove/icons';
 
 import { Button } from '@/components/ui/button';
 import { SettingRow } from '@/components/setting-row';
@@ -40,14 +40,14 @@ export function DataPanel() {
 				<h3 className="text-sm font-semibold text-foreground">{t('admin.data.backup_title')}</h3>
 				<SettingRow title={t('admin.data.backup')} description={t('admin.data.backup_hint')}>
 					<Button variant="outline" onClick={() => setAction('backup')}>
-						<Download />
+						<IconDownload />
 						{t('admin.data.backup_button')}
 					</Button>
 				</SettingRow>
 				{!clustered && (
 					<SettingRow title={t('admin.data.restore')} description={t('admin.data.restore_hint')}>
 						<Button variant="outline" onClick={() => setAction('restore')}>
-							<Upload />
+							<IconUpload />
 							{t('admin.data.restore_button')}
 						</Button>
 					</SettingRow>

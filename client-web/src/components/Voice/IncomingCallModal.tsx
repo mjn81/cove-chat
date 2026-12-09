@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Phone, PhoneOff } from 'lucide-react';
+import { IconEndCall, IconPhone } from '@cove/icons';
 import { useVoiceStore } from '@/store/voiceStore';
 import { useChannelStore } from '@/store/store';
 import { useVoiceChat } from '@/hooks/useVoiceChat';
@@ -121,7 +121,7 @@ export const IncomingCallModal: React.FC = () => {
 					<div className="min-w-0 flex-1">
 						<div className="truncate text-sm font-semibold">{incomingCall.callerUsername}</div>
 						<div className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
-							<Phone size={12} className="animate-pulse text-success" />
+							<IconPhone size={12} className="animate-pulse text-success" />
 							<span>{t('call.incomingVoice')}</span>
 						</div>
 					</div>
@@ -129,7 +129,7 @@ export const IncomingCallModal: React.FC = () => {
 
 				<div className="mt-4 flex gap-2">
 					<Button type="button" variant="secondary" className="flex-1 gap-2" onClick={handleDecline}>
-						<PhoneOff size={15} className="text-destructive" />
+						<IconEndCall size={15} className="text-destructive" />
 						{t('call.decline')}
 					</Button>
 					<Button
@@ -137,7 +137,7 @@ export const IncomingCallModal: React.FC = () => {
 						className="flex-1 gap-2 bg-success text-success-foreground hover:bg-success/90"
 						onClick={handleAccept}
 					>
-						<Phone size={15} />
+						<IconPhone size={15} />
 						{t('call.accept')}
 					</Button>
 				</div>

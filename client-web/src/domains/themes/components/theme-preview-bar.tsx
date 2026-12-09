@@ -1,6 +1,6 @@
 import { useEffect, useState, useSyncExternalStore, type CSSProperties } from 'react';
 import { useVisibleInterval } from '@/lib/page-activity';
-import { Eye } from 'lucide-react';
+import { IconEye } from '@cove/icons';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -57,7 +57,7 @@ function PreviewBarBody({ active }: { active: ActivePreview }) {
 			style={{ ...(PREVIEW_BAR_VARS as CSSProperties), pointerEvents: 'auto' }}
 			className="fixed inset-x-0 bottom-4 z-[200] mx-auto flex w-fit max-w-[calc(100vw-2rem)] flex-wrap items-center justify-center gap-3 rounded-lg border border-border bg-card px-4 py-2.5 text-card-foreground"
 		>
-			<Eye size={16} className="shrink-0 text-link" aria-hidden="true" />
+			<IconEye size={16} className="shrink-0 text-link" aria-hidden="true" />
 			<div className="min-w-0 text-sm">
 				<span className="font-semibold">
 					{t('themes.preview.bar', { name: localizedThemeName(active.theme.name, i18n.language) })}

@@ -5,7 +5,7 @@ import { formatClockTime } from '@/utils/datetime';
 import { useRef, useMemo, memo, useEffect, useState, useCallback } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { reverseElementScroll } from '@/lib/reverse-scroll';
-import { ChevronDown, ArrowDown, ArrowUp, Pin } from 'lucide-react';
+import { IconArrowDown, IconArrowUp, IconChevronDown, IconPin } from '@cove/icons';
 import type { PinEvent } from '@/domains/pins/utils/pins';
 import { type Message, type Channel } from '@/types/api';
 import { MessageItem } from './MessageItem';
@@ -486,7 +486,7 @@ export const ChatMessageFeed = memo(
 									onClick={() => onJumpToMessage?.(item.event.messageId)}
 									className={`mx-auto my-2 flex max-w-full items-center justify-center gap-1.5 rounded-full ${messageLayout === 'bubbles' ? 'border border-border/40 bg-card/[var(--chat-pill-alpha,0.85)] backdrop-blur-sm' : 'bg-secondary/70'} px-3 py-1 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground`}
 								>
-									<Pin size={12} className="shrink-0" />
+									<IconPin size={12} className="shrink-0" />
 									<span className="truncate">
 										{t('chat.pins.event', { name: channel.member_names?.[item.event.actorId] ?? t('chat.unknown_user') })}
 									</span>
@@ -546,7 +546,7 @@ export const ChatMessageFeed = memo(
 					data-testid="unread-pill"
 					className="absolute top-3 start-1/2 z-20 -translate-x-1/2 flex h-8 items-center gap-1.5 rounded-full bg-primary px-3 text-xs font-semibold leading-none tabular-nums text-primary-foreground shadow-md transition hover:opacity-90 [font-variant-numeric:lining-nums_tabular-nums]"
 				>
-					{dividerAbove ? <ArrowUp size={14} aria-hidden /> : <ArrowDown size={14} aria-hidden />}
+					{dividerAbove ? <IconArrowUp size={14} aria-hidden /> : <IconArrowDown size={14} aria-hidden />}
 					{t('seen.new_short', { count: anchor.count })}
 				</button>
 			)}
@@ -561,7 +561,7 @@ export const ChatMessageFeed = memo(
 						: 'opacity-100 scale-100'
 				}`}
 			>
-				<ChevronDown size={18} />
+				<IconChevronDown size={18} />
 			</button>
 			</div>
 		);

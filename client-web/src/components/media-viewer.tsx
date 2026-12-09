@@ -1,7 +1,7 @@
 import * as React from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { useTranslation } from 'react-i18next';
-import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { IconChevronLeft, IconChevronRight, IconClose } from '@cove/icons';
 
 import { DialogOverlay, DialogPortal } from '@/components/ui/dialog';
 import { IconButton } from '@/components/icon-button';
@@ -109,7 +109,7 @@ export const MediaViewer: React.FC<MediaViewerProps> = ({
 							{actions}
 							<DialogPrimitive.Close asChild>
 								<IconButton label={t('common.close')} tone="overlay" size="md">
-									<X size={20} />
+									<IconClose size={20} />
 								</IconButton>
 							</DialogPrimitive.Close>
 						</div>
@@ -130,7 +130,7 @@ export const MediaViewer: React.FC<MediaViewerProps> = ({
 							}}
 							className="pointer-events-auto absolute start-2 top-1/2 z-10 h-11 w-11 -translate-y-1/2 rounded-full sm:start-4"
 						>
-							<ChevronLeft size={24} className="rtl:rotate-180" />
+							<IconChevronLeft size={24} className="rtl:rotate-180" />
 						</IconButton>
 					)}
 					{onNext && (
@@ -144,7 +144,7 @@ export const MediaViewer: React.FC<MediaViewerProps> = ({
 							}}
 							className="pointer-events-auto absolute end-2 top-1/2 z-10 h-11 w-11 -translate-y-1/2 rounded-full sm:end-4"
 						>
-							<ChevronRight size={24} className="rtl:rotate-180" />
+							<IconChevronRight size={24} className="rtl:rotate-180" />
 						</IconButton>
 					)}
 

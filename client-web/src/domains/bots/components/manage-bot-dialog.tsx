@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { KeyRound, Loader2, Trash2 } from 'lucide-react';
+import { IconKey, IconLoader, IconTrash } from '@cove/icons';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
@@ -92,7 +92,7 @@ export function ManageBotDialog({ bot, onClose, onSecret }: ManageBotDialogProps
 				title={t('bots.manage.title', { name: bot.username })}
 				footer={
 					<Button onClick={save} disabled={update.isPending}>
-						{update.isPending && <Loader2 size={14} className="me-2 animate-spin" />}
+						{update.isPending && <IconLoader size={14} className="me-2 animate-spin" />}
 						{t('bots.manage.save')}
 					</Button>
 				}
@@ -130,19 +130,19 @@ export function ManageBotDialog({ bot, onClose, onSecret }: ManageBotDialogProps
 					</FormField>
 					{bot.webhook_url && (
 						<Button type="button" variant="secondary" size="sm" className="gap-2" onClick={rotateWebhook}>
-							<KeyRound size={14} />
+							<IconKey size={14} />
 							{t('bots.manage.rotate_webhook')}
 						</Button>
 					)}
 
 					<div className="space-y-2 border-t border-border pt-4">
 						<Button type="button" variant="secondary" className="gap-2" onClick={() => setConfirmRotate(true)}>
-							<KeyRound size={14} />
+							<IconKey size={14} />
 							{t('bots.manage.rotate_token')}
 						</Button>
 						<p className="text-xs text-muted-foreground">{t('bots.manage.rotate_token_hint')}</p>
 						<Button type="button" variant="destructive" className="gap-2" onClick={() => setConfirmDelete(true)}>
-							<Trash2 size={14} />
+							<IconTrash size={14} />
 							{t('bots.manage.delete')}
 						</Button>
 					</div>

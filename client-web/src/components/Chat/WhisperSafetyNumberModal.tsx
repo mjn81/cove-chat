@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ShieldCheck, Copy, Check, Info } from 'lucide-react';
+import { IconCheck, IconCopy, IconInfo, IconShieldCheck } from '@cove/icons';
 
 import { Button } from '@/components/ui/button';
 import { ModalShell } from '@/components/modal-shell';
@@ -44,7 +44,7 @@ export const WhisperSafetyNumberModal: React.FC = () => {
 			<div className="space-y-4">
 				<div className="space-y-1.5 rounded-xl bg-background p-3.5 text-xs text-muted-foreground">
 					<div className="flex items-center gap-1.5 font-medium text-foreground">
-						<Info className="h-3.5 w-3.5 text-link" />
+						<IconInfo className="h-3.5 w-3.5 text-link" />
 						<span>{t('whisper.safety.mitm_title')}</span>
 					</div>
 					<p className="leading-relaxed">
@@ -63,7 +63,7 @@ export const WhisperSafetyNumberModal: React.FC = () => {
 							onClick={handleCopy}
 							className="h-6 gap-1 px-2 text-[11px] text-link"
 						>
-							{copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+							{copied ? <IconCheck className="h-3 w-3" /> : <IconCopy className="h-3 w-3" />}
 							<span>{copied ? t('whisper.safety.copied') : t('whisper.safety.copy')}</span>
 						</Button>
 					</div>
@@ -102,7 +102,7 @@ export const WhisperSafetyNumberModal: React.FC = () => {
 						variant={activeSession.verified ? 'default' : 'secondary'}
 						onClick={toggleVerified}
 					>
-						<ShieldCheck className="h-3.5 w-3.5" />
+						<IconShieldCheck className="h-3.5 w-3.5" />
 						{activeSession.verified ? t('whisper.safety.verified') : t('whisper.safety.verify')}
 					</Button>
 				</SettingRow>

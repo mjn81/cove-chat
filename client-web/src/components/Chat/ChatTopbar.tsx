@@ -5,20 +5,7 @@ import { statusDotClass } from '@/domains/users/utils/status';
 import { logProfiler } from '@/utils/profiler';
 
 import { Avatar, ChannelInitialsAvatar, SavedAvatar } from '../Avatar';
-import {
-	Search,
-	SlidersHorizontal,
-	ChevronLeft,
-	Users,
-	Phone,
-	PhoneCall,
-	PhoneOff,
-	UserPlus,
-	Check,
-	Clock,
-	Loader2,
-	Drama,
-} from 'lucide-react';
+import { IconCheck, IconChevronLeft, IconClock, IconEndCall, IconLoader, IconPhone, IconPhoneCall, IconSearch, IconSliders, IconTheater, IconUserPlus, IconUsers } from '@cove/icons';
 import { type Channel } from '@/types/api';
 import {
 	getChannelDisplayName,
@@ -150,7 +137,7 @@ export const ChatTopbar: React.FC<ChatTopbarProps> = ({
 							onClick={() => setActiveChannel(null)}
 							className="p-1 -ms-2 text-muted-foreground hover:text-foreground active:scale-95 transition-transform"
 						>
-							<ChevronLeft size={26} className="rtl:rotate-180" />
+							<IconChevronLeft size={26} className="rtl:rotate-180" />
 						</button>
 					)}
 					<div className="flex items-center gap-3 min-w-0">
@@ -241,7 +228,7 @@ export const ChatTopbar: React.FC<ChatTopbarProps> = ({
 								className="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center text-muted-foreground select-none"
 								title={t('topbar.friend_pending')}
 							>
-								<Clock size={20} className="text-warning opacity-80" />
+								<IconClock size={20} className="text-warning opacity-80" />
 							</div>
 						) : incomingReq ? (
 							<button
@@ -261,9 +248,9 @@ export const ChatTopbar: React.FC<ChatTopbarProps> = ({
 								title={t('topbar.accept_friend')}
 							>
 								{isSendingFriendReq ? (
-									<Loader2 size={20} className="animate-spin" />
+									<IconLoader size={20} className="animate-spin" />
 								) : (
-									<Check size={20} />
+									<IconCheck size={20} />
 								)}
 							</button>
 						) : (
@@ -284,9 +271,9 @@ export const ChatTopbar: React.FC<ChatTopbarProps> = ({
 								title={t('topbar.add_friend')}
 							>
 								{isSendingFriendReq ? (
-									<Loader2 size={20} className="animate-spin" />
+									<IconLoader size={20} className="animate-spin" />
 								) : (
-									<UserPlus size={20} className="opacity-70 hover:opacity-100 transition-opacity" />
+									<IconUserPlus size={20} className="opacity-70 hover:opacity-100 transition-opacity" />
 								)}
 							</button>
 						)
@@ -304,7 +291,7 @@ export const ChatTopbar: React.FC<ChatTopbarProps> = ({
 							aria-label={t('topbar.search')}
 							data-testid="chat-search-open"
 						>
-							<Search size={20} className="opacity-70 hover:opacity-100" />
+							<IconSearch size={20} className="opacity-70 hover:opacity-100" />
 						</button>
 					)}
 
@@ -356,7 +343,7 @@ export const ChatTopbar: React.FC<ChatTopbarProps> = ({
 									: t('topbar.whisper_start')
 							}
 						>
-							<Drama size={19} className={isWhisperActiveHere || hasIncomingInviteForPeer ? 'text-current' : 'opacity-80 hover:opacity-100'} />
+							<IconTheater size={19} className={isWhisperActiveHere || hasIncomingInviteForPeer ? 'text-current' : 'opacity-80 hover:opacity-100'} />
 							{hasIncomingInviteForPeer && (
 								<span className="absolute top-1 end-1 w-2 h-2 rounded-full bg-primary ring-2 ring-background" />
 							)}
@@ -372,7 +359,7 @@ export const ChatTopbar: React.FC<ChatTopbarProps> = ({
 							}`}
 							title={t('topbar.show_members')}
 						>
-							<Users size={20} />
+							<IconUsers size={20} />
 						</button>
 					)}
 
@@ -389,7 +376,7 @@ export const ChatTopbar: React.FC<ChatTopbarProps> = ({
 							className="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-lg hover:bg-secondary/60 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
 							title={t('topbar.channel_settings')}
 						>
-							<SlidersHorizontal
+							<IconSliders
 								size={20}
 								className="opacity-80 hover:opacity-100"
 							/>
@@ -404,8 +391,8 @@ export const ChatTopbar: React.FC<ChatTopbarProps> = ({
 							className="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-lg text-success hover:text-destructive hover:bg-secondary/60 transition-colors cursor-pointer group"
 							title={t('topbar.voice_disconnect')}
 						>
-							<PhoneCall size={18} className="animate-pulse group-hover:hidden" />
-							<PhoneOff size={18} className="hidden group-hover:block" />
+							<IconPhoneCall size={18} className="animate-pulse group-hover:hidden" />
+							<IconEndCall size={18} className="hidden group-hover:block" />
 						</button>
 					) : hasOngoingCall ? (
 						<button
@@ -415,7 +402,7 @@ export const ChatTopbar: React.FC<ChatTopbarProps> = ({
 							className={`relative w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-lg text-success hover:bg-secondary/60 transition-colors animate-in fade-in ${callsBlocked ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
 							title={callsBlocked ? t('calls.nativeRequiredTitle') : t('topbar.voice_join', { count: participantCount })}
 						>
-							<PhoneCall size={18} className="animate-pulse" />
+							<IconPhoneCall size={18} className="animate-pulse" />
 <CountBadge count={participantCount} tone="success" className="absolute -top-1.5 -end-1.5 h-4 min-w-4 border-2 border-background text-[10px]" />
 						</button>
 					) : (
@@ -426,7 +413,7 @@ export const ChatTopbar: React.FC<ChatTopbarProps> = ({
 							className={`w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-lg hover:bg-secondary/60 text-muted-foreground hover:text-foreground transition-colors ${callsBlocked ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
 							title={callsBlocked ? t('calls.nativeRequiredTitle') : t('topbar.voice_start')}
 						>
-							<Phone size={18} className="opacity-80 hover:opacity-100" />
+							<IconPhone size={18} className="opacity-80 hover:opacity-100" />
 						</button>
 					)}
 					</div>

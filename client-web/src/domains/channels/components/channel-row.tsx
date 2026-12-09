@@ -1,20 +1,7 @@
 import { memo } from 'react';
 import { EmojiText } from '@/domains/emoji/components/emoji';
 import { useTranslation } from 'react-i18next';
-import {
-	Archive,
-	ArchiveRestore,
-	ArrowDown,
-	ArrowUp,
-	Bell,
-	BellOff,
-	MessageSquare,
-	Pin,
-	PinOff,
-	Trash2,
-	User,
-	Volume2,
-} from 'lucide-react';
+import { IconArchive, IconArrowDown, IconArrowUp, IconBell, IconBellOff, IconMessageSquare, IconPin, IconPinOff, IconTrash, IconUnarchive, IconUser, IconVolume } from '@cove/icons';
 
 import { Avatar, ChannelInitialsAvatar, SavedAvatar } from '@/components/Avatar';
 import { isSavedChannel } from '@/utils/channel';
@@ -80,7 +67,7 @@ const RowBadges = ({ hasVoice, isCollapsed, unreadCount, muted, mentioned }: Row
 					isCollapsed ? '-start-1' : '-end-1',
 				)}
 			>
-				<Volume2 size={10} fill="currentColor" className="animate-pulse" />
+				<IconVolume size={10} fill="currentColor" className="animate-pulse" />
 			</div>
 		)}
 		{isCollapsed && (unreadCount > 0 || mentioned) && (
@@ -210,7 +197,7 @@ export const ChannelRow = memo(
 					<div className="flex items-center gap-2">
 						<span className="truncate text-[14px] font-medium leading-5"><EmojiText text={display} em={1.25} /></span>
 						{muted && (
-							<BellOff
+							<IconBellOff
 								className="h-3 w-3 shrink-0 text-muted-foreground/70"
 								aria-label={t('sidebar.muted')}
 							/>
@@ -247,7 +234,7 @@ export const ChannelRow = memo(
 				</div>
 
 				{ch.pinned && unreadCount === 0 && (
-					<Pin className="pointer-events-none h-3.5 w-3.5 shrink-0 text-muted-foreground/70" aria-label={t('sidebar.pinned')} />
+					<IconPin className="pointer-events-none h-3.5 w-3.5 shrink-0 text-muted-foreground/70" aria-label={t('sidebar.pinned')} />
 				)}
 				{mentionCount > 0 && (
 					<span title={t('sidebar.unread_mentions', { count: mentionCount })} aria-label={t('sidebar.unread_mentions', { count: mentionCount })} className="pointer-events-none flex">
@@ -270,7 +257,7 @@ export const ChannelRow = memo(
 				<ContextMenuTrigger asChild>{row}</ContextMenuTrigger>
 				<ContextMenuContent className="w-48 border-border bg-popover text-foreground">
 					<ContextMenuItem onClick={() => onSelect(ch)} className="cursor-pointer gap-2">
-						<MessageSquare className="h-4 w-4" />
+						<IconMessageSquare className="h-4 w-4" />
 						<span>{isGroup ? t('sidebar.open_channel') : t('sidebar.open_chat')}</span>
 					</ContextMenuItem>
 					<ContextMenuSeparator className="bg-border" />
@@ -279,31 +266,31 @@ export const ChannelRow = memo(
 							onClick={() => void prefs.pin(ch.id, !ch.pinned)}
 							className="cursor-pointer gap-2"
 						>
-							{ch.pinned ? <PinOff className="h-4 w-4" /> : <Pin className="h-4 w-4" />}
+							{ch.pinned ? <IconPinOff className="h-4 w-4" /> : <IconPin className="h-4 w-4" />}
 							<span>{ch.pinned ? t('sidebar.unpin') : t('sidebar.pin')}</span>
 						</ContextMenuItem>
 					)}
 					{ch.pinned && canMoveUp && (
 						<ContextMenuItem onClick={() => void prefs.move(ch.id, -1)} className="cursor-pointer gap-2">
-							<ArrowUp className="h-4 w-4" />
+							<IconArrowUp className="h-4 w-4" />
 							<span>{t('sidebar.move_up')}</span>
 						</ContextMenuItem>
 					)}
 					{ch.pinned && canMoveDown && (
 						<ContextMenuItem onClick={() => void prefs.move(ch.id, 1)} className="cursor-pointer gap-2">
-							<ArrowDown className="h-4 w-4" />
+							<IconArrowDown className="h-4 w-4" />
 							<span>{t('sidebar.move_down')}</span>
 						</ContextMenuItem>
 					)}
 					{muted ? (
 						<ContextMenuItem onClick={() => void prefs.mute(ch.id, null)} className="cursor-pointer gap-2">
-							<Bell className="h-4 w-4" />
+							<IconBell className="h-4 w-4" />
 							<span>{t('sidebar.unmute')}</span>
 						</ContextMenuItem>
 					) : (
 						<ContextMenuSub>
 							<ContextMenuSubTrigger className="cursor-pointer gap-2">
-								<BellOff className="h-4 w-4" />
+								<IconBellOff className="h-4 w-4" />
 								<span>{t('sidebar.mute')}</span>
 							</ContextMenuSubTrigger>
 							<ContextMenuSubContent className="border-border bg-popover text-foreground">
@@ -323,7 +310,7 @@ export const ChannelRow = memo(
 						onClick={() => void prefs.archive(ch.id, !ch.archived)}
 						className="cursor-pointer gap-2"
 					>
-						{ch.archived ? <ArchiveRestore className="h-4 w-4" /> : <Archive className="h-4 w-4" />}
+						{ch.archived ? <IconUnarchive className="h-4 w-4" /> : <IconArchive className="h-4 w-4" />}
 						<span>{ch.archived ? t('sidebar.unarchive') : t('sidebar.archive')}</span>
 					</ContextMenuItem>
 					{!isGroup && (
@@ -333,7 +320,7 @@ export const ChannelRow = memo(
 								onClick={() => onViewProfile(otherMemberId)}
 								className="cursor-pointer gap-2"
 							>
-								<User className="h-4 w-4" />
+								<IconUser className="h-4 w-4" />
 								<span>{t('sidebar.view_profile')}</span>
 							</ContextMenuItem>
 							<ContextMenuSeparator className="bg-border" />
@@ -341,7 +328,7 @@ export const ChannelRow = memo(
 								onClick={() => onDeleteDM(ch)}
 								className="cursor-pointer gap-2 text-destructive focus:bg-destructive/10 focus:text-destructive"
 							>
-								<Trash2 className="h-4 w-4" />
+								<IconTrash className="h-4 w-4" />
 								<span>{t('sidebar.delete_chat')}</span>
 							</ContextMenuItem>
 						</>

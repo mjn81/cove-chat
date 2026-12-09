@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { FileText, Smile, X } from 'lucide-react';
+import { IconClose, IconFileText, IconSmile } from '@cove/icons';
 
 import { AttachMenu } from '@/components/attach-menu';
 import { ComposerEmojiPanel } from '@/domains/messages/components/composer-emoji-panel';
@@ -164,7 +164,7 @@ export const WhisperComposer = ({
 								title={t('composer.add_emoji')}
 								aria-label={t('composer.add_emoji')}
 							>
-								<Smile
+								<IconSmile
 									size={iconSize}
 									className="transition-transform group-hover:scale-110 group-disabled:scale-100"
 								/>
@@ -236,13 +236,13 @@ const QueuedFilePreview = ({ file, onRemove }: { file: File; onRemove: () => voi
 				title={t('whisper.chat.remove_attachment')}
 				aria-label={t('whisper.chat.remove_attachment')}
 			>
-				<X size={14} />
+				<IconClose size={14} />
 			</button>
 			{previewUrl ? (
 				<img src={previewUrl} alt={t('composer.preview_alt')} className="h-full w-full rounded object-cover" />
 			) : (
 				<div className="flex flex-col items-center gap-1">
-					<FileText size={28} className="text-muted-foreground" />
+					<IconFileText size={28} className="text-muted-foreground" />
 					<span className="w-20 truncate text-center text-[10px] text-muted-foreground">{file.name}</span>
 				</div>
 			)}

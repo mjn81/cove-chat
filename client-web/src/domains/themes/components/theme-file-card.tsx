@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AlertTriangle, Check, Download, Eye, Loader2, Palette, Plus } from 'lucide-react';
+import { IconCheck, IconDownload, IconEye, IconLoader, IconPalette, IconPlus, IconWarning } from '@cove/icons';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -55,7 +55,7 @@ export function ThemeFileCard({ fileName, size, loadBytes, onDownload, downloadi
 
 	const downloadButton = (
 		<Button type="button" size="sm" variant="ghost" disabled={downloading} onClick={onDownload}>
-			{downloading ? <Loader2 className="animate-spin" /> : <Download />}
+			{downloading ? <IconLoader className="animate-spin" /> : <IconDownload />}
 			{t('themes.card.download')}
 		</Button>
 	);
@@ -63,7 +63,7 @@ export function ThemeFileCard({ fileName, size, loadBytes, onDownload, downloadi
 	if (state.status === 'loading') {
 		return (
 			<div className="flex w-full items-center gap-3 rounded-md border border-border bg-secondary p-3 text-sm text-muted-foreground">
-				<Loader2 size={18} className="shrink-0 animate-spin text-link" />
+				<IconLoader size={18} className="shrink-0 animate-spin text-link" />
 				<span className="truncate">{t('themes.card.checking', { name: fileName })}</span>
 			</div>
 		);
@@ -74,7 +74,7 @@ export function ThemeFileCard({ fileName, size, loadBytes, onDownload, downloadi
 		return (
 			<div role="alert" className="w-full space-y-2 rounded-md border border-destructive/50 bg-destructive/10 p-3">
 				<div className="flex items-center gap-2 text-sm font-semibold text-destructive">
-					<AlertTriangle size={16} className="shrink-0" />
+					<IconWarning size={16} className="shrink-0" />
 					<span className="truncate">{t('themes.card.invalid', { name: fileName })}</span>
 				</div>
 				<ul className="list-disc space-y-0.5 ps-5 text-xs text-foreground">
@@ -106,7 +106,7 @@ export function ThemeFileCard({ fileName, size, loadBytes, onDownload, downloadi
 	return (
 		<div className="w-full space-y-3 rounded-md border border-border bg-secondary p-3">
 			<div className="flex items-start gap-2">
-				<Palette size={18} className="mt-0.5 shrink-0 text-link" aria-hidden="true" />
+				<IconPalette size={18} className="mt-0.5 shrink-0 text-link" aria-hidden="true" />
 				<div className="min-w-0 flex-1">
 					<div className="truncate text-sm font-semibold text-foreground">{name}</div>
 					<div className="truncate text-[11px] text-muted-foreground">
@@ -128,11 +128,11 @@ export function ThemeFileCard({ fileName, size, loadBytes, onDownload, downloadi
 					variant="secondary"
 					onClick={() => startThemePreview({ theme, apply: applyFromFile(result.bytes) })}
 				>
-					<Eye />
+					<IconEye />
 					{t('themes.card.preview')}
 				</Button>
 				<Button type="button" size="sm" disabled={isInstalled || installing} onClick={() => void install()}>
-					{isInstalled ? <Check /> : installing ? <Loader2 className="animate-spin" /> : <Plus />}
+					{isInstalled ? <IconCheck /> : installing ? <IconLoader className="animate-spin" /> : <IconPlus />}
 					{isInstalled ? t('themes.card.installed') : t('themes.card.install')}
 				</Button>
 				{downloadButton}

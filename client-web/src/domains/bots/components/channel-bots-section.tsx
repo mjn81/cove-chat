@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Loader2, Plus, X } from 'lucide-react';
+import { IconClose, IconLoader, IconPlus } from '@cove/icons';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
@@ -87,7 +87,7 @@ function InstallDialog({ channelId, onClose }: { channelId: string; onClose: () 
 			title={t('bots.channel.install_title')}
 			footer={
 				<Button onClick={submit} disabled={!picked || scopes.length === 0 || install.isPending}>
-					{install.isPending && <Loader2 size={14} className="me-2 animate-spin" />}
+					{install.isPending && <IconLoader size={14} className="me-2 animate-spin" />}
 					{t('bots.channel.submit')}
 				</Button>
 			}
@@ -136,7 +136,7 @@ function InstallDialog({ channelId, onClose }: { channelId: string; onClose: () 
 							subtitle={picked.description}
 							trailing={
 								<IconButton label={t('common.close')} size="sm" onClick={() => setPicked(null)}>
-									<X size={14} />
+									<IconClose size={14} />
 								</IconButton>
 							}
 						/>
@@ -178,11 +178,11 @@ export function ChannelBotsSection({ channel }: { channel: Channel }) {
 			<div className="flex items-center justify-between">
 				<h3 className="text-sm font-semibold">{t('bots.channel.title')}</h3>
 				<Button type="button" size="sm" variant="secondary" className="gap-1" onClick={() => setAdding(true)}>
-					<Plus size={14} />
+					<IconPlus size={14} />
 					{t('bots.channel.add')}
 				</Button>
 			</div>
-			{isLoading && <Loader2 className="animate-spin text-link" size={16} />}
+			{isLoading && <IconLoader className="animate-spin text-link" size={16} />}
 			{data && data.items.length === 0 && <p className="text-sm italic text-muted-foreground">{t('bots.channel.empty')}</p>}
 			{data?.items.map((cb) => (
 				<ListRow
@@ -197,7 +197,7 @@ export function ChannelBotsSection({ channel }: { channel: Channel }) {
 					subtitle={cb.scopes.map((s) => t(`bots.scope.${scopeKey(s)}.label`)).join(' · ')}
 					trailing={
 						<IconButton label={t('bots.channel.remove', { name: cb.bot.username })} size="sm" onClick={() => setRemoving(cb.bot)}>
-							<X size={14} />
+							<IconClose size={14} />
 						</IconButton>
 					}
 				/>

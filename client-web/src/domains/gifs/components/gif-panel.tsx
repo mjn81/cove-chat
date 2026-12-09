@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ImageOff, Loader2, Search, X } from 'lucide-react';
+import { IconClose, IconImageOff, IconLoader, IconSearch } from '@cove/icons';
 
 import { useElementSize } from '@/hooks/use-element-size';
 import { useGetServerInfo } from '@/domains/auth/api/use-get-server-info';
@@ -140,7 +140,7 @@ export function GifPanel({ onSend }: GifPanelProps) {
 		<div className="flex h-full min-h-0 flex-col">
 			<div className="p-2">
 				<div className="relative">
-					<Search size={15} aria-hidden="true" className="pointer-events-none absolute inset-y-0 my-auto start-3 text-muted-foreground" />
+					<IconSearch size={15} aria-hidden="true" className="pointer-events-none absolute inset-y-0 my-auto start-3 text-muted-foreground" />
 					<input
 						ref={input}
 						type="search"
@@ -165,7 +165,7 @@ export function GifPanel({ onSend }: GifPanelProps) {
 							aria-label={t('gifs.clear')}
 							className="absolute inset-y-0 my-auto end-2 flex h-6 w-6 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground"
 						>
-							<X size={14} />
+							<IconClose size={14} />
 						</button>
 					)}
 				</div>
@@ -189,7 +189,7 @@ export function GifPanel({ onSend }: GifPanelProps) {
 
 				{isError && items.length === 0 && (
 					<div role="alert" className="flex flex-col items-center gap-2 px-6 py-10 text-center text-sm text-muted-foreground">
-						<ImageOff size={22} aria-hidden="true" />
+						<IconImageOff size={22} aria-hidden="true" />
 						<p>{t('gifs.error')}</p>
 						<button type="button" onClick={() => void refetch()} className="rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground hover:bg-accent">
 							{t('gifs.retry')}
@@ -203,7 +203,7 @@ export function GifPanel({ onSend }: GifPanelProps) {
 				)}
 				{isFetchingNextPage && (
 					<div role="status" aria-label={t('gifs.loading_more')} className="flex justify-center py-3 text-muted-foreground">
-						<Loader2 size={16} className="animate-spin" />
+						<IconLoader size={16} className="animate-spin" />
 					</div>
 				)}
 				{hasNextPage && !isFetchingNextPage && <div ref={sentinel} aria-hidden="true" className="h-px" />}

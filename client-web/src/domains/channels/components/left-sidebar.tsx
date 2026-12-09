@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
-import { Archive, ChevronLeft } from 'lucide-react';
+import { IconArchive, IconChevronLeft } from '@cove/icons';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { toast } from 'sonner';
@@ -154,7 +154,7 @@ export default function LeftSidebar({ isCollapsed = false, onToggleCollapse }: L
 									onClick={() => setShowArchived(false)}
 									className="mb-1 flex w-full items-center gap-2 rounded-md px-2 py-2 text-start text-sm font-semibold text-foreground hover:bg-accent/50"
 								>
-									<ChevronLeft className="h-4 w-4 rtl:rotate-180" />
+									<IconChevronLeft className="h-4 w-4 rtl:rotate-180" />
 									<span>{t('sidebar.archived')}</span>
 								</button>
 							)}
@@ -170,7 +170,7 @@ export default function LeftSidebar({ isCollapsed = false, onToggleCollapse }: L
 									)}
 								>
 									<span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-secondary">
-										<Archive className="h-5 w-5" />
+										<IconArchive className="h-5 w-5" />
 									</span>
 									{!isCollapsed && (
 										<>

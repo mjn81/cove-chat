@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Lock, Clock, Zap, AlertCircle } from 'lucide-react';
+import { IconAlertCircle, IconClock, IconLock, IconZap } from '@cove/icons';
 
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -40,32 +40,32 @@ export const WhisperStartModal: React.FC = () => {
 			id: 'persistent',
 			title: t('whisper.start.persistent_title'),
 			desc: t('whisper.start.persistent_desc'),
-			icon: <Lock className="h-4 w-4 text-foreground/80" />,
+			icon: <IconLock className="h-4 w-4 text-foreground/80" />,
 			badge: t('whisper.start.recommended'),
 		},
 		{
 			id: '5m',
 			title: t('whisper.start.m5_title'),
 			desc: t('whisper.start.m5_desc'),
-			icon: <Clock className="h-4 w-4 text-warning" />,
+			icon: <IconClock className="h-4 w-4 text-warning" />,
 		},
 		{
 			id: '1h',
 			title: t('whisper.start.h1_title'),
 			desc: t('whisper.start.h1_desc'),
-			icon: <Clock className="h-4 w-4 text-warning" />,
+			icon: <IconClock className="h-4 w-4 text-warning" />,
 		},
 		{
 			id: '24h',
 			title: t('whisper.start.h24_title'),
 			desc: t('whisper.start.h24_desc'),
-			icon: <Clock className="h-4 w-4 text-warning" />,
+			icon: <IconClock className="h-4 w-4 text-warning" />,
 		},
 		{
 			id: 'session_only',
 			title: t('whisper.start.session_title'),
 			desc: t('whisper.start.session_desc'),
-			icon: <Zap className="h-4 w-4 text-link" />,
+			icon: <IconZap className="h-4 w-4 text-link" />,
 		},
 	];
 
@@ -88,7 +88,7 @@ export const WhisperStartModal: React.FC = () => {
 		>
 			<div className="space-y-4">
 				<div className="flex items-start gap-2.5 rounded-xl bg-background p-3 text-xs text-muted-foreground">
-					<Lock className="mt-0.5 h-4 w-4 shrink-0" />
+					<IconLock className="mt-0.5 h-4 w-4 shrink-0" />
 					<div>
 						<p className="font-medium text-foreground">{t('whisper.start.zero_title')}</p>
 						<p className="mt-0.5">{t('whisper.start.zero_desc')}</p>
@@ -137,7 +137,7 @@ export const WhisperStartModal: React.FC = () => {
 						role="alert"
 						className="flex items-center gap-2 rounded-md border border-destructive/20 bg-destructive/10 p-3 text-xs text-destructive"
 					>
-						<AlertCircle className="h-4 w-4 shrink-0" />
+						<IconAlertCircle className="h-4 w-4 shrink-0" />
 						<span>{errorMessage}</span>
 					</div>
 				)}

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { ChevronLeft, ChevronRight, Loader2, Trash2 } from 'lucide-react';
+import { IconChevronLeft, IconChevronRight, IconLoader, IconTrash } from '@cove/icons';
 
 import { ModalShell } from '@/components/modal-shell';
 import { Button } from '@/components/ui/button';
@@ -30,7 +30,7 @@ export function AdminPackItems({ packId, onOpenChange }: { packId: string | null
 	return (
 		<ModalShell open={!!packId} onOpenChange={onOpenChange} title={pack?.name ?? t('admin.packs.items_title')} size="lg">
 			{isLoading ? (
-				<Loader2 className="mx-auto h-5 w-5 animate-spin text-muted-foreground" />
+				<IconLoader className="mx-auto h-5 w-5 animate-spin text-muted-foreground" />
 			) : isError || !pack ? (
 				<p className="py-6 text-center text-sm text-muted-foreground">{t('admin.packs.items_unavailable')}</p>
 			) : (
@@ -45,13 +45,13 @@ export function AdminPackItems({ packId, onOpenChange }: { packId: string | null
 								{editable && (
 									<div className="flex items-center gap-0.5">
 										<Button type="button" size="icon" variant="ghost" className="h-7 w-7" disabled={i === 0 || reorder.isPending} onClick={() => reorder.mutate({ packId: pack.id, itemIds: moveItem(items.map((x) => x.id), i, i - 1) }, { onError: fail })} aria-label={t('stickers.manager.move_earlier')}>
-											<ChevronLeft className="h-4 w-4 rtl:-scale-x-100" />
+											<IconChevronLeft className="h-4 w-4 rtl:-scale-x-100" />
 										</Button>
 										<Button type="button" size="icon" variant="ghost" className="h-7 w-7 text-destructive" disabled={remove.isPending} onClick={() => remove.mutate({ packId: pack.id, itemId: item.id }, { onError: fail })} aria-label={t('stickers.manager.delete_sticker')}>
-											<Trash2 className="h-4 w-4" />
+											<IconTrash className="h-4 w-4" />
 										</Button>
 										<Button type="button" size="icon" variant="ghost" className="h-7 w-7" disabled={i === items.length - 1 || reorder.isPending} onClick={() => reorder.mutate({ packId: pack.id, itemIds: moveItem(items.map((x) => x.id), i, i + 1) }, { onError: fail })} aria-label={t('stickers.manager.move_later')}>
-											<ChevronRight className="h-4 w-4 rtl:-scale-x-100" />
+											<IconChevronRight className="h-4 w-4 rtl:-scale-x-100" />
 										</Button>
 									</div>
 								)}

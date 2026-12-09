@@ -1,7 +1,7 @@
 // guardrail-allow hexOrRgbLiteral: avatar/banner colours are user data stored as hex, not theme colours.
 import { useMemo, memo, useLayoutEffect, useRef } from 'react';
 import { minidenticon } from 'minidenticons';
-import { Bookmark, type LucideIcon, type LucideProps } from 'lucide-react';
+import { type CoveIcon, type CoveIconProps, IconBookmark } from '@cove/icons';
 import { Avatar as RadixAvatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useCachedAvatar } from '@/lib/avatarCache';
 import { getFileUrl } from '@/api/client';
@@ -193,10 +193,10 @@ export function IconAvatar({
 	className,
 	iconProps,
 }: {
-	icon: LucideIcon;
+	icon: CoveIcon;
 	size: number;
 	className?: string;
-	iconProps?: LucideProps;
+	iconProps?: CoveIconProps;
 }) {
 	return (
 		<div
@@ -211,7 +211,7 @@ export function IconAvatar({
 
 /** Round avatar of the Saved Messages chat: a bookmark on the accent colour (no left/right assumptions, so RTL-safe). */
 export function SavedAvatar({ size, className }: { size: number; className?: string }) {
-	return <IconAvatar icon={Bookmark} size={size} iconProps={{ fill: 'currentColor' }} className={`bg-primary text-primary-foreground ${className || ''}`} />;
+	return <IconAvatar icon={IconBookmark} size={size} iconProps={{ fill: 'currentColor' }} className={`bg-primary text-primary-foreground ${className || ''}`} />;
 }
 
 /**

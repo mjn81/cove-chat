@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ImagePlus, Plus, Trash2, X } from 'lucide-react';
+import { IconClose, IconImagePlus, IconPlus, IconTrash } from '@cove/icons';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { ImageEditor } from '@/components/ImageEditor';
@@ -141,7 +141,7 @@ export function ThemeBackgroundEditor({ background, image, onBackground, onImage
 									aria-label={t('themes.editor.background.remove_stop')}
 									onClick={() => onBackground(withStops(background, all.filter((_, j) => j !== i)))}
 								>
-									<X size={14} />
+									<IconClose size={14} />
 								</Button>
 							)}
 						</div>
@@ -157,7 +157,7 @@ export function ThemeBackgroundEditor({ background, image, onBackground, onImage
 								onBackground(withStops(background, [...all.slice(0, -1), all[all.length - 2] ?? all[0], all[all.length - 1]]));
 							}}
 						>
-							<Plus />
+							<IconPlus />
 							{t('themes.editor.background.add_stop')}
 						</Button>
 					)}
@@ -188,12 +188,12 @@ export function ThemeBackgroundEditor({ background, image, onBackground, onImage
 							{image ? `${image.width}×${image.height} · ${(image.bytes.length / 1024).toFixed(0)} KB` : t('themes.editor.background.drop')}
 						</span>
 						<Button type="button" size="sm" variant="secondary" onClick={() => fileInput.current?.click()}>
-							<ImagePlus />
+							<IconImagePlus />
 							{t(image ? 'themes.editor.background.replace' : 'themes.editor.background.upload')}
 						</Button>
 						{image && (
 							<Button type="button" size="sm" variant="ghost" onClick={() => onImage(null)}>
-								<Trash2 />
+								<IconTrash />
 								{t('themes.editor.background.remove')}
 							</Button>
 						)}

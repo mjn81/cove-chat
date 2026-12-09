@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import ReactCrop, { centerCrop, makeAspectCrop, type Crop, type PixelCrop } from 'react-image-crop';
 import 'react-image-crop/dist/ReactCrop.css';
-import { RotateCw, ZoomIn, ZoomOut, Check } from 'lucide-react';
+import { IconCheck, IconRotateCw, IconZoomIn, IconZoomOut } from '@cove/icons';
 
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
@@ -180,7 +180,7 @@ export const ImageEditor: React.FC<ImageEditorProps> = ({
 						{t('common.cancel')}
 					</Button>
 					<Button type="button" onClick={handleApply} disabled={!!error || !imgSrc}>
-						<Check className="h-4 w-4" />
+						<IconCheck className="h-4 w-4" />
 						{t('image_editor.apply')}
 					</Button>
 				</>
@@ -230,7 +230,7 @@ export const ImageEditor: React.FC<ImageEditorProps> = ({
 
 					<div className="flex w-full items-center gap-4">
 						<div className="flex flex-1 items-center gap-2">
-							<ZoomOut className="h-4 w-4 shrink-0 text-muted-foreground" />
+							<IconZoomOut className="h-4 w-4 shrink-0 text-muted-foreground" />
 							<Slider
 								min={0.5}
 								max={3}
@@ -239,11 +239,11 @@ export const ImageEditor: React.FC<ImageEditorProps> = ({
 								onValueChange={([v]) => setScale(v)}
 								aria-label={t('image_editor.zoom')}
 							/>
-							<ZoomIn className="h-4 w-4 shrink-0 text-muted-foreground" />
+							<IconZoomIn className="h-4 w-4 shrink-0 text-muted-foreground" />
 						</div>
 
 						<IconButton label={t('image_editor.rotate')} onClick={handleRotate}>
-							<RotateCw className="h-4 w-4" />
+							<IconRotateCw className="h-4 w-4" />
 						</IconButton>
 					</div>
 				</div>

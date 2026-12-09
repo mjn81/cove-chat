@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, CheckCheck } from 'lucide-react';
+import { IconCheck, IconCheckCheck } from '@cove/icons';
 import { useTranslation } from 'react-i18next';
 import { Avatar } from '@/components/Avatar';
 import { MAX_SEEN_NAMES, type SeenInfo } from '../utils/seen';
@@ -36,7 +36,7 @@ export function SeenTicks({ info, nameOf, inline = true, tone }: SeenStatusProps
 	const label = seen
 		? info.seenBy.map((r) => t('seen.row', { name: isolate(nameOf(r.userId)), time: whenLabel(r.at) })).join('\n')
 		: t('seen.sent');
-	const Icon = seen ? CheckCheck : Check;
+	const Icon = seen ? IconCheckCheck : IconCheck;
 	return (
 		<span
 			className={`${tone === 'overlay' ? '' : seen ? 'text-tick' : tone === 'bubble' ? 'opacity-80' : 'text-muted-foreground/70'} ${inline ? 'float-end relative top-[2px] ms-1 inline-flex select-none' : tone ? 'flex' : 'mt-0.5 flex'}`}
@@ -68,7 +68,7 @@ export function SeenSummary({ info, nameOf, avatarOf }: Omit<SeenStatusProps, 'i
 				title={label}
 				className="inline-flex h-[18px] cursor-pointer select-none items-center gap-1 rounded-full pe-1 text-start outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
 			>
-				<CheckCheck size={11} className="text-tick" aria-hidden />
+				<IconCheckCheck size={11} className="text-tick" aria-hidden />
 				<span className="flex items-center" aria-hidden>
 					{shown.map((r, i) => (
 						<Avatar

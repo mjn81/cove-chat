@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Loader2, Mic, Pause, Play, RotateCcw, Scissors, Send, Trash2 } from 'lucide-react';
+import { IconLoader, IconMic, IconPause, IconPlay, IconRotateCcw, IconScissors, IconSend, IconTrash } from '@cove/icons';
 
 import { TrimTimeline } from '@/components/trim-timeline';
 import { useVoiceRecorder } from '../hooks/use-voice-recorder';
@@ -40,7 +40,7 @@ export default function VoiceRecorder({ onFile, onSendVoice, size = 20, renderId
 				title={t('chat.record_voice')}
 				aria-label={t('chat.record_voice')}
 			>
-				<Mic size={size} className="transition-transform group-hover:scale-110" />
+				<IconMic size={size} className="transition-transform group-hover:scale-110" />
 			</button>
 		);
 	}
@@ -76,7 +76,7 @@ export default function VoiceRecorder({ onFile, onSendVoice, size = 20, renderId
 						title={t('chat.discard_recording')}
 						aria-label={t('chat.discard_recording')}
 					>
-						<Trash2 size={17} />
+						<IconTrash size={17} />
 					</button>
 					<button
 						type="button"
@@ -85,7 +85,7 @@ export default function VoiceRecorder({ onFile, onSendVoice, size = 20, renderId
 						title={t('chat.pause_recording')}
 						aria-label={t('chat.pause_recording')}
 					>
-						<Pause size={17} />
+						<IconPause size={17} />
 					</button>
 					<button
 						type="button"
@@ -96,9 +96,9 @@ export default function VoiceRecorder({ onFile, onSendVoice, size = 20, renderId
 						aria-label={t('chat.send_voice')}
 					>
 						{r.isSending ? (
-							<Loader2 size={15} className="animate-spin" />
+							<IconLoader size={15} className="animate-spin" />
 						) : (
-							<Send size={14} className="-ms-0.5 rtl:-scale-x-100" />
+							<IconSend size={14} className="-ms-0.5 rtl:-scale-x-100" />
 						)}
 					</button>
 				</div>
@@ -121,7 +121,7 @@ export default function VoiceRecorder({ onFile, onSendVoice, size = 20, renderId
 				title={r.isPlayingPreview ? t('voice.pause') : t('voice.play_preview')}
 				aria-label={r.isPlayingPreview ? t('voice.pause') : t('voice.play_preview')}
 			>
-				{r.isPlayingPreview ? <Pause size={15} fill="currentColor" /> : <Play size={15} fill="currentColor" />}
+				{r.isPlayingPreview ? <IconPause size={15} fill="currentColor" /> : <IconPlay size={15} fill="currentColor" />}
 			</button>
 
 			<div dir="ltr" className="flex shrink-0 flex-col text-start">
@@ -156,7 +156,7 @@ export default function VoiceRecorder({ onFile, onSendVoice, size = 20, renderId
 					title={t('chat.reset_trim')}
 					aria-label={t('chat.reset_trim')}
 				>
-					<RotateCcw size={15} />
+					<IconRotateCcw size={15} />
 				</button>
 			)}
 
@@ -169,7 +169,7 @@ export default function VoiceRecorder({ onFile, onSendVoice, size = 20, renderId
 					title={t('chat.discard_recording')}
 					aria-label={t('chat.discard_recording')}
 				>
-					<Trash2 size={17} />
+					<IconTrash size={17} />
 				</button>
 				<button
 					type="button"
@@ -180,12 +180,12 @@ export default function VoiceRecorder({ onFile, onSendVoice, size = 20, renderId
 				>
 					{r.isSending ? (
 						<>
-							<Loader2 size={13} className="animate-spin" />
+							<IconLoader size={13} className="animate-spin" />
 							<span>{t('voice.sending')}</span>
 						</>
 					) : (
 						<>
-							{modified && <Scissors size={12} />}
+							{modified && <IconScissors size={12} />}
 							<span>{t('chat.send')}</span>
 						</>
 					)}

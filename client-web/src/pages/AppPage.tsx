@@ -18,7 +18,7 @@ import { ChatBackgroundPattern } from '@/components/Chat/ChatBackgroundPattern';
 import { EmptyState } from '@/components/empty-state';
 import { OfflineDoodle } from '@/components/doodles';
 import { useEverConnected } from '@/hooks/use-ever-connected';
-import { MessageSquare } from 'lucide-react';
+import { IconMessageSquare } from '@cove/icons';
 import { cn } from '@/lib/utils';
 import { useTranslation } from 'react-i18next';
 
@@ -185,7 +185,7 @@ export default function AppPage() {
 							/>
 						) : (
 							<EmptyState
-								icon={<MessageSquare />}
+								icon={<IconMessageSquare />}
 								title={t('empty_state.title')}
 								description={t('empty_state.description')}
 								className={EMPTY_CARD}

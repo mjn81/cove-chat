@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { Loader2, Plus, Sticker } from 'lucide-react';
+import { IconLoader, IconPlus, IconSticker } from '@cove/icons';
 
 import { ModalShell } from '@/components/modal-shell';
 import { Button } from '@/components/ui/button';
@@ -58,7 +58,7 @@ export function MyStickers() {
 		<li key={pack.id} className="flex items-center gap-3 rounded-xl bg-card p-3">
 			<button type="button" onClick={onOpen} className="flex min-w-0 flex-1 items-center gap-3 text-start">
 				<span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-muted/40">
-					{pack.cover_url ? <StickerImage path={pack.cover_url} alt="" size={40} /> : <Sticker className="h-5 w-5 text-muted-foreground" />}
+					{pack.cover_url ? <StickerImage path={pack.cover_url} alt="" size={40} /> : <IconSticker className="h-5 w-5 text-muted-foreground" />}
 				</span>
 				<span className="min-w-0">
 					<span className="block truncate text-sm font-medium text-foreground">{pack.name}</span>
@@ -89,7 +89,7 @@ export function MyStickers() {
 					)}
 				</div>
 				<Button type="button" size="sm" disabled={can !== 'ok'} onClick={() => setCreating(true)}>
-					<Plus className="h-4 w-4" />
+					<IconPlus className="h-4 w-4" />
 					{t('stickers.manager.new_pack')}
 				</Button>
 			</div>
@@ -101,7 +101,7 @@ export function MyStickers() {
 
 			{isLoading ? (
 				<div className="flex justify-center py-6 text-muted-foreground">
-					<Loader2 className="h-5 w-5 animate-spin" />
+					<IconLoader className="h-5 w-5 animate-spin" />
 				</div>
 			) : (
 				<>
@@ -158,7 +158,7 @@ export function MyStickers() {
 							{t('common.cancel')}
 						</Button>
 						<Button type="button" onClick={submit} disabled={!name.trim() || create.isPending}>
-							{create.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
+							{create.isPending && <IconLoader className="h-4 w-4 animate-spin" />}
 							{t('stickers.manager.create')}
 						</Button>
 					</>

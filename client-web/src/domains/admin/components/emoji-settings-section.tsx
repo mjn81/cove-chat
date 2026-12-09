@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { Loader2 } from 'lucide-react';
+import { IconLoader } from '@cove/icons';
 
 import { SettingRow } from '@/components/setting-row';
 import { Button } from '@/components/ui/button';
@@ -31,7 +31,7 @@ export function EmojiSettingsSection() {
 	const [draft, setDraft] = useState<Record<string, ConfigValue>>({});
 	const [askPassword, setAskPassword] = useState(false);
 
-	if (config.isLoading) return <Loader2 className="animate-spin text-muted-foreground" />;
+	if (config.isLoading) return <IconLoader className="animate-spin text-muted-foreground" />;
 	const byKey = new Map<string, ConfigSetting>((config.data?.settings ?? []).map((s) => [s.key, s]));
 	const stylesSetting = byKey.get('emoji.enabled_styles');
 	const defaultSetting = byKey.get('emoji.default_style');

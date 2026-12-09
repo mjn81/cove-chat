@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { BarChart3, FileText, ImageIcon, Music, Plus } from 'lucide-react';
+import { IconFileText, IconImage, IconMusic, IconPlus, IconPoll } from '@cove/icons';
 
 import {
 	DropdownMenu,
@@ -35,7 +35,7 @@ export const AttachMenu = ({ compact, disabled, onPick, onPoll }: AttachMenuProp
 					title={t('composer.add_attachment')}
 					aria-label={t('composer.add_attachment')}
 				>
-					<Plus
+					<IconPlus
 						className={cn(
 							'rounded-full bg-muted-foreground/10 p-1 hover:bg-muted-foreground/20',
 							compact ? 'h-5 w-5' : 'h-6 w-6',
@@ -50,20 +50,20 @@ export const AttachMenu = ({ compact, disabled, onPick, onPoll }: AttachMenuProp
 				className="w-44 rounded-xl border-border bg-popover p-1"
 			>
 				<DropdownMenuItem onClick={() => onPick('media')} className={itemClass}>
-					<ImageIcon size={16} className="text-primary" />
+					<IconImage size={16} className="text-primary" />
 					<span>{t('composer.photo_video')}</span>
 				</DropdownMenuItem>
 				<DropdownMenuItem onClick={() => onPick('audio')} className={itemClass}>
-					<Music size={16} className="text-primary" />
+					<IconMusic size={16} className="text-primary" />
 					<span>{t('composer.audio')}</span>
 				</DropdownMenuItem>
 				<DropdownMenuItem onClick={() => onPick('file')} className={itemClass}>
-					<FileText size={16} className="text-primary" />
+					<IconFileText size={16} className="text-primary" />
 					<span>{t('composer.document')}</span>
 				</DropdownMenuItem>
 				{onPoll && (
 					<DropdownMenuItem onClick={onPoll} className={itemClass}>
-						<BarChart3 size={16} className="text-primary" />
+						<IconPoll size={16} className="text-primary" />
 						<span>{t('poll.create')}</span>
 					</DropdownMenuItem>
 				)}

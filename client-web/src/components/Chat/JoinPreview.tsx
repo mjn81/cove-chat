@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Loader2, Lock, Globe, Users } from 'lucide-react';
+import { IconGlobe, IconLoader, IconLock, IconUsers } from '@cove/icons';
 
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -53,7 +53,7 @@ export const JoinPreview: React.FC<JoinPreviewProps> = ({ inviteCode, onDone }) 
 	if (preview.isLoading) {
 		return (
 			<Shell className="mt-2 flex max-w-sm items-center justify-center bg-background p-4">
-				<Loader2 size={18} className="animate-spin text-muted-foreground" />
+				<IconLoader size={18} className="animate-spin text-muted-foreground" />
 			</Shell>
 		);
 	}
@@ -77,11 +77,11 @@ export const JoinPreview: React.FC<JoinPreviewProps> = ({ inviteCode, onDone }) 
 					<span className="truncate text-sm font-bold text-foreground">{data.name}</span>
 					<span className="flex items-center gap-2 text-xs text-muted-foreground">
 						<span className="flex items-center gap-1">
-							<Users size={12} />
+							<IconUsers size={12} />
 							{t('channel.invite.preview.members', { count: data.member_count })}
 						</span>
 						<span className="flex items-center gap-1">
-							{data.is_private ? <Lock size={12} /> : <Globe size={12} />}
+							{data.is_private ? <IconLock size={12} /> : <IconGlobe size={12} />}
 							{data.is_private
 								? t('channel.invite.preview.private')
 								: t('channel.invite.preview.public')}

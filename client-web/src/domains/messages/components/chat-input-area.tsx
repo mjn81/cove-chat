@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { CountBadge } from '@/components/ui/count-badge';
 import { useTranslation } from 'react-i18next';
-import { CalendarClock, Keyboard, Smile } from 'lucide-react';
+import { IconCalendarClock, IconKeyboard, IconSmile } from '@cove/icons';
 
 import VoiceRecorder from '@/domains/recording/components/voice-recorder';
 import { otherServers } from '@/domains/federation/utils/federation';
@@ -445,7 +445,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 								title={t('bots.keyboard.show')}
 								aria-label={t('bots.keyboard.show')}
 							>
-								<Keyboard size={iconSize} />
+								<IconKeyboard size={iconSize} />
 							</button>
 						)}
 						{scheduled.length > 0 && (
@@ -457,7 +457,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 								title={t('scheduled.title')}
 								aria-label={`${t('scheduled.title')} (${scheduled.length})`}
 							>
-								<CalendarClock size={iconSize} className="transition-transform group-hover:scale-110" />
+								<IconCalendarClock size={iconSize} className="transition-transform group-hover:scale-110" />
 <CountBadge count={scheduled.length} className="pointer-events-none absolute -end-0.5 top-0 h-4 min-w-4 text-[10px]" />
 							</button>
 						)}
@@ -479,7 +479,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 								title={t('composer.add_emoji')}
 								aria-label={t('composer.add_emoji')}
 							>
-								<Smile size={iconSize} className="transition-transform group-hover:scale-110" />
+								<IconSmile size={iconSize} className="transition-transform group-hover:scale-110" />
 							</button>
 							<VoiceRecorder
 								channelId={channel.id}

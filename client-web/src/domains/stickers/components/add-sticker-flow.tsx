@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { Loader2, Plus, Smile } from 'lucide-react';
+import { IconLoader, IconPlus, IconSmile } from '@cove/icons';
 
 import { ImageEditor } from '@/components/ImageEditor';
 import EmojiPicker from '@/components/EmojiPicker';
@@ -111,7 +111,7 @@ export function AddStickerFlow({ packId, stickersInPack, quota, uploader }: AddS
 				}}
 			/>
 			<Button type="button" size="sm" onClick={() => inputRef.current?.click()}>
-				<Plus className="h-4 w-4" />
+				<IconPlus className="h-4 w-4" />
 				{t('stickers.manager.add_sticker')}
 			</Button>
 
@@ -135,7 +135,7 @@ export function AddStickerFlow({ packId, stickersInPack, quota, uploader }: AddS
 							{t('common.cancel')}
 						</Button>
 						<Button type="button" onClick={send} disabled={upload.isPending}>
-							{upload.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
+							{upload.isPending && <IconLoader className="h-4 w-4 animate-spin" />}
 							{t('stickers.manager.upload')}
 						</Button>
 					</>
@@ -157,7 +157,7 @@ export function AddStickerFlow({ packId, stickersInPack, quota, uploader }: AddS
 								maxLength={16}
 							/>
 							<Button type="button" variant="outline" size="icon" onClick={() => setShowPicker((v) => !v)} aria-label={t('stickers.manager.pick_emoji')}>
-								<Smile className="h-4 w-4" />
+								<IconSmile className="h-4 w-4" />
 							</Button>
 						</div>
 						{showPicker && (

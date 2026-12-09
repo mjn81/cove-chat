@@ -1,4 +1,4 @@
-import { AtSign } from 'lucide-react';
+import { IconAtSign } from '@cove/icons';
 import { useTranslation } from 'react-i18next';
 
 import { useMentionStore } from '@/store/mentions.store';
@@ -31,7 +31,7 @@ export const NextMentionButton = ({ channelId, onJump }: NextMentionButtonProps)
 			}}
 			className="absolute bottom-4 end-4 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-border bg-popover text-link shadow-md transition hover:bg-accent active:scale-95"
 		>
-			<AtSign size={18} />
+			<IconAtSign size={18} />
 			<CountBadge count={ids.length} data-testid="mention-count" className="absolute -top-1.5 -end-1.5 text-[10px]" />
 		</button>
 	);

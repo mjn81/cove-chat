@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { Loader2 } from 'lucide-react';
+import { IconLoader } from '@cove/icons';
 
 import { Button } from '@/components/ui/button';
 import { ModalShell } from '@/components/modal-shell';
@@ -51,7 +51,7 @@ export function PackDetailDialog({ packId, onOpenChange }: PackDetailDialogProps
 			footer={
 				isUserPack && !isOwner ? (
 					<Button type="button" onClick={toggle} disabled={busy} variant={pack?.installed ? 'outline' : 'default'}>
-						{busy && <Loader2 className="h-4 w-4 animate-spin" />}
+						{busy && <IconLoader className="h-4 w-4 animate-spin" />}
 						{pack?.installed ? t('stickers.pack.remove') : t('stickers.pack.add')}
 					</Button>
 				) : undefined
@@ -59,7 +59,7 @@ export function PackDetailDialog({ packId, onOpenChange }: PackDetailDialogProps
 		>
 			{isLoading ? (
 				<div className="flex justify-center py-10 text-muted-foreground">
-					<Loader2 className="h-5 w-5 animate-spin" />
+					<IconLoader className="h-5 w-5 animate-spin" />
 				</div>
 			) : isError || !pack ? (
 				<p className="py-6 text-center text-sm text-muted-foreground">{t('stickers.pack.unavailable')}</p>

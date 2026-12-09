@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { KeyRound, Lock } from 'lucide-react';
+import { IconKey, IconLock } from '@cove/icons';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -81,7 +81,7 @@ export function PasscodeSection() {
 		<section className="flex flex-col gap-4" aria-labelledby="passcode-title">
 			<div className="flex items-start gap-3">
 				<div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-link">
-					<KeyRound size={18} />
+					<IconKey size={18} />
 				</div>
 				<div>
 					<h3 id="passcode-title" className="text-lg font-bold text-foreground">
@@ -109,7 +109,7 @@ export function PasscodeSection() {
 									{t('passcode.remove')}
 								</Button>
 								<Button variant="outline" className="gap-2" onClick={() => void lockApp()}>
-									<Lock size={14} />
+									<IconLock size={14} />
 									{t('passcode.lockNow')}
 								</Button>
 							</div>

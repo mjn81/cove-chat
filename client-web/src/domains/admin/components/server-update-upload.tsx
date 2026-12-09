@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { Upload } from 'lucide-react';
+import { IconUpload } from '@cove/icons';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -92,7 +92,7 @@ export function ServerUpdateUpload({
 					onClick={() => setConfirmOpen(true)}
 					disabled={!file || version.trim() === '' || upload.isPending || disabled}
 				>
-					<Upload />
+					<IconUpload />
 					{upload.isPending ? t('admin.update.uploading') : t('admin.update.upload_button')}
 				</Button>
 				<StepUpDialog

@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Bookmark, LogOut, Settings, User } from 'lucide-react';
+import { IconBookmark, IconLogout, IconSettings, IconUser } from '@cove/icons';
 
 import { Avatar } from '@/components/Avatar';
 import { IconButton } from '@/components/icon-button';
@@ -65,19 +65,19 @@ export const SidebarUserFooter = ({
 			onClick={() => user?.id && onViewProfile(user.id)}
 			className="cursor-pointer gap-2"
 		>
-			<User className="pointer-events-none h-4 w-4" />
+			<IconUser className="pointer-events-none h-4 w-4" />
 			<span>{t('sidebar.my_profile')}</span>
 		</DropdownMenuItem>
 	);
 	const savedItem = onOpenSaved && (
 		<DropdownMenuItem onClick={onOpenSaved} className="cursor-pointer gap-2">
-			<Bookmark className="pointer-events-none h-4 w-4" />
+			<IconBookmark className="pointer-events-none h-4 w-4" />
 			<span>{t('savedMessages.menu')}</span>
 		</DropdownMenuItem>
 	);
 	const logoutItem = (
 		<DropdownMenuItem onClick={onLogout} className={LOGOUT_ITEM_CLASS}>
-			<LogOut className="pointer-events-none h-4 w-4" />
+			<IconLogout className="pointer-events-none h-4 w-4" />
 			<span>{t('sidebar.log_out')}</span>
 		</DropdownMenuItem>
 	);
@@ -119,7 +119,7 @@ export const SidebarUserFooter = ({
 					<Tooltip>
 						<TooltipTrigger asChild>
 							<IconButton label={t('sidebar.settings')} onClick={onOpenSettings}>
-								<Settings className="pointer-events-none h-4 w-4" />
+								<IconSettings className="pointer-events-none h-4 w-4" />
 							</IconButton>
 						</TooltipTrigger>
 						<TooltipContent side="right" className="font-bold">
@@ -130,7 +130,7 @@ export const SidebarUserFooter = ({
 					<Tooltip>
 						<TooltipTrigger asChild>
 							<IconButton label={t('sidebar.log_out')} tone="destructive" onClick={onLogout}>
-								<LogOut className="pointer-events-none h-4 w-4" />
+								<IconLogout className="pointer-events-none h-4 w-4" />
 							</IconButton>
 						</TooltipTrigger>
 						<TooltipContent side="right" className="font-bold text-destructive">
@@ -162,7 +162,7 @@ export const SidebarUserFooter = ({
 			</DropdownMenu>
 
 			<IconButton label={t('sidebar.settings')} onClick={onOpenSettings}>
-				<Settings className="pointer-events-none h-5 w-5" />
+				<IconSettings className="pointer-events-none h-5 w-5" />
 			</IconButton>
 		</div>
 	);

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { AtSign } from 'lucide-react';
+import { IconAtSign } from '@cove/icons';
 
 import { Avatar } from '@/components/Avatar';
 import { cn } from '@/lib/utils';
@@ -26,7 +26,7 @@ export const MentionPopup = ({ query, members, selectedIndex, onHover, onPick }:
 			onMouseDown={(e) => e.preventDefault()}
 			className="absolute bottom-full start-4 z-[100] mb-2 w-64 overflow-hidden rounded-lg border border-border bg-popover animate-in slide-in-from-bottom-2 duration-150">
 			<div className="flex items-center gap-2 border-b border-border p-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
-				<AtSign size={14} />
+				<IconAtSign size={14} />
 				{t('composer.mention_header', { query: query ?? '' })}
 			</div>
 			<div className="max-h-60 overflow-y-auto py-1">
@@ -46,7 +46,7 @@ export const MentionPopup = ({ query, members, selectedIndex, onHover, onPick }:
 						{m.id === MENTION_EVERYONE_ID || m.id === MENTION_HERE_ID ? (
 							<>
 								<span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/20 text-link">
-									<AtSign size={14} />
+									<IconAtSign size={14} />
 								</span>
 								<span className="flex min-w-0 flex-col">
 									<span className="font-medium">{m.username}</span>

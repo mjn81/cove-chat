@@ -25,27 +25,7 @@ import { useChatPrefsActions } from '@/domains/channels/hooks/use-chat-prefs-act
 import { isMuted, MUTE_DURATIONS } from '@/domains/channels/utils/chat-prefs';
 import { useVoiceChat } from '@/hooks/useVoiceChat';
 import { isSystemChannel } from '@/utils/channel';
-import {
-	Bell,
-	BellOff,
-	Download,
-	MoreHorizontal,
-	Phone,
-	Search,
-	Trash2,
-	MessageSquare,
-	UserPlus,
-	UserCheck,
-	ShieldAlert,
-	ShieldCheck,
-	ChevronLeft,
-	ChevronRight,
-	Loader2,
-	Check,
-	Clock,
-	Maximize2,
-	Flag,
-} from 'lucide-react';
+import { IconBell, IconBellOff, IconCheck, IconChevronLeft, IconChevronRight, IconClock, IconDownload, IconFlag, IconLoader, IconMaximize2, IconMessageSquare, IconMore, IconPhone, IconSearch, IconShieldAlert, IconShieldCheck, IconTrash, IconUserCheck, IconUserPlus } from '@cove/icons';
 import { ReportDialog } from '@/domains/reports/components/report-dialog';
 import { canReportUser } from '@/domains/reports/utils/reports';
 import { useChannelStore } from '@/store/store';
@@ -267,7 +247,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 								title={currentPhotoId ? t('profile.view_fullscreen') : undefined}
 							>
 								{isLoading ? (
-									<Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+									<IconLoader className="h-6 w-6 animate-spin text-muted-foreground" />
 								) : currentPhotoId ? (
 									<>
 										<img
@@ -276,7 +256,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 											className="h-full w-full object-cover transition-opacity duration-200"
 										/>
 										<div className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-full bg-overlay/40 opacity-0 transition-opacity group-hover/avatar:opacity-100">
-											<Maximize2 size={20} className="text-overlay-foreground" />
+											<IconMaximize2 size={20} className="text-overlay-foreground" />
 										</div>
 									</>
 								) : (
@@ -295,7 +275,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 											onClick={handlePrevPhoto}
 											className="absolute start-1 top-1/2 z-10 h-6 w-6 -translate-y-1/2 rounded-full opacity-0 group-hover/avatar:opacity-100"
 										>
-											<ChevronLeft size={14} className="rtl:rotate-180" />
+											<IconChevronLeft size={14} className="rtl:rotate-180" />
 										</IconButton>
 										<IconButton
 											label={t('profile.next_photo')}
@@ -303,7 +283,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 											onClick={handleNextPhoto}
 											className="absolute end-1 top-1/2 z-10 h-6 w-6 -translate-y-1/2 rounded-full opacity-0 group-hover/avatar:opacity-100"
 										>
-											<ChevronRight size={14} className="rtl:rotate-180" />
+											<IconChevronRight size={14} className="rtl:rotate-180" />
 										</IconButton>
 									</>
 								)}
@@ -353,7 +333,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 					{!isMe && (
 						<div className="grid grid-flow-col auto-cols-fr gap-2" data-testid="profile-actions">
 							<button type="button" onClick={handleStartDM} className={tile}>
-								<MessageSquare size={20} />
+								<IconMessageSquare size={20} />
 								<TileLabel>{t('profile.message')}</TileLabel>
 							</button>
 							{canCall && liveDm && (
@@ -366,21 +346,21 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 									aria-disabled={callsBlocked}
 									className={cn(tile, callsBlocked && 'opacity-50')}
 								>
-									<Phone size={20} />
+									<IconPhone size={20} />
 									<TileLabel>{t('profile.call_short')}</TileLabel>
 								</button>
 							)}
 							{liveDm &&
 								(muted ? (
 									<button type="button" onClick={() => void prefs.mute(liveDm.id, null)} className={tile}>
-										<Bell size={20} />
+										<IconBell size={20} />
 										<TileLabel>{t('profile.unmute_short')}</TileLabel>
 									</button>
 								) : (
 									<DropdownMenu>
 										<DropdownMenuTrigger asChild>
 											<button type="button" className={tile}>
-												<BellOff size={20} />
+												<IconBellOff size={20} />
 												<TileLabel>{t('profile.mute_short')}</TileLabel>
 											</button>
 										</DropdownMenuTrigger>
@@ -402,7 +382,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 									}}
 									className={tile}
 								>
-									<Search size={20} />
+									<IconSearch size={20} />
 									<TileLabel>{t('profile.search_short')}</TileLabel>
 								</button>
 							)}
@@ -410,38 +390,38 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 								<DropdownMenu>
 									<DropdownMenuTrigger asChild>
 										<button type="button" className={tile} aria-label={t('profile.more')}>
-											<MoreHorizontal size={20} />
+											<IconMore size={20} />
 											<TileLabel>{t('profile.more')}</TileLabel>
 										</button>
 									</DropdownMenuTrigger>
 									<DropdownMenuContent align="end">
 										{relStatus === 'friend' && (
 											<DropdownMenuItem disabled={actionLoading} onClick={() => handleAction('remove')}>
-												<UserCheck size={16} className="me-2 text-success" />
+												<IconUserCheck size={16} className="me-2 text-success" />
 												{t('profile.remove_friend')}
 											</DropdownMenuItem>
 										)}
 										{relStatus === 'requested' && (
 											<DropdownMenuItem disabled={actionLoading} onClick={() => handleAction('cancel')}>
-												<Clock size={16} className="me-2 text-warning" />
+												<IconClock size={16} className="me-2 text-warning" />
 												{t('profile.cancel_request')}
 											</DropdownMenuItem>
 										)}
 										{relStatus === 'incoming' && (
 											<DropdownMenuItem disabled={actionLoading} onClick={() => handleAction('accept')}>
-												<Check size={16} className="me-2 text-success" />
+												<IconCheck size={16} className="me-2 text-success" />
 												{t('profile.accept_request')}
 											</DropdownMenuItem>
 										)}
 										{relStatus === 'none' && (
 											<DropdownMenuItem disabled={actionLoading} onClick={() => handleAction('request')}>
-												<UserPlus size={16} className="me-2" />
+												<IconUserPlus size={16} className="me-2" />
 												{t('profile.add_friend')}
 											</DropdownMenuItem>
 										)}
 										{relStatus === 'blocked' && (
 											<DropdownMenuItem disabled={actionLoading} onClick={() => handleAction('unblock')}>
-												<ShieldCheck size={16} className="me-2" />
+												<IconShieldCheck size={16} className="me-2" />
 												{t('profile.unblock')}
 											</DropdownMenuItem>
 										)}
@@ -487,26 +467,26 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 					{!isMe && (
 						<GroupedSection title={t('profile.actions')} tone="background">
 							{liveDm && (
-								<ActionLine icon={<Download size={18} />} onClick={() => setShowExport(true)} testId="export-chat-item">
+								<ActionLine icon={<IconDownload size={18} />} onClick={() => setShowExport(true)} testId="export-chat-item">
 									{t('export.menu_item')}
 								</ActionLine>
 							)}
 							{canReportUser(userId, currentUser?.id, userId.startsWith('system:')) && (
-								<ActionLine icon={<Flag size={18} />} onClick={() => setShowReport(true)} testId="report-user" destructive>
+								<ActionLine icon={<IconFlag size={18} />} onClick={() => setShowReport(true)} testId="report-user" destructive>
 									{t('reports.report_user')}
 								</ActionLine>
 							)}
 							{relStatus === 'blocked' ? (
-								<ActionLine icon={<ShieldCheck size={18} />} disabled={actionLoading} onClick={() => handleAction('unblock')}>
+								<ActionLine icon={<IconShieldCheck size={18} />} disabled={actionLoading} onClick={() => handleAction('unblock')}>
 									{t('profile.unblock')}
 								</ActionLine>
 							) : (
-								<ActionLine icon={<ShieldAlert size={18} />} disabled={actionLoading} onClick={() => handleAction('block')} destructive>
+								<ActionLine icon={<IconShieldAlert size={18} />} disabled={actionLoading} onClick={() => handleAction('block')} destructive>
 									{t('profile.block')}
 								</ActionLine>
 							)}
 							{liveDm && (
-								<ActionLine icon={<Trash2 size={18} />} onClick={() => setShowDelete(true)} testId="delete-chat-item" destructive>
+								<ActionLine icon={<IconTrash size={18} />} onClick={() => setShowDelete(true)} testId="delete-chat-item" destructive>
 									{t('profile.delete_chat')}
 								</ActionLine>
 							)}

@@ -1,19 +1,6 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-	Users,
-	Hash,
-	Lock,
-	Calendar,
-	Copy,
-	Check,
-	SlidersHorizontal,
-	Share2,
-	Shield,
-	Timer,
-	Download,
-	Flag,
-} from 'lucide-react';
+import { IconCalendar, IconCheck, IconCopy, IconDownload, IconFlag, IconHash, IconLock, IconShare, IconShield, IconSliders, IconTimer, IconUsers } from '@cove/icons';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -187,12 +174,12 @@ export const ChannelInfoModal: React.FC<ChannelInfoModalProps> = ({
 					>
 						{liveChannel.is_private ? (
 							<>
-								<Lock size={13} className="shrink-0" />
+								<IconLock size={13} className="shrink-0" />
 								<span>{t('channel.info.private')}</span>
 							</>
 						) : (
 							<>
-								<Hash size={13} className="shrink-0" />
+								<IconHash size={13} className="shrink-0" />
 								<span>{t('channel.info.public')}</span>
 							</>
 						)}
@@ -238,18 +225,18 @@ export const ChannelInfoModal: React.FC<ChannelInfoModalProps> = ({
 
 				{/* Meta card */}
 				<GroupedSection tone="background" className={cn(tab !== 'info' && 'hidden')}>
-					<InfoRow icon={<Users size={16} />} label={t('channel.info.members')}>
+					<InfoRow icon={<IconUsers size={16} />} label={t('channel.info.members')}>
 						{memberCount}
 					</InfoRow>
 
 
-					<InfoRow icon={<Calendar size={16} />} label={t('channel.info.created')}>
+					<InfoRow icon={<IconCalendar size={16} />} label={t('channel.info.created')}>
 						<bdi dir="ltr">{formattedDate}</bdi>
 					</InfoRow>
 
 					{(liveChannel.effective_retention_days ?? 0) > 0 && (
 						<>
-							<InfoRow icon={<Timer size={16} />} label={t('channel.info.retention_label')}>
+							<InfoRow icon={<IconTimer size={16} />} label={t('channel.info.retention_label')}>
 								{t('channel.info.retention', { days: liveChannel.effective_retention_days })}
 							</InfoRow>
 						</>
@@ -257,7 +244,7 @@ export const ChannelInfoModal: React.FC<ChannelInfoModalProps> = ({
 
 					{liveChannel.user_role && (
 						<>
-							<InfoRow icon={<Shield size={16} />} label={t('channel.info.your_role')}>
+							<InfoRow icon={<IconShield size={16} />} label={t('channel.info.your_role')}>
 								<Badge variant="secondary" className="uppercase tracking-wider">
 									{t(getRoleKey(liveChannel.user_role))}
 								</Badge>
@@ -270,7 +257,7 @@ export const ChannelInfoModal: React.FC<ChannelInfoModalProps> = ({
 								<div className="flex w-full min-w-0 flex-col gap-2 py-3">
 									<div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
 										<span className="flex items-center gap-1.5">
-											<Share2 size={13} className="text-link" />
+											<IconShare size={13} className="text-link" />
 											<span>{t('channel.info.invite_title')}</span>
 										</span>
 										<span className="text-[11px]">{t('channel.info.share_hint')}</span>
@@ -282,7 +269,7 @@ export const ChannelInfoModal: React.FC<ChannelInfoModalProps> = ({
 											onClick={() => setShowFriendPicker(true)}
 											className="h-8 flex-1 gap-1.5 text-xs"
 										>
-											<Share2 size={13} />
+											<IconShare size={13} />
 											<span>{t('channel.info.share')}</span>
 										</Button>
 										<Button
@@ -294,12 +281,12 @@ export const ChannelInfoModal: React.FC<ChannelInfoModalProps> = ({
 										>
 											{copied ? (
 												<>
-													<Check size={13} />
+													<IconCheck size={13} />
 													<span>{t('channel.info.copied')}</span>
 												</>
 											) : (
 												<>
-													<Copy size={13} />
+													<IconCopy size={13} />
 													<span>{t('channel.info.copy_invite')}</span>
 												</>
 											)}
@@ -314,17 +301,17 @@ export const ChannelInfoModal: React.FC<ChannelInfoModalProps> = ({
 				    (the server decides). Settings: admins. One grouped list, one level of rounding. */}
 				{tab === 'info' && (
 					<GroupedSection tone="background">
-						<ActionRow icon={<Download size={18} />} onClick={() => setShowExport(true)} testId="export-chat-item">
+						<ActionRow icon={<IconDownload size={18} />} onClick={() => setShowExport(true)} testId="export-chat-item">
 							{t('export.menu_item')}
 						</ActionRow>
 						{canManage && !isDM && (
-							<ActionRow icon={<Flag size={18} />} onClick={() => setShowReports(true)} testId="channel-reports-item">
+							<ActionRow icon={<IconFlag size={18} />} onClick={() => setShowReports(true)} testId="channel-reports-item">
 								{t('reports.queue.title')}
 							</ActionRow>
 						)}
 						{canManage && onOpenSettings && (
 							<ActionRow
-								icon={<SlidersHorizontal size={18} />}
+								icon={<IconSliders size={18} />}
 								onClick={() => {
 									onOpenChange(false);
 									onOpenSettings();

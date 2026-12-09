@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { CheckCircle2, Circle, Loader2, Search, Send } from 'lucide-react';
+import { IconCheckCircle, IconCircle, IconLoader, IconSearch, IconSend } from '@cove/icons';
 
 import { Avatar } from '@/components/Avatar';
 import { EmptyState } from '@/components/empty-state';
@@ -73,7 +73,7 @@ export function PackShareDialog({ packId, onOpenChange }: PackShareDialogProps) 
 							{t('common.cancel')}
 						</Button>
 						<Button type="button" disabled={selected.length === 0 || sending} onClick={send}>
-							{sending ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} className="rtl:-scale-x-100" />}
+							{sending ? <IconLoader size={16} className="animate-spin" /> : <IconSend size={16} className="rtl:-scale-x-100" />}
 							{t('stickers.share.send')}
 						</Button>
 					</div>
@@ -82,7 +82,7 @@ export function PackShareDialog({ packId, onOpenChange }: PackShareDialogProps) 
 		>
 			<div className="border-b border-border bg-muted p-4">
 				<div className="relative">
-					<Search className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
+					<IconSearch className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
 					<Input
 						className="ps-10"
 						placeholder={t('chat.forward.search_placeholder')}
@@ -110,7 +110,7 @@ export function PackShareDialog({ packId, onOpenChange }: PackShareDialogProps) 
 							title={getChannelDisplayName(channel, userId)}
 							subtitle={isDM ? t('chat.forward.direct_message') : t('chat.forward.members', { count: channel.members.length })}
 							trailing={
-								isSelected ? <CheckCircle2 size={20} className="text-link" /> : <Circle size={20} className="text-muted-foreground opacity-40" />
+								isSelected ? <IconCheckCircle size={20} className="text-link" /> : <IconCircle size={20} className="text-muted-foreground opacity-40" />
 							}
 						/>
 					);

@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, memo } from 'react';
-import { Loader2 } from 'lucide-react';
+import { IconLoader } from '@cove/icons';
 import { type Message } from '@/types/api';
 import { decryptMessage, getChannelKey, base64ToBytes, onWS } from '@/ws';
 import { decryptAndDecompressFile, ensureZstdReady } from '@/utils/file';
@@ -316,7 +316,7 @@ export const FileBubble = memo(({ msg }: FileBubbleProps) => {
 	if (!meta) {
 		return (
 			<div className="mt-2 flex items-center gap-2 text-muted-foreground text-sm animate-pulse italic">
-				<Loader2 size={14} className="animate-spin" /> {t('chat.decrypting_metadata')}
+				<IconLoader size={14} className="animate-spin" /> {t('chat.decrypting_metadata')}
 			</div>
 		);
 	}

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Trash2, User, Users, Loader2 } from 'lucide-react';
+import { IconLoader, IconTrash, IconUser, IconUsers } from '@cove/icons';
 
 import { Button } from '@/components/ui/button';
 import { Avatar } from '@/components/Avatar';
@@ -135,12 +135,12 @@ export const DeleteChatModal: React.FC<DeleteChatModalProps> = ({
 					>
 						{isDeleting ? (
 							<>
-								<Loader2 size={16} className="animate-spin" />
+								<IconLoader size={16} className="animate-spin" />
 								<span>{t('chat.delete.deleting')}</span>
 							</>
 						) : (
 							<>
-								<Trash2 size={16} />
+								<IconTrash size={16} />
 								<span>
 									{deleteForBoth ? t('chat.delete.confirm_both') : t('chat.delete.confirm_me')}
 								</span>
@@ -170,7 +170,7 @@ export const DeleteChatModal: React.FC<DeleteChatModalProps> = ({
 
 				<div role="radiogroup" className="space-y-2.5">
 					<DeleteOption
-						icon={<User size={18} />}
+						icon={<IconUser size={18} />}
 						title={t('chat.delete.me_only_title')}
 						description={t('chat.delete.me_only_desc', { name: displayName })}
 						selected={!deleteForBoth}
@@ -180,7 +180,7 @@ export const DeleteChatModal: React.FC<DeleteChatModalProps> = ({
 					{/* The other server keeps its own copy, so there is nothing to delete "for both". */}
 					{!channel.federated_domain && (
 						<DeleteOption
-							icon={<Users size={18} />}
+							icon={<IconUsers size={18} />}
 							title={t('chat.delete.both_title', { name: displayName })}
 							description={t('chat.delete.both_desc')}
 							selected={deleteForBoth}

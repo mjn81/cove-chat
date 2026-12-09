@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Info } from 'lucide-react';
+import { IconInfo } from '@cove/icons';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 import { isUdpCall, udpCallStats } from '@/rtc/call-manager';
 import type { UdpCallStats } from '@/rtc/udp-bridge';
@@ -72,7 +72,7 @@ export const CallStatsButton: React.FC<{ className: string }> = ({ className }) 
 		<Popover open={open} onOpenChange={setOpen}>
 			<PopoverTrigger asChild>
 				<button type="button" className={className} title={t('call.stats.title')} aria-label={t('call.stats.title')}>
-					<Info size={18} />
+					<IconInfo size={18} />
 				</button>
 			</PopoverTrigger>
 			<PopoverContent side="top" align="center" sideOffset={10} className="w-72 p-3">

@@ -1,17 +1,6 @@
 // guardrail-allow physicalClass: media timelines, scrubbers and waveforms run left-to-right in RTL UIs too.
 import React, { useRef, useState, useEffect } from 'react';
-import {
-	Play,
-	Pause,
-	X,
-	Loader2,
-	Volume2,
-	Volume1,
-	VolumeX,
-	Repeat,
-	Repeat1,
-	ListMusic,
-} from 'lucide-react';
+import { IconClose, IconLoader, IconPause, IconPlay, IconQueueMusic, IconRepeat, IconRepeat1, IconVolume, IconVolume1, IconVolumeOff } from '@cove/icons';
 import { useTranslation } from 'react-i18next';
 import { useVoicePlayer, useVoicePlayerActions } from '@/hooks/useVoicePlayer';
 import { Slider } from '@/components/ui/slider';
@@ -81,11 +70,11 @@ export const VoicePlayer: React.FC = () => {
 				title={isPlaying ? t('voice.pause') : t('chat.play')}
 			>
 				{isLoading ? (
-					<Loader2 size={16} className="animate-spin" />
+					<IconLoader size={16} className="animate-spin" />
 				) : isPlaying ? (
-					<Pause size={16} fill="currentColor" />
+					<IconPause size={16} fill="currentColor" />
 				) : (
-					<Play size={16} fill="currentColor" />
+					<IconPlay size={16} fill="currentColor" />
 				)}
 			</button>
 
@@ -193,11 +182,11 @@ export const VoicePlayer: React.FC = () => {
 					title={volume === 0 ? t('call.unmute') : t('call.mute')}
 				>
 					{volume === 0 ? (
-						<VolumeX size={16} className="text-muted-foreground" />
+						<IconVolumeOff size={16} className="text-muted-foreground" />
 					) : volume < 0.5 ? (
-						<Volume1 size={16} className="text-link" />
+						<IconVolume1 size={16} className="text-link" />
 					) : (
-						<Volume2 size={16} className="text-link" />
+						<IconVolume size={16} className="text-link" />
 					)}
 				</button>
 
@@ -250,7 +239,7 @@ export const VoicePlayer: React.FC = () => {
 						: t('chat.repeat_off')
 				}
 			>
-				{repeatMode === 'once' ? <Repeat1 size={15} /> : <Repeat size={15} />}
+				{repeatMode === 'once' ? <IconRepeat1 size={15} /> : <IconRepeat size={15} />}
 			</button>
 
 			{/* Playlist: every voice note and audio file in this chat, current one highlighted */}
@@ -264,7 +253,7 @@ export const VoicePlayer: React.FC = () => {
 					title={t('chat.playlist')}
 					aria-label={t('chat.playlist')}
 				>
-					<ListMusic size={16} />
+					<IconQueueMusic size={16} />
 				</button>
 			)}
 
@@ -283,7 +272,7 @@ export const VoicePlayer: React.FC = () => {
 								)}
 							>
 								<span className="flex h-6 w-6 shrink-0 items-center justify-center">
-									{current && isPlaying ? <Pause size={13} fill="currentColor" /> : <Play size={13} fill="currentColor" />}
+									{current && isPlaying ? <IconPause size={13} fill="currentColor" /> : <IconPlay size={13} fill="currentColor" />}
 								</span>
 								<span className="min-w-0 flex-1 truncate">{item.label || t('chat.voice_message')}</span>
 							</button>
@@ -299,7 +288,7 @@ export const VoicePlayer: React.FC = () => {
 				className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition hover:bg-hover hover:text-foreground"
 				title={t('chat.close_player')}
 			>
-				<X size={14} />
+				<IconClose size={14} />
 			</button>
 		</div>
 	);

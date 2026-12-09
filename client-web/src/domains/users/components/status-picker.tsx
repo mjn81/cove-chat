@@ -1,6 +1,6 @@
 import { useState, type ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Circle, EyeOff, MinusCircle, Moon, Sparkles } from 'lucide-react';
+import { IconCircle, IconEyeOff, IconMinusCircle, IconMoon, IconSparkles } from '@cove/icons';
 
 import { useAuthStore } from '@/store/store';
 import { cn } from '@/lib/utils';
@@ -14,11 +14,11 @@ interface StatusOption {
 }
 
 const OPTIONS: StatusOption[] = [
-	{ id: 'auto', icon: Sparkles, tone: 'text-link', labelKey: 'account.status_auto' },
-	{ id: 'online', icon: Circle, tone: 'fill-success text-success', labelKey: 'status.online' },
-	{ id: 'away', icon: Moon, tone: 'fill-warning text-warning', labelKey: 'account.status_idle' },
-	{ id: 'dnd', icon: MinusCircle, tone: 'text-destructive', labelKey: 'status.dnd' },
-	{ id: 'offline', icon: EyeOff, tone: 'text-muted-foreground', labelKey: 'account.status_invisible' },
+	{ id: 'auto', icon: IconSparkles, tone: 'text-link', labelKey: 'account.status_auto' },
+	{ id: 'online', icon: IconCircle, tone: 'fill-success text-success', labelKey: 'status.online' },
+	{ id: 'away', icon: IconMoon, tone: 'fill-warning text-warning', labelKey: 'account.status_idle' },
+	{ id: 'dnd', icon: IconMinusCircle, tone: 'text-destructive', labelKey: 'status.dnd' },
+	{ id: 'offline', icon: IconEyeOff, tone: 'text-muted-foreground', labelKey: 'account.status_invisible' },
 ];
 
 /**

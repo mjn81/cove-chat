@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Plus, X } from 'lucide-react';
+import { IconClose, IconPlus } from '@cove/icons';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
@@ -119,7 +119,7 @@ export function CreatePollDialog({ open, onOpenChange, onCreate }: CreatePollDia
 								onClick={() => setOptions((list) => list.filter((_, j) => j !== i))}
 								aria-label={t('poll.remove_option', { n: i + 1 })}
 							>
-								<X size={16} />
+								<IconClose size={16} />
 							</button>
 						</div>
 					))}
@@ -130,7 +130,7 @@ export function CreatePollDialog({ open, onOpenChange, onCreate }: CreatePollDia
 						disabled={options.length >= MAX_POLL_OPTIONS}
 						onClick={() => setOptions((list) => [...list, ''])}
 					>
-						<Plus size={14} className="me-1" />
+						<IconPlus size={14} className="me-1" />
 						{t('poll.add_option')}
 					</Button>
 				</fieldset>

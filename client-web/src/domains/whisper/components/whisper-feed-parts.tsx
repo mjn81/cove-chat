@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { EmojiText } from '@/domains/emoji/components/emoji';
-import { AlertCircle, Clock, Download, FileText, Loader2, Lock } from 'lucide-react';
+import { IconAlertCircle, IconClock, IconDownload, IconFileText, IconLoader, IconLock } from '@cove/icons';
 
 import { Avatar } from '@/components/Avatar';
 import { WhisperVoiceBubble } from '@/components/Chat/File/WhisperVoiceBubble';
@@ -30,7 +30,7 @@ export const WhisperIntro = ({
 			<div className="relative mb-3 inline-block">
 				<Avatar userId={peerId} avatarId={peerAvatarId} size={72} />
 				<div className="absolute -bottom-1 -end-1 flex h-6 w-6 items-center justify-center rounded-full border-2 border-background bg-primary text-primary-foreground">
-					<Lock size={12} />
+					<IconLock size={12} />
 				</div>
 			</div>
 			<h1 className="mb-1.5 text-2xl font-bold text-foreground">{peerUsername}</h1>
@@ -48,9 +48,9 @@ export const WhisperIntro = ({
 export const WhisperStatusBanner = ({ message, busy }: { message: string; busy: boolean }) => (
 	<div className="mx-auto my-4 flex max-w-md items-center justify-center gap-2 rounded-lg border border-border bg-secondary/80 px-3.5 py-2 text-center text-xs text-muted-foreground">
 		{busy ? (
-			<Loader2 size={14} className="shrink-0 animate-spin text-link" />
+			<IconLoader size={14} className="shrink-0 animate-spin text-link" />
 		) : (
-			<AlertCircle size={14} className="shrink-0" />
+			<IconAlertCircle size={14} className="shrink-0" />
 		)}
 		<span>{message}</span>
 	</div>
@@ -93,7 +93,7 @@ const WhisperAttachment = ({ file }: { file: WhisperMessageFile }) => {
 	return (
 		<div className="flex max-w-sm items-center gap-3 rounded-lg border border-border/50 bg-secondary/60 p-2.5">
 			<div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-link">
-				<FileText size={18} />
+				<IconFileText size={18} />
 			</div>
 			<div className="min-w-0 flex-1">
 				<p className="truncate text-xs font-semibold text-foreground">{file.name}</p>
@@ -106,7 +106,7 @@ const WhisperAttachment = ({ file }: { file: WhisperMessageFile }) => {
 					className="shrink-0 cursor-pointer p-1.5 text-link transition-colors hover:text-foreground"
 					title={t('whisper.chat.download')}
 				>
-					<Download size={16} />
+					<IconDownload size={16} />
 				</a>
 			)}
 		</div>
@@ -180,7 +180,7 @@ export const WhisperMessageRow = ({
 									className="flex items-center gap-0.5 text-[11px] text-link/90"
 									title={t('whisper.chat.countdown_title')}
 								>
-									<Clock size={11} />
+									<IconClock size={11} />
 									<span>{expiryLabel}</span>
 								</span>
 							)}

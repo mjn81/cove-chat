@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { ArrowLeft, ChevronLeft, ChevronRight, Loader2, Pencil, Share2, Trash2 } from 'lucide-react';
+import { IconArrowLeft, IconChevronLeft, IconChevronRight, IconEdit, IconLoader, IconShare, IconTrash } from '@cove/icons';
 
 import { ConfirmModal } from '@/components/ConfirmModal';
 import { Button } from '@/components/ui/button';
@@ -35,7 +35,7 @@ export function PackEditor({ packId, onBack }: { packId: string; onBack: () => v
 	if (isLoading || !pack) {
 		return (
 			<div className="flex justify-center py-10 text-muted-foreground">
-				<Loader2 className="h-5 w-5 animate-spin" />
+				<IconLoader className="h-5 w-5 animate-spin" />
 			</div>
 		);
 	}
@@ -71,13 +71,13 @@ export function PackEditor({ packId, onBack }: { packId: string; onBack: () => v
 		<div className="space-y-5">
 			<div className="flex items-center gap-2">
 				<Button type="button" variant="ghost" size="icon" onClick={onBack} aria-label={t('stickers.manager.back')}>
-					<ArrowLeft className="h-4 w-4 rtl:-scale-x-100" />
+					<IconArrowLeft className="h-4 w-4 rtl:-scale-x-100" />
 				</Button>
 				{name === null ? (
 					<>
 						<h3 className="min-w-0 flex-1 truncate text-lg font-semibold text-foreground">{pack.name}</h3>
 						<Button type="button" variant="ghost" size="icon" onClick={() => setName(pack.name)} aria-label={t('stickers.manager.rename')}>
-							<Pencil className="h-4 w-4" />
+							<IconEdit className="h-4 w-4" />
 						</Button>
 					</>
 				) : (
@@ -98,11 +98,11 @@ export function PackEditor({ packId, onBack }: { packId: string; onBack: () => v
 			<div className="flex flex-wrap items-center gap-2">
 				<AddStickerFlow packId={pack.id} stickersInPack={items.length} quota={list?.quota} />
 				<Button type="button" size="sm" variant="outline" onClick={() => setShareId(pack.id)} disabled={items.length === 0}>
-					<Share2 className="h-4 w-4" />
+					<IconShare className="h-4 w-4" />
 					{t('stickers.manager.share')}
 				</Button>
 				<Button type="button" size="sm" variant="outline" className="text-destructive" onClick={() => setConfirmDelete(true)}>
-					<Trash2 className="h-4 w-4" />
+					<IconTrash className="h-4 w-4" />
 					{t('stickers.manager.delete_pack')}
 				</Button>
 				{list?.quota && (
@@ -122,13 +122,13 @@ export function PackEditor({ packId, onBack }: { packId: string; onBack: () => v
 							<span className="h-5 text-sm">{item.emoji}</span>
 							<div className="flex items-center gap-0.5">
 								<Button type="button" size="icon" variant="ghost" className="h-7 w-7" disabled={i === 0 || reorder.isPending} onClick={() => move(i, i - 1)} aria-label={t('stickers.manager.move_earlier')}>
-									<ChevronLeft className="h-4 w-4 rtl:-scale-x-100" />
+									<IconChevronLeft className="h-4 w-4 rtl:-scale-x-100" />
 								</Button>
 								<Button type="button" size="icon" variant="ghost" className="h-7 w-7 text-destructive" disabled={removeSticker.isPending} onClick={() => removeSticker.mutate({ packId: pack.id, itemId: item.id }, { onError: fail })} aria-label={t('stickers.manager.delete_sticker')}>
-									<Trash2 className="h-4 w-4" />
+									<IconTrash className="h-4 w-4" />
 								</Button>
 								<Button type="button" size="icon" variant="ghost" className="h-7 w-7" disabled={i === items.length - 1 || reorder.isPending} onClick={() => move(i, i + 1)} aria-label={t('stickers.manager.move_later')}>
-									<ChevronRight className="h-4 w-4 rtl:-scale-x-100" />
+									<IconChevronRight className="h-4 w-4 rtl:-scale-x-100" />
 								</Button>
 							</div>
 						</li>

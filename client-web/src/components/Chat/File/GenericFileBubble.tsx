@@ -1,5 +1,5 @@
 import React from 'react';
-import { FileIcon, Loader2, Download } from 'lucide-react';
+import { IconDownload, IconFile, IconLoader } from '@cove/icons';
 import { useTranslation } from 'react-i18next';
 
 import { FileTypeIcon } from '@/domains/uploads/components/file-type-icon';
@@ -34,7 +34,7 @@ export const GenericFileBubble: React.FC<GenericFileBubbleProps> = ({
 		return (
 			<div className="relative flex w-[280px] max-w-full cursor-pointer items-center gap-3 select-none" onClick={() => handleDownload()} data-testid="file-bubble">
 				<div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${bubble.own ? 'bg-message-own-foreground text-message-own' : 'bg-primary text-primary-foreground'}`}>
-					{isDecrypting ? <Loader2 size={20} className="animate-spin" /> : <FileIcon size={20} />}
+					{isDecrypting ? <IconLoader size={20} className="animate-spin" /> : <IconFile size={20} />}
 				</div>
 				<div className="flex min-w-0 flex-1 flex-col gap-0.5">
 					<span className="truncate text-[15px] font-medium leading-5">{name}</span>
@@ -75,7 +75,7 @@ export const GenericFileBubble: React.FC<GenericFileBubbleProps> = ({
 				tabIndex={-1}
 				className="text-muted-foreground hover:text-foreground p-1 opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100 [@media(hover:none)]:translate-x-0 translate-x-2 rtl:-translate-x-2 group-hover:translate-x-0 transition-all duration-200"
 			>
-				<Download size={20} />
+				<IconDownload size={20} />
 			</button>
 
 			{isDecrypting && (

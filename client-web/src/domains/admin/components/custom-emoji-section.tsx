@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { Loader2, Trash2, Upload } from 'lucide-react';
+import { IconLoader, IconTrash, IconUpload } from '@cove/icons';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -61,7 +61,7 @@ export function CustomEmojiSection() {
 				/>
 				<input ref={fileRef} type="file" accept={EMOJI_TYPES.join(',')} className="hidden" onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ''; }} />
 				<Button type="button" disabled={!nameOk || add.isPending} onClick={() => fileRef.current?.click()}>
-					{add.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+					{add.isPending ? <IconLoader className="h-4 w-4 animate-spin" /> : <IconUpload className="h-4 w-4" />}
 					{t('admin.packs.emoji_upload')}
 				</Button>
 				{name && !nameOk && <span role="alert" className="text-xs text-destructive">{t('admin.packs.emoji_name_invalid')}</span>}
@@ -83,7 +83,7 @@ export function CustomEmojiSection() {
 								onClick={() => remove.mutate(item.name, { onError: (err) => toast.error(packErrorMessage(err, t)) })}
 								aria-label={t('admin.packs.emoji_delete', { name: item.name })}
 							>
-								<Trash2 className="h-4 w-4" />
+								<IconTrash className="h-4 w-4" />
 							</Button>
 						</li>
 					))}

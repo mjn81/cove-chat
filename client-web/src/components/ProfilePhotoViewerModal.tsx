@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Download, Loader2 } from 'lucide-react';
+import { IconDownload, IconLoader } from '@cove/icons';
 
 import { IconButton } from '@/components/icon-button';
 import { MediaViewer } from '@/components/media-viewer';
@@ -116,7 +116,7 @@ export const ProfilePhotoViewerModal: React.FC<ProfilePhotoViewerModalProps> = (
 					size="md"
 					onClick={handleDownload}
 				>
-					<Download size={18} />
+					<IconDownload size={18} />
 				</IconButton>
 			}
 			onPrev={multiple ? handlePrev : undefined}
@@ -125,7 +125,7 @@ export const ProfilePhotoViewerModal: React.FC<ProfilePhotoViewerModalProps> = (
 		>
 			{isLoading ? (
 				<div className="flex h-64 w-64 items-center justify-center">
-					<Loader2 size={40} className="animate-spin text-link" />
+					<IconLoader size={40} className="animate-spin text-link" />
 				</div>
 			) : activeUrl ? (
 				<img

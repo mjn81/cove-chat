@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { ChevronLeft, Flame, Shield, ShieldCheck, X } from 'lucide-react';
+import { IconChevronLeft, IconClose, IconFlame, IconShield, IconShieldCheck } from '@cove/icons';
 
 import { Avatar } from '@/components/Avatar';
 import { Button } from '@/components/ui/button';
@@ -42,7 +42,7 @@ export const WhisperTopbar = ({
 			<div className="flex min-w-0 items-center gap-2">
 				{showBack && (
 					<IconButton label={t('whisper.chat.exit_title')} onClick={onExit} className="-ms-2 h-8 w-8">
-						<ChevronLeft size={26} className="rtl:rotate-180" />
+						<IconChevronLeft size={26} className="rtl:rotate-180" />
 					</IconButton>
 				)}
 				<div className="flex min-w-0 items-center gap-3">
@@ -72,7 +72,7 @@ export const WhisperTopbar = ({
 						title={t('whisper.safety.title')}
 						className="h-9 gap-1.5 text-xs font-semibold"
 					>
-						{verified ? <ShieldCheck size={16} /> : <Shield size={16} />}
+						{verified ? <IconShieldCheck size={16} /> : <IconShield size={16} />}
 						<span>{verified ? t('whisper.safety.verified') : t('whisper.safety.verify')}</span>
 					</Button>
 				)}
@@ -84,7 +84,7 @@ export const WhisperTopbar = ({
 					title={t('whisper.chat.burn_title')}
 					className="h-9 gap-1.5 border-destructive/20 text-xs font-semibold text-destructive hover:bg-destructive/10 hover:text-destructive"
 				>
-					<Flame size={16} />
+					<IconFlame size={16} />
 					<span className="hidden sm:inline">{t('whisper.chat.burn')}</span>
 				</Button>
 				<Button
@@ -95,7 +95,7 @@ export const WhisperTopbar = ({
 					title={t('whisper.chat.exit_btn_title')}
 					className="h-9 gap-1.5 text-xs font-semibold"
 				>
-					<X size={16} />
+					<IconClose size={16} />
 					<span>{t('whisper.chat.exit_btn')}</span>
 				</Button>
 			</div>

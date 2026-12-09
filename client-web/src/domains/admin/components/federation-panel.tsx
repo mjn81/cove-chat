@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { Loader2 } from 'lucide-react';
+import { IconLoader } from '@cove/icons';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -28,7 +28,7 @@ export function FederationPanel() {
 	const [removing, setRemoving] = useState<FederationPeer | null>(null);
 	const [stepUp, setStepUp] = useState<{ peer: FederationPeer; action: 'resume' | 'accept-key' } | null>(null);
 
-	if (overview.isLoading) return <Loader2 className="animate-spin text-muted-foreground" />;
+	if (overview.isLoading) return <IconLoader className="animate-spin text-muted-foreground" />;
 	if (!overview.data) return <p className="text-sm text-muted-foreground">{t('admin.federation.unavailable')}</p>;
 	const data = overview.data;
 
@@ -144,7 +144,7 @@ export function FederationPanel() {
 						)}
 					</FormField>
 					<Button type="submit" disabled={!domain.trim() || add.isPending}>
-						{add.isPending && <Loader2 className="animate-spin" />}
+						{add.isPending && <IconLoader className="animate-spin" />}
 						{t('admin.federation.connect')}
 					</Button>
 				</form>

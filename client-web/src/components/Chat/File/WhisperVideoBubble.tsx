@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Play, Volume2, VolumeX, Maximize2 } from 'lucide-react';
+import { IconMaximize2, IconPlay, IconVolume, IconVolumeOff } from '@cove/icons';
 import type { WhisperMessageFile } from '@/store/whisperStore';
 import { CustomVideoPlayer } from './CustomVideoPlayer';
 import { useTranslation } from 'react-i18next';
@@ -114,7 +114,7 @@ export const WhisperVideoBubble: React.FC<WhisperVideoBubbleProps> = ({ file }) 
 				) : (
 					<div className="w-full h-full bg-secondary/80 flex items-center justify-center">
 						<div className="w-14 h-14 rounded-2xl bg-primary/90 flex items-center justify-center text-primary-foreground shadow-lg group-hover:scale-110 transition">
-							<Play size={26} fill="currentColor" className="ms-1" />
+							<IconPlay size={26} fill="currentColor" className="ms-1" />
 						</div>
 					</div>
 				)}
@@ -123,7 +123,7 @@ export const WhisperVideoBubble: React.FC<WhisperVideoBubbleProps> = ({ file }) 
 				{file.blobUrl && (
 					<div className="absolute inset-0 bg-black/25 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity pointer-events-none">
 						<div className="w-12 h-12 rounded-2xl bg-black/60 backdrop-blur-md flex items-center justify-center text-white shadow-lg border border-white/10 group-hover:scale-105 transition-transform">
-							<Maximize2 size={20} />
+							<IconMaximize2 size={20} />
 						</div>
 					</div>
 				)}
@@ -178,7 +178,7 @@ export const WhisperVideoBubble: React.FC<WhisperVideoBubbleProps> = ({ file }) 
 						className="p-1.5 rounded-full bg-black/60 hover:bg-black/80 backdrop-blur-md border border-white/10 text-white transition pointer-events-auto cursor-pointer"
 						title={isMuted ? t('call.unmute') : t('call.mute')}
 					>
-						{isMuted ? <VolumeX size={14} /> : <Volume2 size={14} />}
+						{isMuted ? <IconVolumeOff size={14} /> : <IconVolume size={14} />}
 					</button>
 				</div>
 			</div>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Ban, Eraser, MoreVertical, Trash2 } from 'lucide-react';
+import { IconBan, IconEraser, IconMoreVertical, IconTrash } from '@cove/icons';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
@@ -76,16 +76,16 @@ export function BotChatMenu({ channel, botId, botName }: BotChatMenuProps) {
 			<DropdownMenu>
 				<DropdownMenuTrigger asChild>
 					<IconButton label={t('bots.chat.menu')}>
-						<MoreVertical size={20} />
+						<IconMoreVertical size={20} />
 					</IconButton>
 				</DropdownMenuTrigger>
 				<DropdownMenuContent align="end" className="w-52">
 					<DropdownMenuItem className="cursor-pointer gap-2" onSelect={() => setPending('clear')}>
-						<Eraser size={16} />
+						<IconEraser size={16} />
 						{t('bots.chat.clear')}
 					</DropdownMenuItem>
 					<DropdownMenuItem className="cursor-pointer gap-2" onSelect={() => setPending('remove')}>
-						<Trash2 size={16} />
+						<IconTrash size={16} />
 						{t('bots.chat.remove')}
 					</DropdownMenuItem>
 					<DropdownMenuSeparator />
@@ -93,7 +93,7 @@ export function BotChatMenu({ channel, botId, botName }: BotChatMenuProps) {
 						className="cursor-pointer gap-2 text-destructive focus:bg-destructive/10 focus:text-destructive"
 						onSelect={() => setPending('block')}
 					>
-						<Ban size={16} />
+						<IconBan size={16} />
 						{t('bots.chat.block')}
 					</DropdownMenuItem>
 				</DropdownMenuContent>

@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Lock } from 'lucide-react';
+import { IconClose, IconLock } from '@cove/icons';
 import { useWhisperStore } from '@/store/whisperStore';
 import { Avatar } from './Avatar';
 import { useTranslation } from 'react-i18next';
@@ -37,7 +37,7 @@ export const WhisperIncomingToast: React.FC = () => {
 							size={42}
 						/>
 						<div className="absolute -bottom-1 -end-1 w-4 h-4 rounded-full bg-background border border-border flex items-center justify-center text-muted-foreground shadow-xs">
-							<Lock size={9} />
+							<IconLock size={9} />
 						</div>
 					</div>
 
@@ -65,7 +65,7 @@ export const WhisperIncomingToast: React.FC = () => {
 						className="absolute top-3.5 end-3.5 p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-secondary/60 transition cursor-pointer"
 						title={t('whisper_toast.dismiss')}
 					>
-						<X size={14} />
+						<IconClose size={14} />
 					</button>
 				</div>
 

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { Check, Loader2, Sticker } from 'lucide-react';
+import { IconCheck, IconLoader, IconSticker } from '@cove/icons';
 
 import { Button } from '@/components/ui/button';
 import { useAuthStore } from '@/store/store';
@@ -28,7 +28,7 @@ export function PackShareCard({ packId }: { packId: string }) {
 	if (isLoading) {
 		return (
 			<div className={inBubble ? "flex h-20 w-72 items-center justify-center text-muted-foreground" : "flex h-20 w-72 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground"}>
-				<Loader2 className="h-4 w-4 animate-spin" />
+				<IconLoader className="h-4 w-4 animate-spin" />
 			</div>
 		);
 	}
@@ -56,7 +56,7 @@ export function PackShareCard({ packId }: { packId: string }) {
 					className="flex h-14 w-14 shrink-0 items-center justify-center rounded-md bg-muted/40"
 					aria-label={t('stickers.pack.preview')}
 				>
-					{pack.cover_url ? <StickerImage path={pack.cover_url} alt="" size={48} /> : <Sticker className="h-6 w-6 text-muted-foreground" />}
+					{pack.cover_url ? <StickerImage path={pack.cover_url} alt="" size={48} /> : <IconSticker className="h-6 w-6 text-muted-foreground" />}
 				</button>
 				<div className="min-w-0 flex-1">
 					<div className="truncate text-sm font-semibold text-foreground">{pack.name}</div>
@@ -66,7 +66,7 @@ export function PackShareCard({ packId }: { packId: string }) {
 					</div>
 				</div>
 				<Button type="button" size="sm" variant={added ? 'outline' : 'default'} disabled={added || install.isPending} onClick={add}>
-					{added ? <Check className="h-4 w-4" /> : install.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+					{added ? <IconCheck className="h-4 w-4" /> : install.isPending ? <IconLoader className="h-4 w-4 animate-spin" /> : null}
 					{added ? t('stickers.pack.added_short') : t('stickers.pack.add_stickers')}
 				</Button>
 			</div>

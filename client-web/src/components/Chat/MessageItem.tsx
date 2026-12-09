@@ -6,7 +6,7 @@ import { type Message, type Channel } from '@/types/api';
 import { FileBubble } from './FileBubble';
 import { VideoMessageBubble } from './VideoMessageBubble';
 import { usePinActions, useIsPinned } from '@/domains/pins/hooks/use-pins';
-import { Flag, Pin, PinOff, Reply, Pencil, Trash2, Bookmark, CornerUpLeft, CornerUpRight, Loader2, AlertCircle, Check, CheckCircle2, Copy, Forward, Link2, MoreHorizontal } from 'lucide-react';
+import { IconAlertCircle, IconBookmark, IconCheck, IconCheckCircle, IconCopy, IconCornerUpLeft, IconCornerUpRight, IconEdit, IconFlag, IconForward, IconLink, IconLoader, IconMore, IconPin, IconPinOff, IconReply, IconTrash } from '@cove/icons';
 import { useTranslation } from 'react-i18next';
 import { wsEditMessage, wsDeleteMessage, wsSetReaction } from '@/ws';
 import { toast } from 'sonner';
@@ -297,7 +297,7 @@ export const MessageItem = memo(
 			return (
 				<>
 					<span data-testid="saved-attribution" className="mb-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
-						<CornerUpRight size={12} className="shrink-0" aria-hidden />
+						<IconCornerUpRight size={12} className="shrink-0" aria-hidden />
 						<bdi className="min-w-0 truncate">{m[1]}</bdi>
 					</span>
 					{m[2] ? renderText(m[2]) : null}
@@ -307,39 +307,39 @@ export const MessageItem = memo(
 
 		const canAct = !isEditing && !msg.pending && !selecting;
 		const actions: MessageMenuAction[] = [];
-		if (onReply) actions.push({ id: 'reply', label: t('chat.action_reply'), icon: <Reply size={16} className="rtl:-scale-x-100" />, onSelect: () => onReply(msg) });
-		if (onForward) actions.push({ id: 'forward', label: t('chat.menu.forward'), icon: <Forward size={16} className="rtl:-scale-x-100" />, onSelect: () => onForward(msg) });
+		if (onReply) actions.push({ id: 'reply', label: t('chat.action_reply'), icon: <IconReply size={16} className="rtl:-scale-x-100" />, onSelect: () => onReply(msg) });
+		if (onForward) actions.push({ id: 'forward', label: t('chat.menu.forward'), icon: <IconForward size={16} className="rtl:-scale-x-100" />, onSelect: () => onForward(msg) });
 		if (msg.type === 'text' && msg.text) {
-			actions.push({ id: 'copy', label: t('chat.menu.copy'), icon: <Copy size={16} />, onSelect: () => void copy(menuTarget.selection ?? msg.text) });
+			actions.push({ id: 'copy', label: t('chat.menu.copy'), icon: <IconCopy size={16} />, onSelect: () => void copy(menuTarget.selection ?? msg.text) });
 		}
 		if (menuTarget.link) {
 			const link = menuTarget.link;
-			actions.push({ id: 'copy-link', label: t('chat.menu.copy_link'), icon: <Link2 size={16} />, onSelect: () => void copy(link) });
+			actions.push({ id: 'copy-link', label: t('chat.menu.copy_link'), icon: <IconLink size={16} />, onSelect: () => void copy(link) });
 		}
 		if (pinAllowed) {
 			actions.push({
 				id: 'pin',
 				label: isPinned ? t('chat.pins.unpin') : t('chat.pins.pin'),
-				icon: isPinned ? <PinOff size={16} /> : <Pin size={16} />,
+				icon: isPinned ? <IconPinOff size={16} /> : <IconPin size={16} />,
 				onSelect: () => void setPin(msg.id, !isPinned),
 			});
 		}
-		if (canSave(msg)) actions.push({ id: 'save', label: t('savedMessages.save'), icon: <Bookmark size={16} />, onSelect: () => void save(msg) });
+		if (canSave(msg)) actions.push({ id: 'save', label: t('savedMessages.save'), icon: <IconBookmark size={16} />, onSelect: () => void save(msg) });
 		if (isOwn && msg.type === 'text') {
 			actions.push({
 				id: 'edit',
 				label: t('chat.action_edit'),
-				icon: <Pencil size={16} />,
+				icon: <IconEdit size={16} />,
 				onSelect: () => {
 					setEditValue(msg.text || '');
 					setIsEditing(true);
 				},
 			});
 		}
-		actions.push({ id: 'select', label: t('chat.action_select'), icon: <CheckCircle2 size={16} />, onSelect: () => toggleSelect(channel.id, msg.id) });
-		if (isOwn) actions.push({ id: 'delete', label: t('chat.action_delete'), icon: <Trash2 size={16} />, tone: 'danger', onSelect: () => setShowDeleteConfirm(true) });
+		actions.push({ id: 'select', label: t('chat.action_select'), icon: <IconCheckCircle size={16} />, onSelect: () => toggleSelect(channel.id, msg.id) });
+		if (isOwn) actions.push({ id: 'delete', label: t('chat.action_delete'), icon: <IconTrash size={16} />, tone: 'danger', onSelect: () => setShowDeleteConfirm(true) });
 		if (canReportMessage(msg, user?.id, channel)) {
-			actions.push({ id: 'report', label: t('reports.report'), icon: <Flag size={16} />, tone: 'danger', onSelect: () => setShowReport(true) });
+			actions.push({ id: 'report', label: t('reports.report'), icon: <IconFlag size={16} />, tone: 'danger', onSelect: () => setShowReport(true) });
 		}
 
 		const hasText = msg.type === 'text';
@@ -439,7 +439,7 @@ export const MessageItem = memo(
 										role="status"
 										className="animate-copy-pop pointer-events-none absolute -top-7 start-0 z-30 flex items-center gap-1 rounded-md border border-border bg-popover px-2 py-1 text-xs font-medium text-foreground"
 									>
-										<Check size={12} className="text-success" />
+										<IconCheck size={12} className="text-success" />
 										{t('chat.copied')}
 									</span>
 								)}
@@ -474,13 +474,13 @@ export const MessageItem = memo(
 						)}
 						{msg.pending === 'sending' && (
 							<div className="flex items-center gap-1 text-[10px] text-muted-foreground mt-0.5">
-								<Loader2 size={10} className="animate-spin" />
+								<IconLoader size={10} className="animate-spin" />
 								<span>{t('chat.sending')}</span>
 							</div>
 						)}
 						{msg.pending === 'failed' && (
 							<div className="flex items-center gap-1.5 text-[10px] text-destructive mt-0.5">
-								<AlertCircle size={10} />
+								<IconAlertCircle size={10} />
 								<span>{t('chat.send_failed')}</span>
 								<RetryButton onRetry={(msg as any)._retry} notBefore={msg.retry_not_before} />
 							</div>
@@ -569,7 +569,7 @@ export const MessageItem = memo(
 							selected ? 'border-primary bg-primary text-primary-foreground' : 'border-muted-foreground/60'
 						}`}
 					>
-						{selected && <Check size={12} />}
+						{selected && <IconCheck size={12} />}
 					</span>
 				)}
 				<div
@@ -594,7 +594,7 @@ export const MessageItem = memo(
 							}}
 							className="absolute end-1 -top-2.5 z-20 flex h-6 w-6 items-center justify-center rounded-full border border-border/60 bg-background/90 text-muted-foreground opacity-0 shadow-sm outline-none transition-opacity hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring group-hover:opacity-100"
 						>
-							<MoreHorizontal size={14} aria-hidden />
+							<IconMore size={14} aria-hidden />
 						</button>
 					)}
 
@@ -686,7 +686,7 @@ export const MessageItem = memo(
 				>
 					{msg.reply_to_id && (
 						<div className="flex items-center gap-1 mb-1 h-5 select-none relative group/reply-target">
-							<CornerUpLeft
+							<IconCornerUpLeft
 								size={14}
 								className={`text-muted-foreground/40 shrink-0 ${isMobile ? 'ms-[-13px]' : 'ms-[-17px]'}`}
 							/>

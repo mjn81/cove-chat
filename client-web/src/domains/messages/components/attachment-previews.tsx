@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AlertCircle, Play, X } from 'lucide-react';
+import { IconAlertCircle, IconClose, IconPlay } from '@cove/icons';
 
 import { cn } from '@/lib/utils';
 import { AudioAttachmentCard } from '@/domains/uploads/components/audio-attachment-card';
@@ -44,7 +44,7 @@ const RemoveButton = ({ onClick, className }: { onClick: () => void; className?:
 				className,
 			)}
 		>
-			<X size={13} />
+			<IconClose size={13} />
 		</button>
 	);
 };
@@ -54,7 +54,7 @@ const FailedRow = ({ item, onRemove, onRetry }: PreviewProps) => {
 	const { t } = useTranslation();
 	return (
 		<div className="flex w-full max-w-[320px] items-center gap-3 rounded-xl border border-destructive/40 bg-destructive/10 p-2.5" data-testid="attachment-failed">
-			<AlertCircle size={18} className="shrink-0 text-destructive" />
+			<IconAlertCircle size={18} className="shrink-0 text-destructive" />
 			<div className="min-w-0 flex-1">
 				<bdi dir="auto" className="block truncate text-[13px] font-medium text-foreground">{item.file.name}</bdi>
 				<span className="block truncate text-[11px] text-destructive">{item.error || t('composer.retry_hint')}</span>
@@ -63,7 +63,7 @@ const FailedRow = ({ item, onRemove, onRetry }: PreviewProps) => {
 				{t('composer.retry')}
 			</button>
 			<button type="button" onClick={() => onRemove(item.id)} aria-label={t('composer.remove_file')} className="text-muted-foreground hover:text-foreground">
-				<X size={14} />
+				<IconClose size={14} />
 			</button>
 		</div>
 	);
@@ -99,7 +99,7 @@ const VideoTile = ({ item, onRemove }: PreviewProps) => {
 			)}
 			<span className="pointer-events-none absolute inset-0 flex items-center justify-center">
 				<span className="flex h-9 w-9 items-center justify-center rounded-full bg-overlay/60 text-overlay-foreground backdrop-blur-sm">
-					<Play size={16} fill="currentColor" className="rtl:-scale-x-100" />
+					<IconPlay size={16} fill="currentColor" className="rtl:-scale-x-100" />
 				</span>
 			</span>
 			{length !== null && Number.isFinite(length) && (

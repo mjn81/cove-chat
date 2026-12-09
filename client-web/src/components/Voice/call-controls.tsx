@@ -1,18 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-	ChevronUp,
-	Headphones,
-	HeadphoneOff,
-	Maximize2,
-	Mic,
-	MicOff,
-	Minimize2,
-	Monitor,
-	PhoneOff,
-	Video,
-	VideoOff,
-} from 'lucide-react';
+import { IconChevronUp, IconEndCall, IconHeadphoneOff, IconHeadphones, IconMaximize2, IconMic, IconMicOff, IconMinimize2, IconMonitor, IconVideo, IconVideoOff } from '@cove/icons';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 import { Switch } from '../ui/switch';
 import { callManager } from '@/rtc/call-manager';
@@ -112,7 +100,7 @@ export const CallControls: React.FC<CallControlsProps> = ({
 				aria-label={isMuted ? t('call.unmute') : t('call.mute')}
 				aria-pressed={isMuted}
 			>
-				{isMuted ? <MicOff size={19} /> : <Mic size={19} />}
+				{isMuted ? <IconMicOff size={19} /> : <IconMic size={19} />}
 			</button>
 
 			<button
@@ -123,7 +111,7 @@ export const CallControls: React.FC<CallControlsProps> = ({
 				aria-label={isVideoEnabled ? t('call.cameraOff') : t('call.cameraOn')}
 				aria-pressed={isVideoEnabled}
 			>
-				{isVideoEnabled ? <Video size={19} /> : <VideoOff size={19} />}
+				{isVideoEnabled ? <IconVideo size={19} /> : <IconVideoOff size={19} />}
 			</button>
 
 			<div className={`flex items-center${wait}`}>
@@ -137,7 +125,7 @@ export const CallControls: React.FC<CallControlsProps> = ({
 					aria-label={isScreenSharing ? t('call.stopShare') : t('call.share')}
 					aria-pressed={isScreenSharing}
 				>
-					<Monitor size={19} />
+					<IconMonitor size={19} />
 				</button>
 				<Popover>
 					<PopoverTrigger asChild>
@@ -149,7 +137,7 @@ export const CallControls: React.FC<CallControlsProps> = ({
 							title={t('call.settings')}
 							aria-label={t('call.settings')}
 						>
-							<ChevronUp size={14} />
+							<IconChevronUp size={14} />
 						</button>
 					</PopoverTrigger>
 					<PopoverContent side="top" align="center" sideOffset={10} className="w-64 p-3">
@@ -166,7 +154,7 @@ export const CallControls: React.FC<CallControlsProps> = ({
 				aria-label={isDeafened ? t('call.undeafen') : t('call.deafen')}
 				aria-pressed={isDeafened}
 			>
-				{isDeafened ? <HeadphoneOff size={19} /> : <Headphones size={19} />}
+				{isDeafened ? <IconHeadphoneOff size={19} /> : <IconHeadphones size={19} />}
 			</button>
 
 			<CallStatsButton className={`${BUTTON} ${NEUTRAL}`} />
@@ -180,7 +168,7 @@ export const CallControls: React.FC<CallControlsProps> = ({
 				title={fullscreenLabel ?? (isFullscreen ? t('call.exitFullscreen') : t('call.fullscreen'))}
 				aria-label={fullscreenLabel ?? (isFullscreen ? t('call.exitFullscreen') : t('call.fullscreen'))}
 			>
-				{isFullscreen ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
+				{isFullscreen ? <IconMinimize2 size={18} /> : <IconMaximize2 size={18} />}
 			</button>
 			{!isFullscreen && onMinimize && (
 				<button
@@ -190,7 +178,7 @@ export const CallControls: React.FC<CallControlsProps> = ({
 					title={t('call.minimize')}
 					aria-label={t('call.minimize')}
 				>
-					<ChevronUp size={18} />
+					<IconChevronUp size={18} />
 				</button>
 			)}
 
@@ -201,7 +189,7 @@ export const CallControls: React.FC<CallControlsProps> = ({
 				title={t('call.leave')}
 				aria-label={t('call.leave')}
 			>
-				<PhoneOff size={19} />
+				<IconEndCall size={19} />
 			</button>
 		</div>
 	);

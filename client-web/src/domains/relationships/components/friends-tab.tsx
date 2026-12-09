@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Clock, ShieldAlert, UserPlus, Users } from 'lucide-react';
+import { IconClock, IconShieldAlert, IconUserPlus, IconUsers } from '@cove/icons';
 
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -57,22 +57,22 @@ export const FriendsTab = ({ onCloseModal }: FriendsTabProps) => {
 			<Tabs value={tab} onValueChange={(v) => setTab(v as SubTab)}>
 				<TabsList className="mb-4 flex h-auto w-full">
 					<TabsTrigger value="friends" className={triggerClass}>
-						<Users size={14} className="hidden sm:block" />
+						<IconUsers size={14} className="hidden sm:block" />
 						<span>{t('friends.tab_friends')}</span>
 						<Count value={friends.length} />
 					</TabsTrigger>
 					<TabsTrigger value="pending" className={triggerClass}>
-						<Clock size={14} className="hidden sm:block" />
+						<IconClock size={14} className="hidden sm:block" />
 						<span>{t('friends.tab_pending')}</span>
 						<Count value={incomingRequests.length} highlight />
 					</TabsTrigger>
 					<TabsTrigger value="sent" className={triggerClass}>
-						<UserPlus size={14} className="hidden sm:block" />
+						<IconUserPlus size={14} className="hidden sm:block" />
 						<span>{t('friends.tab_sent')}</span>
 						<Count value={sent.length} />
 					</TabsTrigger>
 					<TabsTrigger value="blocked" className={triggerClass}>
-						<ShieldAlert size={14} className="hidden sm:block" />
+						<IconShieldAlert size={14} className="hidden sm:block" />
 						<span>{t('friends.tab_blocked')}</span>
 						<Count value={blocked.length} />
 					</TabsTrigger>

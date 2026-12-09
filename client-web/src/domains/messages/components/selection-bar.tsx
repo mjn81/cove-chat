@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Copy, Forward, Reply, Trash2, X } from 'lucide-react';
+import { IconClose, IconCopy, IconForward, IconReply, IconTrash } from '@cove/icons';
 
 import { Button } from '@/components/ui/button';
 import { BOTTOM_BAR_HEIGHT_CLASS } from '@/lib/layout';
@@ -39,24 +39,24 @@ export const SelectionBar: React.FC<SelectionBarProps> = ({
 			)}
 		>
 			<Button type="button" variant="ghost" size="icon" onClick={onClear} title={t('chat.selection.cancel')} aria-label={t('chat.selection.cancel')}>
-				<X size={18} />
+				<IconClose size={18} />
 			</Button>
 			<span className="me-auto text-sm font-semibold text-foreground">{t('chat.selection.count', { count })}</span>
 			{actions.canReply && (
 				<Button type="button" variant="ghost" size="sm" onClick={onReply} className="gap-1.5">
-					<Reply size={16} />
+					<IconReply size={16} />
 					<span className="hidden sm:inline">{t('chat.selection.reply')}</span>
 				</Button>
 			)}
 			{actions.canCopy && (
 				<Button type="button" variant="ghost" size="sm" onClick={onCopy} className="gap-1.5">
-					<Copy size={16} />
+					<IconCopy size={16} />
 					<span className="hidden sm:inline">{t('chat.selection.copy')}</span>
 				</Button>
 			)}
 			{actions.canForward && (
 				<Button type="button" variant="ghost" size="sm" onClick={onForward} className="gap-1.5">
-					<Forward size={16} className="rtl:-scale-x-100" />
+					<IconForward size={16} className="rtl:-scale-x-100" />
 					<span className="hidden sm:inline">{t('chat.selection.forward')}</span>
 				</Button>
 			)}
@@ -68,7 +68,7 @@ export const SelectionBar: React.FC<SelectionBarProps> = ({
 					onClick={onDelete}
 					className="gap-1.5 text-destructive hover:bg-destructive/10 hover:text-destructive"
 				>
-					<Trash2 size={16} />
+					<IconTrash size={16} />
 					<span className="hidden sm:inline">{t('chat.selection.delete')}</span>
 				</Button>
 			)}

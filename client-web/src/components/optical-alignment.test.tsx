@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { Globe } from 'lucide-react';
+import { IconGlobe } from '@cove/icons';
 
 import { ChannelInitialsAvatar, IconAvatar } from './Avatar';
 import { ListRow, ROW_SUBTITLE_CLASS, ROW_TEXT_CLASS, ROW_TITLE_CLASS } from './list-row';
@@ -22,7 +22,7 @@ describe('optical alignment contract', () => {
 
 	it('icon avatars use an even icon size so the icon lands on whole pixels', () => {
 		for (const size of [16, 18, 24, 30, 36, 40]) {
-			const { container, unmount } = render(<IconAvatar icon={Globe} size={size} />);
+			const { container, unmount } = render(<IconAvatar icon={IconGlobe} size={size} />);
 			const px = Number(container.querySelector('svg')?.getAttribute('width'));
 			expect(px % 2).toBe(0);
 			unmount();

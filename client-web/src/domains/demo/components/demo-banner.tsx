@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FlaskConical, X } from 'lucide-react';
+import { IconClose, IconFlask } from '@cove/icons';
 import { useAuthStore } from '@/store/store';
 import { useGetServerInfo } from '@/domains/auth/api/use-get-server-info';
 import { dismissDemoBanner, isDemoBannerDismissed } from '../utils/demo-banner';
@@ -24,7 +24,7 @@ export function DemoBanner() {
 				role="status"
 				className="pointer-events-auto flex max-w-full items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground"
 			>
-				<FlaskConical className="h-3.5 w-3.5 shrink-0 text-link" aria-hidden />
+				<IconFlask className="h-3.5 w-3.5 shrink-0 text-link" aria-hidden />
 				<span className="truncate">{t('demo.banner')}</span>
 				<button
 					type="button"
@@ -35,7 +35,7 @@ export function DemoBanner() {
 					className="shrink-0 rounded-full p-0.5 hover:bg-accent hover:text-foreground"
 					aria-label={t('demo.dismiss')}
 				>
-					<X className="h-3.5 w-3.5" />
+					<IconClose className="h-3.5 w-3.5" />
 				</button>
 			</div>
 		</div>

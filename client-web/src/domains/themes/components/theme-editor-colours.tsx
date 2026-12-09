@@ -1,4 +1,4 @@
-import { AlertTriangle, Wand2 } from 'lucide-react';
+import { IconWand, IconWarning } from '@cove/icons';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import type { ThemeTokenName, TokenSet } from '../types/themes.types';
@@ -27,11 +27,11 @@ export function ThemeEditorColours({ tokens, onToken, onReplace }: ThemeEditorCo
 				<div role="status" className="space-y-2 rounded-md border border-border bg-secondary p-3">
 					<div className="flex flex-wrap items-center justify-between gap-2">
 						<div className="flex items-center gap-2 text-sm font-semibold">
-							<AlertTriangle size={14} className="text-warning" aria-hidden="true" />
+							<IconWarning size={14} className="text-warning" aria-hidden="true" />
 							{t('themes.editor.contrast_title', { count: issues.length })}
 						</div>
 						<Button type="button" size="sm" variant="secondary" onClick={() => onReplace(autoFixTokens(tokens))}>
-							<Wand2 />
+							<IconWand />
 							{t('themes.editor.fix_all')}
 						</Button>
 					</div>

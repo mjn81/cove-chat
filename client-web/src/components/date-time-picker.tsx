@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { CalendarIcon, X } from 'lucide-react';
+import { IconCalendar, IconClose } from '@cove/icons';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
@@ -75,7 +75,7 @@ export function DateTimePicker({
 						className={cn('flex-1 justify-start font-normal', !value && 'text-muted-foreground')}
 						{...aria}
 					>
-						<CalendarIcon />
+						<IconCalendar />
 						<span className="truncate">{label}</span>
 					</Button>
 				</PopoverTrigger>
@@ -110,7 +110,7 @@ export function DateTimePicker({
 			</Popover>
 			{clearable && value && !disabled && (
 				<Button type="button" size="icon" variant="ghost" aria-label={t('common.clear')} onClick={() => onChange(undefined)}>
-					<X />
+					<IconClose />
 				</Button>
 			)}
 		</div>

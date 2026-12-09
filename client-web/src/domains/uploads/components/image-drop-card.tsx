@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Check, ImageIcon, Upload, X } from 'lucide-react';
+import { IconCheck, IconClose, IconImage, IconUpload } from '@cove/icons';
 
 import { cn } from '@/lib/utils';
 import { useUploadStats } from '../hooks/use-upload-stats';
@@ -123,14 +123,14 @@ export const ImageUploadPanel = ({ upload, onRemove, compact, onReady, className
 							aria-label={t('uploads.remove')}
 							className="-my-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground transition hover:text-foreground"
 						>
-							<X size={13} />
+							<IconClose size={13} />
 						</button>
 					) : null}
 				</div>
 				<div className={cn('mt-1 flex items-center gap-1.5 tabular-nums', compact ? 'text-[11px]' : 'text-[12px]')}>
 					{done ? (
 						<span className="flex items-center gap-1.5 text-success" data-testid="upload-done">
-							<Check size={13} strokeWidth={2.5} />
+							<IconCheck size={13} strokeWidth={2.5} />
 							<bdi dir="ltr">
 								{t('uploads.uploaded')} · {formatBytes(upload.size)}
 								{width && height ? ` · ${width} × ${height}` : ''}
@@ -235,7 +235,7 @@ export const ImageDropCard = ({ maxMB, onBrowse, onFiles, dragging = false, drag
 					</div>
 					<div className="absolute inset-0 flex flex-col items-center justify-center gap-0 px-4 text-center">
 						<span className="mb-4 flex h-[52px] w-[52px] items-center justify-center rounded-2xl bg-popover text-foreground shadow-[0_2px_10px_rgba(0,0,0,0.12)]">
-							<Upload size={20} strokeWidth={2} />
+							<IconUpload size={20} strokeWidth={2} />
 						</span>
 						<span className="text-[17px] font-semibold leading-tight text-foreground">{t('uploads.drop_image')}</span>
 						<span className="mt-2 text-[13px] text-muted-foreground">
@@ -266,7 +266,7 @@ export const ImageDropCard = ({ maxMB, onBrowse, onFiles, dragging = false, drag
 							data-testid="drag-chip"
 						>
 							<span className="flex h-7 w-7 items-center justify-center rounded-md bg-muted text-muted-foreground">
-								<ImageIcon size={15} />
+								<IconImage size={15} />
 							</span>
 							<span dir="ltr" className="whitespace-nowrap font-mono text-[11px] text-foreground">
 								{dragLabel ?? t('uploads.release')}

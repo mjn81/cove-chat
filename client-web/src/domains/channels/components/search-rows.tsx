@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { CornerDownLeft } from 'lucide-react';
+import { IconCornerDownLeft } from '@cove/icons';
 
 import { CountBadge } from '@/components/ui/count-badge';
 import { cn } from '@/lib/utils';
@@ -50,7 +50,7 @@ export const SearchRow = ({
 		</div>
 		<div className="flex shrink-0 items-center gap-2 self-center">
 			{trailing}
-			{selected && <CornerDownLeft className="h-4 w-4 text-muted-foreground/80 rtl:-scale-x-100" />}
+			{selected && <IconCornerDownLeft className="h-4 w-4 text-muted-foreground/80 rtl:-scale-x-100" />}
 		</div>
 	</div>
 );

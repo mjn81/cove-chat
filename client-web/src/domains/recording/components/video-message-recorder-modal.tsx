@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { AlertCircle, FlipHorizontal, Loader2, Play, RotateCcw, Scissors, Send, Square, X } from 'lucide-react';
+import { IconAlertCircle, IconClose, IconFlipHorizontal, IconLoader, IconPlay, IconRotateCcw, IconScissors, IconSend, IconSquare } from '@cove/icons';
 
 import { TrimTimeline } from '@/components/trim-timeline';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
@@ -51,7 +51,7 @@ export const VideoMessageRecorderModal: React.FC<VideoMessageRecorderModalProps>
 
 				<div className="pointer-events-auto mb-2 flex w-[min(20rem,calc(100vw-1.5rem))] justify-end sm:w-96">
 					<IconButton label={t('common.close')} tone="overlay" size="md" onClick={onClose} className="rounded-full">
-						<X size={18} />
+						<IconClose size={18} />
 					</IconButton>
 				</div>
 
@@ -131,13 +131,13 @@ export const VideoMessageRecorderModal: React.FC<VideoMessageRecorderModalProps>
 							onClick={r.toggleCamera}
 							className="absolute end-3 top-3 rounded-full"
 						>
-							<FlipHorizontal size={16} />
+							<IconFlipHorizontal size={16} />
 						</IconButton>
 					)}
 
 					{r.hasPermission === false && (
 						<div className="absolute inset-0 flex flex-col items-center justify-center bg-overlay/80 p-6 text-center text-destructive">
-							<AlertCircle size={32} className="mb-2" />
+							<IconAlertCircle size={32} className="mb-2" />
 							<span className="text-xs font-semibold">{t('videoRecorder.denied')}</span>
 							<p className="mt-1 text-[11px] text-overlay-foreground/70">
 								{r.permissionError || t('videoRecorder.allow')}
@@ -148,7 +148,7 @@ export const VideoMessageRecorderModal: React.FC<VideoMessageRecorderModalProps>
 					{r.mode === 'preview' && !r.previewPlaying && (
 						<div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-overlay/30">
 							<div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/90 text-primary-foreground">
-								<Play size={22} fill="currentColor" className="ms-0.5 rtl:-scale-x-100" />
+								<IconPlay size={22} fill="currentColor" className="ms-0.5 rtl:-scale-x-100" />
 							</div>
 						</div>
 					)}
@@ -182,7 +182,7 @@ export const VideoMessageRecorderModal: React.FC<VideoMessageRecorderModalProps>
 								title={t('videoRecorder.stop')}
 								aria-label={t('videoRecorder.stop')}
 							>
-								<Square size={24} fill="currentColor" />
+								<IconSquare size={24} fill="currentColor" />
 							</button>
 							<span className="animate-pulse text-xs font-medium text-destructive">{t('videoRecorder.recording')}</span>
 						</div>
@@ -193,7 +193,7 @@ export const VideoMessageRecorderModal: React.FC<VideoMessageRecorderModalProps>
 							<div className="flex flex-col gap-1.5 px-1">
 								<div className="flex items-center justify-between text-[11px] font-medium text-overlay-foreground/70">
 									<span className="flex items-center gap-1">
-										<Scissors size={12} className="text-link" />
+										<IconScissors size={12} className="text-link" />
 										<span>{t('videoRecorder.trim')}</span>
 									</span>
 									<span dir="ltr" className="font-mono text-overlay-foreground/90">
@@ -225,7 +225,7 @@ export const VideoMessageRecorderModal: React.FC<VideoMessageRecorderModalProps>
 										'flex cursor-pointer items-center gap-1.5 rounded-xl bg-overlay-foreground/10 px-3 py-1.5 text-xs font-medium transition hover:bg-overlay-foreground/15',
 									)}
 								>
-									<RotateCcw size={14} />
+									<IconRotateCcw size={14} />
 									<span>{t('videoRecorder.retake')}</span>
 								</button>
 								<div className="flex items-center gap-2">
@@ -244,9 +244,9 @@ export const VideoMessageRecorderModal: React.FC<VideoMessageRecorderModalProps>
 										className="flex cursor-pointer items-center gap-1.5 rounded-xl bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground transition hover:bg-primary/90"
 									>
 										{r.isBusy ? (
-											<Loader2 size={14} className="animate-spin" />
+											<IconLoader size={14} className="animate-spin" />
 										) : (
-											<Send size={14} className="rtl:-scale-x-100" />
+											<IconSend size={14} className="rtl:-scale-x-100" />
 										)}
 										<span>{t('chat.send')}</span>
 									</button>

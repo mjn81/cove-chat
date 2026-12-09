@@ -4,7 +4,7 @@ import type { DoodleProps, DoodleSurface } from '@/components/doodles';
 import { cn } from '@/lib/utils';
 
 export interface EmptyStateProps {
-	/** A `lucide-react` icon element, e.g. `<MessageSquare />`. Ignored when `illustration` is given. */
+	/** An icon element from `@cove/icons`, e.g. `<IconChat />`. Ignored when `illustration` is given. */
 	icon?: React.ReactNode;
 	/** A doodle component from `@/components/doodles`; drawn about 160px wide, decorative (aria-hidden). */
 	illustration?: React.ComponentType<DoodleProps>;

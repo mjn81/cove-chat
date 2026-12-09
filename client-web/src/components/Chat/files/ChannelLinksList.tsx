@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CornerUpLeft, Loader2 } from 'lucide-react';
+import { IconCornerUpLeft, IconLoader } from '@cove/icons';
 
 import { EmptyState } from '@/components/empty-state';
 import { NoFilesDoodle } from '@/components/doodles';
@@ -65,7 +65,7 @@ export function ChannelLinksList({ rows, memberNames, scanning, complete, failed
 									title={t('channel.files.links_jump')}
 									onClick={() => onJump(r.message.id)}
 								>
-									<CornerUpLeft size={15} className="rtl:-scale-x-100" />
+									<IconCornerUpLeft size={15} className="rtl:-scale-x-100" />
 								</Button>
 							)}
 						</div>
@@ -75,7 +75,7 @@ export function ChannelLinksList({ rows, memberNames, scanning, complete, failed
 
 			{scanning && (
 				<p className="flex items-center gap-2 text-sm text-muted-foreground">
-					<Loader2 className="h-4 w-4 animate-spin" />
+					<IconLoader className="h-4 w-4 animate-spin" />
 					{t('channel.files.links_scanning')}
 				</p>
 			)}

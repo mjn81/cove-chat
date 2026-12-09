@@ -1,7 +1,6 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Clock, Dumbbell, Flag, Leaf, Lightbulb, Loader2, Palette, Plane, Search, Shapes, Smile, Sparkles, Utensils, X } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+import { type CoveIcon, IconClock, IconClose, IconDumbbell, IconFlag, IconLeaf, IconLightbulb, IconLoader, IconPalette, IconPlane, IconSearch, IconShapes, IconSmile, IconSparkles, IconUtensils } from '@cove/icons';
 
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -30,15 +29,15 @@ const HEADING = 30;
 /** One sample per skin tone, shown on the tone button and in its menu. */
 const SKIN_SAMPLES = ['👋', '👋🏻', '👋🏼', '👋🏽', '👋🏾', '👋🏿'];
 
-const CATEGORY_ICONS: Record<string, LucideIcon> = {
-	people: Smile,
-	nature: Leaf,
-	foods: Utensils,
-	activity: Dumbbell,
-	places: Plane,
-	objects: Lightbulb,
-	symbols: Shapes,
-	flags: Flag,
+const CATEGORY_ICONS: Record<string, CoveIcon> = {
+	people: IconSmile,
+	nature: IconLeaf,
+	foods: IconUtensils,
+	activity: IconDumbbell,
+	places: IconPlane,
+	objects: IconLightbulb,
+	symbols: IconShapes,
+	flags: IconFlag,
 };
 
 /** How an emoji was chosen: with the keyboard the panel keeps focus so arrow keys keep working. */
@@ -179,13 +178,13 @@ export default function EmojiPickerBody({ onSelect, className }: EmojiPickerBody
 		return <Cell key={entry} pick={entry} label={entry} char={entry} loaded={loaded} fallback={fallback} />;
 	};
 
-	const sections: { id: string; title: string; icon: LucideIcon; cells: React.ReactNode[] }[] = [];
-	if (recents.length > 0) sections.push({ id: 'recent', title: t('emoji.picker.recent'), icon: Clock, cells: recents.map(cellFor).filter(Boolean) });
+	const sections: { id: string; title: string; icon: CoveIcon; cells: React.ReactNode[] }[] = [];
+	if (recents.length > 0) sections.push({ id: 'recent', title: t('emoji.picker.recent'), icon: IconClock, cells: recents.map(cellFor).filter(Boolean) });
 	if (customItems.length > 0) {
 		sections.push({
 			id: 'custom',
 			title: t('emoji.picker.custom'),
-			icon: Sparkles,
+			icon: IconSparkles,
 			cells: customItems.map((c) => <CustomCell key={`c:${c.name}`} name={c.name} url={c.url} />),
 		});
 	}
@@ -193,7 +192,7 @@ export default function EmojiPickerBody({ onSelect, className }: EmojiPickerBody
 		sections.push({
 			id: category.id,
 			title: t(`emoji.categories.${category.id}`, { defaultValue: category.id }),
-			icon: CATEGORY_ICONS[category.id] ?? Smile,
+			icon: CATEGORY_ICONS[category.id] ?? IconSmile,
 			cells: category.emojis.map((e) => <Cell key={e.id} pick={e.native} label={e.name} char={e.native} loaded={loaded} fallback={fallback} />),
 		});
 	}
@@ -265,7 +264,7 @@ export default function EmojiPickerBody({ onSelect, className }: EmojiPickerBody
 		>
 			<div className="flex items-center gap-1 px-2 pb-1 pt-2">
 				<div className="relative min-w-0 flex-1">
-					<Search size={16} className="pointer-events-none absolute start-2 top-1/2 -translate-y-1/2 text-muted-foreground" />
+					<IconSearch size={16} className="pointer-events-none absolute start-2 top-1/2 -translate-y-1/2 text-muted-foreground" />
 					<Input
 						value={query}
 						onChange={(e) => setQuery(e.target.value)}
@@ -284,7 +283,7 @@ export default function EmojiPickerBody({ onSelect, className }: EmojiPickerBody
 							aria-label={t('emoji.picker.clear')}
 							className="absolute end-1 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground"
 						>
-							<X size={12} />
+							<IconClose size={12} />
 						</button>
 					)}
 				</div>
@@ -334,7 +333,7 @@ export default function EmojiPickerBody({ onSelect, className }: EmojiPickerBody
 							aria-label={t('emoji.picker.style')}
 							title={t('emoji.picker.style')}
 						>
-							{downloading ? <Loader2 size={16} className="animate-spin" /> : <Palette size={16} />}
+							{downloading ? <IconLoader size={16} className="animate-spin" /> : <IconPalette size={16} />}
 						</SelectTrigger>
 						<SelectContent>
 							{styleOptions.map((id) => (

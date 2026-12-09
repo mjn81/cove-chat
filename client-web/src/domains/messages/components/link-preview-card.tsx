@@ -1,4 +1,4 @@
-import { Play } from 'lucide-react';
+import { IconPlay } from '@cove/icons';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -100,7 +100,7 @@ export const PreviewCardView: React.FC<{ preview: LinkPreview; thumb: string | n
 			{video && (
 				<span className="absolute inset-0 flex items-center justify-center" data-testid="preview-play">
 					<span className="flex size-9 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm">
-						<Play size={16} fill="currentColor" className="rtl:-scale-x-100" />
+						<IconPlay size={16} fill="currentColor" className="rtl:-scale-x-100" />
 					</span>
 				</span>
 			)}

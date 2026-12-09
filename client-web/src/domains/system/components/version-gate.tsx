@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { RefreshCw, TriangleAlert, X } from 'lucide-react';
+import { IconClose, IconRefresh, IconWarning } from '@cove/icons';
 import { Button } from '@/components/ui/button';
 import { APP_NAME } from '@/lib/brand';
 import { isWails } from '@/utils/wails';
@@ -41,7 +41,7 @@ export function VersionGate() {
 				className="fixed inset-0 z-[100] flex items-center justify-center bg-background p-6"
 			>
 				<div className="flex max-w-md flex-col items-center gap-4 text-center">
-					<TriangleAlert className="h-10 w-10 text-link" aria-hidden />
+					<IconWarning className="h-10 w-10 text-link" aria-hidden />
 					<h1 id="version-gate-title" className="text-xl font-semibold text-foreground">
 						{t('apiVersion.outdated_title', { app: APP_NAME })}
 					</h1>
@@ -53,7 +53,7 @@ export function VersionGate() {
 						<p className="text-sm text-foreground">{t('apiVersion.desktop_hint', { app: APP_NAME })}</p>
 					) : (
 						<Button type="button" onClick={() => window.location.reload()}>
-							<RefreshCw size={14} />
+							<IconRefresh size={14} />
 							<span>{t('apiVersion.reload')}</span>
 						</Button>
 					)}
@@ -70,7 +70,7 @@ export function VersionGate() {
 				role="status"
 				className="pointer-events-auto flex max-w-full items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground"
 			>
-				<TriangleAlert className="h-3.5 w-3.5 shrink-0 text-link" aria-hidden />
+				<IconWarning className="h-3.5 w-3.5 shrink-0 text-link" aria-hidden />
 				<span className="truncate">{t('apiVersion.soft_banner', { app: APP_NAME })}</span>
 				<button
 					type="button"
@@ -78,7 +78,7 @@ export function VersionGate() {
 					className="shrink-0 rounded-full p-0.5 hover:bg-accent hover:text-foreground"
 					aria-label={t('apiVersion.dismiss')}
 				>
-					<X className="h-3.5 w-3.5" />
+					<IconClose className="h-3.5 w-3.5" />
 				</button>
 			</div>
 		</div>

@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { LayoutList, MessageCircle, Hash } from 'lucide-react';
+import { IconChat, IconHash, IconList } from '@cove/icons';
 import { MacLightsSpacer } from '@/domains/desktop/components/mac-drag-region';
 import { isMacDesktop } from '@/domains/desktop/utils/is-mac-desktop';
 import {
@@ -22,9 +22,9 @@ interface NavStripProps {
 }
 
 const TABS: { id: SidebarTab; icon: React.ElementType; label: string }[] = [
-	{ id: 'all', icon: LayoutList, label: 'search.filter_all' },
-	{ id: 'dms', icon: MessageCircle, label: 'sidebar.direct_messages' },
-	{ id: 'channels', icon: Hash, label: 'search.section_channels' },
+	{ id: 'all', icon: IconList, label: 'search.filter_all' },
+	{ id: 'dms', icon: IconChat, label: 'sidebar.direct_messages' },
+	{ id: 'channels', icon: IconHash, label: 'search.section_channels' },
 ];
 
 export function NavStrip({ activeTab, onChange, orientation = 'vertical' }: NavStripProps) {

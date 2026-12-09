@@ -1,6 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronDown, Loader2 } from 'lucide-react';
+import { IconChevronDown, IconLoader } from '@cove/icons';
 
 import { ChatBackgroundPattern } from '@/components/Chat/ChatBackgroundPattern';
 import { useFeedScroll } from '@/hooks/use-feed-scroll';
@@ -57,7 +57,7 @@ export const WhisperChatArea: React.FC<WhisperChatAreaProps> = ({ channel }) => 
 	if (!activeSession) {
 		return (
 			<div className="whisper-mode flex h-full w-full flex-col items-center justify-center bg-background p-4 text-muted-foreground">
-				<Loader2 className="mb-2 h-8 w-8 animate-spin text-link" />
+				<IconLoader className="mb-2 h-8 w-8 animate-spin text-link" />
 				<p className="text-sm">{t('whisper.chat.initializing')}</p>
 			</div>
 		);
@@ -170,7 +170,7 @@ export const WhisperChatArea: React.FC<WhisperChatAreaProps> = ({ channel }) => 
 						isAtBottom ? 'pointer-events-none scale-90 opacity-0' : 'scale-100 opacity-100',
 					)}
 				>
-					<ChevronDown size={18} />
+					<IconChevronDown size={18} />
 				</button>
 			</div>
 

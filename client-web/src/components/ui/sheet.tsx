@@ -1,7 +1,7 @@
 import * as React from "react"
 import * as SheetPrimitive from "@radix-ui/react-dialog"
 import { cva, type VariantProps } from "class-variance-authority"
-import { X } from "lucide-react"
+import { IconClose } from "@cove/icons"
 
 import { cn } from "@/lib/utils"
 import i18n from '@/i18n'
@@ -65,7 +65,7 @@ const SheetContent = React.forwardRef<
     >
       {children}
       <SheetPrimitive.Close className="absolute end-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-secondary">
-        <X className="h-4 w-4" />
+        <IconClose className="h-4 w-4" />
         <span className="sr-only">{i18n.t('common.close')}</span>
       </SheetPrimitive.Close>
     </SheetPrimitive.Content>

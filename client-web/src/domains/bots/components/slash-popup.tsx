@@ -1,4 +1,4 @@
-import { SquareSlash } from 'lucide-react';
+import { IconSquareSlash } from '@cove/icons';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils';
@@ -26,7 +26,7 @@ export function SlashPopup({ items, selectedIndex, onHover, onPick }: SlashPopup
 			className="absolute bottom-full start-4 z-[100] mb-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-lg border border-border bg-popover animate-in slide-in-from-bottom-2 duration-150"
 		>
 			<div className="flex items-center gap-2 border-b border-border p-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
-				<SquareSlash size={14} />
+				<IconSquareSlash size={14} />
 				{t('bots.composer.commands')}
 			</div>
 			<div className="max-h-60 overflow-y-auto py-1">

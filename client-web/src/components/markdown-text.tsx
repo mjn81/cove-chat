@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Check, Copy } from 'lucide-react';
+import { IconCheck, IconCopy } from '@cove/icons';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils';
@@ -58,7 +58,7 @@ export const CodeBlock: React.FC<{ value: string; lang?: string }> = ({ value, l
 					title={t('chat.copy_code')}
 					className="flex cursor-pointer items-center gap-1 rounded px-1 py-0.5 hover:bg-accent hover:text-foreground"
 				>
-					{copied ? <Check size={12} className="text-success" /> : <Copy size={12} />}
+					{copied ? <IconCheck size={12} className="text-success" /> : <IconCopy size={12} />}
 					<span>{copied ? t('chat.copied') : t('chat.copy_code')}</span>
 				</button>
 			</div>
