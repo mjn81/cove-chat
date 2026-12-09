@@ -4,13 +4,15 @@ import type { ForwardRefExoticComponent, RefAttributes, SVGProps } from 'react'
 export interface CoveIconProps extends Omit<SVGProps<SVGSVGElement>, 'ref'> {
   /** Width and height in px (default 24). */
   size?: number | string
-  /** Fill colour (default currentColor). */
+  /** Colour (default currentColor): the fill of a doodle icon, the stroke of a standard one. */
   color?: string
   /** Accessible name rendered as <title>; also makes the icon non-decorative. */
   title?: string
-  /** Accepted for lucide-react compatibility and ignored. */
+  /** Stroke width of the standard style (default 2); ignored by doodle. */
   strokeWidth?: number | string
-  /** Accepted for lucide-react compatibility and ignored. */
+  /** Force one style for this icon (e.g. a settings preview) instead of the app-wide one. */
+  iconStyle?: 'standard' | 'doodle'
+  /** Standard style: keep the stroke the same on-screen width whatever the size. */
   absoluteStrokeWidth?: boolean
 }
 

@@ -46,6 +46,7 @@
     "@types/react-dom": "^19.3.0",
     "clipper-lib": "^6.4.2",
     "jsdom": "^31.0.1",
+    "lucide-react": "1.84.0",
     "paper": "^0.17.0",
     "paperjs-offset": "^2.2.2",
     "react": "^19.3.1",

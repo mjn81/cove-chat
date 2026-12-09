@@ -1,6 +1,11 @@
 # @cove/icons
 
-The Cove icon pack: one hand-drawn set, one source of truth, four outputs.
+The Cove icon pack: two styles, one source of truth, four outputs.
+
+- **standard** (the default): Lucide's stroke icons (ISC, see `NOTICE`) for the same 187 names. Strokes are kept: `stroke=currentColor`, width 2, round caps/joins; `strokeWidth` and `absoluteStrokeWidth` work like lucide-react.
+- **doodle**: the hand-drawn filled outlines (everything below describes how they are made).
+
+Every output exists for both styles. Standard files are `svg/standard/<id>.svg`, `ic_cove_std_<id_snake>.xml`, `CoveStandardIcons.<Pascal>`.
 
 | Output | Where | Use |
 | --- | --- | --- |
@@ -51,6 +56,25 @@ Directional icons (arrows, chevrons, send, reply, list, login...) mirror in RTL 
 ```css
 [dir='rtl'] { --cove-dir: -1; }
 ```
+
+## Switching style
+
+React: every `IconX` renders the active style; both paths live in each icon's module, so tree-shaking still drops unused icons.
+
+```ts
+import { setCoveIconStyle } from '@cove/icons'
+setCoveIconStyle('doodle') // or 'standard' (default); mounted icons update
+```
+
+Android (generated; the pack touches no app UI): `CoveStyledIcons.Send` returns the standard or hand-drawn ImageVector from `LocalCoveIconStyle`.
+
+```kotlin
+CompositionLocalProvider(LocalCoveIconStyle provides if (handDrawn) CoveIconStyle.Doodle else CoveIconStyle.Standard) {
+    Icon(CoveStyledIcons.Send, contentDescription = null)
+}
+```
+
+XML users pick `ic_cove_std_send` or `ic_cove_send` themselves. `CoveIcons` (doodle) and `CoveStandardIcons` stay usable directly.
 
 ## Android
 
