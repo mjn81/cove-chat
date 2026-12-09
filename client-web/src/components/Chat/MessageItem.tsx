@@ -40,6 +40,7 @@ import { PollMessage } from '@/domains/polls/components/poll-message';
 import { PackShareCard } from '@/domains/stickers/components/pack-share-card';
 import { BotBadge } from '@/domains/bots/components/bot-badge';
 import { DeliveryStatus } from '@/domains/federation/components/delivery-status';
+import { firstLink } from '@/lib/link-preview';
 import { OwnStatus, SeenSummary } from '@/domains/messages/components/seen-status';
 import type { SeenInfo } from '@/domains/messages/utils/seen';
 import { RemoteBadge } from '@/domains/federation/components/remote-badge';
@@ -348,7 +349,9 @@ export const MessageItem = memo(
 		const bare = bubble && (msg.type === 'sticker' || bigEmoji);
 			const bareBubble = bare || claim === 'bare';
 		/** Text flows its own time at the end of the last line; everything else gets a footer row. */
-		const flowsMeta = hasText && !isEditing && !packShareId && !bigEmoji;
+		/** A link in the text gets a preview card below it: the time then goes to the row under the card, not up on the text line. */
+		const hasLinkCard = hasText && !isEditing && (!!msg.preview || (!!msg.text && !!firstLink(msg.text)));
+		const flowsMeta = hasText && !isEditing && !packShareId && !bigEmoji && !hasLinkCard;
 		const showFooter = !flowsMeta && !claim && !isEditing;
 		const hasReactions = !msg.pending && !!msg.reactions && msg.reactions.length > 0;
 		/** With reactions, the time and ticks share their row (trailing end) instead of following the text. */
@@ -453,7 +456,7 @@ export const MessageItem = memo(
 								)}
 								{/* The delivery tick sits at the end of the last text line, WhatsApp-style, instead of on its own row below. */}
 								{bubble ? (
-									hasReactions ? null : (
+									hasReactions || hasLinkCard ? null : (
 										<>
 											{/* Trailing spacer: an invisible copy of the meta keeps the last line clear of it. */}
 											<span aria-hidden="true" className="invisible ms-2 inline-flex select-none items-center gap-1 text-[11px] leading-none">{renderMeta('bubble')}</span>
