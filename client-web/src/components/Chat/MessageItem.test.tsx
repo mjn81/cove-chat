@@ -278,4 +278,32 @@ describe('MessageItem', () => {
 			expect(screen.queryByRole('group', { name: 'chat.reactions.title' })).toBeNull();
 		});
 	});
+
+	describe('seen in the menu', () => {
+		beforeEach(() => vi.useRealTimers());
+		const group = { ...channel, kind: 'group', members: ['me', 'u2', 'u3'], member_names: { me: 'me', u2: 'Alice', u3: 'Bob' } } as unknown as Channel;
+		const seen = { seenBy: [{ userId: 'u2', at: Date.now() }, { userId: 'u3', at: Date.now() }] };
+		const row = () => fireEvent.contextMenu(document.querySelector('[data-message-row]')!);
+
+		it('puts "Seen by" in the menu of an own message and no row under the bubble', async () => {
+			render(<MessageItem msg={{ ...msg('hi'), sender_id: 'me' }} channel={group} grouped={false} formatTime={() => '12:00'} seen={seen} />);
+			expect(screen.queryByTestId('seen-summary')).toBeNull();
+			row();
+			expect((await screen.findByTestId('menu-seen')).textContent).toContain('seen.seen_by_names');
+		});
+
+		it('has no seen row on a message from somebody else or without receipts', async () => {
+			render(<MessageItem msg={msg('hi')} channel={group} grouped={false} formatTime={() => '12:00'} seen={seen} />);
+			row();
+			await screen.findByTestId('message-menu');
+			expect(screen.queryByTestId('menu-seen')).toBeNull();
+		});
+
+		it('has no seen row where receipts do not exist', async () => {
+			render(<MessageItem msg={{ ...msg('hi'), sender_id: 'me' }} channel={group} grouped={false} formatTime={() => '12:00'} />);
+			row();
+			await screen.findByTestId('message-menu');
+			expect(screen.queryByTestId('menu-seen')).toBeNull();
+		});
+	});
 });

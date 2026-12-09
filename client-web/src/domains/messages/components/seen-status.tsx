@@ -1,29 +1,16 @@
-import { useState } from 'react';
 import { IconAlertCircle, IconCheck, IconCheckCheck, IconClock } from '@cove/icons';
 import { useTranslation } from 'react-i18next';
-import { Avatar } from '@/components/Avatar';
-import { MAX_SEEN_NAMES, type SeenInfo } from '../utils/seen';
-
-/** How many reader avatars the summary stacks before collapsing the rest into +N. */
-const STACK_SHOWN = 3;
+import { isolate, whenLabel } from '../utils/seen-format';
+import type { SeenInfo } from '../utils/seen';
 
 interface SeenStatusProps {
 	info: SeenInfo;
 	/** Display name of a member. */
 	nameOf: (userId: string) => string;
-	/** Avatar of a member, for the little stack in the summary. */
-	avatarOf?: (userId: string) => string | undefined;
 	/** Float to the end of the message's last text line (text bubbles) or sit in a block of its own. */
 	inline?: boolean;
 	/** Drawn inside a message bubble (own tick colour, text colour otherwise) or over a picture (inherits the overlay text colour). */
 	tone?: 'bubble' | 'overlay';
-}
-
-/** Wraps a name in first-strong isolates so a name in another script cannot reorder the sentence around it (RTL-safe). */
-const isolate = (s: string) => `⁨${s}⁩`;
-
-function whenLabel(at: number): string {
-	return new Date(at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 }
 
 /**
@@ -85,48 +72,4 @@ export function OwnStatus({
 		);
 	}
 	return <SeenTicks info={seen} nameOf={nameOf} inline={inline} tone={tone} />;
-}
-
-/** "Seen by Alice, Bob" (or "Seen by 5") under the newest seen message; tapping it lists who and when. */
-export function SeenSummary({ info, nameOf, avatarOf }: Omit<SeenStatusProps, 'inline' | 'tone'>) {
-	const { t } = useTranslation();
-	const [open, setOpen] = useState(false);
-	const n = info.seenBy.length;
-	if (n === 0) return null;
-	const names = info.seenBy.map((r) => isolate(nameOf(r.userId)));
-	const label = n <= MAX_SEEN_NAMES ? t('seen.seen_by_names', { names: names.join(', ') }) : t('seen.seen_by_count', { count: n });
-	const shown = info.seenBy.slice(0, STACK_SHOWN);
-	return (
-		<div className="mt-0.5 text-[10px] leading-none text-muted-foreground/80" data-testid="seen-summary">
-			<button
-				type="button"
-				onClick={() => setOpen((o) => !o)}
-				aria-expanded={open}
-				title={label}
-				className="inline-flex h-[18px] cursor-pointer select-none items-center gap-1 rounded-full pe-1 text-start outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-			>
-				<IconCheckCheck size={11} className="text-tick" aria-hidden />
-				<span className="flex items-center" aria-hidden>
-					{shown.map((r, i) => (
-						<Avatar
-							key={r.userId}
-							userId={r.userId}
-							avatarId={avatarOf?.(r.userId)}
-							size={14}
-							className={`ring-1 ring-background ${i > 0 ? '-ms-1' : ''}`}
-						/>
-					))}
-					{n > shown.length && <span className="ms-1 tabular-nums">+{n - shown.length}</span>}
-				</span>
-				<span className="sr-only">{label}</span>
-			</button>
-			{open && (
-				<ul className="mt-0.5 space-y-0.5">
-					{info.seenBy.map((r, i) => (
-						<li key={r.userId}>{t('seen.row', { name: names[i], time: whenLabel(r.at) })}</li>
-					))}
-				</ul>
-			)}
-		</div>
-	);
 }

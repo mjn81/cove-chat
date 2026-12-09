@@ -43,18 +43,15 @@ describe('computeSeen', () => {
 		expect(out.get('m1')?.seenBy.map((r) => r.userId)).toEqual(['bob']);
 		expect(out.get('m2')?.seenBy).toEqual([]);
 		expect(out.get('m4')?.seenBy).toEqual([]);
-		expect([...out.values()].some((i) => i.summary)).toBe(true);
 	});
 
 	it('counts a read at exactly the send time as seen', () => {
 		expect(computeSeen(messages, 'alice', { bob: at(20) }).get('m2')?.seenBy).toHaveLength(1);
 	});
 
-	it('puts the "Seen by" line on the newest seen message only, with the earliest reader first', () => {
+	it('gives every own message its own readers, earliest reader first', () => {
 		const out = computeSeen(messages, 'alice', { bob: at(45), carol: at(25) });
-		expect(out.get('m4')?.summary).toBe(true);
 		expect(out.get('m4')?.seenBy.map((r) => r.userId)).toEqual(['bob']);
-		expect(out.get('m2')?.summary).toBe(false);
 		expect(out.get('m2')?.seenBy.map((r) => r.userId)).toEqual(['carol', 'bob']);
 	});
 

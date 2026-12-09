@@ -20,8 +20,6 @@ export interface SeenReader {
 export interface SeenInfo {
 	/** Members who have read this message, earliest reader first. Empty means "sent, not seen yet". */
 	seenBy: SeenReader[];
-	/** True on the newest message that has been seen: it carries the "Seen by …" line. */
-	summary: boolean;
 }
 
 /**
@@ -57,14 +55,11 @@ export function computeSeen(
 		.filter((r) => Number.isFinite(r.at))
 		.sort((a, b) => a.at - b.at);
 	const out = new Map<string, SeenInfo>();
-	let summaryGiven = false;
 	for (const m of messages) {
 		if (m.sender_id !== myId || m.pending) continue;
 		const sentAt = Date.parse(m.sent_at);
 		const seenBy = Number.isFinite(sentAt) ? readers.filter((r) => r.at >= sentAt) : [];
-		const summary = !summaryGiven && seenBy.length > 0;
-		if (summary) summaryGiven = true;
-		out.set(m.id, { seenBy, summary });
+		out.set(m.id, { seenBy });
 	}
 	return out;
 }
@@ -79,7 +74,6 @@ export function stabilizeSeen(prev: Map<string, SeenInfo> | null, next: Map<stri
 		const old = prev.get(id);
 		if (
 			old &&
-			old.summary === info.summary &&
 			old.seenBy.length === info.seenBy.length &&
 			old.seenBy.every((r, i) => r.userId === info.seenBy[i].userId && r.at === info.seenBy[i].at)
 		) {
