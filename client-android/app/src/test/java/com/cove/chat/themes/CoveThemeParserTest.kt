@@ -33,7 +33,7 @@ class CoveThemeParserTest {
     }
 
     @Test fun hexAndClampedValuesAreNormalised() {
-        val t = TOKENS.replace("\"24 16% 6%\"", "\"#000000\"").replace("\"33 27% 94%\"", "\"400 10% 90%\"")
+        val t = TOKENS.replace("\"214 35% 8%\"", "\"#000000\"").replace("\"210 22% 93%\"", "\"400 10% 90%\"")
         val r = CoveThemeParser.parse(zip(json(tokens = t))) as ThemeParseResult.Ok
         assertEquals("0 0% 0%", r.theme.tokens["background"])
         assertEquals("360 10% 90%", r.theme.tokens["foreground"])
@@ -50,18 +50,18 @@ class CoveThemeParserTest {
 
     @Test fun refusesCssLikeColourValues() {
         for (bad in listOf("red", "rgb(0,0,0)", "var(--x)", "url(x)", "0 0% 0% extra", "#12345678")) {
-            val t = TOKENS.replace("\"24 16% 6%\"", "\"$bad\"")
+            val t = TOKENS.replace("\"214 35% 8%\"", "\"$bad\"")
             assertEquals("invalid_token_value", errorCode(zip(json(tokens = t))))
         }
     }
 
     @Test fun refusesLowContrast() {
-        val t = TOKENS.replace("\"33 27% 94%\"", "\"20 6% 15%\"")
+        val t = TOKENS.replace("\"210 22% 93%\"", "\"20 6% 15%\"")
         assertEquals("low_contrast", errorCode(zip(json(tokens = t))))
     }
 
     @Test fun refusesMissingCoreToken() {
-        val t = TOKENS.replace("\"ring\":\"13 59% 63%\"", "\"x\":\"1 1% 1%\"")
+        val t = TOKENS.replace("\"ring\":\"211 48% 70%\"", "\"x\":\"1 1% 1%\"")
         assertEquals("missing_token", errorCode(zip(json(tokens = t))))
     }
 
@@ -153,7 +153,7 @@ class CoveThemeParserTest {
     }
 
     @Test fun lightVariantIsValidatedLikeTheMainSet() {
-        val badLight = TOKENS.replace("\"33 27% 94%\"", "\"20 6% 14%\"")
+        val badLight = TOKENS.replace("\"210 22% 93%\"", "\"20 6% 14%\"")
         val e = CoveThemeParser.parse(zip(json("light" to badLight))) as ThemeParseResult.Fail
         assertEquals("low_contrast", e.error.code)
         assertTrue(e.error.detail!!.startsWith("light."))

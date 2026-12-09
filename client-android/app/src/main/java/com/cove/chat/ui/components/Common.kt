@@ -1,6 +1,7 @@
 package com.cove.chat.ui.components
 
 import androidx.compose.foundation.Canvas
+import com.cove.chat.ui.icons.CoveIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -50,7 +51,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material.icons.filled.Bookmark
 import com.cove.chat.ui.theme.CoveShapes
 import com.cove.chat.ui.theme.CoveType
 import com.cove.chat.ui.theme.CoveTheme
@@ -96,13 +96,13 @@ fun InitialsAvatar(id: String, name: String, size: Dp = 40.dp, modifier: Modifie
     }
 }
 
-/** The Saved Messages avatar: a bookmark on a primary-container circle. */
+/** The Saved Messages avatar: a bookmark on the primary colour (like the web). */
 @Composable
 fun SavedAvatar(size: Dp = 40.dp, modifier: Modifier = Modifier) {
-    Box(modifier.size(size).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
+    Box(modifier.size(size).clip(CircleShape).background(MaterialTheme.colorScheme.primary), contentAlignment = Alignment.Center) {
         androidx.compose.material3.Icon(
-            androidx.compose.material.icons.Icons.Filled.Bookmark, contentDescription = null,
-            tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(size * 0.55f)
+            com.cove.chat.ui.icons.CoveIcons.BookmarkFilled, contentDescription = null,
+            tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(size * 0.55f)
         )
     }
 }

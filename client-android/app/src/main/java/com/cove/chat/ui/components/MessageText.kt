@@ -1,6 +1,7 @@
 package com.cove.chat.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
+import com.cove.chat.ui.icons.CoveIcons
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -22,8 +23,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.appendInlineContent
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -266,7 +265,7 @@ private fun MessageTextBody(
                 Modifier.clip(shape).background(c.popover).border(1.dp, c.border, shape).padding(horizontal = 8.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(Icons.Outlined.Check, null, tint = c.success, modifier = Modifier.size(14.dp))
+                Icon(CoveIcons.Check, null, tint = c.success, modifier = Modifier.size(14.dp))
                 Text("Copied", color = c.textPrimary, fontSize = 12.sp, modifier = Modifier.padding(start = 4.dp))
             }
         }

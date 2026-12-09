@@ -1,6 +1,7 @@
 package com.cove.chat.ui.components
 
 import androidx.compose.foundation.background
+import com.cove.chat.ui.icons.CoveIcons
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -18,9 +19,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -111,7 +109,7 @@ fun MdCodeBlock(code: String, lang: String, textColor: Color, fontSize: TextUnit
                 Modifier.clip(RoundedCornerShape(4.dp)).clickable { clipboard.setText(AnnotatedString(code)); copied = true }.padding(horizontal = 6.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(if (copied) Icons.Outlined.Check else Icons.Outlined.ContentCopy, null, tint = if (copied) c.success else c.textMuted, modifier = Modifier.size(13.dp))
+                Icon(if (copied) CoveIcons.Check else CoveIcons.Copy, null, tint = if (copied) c.success else c.textMuted, modifier = Modifier.size(13.dp))
                 Text(if (copied) "Copied" else "Copy code", color = c.textMuted, fontSize = 11.sp, modifier = Modifier.padding(start = 4.dp))
             }
         }

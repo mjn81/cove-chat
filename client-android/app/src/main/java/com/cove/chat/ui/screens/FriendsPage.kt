@@ -124,7 +124,10 @@ fun FriendsPage(onOpenChat: (channelId: String, name: String) -> Unit, onStartWh
         val blocked = relationships.filter { it.type == "blocked" }
         when (tab) {
             FriendsTab.Friends -> {
-                if (friends.isEmpty()) Text("No friends yet. Search above to add someone.", color = CoveTheme.extendedColors.textMuted, style = CoveType.label, fontWeight = FontWeight.Normal, modifier = Modifier.padding(vertical = Spacing.md))
+                if (friends.isEmpty()) com.cove.chat.ui.components.EmptyState(
+                    title = "You have no friends added yet.", message = "Add someone to start chatting.",
+                    doodle = com.cove.chat.ui.doodles.Doodle.NoFriends, modifier = Modifier.padding(vertical = 0.dp)
+                )
                 friends.forEach { f ->
                     val name = f.user?.username ?: "Unknown"
                     CoveListRow(title = name, contentPadding = PaddingValues(vertical = Spacing.xs), leading = { UserAvatar(f.toUserId, size = 36.dp, avatarId = f.user?.avatarId) }, trailing = {

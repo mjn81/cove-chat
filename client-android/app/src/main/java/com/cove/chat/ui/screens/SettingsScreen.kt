@@ -1,6 +1,7 @@
 package com.cove.chat.ui.screens
 
 import androidx.compose.foundation.horizontalScroll
+import com.cove.chat.ui.icons.CoveIcons
 import com.cove.chat.ui.components.ChatBackgroundIds
 import com.cove.chat.ui.components.ChatBackgroundSettings
 import com.cove.chat.ui.components.MessageLayoutSettings
@@ -35,22 +36,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Logout
-import androidx.compose.material.icons.outlined.AdminPanelSettings
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.ChevronLeft
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Devices
-import androidx.compose.material.icons.outlined.GraphicEq
-import androidx.compose.material.icons.outlined.Group
-import androidx.compose.material.icons.outlined.Notifications
-import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.Shield
-import androidx.compose.material.icons.outlined.SmartToy
-import androidx.compose.material.icons.outlined.Storage
-import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material3.Icon
 import com.cove.chat.ui.components.Text
 import com.cove.chat.ui.components.mirrorInRtl
@@ -87,17 +72,17 @@ import com.cove.chat.ui.theme.ThemeSettings
 import kotlinx.coroutines.launch
 
 private enum class SettingsPage(val title: String, val icon: ImageVector) {
-    Account("My Account", Icons.Outlined.Person),
-    Friends("Friends", Icons.Outlined.Group),
-    Privacy("Privacy & Safety", Icons.Outlined.Shield),
-    Devices("Devices", Icons.Outlined.Devices),
-    Appearance("Appearance", Icons.Outlined.Palette),
-    Notifications("Notifications", Icons.Outlined.Notifications),
-    Voice("Voice & Video", Icons.Outlined.GraphicEq),
-    Bots("Bots", Icons.Outlined.SmartToy),
-    Storage("Data & Storage", Icons.Outlined.Storage),
-    Admin("Server admin", Icons.Outlined.AdminPanelSettings),
-    Updates("App updates", Icons.Outlined.SystemUpdate)
+    Account("My Account", CoveIcons.User),
+    Friends("Friends", CoveIcons.Users),
+    Privacy("Privacy & Safety", CoveIcons.Shield),
+    Devices("Devices", CoveIcons.Devices),
+    Appearance("Appearance", CoveIcons.Palette),
+    Notifications("Notifications", CoveIcons.Bell),
+    Voice("Voice & Video", CoveIcons.SoundWave),
+    Bots("Bots", CoveIcons.Bot),
+    Storage("Data & Storage", CoveIcons.HardDrive),
+    Admin("Server admin", CoveIcons.Admin),
+    Updates("App updates", CoveIcons.SystemUpdate)
 }
 
 /**
@@ -147,7 +132,7 @@ fun SettingsScreen(onClose: () -> Unit, onLogout: () -> Unit, onOpenChat: (Strin
                 Box(
                     Modifier.align(Alignment.CenterEnd).size(36.dp).clip(CircleShape).background(c.chatCanvas.copy(alpha = 0.5f)).clickable(onClick = onClose),
                     contentAlignment = Alignment.Center
-                ) { Icon(Icons.Outlined.Close, "Close", tint = c.textPrimary, modifier = Modifier.size(20.dp)) }
+                ) { Icon(CoveIcons.Close, "Close", tint = c.textPrimary, modifier = Modifier.size(20.dp)) }
             }
             Column(Modifier.padding(horizontal = 12.dp)) {
                 // Quiet entry, only while a newer version exists (never a dialog).
@@ -189,7 +174,7 @@ fun SettingsScreen(onClose: () -> Unit, onLogout: () -> Unit, onOpenChat: (Strin
                     Modifier.fillMaxWidth().clickable { logout() }.padding(horizontal = 12.dp, vertical = 16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.AutoMirrored.Outlined.Logout, null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(22.dp))
+                    Icon(CoveIcons.Logout, null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(22.dp))
                     Spacer(Modifier.width(16.dp))
                     Text("Log Out", color = MaterialTheme.colorScheme.error, fontSize = CoveType.body.fontSize, fontWeight = FontWeight.Medium)
                 }
@@ -198,7 +183,7 @@ fun SettingsScreen(onClose: () -> Unit, onLogout: () -> Unit, onOpenChat: (Strin
             Column(Modifier.fillMaxWidth().background(c.card).statusBarsPadding()) {
             Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(48.dp).clickable { page = null }, contentAlignment = Alignment.Center) {
-                    Icon(Icons.Outlined.ChevronLeft, "Back", tint = c.textPrimary, modifier = Modifier.size(26.dp).mirrorInRtl())
+                    Icon(CoveIcons.ChevronLeft, "Back", tint = c.textPrimary, modifier = Modifier.size(26.dp))
                 }
                 Text(AppLanguage.uppercase(AppLanguage.translate(current.title)), color = c.textMuted, fontSize = CoveType.body.fontSize, fontWeight = FontWeight.Bold)
             }
@@ -257,7 +242,7 @@ private fun AppearancePage() {
                 title = name, subtitle = native, selected = on,
                 onClick = { AppLanguage.code = code; prefs.language = code },
                 contentPadding = PaddingValues(Spacing.md),
-                trailing = if (on) ({ Icon(Icons.Outlined.Check, null, tint = MaterialTheme.colorScheme.primary) }) else null
+                trailing = if (on) ({ Icon(CoveIcons.Check, null, tint = MaterialTheme.colorScheme.primary) }) else null
             )
         }
     }
@@ -273,7 +258,7 @@ private fun AppearancePage() {
                 title = name, subtitle = hint.ifEmpty { null }, selected = on,
                 onClick = { AppLanguage.direction = value; prefs.direction = value },
                 contentPadding = PaddingValues(Spacing.md),
-                trailing = if (on) ({ Icon(Icons.Outlined.Check, null, tint = MaterialTheme.colorScheme.primary) }) else null
+                trailing = if (on) ({ Icon(CoveIcons.Check, null, tint = MaterialTheme.colorScheme.primary) }) else null
             )
         }
     }

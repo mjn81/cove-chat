@@ -1,6 +1,8 @@
 package com.cove.chat.ui.screens
 
 import androidx.compose.foundation.background
+import com.cove.chat.ui.icons.CoveIcons
+import com.cove.chat.ui.components.chatCard
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,9 +18,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.List
-import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -72,7 +71,7 @@ internal fun PinnedBar(
                     Text(textOf(pins[current]), color = c.textPrimary, fontSize = CoveType.label.fontSize, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
-            CoveIconButton(Icons.AutoMirrored.Outlined.List, "All pinned messages", onList, size = 44.dp, iconSize = 20.dp)
+            CoveIconButton(CoveIcons.List, "All pinned messages", onList, size = 44.dp, iconSize = 20.dp)
         }
         com.cove.chat.ui.components.SectionDivider()
     }
@@ -92,9 +91,10 @@ internal fun PinnedListDialog(
     val c = CoveTheme.extendedColors
     CoveDialog(onDismiss = onDismiss, size = DialogSize.Sm, title = "All pinned messages") {
         if (pins.isEmpty()) {
-            Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
-                Text("No pinned messages", color = c.textMuted, fontSize = CoveType.body.fontSize)
-            }
+            com.cove.chat.ui.components.EmptyState(
+                title = "No pinned messages", message = "Pin a message to keep it handy.",
+                doodle = com.cove.chat.ui.doodles.Doodle.EmptyPins, modifier = Modifier.padding(vertical = 0.dp)
+            )
         } else {
             LazyColumn(Modifier.heightIn(max = 460.dp)) {
                 items(pins.size, key = { pins[it].messageId }) { i ->
@@ -123,11 +123,11 @@ internal fun PinEventLine(actor: String, onClick: () -> Unit) {
     val c = CoveTheme.extendedColors
     Box(Modifier.fillMaxWidth().padding(vertical = 6.dp), contentAlignment = Alignment.Center) {
         Row(
-            Modifier.clip(CircleShape).background(if (com.cove.chat.ui.components.MessageLayoutSettings.bubbles) c.card.copy(alpha = 0.7f) else c.card).clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 4.dp),
+            (if (com.cove.chat.ui.components.MessageLayoutSettings.bubbles) Modifier.chatCard(CircleShape) else Modifier.clip(CircleShape).background(c.card)).clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            Icon(Icons.Outlined.PushPin, null, tint = c.textMuted, modifier = Modifier.size(12.dp).mirrorInRtl())
+            Icon(CoveIcons.Pin, null, tint = c.textMuted, modifier = Modifier.size(12.dp).mirrorInRtl())
             Text("$actor pinned a message", color = c.textMuted, fontSize = CoveType.caption.fontSize, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }

@@ -1,6 +1,7 @@
 package com.cove.chat.ui.screens
 
 import android.widget.Toast
+import com.cove.chat.ui.icons.CoveIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -20,11 +21,6 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -153,7 +149,7 @@ fun ScheduleMessageDialog(
         Column(Modifier.padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 for (q in choices) CoveChip(t(quickLabel(q.kind)), selected = !picked && chosen == q.epochMillis, onClick = { chosen = q.epochMillis; picked = false; error = null })
-                CoveChip(t("Pick date & time"), selected = picked, onClick = { pickOpen = true }, icon = Icons.Outlined.Schedule)
+                CoveChip(t("Pick date & time"), selected = picked, onClick = { pickOpen = true }, icon = CoveIcons.Clock)
             }
             val at = chosen
             if (at != null) {
@@ -217,7 +213,7 @@ fun ScheduledMessagesSheet(channel: Channel, mentionMembers: List<MentionMember>
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = Spacing.lg)) {
             Text("Scheduled messages", style = CoveType.title, color = c.textPrimary, modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.sm))
             if (items.isEmpty()) {
-                EmptyState("No scheduled messages", message = "Messages you schedule in this chat show up here until they are sent.", icon = Icons.Outlined.Schedule)
+                EmptyState("No scheduled messages", message = "Messages you schedule in this chat show up here until they are sent.", icon = CoveIcons.Clock)
             } else {
                 LazyColumn(Modifier.heightIn(max = 520.dp), verticalArrangement = Arrangement.spacedBy(Spacing.sm), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = Spacing.lg, vertical = Spacing.xs)) {
                     items(items, key = { it.id }) { item ->
@@ -227,13 +223,13 @@ fun ScheduledMessagesSheet(channel: Channel, mentionMembers: List<MentionMember>
                             Text(body, color = c.textPrimary, style = CoveType.body.copy(textDirection = TextDirection.Content), maxLines = 4, overflow = TextOverflow.Ellipsis)
                             Spacer(Modifier.size(Spacing.xs))
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Outlined.Schedule, null, tint = c.textMuted, modifier = Modifier.size(14.dp))
+                                Icon(CoveIcons.Clock, null, tint = c.textMuted, modifier = Modifier.size(14.dp))
                                 Spacer(Modifier.width(6.dp))
                                 Text(at?.let { formatScheduleTime(it) } ?: "", color = c.textMuted, style = CoveType.caption, modifier = Modifier.weight(1f))
                                 val enabled = busyId != item.id
-                                CoveIconButton(Icons.Outlined.Edit, "Edit", { editing = item }, enabled = enabled, size = 36.dp, iconSize = 18.dp)
-                                CoveIconButton(Icons.AutoMirrored.Outlined.Send, "Send now", { sendNow = item }, enabled = enabled, size = 36.dp, iconSize = 18.dp)
-                                CoveIconButton(Icons.Outlined.Delete, "Delete", { deleting = item }, enabled = enabled, size = 36.dp, iconSize = 18.dp, tint = MaterialTheme.colorScheme.error)
+                                CoveIconButton(CoveIcons.Edit, "Edit", { editing = item }, enabled = enabled, size = 36.dp, iconSize = 18.dp)
+                                CoveIconButton(CoveIcons.Send, "Send now", { sendNow = item }, enabled = enabled, size = 36.dp, iconSize = 18.dp)
+                                CoveIconButton(CoveIcons.Trash, "Delete", { deleting = item }, enabled = enabled, size = 36.dp, iconSize = 18.dp, tint = MaterialTheme.colorScheme.error)
                             }
                         }
                     }
@@ -342,7 +338,7 @@ private fun EditScheduledDialog(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { pickOpen = true }.padding(vertical = Spacing.xs),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(Icons.Outlined.Schedule, null, tint = c.textMuted, modifier = Modifier.size(18.dp))
+                Icon(CoveIcons.Clock, null, tint = c.textMuted, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(Spacing.sm))
                 Column(Modifier.weight(1f)) {
                     Text("Send at", color = c.textMuted, style = CoveType.caption)

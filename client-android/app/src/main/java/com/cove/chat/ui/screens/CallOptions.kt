@@ -1,6 +1,7 @@
 package com.cove.chat.ui.screens
 
 import android.app.Activity
+import com.cove.chat.ui.icons.CoveIcons
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.pm.ActivityInfo
@@ -19,8 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -154,7 +153,7 @@ internal fun ScreenViewerDialog(tile: CallTile, egl: EglBase, receive: ReceiveQu
             )
             Row(Modifier.fillMaxWidth().statusBarsPadding().padding(Spacing.sm), verticalAlignment = Alignment.CenterVertically) {
                 Text(tile.name, color = Color.White, modifier = Modifier.weight(1f).padding(start = Spacing.sm), maxLines = 1)
-                CoveIconButton(Icons.Outlined.Close, "Close", onDismiss, variant = IconButtonVariant.Scrim, size = 48.dp, iconSize = 24.dp)
+                CoveIconButton(CoveIcons.Close, "Close", onDismiss, variant = IconButtonVariant.Scrim, size = 48.dp, iconSize = 24.dp)
             }
         }
     }

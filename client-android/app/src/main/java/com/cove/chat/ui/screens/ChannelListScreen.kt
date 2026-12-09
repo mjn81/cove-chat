@@ -1,6 +1,7 @@
 package com.cove.chat.ui.screens
 
 import com.cove.chat.ui.theme.CoveShapes
+import com.cove.chat.ui.icons.CoveIcons
 import com.cove.chat.ui.theme.CoveType
 import androidx.compose.material3.MaterialTheme
 import com.cove.chat.ui.components.CoveListRow
@@ -26,15 +27,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
 import kotlinx.coroutines.launch
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Bookmark
-import androidx.compose.material.icons.outlined.ChatBubbleOutline
-import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.Tag
-import androidx.compose.material.icons.outlined.ViewList
 import androidx.compose.material3.Icon
 import com.cove.chat.ui.components.Text
 import androidx.compose.runtime.Composable
@@ -65,9 +58,9 @@ import com.cove.chat.ui.theme.CoveTheme
 import com.cove.chat.ui.theme.ThemeSettings
 
 private enum class ListTab(val icon: ImageVector) {
-    All(Icons.Outlined.ViewList),
-    Direct(Icons.Outlined.ChatBubbleOutline),
-    Channels(Icons.Outlined.Tag)
+    All(CoveIcons.List),
+    Direct(CoveIcons.Chat),
+    Channels(CoveIcons.Hash)
 }
 
 /** Last-message preview text, decrypted client-side (same wording rules as the web sidebar). */
@@ -236,7 +229,7 @@ fun ChannelListScreen(
                     .clickable { showSearch = true }.padding(horizontal = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(Icons.Outlined.Search, null, tint = c.textMuted, modifier = Modifier.size(18.dp))
+                Icon(CoveIcons.Search, null, tint = c.textMuted, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
                 Text("Search...", color = c.textMuted, fontSize = CoveType.body.fontSize, maxLines = 1, modifier = Modifier.weight(1f))
             }
@@ -245,7 +238,7 @@ fun ChannelListScreen(
                 Modifier.size(48.dp).clip(CoveShapes.inset).clickable { showNew = true },
                 contentAlignment = Alignment.Center
             ) {
-                Icon(Icons.Outlined.Add, contentDescription = "New conversation", tint = c.textMuted)
+                Icon(CoveIcons.Plus, contentDescription = "New conversation", tint = c.textMuted)
             }
         }
 
@@ -263,11 +256,10 @@ fun ChannelListScreen(
                 )
             } else {
                 if (visible.isEmpty() && archivedCount == 0 && loaded) {
-                    Text(
-                        "No conversations. Click + to start!",
-                        color = c.textMuted,
-                        fontSize = CoveType.label.fontSize,
-                        modifier = Modifier.align(Alignment.TopCenter).padding(top = 24.dp)
+                    com.cove.chat.ui.components.EmptyState(
+                        title = "No conversations yet", message = "Start one and it'll show up here.",
+                        doodle = com.cove.chat.ui.doodles.Doodle.EmptyConversations, paper = c.popover,
+                        modifier = Modifier.align(Alignment.TopCenter)
                     )
                 }
                 LazyColumn(Modifier.fillMaxSize()) {
@@ -306,10 +298,10 @@ fun ChannelListScreen(
                 }
             }
             Box(Modifier.size(48.dp).clip(CoveShapes.inset).clickable(onClick = ::openSavedMessages), contentAlignment = Alignment.Center) {
-                Icon(Icons.Outlined.Bookmark, contentDescription = com.cove.chat.ui.components.t("Saved Messages"), tint = c.textMuted)
+                Icon(CoveIcons.Bookmark, contentDescription = com.cove.chat.ui.components.t("Saved Messages"), tint = c.textMuted)
             }
             Box(Modifier.size(48.dp).clip(CoveShapes.inset).clickable(onClick = onOpenSettings), contentAlignment = Alignment.Center) {
-                Icon(Icons.Outlined.Settings, contentDescription = "Settings", tint = c.textMuted)
+                Icon(CoveIcons.Settings, contentDescription = "Settings", tint = c.textMuted)
             }
         }
     }

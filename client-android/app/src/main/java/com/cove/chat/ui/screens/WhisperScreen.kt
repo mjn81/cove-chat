@@ -1,6 +1,7 @@
 package com.cove.chat.ui.screens
 
 import com.cove.chat.ui.components.MessageText
+import com.cove.chat.ui.icons.CoveIcons
 import com.cove.chat.ui.components.chatBackgroundPattern
 import com.cove.chat.ui.components.SectionDivider
 import com.cove.chat.ui.components.CoveIconButton
@@ -44,22 +45,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Send
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.ChevronLeft
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.Image
-import androidx.compose.material.icons.outlined.LocalFireDepartment
-import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.Mic
-import androidx.compose.material.icons.outlined.MoreVert
-import androidx.compose.material.icons.outlined.MusicNote
-import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.Shield
-import androidx.compose.material.icons.outlined.Videocam
-import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Icon
@@ -299,12 +284,12 @@ private fun WhisperScreenContent(sessionId: String, onBack: () -> Unit) {
         Column(Modifier.fillMaxWidth().background(c.chatCanvas).statusBarsPadding()) {
             Row(Modifier.fillMaxWidth().height(56.dp).padding(end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(40.dp).clickable(onClick = onBack), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Outlined.ChevronLeft, "Back", tint = c.textPrimary, modifier = Modifier.size(26.dp).mirrorInRtl())
+                    Icon(CoveIcons.ChevronLeft, "Back", tint = c.textPrimary, modifier = Modifier.size(26.dp))
                 }
                 Box {
                     UserAvatar(session.peerId, size = 38.dp)
                     Box(Modifier.align(Alignment.BottomEnd).size(16.dp).clip(CircleShape).background(c.chatCanvas), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Outlined.Lock, null, tint = c.textPrimary, modifier = Modifier.size(10.dp))
+                        Icon(CoveIcons.Lock, null, tint = c.textPrimary, modifier = Modifier.size(10.dp))
                     }
                 }
                 Spacer(Modifier.width(10.dp))
@@ -317,12 +302,12 @@ private fun WhisperScreenContent(sessionId: String, onBack: () -> Unit) {
                 }
                 if (session.safetyNumber != null) {
                     CoveIconButton(
-                        if (session.verified) Icons.Outlined.VerifiedUser else Icons.Outlined.Shield, "Safety number", { showSafety = true },
+                        if (session.verified) CoveIcons.ShieldCheck else CoveIcons.Shield, "Safety number", { showSafety = true },
                         iconSize = 21.dp, tint = if (session.verified) MaterialTheme.colorScheme.primary else c.textMuted
                     )
                 }
                 Box {
-                    CoveIconButton(Icons.Outlined.MoreVert, "More", { menuOpen = true }, iconSize = 21.dp)
+                    CoveIconButton(CoveIcons.MoreVertical, "More", { menuOpen = true }, iconSize = 21.dp)
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }, containerColor = c.popover) {
                         if (live || session.status == WhisperStatus.Pending) CoveListRow("End session", compact = true, onClick = { menuOpen = false; confirmEnd = true }, titleColor = c.textPrimary, contentPadding = PaddingValues(Spacing.md))
                         CoveListRow("Burn chat", compact = true, onClick = { menuOpen = false; confirmBurn = true }, titleColor = MaterialTheme.colorScheme.error, contentPadding = PaddingValues(Spacing.md))
@@ -334,12 +319,12 @@ private fun WhisperScreenContent(sessionId: String, onBack: () -> Unit) {
 
         Box(Modifier.weight(1f).fillMaxWidth()) {
             if (session.status == WhisperStatus.Pending) {
-                WhisperStateScreen(Icons.Outlined.Lock, pulse = true, message = "Waiting for ${session.peerName} to accept…") {
+                WhisperStateScreen(CoveIcons.Lock, pulse = true, message = "Waiting for ${session.peerName} to accept…") {
                     CoveButton("Cancel request", { manager.close(sessionId); onBack() }, variant = ButtonVariant.Outline, size = ButtonSize.Md, contentColor = MaterialTheme.colorScheme.error)
                 }
             } else if (session.status == WhisperStatus.Burned || (ended && session.messages.isEmpty())) {
                 WhisperStateScreen(
-                    if (session.status == WhisperStatus.Burned) Icons.Outlined.LocalFireDepartment else Icons.Outlined.Lock,
+                    if (session.status == WhisperStatus.Burned) CoveIcons.Flame else CoveIcons.Lock,
                     pulse = false, message = session.endedReason ?: "This Whisper has ended."
                 ) {
                     WhisperPrimaryButton("Close") { manager.forget(sessionId); onBack() }
@@ -393,10 +378,10 @@ private fun WhisperScreenContent(sessionId: String, onBack: () -> Unit) {
     if (sheetOpen) {
         AttachmentSheet(
             listOf(
-                AttachAction(Icons.Outlined.Image, "Photo or Video") { pickMedia.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo)) },
-                AttachAction(Icons.Outlined.MusicNote, "Audio") { pickAudio.launch("audio/*") },
-                AttachAction(Icons.Outlined.Description, "Document / File") { pickFile.launch("*/*") },
-                AttachAction(Icons.Outlined.Videocam, "Video message") { showVideoRecorder = true }
+                AttachAction(CoveIcons.Image, "Photo or Video") { pickMedia.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo)) },
+                AttachAction(CoveIcons.Music, "Audio") { pickAudio.launch("audio/*") },
+                AttachAction(CoveIcons.FileText, "Document / File") { pickFile.launch("*/*") },
+                AttachAction(CoveIcons.Video, "Video message") { showVideoRecorder = true }
             ),
             container = CoveWhisperPopover, accent = CoveWhisperPrimary, labelColor = CoveWhisperPrimary, onDismiss = { sheetOpen = false }
         )
@@ -422,7 +407,7 @@ private fun WhisperScreenContent(sessionId: String, onBack: () -> Unit) {
             }
             if (session.verified) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Outlined.VerifiedUser, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
+                    Icon(CoveIcons.ShieldCheck, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
                     Text("Verified", color = MaterialTheme.colorScheme.primary, style = CoveType.label)
                 }
@@ -487,7 +472,7 @@ private fun WhisperRow(m: WhisperMessage, mine: Boolean, author: String, avatarI
             val exp = m.expiresAt
             if (exp != null) {
                 Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Outlined.Schedule, null, tint = c.textMuted, modifier = Modifier.size(11.dp))
+                    Icon(CoveIcons.Clock, null, tint = c.textMuted, modifier = Modifier.size(11.dp))
                     Spacer(Modifier.width(3.dp))
                     Text(formatRemaining(exp - now), color = c.textMuted, fontSize = CoveType.caption.fontSize)
                 }
@@ -507,7 +492,7 @@ private fun WhisperNotice(peerName: String, persists: Boolean) {
     val c = CoveTheme.extendedColors
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 32.dp, bottom = 16.dp)) {
         Box(Modifier.size(64.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)), contentAlignment = Alignment.Center) {
-            Icon(Icons.Outlined.Lock, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(30.dp))
+            Icon(CoveIcons.Lock, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(30.dp))
         }
         Spacer(Modifier.height(12.dp))
         androidx.compose.material3.Text(peerName, color = c.textPrimary, fontSize = 28.sp, fontWeight = FontWeight.Bold, lineHeight = 34.sp)

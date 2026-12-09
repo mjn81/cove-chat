@@ -1,6 +1,7 @@
 package com.cove.chat.ui.screens
 
 import android.widget.Toast
+import com.cove.chat.ui.icons.CoveIcons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -11,12 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.background
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Devices
-import androidx.compose.material.icons.outlined.Language
-import androidx.compose.material.icons.outlined.Laptop
-import androidx.compose.material.icons.outlined.Smartphone
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -49,10 +44,10 @@ import java.time.Instant
 
 /** Icon that best matches where the session runs. */
 private fun deviceIcon(s: SessionInfo): ImageVector = when {
-    s.platform == "Android" || s.platform == "iOS" -> Icons.Outlined.Smartphone
-    s.appName.contains("Desktop", ignoreCase = true) -> Icons.Outlined.Laptop
-    s.platform.isNotBlank() -> Icons.Outlined.Language
-    else -> Icons.Outlined.Devices
+    s.platform == "Android" || s.platform == "iOS" -> CoveIcons.Smartphone
+    s.appName.contains("Desktop", ignoreCase = true) -> CoveIcons.Laptop
+    s.platform.isNotBlank() -> CoveIcons.Globe
+    else -> CoveIcons.Devices
 }
 
 /** "Online now", "5 min ago", "3 h ago", "2 d ago" for an RFC 3339 timestamp; clock skew never goes negative. */
@@ -123,7 +118,11 @@ fun DevicesPage() {
         }
 
         if (list != null && others.isEmpty()) {
-            EmptyState(title = "No other devices", message = "You're only signed in here.", icon = Icons.Outlined.Devices)
+            EmptyState(
+                title = "Your devices hold the keys",
+                message = "Messages are encrypted on this device. Add another device to read them there too.",
+                doodle = com.cove.chat.ui.doodles.Doodle.EncryptedDevices
+            )
         }
 
         if (others.isNotEmpty()) {
@@ -134,7 +133,7 @@ fun DevicesPage() {
                         title = s.deviceName.ifBlank { "Unknown device" },
                         subtitle = listOf(details(s), com.cove.chat.ui.components.t(activeAgo(s.lastActiveAt))).filter { it.isNotBlank() }.joinToString(" · "),
                         leading = { Icon(deviceIcon(s), null, tint = c.textMuted, modifier = Modifier.size(22.dp)) },
-                        trailing = { CoveIconButton(Icons.Outlined.Close, "Terminate session", { pending = s }) },
+                        trailing = { CoveIconButton(CoveIcons.Close, "Terminate session", { pending = s }) },
                         contentPadding = PaddingValues(horizontal = Spacing.lg, vertical = Spacing.md)
                     )
                 }

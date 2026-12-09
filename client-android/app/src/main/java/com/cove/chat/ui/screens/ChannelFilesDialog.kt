@@ -1,6 +1,7 @@
 package com.cove.chat.ui.screens
 
 import android.graphics.BitmapFactory
+import com.cove.chat.ui.icons.CoveIcons
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -20,15 +21,6 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.outlined.ChatBubbleOutline
-import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.FolderZip
-import androidx.compose.material.icons.outlined.Image
-import androidx.compose.material.icons.outlined.InsertDriveFile
-import androidx.compose.material.icons.outlined.MusicNote
-import androidx.compose.material.icons.outlined.Videocam
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -267,7 +259,10 @@ private fun LazyListScope.filesFooter(sf: SharedFilesState) {
     item(key = "shared-footer") {
         val c = CoveTheme.extendedColors
         Column(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            if (!sf.loading && sf.shown.isEmpty() && !sf.failed) Text("No files here yet.", color = c.textMuted, fontSize = CoveType.label.fontSize)
+            if (!sf.loading && sf.shown.isEmpty() && !sf.failed) com.cove.chat.ui.components.EmptyState(
+                title = "No files here yet.", message = "Files, voice notes and media shared in this chat show up here.",
+                doodle = com.cove.chat.ui.doodles.Doodle.NoFiles, modifier = Modifier.padding(vertical = 0.dp)
+            )
             if (sf.failed) Text("Couldn't load the files.", color = c.textMuted, fontSize = CoveType.label.fontSize)
             if (sf.cursor != null) CoveButton("Load more", { sf.load(reset = false) }, variant = ButtonVariant.Ghost, size = ButtonSize.Sm, loading = sf.loading)
         }
@@ -294,7 +289,9 @@ private fun LazyListScope.linkItems(sf: SharedFilesState) {
         Column(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             if (sf.linkScanning) Text("Scanning messages…", color = c.textMuted, fontSize = CoveType.label.fontSize)
             if (sf.linkFailed) Text("Couldn't load the files.", color = c.textMuted, fontSize = CoveType.label.fontSize)
-            if (!sf.linkScanning && !sf.linkFailed && sf.links.isEmpty()) Text("No links shared in this chat yet.", color = c.textMuted, fontSize = CoveType.label.fontSize)
+            if (!sf.linkScanning && !sf.linkFailed && sf.links.isEmpty()) com.cove.chat.ui.components.EmptyState(
+                title = "No links shared in this chat yet.", doodle = com.cove.chat.ui.doodles.Doodle.NoFiles, modifier = Modifier.padding(vertical = 0.dp)
+            )
             if (!sf.linkScanning && !sf.linkComplete && !sf.linkFailed) {
                 CoveButton("Scan older messages", { sf.linkRun++ }, variant = ButtonVariant.Ghost, size = ButtonSize.Sm)
             }
@@ -330,12 +327,12 @@ private fun FileListRow(r: SharedFileRow, onClick: () -> Unit) {
 private fun iconAndTint(kind: FileIconKind): Pair<ImageVector, Color> {
     val c = CoveTheme.extendedColors
     return when (kind) {
-        FileIconKind.Document -> Icons.Outlined.Description to MaterialTheme.colorScheme.primary
-        FileIconKind.Archive -> Icons.Outlined.FolderZip to c.warning
-        FileIconKind.Audio -> Icons.Outlined.MusicNote to c.success
-        FileIconKind.Video -> Icons.Outlined.Videocam to c.statusDnd
-        FileIconKind.Image -> Icons.Outlined.Image to c.statusIdle
-        FileIconKind.Generic -> Icons.Outlined.InsertDriveFile to c.textMuted
+        FileIconKind.Document -> CoveIcons.FileText to MaterialTheme.colorScheme.primary
+        FileIconKind.Archive -> CoveIcons.FolderZip to c.warning
+        FileIconKind.Audio -> CoveIcons.Music to c.success
+        FileIconKind.Video -> CoveIcons.Video to c.statusDnd
+        FileIconKind.Image -> CoveIcons.Image to c.statusIdle
+        FileIconKind.Generic -> CoveIcons.File to c.textMuted
     }
 }
 
@@ -354,7 +351,7 @@ private fun LinkListRow(r: LinkRow, uriHandler: UriHandler, onJump: ((String) ->
             Text(linkTitle(r.message.text, r.url, r.domain), color = c.textPrimary, fontSize = CoveType.body.fontSize, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(r.domain, color = c.textMuted, fontSize = CoveType.caption.fontSize, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        if (onJump != null) CoveIconButton(Icons.Outlined.ChatBubbleOutline, "Jump to message", { onJump(r.message.id) }, size = 40.dp, iconSize = 18.dp)
+        if (onJump != null) CoveIconButton(CoveIcons.Chat, "Jump to message", { onJump(r.message.id) }, size = 40.dp, iconSize = 18.dp)
     }
 }
 
@@ -374,7 +371,7 @@ private fun MediaTile(channelId: String, row: SharedFileRow, onClick: () -> Unit
                 .background(Color.Black.copy(alpha = 0.55f)).padding(horizontal = 5.dp, vertical = 2.dp))
         if (row.isVideo) {
             Box(Modifier.size(28.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.55f)), contentAlignment = Alignment.Center) {
-                Icon(Icons.Filled.PlayArrow, null, tint = Color.White, modifier = Modifier.size(18.dp))
+                Icon(CoveIcons.PlayFilled, null, tint = Color.White, modifier = Modifier.size(18.dp))
             }
             row.duration?.let { d ->
                 Text(formatDuration(d), color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Medium,

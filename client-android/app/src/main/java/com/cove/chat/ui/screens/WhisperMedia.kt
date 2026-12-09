@@ -1,6 +1,7 @@
 package com.cove.chat.ui.screens
 
 import android.content.Context
+import com.cove.chat.ui.icons.CoveIcons
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -22,10 +23,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.Pause
-import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -124,7 +121,7 @@ fun WhisperFileBubble(m: WhisperMessage, mine: Boolean) {
             Box(Modifier.widthIn(max = 260.dp).clip(CoveShapes.md).background(bg).clickable { openWhisperFile(context, m) }, contentAlignment = Alignment.Center) {
                 thumb?.let { Image(it.asImageBitmap(), null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxWidth()) } ?: Spacer(Modifier.size(width = 200.dp, height = 120.dp))
                 Box(Modifier.size(52.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.55f)), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Outlined.PlayArrow, "Play video", tint = Color.White, modifier = Modifier.size(30.dp))
+                    Icon(CoveIcons.Play, "Play video", tint = Color.White, modifier = Modifier.size(30.dp))
                 }
                 f.duration?.let { Text(mmss(it), color = Color.White, fontSize = CoveType.caption.fontSize, modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp)) }
             }
@@ -137,7 +134,7 @@ fun WhisperFileBubble(m: WhisperMessage, mine: Boolean) {
 private fun FileRow(m: WhisperMessage, fg: Color, bg: Color, onClick: () -> Unit) {
     val f = m.file ?: return
     Row(Modifier.clip(CoveShapes.md).background(bg).clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(Icons.Outlined.Description, null, tint = fg, modifier = Modifier.size(28.dp))
+        Icon(CoveIcons.FileText, null, tint = fg, modifier = Modifier.size(28.dp))
         Spacer(Modifier.width(10.dp))
         Column(Modifier.widthIn(max = 200.dp)) {
             Text(f.name, color = fg, fontSize = CoveType.body.fontSize, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
@@ -174,7 +171,7 @@ private fun WhisperVoice(m: WhisperMessage, fg: Color, bg: Color) {
 
     Row(Modifier.clip(CoveShapes.md).background(bg).padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(40.dp).clip(CircleShape).background(fg.copy(alpha = 0.15f)).clickable { toggle() }, contentAlignment = Alignment.Center) {
-            Icon(if (playing) Icons.Outlined.Pause else Icons.Outlined.PlayArrow, if (playing) "Pause" else "Play voice message", tint = fg, modifier = Modifier.size(24.dp))
+            Icon(if (playing) CoveIcons.Pause else CoveIcons.Play, if (playing) "Pause" else "Play voice message", tint = fg, modifier = Modifier.size(24.dp))
         }
         Spacer(Modifier.width(10.dp))
         val peaks = f.waveform?.takeIf { it.isNotEmpty() } ?: List(40) { 30 }

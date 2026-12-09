@@ -275,9 +275,71 @@ function txtFor(shapes) {
 	return `${lines.join('\n')}\n`;
 }
 
-for (const [id, names] of Object.entries(THEMES)) {
+const stickersOnly = process.argv.includes('--stickers'); // no Lucide install needed
+for (const [id, names] of stickersOnly ? [] : Object.entries(THEMES)) {
 	const shapes = buildTheme(id, names);
 	writeFileSync(join(webOut, `${id}.svg`), svgFor(shapes));
 	writeFileSync(join(androidOut, `${id}.txt`), txtFor(shapes));
 	console.log(`${id}: ${shapes.length} shapes`);
+}
+
+// ---- sticker patterns (Recraft vectors) ------------------------------------------------------------------------
+//
+// cove, botanical, mythic, memphis, city, studio and science are not generated from Lucide: the web SVGs in
+// client-web/src/assets/patterns are the source (symbols in <defs>, placed with <use>, rendered as a luminance mask:
+// a white filled + stroked silhouette per sticker, with black paths cutting its details out). They are converted to
+// a flat text file for Android:
+//
+//   #viewbox W H
+//   #sym <id>
+//   P <fill> <stroke> <stroke width>|<path data>     fill/stroke: w white, k black (cuts the details out), n none
+//   #use <id> a b c d e f              one placement; the matrix already includes the symbol's own translate
+
+const STICKERS = ['cove', 'botanical', 'mythic', 'memphis', 'city', 'studio', 'science'];
+
+const mul = (p, q) => [
+	p[0] * q[0] + p[2] * q[1], p[1] * q[0] + p[3] * q[1],
+	p[0] * q[2] + p[2] * q[3], p[1] * q[2] + p[3] * q[3],
+	p[0] * q[4] + p[2] * q[5] + p[4], p[1] * q[4] + p[3] * q[5] + p[5],
+];
+
+function useMatrix(t) {
+	const m = /translate\(([-\d.e]+) ([-\d.e]+)\) rotate\(([-\d.e]+)\) scale\(([-\d.e]+) ([-\d.e]+)\)/.exec(t);
+	if (!m) throw new Error(`unsupported transform: ${t}`);
+	const [tx, ty, deg, sx, sy] = m.slice(1).map(Number);
+	const r = (deg * Math.PI) / 180;
+	const c = Math.cos(r);
+	const s = Math.sin(r);
+	return mul([1, 0, 0, 1, tx, ty], mul([c, s, -s, c, 0, 0], [sx, 0, 0, sy, 0, 0]));
+}
+
+function stickerTxt(svg) {
+	const out = ['#viewbox 1440 2960'];
+	const syms = new Map();
+	for (const g of svg.matchAll(/<g id="([^"]+)" transform="translate\(([-\d.e]+) ([-\d.e]+)\)">([\s\S]*?)<\/g>/g)) {
+		const [, id, gx, gy, body] = g;
+		const paths = [...body.matchAll(/<path\s+(?:([^>]*?)\s+)?d="([^"]+)"\/>/g)];
+		const lines = [];
+		for (let [, attrs, d] of paths) {
+			attrs = attrs ?? '';
+			const fill = /fill="([^"]+)"/.exec(attrs)?.[1];
+			const stroke = /stroke="([^"]+)"/.exec(attrs)?.[1];
+			const sw = /stroke-width="([\d.]+)"/.exec(attrs)?.[1] ?? '0';
+			const code = (c) => (c === '#000' ? 'k' : c === 'none' || c === undefined ? 'n' : 'w');
+			// No fill attribute: the group's white fill is inherited; no stroke attribute: no stroke.
+			lines.push(`P ${fill === undefined ? 'w' : code(fill)} ${stroke === undefined ? 'n' : code(stroke)} ${sw}|${d}`);
+		}
+		syms.set(id, [+gx, +gy]);
+		out.push(`#sym ${id}`, ...lines);
+	}
+	for (const u of svg.matchAll(/<use href="#([^"]+)" transform="([^"]+)"\/>/g)) {
+		const [gx, gy] = syms.get(u[1]);
+		out.push(`#use ${u[1]} ${mul(useMatrix(u[2]), [1, 0, 0, 1, gx, gy]).map((n) => Math.round(n * 10000) / 10000).join(' ')}`);
+	}
+	return `${out.join('\n')}\n`;
+}
+
+for (const id of STICKERS) {
+	writeFileSync(join(androidOut, `${id}.txt`), stickerTxt(readFileSync(join(webOut, `${id}.svg`), 'utf8')));
+	console.log(`${id}: sticker pattern`);
 }

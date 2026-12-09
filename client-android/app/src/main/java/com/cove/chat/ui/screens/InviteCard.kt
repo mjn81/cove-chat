@@ -1,6 +1,7 @@
 package com.cove.chat.ui.screens
 
 import com.cove.chat.ui.components.t
+import com.cove.chat.ui.icons.CoveIcons
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -17,8 +18,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -187,7 +186,7 @@ fun FriendPickerDialog(inviteBody: String, onDismiss: () -> Unit) {
                             contentPadding = PaddingValues(vertical = Spacing.xs),
                             onClick = { if (u.id in picked) picked.remove(u.id) else picked.add(u.id) },
                             leading = { UserAvatar(u.id, size = 36.dp, avatarId = u.avatarId) },
-                            trailing = { if (u.id in picked) Icon(Icons.Outlined.Check, "Selected", tint = MaterialTheme.colorScheme.primary) }
+                            trailing = { if (u.id in picked) Icon(CoveIcons.Check, "Selected", tint = MaterialTheme.colorScheme.primary) }
                         )
                     }
                 }

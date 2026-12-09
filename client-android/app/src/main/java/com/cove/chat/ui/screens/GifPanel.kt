@@ -1,6 +1,7 @@
 package com.cove.chat.ui.screens
 
 import android.graphics.BitmapFactory
+import com.cove.chat.ui.icons.CoveIcons
 import android.graphics.ImageDecoder
 import android.graphics.drawable.AnimatedImageDrawable
 import android.graphics.drawable.Drawable
@@ -32,10 +33,6 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.PlayArrow
-import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -230,7 +227,7 @@ fun GifTab(info: GifInfo?, onGif: (GifResult) -> Unit) {
             Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp).height(40.dp).clip(CircleShape).background(c.card).border(1.dp, com.cove.chat.ui.components.FieldStyle.rest(c), CircleShape).padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(Icons.Outlined.Search, null, tint = c.textMuted, modifier = Modifier.size(18.dp))
+            Icon(CoveIcons.Search, null, tint = c.textMuted, modifier = Modifier.size(18.dp))
             Box(Modifier.weight(1f).padding(horizontal = 8.dp), contentAlignment = Alignment.CenterStart) {
                 if (query.isEmpty()) Text("Search GIFs", color = c.textMuted, fontSize = 14.sp)
                 BasicTextField(
@@ -239,7 +236,7 @@ fun GifTab(info: GifInfo?, onGif: (GifResult) -> Unit) {
                 )
             }
             if (query.isNotEmpty()) Box(Modifier.size(32.dp).clickable { query = "" }.semantics { contentDescription = t("Clear search"); role = Role.Button }, contentAlignment = Alignment.Center) {
-                Icon(Icons.Outlined.Close, null, tint = c.textMuted, modifier = Modifier.size(16.dp))
+                Icon(CoveIcons.Close, null, tint = c.textMuted, modifier = Modifier.size(16.dp))
             }
         }
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
@@ -320,7 +317,7 @@ fun GifBubble(channelId: String, meta: FileMeta, keyVersion: Int) {
                     contentAlignment = Alignment.Center,
                 ) {
                     if (!playing) Box(Modifier.size(48.dp).clip(CircleShape).background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.55f)), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Outlined.PlayArrow, null, tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(28.dp))
+                        Icon(CoveIcons.Play, null, tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(28.dp))
                     }
                 }
             }

@@ -94,11 +94,11 @@ fun bubbleFill(c: CoveExtendedColors, own: Boolean): Color = if (own) c.messageO
 fun bubbleText(c: CoveExtendedColors, own: Boolean): Color = if (own) c.messageOwnForeground else c.messageIncomingForeground
 
 /**
- * Time and ticks of a bubble: own ones are the own-message text colour at about 70% on light themes and in full on dark
+ * Time and ticks of a bubble: own ones are the own-message text colour at about 80% on light themes and in full on dark
  * ones (85% fails 4.5:1 there, see the web reaction-contrast test); incoming ones use the muted colour.
  */
 fun bubbleMetaColor(c: CoveExtendedColors, own: Boolean): Color =
-    if (!own) c.textMuted else if (c.dark) c.messageOwnForeground else c.messageOwnForeground.copy(alpha = 0.7f)
+    if (!own) c.textMuted else if (c.dark) c.messageOwnForeground else c.messageOwnForeground.copy(alpha = 0.8f)
 
 /** Telegram's tiny shadow, `0 1px 2px`: #72727240 light, #1010109c dark. */
 fun bubbleShadow(c: CoveExtendedColors): Color = if (c.dark) Color(0x9C101010) else Color(0x40727272)
@@ -142,18 +142,16 @@ data class BubbleShape(val own: Boolean, val grouped: Boolean, val tail: Boolean
 }
 
 /**
- * Telegram's curved tail (Web A `MessageAppendix.tsx`; the 9x18 path in dp). [RIGHT] is the one on the physical right of
- * a bubble (flat edge at x = 0, curving out and down), [LEFT] its mirror. Built once.
+ * The smooth curved tail of the last bubble of a sender's block (web `BubbleTail.tsx`, same path): the bubble's square
+ * bottom corner sweeps out in one concave curve into a small hook. Drawn for the physical right side, x = 0 is the
+ * bubble's edge (the flat edge starts 1 unit inside it so no seam shows) and y = 16 its bottom edge; the left side
+ * mirrors it. A 12 x 16 box, in dp. Built once.
  */
 object BubbleTailPaths {
-    private const val RIGHT_D = "M6 17H0V0c.193 2.84.876 5.767 2.05 8.782.904 2.325 2.446 4.485 4.625 6.48A1 1 0 016 17z"
-    private const val LEFT_D = "M3 17h6V0c-.193 2.84-.876 5.767-2.05 8.782-.904 2.325-2.446 4.485-4.625 6.48A1 1 0 003 17z"
-    val RIGHT: Path by lazy { PathParser().parsePathString(RIGHT_D).toPath() }
-    val LEFT: Path by lazy { PathParser().parsePathString(LEFT_D).toPath() }
-    const val HEIGHT = 18f
-    const val WIDTH = 9f
-    /** How far the straight edge sits inside the bubble, so no seam shows. */
-    const val OVERLAP = 1f
+    private const val SHAPE_D = "M-1 0H0C0.2 5.6 2.3 10.7 6.9 13.9C8.4 14.9 9.9 15.6 11.3 15.8C11.6 15.9 11.6 16 11.2 16H-1Z"
+    val SHAPE: Path by lazy { PathParser().parsePathString(SHAPE_D).toPath() }
+    const val HEIGHT = 16f
+    const val WIDTH = 12f
 }
 
 /**
@@ -165,9 +163,10 @@ fun Modifier.bubbleSurface(shape: BubbleShape, fill: Color, shadow: Color): Modi
     val path = Path().apply { addRoundRect((shape.createOutline(size, layoutDirection, this@drawWithCache) as Outline.Rounded).roundRect) }
     val d = density
     val right = BubbleGeometry.lineupRight(shape.own, layoutDirection)
-    val tail = if (shape.tail) (if (right) BubbleTailPaths.RIGHT else BubbleTailPaths.LEFT) else null
-    val tailX = if (right) size.width - BubbleTailPaths.OVERLAP * d else -(BubbleTailPaths.WIDTH - BubbleTailPaths.OVERLAP) * d
-    val tailY = size.height - (BubbleTailPaths.HEIGHT - 1f) * d
+    val tail = if (shape.tail) BubbleTailPaths.SHAPE else null
+    val tailX = if (right) size.width else 0f
+    val tailY = size.height - BubbleTailPaths.HEIGHT * d
+    val tailSx = if (right) d else -d
     val haze = shadow.copy(alpha = shadow.alpha * 0.5f)
     val edge = Stroke(width = 1.5f * d)
     onDrawBehind {
@@ -176,7 +175,7 @@ fun Modifier.bubbleSurface(shape: BubbleShape, fill: Color, shadow: Color): Modi
             drawPath(path, haze, style = edge)
         }
         drawPath(path, fill)
-        if (tail != null) withTransform({ translate(tailX, tailY); scale(d, d, Offset.Zero) }) {
+        if (tail != null) withTransform({ translate(tailX, tailY); scale(tailSx, d, Offset.Zero) }) {
             translate(0f, 1f) { drawPath(tail, haze) }
             drawPath(tail, fill)
         }

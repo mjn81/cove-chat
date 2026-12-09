@@ -13,7 +13,10 @@ data class LocalizedName(val en: String, val fa: String? = null, val ar: String?
 }
 
 /** The built-in chat doodle patterns; same ids as the web client and [com.cove.chat.ui.components.ChatBackgroundIds]. */
-val ChatPatternIds = listOf("animals", "space", "games", "sweets", "travel", "nature", "food", "music", "tech", "weather")
+val ChatPatternIds = listOf(
+    "animals", "space", "games", "sweets", "travel", "nature", "food", "music", "tech", "weather",
+    "cove", "botanical", "mythic", "memphis", "city", "studio", "science",
+)
 
 enum class ImageFit { Cover, Contain, Tile }
 

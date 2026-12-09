@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The bare Cove mark (branding/cove-mark.svg): terracotta speech bubble with two white waves, no background tile. -->
+<!-- The bare Cove mark (branding/cove-mark.svg): Harbour Blue speech bubble with two white waves, no background tile. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="64dp"
     android:height="64dp"
     android:viewportWidth="64"
     android:viewportHeight="64">
     <path
-        android:fillColor="#C4624A"
+        android:fillColor="#2E5E8C"
         android:pathData="M22,6H42C54,6 60,12 60,22V32C60,43 54,49 42,49H30L16,59V48.5C9,46 4,40 4,32V22C4,12 10,6 22,6z" />
     <path
         android:strokeColor="#FFFFFF"

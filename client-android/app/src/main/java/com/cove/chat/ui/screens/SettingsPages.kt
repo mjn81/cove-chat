@@ -2,8 +2,6 @@ package com.cove.chat.ui.screens
 
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
 import com.cove.chat.ui.theme.CoveShapes
 import androidx.compose.material3.MaterialTheme
 import com.cove.chat.ui.components.CoveChoiceList

@@ -1,6 +1,9 @@
 package com.cove.chat.ui.screens
 
 import com.cove.chat.ui.components.ButtonSize
+import com.cove.chat.ui.icons.CoveIcons
+import com.cove.chat.ui.components.chatCard
+import com.cove.chat.ui.components.wallpaperClearing
 import com.cove.chat.ui.components.ButtonVariant
 import com.cove.chat.ui.components.CoveButton
 import com.cove.chat.ui.theme.CoveShapes
@@ -36,8 +39,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.material.icons.automirrored.outlined.Forward
-import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -52,36 +53,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Reply
-import androidx.compose.material.icons.automirrored.outlined.Send
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.AlternateEmail
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.material.icons.outlined.Bookmark
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.Flag
-import androidx.compose.material.icons.outlined.PushPin
-import androidx.compose.material.icons.outlined.ChevronLeft
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.EmojiEmotions
-import androidx.compose.material.icons.outlined.Groups
-import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.PersonAdd
-import androidx.compose.material.icons.outlined.HowToReg
-import androidx.compose.material.icons.outlined.Mic
-import androidx.compose.material.icons.outlined.Phone
-import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.outlined.MoreVert
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.KeyboardArrowDown
-import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material.icons.outlined.Videocam
 import androidx.compose.material3.Icon
 import com.cove.chat.ui.components.Text
 import com.cove.chat.ui.components.MessageText
@@ -635,6 +609,13 @@ fun ChatScreen(
     val names = channel?.memberNames ?: emptyMap()
     fun nameOf(id: String) = if (id == me) app.preferencesManager.username ?: "You" else names[id] ?: "Unknown"
     val isDm = channel?.isDirectMessage == true
+    var peerBlocked by remember(channelId) { mutableStateOf(false) }
+    // A direct chat with someone the user blocked keeps the composer bar but cannot send (re-read after the profile closes).
+    LaunchedEffect(channelId, isDm, showProfile) {
+        val peer = channel?.takeIf { it.isDirectMessage }?.members?.firstOrNull { it != me }
+        if (peer != null) app.apiClient.getRelationships().onSuccess { rels -> peerBlocked = rels.any { it.type == "blocked" && it.toUserId == peer } }
+        else peerBlocked = false
+    }
     // Your private Saved Messages chat: no members, invite, rename, call or delete; only Clear history.
     val isSaved = channel?.isSaved == true
     var savedMenuOpen by remember { mutableStateOf(false) }
@@ -646,7 +627,8 @@ fun ChatScreen(
     val typingText = TypingLogic.summary(typerIds.map { names[it] })
     val appStarted = rememberIsStarted()
     LaunchedEffect(appStarted) { if (!appStarted) drafts.flushAll() }
-    val composerShown = channel?.isSystemChat != true && editing == null
+    val restriction = ComposerRestriction.of(channel?.isSystemChat == true, peerBlocked)
+    val composerShown = restriction == null && editing == null
     val typingSender = remember(channelId) { TypingLogic.Sender({ System.currentTimeMillis() }, { app.preferencesManager.sendTypingIndicators }) }
     LaunchedEffect(input, appStarted, composerShown) {
         when (typingSender.onTextChanged(input, appStarted && composerShown)) {
@@ -1044,7 +1026,7 @@ fun ChatScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(Modifier.size(48.dp).clip(CircleShape).clickable(onClick = onBack), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Outlined.ChevronLeft, "Back", tint = c.textPrimary, modifier = Modifier.size(26.dp).mirrorInRtl())
+                    Icon(CoveIcons.ChevronLeft, "Back", tint = c.textPrimary, modifier = Modifier.size(26.dp))
                 }
                 // Avatar + title open the profile (person for a DM, group profile otherwise), like the web header.
                 Row(Modifier.weight(1f).fillMaxHeight().clickable(enabled = !isSaved) { showProfile = true }, verticalAlignment = Alignment.CenterVertically) {
@@ -1068,10 +1050,10 @@ fun ChatScreen(
                     if (!isDm && !isSaved) Text("${channel?.members?.size ?: 0} members", color = c.textMuted, fontSize = CoveType.caption.fontSize, lineHeight = 1.2.em, maxLines = 1)
                 }
                 }
-                CoveIconButton(Icons.Outlined.Search, "Search", { searching = true }, size = 48.dp, iconSize = 22.dp)
+                CoveIconButton(CoveIcons.Search, "Search", { searching = true }, size = 48.dp, iconSize = 22.dp)
                 val botPeer = channel?.takeIf { it.isDirectMessage }?.members?.firstOrNull { it != me }?.takeIf { channel?.memberBots?.get(it) == true }
                 if (botPeer != null) Box {
-                    CoveIconButton(Icons.Outlined.MoreVert, "Bot chat options", { botMenuOpen = true }, size = 48.dp, iconSize = 21.dp)
+                    CoveIconButton(CoveIcons.MoreVertical, "Bot chat options", { botMenuOpen = true }, size = 48.dp, iconSize = 21.dp)
                     DropdownMenu(expanded = botMenuOpen, onDismissRequest = { botMenuOpen = false }) {
                         DropdownMenuItem(text = { Text(if (chatMuted) "Unmute" else "Mute…") }, onClick = { botMenuOpen = false; if (chatMuted) saveMute(null, unmute = true) else muteSheet = true })
                         DropdownMenuItem(text = { Text("Export chat") }, onClick = { botMenuOpen = false; showExport = true })
@@ -1082,7 +1064,7 @@ fun ChatScreen(
                 }
                 // Every other chat (channel or direct message) has one overflow item: Export chat.
                 if (botPeer == null && !isSaved && channel != null) Box {
-                    CoveIconButton(Icons.Outlined.MoreVert, "Chat options", { exportMenuOpen = true }, size = 48.dp, iconSize = 21.dp)
+                    CoveIconButton(CoveIcons.MoreVertical, "Chat options", { exportMenuOpen = true }, size = 48.dp, iconSize = 21.dp)
                     DropdownMenu(expanded = exportMenuOpen, onDismissRequest = { exportMenuOpen = false }) {
                         DropdownMenuItem(text = { Text(if (chatMuted) "Unmute" else "Mute…") }, onClick = { exportMenuOpen = false; if (chatMuted) saveMute(null, unmute = true) else muteSheet = true })
                         DropdownMenuItem(text = { Text("Export chat") }, onClick = { exportMenuOpen = false; showExport = true })
@@ -1090,7 +1072,7 @@ fun ChatScreen(
                 }
                 // Saved Messages offers nothing but Clear history (no members, invite, rename, calls or delete).
                 if (isSaved) Box {
-                    CoveIconButton(Icons.Outlined.MoreVert, "Saved Messages options", { savedMenuOpen = true }, size = 48.dp, iconSize = 21.dp)
+                    CoveIconButton(CoveIcons.MoreVertical, "Saved Messages options", { savedMenuOpen = true }, size = 48.dp, iconSize = 21.dp)
                     DropdownMenu(expanded = savedMenuOpen, onDismissRequest = { savedMenuOpen = false }) {
                         DropdownMenuItem(text = { Text("Clear history") }, onClick = { savedMenuOpen = false; botConfirm = "clear" })
                     }
@@ -1216,7 +1198,7 @@ fun ChatScreen(
                     pinEvents[m.id]?.forEach { p -> PinEventLine(nameOf(p.pinnedBy)) { jumpTo(p.messageId) } }
                 }
             }
-            item(key = "welcome") { if (isSaved) SavedEmptyState() else WelcomeHeader(title, isDm) }
+            item(key = "welcome") { if (isSaved) SavedEmptyState() else WelcomeHeader(title, isDm, channel?.members?.firstOrNull { it != me }, channel?.memberAvatars) }
         }
 
         // Jump to the first unread message while its divider is outside the view.
@@ -1240,7 +1222,7 @@ fun ChatScreen(
                     Modifier.padding(top = 6.dp).size(44.dp).clip(CircleShape).background(c.card).border(1.dp, c.border, CircleShape)
                         .clickable { scope.launch { listState.animateScrollToItem(0); newCount = 0 } },
                     contentAlignment = Alignment.Center
-                ) { Icon(Icons.Outlined.KeyboardArrowDown, "Scroll to latest", tint = c.textPrimary, modifier = Modifier.size(26.dp)) }
+                ) { Icon(CoveIcons.ChevronDown, "Scroll to latest", tint = c.textPrimary, modifier = Modifier.size(26.dp)) }
                 if (newCount > 0) com.cove.chat.ui.components.CoveBadge(newCount)
             }
         }
@@ -1262,7 +1244,7 @@ fun ChatScreen(
                             }
                         },
                     contentAlignment = Alignment.Center
-                ) { Icon(Icons.Outlined.AlternateEmail, null, tint = MENTION_ROW_COLOR, modifier = Modifier.size(24.dp)) }
+                ) { Icon(CoveIcons.AtSign, null, tint = MENTION_ROW_COLOR, modifier = Modifier.size(24.dp)) }
                 if (mentionCount > 0) com.cove.chat.ui.components.CoveBadge(mentionCount)
             }
         }
@@ -1270,23 +1252,23 @@ fun ChatScreen(
             // Long-press sheet: quick reactions on top, then every action that fits this one message.
             val live = messages.firstOrNull { it.id == t.id } ?: t
             val acts = selectionActions(listOf(SelectedMessage(t.senderId, t.type)), isAdmin = myRole >= 10)
-            val icons = Icons.Outlined
+            val icons = CoveIcons
             val sheetActions = buildList {
-                add(MessageSheetAction(Icons.AutoMirrored.Outlined.Reply, "Reply") { replyTo = t; editing = null; selectedIds = emptySet() })
-                if (acts.canForward) add(MessageSheetAction(Icons.AutoMirrored.Outlined.Forward, "Forward") { forwardMsgs = listOf(t) })
-                if (acts.canCopy) add(MessageSheetAction(icons.ContentCopy, "Copy") {
+                add(MessageSheetAction(CoveIcons.Reply, "Reply") { replyTo = t; editing = null; selectedIds = emptySet() })
+                if (acts.canForward) add(MessageSheetAction(CoveIcons.Forward, "Forward") { forwardMsgs = listOf(t) })
+                if (acts.canCopy) add(MessageSheetAction(icons.Copy, "Copy") {
                     (context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager)
                         .setPrimaryClip(android.content.ClipData.newPlainText("message", bodyOf(t)))
                     toast("Copied")
                 })
                 if (canPinHere) {
                     val pinned = pins.any { it.messageId == t.id }
-                    add(MessageSheetAction(icons.PushPin, if (pinned) "Unpin" else "Pin") { setPinned(t, !pinned) })
+                    add(MessageSheetAction(icons.Pin, if (pinned) "Unpin" else "Pin") { setPinned(t, !pinned) })
                 }
                 if (!isSaved && acts.canSave) add(MessageSheetAction(icons.Bookmark, "Save") { saveToSaved(listOf(t)) })
                 if (acts.canEdit(me)) add(MessageSheetAction(icons.Edit, "Edit") { editing = t; replyTo = null; input = bodyOf(t); selectedIds = emptySet() })
                 add(MessageSheetAction(icons.CheckCircle, "Select") { selectedIds = toggleSelected(selectedIds, t.id) })
-                if (acts.canDelete(me)) add(MessageSheetAction(icons.Delete, "Delete", destructive = true) { deleteFromSheet = true; selectedIds = setOf(t.id); confirmDelete = true })
+                if (acts.canDelete(me)) add(MessageSheetAction(icons.Trash, "Delete", destructive = true) { deleteFromSheet = true; selectedIds = setOf(t.id); confirmDelete = true })
                 if (com.cove.chat.data.model.ReportLogic.canReportMessage(t, me, channel)) add(MessageSheetAction(icons.Flag, "Report", destructive = true) { reportTarget = t })
             }
             MessageActionSheet(
@@ -1346,13 +1328,8 @@ fun ChatScreen(
             }
         }
 
-        if (channel?.isSystemChat == true) {
-            androidx.compose.foundation.layout.Box(
-                Modifier.fillMaxWidth().background(CoveTheme.extendedColors.card).navigationBarsPadding().padding(16.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text("This is an automated account. Replies aren't delivered.", color = CoveTheme.extendedColors.textMuted, fontSize = CoveType.label.fontSize)
-            }
+        if (restriction != null) {
+            ComposerNotice(restriction)
         } else if (keyboardView.showMenu && activeKeyboard != null) {
             // The bot's action menu REPLACES the composer's input area until the user switches back to typing.
             ActionMenu(
@@ -1592,9 +1569,10 @@ internal fun DaySeparator(label: String) {
         Text(
             label, color = if (bubbles) c.textPrimary.copy(alpha = 0.7f) else c.textMuted, fontSize = CoveType.caption.fontSize, fontWeight = FontWeight.SemiBold,
             modifier = Modifier
-                .clip(CircleShape)
-                .background(if (bubbles) c.card.copy(alpha = 0.7f) else c.chatCanvas)
-                .border(1.dp, if (bubbles) c.border.copy(alpha = 0.4f) else hairline, CircleShape)
+                .then(
+                    if (bubbles) Modifier.chatCard(CircleShape)
+                    else Modifier.clip(CircleShape).background(c.chatCanvas).border(1.dp, hairline, CircleShape)
+                )
                 .padding(horizontal = 12.dp, vertical = 2.dp)
         )
     }
@@ -1604,38 +1582,39 @@ internal fun DaySeparator(label: String) {
 @Composable
 private fun SavedEmptyState() {
     val c = CoveTheme.extendedColors
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 48.dp, bottom = 16.dp)) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 24.dp, bottom = 16.dp).introCard(), horizontalAlignment = Alignment.CenterHorizontally) {
         com.cove.chat.ui.components.SavedAvatar(64.dp)
         Spacer(Modifier.height(12.dp))
-        Text("Save messages here", color = c.textPrimary, fontSize = 28.sp, fontWeight = FontWeight.Bold, lineHeight = 34.sp)
+        Text("Save messages here", color = c.textPrimary, fontSize = 28.sp, fontWeight = FontWeight.Bold, lineHeight = 34.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         Spacer(Modifier.height(6.dp))
-        Text("Forward or save messages, files and notes here. Only you can see them.", color = c.textMuted, fontSize = CoveType.body.fontSize)
-        Spacer(Modifier.height(24.dp))
-        SectionDivider()
+        Text("Forward or save messages, files and notes here. Only you can see them.", color = c.textMuted, fontSize = CoveType.body.fontSize, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 
+/** The "beginning of this chat" block: the wallpaper fades out in a soft clearing behind it so the text reads on the clean base. */
+@Composable
+private fun Modifier.introCard(): Modifier =
+    this.wallpaperClearing().padding(horizontal = 24.dp, vertical = 32.dp)
+
 /** Start-of-conversation banner ("Welcome to #general!"). */
 @Composable
-private fun WelcomeHeader(title: String, isDm: Boolean) {
+private fun WelcomeHeader(title: String, isDm: Boolean, peerId: String?, avatars: Map<String, String>?) {
     val c = CoveTheme.extendedColors
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 48.dp, bottom = 16.dp)) {
-        Box(Modifier.size(64.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)), contentAlignment = Alignment.Center) {
-            Text(if (isDm) "@" else "#", color = MaterialTheme.colorScheme.primary, fontSize = 30.sp, fontWeight = FontWeight.Medium)
-        }
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 24.dp, bottom = 16.dp).introCard(), horizontalAlignment = Alignment.CenterHorizontally) {
+        // Like the web: a direct chat starts with the other person's avatar, a channel with the welcome illustration.
+        if (isDm && peerId != null) UserAvatar(peerId, size = 80.dp, avatarId = avatars?.get(peerId))
+        else if (!isDm) com.cove.chat.ui.doodles.DoodleImage(com.cove.chat.ui.doodles.Doodle.ChannelWelcome, paper = c.card, modifier = Modifier.width(176.dp))
         Spacer(Modifier.height(12.dp))
         Text(
             if (isDm) title else "Welcome to #$title!",
-            color = c.textPrimary, fontSize = 28.sp, fontWeight = FontWeight.Bold, lineHeight = 34.sp
+            color = c.textPrimary, fontSize = 28.sp, fontWeight = FontWeight.Bold, lineHeight = 34.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
         Spacer(Modifier.height(6.dp))
         Text(
             if (isDm) "This is the beginning of your direct message history with $title."
             else "This is the start of the #$title channel.",
-            color = c.textMuted, fontSize = CoveType.body.fontSize
+            color = c.textMuted, fontSize = CoveType.body.fontSize, textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
-        Spacer(Modifier.height(24.dp))
-        SectionDivider()
     }
 }
 
@@ -1861,7 +1840,7 @@ private fun MessageRow(
                 .fillMaxWidth()
                 .offset { androidx.compose.ui.unit.IntOffset(swipe.floatValue.toInt(), 0) }
                 .combinedClickable(onClick = onTap, onLongClick = onLongPress)
-                .padding(start = 8.dp, end = 8.dp, top = if (grouped) 3.dp else 7.dp, bottom = 3.dp)
+                .padding(start = 14.dp, end = 14.dp, top = if (grouped) 3.dp else 7.dp, bottom = 3.dp) // 14dp: the 12dp tail hangs outside the bubble and must stay on screen
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
                 if (selecting) Box(Modifier.width(34.dp).padding(start = 4.dp, bottom = 6.dp)) { SelectCheck(selected) }
@@ -2053,7 +2032,7 @@ private fun SelectCheck(selected: Boolean, modifier: Modifier = Modifier) {
             .border(2.dp, if (selected) primary else c.textMuted, CircleShape),
         contentAlignment = Alignment.Center
     ) {
-        if (selected) Icon(Icons.Outlined.Check, "Selected", tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(16.dp))
+        if (selected) Icon(CoveIcons.Check, "Selected", tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(16.dp))
     }
 }
 
@@ -2077,16 +2056,16 @@ private fun SelectionBar(
 ) {
     val c = CoveTheme.extendedColors
     Row(Modifier.fillMaxWidth().height(56.dp).padding(end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        CoveIconButton(Icons.Outlined.Close, "Cancel selection", onClose, size = 48.dp, iconSize = 24.dp)
+        CoveIconButton(CoveIcons.Close, "Cancel selection", onClose, size = 48.dp, iconSize = 24.dp)
         Text(
             if (count == 1) "1 selected" else "$count selected", color = c.textPrimary, fontSize = CoveType.body.fontSize,
             fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f).padding(start = 4.dp)
         )
-        if (actions.canReply) CoveIconButton(Icons.AutoMirrored.Outlined.Reply, "Reply", onReply, iconSize = 21.dp)
-        if (actions.canEdit(me)) CoveIconButton(Icons.Outlined.Edit, "Edit", onEdit, iconSize = 21.dp)
-        if (actions.canCopy) CoveIconButton(Icons.Outlined.ContentCopy, "Copy", onCopy, iconSize = 21.dp)
-        if (actions.canForward) CoveIconButton(Icons.AutoMirrored.Outlined.Forward, "Forward", onForward, iconSize = 21.dp)
-        if (onSave != null && actions.canSave) CoveIconButton(Icons.Outlined.Bookmark, "Save", onSave, iconSize = 21.dp)
-        if (actions.canDelete(me)) CoveIconButton(Icons.Outlined.Delete, "Delete", onDelete, iconSize = 21.dp, tint = MaterialTheme.colorScheme.error)
+        if (actions.canReply) CoveIconButton(CoveIcons.Reply, "Reply", onReply, iconSize = 21.dp)
+        if (actions.canEdit(me)) CoveIconButton(CoveIcons.Edit, "Edit", onEdit, iconSize = 21.dp)
+        if (actions.canCopy) CoveIconButton(CoveIcons.Copy, "Copy", onCopy, iconSize = 21.dp)
+        if (actions.canForward) CoveIconButton(CoveIcons.Forward, "Forward", onForward, iconSize = 21.dp)
+        if (onSave != null && actions.canSave) CoveIconButton(CoveIcons.Bookmark, "Save", onSave, iconSize = 21.dp)
+        if (actions.canDelete(me)) CoveIconButton(CoveIcons.Trash, "Delete", onDelete, iconSize = 21.dp, tint = MaterialTheme.colorScheme.error)
     }
 }

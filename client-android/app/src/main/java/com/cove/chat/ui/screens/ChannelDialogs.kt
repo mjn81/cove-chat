@@ -1,6 +1,7 @@
 package com.cove.chat.ui.screens
 
 import com.cove.chat.ui.theme.CoveType
+import com.cove.chat.ui.icons.CoveIcons
 import com.cove.chat.ui.components.ButtonVariant
 import com.cove.chat.ui.components.ButtonSize
 import com.cove.chat.ui.components.CoveDialog
@@ -20,7 +21,6 @@ import com.cove.chat.ui.components.ChannelAvatar
 import com.cove.chat.data.remote.AvatarCache
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -46,13 +46,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material3.Icon
-import androidx.compose.material.icons.outlined.ChevronRight
 import com.cove.chat.ui.components.mirrorInRtl
-import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
@@ -334,8 +329,8 @@ fun ChannelSettingsDialog(
                 title = "Shared media and files",
                 onClick = { showFiles = true },
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = Spacing.md, vertical = Spacing.md),
-                leading = { Icon(Icons.Outlined.Folder, null, tint = c.textMuted, modifier = Modifier.size(22.dp)) },
-                trailing = { Icon(Icons.Outlined.ChevronRight, null, tint = c.textMuted, modifier = Modifier.size(20.dp).mirrorInRtl()) }
+                leading = { Icon(CoveIcons.Folder, null, tint = c.textMuted, modifier = Modifier.size(22.dp)) },
+                trailing = { Icon(CoveIcons.ChevronRight, null, tint = c.textMuted, modifier = Modifier.size(20.dp)) }
             )
             if (showFiles) ChannelFilesDialog(channel, onDismiss = { showFiles = false }, onJump = onJumpToMessage?.let { jump -> { id -> showFiles = false; jump(id) } })
             if (isAdmin) {
@@ -423,7 +418,7 @@ fun ChannelSettingsDialog(
                         onClick = { pickAddress(target) },
                         leading = {
                             if (lookingUp) CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(20.dp))
-                            else Icon(Icons.Outlined.Public, null, tint = c.textMuted, modifier = Modifier.size(20.dp))
+                            else Icon(CoveIcons.Globe, null, tint = c.textMuted, modifier = Modifier.size(20.dp))
                         }
                     )
                 }
@@ -433,7 +428,7 @@ fun ChannelSettingsDialog(
                         titleBadge = if (u.isRemote) ({ RemoteBadge(u.domain) }) else null,
                         contentPadding = PaddingValues(vertical = Spacing.xs),
                         leading = { UserAvatar(u.id, size = 28.dp, avatarId = u.avatarId) },
-                        trailing = { CoveIconButton(Icons.Outlined.Close, "Remove", { selected.remove(u.id) }, size = 32.dp, iconSize = 16.dp) }
+                        trailing = { CoveIconButton(CoveIcons.Close, "Remove", { selected.remove(u.id) }, size = 32.dp, iconSize = 16.dp) }
                     )
                 }
                 results.filter { it.id !in selected }.forEach { u ->
@@ -442,7 +437,7 @@ fun ChannelSettingsDialog(
                         contentPadding = PaddingValues(vertical = Spacing.xs),
                         onClick = { selected[u.id] = u },
                         leading = { UserAvatar(u.id, size = 32.dp, avatarId = u.avatarId) },
-                        trailing = { Icon(Icons.Outlined.Add, "Select", tint = c.textMuted, modifier = Modifier.size(20.dp)) }
+                        trailing = { Icon(CoveIcons.Plus, "Select", tint = c.textMuted, modifier = Modifier.size(20.dp)) }
                     )
                 }
                 if (selected.isNotEmpty()) {
