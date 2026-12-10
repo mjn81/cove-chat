@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io/fs"
 	"strings"
 	"time"
 
@@ -121,6 +122,75 @@ func (s *Store) BackfillFileMessages(kek []byte) (int, error) {
 		}
 	}
 	return linked, s.db.SetKey(keyFilesBackfilled, true)
+}
+
+// BlobDeleter removes the stored bytes of a file. The file storage backends implement it.
+type BlobDeleter interface {
+	Delete(path string) error
+}
+
+// SetBlobDeleter makes the store remove a file's stored bytes together with its record whenever it deletes the
+// message, channel or account that owned the file. Without it only the records go.
+func (s *Store) SetBlobDeleter(d BlobDeleter) { s.blobs.Store(&d) }
+
+// dropFile removes one file: the stored bytes first (a missing blob is fine), then the record, so a failure leaves
+// the record to retry from. Problems are logged: cleanup must never fail the delete that triggered it.
+func (s *Store) dropFile(f *models.File) {
+	if p := s.blobs.Load(); p != nil && f.StoragePath != "" {
+		if err := (*p).Delete(f.StoragePath); err != nil && !errors.Is(err, fs.ErrNotExist) {
+			logger.Warnf("store: could not delete the stored bytes of file %s: %v (left in place)", f.ID, err)
+			return
+		}
+	}
+	if err := s.db.DeleteFile(f.ID); err != nil {
+		logger.Warnf("store: could not delete the record of file %s: %v", f.ID, err)
+	}
+}
+
+// uploadLead is how long before its message was sent a file can have been uploaded: the longest an upload plus the
+// send can plausibly take. It bounds the search for a message's file.
+const uploadLead = 24 * time.Hour
+
+// dropMessageFiles deletes the file a file, voice or video message carries.
+func (s *Store) dropMessageFiles(channelID, messageID string) {
+	if s.blobs.Load() == nil {
+		return
+	}
+	msg, err := s.db.GetMessage(channelID, messageID)
+	if err != nil || !IsFileMessage(msg.Type) {
+		return
+	}
+	var found []*models.File
+	err = s.db.ScanChannelFiles(channelID, true, "", func(_ string, f *models.File) (bool, error) {
+		if f.MessageID == messageID {
+			found = append(found, f)
+			return false, nil
+		}
+		return f.UploadedAt.Before(msg.SentAt.Add(-uploadLead)), nil // newest first: nothing older can be this one's
+	})
+	if err != nil {
+		logger.Warnf("store: could not look up the files of message %s: %v", messageID, err)
+	}
+	for _, f := range found {
+		s.dropFile(f)
+	}
+}
+
+// dropChannelFiles deletes every file uploaded to a channel, sent or not.
+func (s *Store) dropChannelFiles(channelID string) {
+	if s.blobs.Load() == nil {
+		return
+	}
+	var all []*models.File
+	if err := s.db.ScanChannelFiles(channelID, false, "", func(_ string, f *models.File) (bool, error) {
+		all = append(all, f)
+		return false, nil
+	}); err != nil {
+		logger.Warnf("store: could not list the files of channel %s: %v", channelID, err)
+	}
+	for _, f := range all {
+		s.dropFile(f)
+	}
 }
 
 // ChannelFilePage is one page of a channel's files.

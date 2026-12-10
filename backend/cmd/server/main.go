@@ -225,6 +225,8 @@ func main() {
 	if err != nil {
 		logger.Fatalf("File storage failed: %v", err)
 	}
+	// Deleting a message, channel or account also deletes the stored files it carried.
+	dataStore.SetBlobDeleter(blobStorage)
 
 	// Buffered: the admin "delete server" action sends SIGTERM here too.
 	quit := make(chan os.Signal, 2)

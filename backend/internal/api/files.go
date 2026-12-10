@@ -345,10 +345,19 @@ func (h *Handler) DownloadFile(w http.ResponseWriter, r *http.Request) {
 
 	rs, info, err := h.Storage.OpenSeeker(f.StoragePath)
 	if err != nil {
+		if errors.Is(err, storage.ErrNotExist) {
+			// The record is there but the object is gone (deleted from the bucket by hand, say).
+			writeError(w, http.StatusNotFound, "apiErrors.file_not_found")
+			return
+		}
 		writeInternal(w, "open file "+f.ID, err, "apiErrors.file_open_failed")
 		return
 	}
 	defer rs.Close()
+	// Files are fetched with the member's bearer token, so a shared cache must never keep them. The browser may reuse
+	// its copy after revalidating with the ETag, which keeps seeking in a video cheap.
+	w.Header().Set("Cache-Control", "private, no-cache")
+	w.Header().Set("Accept-Ranges", "bytes")
 	if info.ETag != "" {
 		w.Header().Set("ETag", info.ETag)
 	}

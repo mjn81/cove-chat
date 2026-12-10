@@ -18,6 +18,7 @@ import (
 	"cove/backend/internal/logger"
 	"cove/backend/internal/models"
 	"cove/backend/internal/packs"
+	"cove/backend/internal/storage"
 	"cove/backend/internal/store"
 )
 
@@ -700,6 +701,10 @@ func (h *Handler) GetPackItemFile(w http.ResponseWriter, r *http.Request) {
 	}
 	rs, _, err := h.Storage.OpenSeeker(f.StoragePath)
 	if err != nil {
+		if errors.Is(err, storage.ErrNotExist) {
+			packNotFound(w)
+			return
+		}
 		writeInternal(w, "pack item file: open "+f.ID, err, "Could not load the image")
 		return
 	}

@@ -42,15 +42,19 @@ access_key = ""       # or COVE_S3_ACCESS_KEY
 secret_key = ""       # or COVE_S3_SECRET_KEY
 use_ssl = true
 prefix = "cove/"
+addressing = "auto"   # auto | path | virtual
 presign_downloads = false
+public_endpoint = ""  # where browsers reach the bucket, for presigned links
 sse = ""              # "" | "AES256"
 ```
 
+Step-by-step setup for AWS S3, MinIO, Cloudflare R2, Backblaze B2, Wasabi and Garage, with the permissions the key needs, is in [S3 file storage](/docs/self-hosting/s3-storage/).
+
 The full list of keys is in the [configuration reference](/docs/configuration/reference/).
 
-Secrets can come from the environment, which overrides the file: `COVE_DATABASE_DSN`, `COVE_S3_ACCESS_KEY`, `COVE_S3_SECRET_KEY`. Cove never logs a DSN, a password or a key.
+Secrets can come from the environment, which overrides the file: `COVE_DATABASE_DSN`, `COVE_S3_ACCESS_KEY`, `COVE_S3_SECRET_KEY` (and `COVE_S3_ENDPOINT`, `COVE_S3_BUCKET`, `COVE_S3_REGION`). Cove never logs a DSN, a password or a key.
 
-At start-up Cove checks the settings and refuses to start with a clear message on a bad driver, a missing DSN, an unreachable database or a bucket that does not exist (it never creates the bucket). It also refuses to start when the configured database is **empty but the other backend holds Cove data**, which is what happens if you change `driver` without migrating; the message prints the migrate command. The admin overview shows which database and storage the server runs on, and `/readyz` checks both.
+At start-up Cove checks the settings and refuses to start with a clear message on a bad driver, a missing DSN, an unreachable database, or a bucket that does not exist, is unreachable or cannot be written to (it never creates the bucket). It also refuses to start when the configured database is **empty but the other backend holds Cove data**, which is what happens if you change `driver` without migrating; the message prints the migrate command. The admin overview shows which database and storage the server runs on, and `/readyz` checks both.
 
 ## Encryption
 
@@ -61,7 +65,8 @@ At start-up Cove checks the settings and refuses to start with a clear message o
 ## S3 details
 
 - Objects are named `<prefix><id>` (a random file ID); user-supplied names are never used.
-- With `presign_downloads = false` Cove streams files itself and supports Range and conditional requests. With `true`, a member who passes the usual session and channel-membership check is redirected to a presigned link valid for five minutes; the redirect is never cached. The clients must be able to reach the endpoint.
+- With `presign_downloads = false` Cove streams files itself and supports Range and conditional requests. With `true`, a member who passes the usual session and channel-membership check is redirected to a presigned link valid for five minutes; the redirect is never cached. The clients must be able to reach the endpoint (set `public_endpoint` when they use another address than Cove) and the bucket must allow your app's origin with CORS.
+- Deleting a message, channel or account deletes the stored files it carried.
 - Video transcoding uses a temporary local copy; nothing temporary is shared between servers.
 
 ## Migrating an existing server

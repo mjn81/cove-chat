@@ -188,7 +188,8 @@ Default: `"us-east-1"` (commented out in the example; optional)
 
 Default: `""` (commented out in the example; optional)
 
-The keys can come from COVE_S3_ACCESS_KEY and COVE_S3_SECRET_KEY instead, which override these.
+The keys can come from COVE_S3_ACCESS_KEY and COVE_S3_SECRET_KEY instead, which override these (as do
+COVE_S3_ENDPOINT, COVE_S3_BUCKET and COVE_S3_REGION). Setup guide: docs/self-hosting/s3-storage.
 
 ### `storage.s3.secret_key`
 
@@ -204,12 +205,25 @@ Default: `"cove/"` (commented out in the example; optional)
 
 Objects are stored as "<prefix><id>".
 
+### `storage.s3.addressing`
+
+Default: `"auto"` (commented out in the example; optional)
+
+How the bucket appears in request URLs: "auto" (AWS: bucket.host, everything else: host/bucket), "path" or "virtual".
+
 ### `storage.s3.presign_downloads`
 
 Default: `false` (commented out in the example; optional)
 
 Redirect downloads to a presigned link valid for 5 minutes (after the usual membership check) instead of streaming
-them through the server. The clients must be able to reach the endpoint.
+them through the server. The clients must be able to reach the endpoint, and the bucket must allow your app's origin
+with CORS.
+
+### `storage.s3.public_endpoint`
+
+Default: `""` (commented out in the example; optional)
+
+Where browsers reach the service when that differs from `endpoint` (presigned links only; needs `region`).
 
 ### `storage.s3.sse`
 

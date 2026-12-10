@@ -223,21 +223,23 @@ func MigrateFiles(c *config.Config, to string, log func(format string, args ...a
 	}
 
 	err = src.List(func(id string, size int64) error {
-		sum, err := hashOf(src, id)
-		if err != nil {
-			return fmt.Errorf("read %s: %w", id, err)
-		}
+		// A copy that is already there with the same size is compared by content; anything else is (re)copied.
 		if info, err := dst.Stat(id); err == nil && info.Size == size {
-			if have, err := hashOf(dst, id); err == nil && have == sum {
+			want, err := hashOf(src, id)
+			if err != nil {
+				return fmt.Errorf("read %s: %w", id, err)
+			}
+			if have, err := hashOf(dst, id); err == nil && have == want {
 				res.AlreadyThere++
 				return nil
 			}
 		}
 		rc, err := src.Open(id)
 		if err != nil {
-			return err
+			return fmt.Errorf("read %s: %w", id, err)
 		}
-		_, n, err := dst.Save(id, rc)
+		h := sha256.New() // the source is read once: the hash is taken on its way to the target
+		_, n, err := dst.Save(id, io.TeeReader(rc, h))
 		_ = rc.Close()
 		if err != nil {
 			return fmt.Errorf("copy %s: %w", id, err)
@@ -245,6 +247,8 @@ func MigrateFiles(c *config.Config, to string, log func(format string, args ...a
 		if n != size {
 			return fmt.Errorf("verification failed for %s: %d bytes copied, %d in the source", id, n, size)
 		}
+		var sum [sha256.Size]byte
+		copy(sum[:], h.Sum(nil))
 		got, err := hashOf(dst, id)
 		if err != nil || got != sum {
 			return fmt.Errorf("verification failed for %s: the copy's SHA-256 does not match the source", id)
