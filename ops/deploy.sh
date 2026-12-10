@@ -18,8 +18,11 @@ override=()
 [ -f docker-compose.override.yml ] && override=(-f docker-compose.override.yml)
 compose() { docker compose --env-file "$dir/.env" -f docker-compose.yml "${override[@]}" "$@"; }
 export INSTANCE="$instance"
+# .last-good holds the images that were really running when the last deploy was healthy, one full reference per line
+# (server first, then web), so a rollback starts exactly those even after an image was renamed. Older servers have a
+# file with only a tag; that case is handled in rollback() below.
 last_good_file="$dir/.last-good"
-previous="$(cat "$last_good_file" 2>/dev/null || true)"
+previous="$(head -n1 "$last_good_file" 2>/dev/null || true)"
 
 healthy() {
   for _ in $(seq 1 30); do
@@ -27,6 +30,35 @@ healthy() {
     sleep 4
   done
   return 1
+}
+
+# Start the previous deploy again. $previous is "repo/name:tag" (current format) or just "tag" (written before the
+# images were renamed from cove-server/cove-webclient to covechat-server/covechat-webclient: only the old names have
+# that tag on this machine, unless the instance's .env picks its own images).
+rollback() {
+  local server_ref web_ref server_image web_image rtag
+  server_ref="$previous"
+  web_ref="$(sed -n 2p "$last_good_file" 2>/dev/null || true)"
+  case "$server_ref" in
+    */*:*)
+      rtag="${server_ref##*:}"
+      server_image="${server_ref%:*}"
+      web_image=""
+      [ -n "$web_ref" ] && web_image="${web_ref%:*}"
+      ;;
+    *)
+      rtag="$server_ref"
+      server_image=""
+      web_image=""
+      if [ -z "${SERVER_IMAGE:-}" ] && ! grep -q '^SERVER_IMAGE=' "$dir/.env"; then server_image="ghcr.io/cove-suite/cove-server"; fi
+      if [ -z "${WEB_IMAGE:-}" ] && ! grep -q '^WEB_IMAGE=' "$dir/.env"; then web_image="ghcr.io/cove-suite/cove-webclient"; fi
+      ;;
+  esac
+  # Only set what is known; an empty value would hide the default of docker-compose.yml.
+  local env_args=("TAG=$rtag")
+  [ -n "$server_image" ] && env_args+=("SERVER_IMAGE=$server_image")
+  [ -n "$web_image" ] && env_args+=("WEB_IMAGE=$web_image")
+  env "${env_args[@]}" docker compose --env-file "$dir/.env" -f docker-compose.yml "${override[@]}" up -d --remove-orphans
 }
 
 echo "Deploying $instance at $tag (previous: ${previous:-none})"
@@ -38,7 +70,13 @@ TAG="$tag" compose pull
 TAG="$tag" compose up -d --remove-orphans
 
 if healthy; then
-  echo "$tag" > "$last_good_file"
+  # The images the containers really run (full references), not just the tag: see rollback().
+  if { docker inspect -f '{{.Config.Image}}' "cove-$instance-server" && docker inspect -f '{{.Config.Image}}' "cove-$instance-web"; } > "$last_good_file.tmp"; then
+    mv "$last_good_file.tmp" "$last_good_file"
+  else
+    rm -f "$last_good_file.tmp"
+    echo "$tag" > "$last_good_file"
+  fi
   echo "OK: $instance is healthy on $tag"
   exit 0
 fi
@@ -46,7 +84,7 @@ fi
 echo "Health check failed on $tag"
 if [ -n "$previous" ]; then
   echo "Rolling back to $previous"
-  TAG="$previous" compose up -d --remove-orphans
+  rollback
   healthy && echo "Rolled back to $previous" || echo "Rollback is also unhealthy: check 'docker logs cove-$instance-server'"
 fi
 exit 1

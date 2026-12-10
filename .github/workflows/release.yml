@@ -245,7 +245,10 @@ jobs:
 
   publish:
     needs: [prepare, server, desktop, android, docker]
-    if: needs.prepare.outputs.publish == 'true'
+    # Runs even when a desktop build did not finish (the macOS runner queue sometimes gives no runner and the job is
+    # cancelled after ~15 minutes). The server, Android and Docker builds are required; the desktop zips that exist
+    # are attached, the release says which are missing, and "Re-run failed jobs" builds the rest and re-runs this job.
+    if: ${{ always() && needs.prepare.result == 'success' && needs.prepare.outputs.publish == 'true' && needs.server.result == 'success' && needs.android.result == 'success' && needs.docker.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -259,6 +262,23 @@ jobs:
           merge-multiple: true
           # Only our own artifacts: build-push-action also uploads *.dockerbuild records that break the download.
           pattern: "{server,android,desktop-*}"
+      - name: Check that there are files to attach
+        env:
+          DESKTOP_RESULT: ${{ needs.desktop.result }}
+        run: |
+          count="$(find assets -maxdepth 1 -type f | wc -l)"
+          if [ "$count" -eq 0 ]; then
+            echo "::error::No build produced any file; the release stays a draft."
+            exit 1
+          fi
+          missing=""
+          for a in cove-desktop-windows-amd64.zip cove-desktop-mac-universal.zip cove-desktop-linux-amd64.zip; do
+            [ -f "assets/$a" ] || missing="$missing $a"
+          done
+          if [ -n "$missing" ]; then
+            echo "::warning::Desktop builds missing from this release (desktop job: $DESKTOP_RESULT):$missing. Re-run the failed jobs to add them."
+            echo "Missing desktop builds:$missing (desktop job: $DESKTOP_RESULT). Re-run failed jobs to add them." >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Checksums
         working-directory: assets
         run: sha256sum * > SHA256SUMS
@@ -270,14 +290,26 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PRERELEASE: ${{ needs.prepare.outputs.rc }}
         run: |
+          # release-please creates the release as a draft (release-please-config.json), so it is not public, and
+          # never "Latest", until the files are on it. A release that already went out stays as it is, files are
+          # only added to it.
           if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" assets/* --repo "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create "$GITHUB_REF_NAME" assets/* --repo "$GITHUB_REPOSITORY" \
+            gh release create "$GITHUB_REF_NAME" assets/* --repo "$GITHUB_REPOSITORY" --draft \
               --title "Cove ${GITHUB_REF_NAME#v}" --generate-notes
           fi
-          # Only -rc builds are pre-releases; every other version, 0.x included, is a full release.
-          gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --prerelease="$PRERELEASE"
+          n="$(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets | length')"
+          if [ "$n" -eq 0 ]; then
+            echo "::error::The release has no files; it stays a draft."
+            exit 1
+          fi
+          # Only -rc builds are pre-releases; every other version, 0.x included, is a full release and the latest one.
+          if [ "$PRERELEASE" = true ]; then
+            gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false --prerelease=true
+          else
+            gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false --prerelease=false --latest
+          fi
       - name: Rebuild the website so its download links point at this release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

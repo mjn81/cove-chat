@@ -286,5 +286,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Fail if any job failed or was cancelled
+        # The macOS desktop job waits for a hosted macOS runner, and now and then GitHub gives none: the job is then
+        # cancelled after about 15 minutes without ever running. That says nothing about the code and would keep the
+        # gate red until someone re-runs the job, so a cancelled desktop job is a warning, not a failure. A desktop
+        # job that ran and failed still fails the gate, and so does any other job that failed or was cancelled.
         run: |
-          echo '${{ toJSON(needs) }}' | jq -e 'all(.[]; .result == "success" or .result == "skipped")'
+          needs='${{ toJSON(needs) }}'
+          if [ "$(echo "$needs" | jq -r '.desktop.result')" = cancelled ]; then
+            echo "::warning::The macOS desktop job was cancelled (usually no macOS runner was available), so it did not check this change. Re-run it before merging a change under client-desktop/."
+            echo "The macOS desktop job was cancelled and did not run. Re-run it before merging a change under client-desktop/." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          echo "$needs" | jq -e 'with_entries(select(.key != "desktop")) | all(.[]; .result == "success" or .result == "skipped")'
+          echo "$needs" | jq -e '.desktop.result | . == "success" or . == "skipped" or . == "cancelled"'
