@@ -4,5 +4,27 @@
 *.yaml text eol=lf
 VERSION text eol=lf
 
+# Source files are LF in the repository and in every checkout. On Windows (core.autocrlf=true) a CRLF working tree
+# made gofmt and golangci-lint report every Go file, and CRLF in a generated file showed up as a mass diff.
+*.go text eol=lf
+go.mod text eol=lf
+go.sum text eol=lf
+*.kt text eol=lf
+*.kts text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+*.cjs text eol=lf
+*.json text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+*.toml text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+# Batch files are stored with CRLF (gradlew.bat): leave them exactly as they are.
+*.bat -text
+*.cmd -text
+
 # Embedded emoji/sticker assets (make emoji/build): hashed into asset URLs, so never convert line endings.
 backend/internal/packs/assets/** -text
