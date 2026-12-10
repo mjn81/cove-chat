@@ -333,7 +333,12 @@ func TestSlowMode_ScheduledMessagesAreCheckedWhenSent(t *testing.T) {
 	}
 
 	// 3. An admin's scheduled message is never held back.
-	wsSend(t, ctx, wsDial(t, ctx, e.srv, e.ca), "message", chatBody(e.ch, "admin typed"))
+	// Wait until the server has stored the typed message: wsSend alone only queues the frame, and counting the
+	// messages below before it was handled made this test fail now and then on a busy machine.
+	cCA := wsDial(t, ctx, e.srv, e.ca)
+	wsSync(t, ctx, cCA)
+	wsSend(t, ctx, cCA, "message", chatBody(e.ch, "admin typed"))
+	wsSync(t, ctx, cCA)
 	schedule(e.ca, "admin scheduled")
 	if n := e.hub.SendDueScheduled(ctx, due); n != 1 {
 		t.Fatalf("handled %d", n)
