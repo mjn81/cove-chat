@@ -71,6 +71,7 @@ jobs:
               - 'VERSION'
               - 'client-web/package.json'
               - 'client-desktop/wails.json'
+              - 'backend/internal/version/embedded.txt'
               - 'scripts/sync-version.mjs'
 
   backend:
