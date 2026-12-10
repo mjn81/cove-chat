@@ -12,6 +12,30 @@
   "directional": false
  },
  {
+  "id": "align-center",
+  "origin": "hand",
+  "bytes": 630,
+  "directional": false
+ },
+ {
+  "id": "align-justify",
+  "origin": "hand",
+  "bytes": 616,
+  "directional": false
+ },
+ {
+  "id": "align-left",
+  "origin": "hand",
+  "bytes": 644,
+  "directional": false
+ },
+ {
+  "id": "align-right",
+  "origin": "hand",
+  "bytes": 633,
+  "directional": false
+ },
+ {
   "id": "archive",
   "origin": "sheet-3:1,0",
   "bytes": 982,
@@ -81,6 +105,12 @@
   "id": "bell-off",
   "origin": "hand",
   "bytes": 997,
+  "directional": false
+ },
+ {
+  "id": "bold",
+  "origin": "sheet-10:0,0",
+  "bytes": 813,
   "directional": false
  },
  {
@@ -207,6 +237,12 @@
   "id": "cloud-upload",
   "origin": "sheet-3:3,2",
   "bytes": 1046,
+  "directional": false
+ },
+ {
+  "id": "comment-plus",
+  "origin": "sheet-10:3,2",
+  "bytes": 785,
   "directional": false
  },
  {
@@ -432,6 +468,12 @@
   "directional": false
  },
  {
+  "id": "heading",
+  "origin": "sheet-10:1,2",
+  "bytes": 1000,
+  "directional": false
+ },
+ {
   "id": "headphone-off",
   "origin": "hand",
   "bytes": 1089,
@@ -474,9 +516,21 @@
   "directional": false
  },
  {
+  "id": "indent",
+  "origin": "sheet-10:3,3",
+  "bytes": 985,
+  "directional": true
+ },
+ {
   "id": "info",
   "origin": "sheet-3:0,2",
   "bytes": 592,
+  "directional": false
+ },
+ {
+  "id": "italic",
+  "origin": "sheet-10:0,1",
+  "bytes": 780,
   "directional": false
  },
  {
@@ -660,6 +714,12 @@
   "directional": false
  },
  {
+  "id": "outdent",
+  "origin": "sheet-10:3,3",
+  "bytes": 952,
+  "directional": true
+ },
+ {
   "id": "palette",
   "origin": "sheet-6:0,2",
   "bytes": 1133,
@@ -750,10 +810,22 @@
   "directional": false
  },
  {
+  "id": "quote",
+  "origin": "sheet-10:3,0",
+  "bytes": 929,
+  "directional": false
+ },
+ {
   "id": "ratio",
   "origin": "hand",
   "bytes": 866,
   "directional": false
+ },
+ {
+  "id": "redo",
+  "origin": "sheet-10:1,0",
+  "bytes": 914,
+  "directional": true
  },
  {
   "id": "refresh",
@@ -954,6 +1026,12 @@
   "directional": false
  },
  {
+  "id": "strikethrough",
+  "origin": "sheet-10:0,3",
+  "bytes": 1133,
+  "directional": false
+ },
+ {
   "id": "sun",
   "origin": "sheet-7:2,0",
   "bytes": 1175,
@@ -963,6 +1041,12 @@
   "id": "system-update",
   "origin": "hand",
   "bytes": 860,
+  "directional": false
+ },
+ {
+  "id": "table",
+  "origin": "hand",
+  "bytes": 879,
   "directional": false
  },
  {
@@ -1002,10 +1086,28 @@
   "directional": false
  },
  {
+  "id": "type",
+  "origin": "sheet-10:1,3",
+  "bytes": 462,
+  "directional": false
+ },
+ {
   "id": "unarchive",
   "origin": "sheet-3:1,1",
   "bytes": 1039,
   "directional": false
+ },
+ {
+  "id": "underline",
+  "origin": "sheet-10:0,2",
+  "bytes": 597,
+  "directional": false
+ },
+ {
+  "id": "undo",
+  "origin": "sheet-10:1,0",
+  "bytes": 887,
+  "directional": true
  },
  {
   "id": "upload",

@@ -13,6 +13,8 @@ All sheets are Recraft `recraftv4_1_vector`, 4x4 grids, black line art.
 - sheet-7: share, shield-check, shield-alert, signal, smartphone, (sparkles — blobs, redo), star, sticker, sun, timer, user-minus, user-plus, utensils, volume, volume-off, wand
 - sheet-8: wifi-off, zap, zoom-in, zoom-out, video-off, stop-share, poll, at-sign, ban, sports-ball, leaf, lightbulb, (eraser — came out as popsicle), theater, terminal, sound-wave
 - sheet-9: arrow-left, chevron-down, plus, minus, loader, repeat, refresh(alt), verified, admin, tag, music-file, file-download, file-upload, file-download(dup — meant system update), sticky-note, check-check
+- sheet-10 (text-editor set): bold, italic, underline, strikethrough, undo, (redo - wrong, duplicate undo), heading (H1), type (T), (align-left/center/right/justify - all four wrong, identical bullet lists), quote, table (3x3), comment-plus, indent. Replacements: redo = mirrored undo, outdent = mirrored indent, align-* hand-authored in hand.mjs, table hand-authored (sheet frame had a stray raised right border), B/I/U kept from the sheet (read fine at 16-20 px).
+
 
 ## Derived (no generation needed)
 arrows/chevrons in all directions (rotate arrow-left / chevron-down), forward (mirror reply), more-vertical (rotate more),

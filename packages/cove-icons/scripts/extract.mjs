@@ -97,7 +97,7 @@ export function cellsOf(n, gapY = 100, gapX = 170, merge = []) {
 }
 
 if (process.argv[1] && process.argv[1].endsWith('extract.mjs')) {
-  for (let n = 1; n <= 9; n++) {
+  for (let n = 1; n <= 10; n++) {
     const rows = cellsOf(n)
     console.log(`sheet-${n}`, rows.map((r) => r.length).join(','))
   }

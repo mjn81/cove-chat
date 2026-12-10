@@ -162,6 +162,19 @@ export const SHEET_ICONS = [
   ['file-upload', 9, 3, 0, { fit: 19 }],
   ['sticky-note', 9, 3, 2],
   ['chevrons-down', 9, 3, 3, { fit: 15 }],
+  // sheet 10 (editor set; row 1 col 1 and all of row 2 were wrong: redo is mirrored undo, align-* are in hand.mjs)
+  ['bold', 10, 0, 0],
+  ['italic', 10, 0, 1],
+  ['underline', 10, 0, 2],
+  ['strikethrough', 10, 0, 3],
+  ['undo', 10, 1, 0, { dir: true }],
+  ['redo', 10, 1, 0, { dir: true, flipX: true }],
+  ['heading', 10, 1, 2],
+  ['type', 10, 1, 3],
+  ['quote', 10, 3, 0],
+  ['comment-plus', 10, 3, 2],
+  ['indent', 10, 3, 3, { dir: true }],
+  ['outdent', 10, 3, 3, { dir: true, flipX: true }],
 ]
 
 // Per-icon stroke weight (px at 24) for icons whose small interiors would clog at the default 1.75.

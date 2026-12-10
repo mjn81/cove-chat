@@ -11,6 +11,23 @@ const ICON_DIR = path.join(path.dirname(req.resolve('lucide-react/package.json')
 
 /** Cove ids that no lucide-react export maps to (they came from Material): the closest Lucide icon, plus attribute overrides. */
 export const EXTRA = {
+  bold: { lucide: 'bold' },
+  italic: { lucide: 'italic' },
+  underline: { lucide: 'underline' },
+  strikethrough: { lucide: 'strikethrough' },
+  undo: { lucide: 'undo-2' },
+  redo: { lucide: 'redo-2' },
+  heading: { lucide: 'heading-1' },
+  type: { lucide: 'type' },
+  'align-left': { lucide: 'text-align-start' },
+  'align-center': { lucide: 'text-align-center' },
+  'align-right': { lucide: 'text-align-end' },
+  'align-justify': { lucide: 'text-align-justify' },
+  quote: { lucide: 'quote' },
+  table: { lucide: 'table' },
+  'comment-plus': { lucide: 'message-square-plus' },
+  indent: { lucide: 'indent-increase' },
+  outdent: { lucide: 'indent-decrease' },
   'arrow-right': { lucide: 'arrow-right' },
   attach: { lucide: 'paperclip' },
   'chevrons-down': { lucide: 'chevrons-down' },

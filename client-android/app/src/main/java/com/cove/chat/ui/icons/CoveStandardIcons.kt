@@ -59,6 +59,58 @@ object CoveStandardIcons {
         }
     }
 
+    val AlignCenter: ImageVector by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        coveStdIcon("AlignCenter") {
+            stdPath(filled = false) {
+                moveTo(21f, 5f)
+                horizontalLineTo(3f)
+                moveTo(17f, 12f)
+                horizontalLineTo(7f)
+                moveTo(19f, 19f)
+                horizontalLineTo(5f)
+            }
+        }
+    }
+
+    val AlignJustify: ImageVector by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        coveStdIcon("AlignJustify") {
+            stdPath(filled = false) {
+                moveTo(3f, 5f)
+                horizontalLineTo(21f)
+                moveTo(3f, 12f)
+                horizontalLineTo(21f)
+                moveTo(3f, 19f)
+                horizontalLineTo(21f)
+            }
+        }
+    }
+
+    val AlignLeft: ImageVector by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        coveStdIcon("AlignLeft") {
+            stdPath(filled = false) {
+                moveTo(21f, 5f)
+                horizontalLineTo(3f)
+                moveTo(15f, 12f)
+                horizontalLineTo(3f)
+                moveTo(17f, 19f)
+                horizontalLineTo(3f)
+            }
+        }
+    }
+
+    val AlignRight: ImageVector by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        coveStdIcon("AlignRight") {
+            stdPath(filled = false) {
+                moveTo(21f, 5f)
+                horizontalLineTo(3f)
+                moveTo(21f, 12f)
+                horizontalLineTo(9f)
+                moveTo(21f, 19f)
+                horizontalLineTo(7f)
+            }
+        }
+    }
+
     val Archive: ImageVector by lazy(LazyThreadSafetyMode.PUBLICATION) {
         coveStdIcon("Archive") {
             stdPath(filled = false) {
@@ -263,6 +315,24 @@ object CoveStandardIcons {
                 curveTo(10.509f, 1.781f, 12.877f, 1.665f, 14.829f, 2.709f)
                 curveTo(16.781f, 3.753f, 18f, 5.786f, 18f, 8f)
                 curveTo(18f, 10.687f, 18.77f, 12.653f, 19.707f, 14.05f)
+            }
+        }
+    }
+
+    val Bold: ImageVector by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        coveStdIcon("Bold") {
+            stdPath(filled = false) {
+                moveTo(6f, 12f)
+                horizontalLineTo(15f)
+                curveTo(17.209f, 12f, 19f, 13.791f, 19f, 16f)
+                curveTo(19f, 18.209f, 17.209f, 20f, 15f, 20f)
+                horizontalLineTo(7f)
+                curveTo(6.448f, 20f, 6f, 19.552f, 6f, 19f)
+                verticalLineTo(5f)
+                curveTo(6f, 4.448f, 6.448f, 4f, 7f, 4f)
+                horizontalLineTo(14f)
+                curveTo(16.209f, 4f, 18f, 5.791f, 18f, 8f)
+                curveTo(18f, 10.209f, 16.209f, 12f, 14f, 12f)
             }
         }
     }
@@ -619,6 +689,29 @@ object CoveStandardIcons {
                 moveTo(9f, 16f)
                 lineTo(12f, 13f)
                 lineTo(15f, 16f)
+            }
+        }
+    }
+
+    val CommentPlus: ImageVector by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        coveStdIcon("CommentPlus") {
+            stdPath(filled = false) {
+                moveTo(22f, 17f)
+                curveTo(22f, 18.105f, 21.105f, 19f, 20f, 19f)
+                horizontalLineTo(6.828f)
+                curveTo(6.298f, 19f, 5.789f, 19.211f, 5.414f, 19.586f)
+                lineTo(3.212f, 21.788f)
+                curveTo(3.009f, 21.991f, 2.704f, 22.052f, 2.438f, 21.942f)
+                curveTo(2.173f, 21.832f, 2f, 21.573f, 2f, 21.286f)
+                verticalLineTo(5f)
+                curveTo(2f, 3.895f, 2.895f, 3f, 4f, 3f)
+                horizontalLineTo(20f)
+                curveTo(21.105f, 3f, 22f, 3.895f, 22f, 5f)
+                close()
+                moveTo(12f, 8f)
+                verticalLineTo(14f)
+                moveTo(9f, 11f)
+                horizontalLineTo(15f)
             }
         }
     }
@@ -1485,6 +1578,22 @@ object CoveStandardIcons {
         }
     }
 
+    val Heading: ImageVector by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        coveStdIcon("Heading") {
+            stdPath(filled = false) {
+                moveTo(4f, 12f)
+                horizontalLineTo(12f)
+                moveTo(4f, 18f)
+                verticalLineTo(6f)
+                moveTo(12f, 18f)
+                verticalLineTo(6f)
+                moveTo(17f, 12f)
+                lineTo(20f, 10f)
+                verticalLineTo(18f)
+            }
+        }
+    }
+
     val HeadphoneOff: ImageVector by lazy(LazyThreadSafetyMode.PUBLICATION) {
         coveStdIcon("HeadphoneOff") {
             stdPath(filled = false) {
@@ -1663,6 +1772,22 @@ object CoveStandardIcons {
         }
     }
 
+    val Indent: ImageVector by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        coveStdIcon("Indent", autoMirror = true) {
+            stdPath(filled = false) {
+                moveTo(21f, 5f)
+                horizontalLineTo(11f)
+                moveTo(21f, 12f)
+                horizontalLineTo(11f)
+                moveTo(21f, 19f)
+                horizontalLineTo(11f)
+                moveTo(3f, 8f)
+                lineTo(7f, 12f)
+                lineTo(3f, 16f)
+            }
+        }
+    }
+
     val Info: ImageVector by lazy(LazyThreadSafetyMode.PUBLICATION) {
         coveStdIcon("Info") {
             stdPath(filled = false) {
@@ -1676,6 +1801,19 @@ object CoveStandardIcons {
                 verticalLineTo(12f)
                 moveTo(12f, 8f)
                 horizontalLineTo(12.01f)
+            }
+        }
+    }
+
+    val Italic: ImageVector by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        coveStdIcon("Italic") {
+            stdPath(filled = false) {
+                moveTo(19f, 4f)
+                lineTo(10f, 4f)
+                moveTo(14f, 20f)
+                lineTo(5f, 20f)
+                moveTo(15f, 4f)
+                lineTo(9f, 20f)
             }
         }
     }
@@ -2345,6 +2483,22 @@ object CoveStandardIcons {
         }
     }
 
+    val Outdent: ImageVector by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        coveStdIcon("Outdent", autoMirror = true) {
+            stdPath(filled = false) {
+                moveTo(21f, 5f)
+                horizontalLineTo(11f)
+                moveTo(21f, 12f)
+                horizontalLineTo(11f)
+                moveTo(21f, 19f)
+                horizontalLineTo(11f)
+                moveTo(7f, 8f)
+                lineTo(3f, 12f)
+                lineTo(7f, 16f)
+            }
+        }
+    }
+
     val Palette: ImageVector by lazy(LazyThreadSafetyMode.PUBLICATION) {
         coveStdIcon("Palette") {
             stdPath(filled = false) {
@@ -2696,6 +2850,41 @@ object CoveStandardIcons {
         }
     }
 
+    val Quote: ImageVector by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        coveStdIcon("Quote") {
+            stdPath(filled = false) {
+                moveTo(16f, 3f)
+                curveTo(14.895f, 3f, 14f, 3.895f, 14f, 5f)
+                verticalLineTo(11f)
+                curveTo(14f, 12.105f, 14.895f, 13f, 16f, 13f)
+                curveTo(16.552f, 13f, 17f, 13.448f, 17f, 14f)
+                verticalLineTo(15f)
+                curveTo(17f, 16.105f, 16.105f, 17f, 15f, 17f)
+                curveTo(14.448f, 17f, 14f, 17.448f, 14f, 18f)
+                verticalLineTo(20f)
+                curveTo(14f, 20.552f, 14.448f, 21f, 15f, 21f)
+                curveTo(18.314f, 21f, 21f, 18.314f, 21f, 15f)
+                verticalLineTo(5f)
+                curveTo(21f, 3.895f, 20.105f, 3f, 19f, 3f)
+                close()
+                moveTo(5f, 3f)
+                curveTo(3.895f, 3f, 3f, 3.895f, 3f, 5f)
+                verticalLineTo(11f)
+                curveTo(3f, 12.105f, 3.895f, 13f, 5f, 13f)
+                curveTo(5.552f, 13f, 6f, 13.448f, 6f, 14f)
+                verticalLineTo(15f)
+                curveTo(6f, 16.105f, 5.105f, 17f, 4f, 17f)
+                curveTo(3.448f, 17f, 3f, 17.448f, 3f, 18f)
+                verticalLineTo(20f)
+                curveTo(3f, 20.552f, 3.448f, 21f, 4f, 21f)
+                curveTo(7.314f, 21f, 10f, 18.314f, 10f, 15f)
+                verticalLineTo(5f)
+                curveTo(10f, 3.895f, 9.105f, 3f, 8f, 3f)
+                close()
+            }
+        }
+    }
+
     val Ratio: ImageVector by lazy(LazyThreadSafetyMode.PUBLICATION) {
         coveStdIcon("Ratio") {
             stdPath(filled = false) {
@@ -2719,6 +2908,21 @@ object CoveStandardIcons {
                 verticalLineTo(8f)
                 curveTo(2f, 6.895f, 2.895f, 6f, 4f, 6f)
                 close()
+            }
+        }
+    }
+
+    val Redo: ImageVector by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        coveStdIcon("Redo", autoMirror = true) {
+            stdPath(filled = false) {
+                moveTo(15f, 14f)
+                lineTo(20f, 9f)
+                lineTo(15f, 4f)
+                moveTo(20f, 9f)
+                horizontalLineTo(9.5f)
+                curveTo(6.462f, 9f, 4f, 11.462f, 4f, 14.5f)
+                curveTo(4f, 17.538f, 6.462f, 20f, 9.5f, 20f)
+                horizontalLineTo(13f)
             }
         }
     }
@@ -3478,6 +3682,23 @@ object CoveStandardIcons {
         }
     }
 
+    val Strikethrough: ImageVector by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        coveStdIcon("Strikethrough") {
+            stdPath(filled = false) {
+                moveTo(16f, 4f)
+                horizontalLineTo(9f)
+                curveTo(8.026f, 3.999f, 7.112f, 4.472f, 6.549f, 5.267f)
+                curveTo(5.987f, 6.063f, 5.845f, 7.082f, 6.17f, 8f)
+                moveTo(14f, 12f)
+                curveTo(16.209f, 12f, 18f, 13.791f, 18f, 16f)
+                curveTo(18f, 18.209f, 16.209f, 20f, 14f, 20f)
+                horizontalLineTo(6f)
+                moveTo(4f, 12f)
+                lineTo(20f, 12f)
+            }
+        }
+    }
+
     val Sun: ImageVector by lazy(LazyThreadSafetyMode.PUBLICATION) {
         coveStdIcon("Sun") {
             stdPath(filled = false) {
@@ -3529,6 +3750,29 @@ object CoveStandardIcons {
                 verticalLineTo(21f)
                 moveTo(8f, 21f)
                 horizontalLineTo(16f)
+            }
+        }
+    }
+
+    val Table: ImageVector by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        coveStdIcon("Table") {
+            stdPath(filled = false) {
+                moveTo(12f, 3f)
+                verticalLineTo(21f)
+                moveTo(5f, 3f)
+                horizontalLineTo(19f)
+                curveTo(20.105f, 3f, 21f, 3.895f, 21f, 5f)
+                verticalLineTo(19f)
+                curveTo(21f, 20.105f, 20.105f, 21f, 19f, 21f)
+                horizontalLineTo(5f)
+                curveTo(3.895f, 21f, 3f, 20.105f, 3f, 19f)
+                verticalLineTo(5f)
+                curveTo(3f, 3.895f, 3.895f, 3f, 5f, 3f)
+                close()
+                moveTo(3f, 9f)
+                horizontalLineTo(21f)
+                moveTo(3f, 15f)
+                horizontalLineTo(21f)
             }
         }
     }
@@ -3659,6 +3903,23 @@ object CoveStandardIcons {
         }
     }
 
+    val Type: ImageVector by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        coveStdIcon("Type") {
+            stdPath(filled = false) {
+                moveTo(12f, 4f)
+                verticalLineTo(20f)
+                moveTo(4f, 7f)
+                verticalLineTo(5f)
+                curveTo(4f, 4.448f, 4.448f, 4f, 5f, 4f)
+                horizontalLineTo(19f)
+                curveTo(19.552f, 4f, 20f, 4.448f, 20f, 5f)
+                verticalLineTo(7f)
+                moveTo(9f, 20f)
+                horizontalLineTo(15f)
+            }
+        }
+    }
+
     val Unarchive: ImageVector by lazy(LazyThreadSafetyMode.PUBLICATION) {
         coveStdIcon("Unarchive") {
             stdPath(filled = false) {
@@ -3685,6 +3946,35 @@ object CoveStandardIcons {
                 verticalLineTo(4f)
                 curveTo(2f, 3.448f, 2.448f, 3f, 3f, 3f)
                 close()
+            }
+        }
+    }
+
+    val Underline: ImageVector by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        coveStdIcon("Underline") {
+            stdPath(filled = false) {
+                moveTo(6f, 4f)
+                verticalLineTo(10f)
+                curveTo(6f, 13.314f, 8.686f, 16f, 12f, 16f)
+                curveTo(15.314f, 16f, 18f, 13.314f, 18f, 10f)
+                verticalLineTo(4f)
+                moveTo(4f, 20f)
+                lineTo(20f, 20f)
+            }
+        }
+    }
+
+    val Undo: ImageVector by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        coveStdIcon("Undo", autoMirror = true) {
+            stdPath(filled = false) {
+                moveTo(9f, 14f)
+                lineTo(4f, 9f)
+                lineTo(9f, 4f)
+                moveTo(4f, 9f)
+                horizontalLineTo(14.5f)
+                curveTo(17.538f, 9f, 20f, 11.462f, 20f, 14.5f)
+                curveTo(20f, 17.538f, 17.538f, 20f, 14.5f, 20f)
+                horizontalLineTo(11f)
             }
         }
     }
