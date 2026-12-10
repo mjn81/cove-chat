@@ -7,7 +7,7 @@ import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { IconButton } from '@/components/icon-button';
 import { cn } from '@/lib/utils';
 import { useVideoRecorder } from '../hooks/use-video-recorder';
-import { MAX_VIDEO_SECONDS, formatSecondsCeil, progressRing } from '../utils/video-recording';
+import { formatSecondsCeil, progressRing } from '../utils/video-recording';
 
 interface VideoMessageRecorderModalProps {
 	open: boolean;
@@ -40,8 +40,8 @@ export const VideoMessageRecorderModal: React.FC<VideoMessageRecorderModalProps>
 }) => {
 	const { t } = useTranslation();
 	const { timelineRef, liveVideoRef, previewVideoRef, ...r } = useVideoRecorder({ open, onClose, onSend });
-	const ring = progressRing(r.timeLeft);
-	const total = r.recordedDuration || MAX_VIDEO_SECONDS;
+	const ring = progressRing(r.timeLeft, r.maxSeconds);
+	const total = r.recordedDuration || r.maxSeconds;
 
 	return (
 		<Dialog open={open} onOpenChange={(v) => !v && onClose()}>
@@ -168,7 +168,7 @@ export const VideoMessageRecorderModal: React.FC<VideoMessageRecorderModalProps>
 								<div className="h-6 w-6 rounded-full bg-destructive-foreground transition-transform group-hover:scale-110" />
 							</button>
 							<span className="text-xs font-medium text-overlay-foreground/80">
-								{t('videoRecorder.tap_to_start', { max: MAX_VIDEO_SECONDS })}
+								{t('videoRecorder.tap_to_start', { max: r.maxSeconds })}
 							</span>
 						</div>
 					)}

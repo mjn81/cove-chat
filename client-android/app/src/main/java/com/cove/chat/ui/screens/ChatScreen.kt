@@ -95,6 +95,7 @@ import com.cove.chat.data.SeenLogic
 import com.cove.chat.data.TypingLogic
 import com.cove.chat.data.model.Channel
 import com.cove.chat.data.model.Message
+import com.cove.chat.data.model.VideoLimits
 import com.cove.chat.data.model.fileMeta
 import com.cove.chat.data.model.parseInviteCode
 import com.cove.chat.data.model.previewText
@@ -861,15 +862,18 @@ fun ChatScreen(
     }
     DisposableEffect(Unit) { onDispose { recorder.cancel(); pendingVoice?.file?.delete() } }
     var showVideoRecorder by remember { mutableStateOf(false) }
+    // The admin sets the video length and size; asked once per chat, 60 s / 50 MB until the server answers or when it is an older one.
+    var videoLimits by remember { mutableStateOf(VideoLimits()) }
+    LaunchedEffect(Unit) { CoveApp.instance.apiClient.getServerInfo().onSuccess { videoLimits = it.videoLimits() } }
     if (showVideoRecorder) VideoMessageDialog(
-        maxSeconds = 60,
+        maxSeconds = videoLimits.maxSeconds,
         onDismiss = { showVideoRecorder = false },
         onSend = { f ->
             showVideoRecorder = false
             uploading = true
             scope.launch {
                 val reply = replyTo
-                runCatching { sendVideoFile(f, channelId, reply?.id) }.onSuccess { replyTo = null }.onFailure { toast(it.message ?: "Couldn't send the video.") }
+                runCatching { sendVideoFile(f, channelId, reply?.id, videoLimits) }.onSuccess { replyTo = null }.onFailure { toast(it.message ?: "Couldn't send the video.") }
                 uploading = false
             }
         }

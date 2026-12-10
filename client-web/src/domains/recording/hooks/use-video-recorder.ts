@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { clampTrimEnd, clampTrimStart, pointerToSeconds } from '@/utils/trim';
 import { logger } from '@/utils/logger';
 import { trimVideoBlob } from '../utils/trim-video';
+import { useVideoLimits } from './use-video-limits';
 import {
-	MAX_VIDEO_SECONDS,
 	isVideoTrimmed,
 	pickVideoMimeType,
 	videoFileMeta,
@@ -23,19 +23,25 @@ interface UseVideoRecorderArgs {
 
 /**
  * State machine behind the round video-message recorder: camera selection,
- * recording with a 60 s countdown, preview with looped trim range, and
+ * recording with a countdown from the server's video length limit (60 s unless the admin changed it), preview with looped trim range, and
  * sending (re-encoding only when the user actually trimmed). The camera
  * stream is stopped whenever the dialog closes or the take finishes.
  */
 export function useVideoRecorder({ open, onClose, onSend }: UseVideoRecorderArgs) {
 	const { t } = useTranslation();
+	const { maxSeconds, maxBytes } = useVideoLimits();
+	// resetTake runs from the open/close effect, which must not restart the camera when the limits change.
+	const maxSecondsRef = useRef(maxSeconds);
+	useEffect(() => {
+		maxSecondsRef.current = maxSeconds;
+	}, [maxSeconds]);
 	const [mode, setMode] = useState<VideoRecorderMode>('idle');
 	const [hasPermission, setHasPermission] = useState<boolean | null>(null);
 	const [permissionError, setPermissionError] = useState<string | null>(null);
-	const [timeLeft, setTimeLeft] = useState(MAX_VIDEO_SECONDS);
+	const [timeLeft, setTimeLeft] = useState(maxSeconds);
 	const [recordedDuration, setRecordedDuration] = useState(0);
 	const [trimStart, setTrimStart] = useState(0);
-	const [trimEnd, setTrimEnd] = useState(MAX_VIDEO_SECONDS);
+	const [trimEnd, setTrimEnd] = useState(maxSeconds);
 	const [previewCurrentTime, setPreviewCurrentTime] = useState(0);
 	const [previewPlaying, setPreviewPlaying] = useState(true);
 	const [isBusy, setIsBusy] = useState(false);
@@ -105,10 +111,10 @@ export function useVideoRecorder({ open, onClose, onSend }: UseVideoRecorderArgs
 	const resetTake = useCallback(() => {
 		recordedBlobRef.current = null;
 		setMode('idle');
-		setTimeLeft(MAX_VIDEO_SECONDS);
+		setTimeLeft(maxSecondsRef.current);
 		setRecordedDuration(0);
 		setTrimStart(0);
-		setTrimEnd(MAX_VIDEO_SECONDS);
+		setTrimEnd(maxSecondsRef.current);
 		setPreviewPlaying(true);
 		setIsBusy(false);
 	}, []);
@@ -191,8 +197,14 @@ export function useVideoRecorder({ open, onClose, onSend }: UseVideoRecorderArgs
 		const supported = pickVideoMimeType((type) => MediaRecorder.isTypeSupported(type));
 		const recorder = new MediaRecorder(streamRef.current, supported ? { mimeType: supported } : {});
 
+		// The recording also ends when it reaches the server's size limit, so the clip is never too big to send.
+		let recordedBytes = 0;
 		recorder.ondataavailable = (e) => {
-			if (e.data && e.data.size > 0) chunksRef.current.push(e.data);
+			if (e.data && e.data.size > 0) {
+				chunksRef.current.push(e.data);
+				recordedBytes += e.data.size;
+				if (recordedBytes >= maxBytes * 0.95) stopRecording(); // leaves room for the last chunk the recorder flushes
+			}
 		};
 		recorder.onstop = () => {
 			const blob = new Blob(chunksRef.current, { type: recorder.mimeType || 'video/mp4' });
@@ -200,7 +212,7 @@ export function useVideoRecorder({ open, onClose, onSend }: UseVideoRecorderArgs
 			setRecordedUrl(URL.createObjectURL(blob));
 
 			const elapsed = (Date.now() - startTimeRef.current) / 1000;
-			const dur = Math.min(MAX_VIDEO_SECONDS, Math.max(1, elapsed));
+			const dur = Math.min(maxSeconds, Math.max(1, elapsed));
 			setRecordedDuration(dur);
 			setTrimStart(0);
 			setTrimEnd(dur);
@@ -213,11 +225,11 @@ export function useVideoRecorder({ open, onClose, onSend }: UseVideoRecorderArgs
 		startTimeRef.current = Date.now();
 		recorder.start(200);
 		setMode('recording');
-		setTimeLeft(MAX_VIDEO_SECONDS);
+		setTimeLeft(maxSeconds);
 
 		if (timerRef.current) clearInterval(timerRef.current);
 		timerRef.current = setInterval(() => {
-			const remaining = Math.max(0, MAX_VIDEO_SECONDS - (Date.now() - startTimeRef.current) / 1000);
+			const remaining = Math.max(0, maxSeconds - (Date.now() - startTimeRef.current) / 1000);
 			setTimeLeft(remaining);
 			if (remaining <= 0) stopRecording();
 		}, 100);
@@ -283,7 +295,7 @@ export function useVideoRecorder({ open, onClose, onSend }: UseVideoRecorderArgs
 
 	const seekTo = (clientX: number) => {
 		if (!timelineRef.current || !previewVideoRef.current) return;
-		const total = recordedDuration || MAX_VIDEO_SECONDS;
+		const total = recordedDuration || maxSeconds;
 		const seconds = pointerToSeconds(clientX, timelineRef.current.getBoundingClientRect(), total);
 		const clamped = Math.max(trimStart, Math.min(trimEnd, seconds));
 		previewVideoRef.current.currentTime = clamped;
@@ -306,7 +318,7 @@ export function useVideoRecorder({ open, onClose, onSend }: UseVideoRecorderArgs
 				}
 			}
 			const meta = videoFileMeta(finalBlob.type, Date.now());
-			onSend(new File([finalBlob], meta.name, { type: meta.type }), Math.min(MAX_VIDEO_SECONDS, sentDuration));
+			onSend(new File([finalBlob], meta.name, { type: meta.type }), Math.min(maxSeconds, sentDuration));
 			onClose();
 		} catch (err) {
 			logger.error('Failed to send video message', { error: String(err) });
@@ -317,6 +329,7 @@ export function useVideoRecorder({ open, onClose, onSend }: UseVideoRecorderArgs
 
 	return {
 		mode,
+		maxSeconds,
 		hasPermission,
 		permissionError,
 		timeLeft,

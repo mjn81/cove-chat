@@ -34,3 +34,11 @@ describe('isVideoTooLong', () => {
 		expect(isVideoTooLong(75)).toBe(true);
 	});
 });
+
+describe('isVideoTooLong with the server limit', () => {
+	it('uses the limit the admin set', () => {
+		expect(isVideoTooLong(90, 120)).toBe(false);
+		expect(isVideoTooLong(130, 120)).toBe(true);
+		expect(isVideoTooLong(20, 15)).toBe(true);
+	});
+});

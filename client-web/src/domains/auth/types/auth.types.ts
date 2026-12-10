@@ -16,4 +16,8 @@ export interface PublicServerInfo {
 	push?: { vapid_public_key: string; unified_push: boolean };
 	/** Largest upload the server accepts, in MiB; the drop zones show it. */
 	max_file_size_mb?: number;
+	/** Largest video message in MiB (`server.max_video_size_mb`); absent on older servers, which allow 50. */
+	max_video_size_mb?: number;
+	/** Longest video message in seconds (`server.max_video_duration_sec`); absent on older servers, which allow 60. */
+	max_video_duration_sec?: number;
 }

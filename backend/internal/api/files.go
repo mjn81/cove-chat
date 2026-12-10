@@ -14,9 +14,11 @@ import (
 	"fmt"
 	"github.com/google/uuid"
 	"io"
+	"math"
 	"net/http"
 	"os"
 	"os/exec"
+	"strconv"
 	"strings"
 )
 
@@ -88,7 +90,36 @@ const ffmpegInputProtocols = "file"
 // counterpart: the pending work itself is recorded on each file (processing_status), only the throttle is in RAM.
 var transcodeSlots = make(chan struct{}, maxConcurrentTranscodes)
 
+// errVideoUnreadable means ffprobe ran but could not establish how long the video is (corrupt, truncated or not a
+// demuxable video at all). Callers treat it as a refusal, see UploadFile.
+var errVideoUnreadable = errors.New("api: video length could not be determined")
+
+// getVideoDuration returns the length of a video in seconds. It asks for the container's duration first. A file
+// without one (a browser MediaRecorder WebM is streamed without a header, so format.duration is "N/A") is measured
+// by its packets instead: the end of the last packet. exec.ErrNotFound (no ffprobe installed) is returned as is; any
+// other failure is errVideoUnreadable.
 func getVideoDuration(path string) (float64, error) {
+	d, err := probeFormatDuration(path)
+	if err == nil && d > 0 {
+		return d, nil
+	}
+	if errors.Is(err, exec.ErrNotFound) {
+		return 0, err
+	}
+	d, err = probePacketDuration(path)
+	if err != nil {
+		if errors.Is(err, exec.ErrNotFound) {
+			return 0, err
+		}
+		return 0, errVideoUnreadable
+	}
+	if d <= 0 {
+		return 0, errVideoUnreadable
+	}
+	return d, nil
+}
+
+func probeFormatDuration(path string) (float64, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), ffprobeTimeout)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, "ffprobe", "-v", "error", "-protocol_whitelist", ffmpegInputProtocols, "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", path)
@@ -99,6 +130,39 @@ func getVideoDuration(path string) (float64, error) {
 	var d float64
 	_, err = fmt.Sscanf(strings.TrimSpace(string(out)), "%f", &d)
 	return d, err
+}
+
+// probePacketDuration reads every packet header (no decoding) and returns the end of the last one, the largest
+// pts + duration over all streams.
+func probePacketDuration(path string) (float64, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), ffprobeTimeout)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, "ffprobe", "-v", "error", "-protocol_whitelist", ffmpegInputProtocols, "-show_entries", "packet=pts_time,duration_time", "-of", "csv=p=0", path)
+	out, err := cmd.Output()
+	if err != nil {
+		return 0, err
+	}
+	return lastPacketEnd(string(out)), nil
+}
+
+// lastPacketEnd parses ffprobe's "pts_time,duration_time" lines ("N/A" for a missing value) and returns the largest
+// end time, or 0 when no line has a timestamp.
+func lastPacketEnd(csv string) float64 {
+	var end float64
+	for _, line := range strings.Split(csv, "\n") {
+		pts, dur, _ := strings.Cut(strings.TrimSpace(line), ",")
+		t, err := strconv.ParseFloat(pts, 64)
+		if err != nil || t < 0 || math.IsNaN(t) || math.IsInf(t, 0) {
+			continue
+		}
+		if d, err := strconv.ParseFloat(dur, 64); err == nil && d > 0 {
+			t += d
+		}
+		if t > end {
+			end = t
+		}
+	}
+	return end
 }
 
 // UploadFile godoc
@@ -208,14 +272,25 @@ func (h *Handler) UploadFile(w http.ResponseWriter, r *http.Request) {
 	processingStatus := "ready"
 
 	if isVideo {
-		// Inspect duration with ffprobe if file system storage
-		if d, err := h.probeDuration(storagePath); err == nil && d > 0 {
+		// The length limit is enforced here, before the transcode. A video whose length cannot be read at all (ffprobe
+		// ran but found nothing: corrupt, truncated, not a demuxable video) is refused rather than let through
+		// unchecked. Two cases are let through, because nothing is known about the file: ffprobe is not installed
+		// (the same host cannot transcode either) and the stored copy could not be read back for probing.
+		d, err := h.probeDuration(storagePath)
+		switch {
+		case err == nil:
 			durationSec = d
 			if d > float64(maxDuration) {
 				_ = h.Storage.Delete(storagePath)
 				writeError(w, http.StatusBadRequest, fmt.Sprintf("apiErrors.video_too_long: %d", maxDuration))
 				return
 			}
+		case errors.Is(err, errVideoUnreadable):
+			_ = h.Storage.Delete(storagePath)
+			writeError(w, http.StatusBadRequest, "apiErrors.upload_read_failed")
+			return
+		default:
+			logger.Warnf("api: upload: cannot check the length of the video, storing it unchecked: %v", err)
 		}
 		processingStatus = "processing"
 	}
