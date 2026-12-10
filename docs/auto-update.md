@@ -193,6 +193,5 @@ release after this ships as a test of the updater itself and keep the manual fal
 ## Project move
 
 The project moved to [github.com/cove-suite/cove-chat](https://github.com/cove-suite/cove-chat). Docker images are now
-`ghcr.io/cove-suite/cove-server` and `ghcr.io/cove-suite/cove-webclient`. The old `ghcr.io/mjn81` paths keep receiving
-releases for a while, so existing setups keep working, but please switch to the new paths. Old GitHub links redirect to
-the new home.
+`ghcr.io/cove-suite/cove-server` and `ghcr.io/cove-suite/cove-webclient`. Existing installs should switch their image path to
+these. Old GitHub links redirect to the new home.
