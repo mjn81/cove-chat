@@ -57,6 +57,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.cove.chat.data.model.FileMeta
+import com.cove.chat.data.model.VideoLimits
 import com.cove.chat.ui.components.I18nToast
 import com.cove.chat.ui.components.Text
 import com.cove.chat.ui.theme.CoveTheme
@@ -160,9 +161,13 @@ suspend fun sendVoiceFile(result: VoiceRecorder.Result, channelId: String, reply
     }
 }
 
-/** Encrypts and sends a video recorded with the system camera (max 60 s, enforced by the capture intent). */
-suspend fun sendVideoFile(file: File, channelId: String, replyToId: String? = null) = withContext(Dispatchers.IO) {
+/**
+ * Encrypts and sends a recorded video. The length is limited by the recorder ([limits] holds the server's setting);
+ * a file above the size limit is refused here instead of being uploaded and rejected.
+ */
+suspend fun sendVideoFile(file: File, channelId: String, replyToId: String? = null, limits: VideoLimits = VideoLimits()) = withContext(Dispatchers.IO) {
     try {
+        if (file.length() > limits.maxBytes) error("The video exceeds the maximum size of ${limits.maxMb} MB.")
         var seconds = 0
         var preview: ByteArray? = null
         runCatching {

@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-	MAX_VIDEO_SECONDS,
+	DEFAULT_MAX_VIDEO_MB,
+	DEFAULT_MAX_VIDEO_SECONDS,
 	formatSecondsCeil,
 	isVideoTrimmed,
 	pickVideoMimeType,
 	progressRing,
+	resolveVideoLimits,
 	videoFileMeta,
 } from './video-recording';
 
@@ -44,10 +46,36 @@ describe('isVideoTrimmed', () => {
 
 describe('progressRing', () => {
 	it('shrinks the visible stroke as time runs out', () => {
-		const full = progressRing(MAX_VIDEO_SECONDS);
-		const half = progressRing(MAX_VIDEO_SECONDS / 2);
+		const full = progressRing(DEFAULT_MAX_VIDEO_SECONDS);
+		const half = progressRing(DEFAULT_MAX_VIDEO_SECONDS / 2);
 		expect(full.dashOffset).toBe(0);
 		expect(half.dashOffset).toBeCloseTo(full.perimeter / 2);
 		expect(progressRing(0).dashOffset).toBeCloseTo(full.perimeter);
+	});
+});
+
+describe('progressRing with another limit', () => {
+	it('counts down from the server limit', () => {
+		expect(progressRing(300, 300).dashOffset).toBe(0);
+		expect(progressRing(150, 300).dashOffset).toBeCloseTo(progressRing(300, 300).perimeter / 2);
+	});
+});
+
+describe('resolveVideoLimits', () => {
+	it('uses what the server reports', () => {
+		expect(resolveVideoLimits({ max_video_duration_sec: 300, max_video_size_mb: 200 })).toEqual({
+			maxSeconds: 300,
+			maxMB: 200,
+			maxBytes: 200 * 1024 * 1024,
+		});
+	});
+
+	it('falls back to 60 s / 50 MB for older servers and bad values', () => {
+		const defaults = { maxSeconds: DEFAULT_MAX_VIDEO_SECONDS, maxMB: DEFAULT_MAX_VIDEO_MB, maxBytes: 50 * 1024 * 1024 };
+		expect(resolveVideoLimits(undefined)).toEqual(defaults);
+		expect(resolveVideoLimits({})).toEqual(defaults);
+		expect(resolveVideoLimits({ max_video_duration_sec: 0, max_video_size_mb: -1 })).toEqual(defaults);
+		expect(resolveVideoLimits({ max_video_duration_sec: NaN })).toEqual(defaults);
+		expect(DEFAULT_MAX_VIDEO_SECONDS).toBe(60);
 	});
 });

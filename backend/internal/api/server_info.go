@@ -34,6 +34,12 @@ type ServerInfoResponse struct {
 	Push *PushInfo `json:"push,omitempty"`
 	// MaxFileSizeMB is the largest upload the server accepts, in MiB (config [server] max_file_size_mb). Additive.
 	MaxFileSizeMB int `json:"max_file_size_mb" example:"100"`
+	// MaxVideoSizeMB is the largest video message the server accepts, in MiB (config [server] max_video_size_mb). Clients
+	// stop recording and refuse to send above it. Additive: clients of older servers fall back to 50.
+	MaxVideoSizeMB int `json:"max_video_size_mb" example:"50"`
+	// MaxVideoDurationSec is the longest video message in seconds (config [server] max_video_duration_sec). Additive:
+	// clients of older servers fall back to 60.
+	MaxVideoDurationSec int `json:"max_video_duration_sec" example:"60"`
 }
 
 // PrivacyNoticeInfo is the privacy notice shown on the sign-up screen.
@@ -64,7 +70,14 @@ func (h *Handler) GetServerInfo(w http.ResponseWriter, r *http.Request) {
 	if h.Gifs != nil {
 		info.Gifs = &GifInfo{Provider: h.Gifs.Provider().Name(), Attribution: h.Gifs.Provider().Attribution()}
 	}
-	info.MaxFileSizeMB, _, _ = h.limits()
+	info.MaxFileSizeMB, info.MaxVideoSizeMB, info.MaxVideoDurationSec = h.limits()
+	// The upload handler applies these same fallbacks when a limit is not set.
+	if info.MaxVideoSizeMB <= 0 {
+		info.MaxVideoSizeMB = 50
+	}
+	if info.MaxVideoDurationSec <= 0 {
+		info.MaxVideoDurationSec = 60
+	}
 	info.CaptchaRequired = h.captchaOn() && !info.NeedsOwner
 	emoji := h.emojiSettings()
 	info.EmojiStyles, info.DefaultEmojiStyle = emoji.EnabledStyles, emoji.DefaultStyle

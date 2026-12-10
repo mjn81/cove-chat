@@ -21,7 +21,26 @@ data class ServerInfo(
     val push: PushInfo? = null,
     /** Present when the admin turned the GIF picker on (the Stickers panel then gets a GIFs tab). */
     val gifs: GifInfo? = null,
-)
+    /** Largest video message in MiB and longest in seconds, as set by the admin; absent (0) on older servers, which allow 50 MB and 60 s. */
+    @SerialName("max_video_size_mb") val maxVideoSizeMb: Int = 0,
+    @SerialName("max_video_duration_sec") val maxVideoDurationSec: Int = 0,
+) {
+    /** The video limits to apply: what the server reports, else the old fixed ones. */
+    fun videoLimits() = VideoLimits(
+        maxSeconds = maxVideoDurationSec.takeIf { it > 0 } ?: VideoLimits.DEFAULT_SECONDS,
+        maxMb = maxVideoSizeMb.takeIf { it > 0 } ?: VideoLimits.DEFAULT_MB,
+    )
+}
+
+/** Length and size limits of a video message on the connected server. */
+data class VideoLimits(val maxSeconds: Int = DEFAULT_SECONDS, val maxMb: Int = DEFAULT_MB) {
+    val maxBytes: Long get() = maxMb.toLong() * 1024 * 1024
+
+    companion object {
+        const val DEFAULT_SECONDS = 60
+        const val DEFAULT_MB = 50
+    }
+}
 
 /** The `push` block of `/api/server-info`. */
 @Serializable

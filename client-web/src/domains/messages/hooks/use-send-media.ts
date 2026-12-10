@@ -4,15 +4,14 @@ import { toast } from 'sonner';
 
 import { encryptAndUploadFile } from '@/domains/files/utils/upload-encrypted-file';
 import { cleanDuration, readMediaInfo } from '@/domains/uploads/utils/media-info';
+import { useVideoLimits } from '@/domains/recording/hooks/use-video-limits';
+import { DEFAULT_MAX_VIDEO_SECONDS } from '@/domains/recording/utils/video-recording';
 import { useAppStore } from '@/store/store';
 import { playNotificationSound } from '@/utils/notifications';
 import { logger } from '@/utils/logger';
 import { wsSendMessage } from '@/ws';
 import type { Channel, Message } from '@/types/api';
 
-/** Video messages are capped by size and length (the server transcodes them). */
-const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
-const MAX_VIDEO_SECONDS = 60;
 
 /**
  * The length to use for a video message. A recorder's own elapsed time wins, because clips
@@ -27,9 +26,13 @@ export async function resolveVideoDuration(
 	return cleanDuration(knownSeconds) ?? cleanDuration(await read(file));
 }
 
-/** Whether a video is longer than the limit; an unknown length never blocks (the server enforces it). */
-export function isVideoTooLong(seconds: number | undefined): boolean {
-	return seconds !== undefined && Math.round(seconds) > MAX_VIDEO_SECONDS;
+/**
+ * Whether a video is longer than the limit; an unknown length never blocks (the server enforces it).
+ *
+ * @param maxSeconds - The server's limit (see `useVideoLimits`); 60 s when not given.
+ */
+export function isVideoTooLong(seconds: number | undefined, maxSeconds: number = DEFAULT_MAX_VIDEO_SECONDS): boolean {
+	return seconds !== undefined && Math.round(seconds) > maxSeconds;
 }
 
 interface UseSendMediaArgs {
@@ -58,6 +61,7 @@ export function useSendMedia({
 	setSending,
 }: UseSendMediaArgs) {
 	const { t } = useTranslation();
+	const videoLimits = useVideoLimits();
 
 	const sendVoice = useCallback(
 		async (voiceFile: File, voiceDuration?: number) => {
@@ -88,16 +92,16 @@ export function useSendMedia({
 
 	const sendVideo = useCallback(
 		async (videoFile: File, recordedSeconds?: number) => {
-			if (videoFile.size > MAX_VIDEO_BYTES) {
-				toast.error(t('errors.video_too_large', { size: 50 }));
+			if (videoFile.size > videoLimits.maxBytes) {
+				toast.error(t('errors.video_too_large', { size: videoLimits.maxMB }));
 				return;
 			}
 
 			try {
 				const duration = await resolveVideoDuration(videoFile, recordedSeconds);
-				if (duration !== undefined && isVideoTooLong(duration)) {
+				if (duration !== undefined && isVideoTooLong(duration, videoLimits.maxSeconds)) {
 					toast.error(
-						t('errors.video_too_long', { max: MAX_VIDEO_SECONDS, duration: Math.round(duration) }),
+						t('errors.video_too_long', { max: videoLimits.maxSeconds, duration: Math.round(duration) }),
 					);
 					return;
 				}
@@ -130,7 +134,7 @@ export function useSendMedia({
 				setSending(false);
 			}
 		},
-		[channel.id, channelKey, replyTo, onCancelReply, onError, setSending, t],
+		[channel.id, channelKey, replyTo, onCancelReply, onError, setSending, t, videoLimits],
 	);
 
 	return { sendVoice, sendVideo };

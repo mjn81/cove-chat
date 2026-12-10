@@ -13305,6 +13305,16 @@ const docTemplate = `{
                     "type": "integer",
                     "example": 100
                 },
+                "max_video_duration_sec": {
+                    "description": "MaxVideoDurationSec is the longest video message in seconds (config [server] max_video_duration_sec). Additive: clients of older servers fall back to 60.",
+                    "type": "integer",
+                    "example": 60
+                },
+                "max_video_size_mb": {
+                    "description": "MaxVideoSizeMB is the largest video message the server accepts, in MiB (config [server] max_video_size_mb). Clients stop recording and refuse to send above it. Additive: clients of older servers fall back to 50.",
+                    "type": "integer",
+                    "example": 50
+                },
                 "needs_owner": {
                     "description": "NeedsOwner is true on a fresh server: the next account created becomes the owner.",
                     "type": "boolean",
