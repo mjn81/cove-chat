@@ -15,6 +15,12 @@ describe('buildFileMetadata', () => {
 		});
 	});
 
+	it('never sends an Infinity or NaN duration (JSON would turn it into null)', () => {
+		expect('duration' in JSON.parse(buildFileMetadata({ ...base, duration: Infinity }))).toBe(false);
+		expect('duration' in JSON.parse(buildFileMetadata({ ...base, duration: NaN }))).toBe(false);
+		expect(JSON.parse(buildFileMetadata({ ...base, duration: 4 })).duration).toBe(4);
+	});
+
 	it('marks GIFs from the picker and leaves the flag out otherwise', () => {
 		expect(JSON.parse(buildFileMetadata({ ...base, gif: true })).gif).toBe(true);
 		expect('gif' in JSON.parse(buildFileMetadata(base))).toBe(false);

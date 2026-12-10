@@ -194,15 +194,14 @@ export const VideoMessageBubble: React.FC<VideoMessageBubbleProps> = ({ msg }) =
 						onTimeUpdate={() => {
 							if (videoRef.current) {
 								setCurrentTime(videoRef.current.currentTime);
-								if (!duration && videoRef.current.duration) {
+								if (!duration && Number.isFinite(videoRef.current.duration) && videoRef.current.duration > 0) {
 									setDuration(videoRef.current.duration);
 								}
 							}
 						}}
 						onLoadedMetadata={() => {
-							if (videoRef.current?.duration) {
-								setDuration(videoRef.current.duration);
-							}
+							const d = videoRef.current?.duration;
+							if (d !== undefined && Number.isFinite(d) && d > 0) setDuration(d);
 						}}
 						className="w-full h-full object-cover"
 					/>

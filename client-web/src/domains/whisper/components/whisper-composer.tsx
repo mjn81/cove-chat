@@ -100,14 +100,14 @@ export const WhisperComposer = ({
 		}
 	};
 
-	const sendVideo = async (videoFile: File) => {
+	const sendVideo = async (videoFile: File, durationSeconds?: number) => {
 		if (disabled) return;
 		if (videoFile.size > MAX_WHISPER_VIDEO_BYTES) {
 			toast.error(t('errors.video_too_large', { size: 15 }));
 			return;
 		}
 		try {
-			await sendVideoMessage(videoFile);
+			await sendVideoMessage(videoFile, durationSeconds ? Math.round(durationSeconds) : undefined);
 		} catch (err) {
 			logger.error('Failed to send whisper video message', { error: String(err) });
 		}

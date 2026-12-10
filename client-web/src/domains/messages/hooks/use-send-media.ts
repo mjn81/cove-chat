@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
 import { encryptAndUploadFile } from '@/domains/files/utils/upload-encrypted-file';
+import { cleanDuration, readMediaInfo } from '@/domains/uploads/utils/media-info';
 import { useAppStore } from '@/store/store';
 import { playNotificationSound } from '@/utils/notifications';
 import { logger } from '@/utils/logger';
@@ -13,22 +14,22 @@ import type { Channel, Message } from '@/types/api';
 const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
 const MAX_VIDEO_SECONDS = 60;
 
-/** Reads a video's duration without playing it. */
-function readVideoDuration(file: File): Promise<number> {
-	return new Promise((resolve, reject) => {
-		const video = document.createElement('video');
-		const url = URL.createObjectURL(file);
-		video.preload = 'metadata';
-		video.onloadedmetadata = () => {
-			URL.revokeObjectURL(url);
-			resolve(video.duration);
-		};
-		video.onerror = () => {
-			URL.revokeObjectURL(url);
-			reject(new Error('Failed to load video metadata'));
-		};
-		video.src = url;
-	});
+/**
+ * The length to use for a video message. A recorder's own elapsed time wins, because clips
+ * recorded in the browser (WebM) have no length in their header and the file reports Infinity.
+ * Otherwise the file is read; undefined means the length could not be found.
+ */
+export async function resolveVideoDuration(
+	file: Blob,
+	knownSeconds?: number,
+	read: (file: Blob) => Promise<number | undefined> = async (f) => (await readMediaInfo(f, 'video')).duration,
+): Promise<number | undefined> {
+	return cleanDuration(knownSeconds) ?? cleanDuration(await read(file));
+}
+
+/** Whether a video is longer than the limit; an unknown length never blocks (the server enforces it). */
+export function isVideoTooLong(seconds: number | undefined): boolean {
+	return seconds !== undefined && Math.round(seconds) > MAX_VIDEO_SECONDS;
 }
 
 interface UseSendMediaArgs {
@@ -64,7 +65,7 @@ export function useSendMedia({
 				const uploaded = await encryptAndUploadFile({ file: voiceFile, channelKey, channelId: channel.id });
 				const payload = uploaded.metadata({
 					name: voiceFile.name,
-					duration: voiceDuration ? Math.round(voiceDuration) : undefined,
+					duration: cleanDuration(voiceDuration) === undefined ? undefined : Math.round(voiceDuration as number),
 				});
 
 				if (useAppStore.getState().wsState !== 'connected') {
@@ -86,15 +87,15 @@ export function useSendMedia({
 	);
 
 	const sendVideo = useCallback(
-		async (videoFile: File) => {
+		async (videoFile: File, recordedSeconds?: number) => {
 			if (videoFile.size > MAX_VIDEO_BYTES) {
 				toast.error(t('errors.video_too_large', { size: 50 }));
 				return;
 			}
 
 			try {
-				const duration = await readVideoDuration(videoFile);
-				if (duration > MAX_VIDEO_SECONDS) {
+				const duration = await resolveVideoDuration(videoFile, recordedSeconds);
+				if (duration !== undefined && isVideoTooLong(duration)) {
 					toast.error(
 						t('errors.video_too_long', { max: MAX_VIDEO_SECONDS, duration: Math.round(duration) }),
 					);
@@ -110,7 +111,7 @@ export function useSendMedia({
 				});
 				const payload = uploaded.metadata({
 					name: videoFile.name,
-					duration: Math.round(duration),
+					duration: duration === undefined ? undefined : Math.round(duration),
 					processingStatus: 'processing',
 				});
 

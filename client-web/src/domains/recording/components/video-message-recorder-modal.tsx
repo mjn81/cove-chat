@@ -12,7 +12,7 @@ import { MAX_VIDEO_SECONDS, formatSecondsCeil, progressRing } from '../utils/vid
 interface VideoMessageRecorderModalProps {
 	open: boolean;
 	onClose: () => void;
-	onSend: (file: File) => void;
+	onSend: (file: File, durationSeconds: number) => void;
 }
 
 /** Round, hardware-clipped frame shared by the live camera and the preview video. */
