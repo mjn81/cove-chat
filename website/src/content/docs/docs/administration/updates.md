@@ -28,7 +28,7 @@ The update is refused when the server is already on the latest version, when a r
 Cove checks, in order:
 
 1. **The release manifest**, `https://covechat.dev/releases/manifest.json` by default.
-2. **The GitHub releases API** (`mjn81/cove-chat`), if the manifest cannot be reached or is invalid.
+2. **The GitHub releases API** (`cove-suite/cove-chat`), if the manifest cannot be reached or is invalid.
 
 The highest version newer than the running one wins. Pre-releases are offered while the server itself runs a 0.x or pre-release build. A release is only considered once it carries the file for your platform and its checksum. If your running version is older than the release's `min_version`, the panel tells you to install an intermediate release first.
 
@@ -61,7 +61,7 @@ Pin a release tag in your compose file rather than `latest` if you want to choos
 
 For a non-Docker install that cannot reach GitHub or covechat.dev:
 
-1. On a computer with internet, download `cove-server-<os>-<arch>.zip` for the server's platform from the [release page](https://github.com/mjn81/cove-chat/releases), and the `SHA256SUMS` file.
+1. On a computer with internet, download `cove-server-<os>-<arch>.zip` for the server's platform from the [release page](https://github.com/cove-suite/cove-chat/releases), and the `SHA256SUMS` file.
 2. In **Admin > Overview > Server update**, open **Manual update (no internet)**.
 3. Choose the file, type the **version** (for example `0.10.0`) and paste the checksum: either the 64-character SHA-256 for that file, or the whole `SHA256SUMS` content.
 4. Upload. The file is streamed to a private temporary directory (never held in memory, limited to 256 MiB) and checked: the zip must hold exactly one entry, the binary for this operating system and architecture; the checksum must match when you gave one; and the version must be newer than the running one. Nothing from the file is executed during these checks.
@@ -92,7 +92,7 @@ Serve a JSON document over **HTTPS** at that URL:
   "version": "0.10.0",
   "released_at": "2026-11-02T10:00:00Z",
   "notes": "Markdown release notes",
-  "release_url": "https://github.com/mjn81/cove-chat/releases/tag/v0.10.0",
+  "release_url": "https://github.com/cove-suite/cove-chat/releases/tag/v0.10.0",
   "min_version": "0.9.0",
   "assets": {
     "server-linux-amd64": { "url": "https://updates.example.internal/files/cove-server-linux-amd64.zip", "sha256": "<64 hex characters>", "size": 31457280 },

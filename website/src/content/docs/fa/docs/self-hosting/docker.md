@@ -7,15 +7,15 @@ description: Cove را با ایمیج‌های منتشرشده‌ی Docker ا�
 
 | ایمیج | محتوا | پورت |
 |---|---|---|
-| `ghcr.io/mjn81/cove-server` | سرور Go | 4000 و پورت‌های UDP |
-| `ghcr.io/mjn81/cove-webclient` | nginx که کلاینت وب را ارائه می‌کند | 80 (به 3000 نگاشت شده) |
+| `ghcr.io/cove-suite/cove-server` | سرور Go | 4000 و پورت‌های UDP |
+| `ghcr.io/cove-suite/cove-webclient` | nginx که کلاینت وب را ارائه می‌کند | 80 (به 3000 نگاشت شده) |
 
 ## فایل compose برای محیط عملیاتی
 
 ```yaml title="docker-compose.yml"
 services:
   backend:
-    image: ghcr.io/mjn81/cove-server:latest
+    image: ghcr.io/cove-suite/cove-server:latest
     ports:
       - "4000:4000"
       - "3478:3478/udp"
@@ -27,7 +27,7 @@ services:
     restart: unless-stopped
 
   frontend:
-    image: ghcr.io/mjn81/cove-webclient:latest
+    image: ghcr.io/cove-suite/cove-webclient:latest
     ports:
       - "3000:80"
     environment:

@@ -12,7 +12,7 @@ description: Sunucuyu ve web istemcisini projenin Makefile'ı ile kendiniz derle
 ## Derleme
 
 ```bash
-git clone https://github.com/mjn81/cove-chat.git
+git clone https://github.com/cove-suite/cove-chat.git
 cd cove-chat
 
 make build            # server binary: ./cove-server

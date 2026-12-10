@@ -12,7 +12,7 @@ description: Build the server and web client yourself with the project Makefile.
 ## Build
 
 ```bash
-git clone https://github.com/mjn81/cove-chat.git
+git clone https://github.com/cove-suite/cove-chat.git
 cd cove-chat
 
 make build            # server binary: ./cove-server

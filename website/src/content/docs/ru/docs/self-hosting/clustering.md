@@ -49,9 +49,9 @@ Redis не должен вытеснять ключи (`maxmemory-policy noevict
 
 ## Готовые варианты развертывания
 
-- **Docker Compose:** [`examples/docker-compose/cluster`](https://github.com/mjn81/cove-chat/tree/main/examples/docker-compose/cluster)
+- **Docker Compose:** [`examples/docker-compose/cluster`](https://github.com/cove-suite/cove-chat/tree/main/examples/docker-compose/cluster)
   запускает два узла, PostgreSQL 17, Redis, SeaweedFS и Caddy.
-- **Kubernetes:** [`deploy/helm/cove`](https://github.com/mjn81/cove-chat/tree/main/deploy/helm/cove) — базовый чарт Helm
+- **Kubernetes:** [`deploy/helm/cove`](https://github.com/cove-suite/cove-chat/tree/main/deploy/helm/cove) — базовый чарт Helm
   для сервера и веб-клиента. PostgreSQL, Redis и бакет вы предоставляете сами. Поды сервера используют
   сеть хоста, по одному на хост, чтобы до них мог доходить медиатрафик звонков.
 

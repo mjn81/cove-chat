@@ -7,7 +7,7 @@ Masaüstü uygulaması, web istemcisi çevresinde bir [Wails](https://wails.io) 
 
 ## Kurulum
 
-İşletim sisteminize uygun zip dosyasını [en son sürümden](https://github.com/mjn81/cove-chat/releases/latest) indirin, çıkarın ve uygulamayı çalıştırın. İlk açılışta sunucunuzun adresini girin (`chat.example.com` gibi çıplak bir alan adı yeterlidir) ya da **Herkese açık demo sunucusunu kullan** düğmesine basın. Bkz. [İstemciyi sunucuya bağlama](../connect/).
+İşletim sisteminize uygun zip dosyasını [en son sürümden](https://github.com/cove-suite/cove-chat/releases/latest) indirin, çıkarın ve uygulamayı çalıştırın. İlk açılışta sunucunuzun adresini girin (`chat.example.com` gibi çıplak bir alan adı yeterlidir) ya da **Herkese açık demo sunucusunu kullan** düğmesine basın. Bkz. [İstemciyi sunucuya bağlama](../connect/).
 
 ## Kendiniz derleyin
 

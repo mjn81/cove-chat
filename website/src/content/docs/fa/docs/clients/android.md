@@ -7,7 +7,7 @@ description: کلاینت بومی Android برای Cove را نصب کنید و
 
 ## نصب
 
-فایل APK را از [آخرین نسخه](https://github.com/mjn81/cove-chat/releases/latest) دانلود کنید و وقتی Android پرسید، نصب از مرورگر یا مدیر فایل خود را مجاز کنید.
+فایل APK را از [آخرین نسخه](https://github.com/cove-suite/cove-chat/releases/latest) دانلود کنید و وقتی Android پرسید، نصب از مرورگر یا مدیر فایل خود را مجاز کنید.
 
 ## اتصال
 
@@ -32,5 +32,5 @@ make android/install     # install on a connected device or emulator
 - **نصب.** **Install update** را بزنید. Android برای نصب برنامه‌ها از Cove به مجوز نیاز دارد («install unknown apps»)؛ اگر هنوز مجاز نشده باشد، Cove ابتدا آن صفحهٔ تنظیمات را باز می‌کند. سپس Android تأییدیهٔ خودش را نشان می‌دهد، پس هیچ به‌روزرسانی‌ای بی‌صدا نصب نمی‌شود.
 
 :::caution
-جریان نصب در Android جدید است و فقط با آزمون‌های واحد بررسی شده، هنوز روی طیفی از دستگاه‌ها امتحان نشده است. ابتدا آن را روی یک نصب آزمایشی امتحان کنید. همیشه می‌توانید APK را از [صفحهٔ نسخه‌ها](https://github.com/mjn81/cove-chat/releases/latest) به‌صورت دستی نصب کنید.
+جریان نصب در Android جدید است و فقط با آزمون‌های واحد بررسی شده، هنوز روی طیفی از دستگاه‌ها امتحان نشده است. ابتدا آن را روی یک نصب آزمایشی امتحان کنید. همیشه می‌توانید APK را از [صفحهٔ نسخه‌ها](https://github.com/cove-suite/cove-chat/releases/latest) به‌صورت دستی نصب کنید.
 :::

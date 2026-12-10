@@ -7,7 +7,7 @@
 name: cove-cluster
 
 x-node: &node
-  image: ${COVE_IMAGE:-ghcr.io/mjn81/cove-server:latest}
+  image: ${COVE_IMAGE:-ghcr.io/cove-suite/cove-server:latest}
   depends_on:
     postgres:
       condition: service_healthy
@@ -106,7 +106,7 @@ services:
       - ./config.node2.toml:/app/config.toml:ro
 
   web:
-    image: ${COVE_WEB_IMAGE:-ghcr.io/mjn81/cove-webclient:latest}
+    image: ${COVE_WEB_IMAGE:-ghcr.io/cove-suite/cove-webclient:latest}
     environment:
       - VITE_API_URL=${COVE_PUBLIC_URL:-http://localhost:8080}
     restart: unless-stopped

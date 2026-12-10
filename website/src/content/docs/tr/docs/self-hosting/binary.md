@@ -3,7 +3,7 @@ title: İkili dosya ile kurulum
 description: Cove sunucusunu düz bir çalıştırılabilir dosya ya da bir sistem servisi olarak çalıştırın.
 ---
 
-Sunucu zip dosyasını platformunuza uygun olarak [en son sürümden](https://github.com/mjn81/cove-chat/releases/latest) indirin. Her zip tek bir çalıştırılabilir dosya içerir.
+Sunucu zip dosyasını platformunuza uygun olarak [en son sürümden](https://github.com/cove-suite/cove-chat/releases/latest) indirin. Her zip tek bir çalıştırılabilir dosya içerir.
 
 | Platform | Dosya |
 |---|---|
@@ -15,7 +15,7 @@ Sunucu zip dosyasını platformunuza uygun olarak [en son sürümden](https://gi
 
 ```bash
 unzip cove-server-linux-amd64.zip
-curl -o config.toml https://raw.githubusercontent.com/mjn81/cove-chat/main/backend/config.toml.example
+curl -o config.toml https://raw.githubusercontent.com/cove-suite/cove-chat/main/backend/config.toml.example
 chmod +x cove-server-linux-amd64
 ./cove-server-linux-amd64
 ```
@@ -27,7 +27,7 @@ Yüklenen videoların MP4'e dönüştürülmesi için `ffmpeg` kurun (`ffprobe` 
 :::
 
 :::note
-İkili dosya yalnızca API'yi ve WebSocket'i sunar. Web istemcisini ayrı olarak sunun: `ghcr.io/mjn81/cove-webclient` imajını kullanın ya da `client-web` projesini derleyip `dist/` dizinini herhangi bir statik web sunucusunun arkasına koyun. Bkz. [Web istemcisi](../../clients/web/).
+İkili dosya yalnızca API'yi ve WebSocket'i sunar. Web istemcisini ayrı olarak sunun: `ghcr.io/cove-suite/cove-webclient` imajını kullanın ya da `client-web` projesini derleyip `dist/` dizinini herhangi bir statik web sunucusunun arkasına koyun. Bkz. [Web istemcisi](../../clients/web/).
 :::
 
 ## systemd servisi (Linux)

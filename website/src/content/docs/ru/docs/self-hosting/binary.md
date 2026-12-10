@@ -3,7 +3,7 @@ title: Установка из бинарного файла
 description: Запуск сервера Cove как обычного исполняемого файла или системной службы.
 ---
 
-Скачайте zip-архив сервера для своей платформы со страницы [последнего релиза](https://github.com/mjn81/cove-chat/releases/latest). В каждом архиве один исполняемый файл.
+Скачайте zip-архив сервера для своей платформы со страницы [последнего релиза](https://github.com/cove-suite/cove-chat/releases/latest). В каждом архиве один исполняемый файл.
 
 | Платформа | Файл |
 |---|---|
@@ -15,7 +15,7 @@ description: Запуск сервера Cove как обычного испол
 
 ```bash
 unzip cove-server-linux-amd64.zip
-curl -o config.toml https://raw.githubusercontent.com/mjn81/cove-chat/main/backend/config.toml.example
+curl -o config.toml https://raw.githubusercontent.com/cove-suite/cove-chat/main/backend/config.toml.example
 chmod +x cove-server-linux-amd64
 ./cove-server-linux-amd64
 ```
@@ -27,7 +27,7 @@ chmod +x cove-server-linux-amd64
 :::
 
 :::note
-Бинарный файл обслуживает только API и WebSocket. Веб-клиент нужно раздавать отдельно: используйте образ `ghcr.io/mjn81/cove-webclient` или соберите `client-web` и разместите `dist/` за любым статическим веб-сервером. См. [Веб-клиент](../../clients/web/).
+Бинарный файл обслуживает только API и WebSocket. Веб-клиент нужно раздавать отдельно: используйте образ `ghcr.io/cove-suite/cove-webclient` или соберите `client-web` и разместите `dist/` за любым статическим веб-сервером. См. [Веб-клиент](../../clients/web/).
 :::
 
 ## Служба systemd (Linux)

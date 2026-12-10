@@ -7,7 +7,7 @@ Android istemcisi yereldir (Kotlin ve Jetpack Compose). Mesajlaşmayı, sesli no
 
 ## Kurulum
 
-APK'yı [en son sürümden](https://github.com/mjn81/cove-chat/releases/latest) indirin ve Android sorduğunda tarayıcınızdan veya dosya yöneticinizden kuruluma izin verin.
+APK'yı [en son sürümden](https://github.com/cove-suite/cove-chat/releases/latest) indirin ve Android sorduğunda tarayıcınızdan veya dosya yöneticinizden kuruluma izin verin.
 
 ## Bağlanma
 
@@ -32,5 +32,5 @@ GitHub'dan ya da indirilmiş bir APK'dan kurulan derlemeler kendilerini güncell
 - **Kurulum.** **Güncellemeyi kur** düğmesine dokunun. Android, Cove'dan uygulama kurması için izin ister ("bilinmeyen uygulamaları kur"); henüz izin verilmemişse Cove önce o ayarlar ekranını açar. Android ardından kendi onayını gösterir, böylece bir güncelleme asla sessizce kurulmaz.
 
 :::caution
-Android kurulum akışı yenidir ve yalnızca birim testleriyle kontrol edildi, henüz bir cihaz yelpazesinde denenmedi. Önce bir test kurulumunda deneyin. APK'yı her zaman [sürümler sayfasından](https://github.com/mjn81/cove-chat/releases/latest) elle kurabilirsiniz.
+Android kurulum akışı yenidir ve yalnızca birim testleriyle kontrol edildi, henüz bir cihaz yelpazesinde denenmedi. Önce bir test kurulumunda deneyin. APK'yı her zaman [sürümler sayfasından](https://github.com/cove-suite/cove-chat/releases/latest) elle kurabilirsiniz.
 :::

@@ -4,7 +4,7 @@ description: Bir Cove sunucusunu güvenli bir şekilde yeni bir sürüme taşıy
 ---
 
 1. `data/` ve `config.toml` dosyalarını **yedekleyin** ([Yedekleme ve geri yükleme](../backups-restore/)).
-2. Uyumluluğu bozan değişiklikler için [sürüm notlarını](https://github.com/mjn81/cove-chat/releases) okuyun.
+2. Uyumluluğu bozan değişiklikler için [sürüm notlarını](https://github.com/cove-suite/cove-chat/releases) okuyun.
 3. Sunucuyu değiştirin. İkili dosya kurulumu ayrıca **Yönetim > Genel bakış > Sunucu güncellemesi**'nden kendini güncelleyebilir, bkz. [Sunucu güncellemeleri](../../administration/updates/).
    - Docker: imaj etiketini değiştirin ve `docker compose pull && docker compose up -d` komutunu çalıştırın.
    - İkili dosya: servisi durdurun, çalıştırılabilir dosyayı değiştirin, yeniden başlatın.

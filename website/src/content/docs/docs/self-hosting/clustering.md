@@ -49,9 +49,9 @@ there. Nothing in it needs to be saved to disk.
 
 ## Ready-made setups
 
-- **Docker Compose:** [`examples/docker-compose/cluster`](https://github.com/mjn81/cove-chat/tree/main/examples/docker-compose/cluster)
+- **Docker Compose:** [`examples/docker-compose/cluster`](https://github.com/cove-suite/cove-chat/tree/main/examples/docker-compose/cluster)
   runs two nodes, PostgreSQL 17, Redis, SeaweedFS and Caddy.
-- **Kubernetes:** [`deploy/helm/cove`](https://github.com/mjn81/cove-chat/tree/main/deploy/helm/cove) is a basic Helm
+- **Kubernetes:** [`deploy/helm/cove`](https://github.com/cove-suite/cove-chat/tree/main/deploy/helm/cove) is a basic Helm
   chart for the server and the web client. PostgreSQL, Redis and the bucket are yours to provide. Server pods use the
   host network, one per host, so that call media can reach them.
 

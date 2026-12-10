@@ -4,4 +4,4 @@ description: Cove chat server as a cluster of two or more nodes. PostgreSQL, Red
 type: application
 version: 0.1.0
 appVersion: "latest"
-home: https://github.com/mjn81/cove-chat
+home: https://github.com/cove-suite/cove-chat

@@ -49,7 +49,7 @@ The list is cached for an hour. If the website cannot be reached, the server sho
 
 ## Publish your own bot
 
-Marketplace bots are published by pull request to the [Cove repository](https://github.com/mjn81/cove-chat).
+Marketplace bots are published by pull request to the [Cove repository](https://github.com/cove-suite/cove-chat).
 
 1. Add your avatar (a small square PNG, up to 512 px) next to `website/public/marketplace/v1/catalog.json`.
 2. Add an entry to `catalog.json`: an `id` (reverse-DNS style, such as `com.example.greeter`), a `name`, a suggested `username`, `short` and `long` descriptions, an `author`, a semver `version`, a `category`, the `avatar` file name, the `min_server_version` it needs, its `kind` and its `definition`. Translations (`fa`, `ar`, `ru`, `tr`) are welcome but optional.
@@ -57,4 +57,4 @@ Marketplace bots are published by pull request to the [Cove repository](https://
 4. Run `node scripts/sync-marketplace-snapshot.mjs` so the copy built into the server matches, and run the backend tests. A test checks that your entry is valid and that the two copies are identical.
 5. Open the pull request. The maintainer reviews the definition (it is only data) and signs the catalog when releasing it.
 
-The full schema, the message template tokens and the signing steps are in [`docs/marketplace.md`](https://github.com/mjn81/cove-chat/blob/main/docs/marketplace.md) in the repository.
+The full schema, the message template tokens and the signing steps are in [`docs/marketplace.md`](https://github.com/cove-suite/cove-chat/blob/main/docs/marketplace.md) in the repository.

@@ -7,7 +7,7 @@ description: ثبّت تطبيق Cove لسطح المكتب على Windows وmac
 
 ## التثبيت
 
-نزّل ملف zip الخاص بنظام تشغيلك من [أحدث إصدار](https://github.com/mjn81/cove-chat/releases/latest)، وفك ضغطه وشغّل التطبيق. عند أول تشغيل أدخل عنوان خادمك (يكفي نطاق مجرد مثل `chat.example.com`) أو اضغط **استخدام خادم العرض التجريبي العام**. راجع [ربط عميل بخادم](/ar/docs/clients/connect/).
+نزّل ملف zip الخاص بنظام تشغيلك من [أحدث إصدار](https://github.com/cove-suite/cove-chat/releases/latest)، وفك ضغطه وشغّل التطبيق. عند أول تشغيل أدخل عنوان خادمك (يكفي نطاق مجرد مثل `chat.example.com`) أو اضغط **استخدام خادم العرض التجريبي العام**. راجع [ربط عميل بخادم](/ar/docs/clients/connect/).
 
 ## ابنِه بنفسك
 

@@ -61,7 +61,7 @@ func newFakeGitHub(t *testing.T) *fakeGitHub {
 	t.Helper()
 	f := &fakeGitHub{files: map[string][]byte{}}
 	mux := http.NewServeMux()
-	mux.HandleFunc("/repos/mjn81/cove-chat/releases", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("/repos/cove-suite/cove-chat/releases", func(w http.ResponseWriter, r *http.Request) {
 		_ = json.NewEncoder(w).Encode(f.releases)
 	})
 	mux.HandleFunc("/dl/", func(w http.ResponseWriter, r *http.Request) {

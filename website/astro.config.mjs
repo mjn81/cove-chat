@@ -47,8 +47,8 @@ export default defineConfig({
         { tag: 'link', attrs: { rel: 'manifest', href: `${prefix}/manifest.webmanifest` } },
         { tag: 'meta', attrs: { name: 'theme-color', content: '#0d131b' } },
       ],
-      social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/mjn81/cove-chat' }],
-      editLink: { baseUrl: 'https://github.com/mjn81/cove-chat/edit/main/website/' },
+      social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/cove-suite/cove-chat' }],
+      editLink: { baseUrl: 'https://github.com/cove-suite/cove-chat/edit/main/website/' },
       customCss: ['./src/styles/tokens.css', './src/styles/docs.css'],
       components: {
         ThemeSelect: './src/components/docs/ThemeSelect.astro',

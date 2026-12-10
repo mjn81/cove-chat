@@ -4,7 +4,7 @@ description: انقل خادم Cove بأمان إلى إصدار جديد.
 ---
 
 1. **انسخ احتياطيًا** `data/` و`config.toml` ([النسخ الاحتياطي والاستعادة](../backups-restore/)).
-2. اقرأ [ملاحظات الإصدار](https://github.com/mjn81/cove-chat/releases) بحثًا عن تغييرات كاسرة.
+2. اقرأ [ملاحظات الإصدار](https://github.com/cove-suite/cove-chat/releases) بحثًا عن تغييرات كاسرة.
 3. استبدل الخادم. يمكن للتثبيت الثنائي أيضًا أن يحدّث نفسه من **Admin > Overview > Server update**، راجع [تحديثات الخادم](/ar/docs/administration/updates/).
    - Docker: غيّر وسم الصورة وشغّل `docker compose pull && docker compose up -d`.
    - الملف الثنائي: أوقف الخدمة، واستبدل الملف التنفيذي، ثم شغّله من جديد.

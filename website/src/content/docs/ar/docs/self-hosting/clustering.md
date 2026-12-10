@@ -48,9 +48,9 @@ redis_url = "redis://:password@redis.internal:6379/0"   # rediss:// for TLS
 
 ## إعدادات جاهزة
 
-- **Docker Compose:** يشغّل [`examples/docker-compose/cluster`](https://github.com/mjn81/cove-chat/tree/main/examples/docker-compose/cluster)
+- **Docker Compose:** يشغّل [`examples/docker-compose/cluster`](https://github.com/cove-suite/cove-chat/tree/main/examples/docker-compose/cluster)
   عقدتين وPostgreSQL 17 وRedis وSeaweedFS وCaddy.
-- **Kubernetes:** [`deploy/helm/cove`](https://github.com/mjn81/cove-chat/tree/main/deploy/helm/cove) مخطط Helm
+- **Kubernetes:** [`deploy/helm/cove`](https://github.com/cove-suite/cove-chat/tree/main/deploy/helm/cove) مخطط Helm
   أساسي للخادم وعميل الويب. أما PostgreSQL وRedis والحاوية فعليك توفيرها. تستخدم حاويات الخادم (pods) شبكة
   المضيف، واحدة لكل مضيف، حتى تصل إليها وسائط المكالمات.
 

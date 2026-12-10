@@ -17,7 +17,7 @@ import kotlinx.serialization.json.longOrNull
 const val DEFAULT_MANIFEST_URL = "https://covechat.dev/releases/manifest.json"
 
 /** GitHub releases API used when the manifest cannot be reached. */
-const val GITHUB_RELEASES_URL = "https://api.github.com/repos/mjn81/cove-chat/releases?per_page=30"
+const val GITHUB_RELEASES_URL = "https://api.github.com/repos/cove-suite/cove-chat/releases?per_page=30"
 
 @Serializable
 data class ManifestAsset(val url: String = "", val sha256: String = "", val size: Long = 0)

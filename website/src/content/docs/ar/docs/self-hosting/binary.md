@@ -3,7 +3,7 @@ title: التثبيت الثنائي
 description: شغّل خادم Cove كملف تنفيذي عادي أو كخدمة نظام.
 ---
 
-نزّل ملف zip الخاص بالخادم لمنصتك من [أحدث إصدار](https://github.com/mjn81/cove-chat/releases/latest). يحتوي كل ملف zip على ملف تنفيذي واحد.
+نزّل ملف zip الخاص بالخادم لمنصتك من [أحدث إصدار](https://github.com/cove-suite/cove-chat/releases/latest). يحتوي كل ملف zip على ملف تنفيذي واحد.
 
 | المنصة | الملف |
 |---|---|
@@ -15,7 +15,7 @@ description: شغّل خادم Cove كملف تنفيذي عادي أو كخدم
 
 ```bash
 unzip cove-server-linux-amd64.zip
-curl -o config.toml https://raw.githubusercontent.com/mjn81/cove-chat/main/backend/config.toml.example
+curl -o config.toml https://raw.githubusercontent.com/cove-suite/cove-chat/main/backend/config.toml.example
 chmod +x cove-server-linux-amd64
 ./cove-server-linux-amd64
 ```
@@ -27,7 +27,7 @@ chmod +x cove-server-linux-amd64
 :::
 
 :::note
-يقدّم الملف الثنائي واجهة API وWebSocket فقط. قدّم عميل الويب بشكل منفصل: استخدم صورة `ghcr.io/mjn81/cove-webclient`، أو ابنِ `client-web` وضع `dist/` خلف أي خادم ويب ثابت. راجع [عميل الويب](../../clients/web/).
+يقدّم الملف الثنائي واجهة API وWebSocket فقط. قدّم عميل الويب بشكل منفصل: استخدم صورة `ghcr.io/cove-suite/cove-webclient`، أو ابنِ `client-web` وضع `dist/` خلف أي خادم ويب ثابت. راجع [عميل الويب](../../clients/web/).
 :::
 
 ## خدمة systemd (Linux)

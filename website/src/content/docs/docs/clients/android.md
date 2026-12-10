@@ -7,7 +7,7 @@ The Android client is native (Kotlin and Jetpack Compose). It supports messaging
 
 ## Install
 
-Download the APK from the [latest release](https://github.com/mjn81/cove-chat/releases/latest) and allow installation from your browser or file manager when Android asks.
+Download the APK from the [latest release](https://github.com/cove-suite/cove-chat/releases/latest) and allow installation from your browser or file manager when Android asks.
 
 ## Connect
 
@@ -32,5 +32,5 @@ Builds installed from GitHub or a downloaded APK can update themselves. Builds f
 - **Install.** Tap **Install update**. Android needs permission to install apps from Cove ("install unknown apps"); if it is not yet allowed, Cove opens that settings screen first. Android then shows its own confirmation, so an update is never installed silently.
 
 :::caution
-The Android install flow is new and has only been checked with unit tests, not yet on a range of devices. Try it on a test install first. You can always install the APK from the [releases page](https://github.com/mjn81/cove-chat/releases/latest) by hand.
+The Android install flow is new and has only been checked with unit tests, not yet on a range of devices. Try it on a test install first. You can always install the APK from the [releases page](https://github.com/cove-suite/cove-chat/releases/latest) by hand.
 :::

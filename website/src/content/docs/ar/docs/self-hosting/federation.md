@@ -191,7 +191,7 @@ curl https://chat.example.org/.well-known/cove/server
 
 ## إعداد جاهز
 
-[`examples/docker-compose/federation`](https://github.com/mjn81/cove-chat/tree/main/examples/docker-compose/federation)
+[`examples/docker-compose/federation`](https://github.com/cove-suite/cove-chat/tree/main/examples/docker-compose/federation)
 يشغّل خادمين على جهاز واحد، `a.fed.test` و`b.fed.test`، خلف Caddy. وهو عرض توضيحي: أسماؤه
 وشهاداته موجودة داخل Docker فقط، ولهذا يضبط `allow_private_networks = true`. أما الخادم على الإنترنت
 فلا يحتاج إلى شيء من ذلك.

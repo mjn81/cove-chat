@@ -27,7 +27,7 @@ Disk alanını yüklemeler (`data/uploads`) ve veritabanı (`data/db`) için pla
 
 ### ffmpeg hakkında
 
-Sunucu, yüklenen videoların her yerde oynatılabilmesi için bunları MP4'e (H.264/AAC) dönüştürmek üzere `ffmpeg` kullanır ve sürelerini okumak için `ffprobe` kullanır. `ghcr.io/mjn81/cove-server` Docker imajı ikisini de zaten içerir. İkili dosyayı kendiniz çalıştırıyorsanız ffmpeg'i paket yöneticinizle kurun (`apt install ffmpeg`, `brew install ffmpeg`, `winget install ffmpeg`).
+Sunucu, yüklenen videoların her yerde oynatılabilmesi için bunları MP4'e (H.264/AAC) dönüştürmek üzere `ffmpeg` kullanır ve sürelerini okumak için `ffprobe` kullanır. `ghcr.io/cove-suite/cove-server` Docker imajı ikisini de zaten içerir. İkili dosyayı kendiniz çalıştırıyorsanız ffmpeg'i paket yöneticinizle kurun (`apt install ffmpeg`, `brew install ffmpeg`, `winget install ffmpeg`).
 
 Olmadan da diğer her şey çalışır. Videolar yüklendikleri biçimde saklanır ve sunulur, dolayısıyla yalnızca izleyicinin tarayıcısı veya uygulaması özgün biçimi destekliyorsa oynar ve süreleri eksik olabilir. `server.ffmpeg_path` özel bir `ffmpeg` dosyasını gösterebilir; `ffprobe` her zaman `PATH` üzerinden aranır.
 

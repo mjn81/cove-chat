@@ -3,7 +3,7 @@ title: Binary install
 description: Run the Cove server as a plain executable or a system service.
 ---
 
-Download the server zip for your platform from the [latest release](https://github.com/mjn81/cove-chat/releases/latest). Each zip contains one executable.
+Download the server zip for your platform from the [latest release](https://github.com/cove-suite/cove-chat/releases/latest). Each zip contains one executable.
 
 | Platform | Asset |
 |---|---|
@@ -15,7 +15,7 @@ Download the server zip for your platform from the [latest release](https://gith
 
 ```bash
 unzip cove-server-linux-amd64.zip
-curl -o config.toml https://raw.githubusercontent.com/mjn81/cove-chat/main/backend/config.toml.example
+curl -o config.toml https://raw.githubusercontent.com/cove-suite/cove-chat/main/backend/config.toml.example
 chmod +x cove-server-linux-amd64
 ./cove-server-linux-amd64
 ```
@@ -27,7 +27,7 @@ Install `ffmpeg` (it includes `ffprobe`) so uploaded videos are converted to MP4
 :::
 
 :::note
-The binary serves the API and WebSocket only. Serve the web client separately: use the `ghcr.io/mjn81/cove-webclient` image, or build `client-web` and put `dist/` behind any static web server. See [Web client](../../clients/web/).
+The binary serves the API and WebSocket only. Serve the web client separately: use the `ghcr.io/cove-suite/cove-webclient` image, or build `client-web` and put `dist/` behind any static web server. See [Web client](../../clients/web/).
 :::
 
 ## systemd service (Linux)

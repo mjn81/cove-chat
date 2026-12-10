@@ -43,8 +43,8 @@ Redis نباید کلیدها را حذف کند (`maxmemory-policy noeviction`�
 
 ## راه‌اندازی‌های آماده
 
-- **Docker Compose:** [`examples/docker-compose/cluster`](https://github.com/mjn81/cove-chat/tree/main/examples/docker-compose/cluster) دو گره، PostgreSQL 17، Redis، SeaweedFS و Caddy را اجرا می‌کند.
-- **Kubernetes:** [`deploy/helm/cove`](https://github.com/mjn81/cove-chat/tree/main/deploy/helm/cove) یک Helm chart ساده برای سرور و کلاینت وب است. PostgreSQL، Redis و باکت را باید خودتان تأمین کنید. پادهای سرور از شبکه‌ی میزبان استفاده می‌کنند، یکی روی هر میزبان، تا رسانه‌ی تماس‌ها به آن‌ها برسد.
+- **Docker Compose:** [`examples/docker-compose/cluster`](https://github.com/cove-suite/cove-chat/tree/main/examples/docker-compose/cluster) دو گره، PostgreSQL 17، Redis، SeaweedFS و Caddy را اجرا می‌کند.
+- **Kubernetes:** [`deploy/helm/cove`](https://github.com/cove-suite/cove-chat/tree/main/deploy/helm/cove) یک Helm chart ساده برای سرور و کلاینت وب است. PostgreSQL، Redis و باکت را باید خودتان تأمین کنید. پادهای سرور از شبکه‌ی میزبان استفاده می‌کنند، یکی روی هر میزبان، تا رسانه‌ی تماس‌ها به آن‌ها برسد.
 
 پشت توزیع‌کننده‌ی بار، `server.trust_proxy_headers = true` را فقط وقتی تنظیم کنید که گره‌ها مستقیم قابل دسترسی نباشند، و توزیع‌کننده را وادار کنید `X-Real-IP` را بازنویسی کند و `CF-Connecting-IP` را در صورتی که خودش تنظیم نکرده حذف کند. به نشست چسبنده (sticky session) نیازی نیست.
 

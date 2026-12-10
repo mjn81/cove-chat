@@ -4,7 +4,7 @@ description: Запустите собственный сервер Cove и ве
 ---
 
 :::caution[Бета]
-Cove находится в стадии бета-тестирования. Возможны шероховатости: делайте резервные копии данных и мастер-пароля и сообщайте о проблемах на [GitHub](https://github.com/mjn81/cove-chat/issues).
+Cove находится в стадии бета-тестирования. Возможны шероховатости: делайте резервные копии данных и мастер-пароля и сообщайте о проблемах на [GitHub](https://github.com/cove-suite/cove-chat/issues).
 :::
 
 В результате на одной машине будут работать сервер и веб-клиент. Понадобится [Docker](https://docs.docker.com/get-docker/) с Compose.
@@ -13,8 +13,8 @@ Cove находится в стадии бета-тестирования. Во�
 
 ```bash
 mkdir cove && cd cove
-curl -O https://raw.githubusercontent.com/mjn81/cove-chat/main/examples/docker-compose/production/docker-compose.yml
-curl -o config.toml https://raw.githubusercontent.com/mjn81/cove-chat/main/backend/config.toml.example
+curl -O https://raw.githubusercontent.com/cove-suite/cove-chat/main/examples/docker-compose/production/docker-compose.yml
+curl -o config.toml https://raw.githubusercontent.com/cove-suite/cove-chat/main/backend/config.toml.example
 mkdir data
 ```
 

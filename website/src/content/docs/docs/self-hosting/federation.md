@@ -191,7 +191,7 @@ arrive in order and never twice.
 
 ## Ready-made setup
 
-[`examples/docker-compose/federation`](https://github.com/mjn81/cove-chat/tree/main/examples/docker-compose/federation)
+[`examples/docker-compose/federation`](https://github.com/cove-suite/cove-chat/tree/main/examples/docker-compose/federation)
 runs two servers on one machine, `a.fed.test` and `b.fed.test`, behind Caddy. It is a demonstration: its names and
 certificates exist only inside Docker, which is why it sets `allow_private_networks = true`. A server on the internet
 needs none of that.

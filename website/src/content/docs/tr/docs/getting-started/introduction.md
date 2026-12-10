@@ -4,7 +4,7 @@ description: Cove nedir, kimler içindir ve güven modeli nasıl çalışır.
 ---
 
 :::caution[Beta]
-Cove beta aşamasında. Küçük pürüzler olabilir: verilerinizi ve ana parolanızı yedekleyin, sorunları [GitHub](https://github.com/mjn81/cove-chat/issues) üzerinden bildirin.
+Cove beta aşamasında. Küçük pürüzler olabilir: verilerinizi ve ana parolanızı yedekleyin, sorunları [GitHub](https://github.com/cove-suite/cove-chat/issues) üzerinden bildirin.
 :::
 
 Cove, verilerine sahip olmak isteyen topluluklar için kendi sunucunuzda barındırılan bir sohbet platformudur. Tek bir sunucu çalıştırırsınız, kullanıcılar web, masaüstü veya Android istemcisiyle bağlanır ve her şey (mesajlar, dosyalar, ses ve görüntü) sizin denetiminizdeki donanımda kalır.

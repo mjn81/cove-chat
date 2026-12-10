@@ -14,7 +14,7 @@ import (
 
 // DefaultRepo and DefaultAPIBase point at the official Cove releases.
 const (
-	DefaultRepo    = "mjn81/cove-chat"
+	DefaultRepo    = "cove-suite/cove-chat"
 	DefaultAPIBase = "https://api.github.com"
 	// ChecksumsAsset is the checksum manifest the release workflow attaches next to the binaries.
 	ChecksumsAsset = "SHA256SUMS"
