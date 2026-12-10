@@ -4,7 +4,8 @@ FROM --platform=$BUILDPLATFORM golang:1.27-alpine AS builder
 # TARGETOS and TARGETARCH are automatically set by Docker buildx
 ARG TARGETOS
 ARG TARGETARCH
-ARG VERSION=0.9.0
+# Empty: an unstamped build reports the version embedded from the VERSION file (internal/version).
+ARG VERSION=
 
 WORKDIR /app
 

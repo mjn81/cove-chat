@@ -12,7 +12,8 @@
       "include-component-in-tag": false,
       "extra-files": [
         { "type": "json", "path": "client-web/package.json", "jsonpath": "$.version" },
-        { "type": "json", "path": "client-desktop/wails.json", "jsonpath": "$.info.productVersion" }
+        { "type": "json", "path": "client-desktop/wails.json", "jsonpath": "$.info.productVersion" },
+        { "type": "generic", "path": "backend/internal/version/embedded.txt" }
       ]
     }
   }
