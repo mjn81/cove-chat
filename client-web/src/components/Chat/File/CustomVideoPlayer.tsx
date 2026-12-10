@@ -163,7 +163,7 @@ export const CustomVideoPlayer: React.FC<CustomVideoPlayerProps> = ({
 
 	const handleLoadedMetadata = () => {
 		if (videoRef.current) {
-			setDuration(videoRef.current.duration || 0);
+			setDuration(Number.isFinite(videoRef.current.duration) ? videoRef.current.duration : 0);
 			videoRef.current.playbackRate = playbackRate;
 		}
 	};

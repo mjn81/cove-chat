@@ -17,7 +17,8 @@ interface UseVideoRecorderArgs {
 	/** Whether the dialog is showing; the camera runs only while it is. */
 	open: boolean;
 	onClose: () => void;
-	onSend: (file: File) => void;
+	/** Receives the clip and its length in seconds (the file itself has none in its header). */
+	onSend: (file: File, durationSeconds: number) => void;
 }
 
 /**
@@ -295,15 +296,17 @@ export function useVideoRecorder({ open, onClose, onSend }: UseVideoRecorderArgs
 		setIsBusy(true);
 		try {
 			let finalBlob = raw;
+			let sentDuration = recordedDuration;
 			if (isVideoTrimmed(trimStart, trimEnd, recordedDuration) && previewVideoRef.current) {
 				try {
 					finalBlob = await trimVideoBlob(previewVideoRef.current, trimStart, trimEnd, raw.type, raw);
+					sentDuration = trimEnd - trimStart;
 				} catch (trimErr) {
 					logger.warn('Trim re-encoding failed, using the original recording', { error: String(trimErr) });
 				}
 			}
 			const meta = videoFileMeta(finalBlob.type, Date.now());
-			onSend(new File([finalBlob], meta.name, { type: meta.type }));
+			onSend(new File([finalBlob], meta.name, { type: meta.type }), Math.min(MAX_VIDEO_SECONDS, sentDuration));
 			onClose();
 		} catch (err) {
 			logger.error('Failed to send video message', { error: String(err) });

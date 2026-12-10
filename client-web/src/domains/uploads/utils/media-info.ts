@@ -11,6 +11,38 @@ export interface MediaInfo {
 const TIMEOUT_MS = 4000;
 
 /**
+ * A duration that is safe to show and send: finite and positive, otherwise undefined.
+ * Recorder output (WebM) often reports Infinity or NaN because its header has no length.
+ */
+export function cleanDuration(value: number | null | undefined): number | undefined {
+	return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : undefined;
+}
+
+/**
+ * Calls back once the element's real duration is known. Files without a length in the header
+ * report Infinity; seeking far past the end makes the browser work the length out.
+ */
+function whenDurationKnown(el: HTMLMediaElement, done: () => void) {
+	if (Number.isFinite(el.duration)) {
+		done();
+		return;
+	}
+	const onChange = () => {
+		if (!Number.isFinite(el.duration)) return;
+		el.removeEventListener('durationchange', onChange);
+		el.removeEventListener('timeupdate', onChange);
+		done();
+	};
+	el.addEventListener('durationchange', onChange);
+	el.addEventListener('timeupdate', onChange);
+	try {
+		el.currentTime = 1e101;
+	} catch {
+		done();
+	}
+}
+
+/**
  * Reads length and size from an audio, video or image file through an off-screen element.
  *
  * @param file - The file.
@@ -39,13 +71,16 @@ export function readMediaInfo(file: Blob, kind: 'audio' | 'video' | 'image'): Pr
 		const el = document.createElement(kind);
 		el.preload = 'metadata';
 		el.onloadedmetadata = () => {
-			const info: MediaInfo = {};
-			if (Number.isFinite(el.duration) && el.duration > 0) info.duration = Math.round(el.duration * 10) / 10;
-			if (el instanceof HTMLVideoElement && el.videoWidth) {
-				info.width = el.videoWidth;
-				info.height = el.videoHeight;
-			}
-			finish(info);
+			whenDurationKnown(el, () => {
+				const info: MediaInfo = {};
+				const duration = cleanDuration(el.duration);
+				if (duration !== undefined) info.duration = Math.round(duration * 10) / 10;
+				if (el instanceof HTMLVideoElement && el.videoWidth) {
+					info.width = el.videoWidth;
+					info.height = el.videoHeight;
+				}
+				finish(info);
+			});
 		};
 		el.onerror = () => finish({});
 		el.src = url;

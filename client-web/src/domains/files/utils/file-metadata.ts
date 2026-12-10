@@ -1,3 +1,5 @@
+import { cleanDuration } from '@/domains/uploads/utils/media-info';
+
 /** Everything the receiver needs to download and decrypt an uploaded file. */
 export interface FileMetadataInput {
 	fileId: string;
@@ -36,7 +38,7 @@ export function buildFileMetadata(input: FileMetadataInput): string {
 		name: input.name,
 		mime: input.mime,
 		size: input.size,
-		duration: input.duration,
+		duration: cleanDuration(input.duration),
 		nonce: input.nonce,
 		thumb_ciphertext: input.thumbCiphertext,
 		thumb_nonce: input.thumbNonce,

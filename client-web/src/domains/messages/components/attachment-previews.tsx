@@ -93,7 +93,7 @@ const VideoTile = ({ item, onRemove }: PreviewProps) => {
 					preload="metadata"
 					muted
 					playsInline
-					onLoadedMetadata={(e) => setLength(e.currentTarget.duration)}
+					onLoadedMetadata={(e) => setLength(Number.isFinite(e.currentTarget.duration) ? e.currentTarget.duration : 0)}
 					className="pointer-events-none h-full w-auto min-w-[96px] max-w-[220px] object-cover"
 				/>
 			)}
