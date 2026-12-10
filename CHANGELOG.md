@@ -1,5 +1,35 @@
 # Changelog
 
+## [0.12.0](https://github.com/cove-suite/cove-chat/compare/v0.11.14...v0.12.0) (2026-12-10)
+
+
+### Features
+
+* **video:** clients use the server's video limits; measure headerless WebM uploads ([79bf1ea](https://github.com/cove-suite/cove-chat/commit/79bf1ea06f016296e3c0f48434038090ce23157b))
+* **video:** clients use the server's video limits; measure the length of headerless WebM uploads ([d84edc2](https://github.com/cove-suite/cove-chat/commit/d84edc2f5c09295fd1e3d24491ab9e7c4a07d334))
+
+
+### Bug Fixes
+
+* **ci:** releases without desktop files, ci-gate on cancelled mac job, rollback image names ([e7a9f6e](https://github.com/cove-suite/cove-chat/commit/e7a9f6ec709ff3729339db8b7c5000a5b2506084))
+* **desktop:** Windows version resource uses language 0409 so File Properties shows the version ([e6146fe](https://github.com/cove-suite/cove-chat/commit/e6146fe6db4459eace57a2f1d854a6501aaca00d))
+* **postgres:** retry conflicting transactions for a time budget, not a fixed number of attempts ([a8bb5a8](https://github.com/cove-suite/cove-chat/commit/a8bb5a85c3de48ef4ac5b92e8c7dc58d5cc2fc05))
+* **release:** publish from a draft only once files are attached, tolerate a missing macOS build, roll back to the images actually deployed ([8d002df](https://github.com/cove-suite/cove-chat/commit/8d002df1fb2a21792bad83dc9e07f45c25aa5e6b))
+* **storage:** harden S3 storage and delete stored files with their messages ([e5117cc](https://github.com/cove-suite/cove-chat/commit/e5117cc8e01a1141ce265a035410c0cf480f4180))
+* **storage:** harden S3 storage and delete stored files with their messages ([d1943bf](https://github.com/cove-suite/cove-chat/commit/d1943bf017b28df108ce759ee92dd7b87f65b5ab))
+* **tests:** flaky slow mode, SFU and Postgres tests ([a70f0c8](https://github.com/cove-suite/cove-chat/commit/a70f0c8a885fe73d2538f1c820484023d5673e61))
+* **tests:** wait for the admin's typed message before counting in the slow mode scheduled test ([8586f66](https://github.com/cove-suite/cove-chat/commit/8586f668c8e95093a4c50a8910a7deae3aea2236))
+* **tests:** wait for the state, not a guessed time, in the SFU unpublish test and give test clients a deep signaling queue ([53f977e](https://github.com/cove-suite/cove-chat/commit/53f977e6bfff921c0c8cf3eb0f06966a6e5fb959))
+* **version:** server default tracks VERSION; Windows exe version resource ([1e44304](https://github.com/cove-suite/cove-chat/commit/1e443042cdccbfca2c9681c5e7908dc4a903d3fd))
+* **version:** unstamped server builds report the version in the VERSION file ([01482a5](https://github.com/cove-suite/cove-chat/commit/01482a5dfe7438996723783e3fbf991ba8d166e0))
+* **web:** recorded video messages rejected as too long ([5ba4d8c](https://github.com/cove-suite/cove-chat/commit/5ba4d8cf95b0cd483656aa57118f23499f6f7d65))
+* **web:** stop rejecting recorded videos as too long ([1fbd6de](https://github.com/cove-suite/cove-chat/commit/1fbd6de56707a8506f29a331a12cb58e120fb2e0))
+
+
+### Miscellaneous Chores
+
+* release 0.12.0 ([1e62aab](https://github.com/cove-suite/cove-chat/commit/1e62aab2231f85f11ba9e227fcc92ae95e38dd0b))
+
 ## [0.11.14](https://github.com/mjn81/cove-chat/compare/v0.11.13...v0.11.14) (2026-12-09)
 
 
