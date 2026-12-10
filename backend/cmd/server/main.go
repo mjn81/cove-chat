@@ -9,7 +9,7 @@
 //	@contact.url   https://github.com/cove/backend/cove-chat
 //
 //	@license.name Cove Community License 1.0
-//	@license.url  https://github.com/mjn81/cove-chat/blob/main/LICENSE
+//	@license.url  https://github.com/cove-suite/cove-chat/blob/main/LICENSE
 //
 //	@host		localhost:4000
 //	@BasePath /

@@ -7,7 +7,7 @@ description: برنامهٔ دسکتاپ Cove را برای Windows، macOS و L
 
 ## نصب
 
-فایل zip مخصوص سیستم‌عامل خود را از [آخرین نسخه](https://github.com/mjn81/cove-chat/releases/latest) دانلود کنید، آن را استخراج کنید و برنامه را اجرا کنید. در اولین اجرا نشانی سرور خود را وارد کنید (یک دامنهٔ ساده مانند `chat.example.com` کافی است) یا **Use the public demo server** را بزنید. [اتصال یک کلاینت به سرور](/fa/docs/clients/connect/) را ببینید.
+فایل zip مخصوص سیستم‌عامل خود را از [آخرین نسخه](https://github.com/cove-suite/cove-chat/releases/latest) دانلود کنید، آن را استخراج کنید و برنامه را اجرا کنید. در اولین اجرا نشانی سرور خود را وارد کنید (یک دامنهٔ ساده مانند `chat.example.com` کافی است) یا **Use the public demo server** را بزنید. [اتصال یک کلاینت به سرور](/fa/docs/clients/connect/) را ببینید.
 
 ## خودتان بسازید
 

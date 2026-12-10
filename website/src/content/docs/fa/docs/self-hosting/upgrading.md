@@ -4,7 +4,7 @@ description: سرور Cove را با خیال راحت به نسخه‌ی جدی
 ---
 
 1. از `data/` و `config.toml` **پشتیبان بگیرید** ([پشتیبان‌گیری و بازیابی](../backups-restore/)).
-2. [یادداشت‌های نسخه](https://github.com/mjn81/cove-chat/releases) را برای تغییرات ناسازگار بخوانید.
+2. [یادداشت‌های نسخه](https://github.com/cove-suite/cove-chat/releases) را برای تغییرات ناسازگار بخوانید.
 3. سرور را جایگزین کنید. نصب با فایل اجرایی می‌تواند خودش را هم از **Admin > Overview > Server update** به‌روز کند؛ [به‌روزرسانی سرور](/fa/docs/administration/updates/) را ببینید.
    - Docker: برچسب ایمیج را عوض کنید و `docker compose pull && docker compose up -d` را اجرا کنید.
    - فایل اجرایی: سرویس را متوقف کنید، فایل اجرایی را جایگزین کنید و دوباره راه‌اندازی کنید.

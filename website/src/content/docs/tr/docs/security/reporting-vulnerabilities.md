@@ -5,7 +5,7 @@ description: Cove'daki bir güvenlik sorununu sorumlu bir şekilde nasıl bildir
 
 Lütfen bir güvenlik sorunu için herkese açık bir issue açmayın.
 
-[Deponun Güvenlik sekmesindeki](https://github.com/mjn81/cove-chat/security/advisories/new) GitHub'ın özel güvenlik açığı bildirme özelliğini kullanın. Neyi bulduğunuzu, nasıl yeniden üretileceğini, etkilenen sürümü ve etki değerlendirmenizi ekleyin.
+[Deponun Güvenlik sekmesindeki](https://github.com/cove-suite/cove-chat/security/advisories/new) GitHub'ın özel güvenlik açığı bildirme özelliğini kullanın. Neyi bulduğunuzu, nasıl yeniden üretileceğini, etkilenen sürümü ve etki değerlendirmenizi ekleyin.
 
 Bildirimleri derhal kabul etmeyi, doğrulanan sorunları düzeltmeyi ve bir düzeltme yayımlandığında isteyen bildirenlerin adını vermeyi hedefliyoruz.
 

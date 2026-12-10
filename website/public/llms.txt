@@ -13,5 +13,5 @@
 
 ## Source
 
-- [GitHub repository](https://github.com/mjn81/cove-chat)
-- [License](https://github.com/mjn81/cove-chat/blob/main/LICENSE)
+- [GitHub repository](https://github.com/cove-suite/cove-chat)
+- [License](https://github.com/cove-suite/cove-chat/blob/main/LICENSE)

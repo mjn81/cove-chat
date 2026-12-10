@@ -28,7 +28,7 @@ Sunucu zaten en son sürümdeyken, sürüm sizin platformunuz için sağlama top
 Cove sırayla şunları kontrol eder:
 
 1. **Sürüm manifesti**, varsayılan olarak `https://covechat.dev/releases/manifest.json`.
-2. **GitHub releases API'si** (`mjn81/cove-chat`), manifeste ulaşılamazsa veya geçersizse.
+2. **GitHub releases API'si** (`cove-suite/cove-chat`), manifeste ulaşılamazsa veya geçersizse.
 
 Çalışan sürümden daha yeni olan en yüksek sürüm kazanır. Sunucunun kendisi 0.x veya ön sürüm bir derleme çalıştırırken ön sürümler de önerilir. Bir sürüm, sizin platformunuz için dosyayı ve sağlama toplamını taşıdığında dikkate alınır. Çalışan sürümünüz sürümün `min_version` değerinden daha eskiyse panel, önce bir ara sürüm yüklemenizi söyler.
 
@@ -61,7 +61,7 @@ Ne zaman geçeceğinizi seçmek istiyorsanız compose dosyanızda `latest` yerin
 
 GitHub'a veya covechat.dev'e ulaşamayan Docker olmayan bir kurulum için:
 
-1. İnterneti olan bir bilgisayarda, sunucunun platformu için [sürüm sayfasından](https://github.com/mjn81/cove-chat/releases) `cove-server-<os>-<arch>.zip` dosyasını ve `SHA256SUMS` dosyasını indirin.
+1. İnterneti olan bir bilgisayarda, sunucunun platformu için [sürüm sayfasından](https://github.com/cove-suite/cove-chat/releases) `cove-server-<os>-<arch>.zip` dosyasını ve `SHA256SUMS` dosyasını indirin.
 2. **Yönetim > Genel bakış > Sunucu güncellemesi** bölümünde **Manuel güncelleme (internet yok)** seçeneğini açın.
 3. Dosyayı seçin, **sürümü** yazın (örneğin `0.10.0`) ve sağlama toplamını yapıştırın: ya o dosya için 64 karakterlik SHA-256 değeri ya da `SHA256SUMS` içeriğinin tamamı.
 4. Yükleyin. Dosya özel geçici bir dizine akıtılır (asla bellekte tutulmaz, 256 MiB ile sınırlıdır) ve kontrol edilir: zip tam olarak tek bir kayıt, bu işletim sistemi ve mimari için ikili dosyayı içermeli; bir sağlama toplamı verdiyseniz eşleşmeli; ve sürüm çalışan sürümden daha yeni olmalı. Bu kontroller sırasında dosyadan hiçbir şey çalıştırılmaz.
@@ -92,7 +92,7 @@ O URL'de **HTTPS** üzerinden bir JSON belgesi sunun:
   "version": "0.10.0",
   "released_at": "2026-11-02T10:00:00Z",
   "notes": "Markdown release notes",
-  "release_url": "https://github.com/mjn81/cove-chat/releases/tag/v0.10.0",
+  "release_url": "https://github.com/cove-suite/cove-chat/releases/tag/v0.10.0",
   "min_version": "0.9.0",
   "assets": {
     "server-linux-amd64": { "url": "https://updates.example.internal/files/cove-server-linux-amd64.zip", "sha256": "<64 hex characters>", "size": 31457280 },

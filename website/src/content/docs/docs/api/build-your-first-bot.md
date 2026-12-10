@@ -5,7 +5,7 @@ sidebar:
   order: 2
 ---
 
-This guide takes you from nothing to a bot that answers `/ping`, shows a counter with a button and offers a menu that replaces the keyboard. The full reference is [Bots](/docs/api/bots/); a complete runnable version of this guide is the [example bot](https://github.com/mjn81/cove/tree/main/examples/bot-go) in the repository.
+This guide takes you from nothing to a bot that answers `/ping`, shows a counter with a button and offers a menu that replaces the keyboard. The full reference is [Bots](/docs/api/bots/); a complete runnable version of this guide is the [example bot](https://github.com/cove-suite/cove-chat/tree/main/examples/bot-go) in the repository.
 
 ## 1. Create the bot and get a token
 

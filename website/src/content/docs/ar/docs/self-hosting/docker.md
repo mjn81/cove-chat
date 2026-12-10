@@ -7,15 +7,15 @@ description: شغّل Cove بصور Docker المنشورة أو ابنِها م
 
 | الصورة | المحتوى | المنفذ |
 |---|---|---|
-| `ghcr.io/mjn81/cove-server` | خادم Go | 4000 ومنافذ UDP |
-| `ghcr.io/mjn81/cove-webclient` | nginx يقدّم عميل الويب | 80 (مربوط بـ 3000) |
+| `ghcr.io/cove-suite/cove-server` | خادم Go | 4000 ومنافذ UDP |
+| `ghcr.io/cove-suite/cove-webclient` | nginx يقدّم عميل الويب | 80 (مربوط بـ 3000) |
 
 ## ملف compose للإنتاج
 
 ```yaml title="docker-compose.yml"
 services:
   backend:
-    image: ghcr.io/mjn81/cove-server:latest
+    image: ghcr.io/cove-suite/cove-server:latest
     ports:
       - "4000:4000"
       - "3478:3478/udp"
@@ -27,7 +27,7 @@ services:
     restart: unless-stopped
 
   frontend:
-    image: ghcr.io/mjn81/cove-webclient:latest
+    image: ghcr.io/cove-suite/cove-webclient:latest
     ports:
       - "3000:80"
     environment:

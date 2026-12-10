@@ -4,7 +4,7 @@ description: سرور و کلاینت وب Cove خودتان را در حدود 
 ---
 
 :::caution[بتا]
-Cove در مرحلهٔ بتا است. انتظار ایرادهای کوچک را داشته باشید، از داده‌ها و رمز عبور اصلی خود پشتیبان بگیرید و مشکلات را در [GitHub](https://github.com/mjn81/cove-chat/issues) گزارش کنید.
+Cove در مرحلهٔ بتا است. انتظار ایرادهای کوچک را داشته باشید، از داده‌ها و رمز عبور اصلی خود پشتیبان بگیرید و مشکلات را در [GitHub](https://github.com/cove-suite/cove-chat/issues) گزارش کنید.
 :::
 
 با این راهنما یک سرور و کلاینت وب فعال روی یک دستگاه خواهید داشت. به [Docker](https://docs.docker.com/get-docker/) همراه با Compose نیاز دارید.
@@ -13,8 +13,8 @@ Cove در مرحلهٔ بتا است. انتظار ایرادهای کوچک ر�
 
 ```bash
 mkdir cove && cd cove
-curl -O https://raw.githubusercontent.com/mjn81/cove-chat/main/examples/docker-compose/production/docker-compose.yml
-curl -o config.toml https://raw.githubusercontent.com/mjn81/cove-chat/main/backend/config.toml.example
+curl -O https://raw.githubusercontent.com/cove-suite/cove-chat/main/examples/docker-compose/production/docker-compose.yml
+curl -o config.toml https://raw.githubusercontent.com/cove-suite/cove-chat/main/backend/config.toml.example
 mkdir data
 ```
 

@@ -7,15 +7,15 @@ Bir dağıtım iki imajdan oluşur:
 
 | İmaj | İçerik | Bağlantı noktası |
 |---|---|---|
-| `ghcr.io/mjn81/cove-server` | Go sunucusu | 4000 ve UDP bağlantı noktaları |
-| `ghcr.io/mjn81/cove-webclient` | Web istemcisini sunan nginx | 80 (3000'e eşlenir) |
+| `ghcr.io/cove-suite/cove-server` | Go sunucusu | 4000 ve UDP bağlantı noktaları |
+| `ghcr.io/cove-suite/cove-webclient` | Web istemcisini sunan nginx | 80 (3000'e eşlenir) |
 
 ## Üretim için compose dosyası
 
 ```yaml title="docker-compose.yml"
 services:
   backend:
-    image: ghcr.io/mjn81/cove-server:latest
+    image: ghcr.io/cove-suite/cove-server:latest
     ports:
       - "4000:4000"
       - "3478:3478/udp"
@@ -27,7 +27,7 @@ services:
     restart: unless-stopped
 
   frontend:
-    image: ghcr.io/mjn81/cove-webclient:latest
+    image: ghcr.io/cove-suite/cove-webclient:latest
     ports:
       - "3000:80"
     environment:

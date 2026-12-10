@@ -4,7 +4,7 @@ description: Docker ile yaklaşık beş dakikada kendi Cove sunucunuzu ve web is
 ---
 
 :::caution[Beta]
-Cove beta aşamasında. Küçük pürüzler olabilir: verilerinizi ve ana parolanızı yedekleyin, sorunları [GitHub](https://github.com/mjn81/cove-chat/issues) üzerinden bildirin.
+Cove beta aşamasında. Küçük pürüzler olabilir: verilerinizi ve ana parolanızı yedekleyin, sorunları [GitHub](https://github.com/cove-suite/cove-chat/issues) üzerinden bildirin.
 :::
 
 Bu adımlar tek bir makinede çalışan bir sunucu ve web istemcisi kurar. Compose içeren [Docker](https://docs.docker.com/get-docker/) gerekir.
@@ -13,8 +13,8 @@ Bu adımlar tek bir makinede çalışan bir sunucu ve web istemcisi kurar. Compo
 
 ```bash
 mkdir cove && cd cove
-curl -O https://raw.githubusercontent.com/mjn81/cove-chat/main/examples/docker-compose/production/docker-compose.yml
-curl -o config.toml https://raw.githubusercontent.com/mjn81/cove-chat/main/backend/config.toml.example
+curl -O https://raw.githubusercontent.com/cove-suite/cove-chat/main/examples/docker-compose/production/docker-compose.yml
+curl -o config.toml https://raw.githubusercontent.com/cove-suite/cove-chat/main/backend/config.toml.example
 mkdir data
 ```
 

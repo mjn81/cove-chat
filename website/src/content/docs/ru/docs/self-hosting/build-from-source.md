@@ -12,7 +12,7 @@ description: Соберите сервер и веб-клиент самосто
 ## Сборка
 
 ```bash
-git clone https://github.com/mjn81/cove-chat.git
+git clone https://github.com/cove-suite/cove-chat.git
 cd cove-chat
 
 make build            # server binary: ./cove-server

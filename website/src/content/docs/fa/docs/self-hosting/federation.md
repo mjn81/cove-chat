@@ -139,6 +139,6 @@ curl https://chat.example.org/.well-known/cove/server
 
 ## راه‌اندازی آماده
 
-[`examples/docker-compose/federation`](https://github.com/mjn81/cove-chat/tree/main/examples/docker-compose/federation) دو سرور `a.fed.test` و `b.fed.test` را روی یک ماشین پشت Caddy اجرا می‌کند. این یک نمونه‌ی نمایشی است: نام‌ها و گواهی‌های آن فقط داخل Docker وجود دارند، به همین دلیل `allow_private_networks = true` را تنظیم می‌کند. سرور روی اینترنت به هیچ‌کدام از این‌ها نیاز ندارد.
+[`examples/docker-compose/federation`](https://github.com/cove-suite/cove-chat/tree/main/examples/docker-compose/federation) دو سرور `a.fed.test` و `b.fed.test` را روی یک ماشین پشت Caddy اجرا می‌کند. این یک نمونه‌ی نمایشی است: نام‌ها و گواهی‌های آن فقط داخل Docker وجود دارند، به همین دلیل `allow_private_networks = true` را تنظیم می‌کند. سرور روی اینترنت به هیچ‌کدام از این‌ها نیاز ندارد.
 
 فدراسیون با [خوشه‌بندی](/fa/docs/self-hosting/clustering/) هم کار می‌کند: گره‌ها مثل یک سرور عمل می‌کنند، هر کدام می‌تواند دریافت کند و یکی تحویل می‌دهد.

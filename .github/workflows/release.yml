@@ -18,6 +18,7 @@ env:
   # Docker Hub is optional: without these secrets only GHCR is pushed.
   DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
   DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+  LEGACY_GHCR_TOKEN: ${{ secrets.LEGACY_GHCR_TOKEN }}
 
 jobs:
   prepare:
@@ -219,11 +220,19 @@ jobs:
         with:
           username: ${{ env.DOCKERHUB_USERNAME }}
           password: ${{ env.DOCKERHUB_TOKEN }}
+      # Optional transition mirror to the old ghcr.io/mjn81 path.
+      - uses: docker/login-action@v4
+        if: needs.prepare.outputs.publish == 'true' && env.LEGACY_GHCR_TOKEN != ''
+        with:
+          registry: ghcr.io
+          username: mjn81
+          password: ${{ env.LEGACY_GHCR_TOKEN }}
       - id: meta
         uses: docker/metadata-action@v6
         with:
           images: |
             ghcr.io/${{ github.repository_owner }}/${{ matrix.name }}
+            ${{ env.LEGACY_GHCR_TOKEN != '' && format('ghcr.io/mjn81/{0}', matrix.name) || '' }}
             ${{ env.DOCKERHUB_USERNAME != '' && format('{0}/{1}', env.DOCKERHUB_USERNAME, matrix.name) || '' }}
           tags: |
             type=raw,value=${{ needs.prepare.outputs.version }}

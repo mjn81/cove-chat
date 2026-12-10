@@ -18,7 +18,7 @@ The shared Go library is `backend/pkg/update` (module `cove/update`); Android ha
 Order of sources, for every client:
 
 1. **The release manifest**, default `https://covechat.dev/releases/manifest.json` (the website build publishes it).
-2. **The GitHub releases API** (`mjn81/cove-chat`) when the manifest is unreachable or invalid.
+2. **The GitHub releases API** (`cove-suite/cove-chat`) when the manifest is unreachable or invalid.
 
 The server and the desktop app can point at their own manifest URL (mirrors, air-gapped networks). On the server it is
 `[update] manifest_url` in `config.toml` (also editable by the owner in Admin > Settings > Updates) and
@@ -32,7 +32,7 @@ The server and the desktop app can point at their own manifest URL (mirrors, air
   "version": "0.10.0",
   "released_at": "2026-11-02T10:00:00Z",
   "notes": "Markdown release notes",
-  "release_url": "https://github.com/mjn81/cove-chat/releases/tag/v0.10.0",
+  "release_url": "https://github.com/cove-suite/cove-chat/releases/tag/v0.10.0",
   "min_version": "0.9.0",
   "assets": {
     "server-linux-amd64":  { "url": "https://github.com/.../cove-server-linux-amd64.zip", "sha256": "<64 hex>", "size": 31457280 },
@@ -189,3 +189,10 @@ Linux/macOS, the Windows detached child, the desktop relaunch on each OS includi
 unsigned `Cove.app` under Gatekeeper, the Android installer intent on a device, and publishing the manifest from CI
 (the site build was run locally against the real releases) have not been exercised end to end. Treat the first
 release after this ships as a test of the updater itself and keep the manual fallbacks in mind.
+
+## Project move
+
+The project moved to [github.com/cove-suite/cove-chat](https://github.com/cove-suite/cove-chat). Docker images are now
+`ghcr.io/cove-suite/cove-server` and `ghcr.io/cove-suite/cove-webclient`. The old `ghcr.io/mjn81` paths keep receiving
+releases for a while, so existing setups keep working, but please switch to the new paths. Old GitHub links redirect to
+the new home.

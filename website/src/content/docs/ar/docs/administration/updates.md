@@ -28,7 +28,7 @@ description: حدّث خادم Cove من لوحة المشرف، واحصل عل
 يفحص Cove بالترتيب:
 
 1. **بيان الإصدار (manifest)**، وهو `https://covechat.dev/releases/manifest.json` افتراضيًا.
-2. **واجهة GitHub releases API** (`mjn81/cove-chat`)، إذا تعذّر الوصول إلى البيان أو كان غير صالح.
+2. **واجهة GitHub releases API** (`cove-suite/cove-chat`)، إذا تعذّر الوصول إلى البيان أو كان غير صالح.
 
 يفوز أعلى إصدار أحدث من الإصدار قيد التشغيل. تُعرض الإصدارات التجريبية بينما يعمل الخادم نفسه ببناء 0.x أو بناء تجريبي. لا يُعتبر الإصدار إلا بعد أن يحمل ملف منصتك ومجموع تحققه. إذا كان إصدارك الحالي أقدم من `min_version` الخاص بالإصدار، تخبرك اللوحة بتثبيت إصدار وسيط أولًا.
 
@@ -61,7 +61,7 @@ docker compose pull && docker compose up -d
 
 لتثبيت غير Docker لا يستطيع الوصول إلى GitHub أو covechat.dev:
 
-1. على جهاز متصل بالإنترنت، نزّل `cove-server-<os>-<arch>.zip` لمنصة الخادم من [صفحة الإصدارات](https://github.com/mjn81/cove-chat/releases)، وملف `SHA256SUMS`.
+1. على جهاز متصل بالإنترنت، نزّل `cove-server-<os>-<arch>.zip` لمنصة الخادم من [صفحة الإصدارات](https://github.com/cove-suite/cove-chat/releases)، وملف `SHA256SUMS`.
 2. في **Admin > Overview > Server update**، افتح **Manual update (no internet)**.
 3. اختر الملف، واكتب **الإصدار** (مثل `0.10.0`) والصق مجموع التحقق: إما SHA-256 المكوّن من 64 حرفًا لذلك الملف، أو محتوى `SHA256SUMS` كاملًا.
 4. ارفع. يُبثّ الملف إلى مجلد مؤقت خاص (لا يُحتفظ به في الذاكرة أبدًا، وبحد أقصى 256 MiB) ويُفحص: يجب أن يحتوي ملف zip على إدخال واحد بالضبط، هو الملف الثنائي لنظام التشغيل والمعمارية هذين؛ ويجب أن يطابق مجموع التحقق إن أعطيته؛ ويجب أن يكون الإصدار أحدث من الإصدار قيد التشغيل. لا يُنفَّذ شيء من الملف أثناء هذه الفحوص.
@@ -92,7 +92,7 @@ notify_admins = true
   "version": "0.10.0",
   "released_at": "2026-11-02T10:00:00Z",
   "notes": "Markdown release notes",
-  "release_url": "https://github.com/mjn81/cove-chat/releases/tag/v0.10.0",
+  "release_url": "https://github.com/cove-suite/cove-chat/releases/tag/v0.10.0",
   "min_version": "0.9.0",
   "assets": {
     "server-linux-amd64": { "url": "https://updates.example.internal/files/cove-server-linux-amd64.zip", "sha256": "<64 hex characters>", "size": 31457280 },

@@ -4,7 +4,7 @@ description: شغّل خادم Cove وعميل الويب الخاصين بك ب
 ---
 
 :::caution[بيتا]
-Cove في مرحلة بيتا. توقّع بعض الخشونة، وانسخ بياناتك وكلمة المرور الرئيسية احتياطيًا، وأبلغ عن المشكلات على [GitHub](https://github.com/mjn81/cove-chat/issues).
+Cove في مرحلة بيتا. توقّع بعض الخشونة، وانسخ بياناتك وكلمة المرور الرئيسية احتياطيًا، وأبلغ عن المشكلات على [GitHub](https://github.com/cove-suite/cove-chat/issues).
 :::
 
 يمنحك هذا خادمًا وعميل ويب يعملان على جهاز واحد. تحتاج إلى [Docker](https://docs.docker.com/get-docker/) مع Compose.
@@ -13,8 +13,8 @@ Cove في مرحلة بيتا. توقّع بعض الخشونة، وانسخ ب�
 
 ```bash
 mkdir cove && cd cove
-curl -O https://raw.githubusercontent.com/mjn81/cove-chat/main/examples/docker-compose/production/docker-compose.yml
-curl -o config.toml https://raw.githubusercontent.com/mjn81/cove-chat/main/backend/config.toml.example
+curl -O https://raw.githubusercontent.com/cove-suite/cove-chat/main/examples/docker-compose/production/docker-compose.yml
+curl -o config.toml https://raw.githubusercontent.com/cove-suite/cove-chat/main/backend/config.toml.example
 mkdir data
 ```
 

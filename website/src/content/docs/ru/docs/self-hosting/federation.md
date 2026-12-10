@@ -191,7 +191,7 @@ curl https://chat.example.org/.well-known/cove/server
 
 ## Готовый пример развертывания
 
-[`examples/docker-compose/federation`](https://github.com/mjn81/cove-chat/tree/main/examples/docker-compose/federation)
+[`examples/docker-compose/federation`](https://github.com/cove-suite/cove-chat/tree/main/examples/docker-compose/federation)
 запускает два сервера на одной машине, `a.fed.test` и `b.fed.test`, за Caddy. Это демонстрация: ее имена и
 сертификаты существуют только внутри Docker, поэтому в ней задано `allow_private_networks = true`. Серверу в интернете
 ничего из этого не нужно.

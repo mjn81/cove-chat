@@ -4,7 +4,7 @@ description: Run your own Cove server and web client with Docker in about five m
 ---
 
 :::caution[Beta]
-Cove is in beta. Expect rough edges, back up your data and master password, and report problems on [GitHub](https://github.com/mjn81/cove-chat/issues).
+Cove is in beta. Expect rough edges, back up your data and master password, and report problems on [GitHub](https://github.com/cove-suite/cove-chat/issues).
 :::
 
 This gets you a working server and web client on one machine. You need [Docker](https://docs.docker.com/get-docker/) with Compose.
@@ -13,8 +13,8 @@ This gets you a working server and web client on one machine. You need [Docker](
 
 ```bash
 mkdir cove && cd cove
-curl -O https://raw.githubusercontent.com/mjn81/cove-chat/main/examples/docker-compose/production/docker-compose.yml
-curl -o config.toml https://raw.githubusercontent.com/mjn81/cove-chat/main/backend/config.toml.example
+curl -O https://raw.githubusercontent.com/cove-suite/cove-chat/main/examples/docker-compose/production/docker-compose.yml
+curl -o config.toml https://raw.githubusercontent.com/cove-suite/cove-chat/main/backend/config.toml.example
 mkdir data
 ```
 

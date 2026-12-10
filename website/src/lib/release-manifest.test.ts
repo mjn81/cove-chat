@@ -7,7 +7,7 @@ const release = (over: Partial<GhRelease> = {}): GhRelease => ({
   tag_name: 'v0.10.0',
   name: 'Cove 0.10.0',
   body: ' notes ',
-  html_url: 'https://github.com/mjn81/cove-chat/releases/tag/v0.10.0',
+  html_url: 'https://github.com/cove-suite/cove-chat/releases/tag/v0.10.0',
   draft: false,
   prerelease: true,
   published_at: '2026-11-02T10:00:00Z',

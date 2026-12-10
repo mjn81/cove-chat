@@ -143,7 +143,7 @@ Karşı sunucunun kapalı olması, kullanıcılarınızın göndermesini hiçbir
 
 ## Hazır kurulum
 
-[`examples/docker-compose/federation`](https://github.com/mjn81/cove-chat/tree/main/examples/docker-compose/federation)
+[`examples/docker-compose/federation`](https://github.com/cove-suite/cove-chat/tree/main/examples/docker-compose/federation)
 tek bir makinede Caddy arkasında `a.fed.test` ve `b.fed.test` adlı iki sunucu çalıştırır. Bu bir gösterimdir: adları ve
 sertifikaları yalnızca Docker'ın içinde var olduğu için `allow_private_networks = true` ayarlar. İnternetteki bir sunucunun
 hiçbirine ihtiyacı yoktur.

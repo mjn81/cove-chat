@@ -3,7 +3,7 @@ title: نصب با فایل اجرایی
 description: سرور Cove را به‌صورت یک فایل اجرایی ساده یا سرویس سیستمی اجرا کنید.
 ---
 
-فایل zip سرور را برای پلتفرم خود از [آخرین نسخه](https://github.com/mjn81/cove-chat/releases/latest) دانلود کنید. هر zip شامل یک فایل اجرایی است.
+فایل zip سرور را برای پلتفرم خود از [آخرین نسخه](https://github.com/cove-suite/cove-chat/releases/latest) دانلود کنید. هر zip شامل یک فایل اجرایی است.
 
 | پلتفرم | فایل |
 |---|---|
@@ -15,7 +15,7 @@ description: سرور Cove را به‌صورت یک فایل اجرایی سا�
 
 ```bash
 unzip cove-server-linux-amd64.zip
-curl -o config.toml https://raw.githubusercontent.com/mjn81/cove-chat/main/backend/config.toml.example
+curl -o config.toml https://raw.githubusercontent.com/cove-suite/cove-chat/main/backend/config.toml.example
 chmod +x cove-server-linux-amd64
 ./cove-server-linux-amd64
 ```
@@ -27,7 +27,7 @@ chmod +x cove-server-linux-amd64
 :::
 
 :::note
-فایل اجرایی فقط API و WebSocket را ارائه می‌کند. کلاینت وب را جداگانه ارائه کنید: از ایمیج `ghcr.io/mjn81/cove-webclient` استفاده کنید، یا `client-web` را بسازید و `dist/` را پشت هر وب‌سرور ایستا قرار دهید. [کلاینت وب](../../clients/web/) را ببینید.
+فایل اجرایی فقط API و WebSocket را ارائه می‌کند. کلاینت وب را جداگانه ارائه کنید: از ایمیج `ghcr.io/cove-suite/cove-webclient` استفاده کنید، یا `client-web` را بسازید و `dist/` را پشت هر وب‌سرور ایستا قرار دهید. [کلاینت وب](../../clients/web/) را ببینید.
 :::
 
 ## سرویس systemd (لینوکس)

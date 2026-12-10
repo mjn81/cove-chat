@@ -7,15 +7,15 @@ description: Запуск Cove из опубликованных образов 
 
 | Образ | Содержимое | Порт |
 |---|---|---|
-| `ghcr.io/mjn81/cove-server` | Сервер на Go | 4000 и UDP-порты |
-| `ghcr.io/mjn81/cove-webclient` | nginx, раздающий веб-клиент | 80 (проброшен на 3000) |
+| `ghcr.io/cove-suite/cove-server` | Сервер на Go | 4000 и UDP-порты |
+| `ghcr.io/cove-suite/cove-webclient` | nginx, раздающий веб-клиент | 80 (проброшен на 3000) |
 
 ## Файл compose для продакшена
 
 ```yaml title="docker-compose.yml"
 services:
   backend:
-    image: ghcr.io/mjn81/cove-server:latest
+    image: ghcr.io/cove-suite/cove-server:latest
     ports:
       - "4000:4000"
       - "3478:3478/udp"
@@ -27,7 +27,7 @@ services:
     restart: unless-stopped
 
   frontend:
-    image: ghcr.io/mjn81/cove-webclient:latest
+    image: ghcr.io/cove-suite/cove-webclient:latest
     ports:
       - "3000:80"
     environment:

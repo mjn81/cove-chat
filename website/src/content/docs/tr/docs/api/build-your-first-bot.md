@@ -5,7 +5,7 @@ sidebar:
   order: 2
 ---
 
-Bu rehber sizi sıfırdan, `/ping` yanıtlayan, bir düğmeyle sayaç gösteren ve klavyenin yerini alan bir menü sunan bir bota ulaştırır. Tam başvuru [Botlar](../bots/) sayfasıdır; bu rehberin çalıştırılabilir tam hâli depodaki [örnek bota](https://github.com/mjn81/cove/tree/main/examples/bot-go) eşittir.
+Bu rehber sizi sıfırdan, `/ping` yanıtlayan, bir düğmeyle sayaç gösteren ve klavyenin yerini alan bir menü sunan bir bota ulaştırır. Tam başvuru [Botlar](../bots/) sayfasıdır; bu rehberin çalıştırılabilir tam hâli depodaki [örnek bota](https://github.com/cove-suite/cove-chat/tree/main/examples/bot-go) eşittir.
 
 ## 1. Botu oluşturun ve bir token alın
 

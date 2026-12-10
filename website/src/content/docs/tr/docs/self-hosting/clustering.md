@@ -43,9 +43,9 @@ Redis'in anahtarları dışarı atmaması gerekir (`maxmemory-policy noeviction`
 
 ## Hazır kurulumlar
 
-- **Docker Compose:** [`examples/docker-compose/cluster`](https://github.com/mjn81/cove-chat/tree/main/examples/docker-compose/cluster)
+- **Docker Compose:** [`examples/docker-compose/cluster`](https://github.com/cove-suite/cove-chat/tree/main/examples/docker-compose/cluster)
   iki düğüm, PostgreSQL 17, Redis, SeaweedFS ve Caddy çalıştırır.
-- **Kubernetes:** [`deploy/helm/cove`](https://github.com/mjn81/cove-chat/tree/main/deploy/helm/cove) sunucu ve web istemcisi için
+- **Kubernetes:** [`deploy/helm/cove`](https://github.com/cove-suite/cove-chat/tree/main/deploy/helm/cove) sunucu ve web istemcisi için
   temel bir Helm grafiğidir. PostgreSQL, Redis ve kovayı siz sağlarsınız. Arama medyasının düğümlere ulaşabilmesi için
   sunucu pod'ları ana makine ağını kullanır ve her makinede bir pod çalışır.
 

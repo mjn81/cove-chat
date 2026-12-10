@@ -25,7 +25,7 @@ export default function NotFoundPage() {
 						</Link>
 					</Button>
 					<Button asChild variant="secondary" className="h-11 flex-1 rounded-md text-[14px] font-bold shadow-none transition-all active:scale-95">
-						<a href="https://github.com/mjn81/cove-chat" target="_blank" rel="noreferrer">
+						<a href="https://github.com/cove-suite/cove-chat" target="_blank" rel="noreferrer">
 							{t('notfound.report')}
 						</a>
 					</Button>

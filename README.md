@@ -7,9 +7,9 @@
 **Self-hosted chat for communities and teams: encrypted messages, group calls and screen sharing on a server you run.**
 
 [![License: Cove Community](https://img.shields.io/badge/license-Cove%20Community-2E5E8C.svg)](LICENSE)
-[![Stars](https://img.shields.io/github/stars/mjn81/cove-chat?style=flat&color=2E5E8C)](https://github.com/mjn81/cove-chat/stargazers)
-[![Release](https://img.shields.io/github/v/release/mjn81/cove-chat?color=2E5E8C)](https://github.com/mjn81/cove-chat/releases)
-[![CI](https://github.com/mjn81/cove-chat/actions/workflows/ci.yml/badge.svg)](https://github.com/mjn81/cove-chat/actions/workflows/ci.yml)
+[![Stars](https://img.shields.io/github/stars/cove-suite/cove-chat?style=flat&color=2E5E8C)](https://github.com/cove-suite/cove-chat/stargazers)
+[![Release](https://img.shields.io/github/v/release/cove-suite/cove-chat?color=2E5E8C)](https://github.com/cove-suite/cove-chat/releases)
+[![CI](https://github.com/cove-suite/cove-chat/actions/workflows/ci.yml/badge.svg)](https://github.com/cove-suite/cove-chat/actions/workflows/ci.yml)
 [![Go](https://img.shields.io/badge/Go-1.25-00ADD8?logo=go&logoColor=white)](backend)
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)](client-web)
 [![Android](https://img.shields.io/badge/Android-Kotlin%20%2B%20Compose-3DDC84?logo=android&logoColor=white)](client-android)
@@ -19,7 +19,7 @@
 [Live demo](https://demo.covechat.dev) ·
 [Documentation](https://covechat.dev/docs/) ·
 [Quick start](#quick-start) ·
-[Releases](https://github.com/mjn81/cove-chat/releases) ·
+[Releases](https://github.com/cove-suite/cove-chat/releases) ·
 [Contributing](CONTRIBUTING.md)
 
 <br />
@@ -144,7 +144,7 @@ Then open `http://localhost:3000`. The **first account you register becomes the 
 
 ### Binary
 
-Download the server archive for your platform from the [releases page](https://github.com/mjn81/cove-chat/releases), put a `config.toml` next to it (start from [`backend/config.toml.example`](backend/config.toml.example)) and run it. See [Run the binary](https://covechat.dev/docs/self-hosting/binary/) and [reverse proxy and TLS](https://covechat.dev/docs/self-hosting/reverse-proxy-tls/).
+Download the server archive for your platform from the [releases page](https://github.com/cove-suite/cove-chat/releases), put a `config.toml` next to it (start from [`backend/config.toml.example`](backend/config.toml.example)) and run it. See [Run the binary](https://covechat.dev/docs/self-hosting/binary/) and [reverse proxy and TLS](https://covechat.dev/docs/self-hosting/reverse-proxy-tls/).
 
 ### Build from source
 
@@ -163,8 +163,8 @@ Run `make help` to list every target.
 | Client | Where to get it |
 |---|---|
 | Web | Served by your server's Docker setup, or [build it](client-web/) and host the static files |
-| Desktop (Windows, macOS, Linux) | [Releases](https://github.com/mjn81/cove-chat/releases); build with `make wails/build`, see [desktop build](docs/desktop-build.md) |
-| Android | APK from [Releases](https://github.com/mjn81/cove-chat/releases); build with `make android/install` |
+| Desktop (Windows, macOS, Linux) | [Releases](https://github.com/cove-suite/cove-chat/releases); build with `make wails/build`, see [desktop build](docs/desktop-build.md) |
+| Android | APK from [Releases](https://github.com/cove-suite/cove-chat/releases); build with `make android/install` |
 
 On first launch, enter your server's address. See [connecting a client](https://covechat.dev/docs/clients/connect/). A public demo server is available at `demo.covechat.dev`.
 
@@ -218,11 +218,11 @@ To report a vulnerability, follow [SECURITY.md](SECURITY.md) rather than opening
 
 ## Star history
 
-<a href="https://star-history.com/#mjn81/cove-chat&Date">
+<a href="https://star-history.com/#cove-suite/cove-chat&Date">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=mjn81/cove-chat&type=Date&theme=dark" />
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=mjn81/cove-chat&type=Date" />
-    <img alt="Star history chart" src="https://api.star-history.com/svg?repos=mjn81/cove-chat&type=Date" width="720" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=cove-suite/cove-chat&type=Date&theme=dark" />
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=cove-suite/cove-chat&type=Date" />
+    <img alt="Star history chart" src="https://api.star-history.com/svg?repos=cove-suite/cove-chat&type=Date" width="720" />
   </picture>
 </a>
 
@@ -234,4 +234,4 @@ Cove is **source-available and share-alike**, released under the [Cove Community
 - **Share-alike:** if you fork or change it and distribute it, or run your modified version for other people, you must publish your full source under this same license. No closed-source forks.
 - **Not allowed without the creator's written permission:** reselling it or charging for access or hosting; use by large organizations (more than 200 people or USD 1M revenue/funding); use by governments, public agencies, military or state-owned entities.
 
-Versions up to and including v0.11.4 were published under the MIT License and stay available under it. Third-party assets (emoji, fonts, libraries) keep their own licenses. To ask for permission, open a request through the [repository](https://github.com/mjn81/cove-chat).
+Versions up to and including v0.11.4 were published under the MIT License and stay available under it. Third-party assets (emoji, fonts, libraries) keep their own licenses. To ask for permission, open a request through the [repository](https://github.com/cove-suite/cove-chat).

@@ -16,7 +16,7 @@ object ApiStandard {
     const val CLIENT_HEADER = "X-Cove-Client"
 
     /** Where an outdated client is sent to get a newer build. */
-    const val RELEASES_URL = "https://github.com/mjn81/cove-chat/releases/latest"
+    const val RELEASES_URL = "https://github.com/cove-suite/cove-chat/releases/latest"
 
     /** Message types this build can render; anything else is shown as a placeholder. */
     private val KNOWN_MESSAGE_TYPES = setOf("text", "file", "voice", "video", "invite", "sticker", "bot", "poll")
