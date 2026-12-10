@@ -48,8 +48,8 @@ services:
       echo "$$out" | grep -qE "created bucket|already exists"'
 
   backend:
-    # Set COVE_IMAGE in .env to run a locally built image instead (docker build -t cove-server:local backend).
-    image: ${COVE_IMAGE:-ghcr.io/cove-suite/cove-server:latest}
+    # Set COVE_IMAGE in .env to run a locally built image instead (docker build -t covechat-server:local backend).
+    image: ${COVE_IMAGE:-ghcr.io/cove-suite/covechat-server:latest}
     depends_on:
       postgres:
         condition: service_healthy

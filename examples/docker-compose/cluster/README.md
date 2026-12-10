@@ -14,7 +14,7 @@ The images must be from a release that includes clustering. An older server igno
 run without knowing of each other. To build the server from this checkout:
 
 ```sh
-docker build -t cove-server:local ../../../backend    # then COVE_IMAGE=cove-server:local in .env
+docker build -t covechat-server:local ../../../backend    # then COVE_IMAGE=covechat-server:local in .env
 ```
 
 ## Ports
@@ -30,7 +30,7 @@ docker build -t cove-server:local ../../../backend    # then COVE_IMAGE=cove-ser
 From the repository root:
 
 ```sh
-docker build -t cove-server:local backend && bash examples/docker-compose/cluster/smoke.sh
+docker build -t covechat-server:local backend && bash examples/docker-compose/cluster/smoke.sh
 ```
 
 It starts the setup with throwaway secrets on 127.0.0.1, signs in on one node, receives on the other, joins from node2

@@ -200,9 +200,9 @@ jobs:
     strategy:
       matrix:
         include:
-          - name: cove-server
+          - name: covechat-server
             context: backend
-          - name: cove-webclient
+          - name: covechat-webclient
             context: client-web
     steps:
       - uses: actions/checkout@v7

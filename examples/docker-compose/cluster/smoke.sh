@@ -2,7 +2,7 @@
 # Starts this example with throwaway secrets on the loopback interface, runs TestSmokeCluster against it (sign in on
 # node 1, receive on node 2, join from node 2 a call hosted on node 1) and removes everything, volumes included.
 # From the repository root:
-#   docker build -t cove-server:local backend && bash examples/docker-compose/cluster/smoke.sh
+#   docker build -t covechat-server:local backend && bash examples/docker-compose/cluster/smoke.sh
 set -euo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)
@@ -20,7 +20,7 @@ secret() { od -An -N24 -tx1 /dev/urandom | tr -d ' \n'; }
 	echo "COVE_BIND=127.0.0.1"
 	echo "COVE_HTTP_PORT=${SMOKE_PROXY_PORT:-14000}"
 	echo "COVE_HTTPS_PORT=${SMOKE_PROXY_TLS_PORT:-14443}"
-	echo "COVE_IMAGE=${COVE_IMAGE:-cove-server:local}"
+	echo "COVE_IMAGE=${COVE_IMAGE:-covechat-server:local}"
 } >"$work/.env"
 
 compose() {

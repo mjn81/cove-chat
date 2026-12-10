@@ -27,7 +27,7 @@ Cove عملية Go واحدة مع قاعدة بيانات مدمجة، لذا �
 
 ### عن ffmpeg
 
-يستخدم الخادم `ffmpeg` لتحويل مقاطع الفيديو المرفوعة إلى MP4 (H.264/AAC) لتعمل في كل مكان، ويستخدم `ffprobe` لقراءة مدتها. صورة Docker `ghcr.io/cove-suite/cove-server` تتضمن الاثنين بالفعل. عند تشغيل الملف الثنائي بنفسك، ثبّت ffmpeg بمدير الحزم لديك (`apt install ffmpeg` أو `brew install ffmpeg` أو `winget install ffmpeg`).
+يستخدم الخادم `ffmpeg` لتحويل مقاطع الفيديو المرفوعة إلى MP4 (H.264/AAC) لتعمل في كل مكان، ويستخدم `ffprobe` لقراءة مدتها. صورة Docker `ghcr.io/cove-suite/covechat-server` تتضمن الاثنين بالفعل. عند تشغيل الملف الثنائي بنفسك، ثبّت ffmpeg بمدير الحزم لديك (`apt install ffmpeg` أو `brew install ffmpeg` أو `winget install ffmpeg`).
 
 بدونه يعمل كل شيء آخر. تُخزَّن مقاطع الفيديو وتُقدَّم كما رُفعت، فلا تعمل إلا حيث يدعم متصفح المشاهد أو تطبيقه الصيغة الأصلية، وقد تغيب مدتها. يمكن لـ `server.ffmpeg_path` أن يشير إلى ملف `ffmpeg` مخصص؛ أما `ffprobe` فيُبحث عنه دائمًا في `PATH`.
 

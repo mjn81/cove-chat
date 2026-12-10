@@ -27,7 +27,7 @@ chmod +x cove-server-linux-amd64
 :::
 
 :::note
-Бинарный файл обслуживает только API и WebSocket. Веб-клиент нужно раздавать отдельно: используйте образ `ghcr.io/cove-suite/cove-webclient` или соберите `client-web` и разместите `dist/` за любым статическим веб-сервером. См. [Веб-клиент](../../clients/web/).
+Бинарный файл обслуживает только API и WebSocket. Веб-клиент нужно раздавать отдельно: используйте образ `ghcr.io/cove-suite/covechat-webclient` или соберите `client-web` и разместите `dist/` за любым статическим веб-сервером. См. [Веб-клиент](../../clients/web/).
 :::
 
 ## Служба systemd (Linux)

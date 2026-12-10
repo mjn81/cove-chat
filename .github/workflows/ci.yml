@@ -228,7 +228,7 @@ jobs:
           helm template cove deploy/helm/cove --set secrets.masterPassword=x,secrets.databaseDSN=x,secrets.redisURL=x,ingress.enabled=true > /dev/null
       - name: Smoke script
         run: shellcheck examples/docker-compose/cluster/smoke.sh
-      - run: docker build -t cove-server:local backend
+      - run: docker build -t covechat-server:local backend
       - run: bash examples/docker-compose/cluster/smoke.sh
 
   federation:
@@ -245,7 +245,7 @@ jobs:
           cache-dependency-path: backend/go.sum
       - name: Smoke script
         run: shellcheck examples/docker-compose/federation/smoke.sh
-      - run: docker build -t cove-server:local backend
+      - run: docker build -t covechat-server:local backend
       - run: bash examples/docker-compose/federation/smoke.sh
 
   desktop:

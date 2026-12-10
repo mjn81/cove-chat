@@ -4,7 +4,7 @@
 replicaCount: 2
 
 image:
-  repository: ghcr.io/cove-suite/cove-server
+  repository: ghcr.io/cove-suite/covechat-server
   # Must be a release that includes clustering: an older server ignores [cluster] and the pods would run unconnected.
   tag: latest
   pullPolicy: IfNotPresent
@@ -76,7 +76,7 @@ web:
   enabled: true
   replicaCount: 1
   image:
-    repository: ghcr.io/cove-suite/cove-webclient
+    repository: ghcr.io/cove-suite/covechat-webclient
     tag: latest
     pullPolicy: IfNotPresent
 

@@ -27,7 +27,7 @@ chmod +x cove-server-linux-amd64
 :::
 
 :::note
-يقدّم الملف الثنائي واجهة API وWebSocket فقط. قدّم عميل الويب بشكل منفصل: استخدم صورة `ghcr.io/cove-suite/cove-webclient`، أو ابنِ `client-web` وضع `dist/` خلف أي خادم ويب ثابت. راجع [عميل الويب](../../clients/web/).
+يقدّم الملف الثنائي واجهة API وWebSocket فقط. قدّم عميل الويب بشكل منفصل: استخدم صورة `ghcr.io/cove-suite/covechat-webclient`، أو ابنِ `client-web` وضع `dist/` خلف أي خادم ويب ثابت. راجع [عميل الويب](../../clients/web/).
 :::
 
 ## خدمة systemd (Linux)

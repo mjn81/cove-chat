@@ -21,4 +21,4 @@ New releases may add keys to `config.toml`. Missing keys use defaults, so your f
 
 ## Project move
 
-The project moved to [github.com/cove-suite/cove-chat](https://github.com/cove-suite/cove-chat). Docker images are now `ghcr.io/cove-suite/cove-server` and `ghcr.io/cove-suite/cove-webclient`. Existing installs should switch their `image:` lines to these paths. Old GitHub links redirect to the new home.
+The project moved to [github.com/cove-suite/cove-chat](https://github.com/cove-suite/cove-chat). Docker images are now `ghcr.io/cove-suite/covechat-server` and `ghcr.io/cove-suite/covechat-webclient`. Existing installs should switch their `image:` lines to these paths; the old `cove-server` and `cove-webclient` images stop getting updates after this release. Old GitHub links redirect to the new home.

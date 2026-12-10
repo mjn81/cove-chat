@@ -6,8 +6,8 @@ and each allowing the other. Caddy gives them names and certificates that exist 
 From this checkout (released images may not include federation yet):
 
 ```sh
-docker build -t cove-server:local ../../../backend
-docker build -t cove-webclient:local ../../../client-web
+docker build -t covechat-server:local ../../../backend
+docker build -t covechat-webclient:local ../../../client-web
 export COVE_MASTER_PASSWORD_A=$(openssl rand -hex 24) COVE_MASTER_PASSWORD_B=$(openssl rand -hex 24)
 docker compose --profile web up -d
 ```
@@ -23,7 +23,7 @@ Keep the two passwords if you want to start the same data again; `docker compose
 From the repository root:
 
 ```sh
-docker build -t cove-server:local backend && bash examples/docker-compose/federation/smoke.sh
+docker build -t covechat-server:local backend && bash examples/docker-compose/federation/smoke.sh
 ```
 
 It starts the two servers with throwaway secrets on 127.0.0.1, sends a direct message and a file from one to the other,

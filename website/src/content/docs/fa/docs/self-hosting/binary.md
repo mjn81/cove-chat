@@ -27,7 +27,7 @@ chmod +x cove-server-linux-amd64
 :::
 
 :::note
-فایل اجرایی فقط API و WebSocket را ارائه می‌کند. کلاینت وب را جداگانه ارائه کنید: از ایمیج `ghcr.io/cove-suite/cove-webclient` استفاده کنید، یا `client-web` را بسازید و `dist/` را پشت هر وب‌سرور ایستا قرار دهید. [کلاینت وب](../../clients/web/) را ببینید.
+فایل اجرایی فقط API و WebSocket را ارائه می‌کند. کلاینت وب را جداگانه ارائه کنید: از ایمیج `ghcr.io/cove-suite/covechat-webclient` استفاده کنید، یا `client-web` را بسازید و `dist/` را پشت هر وب‌سرور ایستا قرار دهید. [کلاینت وب](../../clients/web/) را ببینید.
 :::
 
 ## سرویس systemd (لینوکس)
