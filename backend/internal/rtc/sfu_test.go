@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -47,7 +48,9 @@ func newFakeSender() *fakeSender {
 }
 
 func (s *fakeSender) register(userID string) chan *models.WSMessage {
-	ch := make(chan *models.WSMessage, 64)
+	// A real client's socket has a deep queue and a dropped offer would stall that call for good; a test client that is
+	// slow to get CPU time (20 PeerConnections under -race next to other packages) must not lose messages either.
+	ch := make(chan *models.WSMessage, 4096)
 	s.mu.Lock()
 	s.inboxes[userID] = ch
 	s.mu.Unlock()
@@ -89,6 +92,10 @@ type testClient struct {
 	publishAnswer chan *models.WSMessage
 	trackState    chan TrackStatePayload
 	done          chan struct{}
+
+	// subscribeOffers counts the subscribe offers this client has fully answered, so a test can wait for "one more
+	// renegotiation happened" instead of sleeping for a guessed time.
+	subscribeOffers atomic.Int32
 }
 
 func newTestClient(t *testing.T, mgr *Manager, sender *fakeSender, userID, channelID string) *testClient {
@@ -208,6 +215,7 @@ func (c *testClient) run() {
 					continue
 				}
 				c.signal(MsgSubscribeAnswer, SDPPayload{ChannelID: c.channelID, SDP: *c.subscribePC.LocalDescription()})
+				c.subscribeOffers.Add(1)
 
 			case MsgICECandidate:
 				var p ICECandidatePayload
@@ -632,6 +640,7 @@ func TestSFU_UnpublishedTrackIsUnwiredFromSubscribers(t *testing.T) {
 		close(stopWriting)
 		t.Fatalf("expected 1 sender on alice's publish PC, got %d", len(senders))
 	}
+	offersBefore := bob.subscribeOffers.Load()
 	if err := alice.publishPC.RemoveTrack(senders[0]); err != nil {
 		close(stopWriting)
 		t.Fatalf("RemoveTrack: %v", err)
@@ -663,7 +672,7 @@ func TestSFU_UnpublishedTrackIsUnwiredFromSubscribers(t *testing.T) {
 	// Give the forwarder goroutine time to notice the read has ended
 	// (removing the m-line closes the underlying transport for that track)
 	// and run its cleanup.
-	deadline := time.After(10 * time.Second)
+	deadline := time.After(60 * time.Second)
 	for {
 		aliceParticipant.mu.Lock()
 		remaining := len(aliceParticipant.publishedTracks)
@@ -673,26 +682,50 @@ func TestSFU_UnpublishedTrackIsUnwiredFromSubscribers(t *testing.T) {
 		}
 		select {
 		case <-deadline:
-			t.Fatalf("alice's publishedTracks never emptied after unpublish (still %d)", remaining)
+			var dump string
+			for _, tr := range aliceParticipant.publishPC.GetTransceivers() {
+				dump += fmt.Sprintf(" [mid=%s dir=%s]", tr.Mid(), tr.Direction())
+			}
+			t.Fatalf("alice's publishedTracks never emptied after unpublish (still %d); server publish PC: signaling=%s conn=%s transceivers:%s",
+				remaining, aliceParticipant.publishPC.SignalingState(), aliceParticipant.publishPC.ConnectionState(), dump)
 		case <-time.After(50 * time.Millisecond):
 		}
 	}
 
 	// publishedTracks emptying (above) only marks the START of cleanup —
 	// onTrackEnded still has to RemoveTrack from bob's subscribePC, which
-	// triggers its own renegotiation round-trip with bob. Give that time to
-	// finish before asserting on bob's transceivers (and before this test
-	// returns and the deferred mgr.Stop() closes bob's subscribePC out from
-	// under an in-flight offer/answer, which just produces a noisy but
-	// harmless "connection closed" error).
-	time.Sleep(500 * time.Millisecond)
-
-	if len(bob.subscribePC.GetTransceivers()) > 0 {
+	// triggers its own renegotiation round-trip with bob (an offer from the
+	// server that bob answers). Wait for the state itself: bob has answered an
+	// offer that came after the unpublish AND his connection no longer has an
+	// active forwarded track. Both matter. The transceivers change as soon as
+	// the offer is applied, before bob has sent his answer, and the deferred
+	// mgr.Stop() must not close his connections out from under that in-flight
+	// offer/answer (the client reports it as a test error). And an answer
+	// counted for an older, queued offer proves nothing about the track.
+	// A fixed sleep here was too short on a loaded machine, where this round
+	// trip took several seconds; the limit is generous because a track that is
+	// never unwired still fails, just later.
+	stillActive := func() (webrtc.RTPTransceiverDirection, bool) {
 		for _, tr := range bob.subscribePC.GetTransceivers() {
 			if tr.Direction() != webrtc.RTPTransceiverDirectionInactive && tr.Sender() != nil && tr.Sender().Track() != nil {
-				t.Fatalf("expected bob's subscribe PC to have no active forwarded track after unpublish, found one with direction %s", tr.Direction())
+				return tr.Direction(), true
 			}
 		}
+		return 0, false
+	}
+	unwireDeadline := time.Now().Add(60 * time.Second)
+	for {
+		dir, active := stillActive()
+		if !active && bob.subscribeOffers.Load() > offersBefore {
+			break
+		}
+		if time.Now().After(unwireDeadline) {
+			if active {
+				t.Fatalf("expected bob's subscribe PC to have no active forwarded track after unpublish, found one with direction %s", dir)
+			}
+			t.Fatal("bob never answered a subscribe offer after alice's track was unpublished")
+		}
+		time.Sleep(20 * time.Millisecond)
 	}
 }
 
@@ -997,8 +1030,12 @@ func TestSFU_TenParticipantsFullMeshAudio(t *testing.T) {
 		}
 	}()
 
-	if stats := mgr.Stats(); stats.Participants != n {
-		t.Fatalf("Stats().Participants = %d, want %d", stats.Participants, n)
+	statsDeadline := time.Now().Add(30 * time.Second)
+	for mgr.Stats().Participants != n {
+		if time.Now().After(statsDeadline) {
+			t.Fatalf("Stats().Participants = %d, want %d", mgr.Stats().Participants, n)
+		}
+		time.Sleep(20 * time.Millisecond)
 	}
 
 	// Each of the n clients should receive exactly n-1 forwarded tracks —
