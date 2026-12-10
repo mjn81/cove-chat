@@ -32,6 +32,13 @@ type S3Config struct {
 	Prefix string
 	// SSE asks the service to encrypt objects at rest: "" (the service default) or "AES256" (SSE-S3).
 	SSE string
+	// Addressing says how the bucket goes into the URL: "auto" (or empty: virtual-hosted style for AWS, path style for
+	// every other endpoint), "path" (https://host/bucket/key) or "virtual" (https://bucket.host/key).
+	Addressing string
+	// PublicEndpoint is the address browsers use to reach the service, when it differs from Endpoint (Cove talks to
+	// "minio:9000" inside a Docker network, browsers to "https://files.example.com"). Only presigned download links
+	// use it; it needs Region to be set, because nothing is sent to it from the server.
+	PublicEndpoint string
 }
 
 // ValidateS3Config checks what can be checked without connecting.
@@ -47,8 +54,21 @@ func ValidateS3Config(c S3Config) error {
 	default:
 		return fmt.Errorf("storage.s3.sse must be empty or \"AES256\", got %q", c.SSE)
 	}
+	switch c.Addressing {
+	case "", "auto", "path", "virtual":
+	default:
+		return fmt.Errorf("storage.s3.addressing must be \"auto\", \"path\" or \"virtual\", got %q", c.Addressing)
+	}
 	if _, _, err := splitEndpoint(c.Endpoint, c.UseSSL); err != nil {
 		return err
+	}
+	if strings.TrimSpace(c.PublicEndpoint) != "" {
+		if c.Region == "" {
+			return errors.New("storage.s3.public_endpoint needs storage.s3.region (links for it are signed without asking the service)")
+		}
+		if _, _, err := splitEndpoint(c.PublicEndpoint, c.UseSSL); err != nil {
+			return fmt.Errorf("public_endpoint: %w", err)
+		}
 	}
 	return nil
 }
@@ -60,11 +80,18 @@ func splitEndpoint(endpoint string, useSSL bool) (host string, secure bool, err 
 		return "s3.amazonaws.com", true, nil
 	}
 	if !strings.Contains(endpoint, "://") {
-		return strings.TrimRight(endpoint, "/"), useSSL, nil
+		host = strings.TrimRight(endpoint, "/")
+		if host == "" || strings.ContainsAny(host, "/?# ") {
+			return "", false, fmt.Errorf("storage.s3.endpoint %q must be a host or host:port without a path", endpoint)
+		}
+		return host, useSSL, nil
 	}
 	u, err := url.Parse(endpoint)
 	if err != nil || u.Host == "" {
 		return "", false, fmt.Errorf("storage.s3.endpoint %q is not a valid host or URL", endpoint)
+	}
+	if (u.Path != "" && u.Path != "/") || u.RawQuery != "" || u.Fragment != "" {
+		return "", false, fmt.Errorf("storage.s3.endpoint %q must not have a path or query: use just the scheme and host, for example https://s3.example.com", endpoint)
 	}
 	switch u.Scheme {
 	case "http":
@@ -78,6 +105,7 @@ func splitEndpoint(endpoint string, useSSL bool) (host string, secure bool, err 
 // S3Storage implements BlobStorage on an S3-compatible bucket.
 type S3Storage struct {
 	client *minio.Client
+	signer *minio.Client // signs download links for PublicEndpoint; the same as client when there is none
 	bucket string
 	prefix string
 	sse    encrypt.ServerSide
@@ -98,15 +126,31 @@ func NewS3(c S3Config) (*S3Storage, error) {
 		return nil, err
 	}
 	host, secure, _ := splitEndpoint(c.Endpoint, c.UseSSL)
+	lookup := minio.BucketLookupAuto
+	switch c.Addressing {
+	case "path":
+		lookup = minio.BucketLookupPath
+	case "virtual":
+		lookup = minio.BucketLookupDNS
+	}
 	cl, err := minio.New(host, &minio.Options{
-		Creds:  credentials.NewStaticV4(c.AccessKey, c.SecretKey, ""),
-		Secure: secure,
-		Region: c.Region,
+		Creds:        credentials.NewStaticV4(c.AccessKey, c.SecretKey, ""),
+		Secure:       secure,
+		Region:       c.Region,
+		BucketLookup: lookup,
 	})
 	if err != nil {
 		return nil, fmt.Errorf("storage: s3 client: %w", err)
 	}
-	s := &S3Storage{client: cl, bucket: c.Bucket, prefix: c.Prefix}
+	s := &S3Storage{client: cl, signer: cl, bucket: c.Bucket, prefix: c.Prefix}
+	if strings.TrimSpace(c.PublicEndpoint) != "" {
+		phost, psecure, _ := splitEndpoint(c.PublicEndpoint, c.UseSSL)
+		if s.signer, err = minio.New(phost, &minio.Options{
+			Creds: credentials.NewStaticV4(c.AccessKey, c.SecretKey, ""), Secure: psecure, Region: c.Region, BucketLookup: lookup,
+		}); err != nil {
+			return nil, fmt.Errorf("storage: s3 public client: %w", err)
+		}
+	}
 	if c.SSE == "AES256" {
 		s.sse = encrypt.NewSSE()
 	}
@@ -159,17 +203,47 @@ func (s *S3Storage) OpenSeeker(path string) (ReadSeekCloser, Info, error) {
 	if err != nil {
 		return nil, Info{}, err
 	}
-	obj, err := s.client.GetObject(context.Background(), s.bucket, key, minio.GetObjectOptions{})
+	// The context lives as long as the reader does: closing the reader cancels any request still in flight.
+	ctx, cancel := context.WithCancel(context.Background())
+	obj, err := s.client.GetObject(ctx, s.bucket, key, minio.GetObjectOptions{})
 	if err != nil {
+		cancel()
 		return nil, Info{}, notExist(err)
 	}
 	st, err := obj.Stat() // GetObject is lazy: this is the request that finds out whether the object exists
 	if err != nil {
 		_ = obj.Close()
+		cancel()
 		return nil, Info{}, notExist(err)
 	}
-	return obj, Info{Size: st.Size, ModTime: st.LastModified, ETag: st.ETag}, nil
+	return &s3Reader{Object: obj, cancel: cancel}, infoOf(st), nil
 }
+
+// s3Reader is an open object whose Close also releases its request context.
+type s3Reader struct {
+	*minio.Object
+	cancel context.CancelFunc
+}
+
+func (r *s3Reader) Close() error {
+	err := r.Object.Close()
+	r.cancel()
+	return err
+}
+
+// infoOf converts object metadata. minio-go strips the quotes from the ETag; HTTP wants them (http.ServeContent only
+// recognises a quoted entity tag when it checks If-None-Match and If-Range).
+func infoOf(st minio.ObjectInfo) Info {
+	etag := st.ETag
+	if etag != "" && !strings.HasPrefix(etag, `"`) && !strings.HasPrefix(etag, `W/"`) {
+		etag = `"` + etag + `"`
+	}
+	return Info{Size: st.Size, ModTime: st.LastModified, ETag: etag}
+}
+
+// metaTimeout bounds the small requests (stat, delete, probe). Uploads and downloads of file bytes have no overall
+// deadline: they end when the transfer ends or the connection stalls (the HTTP client times out waiting for headers).
+const metaTimeout = 30 * time.Second
 
 // Open implements BlobStorage.
 func (s *S3Storage) Open(path string) (io.ReadCloser, error) {
@@ -186,11 +260,13 @@ func (s *S3Storage) Stat(path string) (Info, error) {
 	if err != nil {
 		return Info{}, err
 	}
-	st, err := s.client.StatObject(context.Background(), s.bucket, key, minio.StatObjectOptions{})
+	ctx, cancel := context.WithTimeout(context.Background(), metaTimeout)
+	defer cancel()
+	st, err := s.client.StatObject(ctx, s.bucket, key, minio.StatObjectOptions{})
 	if err != nil {
 		return Info{}, notExist(err)
 	}
-	return Info{Size: st.Size, ModTime: st.LastModified, ETag: st.ETag}, nil
+	return infoOf(st), nil
 }
 
 // Delete implements BlobStorage. Deleting a blob that is already gone succeeds, as S3 itself does.
@@ -199,7 +275,12 @@ func (s *S3Storage) Delete(path string) error {
 	if err != nil {
 		return err
 	}
-	return s.client.RemoveObject(context.Background(), s.bucket, key, minio.RemoveObjectOptions{})
+	ctx, cancel := context.WithTimeout(context.Background(), metaTimeout)
+	defer cancel()
+	if err := s.client.RemoveObject(ctx, s.bucket, key, minio.RemoveObjectOptions{}); err != nil {
+		return fmt.Errorf("storage: delete from s3 failed: %w", err)
+	}
+	return nil
 }
 
 // PresignGet implements Presigner. headers become response-content-* parameters, so the service answers with the
@@ -216,7 +297,7 @@ func (s *S3Storage) PresignGet(path string, ttl time.Duration, headers url.Value
 	if v := headers.Get("Content-Disposition"); v != "" {
 		params.Set("response-content-disposition", v)
 	}
-	u, err := s.client.PresignedGetObject(context.Background(), s.bucket, key, ttl, params)
+	u, err := s.signer.PresignedGetObject(context.Background(), s.bucket, key, ttl, params)
 	if err != nil {
 		return "", err
 	}
@@ -297,6 +378,22 @@ func (s *S3Storage) Check() error {
 	}
 	s.checkedAt = time.Now()
 	return s.checkErr
+}
+
+// CheckWritable proves the credentials can write and delete in the bucket, so a read-only key is reported at start-up
+// and not on the first upload. It leaves nothing behind.
+func (s *S3Storage) CheckWritable() error {
+	ctx, cancel := context.WithTimeout(context.Background(), 2*metaTimeout)
+	defer cancel()
+	key := s.prefix + ".cove-write-test"
+	body := strings.NewReader("ok")
+	if _, err := s.client.PutObject(ctx, s.bucket, key, body, body.Size(), minio.PutObjectOptions{ServerSideEncryption: s.sse}); err != nil {
+		return fmt.Errorf("s3 bucket %q is reachable but cannot be written to (does the access key have write permission?): %s", s.bucket, redact(err))
+	}
+	if err := s.client.RemoveObject(ctx, s.bucket, key, minio.RemoveObjectOptions{}); err != nil {
+		return fmt.Errorf("s3 bucket %q accepts uploads but not deletes (does the access key have delete permission?): %s", s.bucket, redact(err))
+	}
+	return nil
 }
 
 // redact keeps the access key out of messages: minio errors do not carry credentials, but a signed URL in one would.

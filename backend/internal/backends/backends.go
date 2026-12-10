@@ -31,7 +31,7 @@ func S3Config(c *config.Config) storage.S3Config {
 	}
 	return storage.S3Config{
 		Endpoint: s.Endpoint, Bucket: s.Bucket, Region: s.Region, AccessKey: s.AccessKey, SecretKey: s.SecretKey,
-		UseSSL: s.UseSSL, Prefix: s.Prefix, SSE: s.SSE,
+		UseSSL: s.UseSSL, Prefix: s.Prefix, SSE: s.SSE, Addressing: s.Addressing, PublicEndpoint: s.PublicEndpoint,
 	}
 }
 
@@ -146,6 +146,9 @@ func OpenStorage(c *config.Config) (storage.BlobStorage, error) {
 		return nil, fmt.Errorf("config: %w", err)
 	}
 	if err := s.Check(); err != nil {
+		return nil, err
+	}
+	if err := s.CheckWritable(); err != nil {
 		return nil, err
 	}
 	return s, nil

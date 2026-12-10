@@ -144,7 +144,7 @@ func (p *Purger) purgeChannel(ctx context.Context, ch *models.Channel, cutoff ti
 			return err
 		}
 		for _, m := range msgs {
-			if err := p.Store.DeleteMessage(ch.ID, m.ID); err != nil {
+			if err := p.Store.DeleteMessageRecord(ch.ID, m.ID); err != nil {
 				return err
 			}
 			deleted = append(deleted, m)

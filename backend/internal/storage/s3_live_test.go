@@ -107,3 +107,36 @@ func TestS3LivePresignGet(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+// TestS3LiveCheckWritableAndETag covers the start-up write probe and the quoted ETag against a real server.
+func TestS3LiveCheckWritableAndETag(t *testing.T) {
+	s, err := storage.NewS3(liveS3(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Check(); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.CheckWritable(); err != nil {
+		t.Fatal(err)
+	}
+	path, _, err := s.Save("eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee", strings.NewReader("etag bytes"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	info, err := s.Stat(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.HasPrefix(info.ETag, `"`) || !strings.HasSuffix(info.ETag, `"`) {
+		t.Errorf("ETag %q is not quoted", info.ETag)
+	}
+	n := 0
+	_ = s.List(func(string, int64) error { n++; return nil })
+	if n != 1 {
+		t.Errorf("%d objects under the prefix, want only the one saved (the write probe must clean up)", n)
+	}
+	if err := s.Wipe(); err != nil {
+		t.Fatal(err)
+	}
+}

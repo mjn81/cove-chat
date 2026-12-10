@@ -45,6 +45,8 @@ type Store struct {
 	prefsNotifier atomic.Pointer[func(uc *models.UserChannel)]
 	// mentions is the queue of mention counting jobs (see RecordMentions); workers start with the first job.
 	mentions mentionQueue
+	// blobs removes the stored bytes of files whose message, channel or owner is deleted; see SetBlobDeleter.
+	blobs atomic.Pointer[BlobDeleter]
 }
 
 // New creates a Store backed by the given DB.
@@ -227,6 +229,12 @@ func (s *Store) DeleteUser(userID string) error {
 	if err != nil {
 		return fmt.Errorf("store: DeleteUser(%s): failed to load user record for anonymization: %w", userID, err)
 	}
+	for _, id := range append([]string{u.AvatarID}, u.AvatarIDs...) {
+		if f, err := s.db.GetFile(id); err == nil && f.OwnerID == userID && f.ChannelID == "" {
+			s.dropFile(f) // a profile picture is nobody else's file
+		}
+	}
+	u.AvatarIDs = nil
 	u.Username = "Deleted Account"
 	u.Status = "deleted"
 	u.PwdHash = nil
@@ -640,7 +648,8 @@ func (s *Store) DeleteChannel(id string) error {
 		}
 	}
 
-	// 2. Delete all messages
+	// 2. Delete all messages, and the files they carried
+	s.dropChannelFiles(id)
 	if err := s.db.DeleteChannelMessages(id); err != nil {
 		logger.Warnf("store: DeleteChannel(%s): failed to delete messages: %v", id, err)
 	}
@@ -714,8 +723,14 @@ func (s *Store) UpdateMessage(msg *models.Message) error {
 	return s.db.SetMessage(msg)
 }
 
-// DeleteMessage removes a message from the DB.
+// DeleteMessage removes a message from the DB, and the stored file a file, voice or video message carries.
 func (s *Store) DeleteMessage(channelID string, messageID string) error {
+	s.dropMessageFiles(channelID, messageID)
+	return s.db.DeleteMessage(channelID, messageID)
+}
+
+// DeleteMessageRecord removes only the message. The retention job uses it: it removes the files itself and counts them.
+func (s *Store) DeleteMessageRecord(channelID string, messageID string) error {
 	return s.db.DeleteMessage(channelID, messageID)
 }
 

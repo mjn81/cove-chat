@@ -314,6 +314,11 @@ type S3Config struct {
 	PresignDownloads bool `toml:"presign_downloads"`
 	// SSE asks the service to encrypt objects at rest: "" or "AES256".
 	SSE string `toml:"sse"`
+	// Addressing is how the bucket appears in request URLs: "auto" (default: virtual-hosted style for AWS, path style
+	// for every other endpoint), "path" or "virtual".
+	Addressing string `toml:"addressing"`
+	// PublicEndpoint is where browsers reach the service when that differs from Endpoint (presigned links only).
+	PublicEndpoint string `toml:"public_endpoint"`
 }
 
 // ActiveStorageBackend is the configured file storage, with the legacy s3.enabled switch honoured.
@@ -432,6 +437,15 @@ func Load() (*Config, error) {
 	if cfg.Storage.S3 == nil {
 		cfg.Storage.S3 = &S3Config{UseSSL: true, Prefix: "cove/"}
 	}
+	for env, dst := range map[string]*string{
+		"COVE_S3_ENDPOINT": &cfg.Storage.S3.Endpoint,
+		"COVE_S3_BUCKET":   &cfg.Storage.S3.Bucket,
+		"COVE_S3_REGION":   &cfg.Storage.S3.Region,
+	} {
+		if v := os.Getenv(env); v != "" {
+			*dst = v
+		}
+	}
 	if v := os.Getenv("COVE_S3_ACCESS_KEY"); v != "" {
 		cfg.Storage.S3.AccessKey = v
 	}
@@ -544,6 +558,13 @@ func (c *Config) Validate() error {
 	}
 	if c.Storage.S3 != nil && c.Storage.S3.SSE != "" && c.Storage.S3.SSE != "AES256" {
 		return fmt.Errorf("config: storage.s3.sse must be empty or \"AES256\", got %q", c.Storage.S3.SSE)
+	}
+	if c.Storage.S3 != nil {
+		switch c.Storage.S3.Addressing {
+		case "", "auto", "path", "virtual":
+		default:
+			return fmt.Errorf("config: storage.s3.addressing must be \"auto\", \"path\" or \"virtual\", got %q", c.Storage.S3.Addressing)
+		}
 	}
 	if c.Retention.MessagesDays < 0 || c.Retention.MessagesDays > 36500 {
 		return fmt.Errorf("config: retention.messages_days must be 0 (keep forever) or a number of days up to 36500, got %d", c.Retention.MessagesDays)
