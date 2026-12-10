@@ -15,7 +15,7 @@ secret() { od -An -N24 -tx1 /dev/urandom | tr -d ' \n'; }
 	echo "COVE_MASTER_PASSWORD_A=$(secret)"
 	echo "COVE_MASTER_PASSWORD_B=$(secret)"
 	echo "COVE_DEMO_PORT=${SMOKE_PROXY_PORT:-14100}"
-	echo "COVE_IMAGE=${COVE_IMAGE:-cove-server:local}"
+	echo "COVE_IMAGE=${COVE_IMAGE:-covechat-server:local}"
 } >"$work/.env"
 
 compose() {

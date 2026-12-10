@@ -20,7 +20,7 @@ secret() { od -An -N24 -tx1 /dev/urandom | tr -d ' \n'; }
 	echo "COVE_BIND=127.0.0.1"
 	echo "COVE_HTTP_PORT=${SMOKE_PROXY_PORT:-14000}"
 	echo "COVE_HTTPS_PORT=${SMOKE_PROXY_TLS_PORT:-14443}"
-	echo "COVE_IMAGE=${COVE_IMAGE:-cove-server:local}"
+	echo "COVE_IMAGE=${COVE_IMAGE:-covechat-server:local}"
 } >"$work/.env"
 
 compose() {

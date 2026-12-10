@@ -9,14 +9,14 @@
 name: cove-federation
 
 x-server: &server
-  image: ${COVE_IMAGE:-cove-server:local}
+  image: ${COVE_IMAGE:-covechat-server:local}
   depends_on:
     caddy:
       condition: service_healthy
   restart: unless-stopped
 
 x-web: &web
-  image: ${COVE_WEB_IMAGE:-cove-webclient:local}
+  image: ${COVE_WEB_IMAGE:-covechat-webclient:local}
   profiles: [web]
   restart: unless-stopped
 
