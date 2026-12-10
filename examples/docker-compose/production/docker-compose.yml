@@ -1,6 +1,6 @@
 services:
   backend:
-    image: ghcr.io/cove-suite/cove-server:latest
+    image: ghcr.io/cove-suite/covechat-server:latest
     ports:
       - "4000:4000"
       - "3478:3478/udp"
@@ -12,7 +12,7 @@ services:
     restart: unless-stopped
 
   frontend:
-    image: ghcr.io/cove-suite/cove-webclient:latest
+    image: ghcr.io/cove-suite/covechat-webclient:latest
     ports:
       - "3000:80"
     environment:

@@ -7,7 +7,7 @@ description: Развертывание и использование веб-к�
 
 ## Docker
 
-Используйте образ `ghcr.io/cove-suite/cove-webclient` и задайте `VITE_API_URL`. См. [Docker и Compose](../../self-hosting/docker/).
+Используйте образ `ghcr.io/cove-suite/covechat-webclient` и задайте `VITE_API_URL`. См. [Docker и Compose](../../self-hosting/docker/).
 
 ## Статический хостинг
 

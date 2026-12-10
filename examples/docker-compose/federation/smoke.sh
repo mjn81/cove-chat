@@ -2,7 +2,7 @@
 # Starts the two federating servers with throwaway secrets on the loopback interface, runs TestSmokeFederation against
 # them (a direct message with a file across the two, edited and deleted) and removes everything, volumes included.
 # From the repository root:
-#   docker build -t cove-server:local backend && bash examples/docker-compose/federation/smoke.sh
+#   docker build -t covechat-server:local backend && bash examples/docker-compose/federation/smoke.sh
 set -euo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)

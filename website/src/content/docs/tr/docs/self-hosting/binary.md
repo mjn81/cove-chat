@@ -27,7 +27,7 @@ Yüklenen videoların MP4'e dönüştürülmesi için `ffmpeg` kurun (`ffprobe` 
 :::
 
 :::note
-İkili dosya yalnızca API'yi ve WebSocket'i sunar. Web istemcisini ayrı olarak sunun: `ghcr.io/cove-suite/cove-webclient` imajını kullanın ya da `client-web` projesini derleyip `dist/` dizinini herhangi bir statik web sunucusunun arkasına koyun. Bkz. [Web istemcisi](../../clients/web/).
+İkili dosya yalnızca API'yi ve WebSocket'i sunar. Web istemcisini ayrı olarak sunun: `ghcr.io/cove-suite/covechat-webclient` imajını kullanın ya da `client-web` projesini derleyip `dist/` dizinini herhangi bir statik web sunucusunun arkasına koyun. Bkz. [Web istemcisi](../../clients/web/).
 :::
 
 ## systemd servisi (Linux)

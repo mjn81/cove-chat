@@ -7,7 +7,7 @@ Web istemcisi statik bir React uygulamasıdır. API'nizin nerede olduğunu bilme
 
 ## Docker
 
-`ghcr.io/cove-suite/cove-webclient` imajını kullanın ve `VITE_API_URL` değerini ayarlayın. Bkz. [Docker ve Compose](../../self-hosting/docker/).
+`ghcr.io/cove-suite/covechat-webclient` imajını kullanın ve `VITE_API_URL` değerini ayarlayın. Bkz. [Docker ve Compose](../../self-hosting/docker/).
 
 ## Statik barındırma
 

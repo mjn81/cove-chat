@@ -2,12 +2,12 @@
 #   cp .env.example .env   # then edit the secrets
 #   docker compose up -d
 # The server image must be from a release that includes clustering: an older server ignores [cluster] and the two
-# nodes would run unconnected. To build from this checkout: docker build -t cove-server:local ../../../backend and set
-# COVE_IMAGE=cove-server:local in .env.
+# nodes would run unconnected. To build from this checkout: docker build -t covechat-server:local ../../../backend and set
+# COVE_IMAGE=covechat-server:local in .env.
 name: cove-cluster
 
 x-node: &node
-  image: ${COVE_IMAGE:-ghcr.io/cove-suite/cove-server:latest}
+  image: ${COVE_IMAGE:-ghcr.io/cove-suite/covechat-server:latest}
   depends_on:
     postgres:
       condition: service_healthy
@@ -106,7 +106,7 @@ services:
       - ./config.node2.toml:/app/config.toml:ro
 
   web:
-    image: ${COVE_WEB_IMAGE:-ghcr.io/cove-suite/cove-webclient:latest}
+    image: ${COVE_WEB_IMAGE:-ghcr.io/cove-suite/covechat-webclient:latest}
     environment:
       - VITE_API_URL=${COVE_PUBLIC_URL:-http://localhost:8080}
     restart: unless-stopped

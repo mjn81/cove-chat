@@ -7,7 +7,7 @@ description: قدّم عميل الويب لـ Cove واستخدمه.
 
 ## Docker
 
-استخدم صورة `ghcr.io/cove-suite/cove-webclient` واضبط `VITE_API_URL`. راجع [Docker وCompose](../../self-hosting/docker/).
+استخدم صورة `ghcr.io/cove-suite/covechat-webclient` واضبط `VITE_API_URL`. راجع [Docker وCompose](../../self-hosting/docker/).
 
 ## الاستضافة الثابتة
 

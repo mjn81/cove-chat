@@ -7,7 +7,7 @@ description: کلاینت وب Cove را ارائه دهید و از آن است
 
 ## Docker
 
-از تصویر `ghcr.io/cove-suite/cove-webclient` استفاده کنید و `VITE_API_URL` را تنظیم کنید. [Docker و Compose](../../self-hosting/docker/) را ببینید.
+از تصویر `ghcr.io/cove-suite/covechat-webclient` استفاده کنید و `VITE_API_URL` را تنظیم کنید. [Docker و Compose](../../self-hosting/docker/) را ببینید.
 
 ## میزبانی ایستا
 

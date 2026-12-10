@@ -16,7 +16,7 @@ services:
     build:
       context: ../../backend
       dockerfile: Dockerfile
-    image: cove-server:bench
+    image: covechat-server:bench
     depends_on:
       db:
         condition: service_healthy

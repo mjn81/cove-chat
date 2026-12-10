@@ -5,7 +5,7 @@ name: cove-${INSTANCE}
 
 services:
   server:
-    image: ${SERVER_IMAGE:-ghcr.io/cove-suite/cove-server}:${TAG}
+    image: ${SERVER_IMAGE:-ghcr.io/cove-suite/covechat-server}:${TAG}
     container_name: cove-${INSTANCE}-server
     restart: unless-stopped
     environment:
@@ -33,7 +33,7 @@ services:
       options: { max-size: "10m", max-file: "3" }
 
   web:
-    image: ${WEB_IMAGE:-ghcr.io/cove-suite/cove-webclient}:${TAG}
+    image: ${WEB_IMAGE:-ghcr.io/cove-suite/covechat-webclient}:${TAG}
     container_name: cove-${INSTANCE}-web
     restart: unless-stopped
     environment:

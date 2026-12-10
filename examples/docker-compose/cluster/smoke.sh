@@ -2,7 +2,7 @@
 # Starts this example with throwaway secrets on the loopback interface, runs TestSmokeCluster against it (sign in on
 # node 1, receive on node 2, join from node 2 a call hosted on node 1) and removes everything, volumes included.
 # From the repository root:
-#   docker build -t cove-server:local backend && bash examples/docker-compose/cluster/smoke.sh
+#   docker build -t covechat-server:local backend && bash examples/docker-compose/cluster/smoke.sh
 set -euo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)

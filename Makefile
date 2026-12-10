@@ -204,15 +204,15 @@ docker/build: ## Build production Docker images locally
 
 docker/build-multi: ## Build and push multi-platform Docker images (usage: make docker/build-multi DOCKER_USER=name)
 	@if [ -z "$(DOCKER_USER)" ]; then echo "Error: DOCKER_USER is required."; exit 1; fi
-	docker buildx build --platform linux/amd64,linux/arm64 -t $(DOCKER_USER)/cove-server:latest --push ./backend
-	docker buildx build --platform linux/amd64,linux/arm64 -t $(DOCKER_USER)/cove-webclient:latest --push ./client-web
+	docker buildx build --platform linux/amd64,linux/arm64 -t $(DOCKER_USER)/covechat-server:latest --push ./backend
+	docker buildx build --platform linux/amd64,linux/arm64 -t $(DOCKER_USER)/covechat-webclient:latest --push ./client-web
 
 docker/push: docker/build ## Push images to Docker Hub (usage: make docker/push DOCKER_USER=name)
 	@if [ -z "$(DOCKER_USER)" ]; then echo "Error: DOCKER_USER is required. Example: make docker/push DOCKER_USER=myusername"; exit 1; fi
-	docker tag cove-server:latest $(DOCKER_USER)/cove-server:latest
-	docker tag cove-webclient:latest $(DOCKER_USER)/cove-webclient:latest
-	docker push $(DOCKER_USER)/cove-server:latest
-	docker push $(DOCKER_USER)/cove-webclient:latest
+	docker tag covechat-server:latest $(DOCKER_USER)/covechat-server:latest
+	docker tag covechat-webclient:latest $(DOCKER_USER)/covechat-webclient:latest
+	docker push $(DOCKER_USER)/covechat-server:latest
+	docker push $(DOCKER_USER)/covechat-webclient:latest
 
 ## ── Combined ─────────────────────────────────────────────────────────────────
 dev: ## Run backend + frontend concurrently (web mode)
