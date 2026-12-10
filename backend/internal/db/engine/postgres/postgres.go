@@ -51,12 +51,16 @@ const (
 	engineFormat  = "cove-kv/1 values=aes-256-gcm"
 	valueVersion  = byte(1) // first byte of every stored value; room to change the sealing later
 	metaDEK       = "dek"
-	// maxAttempts bounds retries of a serialization failure. PostgreSQL always lets one of the conflicting
-	// transactions through, but on a hot row a single caller can lose several rounds in a row (a dozen writers on one
-	// counter exhausted 10 attempts on a loaded CI runner), so the bound is generous; backoff caps at 320 ms.
-	maxAttempts   = 40
 	scanPage      = 500
 )
+
+// retryBudget is how long a transaction keeps being retried after PostgreSQL asks for it (serialization failure or
+// deadlock). PostgreSQL always lets one of the conflicting transactions through, but on a hot row one caller can lose
+// round after round while a dozen others take their turns. A count of attempts was the wrong limit: it was raised from
+// 10 to 40 and still ran out for a dozen writers on one counter when the machine was busy, because each round takes
+// longer then. Time is what a caller can wait for, so the limit is time; backoff (5 ms growing to 320 ms, jittered)
+// spreads the retries.
+const retryBudget = 30 * time.Second
 
 var schemaName = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]{0,62}$`)
 
@@ -342,9 +346,13 @@ func backoff(attempt int) {
 
 func (e *Engine) run(opts pgx.TxOptions, fn func(ctx context.Context, tx pgx.Tx) error) error {
 	ctx := context.Background()
+	start := time.Now()
 	var err error
-	for attempt := 0; attempt < maxAttempts; attempt++ {
+	for attempt := 0; ; attempt++ {
 		if attempt > 0 {
+			if time.Since(start) > retryBudget {
+				return fmt.Errorf("db: transaction kept conflicting for %s (%d attempts): %w", retryBudget, attempt, err)
+			}
 			backoff(attempt)
 		}
 		var tx pgx.Tx
@@ -362,7 +370,6 @@ func (e *Engine) run(opts pgx.TxOptions, fn func(ctx context.Context, tx pgx.Tx)
 			return err
 		}
 	}
-	return fmt.Errorf("db: transaction kept conflicting after %d attempts: %w", maxAttempts, err)
 }
 
 // Update implements engine.Engine: a SERIALIZABLE transaction, retried on serialization failures and deadlocks.
