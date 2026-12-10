@@ -9,6 +9,8 @@
       "bump-minor-pre-major": true,
       "bump-patch-for-minor-pre-major": true,
       "prerelease": false,
+      "draft": true,
+      "force-tag-creation": true,
       "include-component-in-tag": false,
       "extra-files": [
         { "type": "json", "path": "client-web/package.json", "jsonpath": "$.version" },
