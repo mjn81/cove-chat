@@ -3,7 +3,7 @@
 package com.cove.chat.ui.screens
 
 import androidx.compose.foundation.background
-import com.cove.chat.ui.icons.CoveStyledIcons
+import dev.cove.kit.icons.CoveStyledIcons
 import androidx.compose.foundation.border
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue

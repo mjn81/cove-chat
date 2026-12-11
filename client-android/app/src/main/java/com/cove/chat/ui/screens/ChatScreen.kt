@@ -1,7 +1,7 @@
 package com.cove.chat.ui.screens
 
 import com.cove.chat.ui.components.ButtonSize
-import com.cove.chat.ui.icons.CoveStyledIcons
+import dev.cove.kit.icons.CoveStyledIcons
 import com.cove.chat.ui.components.chatCard
 import com.cove.chat.ui.components.wallpaperClearing
 import com.cove.chat.ui.components.ButtonVariant

@@ -18,7 +18,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cove.chat.ui.components.Text
-import com.cove.chat.ui.icons.CoveStyledIcons
+import dev.cove.kit.icons.CoveStyledIcons
 import com.cove.chat.ui.theme.CoveTheme
 
 /** Why the user cannot write in a chat (web `composer-restriction.ts`); the text is the `composerNotice.*` locale string. */

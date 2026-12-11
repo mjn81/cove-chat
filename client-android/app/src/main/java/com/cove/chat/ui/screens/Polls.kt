@@ -1,7 +1,7 @@
 package com.cove.chat.ui.screens
 
 import androidx.compose.animation.core.animateFloatAsState
-import com.cove.chat.ui.icons.CoveStyledIcons
+import dev.cove.kit.icons.CoveStyledIcons
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background

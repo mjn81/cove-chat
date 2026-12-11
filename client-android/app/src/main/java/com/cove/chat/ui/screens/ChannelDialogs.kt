@@ -2,7 +2,7 @@ package com.cove.chat.ui.screens
 
 import com.cove.chat.ui.theme.CoveType
 import com.cove.chat.ui.components.adm
-import com.cove.chat.ui.icons.CoveStyledIcons
+import dev.cove.kit.icons.CoveStyledIcons
 import com.cove.chat.ui.components.ButtonVariant
 import com.cove.chat.ui.components.ButtonSize
 import com.cove.chat.ui.components.CoveDialog
