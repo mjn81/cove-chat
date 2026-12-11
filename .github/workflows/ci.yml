@@ -49,6 +49,7 @@ jobs:
               - '.github/workflows/ci.yml'
             ops:
               - 'ops/**'
+              - '.github/scripts/**'
               - '.github/workflows/ci.yml'
             cluster:
               - 'backend/**'
@@ -202,6 +203,8 @@ jobs:
       - uses: actions/checkout@v7
       - name: Shell scripts
         run: shellcheck -x ops/*.sh ops/lib/*.sh ops/test/*.sh
+      - name: Retry-unassigned decision tests
+        run: node --test .github/scripts/retry-unassigned.test.mjs
       - name: Ops script tests (stubbed docker)
         run: |
           bash ops/test/reset-demo.test.sh
@@ -260,6 +263,8 @@ jobs:
     needs: changes
     if: needs.changes.outputs.desktop == 'true'
     runs-on: macos-latest
+    # Counts from when a runner picks the job up, not from the queue, so it only catches a hung build.
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: client-desktop

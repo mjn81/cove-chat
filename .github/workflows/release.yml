@@ -93,6 +93,8 @@ jobs:
             asset: cove-desktop-linux-amd64.zip
             tags: webkit2_41
     runs-on: ${{ matrix.os }}
+    # Counts from when a runner picks the job up, not from the queue, so it only catches a hung build.
+    timeout-minutes: 45
     defaults:
       run:
         shell: bash
