@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconCheck, IconChevronDown, IconLoader, IconMessageSquare, IconShield, IconUserPlus, IconUsers } from '@cove/icons';
+import { IconCheck, IconChevronDown, IconLoader, IconMessageSquare, IconShield, IconUserPlus, IconUsers } from '@cove-suite/icons';
 import { useAuthStore } from '@/store/store';
 import { isWails } from '@/utils/wails';
 import { useGetServerInfo } from '@/domains/auth/api/use-get-server-info';
@@ -8,13 +8,7 @@ import { useLinkPreviewSettings } from '@/domains/messages/store/link-preview-se
 import { SwitchRow } from '@/components/setting-row';
 import { DevicesSection } from '@/domains/users/components/devices-section';
 import { PasscodeSection } from '@/domains/security/components/passcode-section';
-import {
-	DropdownMenu,
-	DropdownMenuTrigger,
-	DropdownMenuContent,
-	DropdownMenuRadioGroup,
-	DropdownMenuRadioItem,
-} from '@/components/ui/dropdown-menu';
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem } from '@cove-suite/ui';
 
 export const PrivacyTab = () => {
 	const { t } = useTranslation();

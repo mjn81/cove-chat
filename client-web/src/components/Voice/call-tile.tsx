@@ -1,16 +1,8 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconHeadphones, IconMicOff, IconMonitor, IconSliders, IconVolume, IconVolumeOff } from '@cove/icons';
+import { IconHeadphones, IconMicOff, IconMonitor, IconSliders, IconVolume, IconVolumeOff } from '@cove-suite/icons';
 import { Avatar } from '../Avatar';
-import {
-	ContextMenu,
-	ContextMenuContent,
-	ContextMenuItem,
-	ContextMenuLabel,
-	ContextMenuSeparator,
-	ContextMenuTrigger,
-} from '../ui/context-menu';
-import { Slider } from '../ui/slider';
+import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuLabel, ContextMenuSeparator, ContextMenuTrigger, Slider } from '@cove-suite/ui';
 import { StreamVideo } from './call-media';
 import { callManager } from '@/rtc/call-manager';
 import { useVoiceStore } from '@/store/voiceStore';

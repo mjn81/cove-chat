@@ -1,11 +1,9 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconCornerUpLeft, IconLoader } from '@cove/icons';
+import { IconCornerUpLeft, IconLoader } from '@cove-suite/icons';
 
-import { EmptyState } from '@/components/empty-state';
+import { EmptyState, GroupedSection, Button } from '@cove-suite/ui';
 import { NoFilesDoodle } from '@/components/doodles';
-import { GroupedSection } from '@/components/grouped-list';
-import { Button } from '@/components/ui/button';
 import type { LinkRow } from '@/lib/history-filter';
 import { formatLocale } from '@/utils/locale';
 import { groupByMonth, linkInitial, linkTitle, monthLabel } from './channel-files';

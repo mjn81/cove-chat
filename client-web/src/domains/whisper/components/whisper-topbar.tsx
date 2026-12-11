@@ -1,9 +1,8 @@
 import { useTranslation } from 'react-i18next';
-import { IconChevronLeft, IconClose, IconFlame, IconShield, IconShieldCheck } from '@cove/icons';
+import { IconChevronLeft, IconClose, IconFlame, IconShield, IconShieldCheck } from '@cove-suite/icons';
 
 import { Avatar } from '@/components/Avatar';
-import { Button } from '@/components/ui/button';
-import { IconButton } from '@/components/icon-button';
+import { Button, IconButton } from '@cove-suite/ui';
 import { StatusDot } from '@/domains/users/components/status-dot';
 import { normalizeStatus } from '@/domains/users/utils/status';
 

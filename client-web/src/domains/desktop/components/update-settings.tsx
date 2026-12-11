@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { IconRefresh } from '@cove/icons';
+import { IconRefresh } from '@cove-suite/icons';
 
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { Button, Input } from '@cove-suite/ui';
 import { SettingRow, SwitchRow } from '@/components/setting-row';
 import { CheckForUpdate, DownloadUpdate, GetUpdateSettings, SetUpdateSettings } from '@/wailsjs/go/main/App';
 import { useInstallUpdate } from '../hooks/use-desktop-update';

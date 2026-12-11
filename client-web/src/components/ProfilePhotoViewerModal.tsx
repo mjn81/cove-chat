@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconDownload, IconLoader } from '@cove/icons';
+import { IconDownload, IconLoader } from '@cove-suite/icons';
 
-import { IconButton } from '@/components/icon-button';
+import { IconButton } from '@cove-suite/ui';
 import { MediaViewer } from '@/components/media-viewer';
 import { useCachedAvatar, loadAvatar } from '@/lib/avatarCache';
 import { getFileUrl } from '@/api/client';

@@ -1,6 +1,6 @@
 // guardrail-allow physicalClass: the swipe gesture is physical (left replies, right forwards), so its edges are too.
 import { forwardRef } from 'react';
-import { IconCornerUpRight, IconReply } from '@cove/icons';
+import { IconCornerUpRight, IconReply } from '@cove-suite/icons';
 
 import { SWIPE_ICON_CELL, SWIPE_STRIP_WIDTH } from '../utils/swipe-paint';
 

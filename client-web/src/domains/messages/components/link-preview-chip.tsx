@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconClose, IconLink, IconLoader } from '@cove/icons';
+import { IconClose, IconLink, IconLoader } from '@cove-suite/icons';
 
 import type { FetchedPage } from '../utils/link-preview-fetch';
 import { domainOf } from '@/lib/link-extract';

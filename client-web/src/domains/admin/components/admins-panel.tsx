@@ -1,12 +1,9 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { IconShieldCheck, IconTrash } from '@cove/icons';
+import { IconShieldCheck, IconTrash } from '@cove-suite/icons';
 
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { FormField } from '@/components/form-field';
+import { Badge, Button, Input, FormField } from '@cove-suite/ui';
 import { useAuthStore } from '@/store/store';
 import {
 	useAdminAccounts,

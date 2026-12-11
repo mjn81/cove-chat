@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { CountBadge } from '@/components/ui/count-badge';
+import { CountBadge } from '@cove-suite/ui';
 import { useTranslation } from 'react-i18next';
-import { IconCalendarClock, IconKeyboard, IconSmile } from '@cove/icons';
+import { IconCalendarClock, IconKeyboard, IconSmile } from '@cove-suite/icons';
 
 import VoiceRecorder from '@/domains/recording/components/voice-recorder';
 import { otherServers } from '@/domains/federation/utils/federation';

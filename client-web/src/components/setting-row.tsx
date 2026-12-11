@@ -1,6 +1,6 @@
 import * as React from 'react';
 
-import { Switch } from '@/components/ui/switch';
+import { Switch } from '@cove-suite/ui';
 import { cn } from '@/lib/utils';
 
 export interface SettingRowProps {

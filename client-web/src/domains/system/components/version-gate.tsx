@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconClose, IconRefresh, IconWarning } from '@cove/icons';
-import { Button } from '@/components/ui/button';
+import { IconClose, IconRefresh, IconWarning } from '@cove-suite/icons';
+import { Button } from '@cove-suite/ui';
 import { APP_NAME } from '@/lib/brand';
 import { isWails } from '@/utils/wails';
 import {

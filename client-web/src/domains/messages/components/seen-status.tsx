@@ -1,4 +1,4 @@
-import { IconAlertCircle, IconCheck, IconCheckCheck, IconClock } from '@cove/icons';
+import { IconAlertCircle, IconCheck, IconCheckCheck, IconClock } from '@cove-suite/icons';
 import { useTranslation } from 'react-i18next';
 import { isolate, whenLabel } from '../utils/seen-format';
 import type { SeenInfo } from '../utils/seen';

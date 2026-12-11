@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconLoader, IconShieldAlert, IconShieldCheck } from '@cove/icons';
+import { IconLoader, IconShieldAlert, IconShieldCheck } from '@cove-suite/icons';
 import { apiCaptchaChallenge } from '@/api/client';
 import { solveChallenge } from '@/lib/altcha';
 import { logger } from '@/utils/logger';

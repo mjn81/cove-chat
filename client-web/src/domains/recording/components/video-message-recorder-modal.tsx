@@ -1,10 +1,10 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconAlertCircle, IconClose, IconFlipHorizontal, IconLoader, IconPlay, IconRotateCcw, IconScissors, IconSend, IconSquare } from '@cove/icons';
+import { IconAlertCircle, IconClose, IconFlipHorizontal, IconLoader, IconPlay, IconRotateCcw, IconScissors, IconSend, IconSquare } from '@cove-suite/icons';
 
 import { TrimTimeline } from '@/components/trim-timeline';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
-import { IconButton } from '@/components/icon-button';
+import { IconButton } from '@cove-suite/ui';
 import { cn } from '@/lib/utils';
 import { useVideoRecorder } from '../hooks/use-video-recorder';
 import { formatSecondsCeil, progressRing } from '../utils/video-recording';

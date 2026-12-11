@@ -1,12 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { IconLoader, IconWarning } from '@cove/icons';
+import { IconLoader, IconWarning } from '@cove-suite/icons';
 
-import { Button } from '@/components/ui/button';
-import { Progress } from '@/components/ui/progress';
+import { Button, Progress, FormField } from '@cove-suite/ui';
 import { DatePicker } from '@/components/date-picker';
-import { FormField } from '@/components/form-field';
 import { ModalShell } from '@/components/modal-shell';
 import { SwitchRow } from '@/components/setting-row';
 import { cn } from '@/lib/utils';

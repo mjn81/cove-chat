@@ -1,18 +1,11 @@
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { IconBan, IconEraser, IconMoreVertical, IconTrash } from '@cove/icons';
+import { IconBan, IconEraser, IconMoreVertical, IconTrash } from '@cove-suite/icons';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
 import { ConfirmModal } from '@/components/ConfirmModal';
-import { IconButton } from '@/components/icon-button';
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuSeparator,
-	DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+import { IconButton, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@cove-suite/ui';
 import { apiClearHistory, apiDeleteChannel } from '@/api/client';
 import { pinsKey } from '@/domains/pins/hooks/use-pins';
 import { useAuthStore, useChannelStore } from '@/store/store';

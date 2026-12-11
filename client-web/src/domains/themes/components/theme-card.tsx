@@ -1,4 +1,4 @@
-import { IconCheck, IconEdit, IconEye, IconTrash } from '@cove/icons';
+import { IconCheck, IconEdit, IconEye, IconTrash } from '@cove-suite/icons';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import type { ThemeDefinition, ThemeMode } from '../types/themes.types';

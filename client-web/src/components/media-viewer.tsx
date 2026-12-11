@@ -1,10 +1,10 @@
 import * as React from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { useTranslation } from 'react-i18next';
-import { IconChevronLeft, IconChevronRight, IconClose } from '@cove/icons';
+import { IconChevronLeft, IconChevronRight, IconClose } from '@cove-suite/icons';
 
 import { DialogOverlay, DialogPortal } from '@/components/ui/dialog';
-import { IconButton } from '@/components/icon-button';
+import { IconButton } from '@cove-suite/ui';
 import { resolveArrowKey, type TextDirection } from '@/utils/media-viewer';
 import { cn } from '@/lib/utils';
 

@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
 
-import { Popover, PopoverContent } from '@/components/ui/popover';
+import { Popover, PopoverContent } from '@cove-suite/ui';
 import EmojiPicker from '@/components/EmojiPicker';
 
 interface ReactionMorePickerProps {

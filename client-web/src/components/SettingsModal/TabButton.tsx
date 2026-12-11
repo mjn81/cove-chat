@@ -1,4 +1,4 @@
-import { type CoveIcon } from '@cove/icons';
+import { type CoveIcon } from '@cove-suite/icons';
 import type { SettingsTab } from './types';
 
 interface TabButtonProps {

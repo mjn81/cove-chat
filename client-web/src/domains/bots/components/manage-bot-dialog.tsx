@@ -1,14 +1,10 @@
 import { useState } from 'react';
-import { IconKey, IconLoader, IconTrash } from '@cove/icons';
+import { IconKey, IconLoader, IconTrash } from '@cove-suite/icons';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
 import { ConfirmModal } from '@/components/ConfirmModal';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Switch } from '@/components/ui/switch';
-import { Textarea } from '@/components/ui/textarea';
-import { FormField } from '@/components/form-field';
+import { Button, Input, Switch, Textarea, FormField } from '@cove-suite/ui';
 import { ModalShell } from '@/components/modal-shell';
 import { SettingRow } from '@/components/setting-row';
 import { errorText } from '../hooks/use-bot-interaction';

@@ -1,11 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconCamera, IconClose, IconGlobe, IconLoader, IconLock } from '@cove/icons';
+import { IconCamera, IconClose, IconGlobe, IconLoader, IconLock } from '@cove-suite/icons';
 
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Switch } from '@/components/ui/switch';
-import { FormField } from '@/components/form-field';
+import { Button, Input, Switch, FormField } from '@cove-suite/ui';
 import { ModalShell } from '@/components/modal-shell';
 import { SettingRow } from '@/components/setting-row';
 import { ChannelInitialsAvatar } from '@/components/Avatar';

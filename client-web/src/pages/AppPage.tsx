@@ -15,7 +15,7 @@ import RightSidebar from '@/components/Layout/RightSidebar';
 import { NavStrip } from '@/components/Layout/NavStrip';
 import ChatArea from '@/components/ChatArea';
 import { ChatBackgroundPattern } from '@/components/Chat/ChatBackgroundPattern';
-import { EmptyState } from '@/components/empty-state';
+import { EmptyState } from '@cove-suite/ui';
 import { NoChatOpenDoodle, OfflineDoodle } from '@/components/doodles';
 import { useEverConnected } from '@/hooks/use-ever-connected';
 import { cn } from '@/lib/utils';

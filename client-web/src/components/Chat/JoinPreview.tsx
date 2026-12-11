@@ -1,9 +1,8 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconGlobe, IconLoader, IconLock, IconUsers } from '@cove/icons';
+import { IconGlobe, IconLoader, IconLock, IconUsers } from '@cove-suite/icons';
 
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
+import { Button, Card } from '@cove-suite/ui';
 import { useBubble } from '@/domains/messages/components/bubble-context';
 import { ChannelAvatar } from '@/components/Avatar';
 import { useGetInvitePreview, useJoinInvite } from '@/domains/channels/hooks/use-invite';

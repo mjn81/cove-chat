@@ -1,14 +1,12 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconBot, IconCompass, IconGlobe, IconHash, IconLoader, IconPlus, IconUser } from '@cove/icons';
+import { IconBot, IconCompass, IconGlobe, IconHash, IconLoader, IconPlus, IconUser } from '@cove-suite/icons';
 
 import { Avatar, ChannelAvatar, IconAvatar, SavedAvatar } from '@/components/Avatar';
 import { isSavedChannel } from '@/utils/channel';
-import { Button } from '@/components/ui/button';
+import { Button, EmptyState, SearchField } from '@cove-suite/ui';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { EmptyState } from '@/components/empty-state';
 import { NoSearchResultsDoodle } from '@/components/doodles';
-import { SearchField } from '@/components/ui/search-field';
 import { RemoteBadge } from '@/domains/federation/components/remote-badge';
 import { formatFederatedAddress } from '@/domains/federation/utils/federation';
 import { ModalShell } from '@/components/modal-shell';

@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconClock, IconShieldAlert, IconUserPlus, IconUsers } from '@cove/icons';
+import { IconClock, IconShieldAlert, IconUserPlus, IconUsers } from '@cove-suite/icons';
 
-import { Badge } from '@/components/ui/badge';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Badge, Tabs, TabsContent, TabsList, TabsTrigger } from '@cove-suite/ui';
 import { useAuthStore } from '@/store/store';
 import { cn } from '@/lib/utils';
 import { useFriendActions } from '../hooks/use-friend-actions';

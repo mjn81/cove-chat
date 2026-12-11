@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import { Skeleton } from '@/components/ui/skeleton';
+import { Skeleton } from '@cove-suite/ui';
 
 /** Line widths per placeholder row, so the block reads as a conversation and not a grid. */
 const ROWS = [

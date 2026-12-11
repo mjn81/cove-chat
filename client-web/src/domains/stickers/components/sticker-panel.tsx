@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconClock, IconLoader, IconSticker } from '@cove/icons';
+import { IconClock, IconLoader, IconSticker } from '@cove-suite/icons';
 
 import { cn } from '@/lib/utils';
 import { useElementSize } from '@/hooks/use-element-size';

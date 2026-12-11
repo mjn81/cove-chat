@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconFileText, IconFilm, IconHardDrive, IconImage, IconLoader, IconMessageSquare, IconMic, IconRefresh, IconTrash } from '@cove/icons';
+import { IconFileText, IconFilm, IconHardDrive, IconImage, IconLoader, IconMessageSquare, IconMic, IconRefresh, IconTrash } from '@cove-suite/icons';
 import { storageService, type StorageStats, type StorageCategory } from '@/lib/db';
 import { ConfirmModal } from '../ConfirmModal';
 

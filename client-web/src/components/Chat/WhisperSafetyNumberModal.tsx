@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconCheck, IconCopy, IconInfo, IconShieldCheck } from '@cove/icons';
+import { IconCheck, IconCopy, IconInfo, IconShieldCheck } from '@cove-suite/icons';
 
-import { Button } from '@/components/ui/button';
+import { Button } from '@cove-suite/ui';
 import { ModalShell } from '@/components/modal-shell';
 import { SettingRow } from '@/components/setting-row';
 import { useWhisperStore } from '@/store/whisperStore';

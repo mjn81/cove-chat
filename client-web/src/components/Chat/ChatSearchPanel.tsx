@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconLoader, IconSearch } from '@cove/icons';
+import { IconLoader, IconSearch } from '@cove-suite/icons';
 
 import { Avatar } from '@/components/Avatar';
-import { Button } from '@/components/ui/button';
+import { Button } from '@cove-suite/ui';
 import { snippetAround } from '@/lib/search-snippet';
 import type { IndexedMessage } from '@/lib/history-index';
 import { cn } from '@/lib/utils';

@@ -1,13 +1,11 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconCheck, IconClose, IconCornerUpRight, IconFlag, IconLoader, IconMessageWarning, IconTrash, IconUserMinus } from '@cove/icons';
+import { IconCheck, IconClose, IconCornerUpRight, IconFlag, IconLoader, IconMessageWarning, IconTrash, IconUserMinus } from '@cove-suite/icons';
 
 import { apiLeaveChannel } from '@/api/client';
 import { ConfirmModal } from '@/components/ConfirmModal';
 import { ModalShell } from '@/components/modal-shell';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Textarea } from '@/components/ui/textarea';
+import { Badge, Button, Textarea } from '@cove-suite/ui';
 import { formatMediumDateTime } from '@/lib/calendar';
 import { cn } from '@/lib/utils';
 import { useChannelStore } from '@/store/store';

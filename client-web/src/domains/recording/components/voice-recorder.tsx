@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconLoader, IconMic, IconPause, IconPlay, IconRotateCcw, IconScissors, IconSend, IconTrash } from '@cove/icons';
+import { IconLoader, IconMic, IconPause, IconPlay, IconRotateCcw, IconScissors, IconSend, IconTrash } from '@cove-suite/icons';
 
 import { TrimTimeline } from '@/components/trim-timeline';
 import { useVoiceRecorder } from '../hooks/use-voice-recorder';

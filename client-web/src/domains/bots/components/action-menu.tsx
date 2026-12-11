@@ -1,4 +1,4 @@
-import { IconKeyboard } from '@cove/icons';
+import { IconKeyboard } from '@cove-suite/icons';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils';

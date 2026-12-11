@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { IconLoader, IconSticker, IconTrash } from '@cove/icons';
+import { IconLoader, IconSticker, IconTrash } from '@cove-suite/icons';
 
 import { ConfirmModal } from '@/components/ConfirmModal';
-import { Button } from '@/components/ui/button';
+import { Button } from '@cove-suite/ui';
 import { StickerImage } from '@/domains/stickers/components/sticker-image';
 import { PackDetailDialog } from '@/domains/stickers/components/pack-detail-dialog';
 import type { Pack } from '@/domains/stickers/types/stickers.types';

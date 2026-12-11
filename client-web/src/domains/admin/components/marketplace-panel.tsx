@@ -1,13 +1,9 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { IconLoader, IconRefresh } from '@cove/icons';
+import { IconLoader, IconRefresh } from '@cove-suite/icons';
 
-import { EmptyState } from '@/components/empty-state';
-import { SearchField } from '@/components/ui/search-field';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { NativeSelect } from '@/components/ui/native-select';
+import { EmptyState, SearchField, Badge, Button, NativeSelect } from '@cove-suite/ui';
 import { useMarketplaceInstalled, useMarketplaceList, useRefreshMarketplace } from '../api/use-marketplace';
 import type { MarketplaceItem } from '../types/marketplace.types';
 import { adminErrorMessage } from '../utils/admin-errors';

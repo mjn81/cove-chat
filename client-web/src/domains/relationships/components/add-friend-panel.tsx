@@ -1,11 +1,8 @@
 import { useTranslation } from 'react-i18next';
-import { IconCheck, IconClock, IconClose, IconLoader, IconSearch, IconUserPlus } from '@cove/icons';
+import { IconCheck, IconClock, IconClose, IconLoader, IconSearch, IconUserPlus } from '@cove-suite/icons';
 
 import { Avatar } from '@/components/Avatar';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { IconButton } from '@/components/icon-button';
-import { Input } from '@/components/ui/input';
+import { Badge, Button, IconButton, Input } from '@cove-suite/ui';
 import { StatusDot } from '@/domains/users/components/status-dot';
 import { useAuthStore } from '@/store/store';
 import { cn } from '@/lib/utils';

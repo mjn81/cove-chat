@@ -1,8 +1,8 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconWarning } from '@cove/icons';
+import { IconWarning } from '@cove-suite/icons';
 
-import { Button } from '@/components/ui/button';
+import { Button } from '@cove-suite/ui';
 import { ModalShell } from '@/components/modal-shell';
 
 interface ConfirmModalProps {

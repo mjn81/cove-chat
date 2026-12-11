@@ -1,14 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 
-import { EmptyState } from './empty-state';
+import { EmptyState, FormField, IconButton, ListRow } from '@cove-suite/ui';
 import { NotFoundDoodle } from './doodles';
-import { FormField } from './form-field';
-import { IconButton } from './icon-button';
-import { ListRow } from './list-row';
 import { ModalShell } from './modal-shell';
 import { SwitchRow } from './setting-row';
-import { Input } from './ui/input';
+import { Input } from '@cove-suite/ui';
 
 describe('FormField', () => {
 	it('links the label to the control and appends the required marker', () => {

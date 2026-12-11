@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@/components/ui/button';
+import { Button } from '@cove-suite/ui';
 import { ModalShell } from '@/components/modal-shell';
 import type { InstallUpdateControls } from '../hooks/use-desktop-update';
 

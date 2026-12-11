@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconMonitor } from '@cove/icons';
+import { IconMonitor } from '@cove-suite/icons';
 import { useVoiceStore } from '@/store/voiceStore';
 import { useAuthStore, getChannelDisplayName } from '@/store/store';
 import { useElementSize } from '@/hooks/use-element-size';

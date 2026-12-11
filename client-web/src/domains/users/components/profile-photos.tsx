@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { IconCamera, IconLoader, IconMaximize2, IconPlus, IconTrash } from '@cove/icons';
+import { IconCamera, IconLoader, IconMaximize2, IconPlus, IconTrash } from '@cove-suite/icons';
 
 import { Avatar } from '@/components/Avatar';
 import { getFileUrl } from '@/api/client';

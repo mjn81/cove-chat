@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { IconCheck, IconDownload, IconEye, IconLoader, IconPalette, IconPlus, IconWarning } from '@cove/icons';
+import { IconCheck, IconDownload, IconEye, IconLoader, IconPalette, IconPlus, IconWarning } from '@cove-suite/icons';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
+import { Button } from '@cove-suite/ui';
 import { useAppStore } from '@/store/app.slice';
 import { applyFromFile, installFile, startThemePreview } from '../api/theme-actions';
 import { inspectThemeFile, type InspectResult } from '../api/inspect-theme-file';

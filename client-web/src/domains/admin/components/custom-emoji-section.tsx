@@ -1,10 +1,9 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { IconLoader, IconTrash, IconUpload } from '@cove/icons';
+import { IconLoader, IconTrash, IconUpload } from '@cove-suite/icons';
 
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { Button, Input } from '@cove-suite/ui';
 import { CustomEmojiImage } from '@/domains/emoji/components/emoji';
 import { useCustomEmoji } from '@/domains/emoji/hooks/use-emoji';
 import { isValidEmojiName, normalizeEmojiName } from '@/domains/emoji/utils/emoji-text';

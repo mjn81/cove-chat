@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@cove-suite/ui';
 import { formatNumber } from '@/lib/calendar';
 import { minuteOptions } from '@/lib/date-time';
 

@@ -1,12 +1,11 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
-import { IconArchive, IconChevronLeft } from '@cove/icons';
+import { IconArchive, IconChevronLeft } from '@cove-suite/icons';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { toast } from 'sonner';
 
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { CountBadge } from '@/components/ui/count-badge';
-import { EmptyState } from '@/components/empty-state';
+import { CountBadge, EmptyState } from '@cove-suite/ui';
 import { EmptyConversationsDoodle } from '@/components/doodles';
 import { NavStrip } from '@/components/Layout/NavStrip';
 import { ConversationSearchDialog } from './conversation-search-dialog';

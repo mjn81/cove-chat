@@ -1,9 +1,7 @@
 import { useTranslation } from 'react-i18next';
-import { IconEndCall } from '@cove/icons';
+import { IconEndCall } from '@cove-suite/icons';
 
-import { Button } from '@/components/ui/button';
-import { IconButton } from '@/components/icon-button';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Button, IconButton, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@cove-suite/ui';
 import { callManager } from '@/rtc/call-manager';
 import { cn } from '@/lib/utils';
 import { PingSignal } from './ping-signal';

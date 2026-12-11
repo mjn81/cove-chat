@@ -1,8 +1,8 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconClose, IconCopy, IconForward, IconReply, IconTrash } from '@cove/icons';
+import { IconClose, IconCopy, IconForward, IconReply, IconTrash } from '@cove-suite/icons';
 
-import { Button } from '@/components/ui/button';
+import { Button } from '@cove-suite/ui';
 import { BOTTOM_BAR_HEIGHT_CLASS } from '@/lib/layout';
 import { cn } from '@/lib/utils';
 import type { SelectionActions } from '../utils/message-selection';

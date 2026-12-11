@@ -47,7 +47,6 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
-      "@cove/icons": path.resolve(__dirname, "./src/cove-icons/index.js"),
     },
   },
   test: {

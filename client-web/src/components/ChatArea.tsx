@@ -31,7 +31,7 @@ import { ComposerNotice } from '@/domains/messages/components/composer-notice';
 import { composerRestriction } from '@/domains/messages/utils/composer-restriction';
 import { useTranslation } from 'react-i18next';
 
-import { IconLock } from '@cove/icons';
+import { IconLock } from '@cove-suite/icons';
 import { ChatTopbar } from './Chat/ChatTopbar';
 import { ChatMessageFeed } from './Chat/ChatMessageFeed';
 import { NextMentionButton } from '@/domains/messages/components/next-mention-button';

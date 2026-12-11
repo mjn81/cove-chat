@@ -1,5 +1,5 @@
 import React from 'react';
-import { IconDownload, IconFile, IconLoader } from '@cove/icons';
+import { IconDownload, IconFile, IconLoader } from '@cove-suite/icons';
 import { useTranslation } from 'react-i18next';
 
 import { FileTypeIcon } from '@/domains/uploads/components/file-type-icon';

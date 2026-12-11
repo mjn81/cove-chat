@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { IconMegaphone } from '@cove/icons';
+import { IconMegaphone } from '@cove-suite/icons';
 
-import { Button } from '@/components/ui/button';
-import { Textarea } from '@/components/ui/textarea';
+import { Button, Textarea } from '@cove-suite/ui';
 import { ConfirmModal } from '@/components/ConfirmModal';
 import { useSendNotice } from '../api/use-admin';
 import { adminErrorMessage } from '../utils/admin-errors';

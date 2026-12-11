@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { EmojiText } from '@/domains/emoji/components/emoji';
-import { IconAlertCircle, IconClock, IconDownload, IconFileText, IconLoader, IconLock } from '@cove/icons';
+import { IconAlertCircle, IconClock, IconDownload, IconFileText, IconLoader, IconLock } from '@cove-suite/icons';
 
 import { Avatar } from '@/components/Avatar';
 import { WhisperVoiceBubble } from '@/components/Chat/File/WhisperVoiceBubble';

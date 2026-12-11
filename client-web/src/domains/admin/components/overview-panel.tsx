@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { IconLoader } from '@cove/icons';
-import { Button } from '@/components/ui/button';
+import { IconLoader } from '@cove-suite/icons';
+import { Button } from '@cove-suite/ui';
 
 import { useAdminAudit, useAdminOverview } from '../api/use-admin';
 import { formatBytes, formatUptime } from '../utils/admin-format';

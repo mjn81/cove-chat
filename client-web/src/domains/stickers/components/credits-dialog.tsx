@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { IconLoader } from '@cove/icons';
+import { IconLoader } from '@cove-suite/icons';
 
 import { ModalShell } from '@/components/modal-shell';
 import { useAttribution } from '../hooks/use-packs';

@@ -1,4 +1,4 @@
-import { IconGlobe } from '@cove/icons';
+import { IconGlobe } from '@cove-suite/icons';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils';

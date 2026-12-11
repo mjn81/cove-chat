@@ -1,14 +1,11 @@
 import { useState } from 'react';
-import { IconClose, IconPlus } from '@cove/icons';
+import { IconClose, IconPlus } from '@cove-suite/icons';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
 import { DateTimePicker } from '@/components/date-time-picker';
-import { FormField } from '@/components/form-field';
+import { FormField, Button, Input, Switch } from '@cove-suite/ui';
 import { ModalShell } from '@/components/modal-shell';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Switch } from '@/components/ui/switch';
 import type { PollSettings } from '@/types/api';
 import {
 	MAX_OPTION_LENGTH,

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconMusic, IconPause, IconPlay } from '@cove/icons';
+import { IconMusic, IconPause, IconPlay } from '@cove-suite/icons';
 
 import { voicePlayer } from '@/lib/voicePlayer';
 import { cn } from '@/lib/utils';

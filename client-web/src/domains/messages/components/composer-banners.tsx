@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
-import { IconAlertCircle, IconClose, IconReply } from '@cove/icons';
+import { IconAlertCircle, IconClose, IconReply } from '@cove-suite/icons';
 
-import { IconButton } from '@/components/icon-button';
+import { IconButton } from '@cove-suite/ui';
 import type { Message } from '@/types/api';
 import { EmojiText } from '@/domains/emoji/components/emoji';
 import { stripMarkdown } from '@/lib/markdown';

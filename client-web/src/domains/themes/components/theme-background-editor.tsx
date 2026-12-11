@@ -1,11 +1,9 @@
 import { useRef, useState } from 'react';
-import { IconClose, IconImagePlus, IconPlus, IconTrash } from '@cove/icons';
+import { IconClose, IconImagePlus, IconPlus, IconTrash } from '@cove-suite/icons';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { ImageEditor } from '@/components/ImageEditor';
-import { Button } from '@/components/ui/button';
-import { Slider } from '@/components/ui/slider';
-import { Switch } from '@/components/ui/switch';
+import { Button, Slider, Switch } from '@cove-suite/ui';
 import { cn } from '@/lib/utils';
 import { compressImageFile } from '@/utils/file';
 import type { ChatBackgroundConfig, ChatImageFit, ThemeAsset } from '../types/themes.types';

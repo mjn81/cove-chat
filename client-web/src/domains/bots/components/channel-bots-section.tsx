@@ -1,16 +1,12 @@
 import { useState } from 'react';
-import { IconClose, IconLoader, IconPlus } from '@cove/icons';
+import { IconClose, IconLoader, IconPlus } from '@cove-suite/icons';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
 import { Avatar } from '@/components/Avatar';
 import { ConfirmModal } from '@/components/ConfirmModal';
-import { IconButton } from '@/components/icon-button';
-import { ListRow } from '@/components/list-row';
+import { IconButton, ListRow, Button, Checkbox, Input } from '@cove-suite/ui';
 import { ModalShell } from '@/components/modal-shell';
-import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Input } from '@/components/ui/input';
 import { useDebounce } from '@/hooks/use-debounce';
 import type { Channel } from '@/types/api';
 import { errorText } from '../hooks/use-bot-interaction';

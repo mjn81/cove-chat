@@ -1,8 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Input } from '@/components/ui/input';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Slider } from '@/components/ui/slider';
+import { Input, Popover, PopoverContent, PopoverTrigger, Slider } from '@cove-suite/ui';
 import { hslToTriplet, parseColorValue, tripletToHex, tripletToHsl } from '../utils/color';
 
 interface HslColorPickerProps {

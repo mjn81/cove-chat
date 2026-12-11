@@ -1,9 +1,8 @@
 import * as React from 'react';
-import { IconCornerDownLeft } from '@cove/icons';
+import { IconCornerDownLeft } from '@cove-suite/icons';
 
-import { CountBadge } from '@/components/ui/count-badge';
+import { CountBadge, ROW_GAP_CLASS, ROW_SUBTITLE_CLASS, ROW_TEXT_CLASS } from '@cove-suite/ui';
 import { cn } from '@/lib/utils';
-import { ROW_GAP_CLASS, ROW_SUBTITLE_CLASS, ROW_TEXT_CLASS } from '@/components/list-row';
 
 interface SearchRowProps {
 	leading: React.ReactNode;

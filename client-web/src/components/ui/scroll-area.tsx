@@ -1,56 +1,17 @@
-"use client"
-
 import * as React from "react"
-import * as ScrollAreaPrimitive from "@radix-ui/react-scroll-area"
+import { ScrollArea as KitScrollArea } from "@cove-suite/ui"
 
 import { useLayoutDirection } from "@/lib/use-layout-direction"
-import { cn } from "@/lib/utils"
 
+// The kit follows <html dir>; Chat has its own layout-direction setting, so pass it as the `dir` prop.
 const ScrollArea = React.forwardRef<
-  React.ElementRef<typeof ScrollAreaPrimitive.Root>,
-  React.ComponentPropsWithoutRef<typeof ScrollAreaPrimitive.Root>
->(({ className, children, dir, ...props }, ref) => {
-  // Radix defaults to dir="ltr" unless told otherwise, which silently un-mirrors everything inside
-  // (sidebar rows, member list, search results) in an RTL language.
+  React.ElementRef<typeof KitScrollArea>,
+  React.ComponentPropsWithoutRef<typeof KitScrollArea>
+>(({ dir, ...props }, ref) => {
   const layoutDirection = useLayoutDirection()
-  const direction = dir ?? layoutDirection
-  return (
-    <ScrollAreaPrimitive.Root
-      ref={ref}
-      dir={direction}
-      className={cn("relative overflow-hidden", className)}
-      {...props}
-    >
-      <ScrollAreaPrimitive.Viewport className="h-full w-full rounded-[inherit] [&>div]:!block [&>div]:!max-w-full">
-        {children}
-      </ScrollAreaPrimitive.Viewport>
-      <ScrollBar />
-      <ScrollAreaPrimitive.Corner />
-    </ScrollAreaPrimitive.Root>
-  )
+  return <KitScrollArea ref={ref} dir={dir ?? layoutDirection} {...props} />
 })
-ScrollArea.displayName = ScrollAreaPrimitive.Root.displayName
+ScrollArea.displayName = "ScrollArea"
 
-const ScrollBar = React.forwardRef<
-  React.ElementRef<typeof ScrollAreaPrimitive.ScrollAreaScrollbar>,
-  React.ComponentPropsWithoutRef<typeof ScrollAreaPrimitive.ScrollAreaScrollbar>
->(({ className, orientation = "vertical", ...props }, ref) => (
-  <ScrollAreaPrimitive.ScrollAreaScrollbar
-    ref={ref}
-    orientation={orientation}
-    className={cn(
-      "flex touch-none select-none transition-colors",
-      orientation === "vertical" &&
-        "h-full w-2.5 border-s border-s-transparent p-[1px]",
-      orientation === "horizontal" &&
-        "h-2.5 flex-col border-t border-t-transparent p-[1px]",
-      className
-    )}
-    {...props}
-  >
-    <ScrollAreaPrimitive.ScrollAreaThumb className="relative flex-1 rounded-full bg-border" />
-  </ScrollAreaPrimitive.ScrollAreaScrollbar>
-))
-ScrollBar.displayName = ScrollAreaPrimitive.ScrollAreaScrollbar.displayName
-
-export { ScrollArea, ScrollBar }
+export { ScrollArea }
+export { ScrollBar } from "@cove-suite/ui"

@@ -1,8 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconChevronUp, IconEndCall, IconHeadphoneOff, IconHeadphones, IconMaximize2, IconMic, IconMicOff, IconMinimize2, IconMonitor, IconVideo, IconVideoOff } from '@cove/icons';
-import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
-import { Switch } from '../ui/switch';
+import { IconChevronUp, IconEndCall, IconHeadphoneOff, IconHeadphones, IconMaximize2, IconMic, IconMicOff, IconMinimize2, IconMonitor, IconVideo, IconVideoOff } from '@cove-suite/icons';
+import { Popover, PopoverContent, PopoverTrigger, Switch } from '@cove-suite/ui';
 import { callManager } from '@/rtc/call-manager';
 import { useVoiceStore } from '@/store/voiceStore';
 import { CallStatsButton } from './CallStatsButton';

@@ -4,9 +4,10 @@ import { describe, expect, it } from 'vitest';
 import { contrastRatio, hslTripletToRgb, relativeLuminance, type Rgb } from '../utils/color';
 import { COVE_TOKENS } from './builtin-themes';
 
-const css = readFileSync(resolve(process.cwd(), 'src/index.css'), 'utf8');
+// The light/dark palettes and the --state-*-mix shares live in the shared tokens package.
+const css = readFileSync(resolve(process.cwd(), 'node_modules/@cove-suite/tokens/tokens.css'), 'utf8');
 
-/** Reads `--state-<kind>-mix` out of the `.dark` / `.light` block of index.css. */
+/** Reads `--state-<kind>-mix` out of the `.dark` / `.light` block of tokens.css. */
 function mix(block: 'dark' | 'light', kind: 'hover' | 'selected'): number {
 	const start = css.indexOf(block === 'dark' ? '.dark {' : '.light {');
 	const m = new RegExp(`--state-${kind}-mix: (\\d+)%`).exec(css.slice(start, start + 4000));

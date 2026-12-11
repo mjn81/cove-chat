@@ -1,4 +1,4 @@
-import { IconLock } from '@cove/icons';
+import { IconLock } from '@cove-suite/icons';
 import { useTranslation } from 'react-i18next';
 
 import { BOTTOM_BAR_HEIGHT_CLASS } from '@/lib/layout';

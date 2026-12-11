@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconChevronDown, IconMaximize2, IconMicOff, IconMonitor, IconRatio } from '@cove/icons';
+import { IconChevronDown, IconMaximize2, IconMicOff, IconMonitor, IconRatio } from '@cove-suite/icons';
 import { useVoiceStore } from '@/store/voiceStore';
 import { useAuthStore, getChannelDisplayName } from '@/store/store';
 import { callManager } from '@/rtc/call-manager';

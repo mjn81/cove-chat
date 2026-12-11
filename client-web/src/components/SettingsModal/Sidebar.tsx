@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { IconBell, IconBot, IconHardDrive, IconLogout, IconMic, IconPalette, IconServerCog, IconShield, IconSmile, IconUser, IconUsers } from '@cove/icons';
+import { IconBell, IconBot, IconHardDrive, IconLogout, IconMic, IconPalette, IconServerCog, IconShield, IconSmile, IconUser, IconUsers } from '@cove-suite/icons';
 import { useAuthStore } from '@/store/store';
 import { TabButton } from './TabButton';
 import type { SettingsTab } from './types';

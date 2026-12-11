@@ -1,4 +1,4 @@
-import { IconPlay } from '@cove/icons';
+import { IconPlay } from '@cove-suite/icons';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 

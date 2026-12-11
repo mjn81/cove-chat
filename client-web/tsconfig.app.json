@@ -21,8 +21,7 @@
 		"erasableSyntaxOnly": true,
 		"noFallthroughCasesInSwitch": true,
 		"paths": {
-			"@/*": ["./src/*"],
-			"@cove/icons": ["./src/cove-icons/index.d.ts"]
+			"@/*": ["./src/*"]
 		}
 	},
 	"include": ["src"]

@@ -6,7 +6,7 @@ import { type Message, type Channel } from '@/types/api';
 import { FileBubble } from './FileBubble';
 import { VideoMessageBubble } from './VideoMessageBubble';
 import { usePinActions, useIsPinned } from '@/domains/pins/hooks/use-pins';
-import { IconAlertCircle, IconBookmark, IconCheck, IconCheckCircle, IconCopy, IconCornerUpLeft, IconCornerUpRight, IconEdit, IconFlag, IconForward, IconLink, IconMore, IconPin, IconPinOff, IconReply, IconTrash } from '@cove/icons';
+import { IconAlertCircle, IconBookmark, IconCheck, IconCheckCircle, IconCopy, IconCornerUpLeft, IconCornerUpRight, IconEdit, IconFlag, IconForward, IconLink, IconMore, IconPin, IconPinOff, IconReply, IconTrash } from '@cove-suite/icons';
 import { useTranslation } from 'react-i18next';
 import { wsEditMessage, wsDeleteMessage, wsSetReaction } from '@/ws';
 import { toast } from 'sonner';

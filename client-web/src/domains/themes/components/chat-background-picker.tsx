@@ -1,4 +1,4 @@
-import { IconCheck } from '@cove/icons';
+import { IconCheck } from '@cove-suite/icons';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { useAppStore } from '@/store/app.slice';

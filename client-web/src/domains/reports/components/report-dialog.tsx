@@ -4,10 +4,7 @@ import { toast } from 'sonner';
 
 import { APIError, apiCreateReport } from '@/api/client';
 import { ModalShell } from '@/components/modal-shell';
-import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
+import { Button, Checkbox, Label, Textarea } from '@cove-suite/ui';
 import { otherServers } from '@/domains/federation/utils/federation';
 import type { Channel, Message } from '@/types/api';
 import { buildEvidence, MAX_NOTE_LENGTH, REPORT_REASONS, reportErrorKey, type ReportReason } from '../utils/reports';

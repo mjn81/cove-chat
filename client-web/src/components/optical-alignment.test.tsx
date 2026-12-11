@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { IconGlobe } from '@cove/icons';
+import { IconGlobe } from '@cove-suite/icons';
 
 import { ChannelInitialsAvatar, IconAvatar } from './Avatar';
-import { ListRow, ROW_SUBTITLE_CLASS, ROW_TEXT_CLASS, ROW_TITLE_CLASS } from './list-row';
+import { ListRow, ROW_SUBTITLE_CLASS, ROW_TEXT_CLASS, ROW_TITLE_CLASS } from '@cove-suite/ui';
 import { HashMark, SearchRow } from '@/domains/channels/components/search-rows';
 
 describe('optical alignment contract', () => {

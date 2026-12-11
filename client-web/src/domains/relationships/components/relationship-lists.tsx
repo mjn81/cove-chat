@@ -1,13 +1,10 @@
 ﻿import { useState } from 'react';
 import { ltrIsolate } from '@/utils/locale';
 import { useTranslation } from 'react-i18next';
-import { IconCheck, IconClose, IconMessageSquare, IconSearch, IconUserMinus } from '@cove/icons';
+import { IconCheck, IconClose, IconMessageSquare, IconSearch, IconUserMinus } from '@cove-suite/icons';
 
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { EmptyState } from '@/components/empty-state';
+import { Button, Input, EmptyState, IconButton } from '@cove-suite/ui';
 import { NoFriendsDoodle } from '@/components/doodles';
-import { IconButton } from '@/components/icon-button';
 import type { RelationshipAction, RelationshipResponse } from '@/types/api';
 import { RelationshipCard } from './relationship-card';
 import { foldForSearch } from '@/utils/search';

@@ -1,14 +1,10 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { IconLoader } from '@cove/icons';
+import { IconLoader } from '@cove-suite/icons';
 
 import { SettingRow } from '@/components/setting-row';
-import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Switch } from '@/components/ui/switch';
+import { Button, Checkbox, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Switch } from '@cove-suite/ui';
 import { useAuthStore } from '@/store/store';
 import { useAdminConfig, useUpdateAdminConfig } from '../api/use-admin';
 import type { ConfigSetting, ConfigValue } from '../types/admin.types';

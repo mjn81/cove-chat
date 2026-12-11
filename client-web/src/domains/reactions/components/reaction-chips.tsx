@@ -1,7 +1,7 @@
 import { memo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Popover, PopoverContent, PopoverTrigger } from '@cove-suite/ui';
 import { EmojiText } from '@/domains/emoji/components/emoji';
 import { usePageVisible } from '@/lib/page-activity';
 import { useLongPress } from '@/hooks/use-long-press';

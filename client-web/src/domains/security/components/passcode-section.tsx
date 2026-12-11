@@ -1,12 +1,9 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { IconKey, IconLock } from '@cove/icons';
+import { IconKey, IconLock } from '@cove-suite/icons';
 
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { FormField } from '@/components/form-field';
+import { Button, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, FormField } from '@cove-suite/ui';
 import { isWails } from '@/utils/wails';
 import { lockApp, removePasscode, setAutoLock, setPasscode } from '../api/lock.api';
 import { useLockStore } from '../store/lock.store';

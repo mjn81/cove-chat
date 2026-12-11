@@ -1,17 +1,8 @@
 import { Fragment, useRef, type KeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactElement, type ReactNode } from 'react';
-import { IconCheck, IconCheckCheck, IconPlus } from '@cove/icons';
+import { IconCheck, IconCheckCheck, IconPlus } from '@cove-suite/icons';
 import { useTranslation } from 'react-i18next';
 
-import {
-	ContextMenu,
-	ContextMenuContent,
-	ContextMenuItem,
-	ContextMenuSeparator,
-	ContextMenuSub,
-	ContextMenuSubContent,
-	ContextMenuSubTrigger,
-	ContextMenuTrigger,
-} from '@/components/ui/context-menu';
+import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuSub, ContextMenuSubContent, ContextMenuSubTrigger, ContextMenuTrigger } from '@cove-suite/ui';
 import { Avatar } from '@/components/Avatar';
 import { MAX_SEEN_NAMES, type SeenInfo } from '../utils/seen';
 import { isolate, whenShort } from '../utils/seen-format';

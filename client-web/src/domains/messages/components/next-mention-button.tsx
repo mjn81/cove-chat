@@ -1,8 +1,8 @@
-import { IconAtSign } from '@cove/icons';
+import { IconAtSign } from '@cove-suite/icons';
 import { useTranslation } from 'react-i18next';
 
 import { useMentionStore } from '@/store/mentions.store';
-import { CountBadge } from '@/components/ui/count-badge';
+import { CountBadge } from '@cove-suite/ui';
 
 interface NextMentionButtonProps {
 	channelId: string;

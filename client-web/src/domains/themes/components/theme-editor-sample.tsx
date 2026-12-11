@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
-import { IconHash, IconSend } from '@cove/icons';
+import { IconHash, IconSend } from '@cove-suite/icons';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
+import { Button } from '@cove-suite/ui';
 import { cn } from '@/lib/utils';
 import type { ChatBackgroundConfig, ThemeAsset, TokenSet } from '../types/themes.types';
 import type { ThemeMode } from '../types/themes.types';

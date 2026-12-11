@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { IconAtSign } from '@cove/icons';
+import { IconAtSign } from '@cove-suite/icons';
 
 import { Avatar } from '@/components/Avatar';
 import { cn } from '@/lib/utils';

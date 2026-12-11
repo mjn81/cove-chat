@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconClose, IconImageOff, IconLoader, IconSearch } from '@cove/icons';
+import { IconClose, IconImageOff, IconLoader, IconSearch } from '@cove-suite/icons';
 
 import { useElementSize } from '@/hooks/use-element-size';
 import { useGetServerInfo } from '@/domains/auth/api/use-get-server-info';

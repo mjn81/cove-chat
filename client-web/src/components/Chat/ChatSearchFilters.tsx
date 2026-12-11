@@ -1,10 +1,9 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconFilter } from '@cove/icons';
+import { IconFilter } from '@cove-suite/icons';
 
 import { DatePicker } from '@/components/date-picker';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Popover, PopoverContent, PopoverTrigger, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@cove-suite/ui';
 import { NO_FILTERS, activeFilterCount, type SearchFilters } from '@/lib/history-filter';
 import type { HasKind } from '@/lib/history-index';
 import { cn } from '@/lib/utils';

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconClose, IconFlask } from '@cove/icons';
+import { IconClose, IconFlask } from '@cove-suite/icons';
 import { useAuthStore } from '@/store/store';
 import { useGetServerInfo } from '@/domains/auth/api/use-get-server-info';
 import { dismissDemoBanner, isDemoBannerDismissed } from '../utils/demo-banner';

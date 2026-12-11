@@ -1,10 +1,8 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconCalendar, IconCheck, IconCopy, IconDownload, IconFlag, IconHash, IconLock, IconShare, IconShield, IconSliders, IconTimer, IconUsers } from '@cove/icons';
+import { IconCalendar, IconCheck, IconCopy, IconDownload, IconFlag, IconHash, IconLock, IconShare, IconShield, IconSliders, IconTimer, IconUsers } from '@cove-suite/icons';
 
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { GroupedSection } from '@/components/grouped-list';
+import { Badge, Button, GroupedSection } from '@cove-suite/ui';
 import { SegmentedTabs } from '@/components/segmented-tabs';
 import { Avatar, ChannelInitialsAvatar } from '@/components/Avatar';
 import { ModalShell } from '@/components/modal-shell';

@@ -12,7 +12,8 @@ const { clear, toastSuccess, toastError, setLastMessagePreview, refreshChannels 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string) => k }) }));
 vi.mock('sonner', () => ({ toast: { success: (m: string) => toastSuccess(m), error: (m: string) => toastError(m) } }));
 vi.mock('@/api/client', () => ({ apiClearHistory: (id: string) => clear(id) }));
-vi.mock('@/components/ui/dropdown-menu', () => ({
+vi.mock('@cove-suite/ui', async (importOriginal) => ({
+	...(await importOriginal<typeof import('@cove-suite/ui')>()),
 	DropdownMenu: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 	DropdownMenuTrigger: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 	DropdownMenuContent: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,

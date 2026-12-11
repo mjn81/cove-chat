@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { IconLoader, IconRotateCw } from '@cove/icons';
+import { IconLoader, IconRotateCw } from '@cove-suite/icons';
 
-import { Button } from '@/components/ui/button';
+import { Button } from '@cove-suite/ui';
 import { useAuthStore } from '@/store/store';
 import { adminKeys, adminOverview } from '../api/admin.api';
 import { useAdminOverview, useRestartServer, useServerUpdate } from '../api/use-admin';

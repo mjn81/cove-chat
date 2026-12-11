@@ -5,8 +5,10 @@
 // The viewBox is cropped to doodles/bboxes.json ([x, y, w, h]) plus 2% padding. Stray accent dots are removed.
 import fs from 'node:fs';
 import path from 'node:path';
-import { paper } from '../../../packages/cove-icons/scripts/geom.mjs';
-import { PaperOffset } from '../../../packages/cove-icons/node_modules/paperjs-offset/dist/index.mjs';
+// Needs paper and paperjs-offset (npm i --no-save paper paperjs-offset); they used to come from packages/cove-icons.
+import paper from 'paper';
+import { PaperOffset } from 'paperjs-offset';
+paper.setup(new paper.Size(10, 10));
 
 const root = path.resolve(new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
 const OUT = path.resolve(root, '../../client-web/src/components/doodles/doodles.generated.tsx');
