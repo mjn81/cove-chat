@@ -47,12 +47,15 @@ class FakeWebSocket {
 
 beforeEach(() => {
 	vi.useFakeTimers();
+	// Backoff jitter is random; pin it so the timing the tests rely on is the same every run.
+	vi.spyOn(Math, 'random').mockReturnValue(0.5);
 	FakeWebSocket.instances = [];
 	// @ts-expect-error test double
 	globalThis.WebSocket = FakeWebSocket;
 });
 
 afterEach(() => {
+	vi.restoreAllMocks();
 	vi.useRealTimers();
 });
 
@@ -232,14 +235,17 @@ describe('createSocketManager', () => {
 			const { mgr } = make();
 			mgr.connect('ws://test/ws');
 			FakeWebSocket.instances[0].open();
-			// Several failures in a row: the next retry would be seconds away.
+			// Several failures in a row: the next retry would be seconds away. Each wait is below the 8 s connect
+			// timeout, so a socket made by a retry is closed by the test before the manager gives up on it itself
+			// (advancing 30 s per round let that timeout fire and open extra, randomly timed sockets).
 			for (let i = 1; i <= 4; i++) {
 				FakeWebSocket.instances[i - 1].close(1006);
-				vi.advanceTimersByTime(30_000);
-				FakeWebSocket.instances[i].close(1006);
+				vi.advanceTimersByTime(5_000);
+				expect(FakeWebSocket.instances).toHaveLength(i + 1);
 			}
+			FakeWebSocket.instances[4].close(1006);
 			const before = FakeWebSocket.instances.length;
-			vi.advanceTimersByTime(1500); // past the one-second throttle
+			vi.advanceTimersByTime(1500); // past the one-second throttle; the pending retry (3.2 s or more) has not fired
 			mgr.wake();
 			expect(FakeWebSocket.instances).toHaveLength(before + 1);
 		});
