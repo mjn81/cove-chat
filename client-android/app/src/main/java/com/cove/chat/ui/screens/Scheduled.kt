@@ -1,7 +1,7 @@
 package com.cove.chat.ui.screens
 
 import android.widget.Toast
-import com.cove.chat.ui.icons.CoveStyledIcons
+import dev.cove.kit.icons.CoveStyledIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement

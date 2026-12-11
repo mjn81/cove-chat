@@ -1,7 +1,7 @@
 package com.cove.chat.ui.screens
 
 import androidx.compose.foundation.background
-import com.cove.chat.ui.icons.CoveStyledIcons
+import dev.cove.kit.icons.CoveStyledIcons
 import com.cove.chat.ui.components.chatCard
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement

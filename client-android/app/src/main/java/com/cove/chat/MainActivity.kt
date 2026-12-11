@@ -49,8 +49,8 @@ class MainActivity : ComponentActivity() {
         setContent {
             CoveTheme {
                 androidx.compose.runtime.CompositionLocalProvider(
-                    com.cove.chat.ui.icons.LocalCoveIconStyle provides
-                        if (com.cove.chat.ui.components.IconStyleSettings.handDrawn) com.cove.chat.ui.icons.CoveIconStyle.Doodle else com.cove.chat.ui.icons.CoveIconStyle.Standard
+                    dev.cove.kit.icons.LocalCoveIconStyle provides
+                        if (com.cove.chat.ui.components.IconStyleSettings.handDrawn) dev.cove.kit.icons.CoveIconStyle.Doodle else dev.cove.kit.icons.CoveIconStyle.Standard
                 ) {
                     Box(Modifier.fillMaxSize()) {
                         NavGraph()

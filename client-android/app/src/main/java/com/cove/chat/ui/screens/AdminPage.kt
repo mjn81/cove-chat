@@ -1,7 +1,7 @@
 package com.cove.chat.ui.screens
 
 import android.content.Context
-import com.cove.chat.ui.icons.CoveStyledIcons
+import dev.cove.kit.icons.CoveStyledIcons
 import android.net.Uri
 import android.provider.OpenableColumns
 import android.widget.Toast

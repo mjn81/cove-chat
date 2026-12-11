@@ -1,7 +1,7 @@
 package com.cove.chat.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
-import com.cove.chat.ui.icons.CoveStyledIcons
+import dev.cove.kit.icons.CoveStyledIcons
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn

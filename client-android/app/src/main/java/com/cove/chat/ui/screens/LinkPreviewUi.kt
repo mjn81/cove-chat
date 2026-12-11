@@ -1,7 +1,7 @@
 package com.cove.chat.ui.screens
 
 import android.graphics.BitmapFactory
-import com.cove.chat.ui.icons.CoveStyledIcons
+import dev.cove.kit.icons.CoveStyledIcons
 import android.util.Base64
 import androidx.compose.foundation.Image
 import androidx.compose.ui.graphics.Color

@@ -137,6 +137,7 @@ dependencies {
 
     // Image & Avatar Loading
     implementation(libs.coil.compose)
+    implementation(libs.cove.kit.icons)
 
     // Inline + fullscreen video message playback (hardware decoders, texture surface so it clips to rounded tiles)
     implementation(libs.media3.exoplayer)

@@ -1,7 +1,7 @@
 package com.cove.chat.ui.screens
 
 import androidx.compose.animation.AnimatedContent
-import com.cove.chat.ui.icons.CoveStyledIcons
+import dev.cove.kit.icons.CoveStyledIcons
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize

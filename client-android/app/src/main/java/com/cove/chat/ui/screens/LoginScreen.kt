@@ -1,7 +1,7 @@
 package com.cove.chat.ui.screens
 
 import com.cove.chat.ui.theme.CoveType
-import com.cove.chat.ui.icons.CoveStyledIcons
+import dev.cove.kit.icons.CoveStyledIcons
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.size
 import com.cove.chat.ui.components.ButtonSize

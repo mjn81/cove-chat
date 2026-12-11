@@ -17,6 +17,7 @@ media3 = "1.5.1"
 camerax = "1.7.0"
 concentus = "1.0.2"
 unifiedpush = "3.3.6"
+kitIcons = "icons-v0.4.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -63,6 +64,7 @@ unifiedpush-connector = { group = "org.unifiedpush.android", name = "connector",
 
 # Image Loading
 coil-compose = { group = "io.coil-kt", name = "coil-compose", version.ref = "coil" }
+cove-kit-icons = { group = "com.github.cove-suite", name = "cove-kit", version.ref = "kitIcons" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
