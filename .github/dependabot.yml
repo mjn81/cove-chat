@@ -9,10 +9,15 @@ updates:
     directory: /client-desktop
     schedule: { interval: weekly }
     groups: { go-minor-patch: { update-types: [minor, patch] } }
+  # Daily so a new shared kit release (@cove-suite/icons, tokens, ui) shows up as one grouped PR within a day. Every
+  # other dependency waits 7 days (cooldown), which keeps the old weekly rhythm for them.
   - package-ecosystem: npm
     directory: /client-web
-    schedule: { interval: weekly }
-    groups: { npm-minor-patch: { update-types: [minor, patch] } }
+    schedule: { interval: daily }
+    cooldown: { default-days: 7, exclude: ['@cove-suite/*'] }
+    groups:
+      cove-kit: { patterns: ['@cove-suite/*'] }
+      npm-minor-patch: { update-types: [minor, patch], exclude-patterns: ['@cove-suite/*'] }
   - package-ecosystem: npm
     directory: /website
     schedule: { interval: weekly }
