@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.12.1](https://github.com/cove-suite/cove-chat/compare/v0.12.0...v0.12.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* **ops:** demo reset reads .last-good like deploy.sh, pulls before down ([a5d5315](https://github.com/cove-suite/cove-chat/commit/a5d5315569ee1eb2053d8b522f2c27b9a67c5d51))
+* **ops:** nightly demo reset reads .last-good like deploy.sh and pulls before going down ([a5188c3](https://github.com/cove-suite/cove-chat/commit/a5188c3b318ee7c28ecc2e135246e027f3bf15ea))
+
 ## [0.12.0](https://github.com/cove-suite/cove-chat/compare/v0.11.14...v0.12.0) (2026-12-10)
 
 
