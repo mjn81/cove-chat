@@ -115,7 +115,7 @@ func (e *pkgEnv) inspect(t *testing.T, token string, file []byte) inspected {
 func (e *pkgEnv) installPkg(t *testing.T, token string, file []byte, in inspected, channels ...string) *http.Response {
 	t.Helper()
 	return e.upload(t, "POST", "/api/admin/bot-packages", token, file, map[string]any{
-		"package_sha256": in.PackageSHA256, "permissions": in.Permissions, "channels": channels,
+		"package_sha256": in.PackageSHA256, "permissions": in.Permissions, "channels": channels, "password": testPassword,
 	})
 }
 
@@ -211,6 +211,17 @@ func TestBotPackage_AdminCannotInstallCodeButOwnerCan(t *testing.T) {
 	wantStatus(t, e.installPkg(t, e.admin, file, in), http.StatusForbidden)
 	wantStatus(t, e.installPkg(t, e.member, file, in), http.StatusForbidden)
 	wantStatus(t, e.installPkg(t, e.owner, file, in), http.StatusCreated)
+}
+
+func TestBotPackage_CodeNeedsThePasswordAgain(t *testing.T) {
+	e := newPkgEnv(t)
+	file := echoPackage(t)
+	in := e.inspect(t, e.owner, file)
+	resp := e.upload(t, "POST", "/api/admin/bot-packages", e.owner, file, map[string]any{
+		"package_sha256": in.PackageSHA256, "permissions": in.Permissions, "password": "wrong password",
+	})
+	wantStatus(t, resp, http.StatusForbidden)
+	_ = resp.Body.Close()
 }
 
 func TestBotPackage_AdminCanInstallRulesOnly(t *testing.T) {

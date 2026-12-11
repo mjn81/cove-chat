@@ -46,6 +46,7 @@ import (
 	_ "cove/backend/docs" // Swagger generated docs — run 'swag init' to regenerate
 
 	"cove/backend/internal/api"
+	"cove/backend/internal/apistd"
 	"cove/backend/internal/auth"
 	"cove/backend/internal/backends"
 	"cove/backend/internal/botrt"
@@ -318,6 +319,17 @@ func main() {
 	apiHandler.Hub = hub
 	hub.SetMinClientVersion(cfg.Server.MinClientVersion)
 	hub.SetWhisperEnabled(apiHandler.Settings.WhisperEnabled)
+	hub.SetExtraCapabilities(func() []string {
+		cfg := apiHandler.Settings.Bots()
+		if !cfg.Enabled || !cfg.Uploads.Enabled {
+			return nil
+		}
+		caps := []string{apistd.CapBotUploads}
+		if cfg.Uploads.CodeEnabled {
+			caps = append(caps, apistd.CapBotCode)
+		}
+		return caps
+	})
 
 	// Push notifications (off by default): content-free wake-ups for devices of members who are offline.
 	if cfg.Push.Enabled {

@@ -603,6 +603,9 @@ type BotPackageApproval struct {
 	Settings    map[string]any        `json:"settings"`
 	Channels    []string              `json:"channels"`
 	Username    string                `json:"username"`
+	// Password is the owner's current password. Code runs inside the server, so installing it is as sensitive as
+	// installing a server update and asks for it again. Not needed for packages with rules only.
+	Password string `json:"password,omitempty"`
 }
 
 func sameSet(a, b []string) bool {
@@ -676,6 +679,9 @@ func (h *Handler) BotPackageInstall(w http.ResponseWriter, r *http.Request) {
 		return
 	case "owner_required":
 		writeErrorCode(w, http.StatusForbidden, apistd.CodeForbidden, "admin.errors.bot_code_owner_only")
+		return
+	}
+	if m.HasCode() && !h.confirmPassword(w, actor, appr.Password) {
 		return
 	}
 	if appr.PackageSHA256 != pkg.SHA256 {
@@ -948,6 +954,8 @@ func (h *Handler) installPackageBotInChannel(actor *models.User, b *models.Bot, 
 type BotPackagePatchRequest struct {
 	Enabled  *bool          `json:"enabled,omitempty"`
 	Settings map[string]any `json:"settings,omitempty"`
+	// Password is the owner's current password; switching a code bot on or changing its settings needs it.
+	Password string `json:"password,omitempty"`
 }
 
 // BotPackagePatch godoc
@@ -985,6 +993,9 @@ func (h *Handler) BotPackagePatch(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if body.Enabled != nil && *body.Enabled && !h.pkgOn(w) {
+		return
+	}
+	if rec.HasCode() && (!disabling || body.Settings != nil) && !h.confirmPassword(w, actor, body.Password) {
 		return
 	}
 	m, rules, err := parseStored(rec)
@@ -1075,6 +1086,8 @@ type BotPackageUpdateApproval struct {
 	Permissions   models.BotPermissions `json:"permissions"`
 	// Settings are values for settings that are new in this version.
 	Settings map[string]any `json:"settings"`
+	// Password is the owner's current password, needed for a package with code.
+	Password string `json:"password,omitempty"`
 }
 
 // BotPackageUpdate godoc
@@ -1134,6 +1147,9 @@ func (h *Handler) BotPackageUpdate(w http.ResponseWriter, r *http.Request) {
 		return
 	case m.Kind != rec.Kind:
 		writeErrorCode(w, http.StatusConflict, apistd.CodeConflict, "admin.errors.bot_package_kind_changed")
+		return
+	}
+	if m.HasCode() && !h.confirmPassword(w, actor, appr.Password) {
 		return
 	}
 	perm := m.PermissionsOf()

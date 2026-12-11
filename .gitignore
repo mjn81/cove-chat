@@ -58,3 +58,6 @@ desktop.ini
 
 # Private planning notes (business strategy, not for the public repo)
 /private/
+
+# Built bot packages
+*.covebot

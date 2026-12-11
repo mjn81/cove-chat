@@ -457,7 +457,11 @@ func (h *Handler) applyLiveSettings() {
 	h.Settings.SetCaptcha(cfg.Captcha.Enabled, cfg.Captcha.Difficulty)
 	h.Settings.SetEmoji(cfg.Emoji)
 	h.Settings.SetPacks(cfg.Packs)
+	oldBots := h.Settings.Bots()
 	h.Settings.SetBots(cfg.Bots)
+	if h.Hub != nil && (oldBots.Enabled != cfg.Bots.Enabled || oldBots.Uploads.Enabled != cfg.Bots.Uploads.Enabled || oldBots.Uploads.CodeEnabled != cfg.Bots.Uploads.CodeEnabled) {
+		h.Hub.BroadcastCapabilities()
+	}
 	h.Settings.SetMarketplace(cfg.Marketplace)
 	h.Settings.SetRetentionDays(cfg.Retention.MessagesDays)
 	if h.Settings.SetWhisperEnabled(cfg.Whisper.Enabled) && h.Hub != nil {
