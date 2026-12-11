@@ -11,6 +11,7 @@ import {
 	apiListChannelCommands,
 	apiListChannelKeyboards,
 	apiRotateBotToken,
+	apiSetBotVerified,
 	apiStartBot,
 	apiSendInteraction,
 	apiUninstallBot,
@@ -57,6 +58,14 @@ export function useUpdateBot() {
 	const qc = useQueryClient();
 	return useMutation({
 		mutationFn: ({ id, input }: { id: string; input: UpdateBotInput }) => apiUpdateBot(id, input),
+		onSuccess: () => qc.invalidateQueries({ queryKey: botKeys.all }),
+	});
+}
+
+export function useSetBotVerified() {
+	const qc = useQueryClient();
+	return useMutation({
+		mutationFn: ({ id, verified }: { id: string; verified: boolean }) => apiSetBotVerified(id, verified),
 		onSuccess: () => qc.invalidateQueries({ queryKey: botKeys.all }),
 	});
 }

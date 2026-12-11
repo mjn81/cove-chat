@@ -800,6 +800,64 @@ const docTemplate = `{
                 }
             }
         },
+        "/api/admin/bots/{id}/verified": {
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Shows or hides the verified badge next to a local bot's name. The decision is the admin's own: automatic\nchecks (marketplace updates, the start-up pass, package updates) do not overrule it afterwards. Written\nto the audit log (` + "`" + `bot.verify` + "`" + ` / ` + "`" + `bot.unverify` + "`" + `); connected clients get a ` + "`" + `bot_verified` + "`" + ` event.\n**Access:** Server Admin.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "bots"
+                ],
+                "summary": "Mark or unmark a bot as verified",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Bot ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Verified",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.SetBotVerifiedRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.BotResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/api/admin/config": {
             "get": {
                 "security": [
@@ -11292,24 +11350,24 @@ const docTemplate = `{
         "cove_backend_internal_models.MessageType": {
             "type": "string",
             "enum": [
+                "bot",
                 "text",
                 "file",
                 "voice",
                 "video",
                 "invite",
                 "sticker",
-                "poll",
-                "bot"
+                "poll"
             ],
             "x-enum-varnames": [
+                "MessageTypeBot",
                 "MessageTypeText",
                 "MessageTypeFile",
                 "MessageTypeVoice",
                 "MessageTypeVideo",
                 "MessageTypeInvite",
                 "MessageTypeSticker",
-                "MessageTypePoll",
-                "MessageTypeBot"
+                "MessageTypePoll"
             ]
         },
         "cove_backend_internal_models.PollSettings": {
@@ -12226,6 +12284,13 @@ const docTemplate = `{
                     "type": "string",
                     "example": "pingbot"
                 },
+                "verified": {
+                    "description": "Verified is true for an official bot (the badge); VerifiedSource says why: \"marketplace\", \"signature\" or \"admin\".\nOnly the server sets it.",
+                    "type": "boolean"
+                },
+                "verified_source": {
+                    "type": "string"
+                },
                 "webhook_url": {
                     "description": "WebhookURL is only filled in for the owner and admins.",
                     "type": "string"
@@ -12588,6 +12653,13 @@ const docTemplate = `{
                 },
                 "member_system": {
                     "description": "MemberSystem flags built-in system accounts (the server's Cove account) among the members.",
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "boolean"
+                    }
+                },
+                "member_verified": {
+                    "description": "MemberVerified flags the verified (official) bots among the members: clients show the verified badge before the\nBOT tag. Only the server sets it.",
                     "type": "object",
                     "additionalProperties": {
                         "type": "boolean"
@@ -14968,6 +15040,14 @@ const docTemplate = `{
                 }
             }
         },
+        "internal_api.SetBotVerifiedRequest": {
+            "type": "object",
+            "properties": {
+                "verified": {
+                    "type": "boolean"
+                }
+            }
+        },
         "internal_api.SetCommandsRequest": {
             "type": "object",
             "properties": {
@@ -15580,6 +15660,10 @@ const docTemplate = `{
                 "username": {
                     "type": "string",
                     "example": "alice"
+                },
+                "verified": {
+                    "description": "Verified marks an official bot: clients show the verified badge between the name and the BOT tag. Set by the\nserver only; never true for a person, a remote account or (unless an admin marked it) a sub-bot.",
+                    "type": "boolean"
                 }
             }
         },

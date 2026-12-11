@@ -59,6 +59,9 @@ val CoveOnOverlay = Color(0xFFFFFFFF)
 val CoveMediaBackground = Color(0xFF000000)
 
 // Tidewater accent (web --accent-brand): coral for unread badges and highlights, and the doodle accent
+/** The verified-bot badge: one fixed blue in every theme (web `--verified`), a lighter shade on dark themes. */
+val CoveVerifiedDark = Color(0xFF4C8DD6)
+val CoveVerifiedLight = Color(0xFF2F6FB5)
 val CoveAccentBrandDark = Color(0xFFE6957F)
 val CoveAccentBrandLight = Color(0xFFE28168)
 val CoveAccentBrandForegroundDark = Color(0xFF0D131B)

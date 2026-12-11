@@ -66,6 +66,7 @@ export type WSEventType =
 	| 'channel_key'
 	| 'channel_update'
 	| 'keyboard_update'
+	| 'bot_verified'
 	| 'channel_delete'
 	| 'channel_prefs'
 	| 'voice_update'
@@ -419,6 +420,9 @@ function handleInbound(msg: { type: string; payload: unknown }) {
 			break;
 		case 'keyboard_update':
 			emit('keyboard_update', msg.payload);
+			break;
+		case 'bot_verified':
+			emit('bot_verified', msg.payload);
 			break;
 		case 'channel_delete':
 			emit('channel_delete', msg.payload);

@@ -795,6 +795,7 @@ func (h *Handler) BotPackageInstall(w http.ResponseWriter, r *http.Request) {
 	for _, ch := range channels {
 		h.installPackageBotInChannel(actor, b, ch, scopes)
 	}
+	h.syncPackageVerified(b.ID, pkg.Official)
 	h.audit(actor, "botpkg.install", m.ID+"@"+m.Version+" "+u.Username+" "+m.Kind)
 	if rec.HasCode() && h.BotRT != nil {
 		h.BotRT.Wake(b.ID)
@@ -1240,6 +1241,7 @@ func (h *Handler) BotPackageUpdate(w http.ResponseWriter, r *http.Request) {
 	if newWasm != "" && oldWasm != "" && oldWasm != newWasm {
 		_ = h.deleteBlob(oldWasm)
 	}
+	h.syncPackageVerified(b.ID, pkg.Official)
 	h.audit(actor, "botpkg.update", u.Username+" "+from+"->"+m.Version)
 	h.wakePackageBot(rec, b)
 	item, _ := h.packageView(rec)

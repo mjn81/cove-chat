@@ -141,7 +141,7 @@ fun MembersDialog(channel: Channel, me: String, onDismiss: () -> Unit, onChanged
                                 title = (channel.memberNames[id] ?: "Unknown") + if (id == me) " (you)" else "",
                                 titleBadge = when {
                                     remote != null -> ({ com.cove.chat.ui.components.RemoteBadge(remote) })
-                                    channel.memberBots[id] == true -> ({ com.cove.chat.ui.components.BotBadge(parent = channel.memberBotParents[id]) })
+                                    channel.memberBots[id] == true -> ({ com.cove.chat.ui.components.BotBadge(parent = channel.memberBotParents[id], verified = channel.memberVerified[id] == true) })
                                     else -> null
                                 },
                                 onClick = if (id != me) ({ menuFor = id }) else null,

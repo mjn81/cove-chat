@@ -26,6 +26,7 @@ interface Member {
 	role: number;
 	/** Bot accounts get a BOT badge and are managed from the channel's Bots section, not kicked or promoted. */
 	isBot?: boolean;
+	isVerified?: boolean;
 	/** For a sub-bot: the username of the bot that created it. */
 	botParent?: string;
 	/** On another server: always a plain member, so no role can be given. */
@@ -80,6 +81,7 @@ export default function RightSidebar({
 			avatar_id: activeChannel.member_avatars?.[id],
 			role: activeChannel.member_roles?.[id] ?? 0,
 			isBot: activeChannel.member_bots?.[id] === true,
+			isVerified: activeChannel.member_verified?.[id] === true,
 			botParent: activeChannel.member_bot_parents?.[id],
 			isRemote: activeChannel.member_remote?.[id] === true,
 		}));
@@ -457,7 +459,7 @@ const MemberRow = memo(
 												>
 													{member.username}
 												</span>
-												{member.isBot && <BotBadge parent={member.botParent} hideVia />}
+												{member.isBot && <BotBadge parent={member.botParent} verified={member.isVerified} hideVia />}
 											</div>
 											{member.isBot && member.botParent && <BotVia parent={member.botParent} className="max-w-full" />}
 										</div>

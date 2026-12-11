@@ -69,6 +69,8 @@ data class CoveExtendedColors(
     /** Tidewater coral (web `--accent-brand`): unread badges, highlights and the accent of the doodle illustrations. */
     val accentBrand: Color = CoveAccentBrandDark,
     val accentBrandForeground: Color = CoveAccentBrandForegroundDark,
+    /** The verified-bot badge's seal: fixed per mode, never the theme accent. */
+    val verified: Color = CoveVerifiedDark,
 )
 
 private val DarkExtendedColors = CoveExtendedColors(
@@ -121,7 +123,8 @@ private val LightExtendedColors = CoveExtendedColors(
     messageOwn = Color(0xFFB1C5DB), messageOwnForeground = Color(0xFF16263B),
     messageIncoming = Color(0xFFFAF7F2), messageIncomingForeground = Color(0xFF16263B),
     input = Color(0xFF807666), ring = Color(0xFF2E5E8C), dark = false,
-    accentBrand = CoveAccentBrandLight, accentBrandForeground = CoveAccentBrandForegroundLight
+    accentBrand = CoveAccentBrandLight, accentBrandForeground = CoveAccentBrandForegroundLight,
+    verified = CoveVerifiedLight
 )
 
 val LocalCoveExtendedColors = staticCompositionLocalOf { DarkExtendedColors }
@@ -287,6 +290,7 @@ private fun extendedColorsFor(r: ResolvedTheme): CoveExtendedColors {
         input = c("input"), ring = c("ring"), dark = r.mode == ThemeMode.Dark, primaryForeground = c("primary-foreground"), successForeground = c("success-foreground"),
         accentBrand = if (r.mode == ThemeMode.Dark) CoveAccentBrandDark else CoveAccentBrandLight,
         accentBrandForeground = if (r.mode == ThemeMode.Dark) CoveAccentBrandForegroundDark else CoveAccentBrandForegroundLight,
+        verified = if (r.mode == ThemeMode.Dark) CoveVerifiedDark else CoveVerifiedLight,
     )
 }
 

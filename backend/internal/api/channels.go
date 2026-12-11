@@ -869,13 +869,14 @@ func (h *Handler) GetChannelMembers(w http.ResponseWriter, r *http.Request) {
 		}
 		member := UserResponse{
 			LastReadAt: lastRead,
-			ID:       u.ID,
-			Username: u.Username,
-			Domain:   u.ShownDomain(),
-			Status:   u.Status,
-			AvatarID: u.AvatarID,
-			IsBot:    u.IsBot(),
-			IsRemote: u.IsRemote(),
+			ID:         u.ID,
+			Username:   u.Username,
+			Domain:     u.ShownDomain(),
+			Status:     u.Status,
+			AvatarID:   u.AvatarID,
+			IsBot:      u.IsBot(),
+			Verified:   u.IsVerifiedBot(),
+			IsRemote:   u.IsRemote(),
 		}
 		member.ParentBotID, member.ParentUsername = h.parentOf(u)
 		members = append(members, member)
@@ -1255,6 +1256,7 @@ func (h *Handler) toChannelResponseWith(ch *models.Channel, userID string, uc *m
 	memberSystem := make(map[string]bool)
 	memberBots := make(map[string]bool)
 	memberBotParents := make(map[string]string)
+	memberVerified := make(map[string]bool)
 	memberRemote := make(map[string]bool)
 	members, err := h.Store.GetChannelMembers(ch.ID)
 
@@ -1294,6 +1296,9 @@ func (h *Handler) toChannelResponseWith(ch *models.Channel, userID string, uc *m
 				}
 				if u.IsBot() {
 					memberBots[m.UserID] = true
+					if u.IsVerifiedBot() {
+						memberVerified[m.UserID] = true
+					}
 					if _, parentName := h.parentOfWith(u, getUser); parentName != "" {
 						memberBotParents[m.UserID] = parentName
 					}
@@ -1339,6 +1344,7 @@ func (h *Handler) toChannelResponseWith(ch *models.Channel, userID string, uc *m
 		MemberSystem:           memberSystem,
 		MemberBots:             memberBots,
 		MemberBotParents:       memberBotParents,
+		MemberVerified:         memberVerified,
 		MemberRemote:           memberRemote,
 		FederatedDomain:        ch.FedDomain,
 		FederatedDomains:       ch.FedDomains,

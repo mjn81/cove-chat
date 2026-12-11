@@ -211,6 +211,8 @@ func NewRouter(h *Handler, globalRPS, authRPS float64) http.Handler {
 	mux.Handle("PATCH /api/admin/marketplace/installed/{id}", protectAdmin(h.MarketplaceConfigure))
 	mux.Handle("POST /api/admin/marketplace/installed/{id}/update", protectAdmin(h.MarketplaceUpdate))
 	mux.Handle("DELETE /api/admin/marketplace/installed/{id}", protectAdmin(h.MarketplaceUninstall))
+	// The verified badge of a bot is the admin's call (docs/verified-bots.md).
+	mux.Handle("PUT /api/admin/bots/{id}/verified", protectAdmin(h.AdminSetBotVerified))
 
 	// Uploaded bot packages (docs/design/bot-packages.md). Everything needs a server admin; packages with code are
 	// further restricted to the owner inside the handlers.

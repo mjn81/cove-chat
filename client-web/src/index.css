@@ -510,6 +510,19 @@ html[data-app-idle] :is(.animate-spin, .animate-pulse, .animate-bounce, .animate
   --chat-pattern-fill: linear-gradient(135deg, hsl(211 50% 46%) 0%, hsl(254 36% 52%) 50%, hsl(14 52% 54%) 100%);
   --chat-pattern-opacity: 0.34;
 }
+/* The verified-bot badge has one fixed blue in every theme (it is not the accent): a lighter shade on dark themes and a
+   deeper one on light themes. Whisper mode is always dark. */
+:root,
+.dark,
+.whisper-mode {
+  --verified: #4c8dd6;
+}
+.light {
+  --verified: #2f6fb5;
+}
+.light .whisper-mode {
+  --verified: #4c8dd6;
+}
 .light {
   --chat-background: hsl(39 39% 93%);
   --chat-pattern-fill: linear-gradient(135deg, hsl(209 48% 42%) 0%, hsl(254 34% 60%) 50%, hsl(16 55% 60%) 100%);

@@ -636,7 +636,7 @@ export const MessageItem = memo(
 													>
 														{senderName}
 													</span>
-													{channel.member_bots?.[msg.sender_id] && <BotBadge parent={channel.member_bot_parents?.[msg.sender_id]} className="self-center" />}
+													{channel.member_bots?.[msg.sender_id] && <BotBadge parent={channel.member_bot_parents?.[msg.sender_id]} verified={channel.member_verified?.[msg.sender_id]} className="self-center" />}
 													{channel.member_remote?.[msg.sender_id] && (
 														<RemoteBadge domain={channel.member_domains?.[msg.sender_id] || channel.federated_domain || ''} className="self-center" />
 													)}
@@ -725,7 +725,7 @@ export const MessageItem = memo(
 							>
 								{channel.member_names?.[msg.sender_id] || msg.sender_id}
 							</span>
-							{channel.member_bots?.[msg.sender_id] && <BotBadge parent={channel.member_bot_parents?.[msg.sender_id]} className="self-center" />}
+							{channel.member_bots?.[msg.sender_id] && <BotBadge parent={channel.member_bot_parents?.[msg.sender_id]} verified={channel.member_verified?.[msg.sender_id]} className="self-center" />}
 							{channel.member_remote?.[msg.sender_id] && (
 								<RemoteBadge
 									domain={channel.member_domains?.[msg.sender_id] || channel.federated_domain || ''}

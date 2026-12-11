@@ -76,6 +76,8 @@ export interface ChannelSlice {
 	setLastMessagePreview: (id: string, preview: string | undefined) => void;
 	clearLastMessageIfCurrent: (id: string, messageId: string) => void;
 	updateMemberStatus: (userId: string, status: string) => void;
+	/** A bot's verified badge was switched on or off (the server sends `bot_verified`). */
+	setMemberVerified: (userId: string, verified: boolean) => void;
 	updateMemberAvatar: (userId: string, avatarId: string) => void;
 	updateChannelSettings: (id: string, settings: Partial<{ name: string; is_private: boolean; description: string; avatar_id: string; members_can_pin: boolean; slow_mode_seconds: number }>) => void;
 	removeChannel: (channelId: string) => void;
@@ -272,6 +274,15 @@ export const useChannelStore = create<ChannelSlice>((set, get) => ({
 				activeChannel: updatedActiveChannel,
 			};
 		});
+	},
+
+	setMemberVerified: (userId, verified) => {
+		const apply = (c: Channel): Channel =>
+			c.members?.includes(userId) ? { ...c, member_verified: { ...(c.member_verified || {}), [userId]: verified } } : c;
+		set((state) => ({
+			channels: state.channels.map(apply),
+			activeChannel: state.activeChannel ? apply(state.activeChannel) : state.activeChannel,
+		}));
 	},
 
 	updateMemberAvatar: (userId, avatarId) => {

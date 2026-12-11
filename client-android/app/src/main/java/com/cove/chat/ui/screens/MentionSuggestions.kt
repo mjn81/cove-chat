@@ -35,7 +35,9 @@ data class MentionMember(
     val avatarId: String? = null,
     /** Bot accounts get the BOT badge in the picker; a sub-bot also "via @parent". */
     val isBot: Boolean = false,
-    val parentUsername: String? = null
+    val parentUsername: String? = null,
+    /** An official bot: the verified badge goes before the BOT tag. */
+    val verified: Boolean = false
 )
 
 /**
@@ -118,7 +120,7 @@ fun MentionSuggestions(
                     UserAvatar(m.id, size = 28.dp, avatarId = m.avatarId)
                     Spacer(Modifier.width(10.dp))
                     Text(m.username, color = c.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.Medium)
-                    if (m.isBot) { Spacer(Modifier.width(6.dp)); com.cove.chat.ui.components.BotBadge(parent = m.parentUsername) }
+                    if (m.isBot) { Spacer(Modifier.width(6.dp)); com.cove.chat.ui.components.BotBadge(parent = m.parentUsername, verified = m.verified) }
                 }
             }
             if (members.isEmpty() && special.isEmpty()) Text("No members found", color = c.textMuted, fontSize = 14.sp, modifier = Modifier.padding(12.dp))

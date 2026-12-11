@@ -48,6 +48,8 @@ data class UserSummary(
     @SerialName("banner_color") val bannerColor: String? = null,
     /** True for bot accounts (they get a BOT badge). */
     @SerialName("is_bot") val isBot: Boolean = false,
+    /** True for an official bot the server vouches for (the verified badge). Only the server sets it. */
+    val verified: Boolean = false,
     /** Set on a sub-bot (a bot created by another bot): the parent bot's id and username ("via @parent"). */
     @SerialName("parent_bot_id") val parentBotId: String? = null,
     @SerialName("parent_username") val parentUsername: String? = null,
@@ -113,6 +115,8 @@ data class Channel(
     @SerialName("member_bots") val memberBots: Map<String, Boolean> = emptyMap(),
     /** Maps a sub-bot member's id to the username of the bot that created it ("via @parent"). */
     @SerialName("member_bot_parents") val memberBotParents: Map<String, String> = emptyMap(),
+    /** Flags the verified (official) bots among the members: the verified badge goes before the BOT tag. */
+    @SerialName("member_verified") val memberVerified: Map<String, Boolean> = emptyMap(),
     /** The home server of each member (federation); members left out are on this server. */
     @SerialName("member_domains") val memberDomains: Map<String, String> = emptyMap(),
     /** Flags members whose account lives on another server (the `@domain` badge). */

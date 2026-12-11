@@ -324,6 +324,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 							<h2 className="truncate text-xl font-semibold text-foreground">{username}</h2>
 							{targetUser?.is_bot && (
 								<BotBadge
+									verified={targetUser.verified}
 									parent={targetUser.parent_username}
 									onParentClick={
 										targetUser.parent_bot_id
@@ -333,6 +334,11 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 								/>
 							)}
 						</div>
+						{targetUser?.is_bot && targetUser.verified && (
+							<p className="text-xs text-muted-foreground" data-testid="profile-verified">
+								{t('bots.verified_line')}
+							</p>
+						)}
 						<p className={cn('text-sm', statusKey === 'online' ? 'text-success' : 'text-muted-foreground')} data-testid="profile-status">
 							{t(`status.${statusKey}`)}
 						</p>

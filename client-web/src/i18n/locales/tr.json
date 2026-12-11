@@ -2716,6 +2716,9 @@
 	},
 	"bots": {
 		"badge": "Bot",
+		"verified": "Doğrulanmış",
+		"verified_title": "Resmî bot, bu sunucu tarafından doğrulandı",
+		"verified_line": "Resmî bot, bu sunucu tarafından doğrulandı",
 		"via": "@{{parent}} üzerinden",
 		"via_title": "@{{parent}} tarafından oluşturulan alt bot",
 		"settings": {
@@ -2769,6 +2772,10 @@
 			"public": "Herkese açık (kanal yöneticileri için listelenir)",
 			"enabled": "Etkin",
 			"webhook": "Webhook URL'si",
+			"verified": "Doğrulanmış (resmî bot)",
+			"verified_desc": "Bu sunucudaki herkes için botun adının yanında doğrulama rozeti gösterilir.",
+			"verified_on": "Bot doğrulanmış olarak işaretlendi",
+			"verified_off": "Doğrulama rozeti kaldırıldı",
 			"webhook_empty": "Webhook yok. Botun ağ geçidine bağlanması gerekir.",
 			"save": "Kaydet",
 			"saved": "Bot güncellendi",

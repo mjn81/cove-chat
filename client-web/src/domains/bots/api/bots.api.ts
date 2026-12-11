@@ -42,6 +42,10 @@ export const apiCreateBot = (input: CreateBotInput) => request<CreateBotResponse
 export const apiUpdateBot = (id: string, input: UpdateBotInput) =>
 	request<UpdateBotResponse>(apiClient.patch(`/api/bots/${enc(id)}`, input));
 
+/** Server admins only: shows or hides the verified badge of a bot (audit-logged; clients get a `bot_verified` event). */
+export const apiSetBotVerified = (id: string, verified: boolean) =>
+	request<Bot>(apiClient.put(`/api/admin/bots/${enc(id)}/verified`, { verified }));
+
 export const apiDeleteBot = (id: string) => request<{ status: string }>(apiClient.delete(`/api/bots/${enc(id)}`));
 
 /** Issues a new token (returned once) and invalidates the old one at once. */

@@ -298,6 +298,14 @@ export function initWebSocket() {
 		}
 	});
 
+	// A server admin marked or unmarked a bot as verified: redraw its badge in every open chat and bot list.
+	onWS('bot_verified', (payload: any) => {
+		const { user_id, verified } = (payload ?? {}) as { user_id?: string; verified?: boolean };
+		if (!user_id || typeof verified !== 'boolean') return;
+		useChannelStore.getState().setMemberVerified(user_id, verified);
+		void (window as any).queryClient?.invalidateQueries({ queryKey: botKeys.all });
+	});
+
 	// A bot set or removed its action menu: the composer of that channel swaps its input for the menu (or back).
 	onWS('keyboard_update', (payload: any) => {
 		const { channel_id, bot_id, keyboard } = (payload ?? {}) as { channel_id?: string; bot_id?: string; keyboard?: BotKeyboard | null };

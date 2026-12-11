@@ -19,6 +19,10 @@ type BotResponse struct {
 	// ParentBotID and ParentUsername are set on a sub-bot (a bot created by another bot); clients show "via @parent".
 	ParentBotID    string `json:"parent_bot_id,omitempty"`
 	ParentUsername string `json:"parent_username,omitempty"`
+	// Verified is true for an official bot (the badge); VerifiedSource says why: "marketplace", "signature" or "admin".
+	// Only the server sets it.
+	Verified       bool   `json:"verified"`
+	VerifiedSource string `json:"verified_source,omitempty"`
 	// SubBotCount is how many sub-bots this bot has created (deleting the bot deletes them too).
 	SubBotCount int  `json:"sub_bot_count"`
 	Public      bool `json:"public"`
