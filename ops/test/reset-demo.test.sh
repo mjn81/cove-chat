@@ -38,7 +38,7 @@ run_case() {
   local d="$work/$name"
   mkdir -p "$d/lib" "$d/instances/demo"
   cp "$ops/reset-demo.sh" "$ops/docker-compose.yml" "$d/"
-  cp "$ops/lib/last-good.sh" "$d/lib/"
+  cp "$ops"/lib/*.sh "$d/lib/"
   printf 'DEMO_OWNER_USER=o\nDEMO_OWNER_PASSWORD=p\n%b' "$extra" > "$d/instances/demo/.env"
   printf '%b' "$content" > "$d/instances/demo/.last-good"
   export CALLS="$d/calls.log"

@@ -1,3 +1,6 @@
+/** The official Cove server, offered as a one-click choice on the server-selection step. */
+export const OFFICIAL_SERVER_URL = 'https://chat.covechat.dev';
+
 /** Public demo instance; offered as a one-click choice on the server-selection step. */
 export const DEMO_SERVER_URL = 'https://demo.covechat.dev';
 

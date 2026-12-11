@@ -131,6 +131,7 @@ export const ru: Dict = {
     verify: 'Проверить по SHA256SUMS',
     pageTitle: 'Скачать Cove',
     pageLead: 'Сборки сервера, приложения для компьютера и клиент для Android. Все с контрольными суммами.',
+    officialLead: 'Просто хотите общаться? Используйте официальный сервер:',
     metaServer: 'Linux, Windows, macOS · образ Docker',
     metaDesktop: 'Windows, macOS, Linux',
     metaMobile: 'Android · iOS в планах',

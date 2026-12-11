@@ -130,6 +130,7 @@ export const tr: Dict = {
     verify: 'SHA256SUMS ile doğrulayın',
     pageTitle: 'Cove’u Edinin',
     pageLead: 'Sunucu derlemeleri, masaüstü uygulamaları ve Android istemcisi. Tamamı sağlama toplamlarıyla.',
+    officialLead: 'Sadece sohbet etmek mi istiyorsunuz? Resmi sunucuyu kullanın:',
     metaServer: 'Linux, Windows, macOS · Docker imajı',
     metaDesktop: 'Windows, macOS, Linux',
     metaMobile: 'Android · iOS yol haritasında',

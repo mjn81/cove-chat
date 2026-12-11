@@ -6,7 +6,7 @@ import { setApiBaseUrl } from '@/api/client';
 import { isWails } from '@/utils/wails';
 import { APP_NAME } from '@/lib/brand';
 import { ConnectDoodle } from '@/components/doodles';
-import { DEMO_SERVER_URL, findReachableServer } from '@/lib/server-url';
+import { DEMO_SERVER_URL, OFFICIAL_SERVER_URL, findReachableServer } from '@/lib/server-url';
 import { GetServerURL, SaveServerURL } from '../wailsjs/go/main/App';
 
 /**
@@ -121,6 +121,22 @@ export default function ServerSelectionPage() {
 					</form>
 
 					<div className="mt-5 flex flex-col items-center gap-1.5 border-t border-border pt-4 text-center">
+						<span className="text-xs text-muted-foreground">{t('serverSelect.officialHint')}</span>
+						<Button
+							type="button"
+							variant="outline"
+							size="sm"
+							disabled={status === 'checking' || status === 'success'}
+							onClick={() => {
+								setUrl(OFFICIAL_SERVER_URL);
+								void connectTo(OFFICIAL_SERVER_URL);
+							}}
+						>
+							{t('serverSelect.useOfficial')}
+						</Button>
+					</div>
+
+					<div className="mt-4 flex flex-col items-center gap-1.5 border-t border-border pt-4 text-center">
 						<span className="text-xs text-muted-foreground">{t('serverSelect.demoHint')}</span>
 						<Button
 							type="button"

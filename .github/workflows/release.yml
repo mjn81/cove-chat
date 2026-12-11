@@ -344,5 +344,58 @@ jobs:
         run: |
           ssh_opts="-i $HOME/.ssh/deploy_key -p $PORT -o StrictHostKeyChecking=yes"
           # Only the checked-in files are copied; each instance keeps its own .env on the server.
-          tar -C ops --exclude='.env' --exclude='.last-good' --exclude='docker-compose.override.yml' -cf - . | ssh $ssh_opts deploy@"$HOST" 'mkdir -p ~/cove-ops && tar -C ~/cove-ops -xf -'
+          # The official instance's config.toml is copied only when the server has none: after that the server owns it (admin panel edits, generated secrets).
+          tar -C ops --exclude='.env' --exclude='.last-good' --exclude='docker-compose.override.yml' --exclude='instances/official/config.toml' -cf - . | ssh $ssh_opts deploy@"$HOST" 'mkdir -p ~/cove-ops && tar -C ~/cove-ops -xf -'
+          tar -C ops -cf - instances/official/config.toml | ssh $ssh_opts deploy@"$HOST" 'tar -C ~/cove-ops --skip-old-files -xf -'
           ssh $ssh_opts deploy@"$HOST" "chmod +x ~/cove-ops/*.sh && ~/cove-ops/deploy.sh demo $VERSION"
+
+  # The official server (chat.covechat.dev) follows demo, and only for full releases (no -rc). Opt in with the repository
+  # variable OFFICIAL_DEPLOY_ENABLED=true once the one-time checklist in ops/README.md is done. It runs even when
+  # deploy-demo failed, so neither blocks the other. It reuses the secrets of the `demo` environment (same server).
+  deploy-official:
+    needs: [prepare, publish, deploy-demo]
+    if: ${{ !cancelled() && needs.publish.result == 'success' && needs.prepare.outputs.publish == 'true' && needs.prepare.outputs.rc == 'false' && vars.DEPLOY_ENABLED == 'true' && vars.OFFICIAL_DEPLOY_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    environment: demo
+    concurrency:
+      group: deploy-official
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install the deploy key
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          echo "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          echo "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+      - name: Sync ops files
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          PORT: ${{ secrets.DEPLOY_PORT }}
+        run: |
+          ssh_opts="-i $HOME/.ssh/deploy_key -p $PORT -o StrictHostKeyChecking=yes"
+          tar -C ops --exclude='.env' --exclude='.last-good' --exclude='docker-compose.override.yml' --exclude='instances/official/config.toml' -cf - . | ssh $ssh_opts deploy@"$HOST" 'mkdir -p ~/cove-ops && tar -C ~/cove-ops -xf -'
+          # The live config.toml is rewritten by the server (admin panel, generated secrets): copy ours only when none exists.
+          tar -C ops -cf - instances/official/config.toml | ssh $ssh_opts deploy@"$HOST" 'tar -C ~/cove-ops --skip-old-files -xf -'
+      - name: Deploy official (creates .env, rolls back to .last-good when unhealthy)
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          PORT: ${{ secrets.DEPLOY_PORT }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          ssh_opts="-i $HOME/.ssh/deploy_key -p $PORT -o StrictHostKeyChecking=yes"
+          ssh $ssh_opts deploy@"$HOST" "chmod +x ~/cove-ops/*.sh && ~/cove-ops/deploy.sh official $VERSION"
+      - name: Health check through the public address
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          for i in $(seq 1 20); do
+            body="$(curl -fsS --max-time 10 https://chat.covechat.dev/api/version || true)"
+            if printf '%s' "$body" | grep -qi "\"version\": *\"v\?$VERSION\""; then echo "chat.covechat.dev answers with $VERSION"; exit 0; fi
+            sleep 6
+          done
+          echo "::error::https://chat.covechat.dev/api/version did not report $VERSION (DNS, certificate or proxy). The containers were already checked by deploy.sh."
+          exit 1

@@ -1,0 +1,104 @@
+# Official Cove server at chat.covechat.dev. Never reset. Secrets come from .env, never from here.
+#
+# This file is SEEDED ONCE: the release sync copies it to the server only when it is missing, because the
+# server itself rewrites it (admin panel settings, the generated TURN secret). Later edits to this file in the
+# repository do not reach the server by themselves; change the live file or use the admin panel.
+# See ops/README.md, section "Official instance".
+
+[server]
+domain = "chat.covechat.dev"
+http_port = 4000
+frontend_origin = "https://chat.covechat.dev"
+max_file_size_mb = 50
+max_video_size_mb = 50
+max_video_duration_sec = 60
+ffmpeg_path = "ffmpeg"
+trust_proxy_headers = true
+
+[database]
+driver = "badger"
+path = "./data/db"
+
+# Uploaded (client-encrypted) files live on the data volume by default. To use an S3-compatible bucket instead set
+# backend = "s3", add the bucket values to .env (COVE_S3_*), and move existing files with
+# "cove-server migrate-files --to s3". See ops/README.md.
+[storage]
+backend = "local"
+upload_dir = "./data/uploads"
+
+[rate_limit]
+global_rps = 50
+auth_rps = 2
+
+# Calls and video: our own SFU plus the embedded STUN/TURN server. The UDP range and the TURN port are published by
+# docker-compose.yml and must be allowed in ufw (ops/README.md). Demo uses 50000-50100 and 3478, staging 50200-50300.
+[voice]
+mode = "webrtc"
+max_participants_per_call = 8
+webrtc_port_min = 50400
+webrtc_port_max = 50500
+public_ip = "auto"
+embedded_turn_enabled = true
+embedded_turn_port = 3479
+
+# Open sign-ups, limited by the rate limits above and the proof-of-work check below. Do NOT enable [demo] here: it
+# shows a "data resets, not private" notice to every user.
+[registration]
+mode = "open"
+
+[captcha]
+enabled = true
+difficulty = "medium"
+
+[sessions]
+login_notifications = true
+
+[update]
+notify_admins = true
+
+[retention]
+messages_days = 0
+
+[federation]
+enabled = true
+mode = "open"
+deny = []
+domain = "chat.covechat.dev"
+
+[push]
+enabled = true
+
+[link_preview]
+enabled = true
+rate_per_minute = 20
+
+[emoji]
+enabled_styles = ["native", "noto", "twemoji", "blobmoji", "fluent", "fxemoji"]
+default_style = "noto"
+
+[packs]
+user_uploads_enabled = true
+max_packs_per_user = 10
+max_stickers_per_pack = 60
+max_user_storage_mb = 20
+
+[whisper]
+enabled = true
+
+# Bots, sub-bots and the marketplace. Only admins create bots until the owner opens it up in the admin panel.
+[bots]
+enabled = true
+creation = "admins"
+max_per_user = 5
+max_sub_bots_per_bot = 5
+webhook_allow_private = false
+rate_limit_rps = 25
+
+[marketplace]
+enabled = true
+url = "https://covechat.dev/marketplace/v1/catalog.json"
+
+# GIF search is the one feature left off: it needs a GIPHY key and the server refuses to start with it enabled and
+# no key. To turn it on, put COVE_GIFS_API_KEY in .env, set enabled = true here (on the server) and restart.
+[gifs]
+enabled = false

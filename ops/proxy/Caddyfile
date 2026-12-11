@@ -29,3 +29,19 @@
 demo.covechat.dev {
 	import cove_instance cove-demo-server:4000 cove-demo-web:80
 }
+
+# Extra response headers for the official server only (demo keeps the plain snippet above). No page of Cove is meant
+# to be shown inside another site, and the camera, microphone and screen are only for Cove itself (calls and video).
+(cove_hardening) {
+	header {
+		X-Frame-Options DENY
+		Content-Security-Policy "frame-ancestors 'none'"
+		Permissions-Policy "camera=(self), microphone=(self), display-capture=(self), geolocation=(), payment=(), usb=()"
+	}
+}
+
+# Official server: web app, API, WebSocket and federation routes (/fed/*, /.well-known/cove/*), see cove_instance.
+chat.covechat.dev {
+	import cove_hardening
+	import cove_instance cove-official-server:4000 cove-official-web:80
+}
