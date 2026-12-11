@@ -331,6 +331,27 @@ func (d *Dispatcher) EmitMessageDelete(channelID, messageID, senderID string) {
 	})
 }
 
+// EmitReaction tells the bots the server runs itself (uploaded packages) with the messages.read scope that someone
+// reacted to a message. Gateway and webhook bots do not get this event.
+func (d *Dispatcher) EmitReaction(channelID, messageID, userID, emoji string, added bool) {
+	if !d.enabled() || d.internal == nil {
+		return
+	}
+	d.enqueue(func() {
+		u, err := d.cfg.Store.GetUser(userID)
+		if err != nil {
+			return
+		}
+		ev := ReactionEvent{ChannelID: channelID, MessageID: messageID, User: Author{ID: u.ID, Username: u.Username, IsBot: u.IsBot()}, Emoji: emoji, Added: added}
+		for _, b := range d.botMembers(channelID) {
+			if b.user.ID == userID || !store.HasScope(b.scopes, models.ScopeMessagesRead) {
+				continue
+			}
+			d.internal(b.user.ID, EventReactionUpdate, ev)
+		}
+	})
+}
+
 // EmitMember tells bots with the members.read scope that someone joined or left the channel.
 func (d *Dispatcher) EmitMember(eventType, channelID, userID string) {
 	if !d.enabled() {

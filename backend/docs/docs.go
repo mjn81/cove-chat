@@ -398,6 +398,408 @@ const docTemplate = `{
                 }
             }
         },
+        "/api/admin/bot-packages": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "The bots installed from uploaded packages (.covebot) with their approved permissions, limits, settings\n(secret values are never returned) and usage, plus what this server's policy allows.\n**Access:** Server Admin.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "bot-packages"
+                ],
+                "summary": "List uploaded bots",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.BotPackageListResponse"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Multipart upload: ` + "`" + `file` + "`" + ` (the .covebot) and ` + "`" + `approval` + "`" + ` (JSON: ` + "`" + `package_sha256` + "`" + `, ` + "`" + `permissions` + "`" + ` exactly as\nrequested, ` + "`" + `settings` + "`" + `, ` + "`" + `channels` + "`" + `, ` + "`" + `username` + "`" + `). Creates the bot account (owned by the caller), stores the\npackage, seals the settings and adds the bot to the chosen group chats. A package with code needs the\nserver owner and ` + "`" + `bots.uploads.code_enabled` + "`" + `. 201 with the new bot.\n**Access:** Server Admin (rules only) or Owner (code).",
+                "consumes": [
+                    "multipart/form-data"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "bot-packages"
+                ],
+                "summary": "Install an uploaded bot",
+                "parameters": [
+                    {
+                        "type": "file",
+                        "description": "The .covebot file",
+                        "name": "file",
+                        "in": "formData",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Approval JSON",
+                        "name": "approval",
+                        "in": "formData",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.BotPackageItem"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/admin/bot-packages/inspect": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Multipart upload (` + "`" + `file` + "`" + `). Validates the package completely (zip structure, sizes, manifest, rules,\ncode, checksums, signature) and returns what it asks for. Nothing is stored.\n**Access:** Server Admin.",
+                "consumes": [
+                    "multipart/form-data"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "bot-packages"
+                ],
+                "summary": "Check an uploaded package",
+                "parameters": [
+                    {
+                        "type": "file",
+                        "description": "The .covebot file",
+                        "name": "file",
+                        "in": "formData",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.BotPackageInspectResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "413": {
+                        "description": "Request Entity Too Large",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/admin/bot-packages/manifest-schema": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "The JSON Schema (draft 2020-12) of manifest.json, for bot authors' editors and CI.\n**Access:** Server Admin.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "bot-packages"
+                ],
+                "summary": "The manifest JSON Schema",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/api/admin/bot-packages/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "**Access:** Server Admin.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "bot-packages"
+                ],
+                "summary": "One uploaded bot",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Bot ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.BotPackageItem"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Deletes the bot account with its installs in chats, its stored values, timers, log, settings, avatar and\ncode. Messages it sent stay in the history.\n**Access:** Server Admin.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "bot-packages"
+                ],
+                "summary": "Remove an uploaded bot",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Bot ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.StatusResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "patch": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Switching a bot off, and removing it, is allowed to every server admin. Switching a code bot on and\nchanging its settings need the owner.\n**Access:** Server Admin; Owner for code bots.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "bot-packages"
+                ],
+                "summary": "Switch an uploaded bot on or off, or change its settings",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Bot ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Changes",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.BotPackagePatchRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.BotPackageItem"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/admin/bot-packages/{id}/logs": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "What the bot wrote with the log call, plus what the server recorded about it (crashes, timeouts,\nbudget limits, switching off). Newest first, at most 300 lines are kept.\n**Access:** Server Admin.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "bot-packages"
+                ],
+                "summary": "A bot's log",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Bot ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Lines (1-300, default 100)",
+                        "name": "limit",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.BotPackageLogsResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/admin/bot-packages/{id}/update": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Multipart upload: ` + "`" + `file` + "`" + ` (a package with the same id and a higher version) and ` + "`" + `approval` + "`" + ` (JSON). When\nthe new version asks for permissions the approved set does not cover, the request is refused with 409\n` + "`" + `bot_package_permissions_changed` + "`" + ` and the difference in ` + "`" + `details` + "`" + `; send it again with ` + "`" + `permissions` + "`" + ` set to\nexactly what the package asks for to approve it. Settings keep their values; new required settings need\na value in ` + "`" + `settings` + "`" + `. The code, the avatar and the commands are replaced.\n**Access:** Server Admin (rules only) or Owner (code).",
+                "consumes": [
+                    "multipart/form-data"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "bot-packages"
+                ],
+                "summary": "Update an uploaded bot to a new version",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Bot ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "file",
+                        "description": "The new .covebot file",
+                        "name": "file",
+                        "in": "formData",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Approval JSON",
+                        "name": "approval",
+                        "in": "formData"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.BotPackageItem"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/api/admin/config": {
             "get": {
                 "security": [
@@ -1084,6 +1486,310 @@ const docTemplate = `{
                     },
                     "403": {
                         "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/admin/marketplace": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "The catalog of ready-made bots, fetched from ` + "`" + `marketplace.url` + "`" + ` and cached for an hour. When the site cannot\nbe reached the last good copy (` + "`" + `source: stale` + "`" + `) or the list built into the server (` + "`" + `source: builtin` + "`" + `) is\nshown with the reason in ` + "`" + `error` + "`" + `. ` + "`" + `refresh=1` + "`" + ` fetches again. Each item lists this server's installs of it.\n**Access:** Server Admin.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "marketplace"
+                ],
+                "summary": "Browse the Bot Marketplace",
+                "parameters": [
+                    {
+                        "type": "boolean",
+                        "description": "Fetch the catalog again now",
+                        "name": "refresh",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.MarketplaceListResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/admin/marketplace/install": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Creates a bot account owned by the caller from a catalog entry, with the given settings (validated against\nthe entry's settings schema). The bot has no token: the server runs it. Add it to a chat from the chat's Bots\nsettings, like any bot. Refused with 409 when this server is older than the entry's ` + "`" + `min_server_version` + "`" + `.\n**Access:** Server Admin.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "marketplace"
+                ],
+                "summary": "Install a bot from the marketplace",
+                "parameters": [
+                    {
+                        "description": "Install",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.MarketplaceInstallRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.MarketplaceInstalledItem"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/admin/marketplace/installed": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Each with its settings, its settings schema, the chats it was added to and whether a newer version is listed.\n**Access:** Server Admin.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "marketplace"
+                ],
+                "summary": "List the marketplace bots of this server",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.MarketplaceInstalledListResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/admin/marketplace/installed/{id}": {
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Deletes the bot account with its installs in chats and its settings. Messages it sent stay in the history.\n**Access:** Server Admin.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "marketplace"
+                ],
+                "summary": "Remove a marketplace bot",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Bot ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.StatusResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "patch": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Merges ` + "`" + `config` + "`" + ` into the bot's settings and validates the result against the schema of the installed version.\n**Access:** Server Admin.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "marketplace"
+                ],
+                "summary": "Change the settings of a marketplace bot",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Bot ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Settings",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.MarketplaceConfigRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.MarketplaceInstalledItem"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/admin/marketplace/installed/{id}/update": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Replaces the bot's definition with the listed newer version, keeping its settings (new settings take their\ndefaults or the values in ` + "`" + `config` + "`" + `). 409 when no newer version is listed, when the server is too old for it,\nor when the kind changed.\n**Access:** Server Admin.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "marketplace"
+                ],
+                "summary": "Update a marketplace bot to the newest catalog version",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Bot ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Values for settings new in the update",
+                        "name": "body",
+                        "in": "body",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.MarketplaceConfigRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.MarketplaceInstalledItem"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
                         "schema": {
                             "$ref": "#/definitions/internal_api.ErrorResponse"
                         }
@@ -10057,6 +10763,53 @@ const docTemplate = `{
         }
     },
     "definitions": {
+        "cove_backend_internal_botpkg.Diff": {
+            "type": "object",
+            "properties": {
+                "actions": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "events": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "network_allow": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "storage_kb": {
+                    "description": "StorageKB is the new storage size when it grew, else 0.",
+                    "type": "integer"
+                }
+            }
+        },
+        "cove_backend_internal_botpkg.Limits": {
+            "type": "object",
+            "properties": {
+                "call_ms": {
+                    "type": "integer"
+                },
+                "calls_per_minute": {
+                    "type": "integer"
+                },
+                "cpu_sec_per_minute": {
+                    "type": "integer"
+                },
+                "http_per_minute": {
+                    "type": "integer"
+                },
+                "memory_mb": {
+                    "type": "integer"
+                }
+            }
+        },
         "cove_backend_internal_bots.Author": {
             "type": "object",
             "properties": {
@@ -10149,6 +10902,77 @@ const docTemplate = `{
                 }
             }
         },
+        "cove_backend_internal_marketplace.Field": {
+            "type": "object",
+            "properties": {
+                "default": {},
+                "help": {
+                    "type": "string"
+                },
+                "key": {
+                    "type": "string"
+                },
+                "label": {
+                    "type": "string"
+                },
+                "max": {
+                    "type": "number"
+                },
+                "max_length": {
+                    "type": "integer"
+                },
+                "min": {
+                    "type": "number"
+                },
+                "options": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/cove_backend_internal_marketplace.Option"
+                    }
+                },
+                "pattern": {
+                    "description": "Pattern is a Go regular expression a string must match entirely.",
+                    "type": "string"
+                },
+                "required": {
+                    "type": "boolean"
+                },
+                "type": {
+                    "type": "string"
+                }
+            }
+        },
+        "cove_backend_internal_marketplace.Option": {
+            "type": "object",
+            "properties": {
+                "label": {
+                    "type": "string"
+                },
+                "value": {
+                    "type": "string"
+                }
+            }
+        },
+        "cove_backend_internal_marketplace.Translation": {
+            "type": "object",
+            "properties": {
+                "config": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    }
+                },
+                "long": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "short": {
+                    "type": "string"
+                }
+            }
+        },
         "cove_backend_internal_models.AuditEntry": {
             "type": "object",
             "properties": {
@@ -10205,6 +11029,108 @@ const docTemplate = `{
                 },
                 "updated_at": {
                     "type": "string"
+                }
+            }
+        },
+        "cove_backend_internal_models.BotLimits": {
+            "type": "object",
+            "properties": {
+                "call_ms": {
+                    "type": "integer"
+                },
+                "calls_per_minute": {
+                    "type": "integer"
+                },
+                "cpu_sec_per_minute": {
+                    "type": "integer"
+                },
+                "http_per_minute": {
+                    "type": "integer"
+                },
+                "memory_mb": {
+                    "type": "integer"
+                },
+                "storage_kb": {
+                    "type": "integer"
+                }
+            }
+        },
+        "cove_backend_internal_models.BotLogLine": {
+            "type": "object",
+            "properties": {
+                "at": {
+                    "type": "string"
+                },
+                "level": {
+                    "description": "debug, info, warn, error, system",
+                    "type": "string"
+                },
+                "message": {
+                    "type": "string"
+                }
+            }
+        },
+        "cove_backend_internal_models.BotPermissions": {
+            "type": "object",
+            "properties": {
+                "actions": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "events": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "network_allow": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "storage_kb": {
+                    "type": "integer"
+                }
+            }
+        },
+        "cove_backend_internal_models.BotUsage": {
+            "type": "object",
+            "properties": {
+                "calls": {
+                    "type": "integer"
+                },
+                "cpu_ms": {
+                    "type": "integer"
+                },
+                "dropped": {
+                    "type": "integer"
+                },
+                "errors": {
+                    "type": "integer"
+                },
+                "http_calls": {
+                    "type": "integer"
+                },
+                "last_call_at": {
+                    "type": "string"
+                },
+                "last_error": {
+                    "type": "string"
+                },
+                "last_error_at": {
+                    "type": "string"
+                },
+                "memory_pages": {
+                    "type": "integer"
+                },
+                "storage_bytes": {
+                    "type": "integer"
+                },
+                "timeouts": {
+                    "type": "integer"
                 }
             }
         },
@@ -10883,6 +11809,331 @@ const docTemplate = `{
                 }
             }
         },
+        "internal_api.BotPackageCommand": {
+            "type": "object",
+            "properties": {
+                "description": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "internal_api.BotPackageExisting": {
+            "type": "object",
+            "properties": {
+                "bot_id": {
+                    "type": "string"
+                },
+                "is_update": {
+                    "type": "boolean"
+                },
+                "kind_changed": {
+                    "type": "boolean"
+                },
+                "new_settings": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "permission_diff": {
+                    "$ref": "#/definitions/cove_backend_internal_botpkg.Diff"
+                },
+                "same_version": {
+                    "type": "boolean"
+                },
+                "username": {
+                    "type": "string"
+                },
+                "version": {
+                    "type": "string"
+                }
+            }
+        },
+        "internal_api.BotPackageInspectResponse": {
+            "type": "object",
+            "properties": {
+                "asked_limits": {
+                    "description": "Limits are what the bot would run under: what it asked for, capped by this server's maximum.",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/cove_backend_internal_botpkg.Limits"
+                        }
+                    ]
+                },
+                "author": {
+                    "type": "string"
+                },
+                "avatar_url": {
+                    "type": "string"
+                },
+                "blocked": {
+                    "description": "Blocked says why the caller cannot install it: owner_required, code_disabled, limit_reached.",
+                    "type": "string"
+                },
+                "checksummed": {
+                    "type": "boolean"
+                },
+                "commands": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_api.BotPackageCommand"
+                    }
+                },
+                "description": {
+                    "type": "string"
+                },
+                "existing": {
+                    "$ref": "#/definitions/internal_api.BotPackageExisting"
+                },
+                "has_code": {
+                    "type": "boolean"
+                },
+                "homepage": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "kind": {
+                    "type": "string"
+                },
+                "limits": {
+                    "$ref": "#/definitions/cove_backend_internal_models.BotLimits"
+                },
+                "min_server_version": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "package_sha256": {
+                    "type": "string"
+                },
+                "permissions": {
+                    "$ref": "#/definitions/cove_backend_internal_models.BotPermissions"
+                },
+                "settings": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_api.BotPackageSetting"
+                    }
+                },
+                "signature_present": {
+                    "type": "boolean"
+                },
+                "signed": {
+                    "type": "boolean"
+                },
+                "username": {
+                    "type": "string"
+                },
+                "version": {
+                    "type": "string"
+                }
+            }
+        },
+        "internal_api.BotPackageItem": {
+            "type": "object",
+            "properties": {
+                "author": {
+                    "type": "string"
+                },
+                "avatar_id": {
+                    "type": "string"
+                },
+                "bot_id": {
+                    "type": "string"
+                },
+                "channels": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "commands": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_api.BotPackageCommand"
+                    }
+                },
+                "description": {
+                    "type": "string"
+                },
+                "disabled_reason": {
+                    "description": "DisabledReason is \"crashes\" or \"timeouts\" when the server switched the bot off itself.",
+                    "type": "string"
+                },
+                "enabled": {
+                    "type": "boolean"
+                },
+                "has_code": {
+                    "type": "boolean"
+                },
+                "homepage": {
+                    "type": "string"
+                },
+                "installed_at": {
+                    "type": "string"
+                },
+                "kind": {
+                    "type": "string"
+                },
+                "limits": {
+                    "$ref": "#/definitions/cove_backend_internal_models.BotLimits"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "package_id": {
+                    "type": "string"
+                },
+                "permissions": {
+                    "$ref": "#/definitions/cove_backend_internal_models.BotPermissions"
+                },
+                "settings": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_api.BotPackageSetting"
+                    }
+                },
+                "signed": {
+                    "type": "boolean"
+                },
+                "storage_limit_bytes": {
+                    "description": "StorageLimitBytes is the bot's storage quota, for the usage bar.",
+                    "type": "integer"
+                },
+                "updated_at": {
+                    "type": "string"
+                },
+                "usage": {
+                    "$ref": "#/definitions/cove_backend_internal_models.BotUsage"
+                },
+                "username": {
+                    "type": "string"
+                },
+                "version": {
+                    "type": "string"
+                }
+            }
+        },
+        "internal_api.BotPackageListResponse": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_api.BotPackageItem"
+                    }
+                },
+                "policy": {
+                    "$ref": "#/definitions/internal_api.BotPackagePolicy"
+                }
+            }
+        },
+        "internal_api.BotPackageLogsResponse": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/cove_backend_internal_models.BotLogLine"
+                    }
+                }
+            }
+        },
+        "internal_api.BotPackagePatchRequest": {
+            "type": "object",
+            "properties": {
+                "enabled": {
+                    "type": "boolean"
+                },
+                "password": {
+                    "description": "Password is the owner's current password; switching a code bot on or changing its settings needs it.",
+                    "type": "string"
+                },
+                "settings": {
+                    "type": "object",
+                    "additionalProperties": {}
+                }
+            }
+        },
+        "internal_api.BotPackagePolicy": {
+            "type": "object",
+            "properties": {
+                "can_install_code": {
+                    "type": "boolean"
+                },
+                "code_enabled": {
+                    "type": "boolean"
+                },
+                "enabled": {
+                    "type": "boolean"
+                },
+                "installed": {
+                    "type": "integer"
+                },
+                "max_installed": {
+                    "type": "integer"
+                },
+                "max_package_mb": {
+                    "type": "integer"
+                },
+                "require_signature": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "internal_api.BotPackageSetting": {
+            "type": "object",
+            "properties": {
+                "default": {},
+                "has_value": {
+                    "type": "boolean"
+                },
+                "help": {
+                    "type": "string"
+                },
+                "key": {
+                    "type": "string"
+                },
+                "label": {
+                    "type": "string"
+                },
+                "max": {
+                    "type": "number"
+                },
+                "max_length": {
+                    "type": "integer"
+                },
+                "min": {
+                    "type": "number"
+                },
+                "options": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/cove_backend_internal_marketplace.Option"
+                    }
+                },
+                "pattern": {
+                    "description": "Pattern is a Go regular expression a string must match entirely.",
+                    "type": "string"
+                },
+                "required": {
+                    "type": "boolean"
+                },
+                "secret": {
+                    "type": "boolean"
+                },
+                "type": {
+                    "type": "string"
+                },
+                "value": {}
+            }
+        },
         "internal_api.BotPageResponse": {
             "type": "object",
             "properties": {
@@ -10936,11 +12187,25 @@ const docTemplate = `{
                 "install_count": {
                     "type": "integer"
                 },
+                "marketplace_id": {
+                    "description": "MarketplaceID and MarketplaceVersion are set on a bot installed from the Bot Marketplace (clients show a \"Marketplace\" tag).",
+                    "type": "string"
+                },
+                "marketplace_version": {
+                    "type": "string"
+                },
                 "online": {
                     "description": "Online is true while the bot has an open gateway connection.",
                     "type": "boolean"
                 },
                 "owner_id": {
+                    "type": "string"
+                },
+                "package_id": {
+                    "description": "PackageID and PackageVersion are set on a bot installed from an uploaded package (.covebot).",
+                    "type": "string"
+                },
+                "package_version": {
                     "type": "string"
                 },
                 "parent_bot_id": {
@@ -10972,6 +12237,21 @@ const docTemplate = `{
             "properties": {
                 "token": {
                     "type": "string"
+                }
+            }
+        },
+        "internal_api.BotUploadsInfo": {
+            "type": "object",
+            "properties": {
+                "code_enabled": {
+                    "description": "CodeEnabled is bots.uploads.code_enabled: packages with code may be installed, by the owner only.",
+                    "type": "boolean",
+                    "example": true
+                },
+                "max_package_mb": {
+                    "description": "MaxPackageMB is the largest .covebot file accepted.",
+                    "type": "integer",
+                    "example": 8
                 }
             }
         },
@@ -11418,6 +12698,54 @@ const docTemplate = `{
                 "bots.rate_limit_rps": {
                     "type": "integer"
                 },
+                "bots.uploads.code_enabled": {
+                    "type": "boolean"
+                },
+                "bots.uploads.default_call_ms": {
+                    "type": "integer"
+                },
+                "bots.uploads.default_calls_per_minute": {
+                    "type": "integer"
+                },
+                "bots.uploads.default_cpu_sec_per_minute": {
+                    "type": "integer"
+                },
+                "bots.uploads.default_memory_mb": {
+                    "type": "integer"
+                },
+                "bots.uploads.default_storage_kb": {
+                    "type": "integer"
+                },
+                "bots.uploads.enabled": {
+                    "type": "boolean"
+                },
+                "bots.uploads.max_call_ms": {
+                    "type": "integer"
+                },
+                "bots.uploads.max_calls_per_minute": {
+                    "type": "integer"
+                },
+                "bots.uploads.max_cpu_sec_per_minute": {
+                    "type": "integer"
+                },
+                "bots.uploads.max_installed": {
+                    "type": "integer"
+                },
+                "bots.uploads.max_memory_mb": {
+                    "type": "integer"
+                },
+                "bots.uploads.max_package_mb": {
+                    "type": "integer"
+                },
+                "bots.uploads.max_storage_kb": {
+                    "type": "integer"
+                },
+                "bots.uploads.public_key": {
+                    "type": "string"
+                },
+                "bots.uploads.require_signature": {
+                    "type": "boolean"
+                },
                 "bots.webhook_allow_private": {
                     "type": "boolean"
                 },
@@ -11478,6 +12806,18 @@ const docTemplate = `{
                         "allowlist",
                         "open"
                     ]
+                },
+                "marketplace.enabled": {
+                    "type": "boolean"
+                },
+                "marketplace.public_key": {
+                    "type": "string"
+                },
+                "marketplace.require_signature": {
+                    "type": "boolean"
+                },
+                "marketplace.url": {
+                    "type": "string"
                 },
                 "packs.max_packs_per_user": {
                     "type": "integer"
@@ -11559,6 +12899,9 @@ const docTemplate = `{
                 },
                 "voice.public_ip": {
                     "type": "string"
+                },
+                "whisper.enabled": {
+                    "type": "boolean"
                 }
             }
         },
@@ -12465,6 +13808,234 @@ const docTemplate = `{
                 }
             }
         },
+        "internal_api.MarketplaceCommand": {
+            "type": "object",
+            "properties": {
+                "description": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "internal_api.MarketplaceConfigRequest": {
+            "type": "object",
+            "properties": {
+                "config": {
+                    "type": "object",
+                    "additionalProperties": {}
+                }
+            }
+        },
+        "internal_api.MarketplaceInstallRef": {
+            "type": "object",
+            "properties": {
+                "bot_id": {
+                    "type": "string"
+                },
+                "update_available": {
+                    "type": "boolean"
+                },
+                "username": {
+                    "type": "string"
+                },
+                "version": {
+                    "type": "string"
+                }
+            }
+        },
+        "internal_api.MarketplaceInstallRequest": {
+            "type": "object",
+            "properties": {
+                "config": {
+                    "description": "Config holds the settings; anything left out takes the catalog's default.",
+                    "type": "object",
+                    "additionalProperties": {}
+                },
+                "id": {
+                    "type": "string"
+                },
+                "username": {
+                    "description": "Username overrides the suggested bot username.",
+                    "type": "string"
+                }
+            }
+        },
+        "internal_api.MarketplaceInstalledItem": {
+            "type": "object",
+            "properties": {
+                "avatar_url": {
+                    "type": "string"
+                },
+                "bot_id": {
+                    "type": "string"
+                },
+                "channels": {
+                    "description": "Channels are the chats the bot has been added to.",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "config": {
+                    "type": "object",
+                    "additionalProperties": {}
+                },
+                "config_schema": {
+                    "description": "ConfigSchema is the schema of the installed version, which Config is validated against.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/cove_backend_internal_marketplace.Field"
+                    }
+                },
+                "installed_at": {
+                    "type": "string"
+                },
+                "kind": {
+                    "type": "string"
+                },
+                "latest_version": {
+                    "type": "string"
+                },
+                "marketplace_id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "translations": {
+                    "description": "Translations come from the catalog entry when it is still listed.",
+                    "type": "object",
+                    "additionalProperties": {
+                        "$ref": "#/definitions/cove_backend_internal_marketplace.Translation"
+                    }
+                },
+                "update_available": {
+                    "type": "boolean"
+                },
+                "username": {
+                    "type": "string"
+                },
+                "version": {
+                    "type": "string"
+                }
+            }
+        },
+        "internal_api.MarketplaceInstalledListResponse": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_api.MarketplaceInstalledItem"
+                    }
+                }
+            }
+        },
+        "internal_api.MarketplaceItem": {
+            "type": "object",
+            "properties": {
+                "author": {
+                    "type": "string"
+                },
+                "avatar_url": {
+                    "type": "string"
+                },
+                "category": {
+                    "type": "string"
+                },
+                "commands": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_api.MarketplaceCommand"
+                    }
+                },
+                "compatible": {
+                    "description": "Compatible is false when this server is older than min_server_version.",
+                    "type": "boolean"
+                },
+                "config": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/cove_backend_internal_marketplace.Field"
+                    }
+                },
+                "id": {
+                    "type": "string"
+                },
+                "installs": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_api.MarketplaceInstallRef"
+                    }
+                },
+                "kind": {
+                    "type": "string"
+                },
+                "long": {
+                    "type": "string"
+                },
+                "min_server_version": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "short": {
+                    "type": "string"
+                },
+                "translations": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "$ref": "#/definitions/cove_backend_internal_marketplace.Translation"
+                    }
+                },
+                "username": {
+                    "type": "string"
+                },
+                "version": {
+                    "type": "string"
+                }
+            }
+        },
+        "internal_api.MarketplaceListResponse": {
+            "type": "object",
+            "properties": {
+                "categories": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "enabled": {
+                    "description": "Enabled is marketplace.enabled; when false Items is empty.",
+                    "type": "boolean"
+                },
+                "error": {
+                    "type": "string"
+                },
+                "fetched_at": {
+                    "type": "string"
+                },
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_api.MarketplaceItem"
+                    }
+                },
+                "server_version": {
+                    "type": "string"
+                },
+                "signed": {
+                    "type": "boolean"
+                },
+                "source": {
+                    "description": "Source is \"remote\", \"stale\" (the last good fetch, a refresh failed) or \"builtin\" (the list shipped with the\nserver). Error is the reason the remote catalog was not used: fetch_failed, bad_signature, no_public_key,\ninvalid_catalog or unsigned.",
+                    "type": "string"
+                }
+            }
+        },
         "internal_api.MentionIDsResponse": {
             "type": "object",
             "properties": {
@@ -13261,6 +14832,14 @@ const docTemplate = `{
         "internal_api.ServerInfoResponse": {
             "type": "object",
             "properties": {
+                "bot_uploads": {
+                    "description": "BotUploads says whether admins can upload bot packages (.covebot) here. Present only while the Bot API and\nbots.uploads.enabled are on; clients hide the upload screens without it. Additive.",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/internal_api.BotUploadsInfo"
+                        }
+                    ]
+                },
                 "captcha_required": {
                     "description": "CaptchaRequired is true when sign-up needs a solved proof-of-work challenge (GET /api/captcha/challenge).\nIt is false while the server still has no owner, because that first account is always allowed.",
                     "type": "boolean",
@@ -13306,12 +14885,12 @@ const docTemplate = `{
                     "example": 100
                 },
                 "max_video_duration_sec": {
-                    "description": "MaxVideoDurationSec is the longest video message in seconds (config [server] max_video_duration_sec). Additive: clients of older servers fall back to 60.",
+                    "description": "MaxVideoDurationSec is the longest video message in seconds (config [server] max_video_duration_sec). Additive:\nclients of older servers fall back to 60.",
                     "type": "integer",
                     "example": 60
                 },
                 "max_video_size_mb": {
-                    "description": "MaxVideoSizeMB is the largest video message the server accepts, in MiB (config [server] max_video_size_mb). Clients stop recording and refuse to send above it. Additive: clients of older servers fall back to 50.",
+                    "description": "MaxVideoSizeMB is the largest video message the server accepts, in MiB (config [server] max_video_size_mb). Clients\nstop recording and refuse to send above it. Additive: clients of older servers fall back to 50.",
                     "type": "integer",
                     "example": 50
                 },

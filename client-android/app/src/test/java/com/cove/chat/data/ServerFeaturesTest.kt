@@ -20,6 +20,18 @@ class ServerFeaturesTest {
         assertTrue(ApiStandard.supportsWhisper(emptyList()))
     }
 
+    @Test fun botUploadsFollowTheCapabilityList() {
+        val f = ServerFeatures()
+        assertFalse(f.botUploads.value)
+        f.update(listOf("bots", "bot_uploads"))
+        assertTrue(f.botUploads.value)
+        f.update(listOf("bots"))
+        assertFalse(f.botUploads.value)
+        f.update(listOf("bot_uploads"))
+        f.reset()
+        assertFalse(f.botUploads.value)
+    }
+
     @Test fun featuresFollowEachHelloAndReset() {
         val f = ServerFeatures()
         assertTrue(f.whisper.value)

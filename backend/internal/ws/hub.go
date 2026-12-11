@@ -55,6 +55,7 @@ type BotSink interface {
 	EmitMessage(eventType string, msg *models.Message)
 	EmitMessageDelete(channelID, messageID, senderID string)
 	EmitMember(eventType, channelID, userID string)
+	EmitReaction(channelID, messageID, userID, emoji string, added bool)
 }
 
 // Federation carries what happens in direct messages with users of other servers; *federation.Service implements it
@@ -98,6 +99,8 @@ type Hub struct {
 	voiceMode string
 	// whisperEnabled reports the live Whisper switch; nil means on (set once before serving).
 	whisperEnabled func() bool
+	// extraCapabilities lists further live capabilities for the hello event (set once before serving).
+	extraCapabilities func() []string
 
 	// background counts connection work that still reads the store (the handler goroutine and the channel-key
 	// push). Close waits for it, so shutting down never closes the database underneath a live connection.
@@ -213,8 +216,15 @@ func (h *Hub) capabilities() []string {
 	if h.federation != nil && h.federation.Enabled() {
 		caps = append(caps, apistd.CapFederation)
 	}
+	if h.extraCapabilities != nil {
+		caps = append(caps, h.extraCapabilities()...)
+	}
 	return caps
 }
+
+// SetExtraCapabilities wires in capabilities that depend on live admin settings (uploaded bots), so the hello event
+// matches GET /api/version. Call before serving.
+func (h *Hub) SetExtraCapabilities(f func() []string) { h.extraCapabilities = f }
 
 // callCapabilities lists what the hello event advertises for the configured calling engine.
 func (h *Hub) callCapabilities() []string {

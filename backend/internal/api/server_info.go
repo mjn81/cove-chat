@@ -40,6 +40,17 @@ type ServerInfoResponse struct {
 	// MaxVideoDurationSec is the longest video message in seconds (config [server] max_video_duration_sec). Additive:
 	// clients of older servers fall back to 60.
 	MaxVideoDurationSec int `json:"max_video_duration_sec" example:"60"`
+	// BotUploads says whether admins can upload bot packages (.covebot) here. Present only while the Bot API and
+	// bots.uploads.enabled are on; clients hide the upload screens without it. Additive.
+	BotUploads *BotUploadsInfo `json:"bot_uploads,omitempty"`
+}
+
+// BotUploadsInfo is the bot upload policy clients need to decide what to show.
+type BotUploadsInfo struct {
+	// CodeEnabled is bots.uploads.code_enabled: packages with code may be installed, by the owner only.
+	CodeEnabled bool `json:"code_enabled" example:"true"`
+	// MaxPackageMB is the largest .covebot file accepted.
+	MaxPackageMB int `json:"max_package_mb" example:"8"`
 }
 
 // PrivacyNoticeInfo is the privacy notice shown on the sign-up screen.
@@ -82,6 +93,9 @@ func (h *Handler) GetServerInfo(w http.ResponseWriter, r *http.Request) {
 	emoji := h.emojiSettings()
 	info.EmojiStyles, info.DefaultEmojiStyle = emoji.EnabledStyles, emoji.DefaultStyle
 	info.UserStickersEnabled = h.packSettings().UserUploadsEnabled
+	if cfg := h.botSettings(); cfg.Enabled && cfg.Uploads.Enabled {
+		info.BotUploads = &BotUploadsInfo{CodeEnabled: cfg.Uploads.CodeEnabled, MaxPackageMB: cfg.Uploads.MaxPackageMB}
+	}
 	if h.Push != nil {
 		info.Push = &PushInfo{VAPIDPublicKey: h.Push.VAPIDPublicKey, UnifiedPush: true}
 	}

@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "id": "dev.covechat.examples.echo",
+  "name": "Echo",
+  "version": "1.0.0",
+  "description": "Repeats what you type after /echo and counts how often it was used. The smallest example of a Cove code bot.",
+  "author": "Cove",
+  "homepage": "https://covechat.dev/docs/bots/packages/",
+  "cove": "0.12.0",
+  "avatar": "avatar.png",
+  "username": "echo_bot",
+  "kind": "wasm",
+  "permissions": {
+    "events": ["commands"],
+    "actions": ["send_message"],
+    "storage": { "max_kb": 16 }
+  },
+  "limits": { "call_ms": 1000, "memory_mb": 32 },
+  "commands": [
+    {
+      "name": "echo",
+      "description": "Repeat what you type",
+      "options": [{ "name": "args", "description": "The text to repeat", "type": "string" }]
+    },
+    { "name": "count", "description": "How many times the bot has echoed" }
+  ]
+}

@@ -39,6 +39,10 @@ type Bot struct {
 	// its behaviour then comes from the install record (MarketplaceInstall), run by the server itself.
 	MarketplaceID      string `json:"marketplace_id,omitempty"`
 	MarketplaceVersion string `json:"marketplace_version,omitempty"`
+	// PackageID and PackageVersion are set on a bot installed from an uploaded .covebot package (internal/botrt):
+	// its behaviour comes from the package record (BotPackage). A package with rules also has a MarketplaceInstall.
+	PackageID      string `json:"package_id,omitempty"`
+	PackageVersion string `json:"package_version,omitempty"`
 	// TokenHash is the hex SHA-256 of the token secret. The secret itself is shown once and never stored.
 	TokenHash      string    `json:"token_hash"`
 	TokenCreatedAt time.Time `json:"token_created_at"`

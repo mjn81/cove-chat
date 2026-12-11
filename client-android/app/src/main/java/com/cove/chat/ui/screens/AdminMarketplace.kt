@@ -1,6 +1,9 @@
 package com.cove.chat.ui.screens
 
+import android.content.Intent
 import android.graphics.BitmapFactory
+import android.net.Uri
+import androidx.compose.runtime.collectAsState
 import android.util.Base64
 import androidx.compose.foundation.Image
 import androidx.compose.ui.graphics.ImageBitmap
@@ -96,6 +99,25 @@ internal fun MarketplacePanel() {
 
     Text(adm("admin.marketplace.description"), color = c.textMuted, style = CoveType.label)
     Spacer(Modifier.height(Spacing.lg))
+    val uploadsOn by CoveApp.instance.serverFeatures.botUploads.collectAsState()
+    if (uploadsOn) {
+        // Bots the admin uploads themselves are managed in the web app only; this just points there.
+        AdminCard {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+                Text(adm("admin.bot_packages.android_note"), color = c.textMuted, style = CoveType.label, modifier = Modifier.weight(1f))
+                CoveButton(
+                    adm("admin.bot_packages.android_open"),
+                    {
+                        val url = CoveApp.instance.preferencesManager.serverUrl.trim()
+                        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                    },
+                    variant = ButtonVariant.Outline,
+                    size = ButtonSize.Sm,
+                )
+            }
+        }
+        Spacer(Modifier.height(Spacing.md))
+    }
     list.Await { data ->
         if (!data.enabled) {
             AdminCard {

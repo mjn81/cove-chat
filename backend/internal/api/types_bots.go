@@ -34,6 +34,9 @@ type BotResponse struct {
 	// MarketplaceID and MarketplaceVersion are set on a bot installed from the Bot Marketplace (clients show a "Marketplace" tag).
 	MarketplaceID      string `json:"marketplace_id,omitempty"`
 	MarketplaceVersion string `json:"marketplace_version,omitempty"`
+	// PackageID and PackageVersion are set on a bot installed from an uploaded package (.covebot).
+	PackageID      string `json:"package_id,omitempty"`
+	PackageVersion string `json:"package_version,omitempty"`
 }
 
 // CreateBotRequest creates a bot account.

@@ -86,6 +86,8 @@ internal val MarketEn: Map<String, String> = mapOf(
     "admin.marketplace.categories.utilities" to "Utilities",
     "bots.marketplace_tag" to "Marketplace",
     "bots.marketplace_title" to "Installed from the Bot Marketplace (version {version})",
+    "admin.bot_packages.android_note" to "Uploaded bots are managed on the web.",
+    "admin.bot_packages.android_open" to "Open",
 )
 
 internal val MarketFa: Map<String, String> = mapOf(
@@ -159,6 +161,8 @@ internal val MarketFa: Map<String, String> = mapOf(
     "News" to "اخبار",
     "Utilities" to "ابزارها",
     "Installed from the Bot Marketplace (version {version})" to "از بازارچه ربات‌ها نصب شده (نسخه {version})",
+    "Uploaded bots are managed on the web." to "ربات‌های بارگذاری‌شده در وب مدیریت می‌شوند.",
+    "Open" to "باز کردن",
 )
 
 internal val MarketAr: Map<String, String> = mapOf(
@@ -232,6 +236,8 @@ internal val MarketAr: Map<String, String> = mapOf(
     "News" to "أخبار",
     "Utilities" to "أدوات",
     "Installed from the Bot Marketplace (version {version})" to "مثبّت من متجر الروبوتات (الإصدار {version})",
+    "Uploaded bots are managed on the web." to "تُدار الروبوتات المرفوعة على الويب.",
+    "Open" to "فتح",
 )
 
 internal val MarketRu: Map<String, String> = mapOf(
@@ -305,6 +311,8 @@ internal val MarketRu: Map<String, String> = mapOf(
     "News" to "Новости",
     "Utilities" to "Утилиты",
     "Installed from the Bot Marketplace (version {version})" to "Установлен из маркетплейса ботов (версия {version})",
+    "Uploaded bots are managed on the web." to "Загруженными ботами управляют в веб-версии.",
+    "Open" to "Открыть",
 )
 
 internal val MarketTr: Map<String, String> = mapOf(
@@ -379,4 +387,6 @@ internal val MarketTr: Map<String, String> = mapOf(
     "News" to "Haberler",
     "Utilities" to "Araçlar",
     "Installed from the Bot Marketplace (version {version})" to "Bot pazar yerinden kuruldu (sürüm {version})",
+    "Uploaded bots are managed on the web." to "Yüklenen botlar web üzerinden yönetilir.",
+    "Open" to "Aç",
 )

@@ -204,6 +204,9 @@ func (h *Handler) installedList() ([]*models.MarketplaceInstall, error) {
 	}
 	out := list[:0]
 	for _, in := range list {
+		if strings.HasPrefix(in.MarketplaceID, marketplace.PackagePrefix) {
+			continue // uploaded packages have their own screens
+		}
 		if _, err := h.Store.GetBot(in.BotID); err == nil {
 			out = append(out, in)
 		}
@@ -550,7 +553,7 @@ func (h *Handler) setMarketplaceAvatar(ctx context.Context, res marketplace.Resu
 // loadMarketplaceBot resolves {id} to a marketplace bot; anything else is a 404.
 func (h *Handler) loadMarketplaceBot(w http.ResponseWriter, r *http.Request) (*models.Bot, *models.User, *models.MarketplaceInstall) {
 	b, err := h.Store.GetBot(r.PathValue("id"))
-	if err != nil || b.MarketplaceID == "" {
+	if err != nil || b.MarketplaceID == "" || b.PackageID != "" {
 		writeError(w, http.StatusNotFound, "apiErrors.bot_not_found")
 		return nil, nil, nil
 	}

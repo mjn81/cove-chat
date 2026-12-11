@@ -26,11 +26,13 @@ type BotsConfig struct {
 	WebhookAllowPrivate bool `toml:"webhook_allow_private"`
 	// RateLimitRPS is the sustained request rate allowed per bot token on the REST API.
 	RateLimitRPS int `toml:"rate_limit_rps"`
+	// Uploads is the policy for bot packages that server admins upload (docs/design/bot-packages.md).
+	Uploads BotUploadsConfig `toml:"uploads"`
 }
 
 // DefaultBots is the safe default: the API is on, but only admins may create bots.
 func DefaultBots() BotsConfig {
-	return BotsConfig{Enabled: true, Creation: BotCreationAdmins, MaxPerUser: 5, MaxSubBotsPerBot: 5, RateLimitRPS: 25}
+	return BotsConfig{Enabled: true, Creation: BotCreationAdmins, MaxPerUser: 5, MaxSubBotsPerBot: 5, RateLimitRPS: 25, Uploads: DefaultBotUploads()}
 }
 
 // ValidateBots rejects unknown creation modes and out-of-range limits.
@@ -49,5 +51,5 @@ func ValidateBots(b BotsConfig) error {
 	if b.RateLimitRPS < 1 || b.RateLimitRPS > 500 {
 		return fmt.Errorf("config: bots.rate_limit_rps must be 1..500")
 	}
-	return nil
+	return ValidateBotUploads(b.Uploads)
 }

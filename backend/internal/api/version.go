@@ -50,5 +50,11 @@ func (h *Handler) capabilities() []string {
 	if h.Federation.Enabled() {
 		caps = append(caps, apistd.CapFederation)
 	}
+	if cfg := h.botSettings(); cfg.Enabled && cfg.Uploads.Enabled {
+		caps = append(caps, apistd.CapBotUploads)
+		if cfg.Uploads.CodeEnabled {
+			caps = append(caps, apistd.CapBotCode)
+		}
+	}
 	return caps
 }

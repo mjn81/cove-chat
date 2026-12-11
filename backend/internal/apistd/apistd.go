@@ -120,6 +120,10 @@ const (
 	CapBots = "bots"
 	// CapFederation means federation is switched on: users can write to "name@domain" addresses.
 	CapFederation = "federation"
+	// CapBotUploads means server admins can upload bot packages (.covebot) in the admin panel (bots.uploads.enabled).
+	// CapBotCode is added when packages with code are allowed too (bots.uploads.code_enabled; owner only).
+	CapBotUploads = "bot_uploads"
+	CapBotCode    = "bot_code"
 )
 
 // CodeForStatus maps an HTTP status to the generic error code used when a handler did not pick a specific one.

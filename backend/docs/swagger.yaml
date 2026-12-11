@@ -1,5 +1,36 @@
 basePath: /
 definitions:
+  cove_backend_internal_botpkg.Diff:
+    properties:
+      actions:
+        items:
+          type: string
+        type: array
+      events:
+        items:
+          type: string
+        type: array
+      network_allow:
+        items:
+          type: string
+        type: array
+      storage_kb:
+        description: StorageKB is the new storage size when it grew, else 0.
+        type: integer
+    type: object
+  cove_backend_internal_botpkg.Limits:
+    properties:
+      call_ms:
+        type: integer
+      calls_per_minute:
+        type: integer
+      cpu_sec_per_minute:
+        type: integer
+      http_per_minute:
+        type: integer
+      memory_mb:
+        type: integer
+    type: object
   cove_backend_internal_bots.Author:
     properties:
       id:
@@ -63,6 +94,53 @@ definitions:
       version:
         type: string
     type: object
+  cove_backend_internal_marketplace.Field:
+    properties:
+      default: {}
+      help:
+        type: string
+      key:
+        type: string
+      label:
+        type: string
+      max:
+        type: number
+      max_length:
+        type: integer
+      min:
+        type: number
+      options:
+        items:
+          $ref: '#/definitions/cove_backend_internal_marketplace.Option'
+        type: array
+      pattern:
+        description: Pattern is a Go regular expression a string must match entirely.
+        type: string
+      required:
+        type: boolean
+      type:
+        type: string
+    type: object
+  cove_backend_internal_marketplace.Option:
+    properties:
+      label:
+        type: string
+      value:
+        type: string
+    type: object
+  cove_backend_internal_marketplace.Translation:
+    properties:
+      config:
+        additionalProperties:
+          type: string
+        type: object
+      long:
+        type: string
+      name:
+        type: string
+      short:
+        type: string
+    type: object
   cove_backend_internal_models.AuditEntry:
     properties:
       action:
@@ -104,6 +182,73 @@ definitions:
         type: array
       updated_at:
         type: string
+    type: object
+  cove_backend_internal_models.BotLimits:
+    properties:
+      call_ms:
+        type: integer
+      calls_per_minute:
+        type: integer
+      cpu_sec_per_minute:
+        type: integer
+      http_per_minute:
+        type: integer
+      memory_mb:
+        type: integer
+      storage_kb:
+        type: integer
+    type: object
+  cove_backend_internal_models.BotLogLine:
+    properties:
+      at:
+        type: string
+      level:
+        description: debug, info, warn, error, system
+        type: string
+      message:
+        type: string
+    type: object
+  cove_backend_internal_models.BotPermissions:
+    properties:
+      actions:
+        items:
+          type: string
+        type: array
+      events:
+        items:
+          type: string
+        type: array
+      network_allow:
+        items:
+          type: string
+        type: array
+      storage_kb:
+        type: integer
+    type: object
+  cove_backend_internal_models.BotUsage:
+    properties:
+      calls:
+        type: integer
+      cpu_ms:
+        type: integer
+      dropped:
+        type: integer
+      errors:
+        type: integer
+      http_calls:
+        type: integer
+      last_call_at:
+        type: string
+      last_error:
+        type: string
+      last_error_at:
+        type: string
+      memory_pages:
+        type: integer
+      storage_bytes:
+        type: integer
+      timeouts:
+        type: integer
     type: object
   cove_backend_internal_models.Button:
     properties:
@@ -581,6 +726,225 @@ definitions:
       sent_at:
         type: string
     type: object
+  internal_api.BotPackageCommand:
+    properties:
+      description:
+        type: string
+      name:
+        type: string
+    type: object
+  internal_api.BotPackageExisting:
+    properties:
+      bot_id:
+        type: string
+      is_update:
+        type: boolean
+      kind_changed:
+        type: boolean
+      new_settings:
+        items:
+          type: string
+        type: array
+      permission_diff:
+        $ref: '#/definitions/cove_backend_internal_botpkg.Diff'
+      same_version:
+        type: boolean
+      username:
+        type: string
+      version:
+        type: string
+    type: object
+  internal_api.BotPackageInspectResponse:
+    properties:
+      asked_limits:
+        allOf:
+        - $ref: '#/definitions/cove_backend_internal_botpkg.Limits'
+        description: 'Limits are what the bot would run under: what it asked for,
+          capped by this server''s maximum.'
+      author:
+        type: string
+      avatar_url:
+        type: string
+      blocked:
+        description: 'Blocked says why the caller cannot install it: owner_required,
+          code_disabled, limit_reached.'
+        type: string
+      checksummed:
+        type: boolean
+      commands:
+        items:
+          $ref: '#/definitions/internal_api.BotPackageCommand'
+        type: array
+      description:
+        type: string
+      existing:
+        $ref: '#/definitions/internal_api.BotPackageExisting'
+      has_code:
+        type: boolean
+      homepage:
+        type: string
+      id:
+        type: string
+      kind:
+        type: string
+      limits:
+        $ref: '#/definitions/cove_backend_internal_models.BotLimits'
+      min_server_version:
+        type: string
+      name:
+        type: string
+      package_sha256:
+        type: string
+      permissions:
+        $ref: '#/definitions/cove_backend_internal_models.BotPermissions'
+      settings:
+        items:
+          $ref: '#/definitions/internal_api.BotPackageSetting'
+        type: array
+      signature_present:
+        type: boolean
+      signed:
+        type: boolean
+      username:
+        type: string
+      version:
+        type: string
+    type: object
+  internal_api.BotPackageItem:
+    properties:
+      author:
+        type: string
+      avatar_id:
+        type: string
+      bot_id:
+        type: string
+      channels:
+        items:
+          type: string
+        type: array
+      commands:
+        items:
+          $ref: '#/definitions/internal_api.BotPackageCommand'
+        type: array
+      description:
+        type: string
+      disabled_reason:
+        description: DisabledReason is "crashes" or "timeouts" when the server switched
+          the bot off itself.
+        type: string
+      enabled:
+        type: boolean
+      has_code:
+        type: boolean
+      homepage:
+        type: string
+      installed_at:
+        type: string
+      kind:
+        type: string
+      limits:
+        $ref: '#/definitions/cove_backend_internal_models.BotLimits'
+      name:
+        type: string
+      package_id:
+        type: string
+      permissions:
+        $ref: '#/definitions/cove_backend_internal_models.BotPermissions'
+      settings:
+        items:
+          $ref: '#/definitions/internal_api.BotPackageSetting'
+        type: array
+      signed:
+        type: boolean
+      storage_limit_bytes:
+        description: StorageLimitBytes is the bot's storage quota, for the usage bar.
+        type: integer
+      updated_at:
+        type: string
+      usage:
+        $ref: '#/definitions/cove_backend_internal_models.BotUsage'
+      username:
+        type: string
+      version:
+        type: string
+    type: object
+  internal_api.BotPackageListResponse:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/internal_api.BotPackageItem'
+        type: array
+      policy:
+        $ref: '#/definitions/internal_api.BotPackagePolicy'
+    type: object
+  internal_api.BotPackageLogsResponse:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/cove_backend_internal_models.BotLogLine'
+        type: array
+    type: object
+  internal_api.BotPackagePatchRequest:
+    properties:
+      enabled:
+        type: boolean
+      password:
+        description: Password is the owner's current password; switching a code bot
+          on or changing its settings needs it.
+        type: string
+      settings:
+        additionalProperties: {}
+        type: object
+    type: object
+  internal_api.BotPackagePolicy:
+    properties:
+      can_install_code:
+        type: boolean
+      code_enabled:
+        type: boolean
+      enabled:
+        type: boolean
+      installed:
+        type: integer
+      max_installed:
+        type: integer
+      max_package_mb:
+        type: integer
+      require_signature:
+        type: boolean
+    type: object
+  internal_api.BotPackageSetting:
+    properties:
+      default: {}
+      has_value:
+        type: boolean
+      help:
+        type: string
+      key:
+        type: string
+      label:
+        type: string
+      max:
+        type: number
+      max_length:
+        type: integer
+      min:
+        type: number
+      options:
+        items:
+          $ref: '#/definitions/cove_backend_internal_marketplace.Option'
+        type: array
+      pattern:
+        description: Pattern is a Go regular expression a string must match entirely.
+        type: string
+      required:
+        type: boolean
+      secret:
+        type: boolean
+      type:
+        type: string
+      value: {}
+    type: object
   internal_api.BotPageResponse:
     properties:
       can_create:
@@ -620,10 +984,22 @@ definitions:
         type: string
       install_count:
         type: integer
+      marketplace_id:
+        description: MarketplaceID and MarketplaceVersion are set on a bot installed
+          from the Bot Marketplace (clients show a "Marketplace" tag).
+        type: string
+      marketplace_version:
+        type: string
       online:
         description: Online is true while the bot has an open gateway connection.
         type: boolean
       owner_id:
+        type: string
+      package_id:
+        description: PackageID and PackageVersion are set on a bot installed from
+          an uploaded package (.covebot).
+        type: string
+      package_version:
         type: string
       parent_bot_id:
         description: ParentBotID and ParentUsername are set on a sub-bot (a bot created
@@ -648,6 +1024,18 @@ definitions:
     properties:
       token:
         type: string
+    type: object
+  internal_api.BotUploadsInfo:
+    properties:
+      code_enabled:
+        description: 'CodeEnabled is bots.uploads.code_enabled: packages with code
+          may be installed, by the owner only.'
+        example: true
+        type: boolean
+      max_package_mb:
+        description: MaxPackageMB is the largest .covebot file accepted.
+        example: 8
+        type: integer
     type: object
   internal_api.CaptchaChallengeResponse:
     properties:
@@ -981,6 +1369,38 @@ definitions:
         type: integer
       bots.rate_limit_rps:
         type: integer
+      bots.uploads.code_enabled:
+        type: boolean
+      bots.uploads.default_call_ms:
+        type: integer
+      bots.uploads.default_calls_per_minute:
+        type: integer
+      bots.uploads.default_cpu_sec_per_minute:
+        type: integer
+      bots.uploads.default_memory_mb:
+        type: integer
+      bots.uploads.default_storage_kb:
+        type: integer
+      bots.uploads.enabled:
+        type: boolean
+      bots.uploads.max_call_ms:
+        type: integer
+      bots.uploads.max_calls_per_minute:
+        type: integer
+      bots.uploads.max_cpu_sec_per_minute:
+        type: integer
+      bots.uploads.max_installed:
+        type: integer
+      bots.uploads.max_memory_mb:
+        type: integer
+      bots.uploads.max_package_mb:
+        type: integer
+      bots.uploads.max_storage_kb:
+        type: integer
+      bots.uploads.public_key:
+        type: string
+      bots.uploads.require_signature:
+        type: boolean
       bots.webhook_allow_private:
         type: boolean
       captcha.difficulty:
@@ -1025,6 +1445,14 @@ definitions:
         enum:
         - allowlist
         - open
+        type: string
+      marketplace.enabled:
+        type: boolean
+      marketplace.public_key:
+        type: string
+      marketplace.require_signature:
+        type: boolean
+      marketplace.url:
         type: string
       packs.max_packs_per_user:
         type: integer
@@ -1081,6 +1509,8 @@ definitions:
         type: string
       voice.public_ip:
         type: string
+      whisper.enabled:
+        type: boolean
     type: object
   internal_api.ConfigSettingResponse:
     properties:
@@ -1719,6 +2149,164 @@ definitions:
         example: alice
         type: string
     type: object
+  internal_api.MarketplaceCommand:
+    properties:
+      description:
+        type: string
+      name:
+        type: string
+    type: object
+  internal_api.MarketplaceConfigRequest:
+    properties:
+      config:
+        additionalProperties: {}
+        type: object
+    type: object
+  internal_api.MarketplaceInstallRef:
+    properties:
+      bot_id:
+        type: string
+      update_available:
+        type: boolean
+      username:
+        type: string
+      version:
+        type: string
+    type: object
+  internal_api.MarketplaceInstallRequest:
+    properties:
+      config:
+        additionalProperties: {}
+        description: Config holds the settings; anything left out takes the catalog's
+          default.
+        type: object
+      id:
+        type: string
+      username:
+        description: Username overrides the suggested bot username.
+        type: string
+    type: object
+  internal_api.MarketplaceInstalledItem:
+    properties:
+      avatar_url:
+        type: string
+      bot_id:
+        type: string
+      channels:
+        description: Channels are the chats the bot has been added to.
+        items:
+          type: string
+        type: array
+      config:
+        additionalProperties: {}
+        type: object
+      config_schema:
+        description: ConfigSchema is the schema of the installed version, which Config
+          is validated against.
+        items:
+          $ref: '#/definitions/cove_backend_internal_marketplace.Field'
+        type: array
+      installed_at:
+        type: string
+      kind:
+        type: string
+      latest_version:
+        type: string
+      marketplace_id:
+        type: string
+      name:
+        type: string
+      translations:
+        additionalProperties:
+          $ref: '#/definitions/cove_backend_internal_marketplace.Translation'
+        description: Translations come from the catalog entry when it is still listed.
+        type: object
+      update_available:
+        type: boolean
+      username:
+        type: string
+      version:
+        type: string
+    type: object
+  internal_api.MarketplaceInstalledListResponse:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/internal_api.MarketplaceInstalledItem'
+        type: array
+    type: object
+  internal_api.MarketplaceItem:
+    properties:
+      author:
+        type: string
+      avatar_url:
+        type: string
+      category:
+        type: string
+      commands:
+        items:
+          $ref: '#/definitions/internal_api.MarketplaceCommand'
+        type: array
+      compatible:
+        description: Compatible is false when this server is older than min_server_version.
+        type: boolean
+      config:
+        items:
+          $ref: '#/definitions/cove_backend_internal_marketplace.Field'
+        type: array
+      id:
+        type: string
+      installs:
+        items:
+          $ref: '#/definitions/internal_api.MarketplaceInstallRef'
+        type: array
+      kind:
+        type: string
+      long:
+        type: string
+      min_server_version:
+        type: string
+      name:
+        type: string
+      short:
+        type: string
+      translations:
+        additionalProperties:
+          $ref: '#/definitions/cove_backend_internal_marketplace.Translation'
+        type: object
+      username:
+        type: string
+      version:
+        type: string
+    type: object
+  internal_api.MarketplaceListResponse:
+    properties:
+      categories:
+        items:
+          type: string
+        type: array
+      enabled:
+        description: Enabled is marketplace.enabled; when false Items is empty.
+        type: boolean
+      error:
+        type: string
+      fetched_at:
+        type: string
+      items:
+        items:
+          $ref: '#/definitions/internal_api.MarketplaceItem'
+        type: array
+      server_version:
+        type: string
+      signed:
+        type: boolean
+      source:
+        description: |-
+          Source is "remote", "stale" (the last good fetch, a refresh failed) or "builtin" (the list shipped with the
+          server). Error is the reason the remote catalog was not used: fetch_failed, bad_signature, no_public_key,
+          invalid_catalog or unsigned.
+        type: string
+    type: object
   internal_api.MentionIDsResponse:
     properties:
       items:
@@ -2271,6 +2859,12 @@ definitions:
     type: object
   internal_api.ServerInfoResponse:
     properties:
+      bot_uploads:
+        allOf:
+        - $ref: '#/definitions/internal_api.BotUploadsInfo'
+        description: |-
+          BotUploads says whether admins can upload bot packages (.covebot) here. Present only while the Bot API and
+          bots.uploads.enabled are on; clients hide the upload screens without it. Additive.
       captcha_required:
         description: |-
           CaptchaRequired is true when sign-up needs a solved proof-of-work challenge (GET /api/captcha/challenge).
@@ -2315,15 +2909,15 @@ definitions:
         example: 100
         type: integer
       max_video_duration_sec:
-        description: 'MaxVideoDurationSec is the longest video message in seconds
-          (config [server] max_video_duration_sec). Additive: clients of older servers
-          fall back to 60.'
+        description: |-
+          MaxVideoDurationSec is the longest video message in seconds (config [server] max_video_duration_sec). Additive:
+          clients of older servers fall back to 60.
         example: 60
         type: integer
       max_video_size_mb:
-        description: 'MaxVideoSizeMB is the largest video message the server accepts,
-          in MiB (config [server] max_video_size_mb). Clients stop recording and refuse
-          to send above it. Additive: clients of older servers fall back to 50.'
+        description: |-
+          MaxVideoSizeMB is the largest video message the server accepts, in MiB (config [server] max_video_size_mb). Clients
+          stop recording and refuse to send above it. Additive: clients of older servers fall back to 50.
         example: 50
         type: integer
       needs_owner:
@@ -3119,6 +3713,289 @@ paths:
       summary: Download an encrypted backup
       tags:
       - admin
+  /api/admin/bot-packages:
+    get:
+      description: |-
+        The bots installed from uploaded packages (.covebot) with their approved permissions, limits, settings
+        (secret values are never returned) and usage, plus what this server's policy allows.
+        **Access:** Server Admin.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_api.BotPackageListResponse'
+      security:
+      - BearerAuth: []
+      summary: List uploaded bots
+      tags:
+      - bot-packages
+    post:
+      consumes:
+      - multipart/form-data
+      description: |-
+        Multipart upload: `file` (the .covebot) and `approval` (JSON: `package_sha256`, `permissions` exactly as
+        requested, `settings`, `channels`, `username`). Creates the bot account (owned by the caller), stores the
+        package, seals the settings and adds the bot to the chosen group chats. A package with code needs the
+        server owner and `bots.uploads.code_enabled`. 201 with the new bot.
+        **Access:** Server Admin (rules only) or Owner (code).
+      parameters:
+      - description: The .covebot file
+        in: formData
+        name: file
+        required: true
+        type: file
+      - description: Approval JSON
+        in: formData
+        name: approval
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/internal_api.BotPackageItem'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Install an uploaded bot
+      tags:
+      - bot-packages
+  /api/admin/bot-packages/{id}:
+    delete:
+      description: |-
+        Deletes the bot account with its installs in chats, its stored values, timers, log, settings, avatar and
+        code. Messages it sent stay in the history.
+        **Access:** Server Admin.
+      parameters:
+      - description: Bot ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_api.StatusResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Remove an uploaded bot
+      tags:
+      - bot-packages
+    get:
+      description: '**Access:** Server Admin.'
+      parameters:
+      - description: Bot ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_api.BotPackageItem'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: One uploaded bot
+      tags:
+      - bot-packages
+    patch:
+      consumes:
+      - application/json
+      description: |-
+        Switching a bot off, and removing it, is allowed to every server admin. Switching a code bot on and
+        changing its settings need the owner.
+        **Access:** Server Admin; Owner for code bots.
+      parameters:
+      - description: Bot ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Changes
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_api.BotPackagePatchRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_api.BotPackageItem'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Switch an uploaded bot on or off, or change its settings
+      tags:
+      - bot-packages
+  /api/admin/bot-packages/{id}/logs:
+    get:
+      description: |-
+        What the bot wrote with the log call, plus what the server recorded about it (crashes, timeouts,
+        budget limits, switching off). Newest first, at most 300 lines are kept.
+        **Access:** Server Admin.
+      parameters:
+      - description: Bot ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Lines (1-300, default 100)
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_api.BotPackageLogsResponse'
+      security:
+      - BearerAuth: []
+      summary: A bot's log
+      tags:
+      - bot-packages
+  /api/admin/bot-packages/{id}/update:
+    post:
+      consumes:
+      - multipart/form-data
+      description: |-
+        Multipart upload: `file` (a package with the same id and a higher version) and `approval` (JSON). When
+        the new version asks for permissions the approved set does not cover, the request is refused with 409
+        `bot_package_permissions_changed` and the difference in `details`; send it again with `permissions` set to
+        exactly what the package asks for to approve it. Settings keep their values; new required settings need
+        a value in `settings`. The code, the avatar and the commands are replaced.
+        **Access:** Server Admin (rules only) or Owner (code).
+      parameters:
+      - description: Bot ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: The new .covebot file
+        in: formData
+        name: file
+        required: true
+        type: file
+      - description: Approval JSON
+        in: formData
+        name: approval
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_api.BotPackageItem'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Update an uploaded bot to a new version
+      tags:
+      - bot-packages
+  /api/admin/bot-packages/inspect:
+    post:
+      consumes:
+      - multipart/form-data
+      description: |-
+        Multipart upload (`file`). Validates the package completely (zip structure, sizes, manifest, rules,
+        code, checksums, signature) and returns what it asks for. Nothing is stored.
+        **Access:** Server Admin.
+      parameters:
+      - description: The .covebot file
+        in: formData
+        name: file
+        required: true
+        type: file
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_api.BotPackageInspectResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Check an uploaded package
+      tags:
+      - bot-packages
+  /api/admin/bot-packages/manifest-schema:
+    get:
+      description: |-
+        The JSON Schema (draft 2020-12) of manifest.json, for bot authors' editors and CI.
+        **Access:** Server Admin.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: The manifest JSON Schema
+      tags:
+      - bot-packages
   /api/admin/config:
     get:
       description: |-
@@ -3593,6 +4470,216 @@ paths:
       summary: Revoke an invitation code
       tags:
       - admin
+  /api/admin/marketplace:
+    get:
+      description: |-
+        The catalog of ready-made bots, fetched from `marketplace.url` and cached for an hour. When the site cannot
+        be reached the last good copy (`source: stale`) or the list built into the server (`source: builtin`) is
+        shown with the reason in `error`. `refresh=1` fetches again. Each item lists this server's installs of it.
+        **Access:** Server Admin.
+      parameters:
+      - description: Fetch the catalog again now
+        in: query
+        name: refresh
+        type: boolean
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_api.MarketplaceListResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Browse the Bot Marketplace
+      tags:
+      - marketplace
+  /api/admin/marketplace/install:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        Creates a bot account owned by the caller from a catalog entry, with the given settings (validated against
+        the entry's settings schema). The bot has no token: the server runs it. Add it to a chat from the chat's Bots
+        settings, like any bot. Refused with 409 when this server is older than the entry's `min_server_version`.
+        **Access:** Server Admin.
+      parameters:
+      - description: Install
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_api.MarketplaceInstallRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/internal_api.MarketplaceInstalledItem'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Install a bot from the marketplace
+      tags:
+      - marketplace
+  /api/admin/marketplace/installed:
+    get:
+      description: |-
+        Each with its settings, its settings schema, the chats it was added to and whether a newer version is listed.
+        **Access:** Server Admin.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_api.MarketplaceInstalledListResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: List the marketplace bots of this server
+      tags:
+      - marketplace
+  /api/admin/marketplace/installed/{id}:
+    delete:
+      description: |-
+        Deletes the bot account with its installs in chats and its settings. Messages it sent stay in the history.
+        **Access:** Server Admin.
+      parameters:
+      - description: Bot ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_api.StatusResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Remove a marketplace bot
+      tags:
+      - marketplace
+    patch:
+      consumes:
+      - application/json
+      description: |-
+        Merges `config` into the bot's settings and validates the result against the schema of the installed version.
+        **Access:** Server Admin.
+      parameters:
+      - description: Bot ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Settings
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_api.MarketplaceConfigRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_api.MarketplaceInstalledItem'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Change the settings of a marketplace bot
+      tags:
+      - marketplace
+  /api/admin/marketplace/installed/{id}/update:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        Replaces the bot's definition with the listed newer version, keeping its settings (new settings take their
+        defaults or the values in `config`). 409 when no newer version is listed, when the server is too old for it,
+        or when the kind changed.
+        **Access:** Server Admin.
+      parameters:
+      - description: Bot ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Values for settings new in the update
+        in: body
+        name: body
+        schema:
+          $ref: '#/definitions/internal_api.MarketplaceConfigRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_api.MarketplaceInstalledItem'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Update a marketplace bot to the newest catalog version
+      tags:
+      - marketplace
   /api/admin/notices:
     post:
       consumes:

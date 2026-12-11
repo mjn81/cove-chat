@@ -76,7 +76,9 @@ export type Capability =
 	| 'stickers'
 	| 'animated_emoji'
 	| 'bots'
-	| 'federation';
+	| 'federation'
+	| 'bot_uploads'
+	| 'bot_code';
 
 /** Payload of {@link CLIENT_OUTDATED_EVENT}. */
 export interface ClientOutdatedDetail {

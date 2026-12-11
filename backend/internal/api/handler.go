@@ -15,6 +15,7 @@ import (
 	"cove/backend/internal/federation"
 	"cove/backend/internal/geoip"
 	"cove/backend/internal/gifs"
+	"cove/backend/internal/botrt"
 	"cove/backend/internal/marketplace"
 	"cove/backend/internal/middleware"
 	"cove/backend/internal/models"
@@ -133,6 +134,10 @@ type Handler struct {
 	// settings (tests inject one with a fake clock and HTTP client).
 	Marketplace *marketplace.Source
 
+	// BotRT runs the code bots of uploaded packages (docs/design/bot-packages.md). Nil makes the upload endpoints
+	// answer 503 for packages with code; packages with rules only still work.
+	BotRT *botrt.Manager
+
 	// Federation talks to other servers. Nil (older tests) means federation is off.
 	Federation *federation.Service
 
@@ -206,6 +211,18 @@ func NewRouter(h *Handler, globalRPS, authRPS float64) http.Handler {
 	mux.Handle("PATCH /api/admin/marketplace/installed/{id}", protectAdmin(h.MarketplaceConfigure))
 	mux.Handle("POST /api/admin/marketplace/installed/{id}/update", protectAdmin(h.MarketplaceUpdate))
 	mux.Handle("DELETE /api/admin/marketplace/installed/{id}", protectAdmin(h.MarketplaceUninstall))
+
+	// Uploaded bot packages (docs/design/bot-packages.md). Everything needs a server admin; packages with code are
+	// further restricted to the owner inside the handlers.
+	mux.Handle("GET /api/admin/bot-packages", protectAdmin(h.BotPackageList))
+	mux.Handle("GET /api/admin/bot-packages/manifest-schema", protectAdmin(h.BotPackageSchema))
+	mux.Handle("POST /api/admin/bot-packages/inspect", protectAdmin(h.BotPackageInspect))
+	mux.Handle("POST /api/admin/bot-packages", protectAdmin(h.BotPackageInstall))
+	mux.Handle("GET /api/admin/bot-packages/{id}", protectAdmin(h.BotPackageGet))
+	mux.Handle("PATCH /api/admin/bot-packages/{id}", protectAdmin(h.BotPackagePatch))
+	mux.Handle("POST /api/admin/bot-packages/{id}/update", protectAdmin(h.BotPackageUpdate))
+	mux.Handle("GET /api/admin/bot-packages/{id}/logs", protectAdmin(h.BotPackageLogs))
+	mux.Handle("DELETE /api/admin/bot-packages/{id}", protectAdmin(h.BotPackageUninstall))
 	// Emoji packs and stickers (docs/packs-api.md). Admin management first; the catch-all below stays last.
 	mux.Handle("GET /api/admin/packs", protectAdmin(h.AdminListPacks))
 	mux.Handle("POST /api/admin/packs", protectAdmin(h.AdminCreatePack))

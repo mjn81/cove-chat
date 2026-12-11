@@ -332,6 +332,27 @@ mode = "open"
 # webhook_allow_private = false # true lets webhooks reach private networks (owner only; off prevents server-side request forgery)
 # rate_limit_rps = 25           # requests per second per bot token
 
+# Uploaded bots (docs/design/bot-packages.md): server admins upload .covebot packages in the admin panel. A package may
+# carry declarative rules (admins can install those) and WebAssembly code, which runs in a sandbox and can only be
+# installed by the owner. Every key can be changed live from the admin panel; the keys marked owner only need the owner.
+[bots.uploads]
+# enabled = true                # false: no package can be inspected, installed or updated (installed bots keep their data but stop)
+# code_enabled = true           # owner only. false: packages with code are refused
+# require_signature = false     # owner only. true refuses a package without a valid signature
+# public_key = ""               # owner only. ed25519 public key (base64) packages are verified with; see `covebot keygen`
+# max_package_mb = 8            # largest .covebot file
+# max_installed = 20            # uploaded bots on this server
+# default_call_ms = 1000        # wall-clock limit of one event handler when the package asks for none
+# max_call_ms = 10000           # owner only. The most any package may ask for
+# default_memory_mb = 32
+# max_memory_mb = 128           # owner only
+# default_calls_per_minute = 120
+# max_calls_per_minute = 600    # owner only
+# default_cpu_sec_per_minute = 10
+# max_cpu_sec_per_minute = 30   # owner only
+# default_storage_kb = 1024
+# max_storage_kb = 10240        # owner only
+
 # Bot Marketplace (docs/marketplace.md): ready-made bots server admins add from the admin panel. They run inside the
 # server from a declarative definition; no code is downloaded or executed. Every key can be changed live from the admin
 # panel; the address and signature keys are owner only.
