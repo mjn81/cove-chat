@@ -6,6 +6,8 @@ set -euo pipefail
 instance="${1:?usage: deploy.sh <demo|staging> <tag>}"
 tag="${2:?usage: deploy.sh <demo|staging> <tag>}"
 cd "$(dirname "$0")"
+# shellcheck source=lib/last-good.sh source-path=SCRIPTDIR
+. lib/last-good.sh
 
 dir="instances/$instance"
 [ -f "$dir/.env" ] || { echo "missing ops/$dir/.env (copy .env.example and fill it in)"; exit 1; }
@@ -32,32 +34,11 @@ healthy() {
   return 1
 }
 
-# Start the previous deploy again. $previous is "repo/name:tag" (current format) or just "tag" (written before the
-# images were renamed from cove-server/cove-webclient to covechat-server/covechat-webclient: only the old names have
-# that tag on this machine, unless the instance's .env picks its own images).
+# Start the previous deploy again, with the tag and images read by lib/last-good.sh (the same reader reset-demo.sh uses).
 rollback() {
-  local server_ref web_ref server_image web_image rtag
-  server_ref="$previous"
-  web_ref="$(sed -n 2p "$last_good_file" 2>/dev/null || true)"
-  case "$server_ref" in
-    */*:*)
-      rtag="${server_ref##*:}"
-      server_image="${server_ref%:*}"
-      web_image=""
-      [ -n "$web_ref" ] && web_image="${web_ref%:*}"
-      ;;
-    *)
-      rtag="$server_ref"
-      server_image=""
-      web_image=""
-      if [ -z "${SERVER_IMAGE:-}" ] && ! grep -q '^SERVER_IMAGE=' "$dir/.env"; then server_image="ghcr.io/cove-suite/cove-server"; fi
-      if [ -z "${WEB_IMAGE:-}" ] && ! grep -q '^WEB_IMAGE=' "$dir/.env"; then web_image="ghcr.io/cove-suite/cove-webclient"; fi
-      ;;
-  esac
-  # Only set what is known; an empty value would hide the default of docker-compose.yml.
-  local env_args=("TAG=$rtag")
-  [ -n "$server_image" ] && env_args+=("SERVER_IMAGE=$server_image")
-  [ -n "$web_image" ] && env_args+=("WEB_IMAGE=$web_image")
+  local kv env_args=()
+  last_good_parse "$last_good_file" "$dir/.env" || return 1
+  while IFS= read -r kv; do env_args+=("$kv"); done < <(last_good_env_args)
   env "${env_args[@]}" docker compose --env-file "$dir/.env" -f docker-compose.yml "${override[@]}" up -d --remove-orphans
 }
 
