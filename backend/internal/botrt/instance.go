@@ -161,10 +161,9 @@ func NewInstance(ctx context.Context, cfg InstanceConfig) (*Instance, error) {
 	} else {
 		mcfg = mcfg.WithStartFunctions()
 	}
-	timeout := cfg.InitTimeout
-	if timeout <= 0 {
-		timeout = 5 * time.Second
-	}
+	// Starting a module (the Go runtime inside it initialises) can be slow on a busy or cold machine, and the
+	// bot's per-event limit is far too small for it, so starting gets at least this much.
+	timeout := max(cfg.InitTimeout, 10*time.Second)
 	ictx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 	cfg.State.ctx = ictx

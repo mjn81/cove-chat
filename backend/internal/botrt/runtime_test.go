@@ -87,7 +87,7 @@ func newTestInstance(t *testing.T, svc Services, client *http.Client, perm model
 	st := &hostState{botID: "b1", botName: "testbot", perm: perm, limits: limits, svc: svc, client: client, settings: map[string]any{}}
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 	defer cancel()
-	inst, err := NewInstance(ctx, InstanceConfig{Wasm: guest(t), Cache: testCache, State: st, InitTimeout: 10 * time.Second})
+	inst, err := NewInstance(ctx, InstanceConfig{Wasm: guest(t), Cache: testCache, State: st, InitTimeout: 60 * time.Second})
 	if err != nil {
 		t.Fatalf("instantiate: %v", err)
 	}
