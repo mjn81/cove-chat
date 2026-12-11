@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEMO_SERVER_URL, findReachableServer, serverUrlCandidates } from './server-url';
+import { DEMO_SERVER_URL, OFFICIAL_SERVER_URL, findReachableServer, serverUrlCandidates } from './server-url';
 
 describe('serverUrlCandidates', () => {
 	it('tries https first for a bare public domain, then http', () => {
@@ -39,6 +39,10 @@ describe('serverUrlCandidates', () => {
 
 	it('exposes the public demo address', () => {
 		expect(DEMO_SERVER_URL).toBe('https://demo.covechat.dev');
+	});
+
+	it('exposes the official server address', () => {
+		expect(OFFICIAL_SERVER_URL).toBe('https://chat.covechat.dev');
 	});
 });
 

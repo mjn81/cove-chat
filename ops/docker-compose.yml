@@ -1,4 +1,4 @@
-# One Cove instance (demo or staging). Run through ops/deploy.sh, which sets INSTANCE and TAG.
+# One Cove instance (demo, staging or official). Run through ops/deploy.sh, which sets INSTANCE and TAG.
 # Both services join the existing nginx-proxy-manager network so HTTPS terminates there; only the
 # media ports (UDP) are published on the host. No secrets in this file: they live in instances/<name>/.env.
 name: cove-${INSTANCE}
@@ -11,11 +11,21 @@ services:
     environment:
       COVE_MASTER_PASSWORD: ${COVE_MASTER_PASSWORD:?set COVE_MASTER_PASSWORD in instances/${INSTANCE}/.env}
       COVE_CONFIG: /app/config.toml
+      # Optional secrets from instances/<name>/.env. Empty means "not set": the server then ignores them.
+      COVE_GIFS_API_KEY: ${COVE_GIFS_API_KEY:-}
+      COVE_TURNSTILE_SECRET_KEY: ${COVE_TURNSTILE_SECRET_KEY:-}
+      COVE_S3_ENDPOINT: ${COVE_S3_ENDPOINT:-}
+      COVE_S3_BUCKET: ${COVE_S3_BUCKET:-}
+      COVE_S3_REGION: ${COVE_S3_REGION:-}
+      COVE_S3_ACCESS_KEY: ${COVE_S3_ACCESS_KEY:-}
+      COVE_S3_SECRET_KEY: ${COVE_S3_SECRET_KEY:-}
     volumes:
       - ./instances/${INSTANCE}/config.toml:/app/config.toml
       - cove-data:/app/data
     ports:
-      - "${TURN_PORT:-3478}:3478/udp"
+      # The embedded TURN server listens on the same port inside the container (embedded_turn_port in config.toml),
+      # because clients are told that port. Every instance on the box needs its own.
+      - "${TURN_PORT:-3478}:${TURN_PORT:-3478}/udp"
       - "${MEDIA_PORT_MIN}-${MEDIA_PORT_MAX}:${MEDIA_PORT_MIN}-${MEDIA_PORT_MAX}/udp"
     networks: [proxy-network]
     mem_limit: ${SERVER_MEM:-768m}
@@ -42,9 +52,20 @@ services:
     networks: [proxy-network]
     mem_limit: ${WEB_MEM:-128m}
     cpus: ${WEB_CPUS:-0.25}
+    pids_limit: 128
     security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:80/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
 
 volumes:
+  # Named volume cove-<instance>_cove-data. No script removes it for a protected instance (ops/lib/protect.sh).
   cove-data:
 
 networks:

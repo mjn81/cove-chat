@@ -131,6 +131,7 @@ export const ar: Dict = {
     verify: 'تحقق عبر SHA256SUMS',
     pageTitle: 'احصل على Cove',
     pageLead: 'إصدارات الخادم وتطبيقات سطح المكتب وعميل أندرويد. كلها مع مجاميع تحقق.',
+    officialLead: 'تريد فقط المحادثة؟ استخدم الخادم الرسمي:',
     metaServer: 'لينكس وويندوز وmacOS · صورة Docker',
     metaDesktop: 'ويندوز وmacOS ولينكس',
     metaMobile: 'أندرويد · iOS في خارطة الطريق',

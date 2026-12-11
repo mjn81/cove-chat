@@ -5,6 +5,14 @@ description: Point the Cove desktop and Android apps (or the web client) at your
 
 Every Cove client asks for a **server address** on first launch. This page explains what to type, how the apps check it, and what your server and proxy must provide so that just a domain name is enough.
 
+## Use the official server
+
+Just want to chat, without running a server? Use the official Cove server at **`chat.covechat.dev`**. It is open to everyone, keeps your messages (it is never reset), and supports calls, files, bots and federation.
+
+- Desktop and web: on the server screen press **Use the official server**, or type `chat.covechat.dev`.
+- Android: type `chat.covechat.dev` and press **Connect**.
+- Open the web client directly at [chat.covechat.dev](https://chat.covechat.dev).
+
 ## Try the public demo
 
 Want to look around before installing a server? Use the demo at **`demo.covechat.dev`**.

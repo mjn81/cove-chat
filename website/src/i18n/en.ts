@@ -129,6 +129,7 @@ export const en = {
     verify: 'Verify with SHA256SUMS',
     pageTitle: 'Get Cove',
     pageLead: 'Server builds, desktop apps and the Android client. All with checksums.',
+    officialLead: 'Just want to chat? Use the official server:',
     metaServer: 'Linux, Windows, macOS · Docker image',
     metaDesktop: 'Windows, macOS, Linux',
     metaMobile: 'Android · iOS on the roadmap',

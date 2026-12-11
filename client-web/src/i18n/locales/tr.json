@@ -1676,6 +1676,8 @@
 		"connect": "Bağlan",
 		"connected": "Başarıyla bağlanıldı!",
 		"failed": "Sunucuya bağlanılamadı. Adresi kontrol edip tekrar deneyin.",
+		"officialHint": "Kendi sunucunuz yok mu?",
+		"useOfficial": "Resmi sunucuyu kullan (chat.covechat.dev)",
 		"demoHint": "Sadece etrafa mı bakmak istiyorsunuz?",
 		"useDemo": "Herkese açık demo sunucusunu kullan",
 		"demoNote": "Demo her gece sıfırlanır. Gizli hiçbir şey girmeyin.",
