@@ -3,6 +3,8 @@
 # Run from cron on the server (see ops/README.md). Needs ops/instances/demo/.env and a deployed demo.
 set -euo pipefail
 cd "$(dirname "$0")"
+# shellcheck source=lib/last-good.sh source-path=SCRIPTDIR
+. lib/last-good.sh
 
 dir="instances/demo"
 # The .env file exists only on the server, so shellcheck cannot follow it.
@@ -10,14 +12,23 @@ set -a
 # shellcheck disable=SC1091
 . "$dir/.env"
 set +a
-tag="$(cat "$dir/.last-good")"
-export INSTANCE=demo TAG="$tag"
+export INSTANCE=demo
+# Same reading of .last-good as deploy.sh (full image references, or a bare tag on older servers).
+last_good_parse "$dir/.last-good" "$dir/.env" || { echo "cannot read $dir/.last-good; demo left running"; exit 1; }
+tag="$LG_TAG"
+export TAG="$LG_TAG"
+[ -n "$LG_SERVER_IMAGE" ] && export SERVER_IMAGE="$LG_SERVER_IMAGE"
+[ -n "$LG_WEB_IMAGE" ] && export WEB_IMAGE="$LG_WEB_IMAGE"
 # Server-local overrides (raised memory/CPU caps, extra mounts) live in docker-compose.override.yml, which the
 # release sync never ships or deletes. Caps can also be set per instance in instances/<name>/.env
 # (SERVER_MEM, SERVER_CPUS, WEB_MEM, WEB_CPUS). Neither is ever reset by a deploy.
 override=()
 [ -f docker-compose.override.yml ] && override=(-f docker-compose.override.yml)
 compose() { docker compose --env-file "$dir/.env" -f docker-compose.yml "${override[@]}" "$@"; }
+
+# Resolve and fetch the images before anything is taken down: if this fails, the demo keeps running.
+compose config -q || { echo "compose config failed; demo left running"; exit 1; }
+compose pull || { echo "image pull failed; demo left running"; exit 1; }
 
 compose down --volumes
 compose up -d

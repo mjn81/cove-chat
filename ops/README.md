@@ -48,7 +48,7 @@ The demo wipes itself at 03:30 server time and recreates the owner and a `welcom
 
 ## Rollback and inspection
 
-- A failed deploy rolls back to the last healthy tag by itself (`instances/<name>/.last-good`).
+- A failed deploy rolls back to the last healthy images by itself (`instances/<name>/.last-good`, read by `lib/last-good.sh`, which `deploy.sh` and `reset-demo.sh` both use).
 - Manual rollback: `~/cove-ops/deploy.sh demo <older-tag>`.
 - Logs: `docker logs --tail 100 cove-demo-server`. Resource use: `docker stats --no-stream cove-demo-server cove-demo-web`.
 - Weekly cleanup of unused images (Cove only keeps what it needs): `docker image prune -af --filter "until=168h"` is safe here only if the other projects' images are all in use; check `docker ps -a` first.
