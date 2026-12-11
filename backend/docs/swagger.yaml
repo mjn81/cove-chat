@@ -367,6 +367,7 @@ definitions:
     type: object
   cove_backend_internal_models.MessageType:
     enum:
+    - bot
     - text
     - file
     - voice
@@ -374,9 +375,9 @@ definitions:
     - invite
     - sticker
     - poll
-    - bot
     type: string
     x-enum-varnames:
+    - MessageTypeBot
     - MessageTypeText
     - MessageTypeFile
     - MessageTypeVoice
@@ -384,7 +385,6 @@ definitions:
     - MessageTypeInvite
     - MessageTypeSticker
     - MessageTypePoll
-    - MessageTypeBot
   cove_backend_internal_models.PollSettings:
     properties:
       anonymous:
@@ -1016,6 +1016,13 @@ definitions:
       username:
         example: pingbot
         type: string
+      verified:
+        description: |-
+          Verified is true for an official bot (the badge); VerifiedSource says why: "marketplace", "signature" or "admin".
+          Only the server sets it.
+        type: boolean
+      verified_source:
+        type: string
       webhook_url:
         description: WebhookURL is only filled in for the owner and admins.
         type: string
@@ -1284,6 +1291,13 @@ definitions:
           type: boolean
         description: MemberSystem flags built-in system accounts (the server's Cove
           account) among the members.
+        type: object
+      member_verified:
+        additionalProperties:
+          type: boolean
+        description: |-
+          MemberVerified flags the verified (official) bots among the members: clients show the verified badge before the
+          BOT tag. Only the server sets it.
         type: object
       members:
         items:
@@ -2974,6 +2988,11 @@ definitions:
         example: Windows
         type: string
     type: object
+  internal_api.SetBotVerifiedRequest:
+    properties:
+      verified:
+        type: boolean
+    type: object
   internal_api.SetCommandsRequest:
     properties:
       commands:
@@ -3424,6 +3443,11 @@ definitions:
       username:
         example: alice
         type: string
+      verified:
+        description: |-
+          Verified marks an official bot: clients show the verified badge between the name and the BOT tag. Set by the
+          server only; never true for a person, a remote account or (unless an admin marked it) a sub-bot.
+        type: boolean
     type: object
   internal_api.VersionResponse:
     properties:
@@ -3996,6 +4020,47 @@ paths:
       summary: The manifest JSON Schema
       tags:
       - bot-packages
+  /api/admin/bots/{id}/verified:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        Shows or hides the verified badge next to a local bot's name. The decision is the admin's own: automatic
+        checks (marketplace updates, the start-up pass, package updates) do not overrule it afterwards. Written
+        to the audit log (`bot.verify` / `bot.unverify`); connected clients get a `bot_verified` event.
+        **Access:** Server Admin.
+      parameters:
+      - description: Bot ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Verified
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_api.SetBotVerifiedRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_api.BotResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Mark or unmark a bot as verified
+      tags:
+      - bots
   /api/admin/config:
     get:
       description: |-

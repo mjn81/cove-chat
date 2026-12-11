@@ -29,6 +29,7 @@ import { useVoiceStore } from '@/store/voiceStore';
 import { UserProfileModal } from '../UserProfileModal';
 import { getFileUrl } from '@/api/client';
 import { BotChatMenu } from '@/domains/bots/components/bot-chat-menu';
+import { VerifiedBadge } from '@/domains/bots/components/verified-badge';
 import { RemoteBadge, SharedBadge } from '@/domains/federation/components/remote-badge';
 import { otherServers } from '@/domains/federation/utils/federation';
 import { normalizeStatus } from '@/domains/users/utils/status';
@@ -161,8 +162,11 @@ export const ChatTopbar: React.FC<ChatTopbarProps> = ({
 									/>
 								</div>
 								<div className="flex flex-col min-w-0 pointer-events-none">
-									<div className="text-[15px] font-bold text-foreground leading-tight truncate">
-										<EmojiText text={getChannelDisplayName(liveChannel, currentUserId)} em={1.25} />
+									<div className="flex min-w-0 items-center gap-1.5">
+										<div className="min-w-0 truncate text-[15px] font-bold text-foreground leading-tight">
+											<EmojiText text={getChannelDisplayName(liveChannel, currentUserId)} em={1.25} />
+										</div>
+										{liveChannel.member_verified?.[otherMemberId] && <VerifiedBadge className="text-[15px]" />}
 									</div>
 									<div className="text-[12px] text-muted-foreground leading-tight mt-0.5 truncate">
 										{remoteDomain ? <RemoteBadge domain={remoteDomain} /> : dmSubtitle}

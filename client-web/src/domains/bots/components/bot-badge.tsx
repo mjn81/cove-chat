@@ -2,6 +2,8 @@ import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils';
 
+import { VerifiedBadge } from './verified-badge';
+
 interface BotViaProps {
 	/** Username of the parent bot. */
 	parent: string;
@@ -44,6 +46,8 @@ interface BotBadgeProps {
 	parent?: string;
 	/** Makes the "via @parent" label a link (to the parent bot's profile). */
 	onParentClick?: () => void;
+	/** An official bot: the verified badge goes right before the BOT tag. */
+	verified?: boolean;
 	/** Leaves the "via @parent" label out; the caller shows it with {@link BotVia} somewhere else (narrow lists). */
 	hideVia?: boolean;
 }
@@ -52,18 +56,26 @@ interface BotBadgeProps {
  * The BOT badge shown next to every bot name (messages, members, profile). Flat on purpose: only bot message
  * buttons and the action menu use the glass style. A sub-bot also gets "via @parent".
  */
-export function BotBadge({ className, parent, onParentClick, hideVia }: BotBadgeProps) {
+export function BotBadge({ className, parent, onParentClick, verified, hideVia }: BotBadgeProps) {
 	const { t } = useTranslation();
 	const showVia = Boolean(parent) && !hideVia;
-	const badge = (
+	const tag = (
 		<span
 			className={cn(
 				'inline-flex shrink-0 select-none items-center rounded-sm bg-primary px-1.5 text-[10px] font-bold uppercase leading-4 tracking-wide text-primary-foreground',
-				!showVia && className,
+				!verified && !showVia && className,
 			)}
 		>
 			{t('bots.badge')}
 		</span>
+	);
+	const badge = verified ? (
+		<span className={cn('inline-flex shrink-0 items-center gap-1', !showVia && className)}>
+			<VerifiedBadge />
+			{tag}
+		</span>
+	) : (
+		tag
 	);
 	if (!showVia || !parent) return badge;
 	return (

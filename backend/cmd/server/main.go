@@ -178,6 +178,14 @@ func main() {
 		} else if n > 0 {
 			logger.Infof("files: linked %d existing files to their messages", n)
 		}
+		// Bots installed from the marketplace before the verified badge existed get it when this server's catalog is
+		// the official one. A custom catalog URL never does, and an admin's own decision is kept.
+		officialCatalog := cfg.Marketplace.URL == "" || cfg.Marketplace.URL == marketplace.DefaultURL
+		if n, err := dataStore.BackfillVerifiedMarketplaceBots(officialCatalog); err != nil {
+			logger.Warnf("verified: could not mark marketplace bots: %v", err)
+		} else if n > 0 {
+			logger.Infof("verified: marked %d marketplace bot(s) from the official catalog as verified", n)
+		}
 		// Audit entries written before the hash chain existed are linked once, oldest first.
 		if n, err := dataStore.ChainAudit(); err != nil {
 			logger.Warnf("audit: could not chain existing entries: %v", err)

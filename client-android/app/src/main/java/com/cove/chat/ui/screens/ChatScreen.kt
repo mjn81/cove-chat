@@ -278,7 +278,7 @@ fun ChatScreen(
     var showSettings by remember { mutableStateOf(false) }
     var profileMention by remember { mutableStateOf<MentionMember?>(null) }
     val mentionMembers = remember(channel) {
-        channel?.let { ch -> ch.memberNames.map { (id, name) -> MentionMember(id, name, ch.memberAvatars[id], ch.memberBots[id] == true, ch.memberBotParents[id]) } }.orEmpty()
+        channel?.let { ch -> ch.memberNames.map { (id, name) -> MentionMember(id, name, ch.memberAvatars[id], ch.memberBots[id] == true, ch.memberBotParents[id], ch.memberVerified[id] == true) } }.orEmpty()
     }
     // Unread mentions of me, for the "next mention" button. Seeded when the chat opens (before the read receipt clears
     // the server counter), extended by live mentions; [mentionsSeeded] holds the receipt back until that is done.
@@ -1052,6 +1052,10 @@ fun ChatScreen(
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(title, color = c.textPrimary, fontSize = CoveType.body.fontSize, lineHeight = 1.2.em, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                        if (isDm && channel?.members?.firstOrNull { it != me }?.let { channel?.memberVerified?.get(it) } == true) {
+                            Spacer(Modifier.width(5.dp))
+                            com.cove.chat.ui.components.VerifiedBadgeIcon()
+                        }
                         if (remoteDomain != null) {
                             Spacer(Modifier.width(6.dp))
                             com.cove.chat.ui.components.RemoteBadge(remoteDomain)
@@ -1163,6 +1167,7 @@ fun ChatScreen(
                         author = nameOf(m.senderId),
                         isBot = channel?.memberBots?.get(m.senderId) == true,
                         botParent = channel?.memberBotParents?.get(m.senderId),
+                        botVerified = channel?.memberVerified?.get(m.senderId) == true,
                         remoteDomain = if (m.senderId != me) channel?.remoteDomainOf(m.senderId) else null,
                         deliveryDomain = if (m.senderId == me) sharedWith.takeIf { it.isNotEmpty() }?.joinToString(", ") else null,
                         botPendingId = botPending,
@@ -1663,6 +1668,8 @@ private fun MessageRow(
     isBot: Boolean,
     /** For a sub-bot: the username of the bot that created it ("via @parent"). */
     botParent: String? = null,
+    /** The author is an official (verified) bot: the verified badge goes before the BOT tag. */
+    botVerified: Boolean = false,
     /** The author's home server when they are on another one (federation badge next to the name). */
     remoteDomain: String?,
     /** The other server of this federated DM when the message is your own; null otherwise (no delivery UI). */
@@ -1913,7 +1920,7 @@ private fun MessageRow(
                                                     fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
                                                     style = androidx.compose.ui.text.TextStyle(textDirection = androidx.compose.ui.text.style.TextDirection.Content)
                                                 )
-                                                if (isBot) { Spacer(Modifier.width(6.dp)); com.cove.chat.ui.components.BotBadge(parent = botParent) }
+                                                if (isBot) { Spacer(Modifier.width(6.dp)); com.cove.chat.ui.components.BotBadge(parent = botParent, verified = botVerified) }
                                                 if (remoteDomain != null) { Spacer(Modifier.width(6.dp)); com.cove.chat.ui.components.RemoteBadge(remoteDomain) }
                                             }
                                             if (m.replyToId != null) {
@@ -2014,7 +2021,7 @@ private fun MessageRow(
                 if (showHeader) {
                     Row(verticalAlignment = Alignment.Bottom) {
                         Text(author, color = c.textPrimary, fontSize = CoveType.body.fontSize, fontWeight = FontWeight.Bold)
-                        if (isBot) { Spacer(Modifier.width(6.dp)); com.cove.chat.ui.components.BotBadge(Modifier.align(Alignment.CenterVertically), parent = botParent) }
+                        if (isBot) { Spacer(Modifier.width(6.dp)); com.cove.chat.ui.components.BotBadge(Modifier.align(Alignment.CenterVertically), parent = botParent, verified = botVerified) }
                         if (remoteDomain != null) { Spacer(Modifier.width(6.dp)); com.cove.chat.ui.components.RemoteBadge(remoteDomain, Modifier.align(Alignment.CenterVertically)) }
                         Spacer(Modifier.width(8.dp))
                         Text(com.cove.chat.ui.components.ltr(m.timeLabel()), color = c.textMuted, fontSize = CoveType.caption.fontSize)

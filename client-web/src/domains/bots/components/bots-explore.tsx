@@ -63,7 +63,7 @@ export function BotsExplore({ query, onOpened }: BotsExploreProps) {
 						<div className="min-w-0">
 							<div className="flex items-center gap-1.5 text-sm font-medium text-foreground">
 								<span className="truncate">{bot.username}</span>
-								<BotBadge parent={bot.parent_username} />
+								<BotBadge parent={bot.parent_username} verified={bot.verified} />
 							</div>
 							<div className="truncate text-xs text-muted-foreground">
 								{bot.description || t('bots.explore.no_description')}

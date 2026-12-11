@@ -118,6 +118,10 @@ type Package struct {
 	Signed bool
 	// SignaturePresent is true when the package carried a signature (verified or not).
 	SignaturePresent bool
+	// Official is true when the signature verified against one of Cove's own publisher keys
+	// (marketplace.OfficialPublicKeys), whatever key this server trusts. Only then does the bot get the verified
+	// badge; a package signed by any other key is merely Signed.
+	Official bool
 }
 
 // allowedExtra are optional documentation files (read, size checked, kept out of the install).
@@ -388,6 +392,10 @@ func verifyChecksums(pkg *Package, files map[string][]byte, opt Options) error {
 	}
 	pkg.Checksummed = true
 	if !hasSig {
+		return nil
+	}
+	if marketplace.VerifyOfficial(sums, sig) {
+		pkg.Official, pkg.Signed = true, true
 		return nil
 	}
 	if opt.PublicKey == nil {

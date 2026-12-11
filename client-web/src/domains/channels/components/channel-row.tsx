@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { IconArchive, IconArrowDown, IconArrowUp, IconBell, IconBellOff, IconMessageSquare, IconPin, IconPinOff, IconTrash, IconUnarchive, IconUser, IconVolume } from '@cove-suite/icons';
 
 import { Avatar, ChannelInitialsAvatar, SavedAvatar } from '@/components/Avatar';
-import { isSavedChannel } from '@/utils/channel';
+import { isDirectMessage, isSavedChannel } from '@/utils/channel';
+import { VerifiedBadge } from '@/domains/bots/components/verified-badge';
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuSub, ContextMenuSubContent, ContextMenuSubTrigger, ContextMenuTrigger, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, ROW_GAP_CLASS, ROW_TEXT_CLASS, CountBadge } from '@cove-suite/ui';
 import { StatusDot } from '@/domains/users/components/status-dot';
 import { RemoteBadge } from '@/domains/federation/components/remote-badge';
@@ -184,6 +185,7 @@ export const ChannelRow = memo(
 				<div className={cn('pointer-events-none select-none', ROW_TEXT_CLASS)}>
 					<div className="flex items-center gap-2">
 						<span className="truncate text-[14px] font-medium leading-5"><EmojiText text={display} em={1.25} /></span>
+						{isDirectMessage(ch) && ch.member_verified?.[otherMemberId] && <VerifiedBadge />}
 						{muted && (
 							<IconBellOff
 								className="h-3 w-3 shrink-0 text-muted-foreground/70"

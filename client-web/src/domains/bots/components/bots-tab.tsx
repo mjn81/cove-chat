@@ -34,7 +34,7 @@ function BotRow({ bot, onManage }: { bot: Bot; onManage: (bot: Bot) => void }) {
 			title={
 				<span className="flex items-center gap-2">
 					<span className="truncate">{bot.username}</span>
-					<BotBadge parent={bot.parent_username} />
+					<BotBadge parent={bot.parent_username} verified={bot.verified} />
 					{bot.marketplace_id && (
 						<span
 							title={t('bots.marketplace_title', { version: bot.marketplace_version })}

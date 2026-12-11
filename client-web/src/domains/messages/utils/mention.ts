@@ -5,6 +5,8 @@ export interface MentionMember {
 	username: string;
 	/** Bot accounts get the BOT badge in the picker. */
 	is_bot?: boolean;
+	/** Official bots get the verified badge before the BOT tag. */
+	verified?: boolean;
 	/** Set on a sub-bot: shown as "via @parent". */
 	parent_username?: string;
 }

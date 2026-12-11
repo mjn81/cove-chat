@@ -29,7 +29,7 @@ type User struct {
 	// ReadReceiptsOff is true when the person switched "Send read receipts" off (the default is on). They then neither
 	// share when they read a chat nor see when others did.
 	ReadReceiptsOff bool   `json:"read_receipts_off,omitempty"`
-	PublicKey           []byte `json:"pub_key"` // Reserved for future E2EE key exchange
+	PublicKey       []byte `json:"pub_key"` // Reserved for future E2EE key exchange
 	// ServerRole is the account's role on the server itself (not in a channel):
 	// "" (member), "admin" or "owner". It is only ever set by the server and is
 	// never read from a client payload.
@@ -49,6 +49,12 @@ type User struct {
 	OwnerID string `json:"owner_id,omitempty"`
 	// ParentBotID is set on a sub-bot: the id of the bot that created it (bots only).
 	ParentBotID string `json:"parent_bot_id,omitempty"`
+	// Verified marks an official bot (the badge next to its name). Only the server sets it: from the official
+	// marketplace catalog, from a package signed with an official Cove key, or by a server admin. VerifiedSource says
+	// which (VerifiedSource*); "admin" is the admin's own decision, kept in both directions, and automatic checks never
+	// overrule it. It is never read from a client or bot payload.
+	Verified       bool   `json:"verified,omitempty"`
+	VerifiedSource string `json:"verified_source,omitempty"`
 
 	// The fields below are only set on a remote account (Kind UserKindRemote): a local record standing for a user of
 	// another server, whose server is Domain. It has no password, cannot sign in and holds no server role.
@@ -81,6 +87,20 @@ func (u *User) ShownDomain() string {
 // IsVouched reports whether the account is a member of a third server as a channel's home describes them. Such a
 // record cannot be written to directly, invited or added: this server has never heard from them.
 func (u *User) IsVouched() bool { return u.IsRemote() && u.OriginDomain != "" }
+
+// Where a bot's verified badge came from (User.VerifiedSource).
+const (
+	VerifiedSourceMarketplace = "marketplace" // installed from the official catalog
+	VerifiedSourceSignature   = "signature"   // an uploaded package signed with an official Cove publisher key
+	VerifiedSourceAdmin       = "admin"       // marked (or unmarked) by a server admin
+)
+
+// IsVerifiedBot reports whether clients show the verified badge for the account: a local bot the server marked
+// verified. Nothing but an admin makes a sub-bot verified (it shows "via @parent" only); people and remote accounts
+// never are, so a remote server cannot vouch for its bots here.
+func (u *User) IsVerifiedBot() bool {
+	return u != nil && u.Kind == UserKindBot && u.Verified
+}
 
 // IsBot reports whether the account is a bot.
 func (u *User) IsBot() bool { return u != nil && u.Kind == UserKindBot }

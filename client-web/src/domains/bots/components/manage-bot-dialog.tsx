@@ -8,7 +8,8 @@ import { Button, Input, Switch, Textarea, FormField } from '@cove-suite/ui';
 import { ModalShell } from '@/components/modal-shell';
 import { SettingRow } from '@/components/setting-row';
 import { errorText } from '../hooks/use-bot-interaction';
-import { useDeleteBot, useRotateBotToken, useUpdateBot } from '../hooks/use-bots';
+import { useAuthStore } from '@/store/store';
+import { useDeleteBot, useRotateBotToken, useSetBotVerified, useUpdateBot } from '../hooks/use-bots';
 import type { Bot } from '../types/bots.types';
 import { deleteBotMessage } from '../utils/sub-bots';
 
@@ -25,6 +26,9 @@ export function ManageBotDialog({ bot, onClose, onSecret }: ManageBotDialogProps
 	const update = useUpdateBot();
 	const rotate = useRotateBotToken();
 	const remove = useDeleteBot();
+	const setVerified = useSetBotVerified();
+	const isServerAdmin = Boolean(useAuthStore((s) => s.user?.server_role));
+	const [verified, setVerifiedState] = useState(bot?.verified ?? false);
 	const [description, setDescription] = useState(bot?.description ?? '');
 	const [webhook, setWebhook] = useState(bot?.webhook_url ?? '');
 	const [isPublic, setPublic] = useState(bot?.public ?? false);
@@ -58,6 +62,18 @@ export function ManageBotDialog({ bot, onClose, onSecret }: ManageBotDialogProps
 			const res = await rotate.mutateAsync(bot.id);
 			onSecret({ token: res.token });
 		} catch (err) {
+			toast.error(errorText(err, t('apiErrors.bot_update_failed')));
+		}
+	};
+
+	// The badge is the server admin's own call and saves at once, apart from the form below.
+	const toggleVerified = async (next: boolean) => {
+		setVerifiedState(next);
+		try {
+			await setVerified.mutateAsync({ id: bot.id, verified: next });
+			toast.success(t(next ? 'bots.manage.verified_on' : 'bots.manage.verified_off'));
+		} catch (err) {
+			setVerifiedState(!next);
 			toast.error(errorText(err, t('apiErrors.bot_update_failed')));
 		}
 	};
@@ -103,6 +119,16 @@ export function ManageBotDialog({ bot, onClose, onSecret }: ManageBotDialogProps
 					<SettingRow title={t('bots.manage.enabled')}>
 						<Switch checked={enabled} onCheckedChange={setEnabled} aria-label={t('bots.manage.enabled')} />
 					</SettingRow>
+					{isServerAdmin && (
+						<SettingRow title={t('bots.manage.verified')} description={t('bots.manage.verified_desc')}>
+							<Switch
+								checked={verified}
+								onCheckedChange={toggleVerified}
+								disabled={setVerified.isPending}
+								aria-label={t('bots.manage.verified')}
+							/>
+						</SettingRow>
+					)}
 					<SettingRow title={t('bots.manage.public')}>
 						<Switch checked={isPublic} onCheckedChange={setPublic} aria-label={t('bots.manage.public')} />
 					</SettingRow>

@@ -78,37 +78,40 @@ type ChannelResponse struct {
 	// SlowModeRetryMS is how many milliseconds the caller still has to wait before they may send in this channel
 	// (0 = now, also when there is no slow mode or the caller is exempt). Relative, so clock differences do not matter.
 	SlowModeRetryMS int64             `json:"slow_mode_retry_ms"`
-	Members        []string          `json:"members,omitempty"`
-	MemberNames    map[string]string `json:"member_names,omitempty"`
-	MemberAvatars  map[string]string `json:"member_avatars,omitempty"`
-	MemberDomains  map[string]string `json:"member_domains,omitempty"`
-	MemberStatuses map[string]string `json:"member_statuses,omitempty"`
+	Members         []string          `json:"members,omitempty"`
+	MemberNames     map[string]string `json:"member_names,omitempty"`
+	MemberAvatars   map[string]string `json:"member_avatars,omitempty"`
+	MemberDomains   map[string]string `json:"member_domains,omitempty"`
+	MemberStatuses  map[string]string `json:"member_statuses,omitempty"`
 	// MemberSystem flags built-in system accounts (the server's Cove account) among the members.
 	MemberSystem map[string]bool `json:"member_system,omitempty"`
 	// MemberBots flags bot accounts among the members (clients show a BOT badge).
-	MemberBots  map[string]bool `json:"member_bots,omitempty"`
+	MemberBots map[string]bool `json:"member_bots,omitempty"`
+	// MemberVerified flags the verified (official) bots among the members: clients show the verified badge before the
+	// BOT tag. Only the server sets it.
+	MemberVerified map[string]bool `json:"member_verified,omitempty"`
 	// MemberBotParents maps a sub-bot member's id to the username of the bot that created it (clients show "via @parent").
 	MemberBotParents map[string]string `json:"member_bot_parents,omitempty"`
-	MemberRoles map[string]int  `json:"member_roles,omitempty"`
+	MemberRoles      map[string]int    `json:"member_roles,omitempty"`
 	// FederatedDomain is set on a direct message with a user of another server; MemberRemote flags that member.
 	// FederatedDomains lists the other servers a channel is shared with (this server is its home).
-	FederatedDomain       string          `json:"federated_domain,omitempty"`
-	FederatedDomains      []string        `json:"federated_domains,omitempty"`
-	MemberRemote          map[string]bool `json:"member_remote,omitempty"`
-	CreatedAt             time.Time       `json:"created_at"`
-	UnreadCount           int             `json:"unread_count,omitempty"`
+	FederatedDomain  string          `json:"federated_domain,omitempty"`
+	FederatedDomains []string        `json:"federated_domains,omitempty"`
+	MemberRemote     map[string]bool `json:"member_remote,omitempty"`
+	CreatedAt        time.Time       `json:"created_at"`
+	UnreadCount      int             `json:"unread_count,omitempty"`
 	// UnreadMentions counts the messages that mention the caller (by name, @everyone or @here) since they last read
 	// the chat. It is included even when the chat is muted, and kept in sync by `channel_prefs` WebSocket events.
-	UnreadMentions        int             `json:"unread_mentions,omitempty"`
+	UnreadMentions int `json:"unread_mentions,omitempty"`
 	// LastReadAt is when the caller last read the chat (their own read marker). Clients use it to place the "New
 	// messages" divider above the first unread message when the chat is opened.
-	LastReadAt *time.Time `json:"last_read_at,omitempty"`
-	LastMessageAt         time.Time       `json:"last_message_at"`
-	LastMessageCiphertext []byte          `json:"last_message_ciphertext,omitempty"`
-	LastMessageNonce      []byte          `json:"last_message_nonce,omitempty"`
-	LastMessageType       string          `json:"last_message_type,omitempty"`
-	LastMessageSenderID   string          `json:"last_message_sender_id,omitempty"`
-	LastMessageID         string          `json:"last_message_id,omitempty"`
+	LastReadAt            *time.Time `json:"last_read_at,omitempty"`
+	LastMessageAt         time.Time  `json:"last_message_at"`
+	LastMessageCiphertext []byte     `json:"last_message_ciphertext,omitempty"`
+	LastMessageNonce      []byte     `json:"last_message_nonce,omitempty"`
+	LastMessageType       string     `json:"last_message_type,omitempty"`
+	LastMessageSenderID   string     `json:"last_message_sender_id,omitempty"`
+	LastMessageID         string     `json:"last_message_id,omitempty"`
 	// The caller's own organisation of this chat (see PATCH /api/channels/{id}/me): mute end (null = not muted,
 	// 9999-12-31 = always), pin and its position (1 = top), archive.
 	MutedUntil *time.Time `json:"muted_until"`
@@ -176,6 +179,9 @@ type UserResponse struct {
 	ServerRole string `json:"server_role,omitempty"`
 	// IsBot marks bot accounts; clients show a BOT badge next to the name.
 	IsBot bool `json:"is_bot,omitempty"`
+	// Verified marks an official bot: clients show the verified badge between the name and the BOT tag. Set by the
+	// server only; never true for a person, a remote account or (unless an admin marked it) a sub-bot.
+	Verified bool `json:"verified,omitempty"`
 	// ParentBotID and ParentUsername are set on a sub-bot (a bot created by another bot); clients show "via @parent".
 	ParentBotID    string `json:"parent_bot_id,omitempty"`
 	ParentUsername string `json:"parent_username,omitempty"`

@@ -39,6 +39,7 @@ func (h *Handler) botView(b *models.Bot, u *models.User, private bool) BotRespon
 	resp := BotResponse{
 		ID: b.ID, Username: u.Username, Description: b.Description, AvatarID: u.AvatarID, OwnerID: b.OwnerID,
 		Public: b.Public, Disabled: b.Disabled, CreatedAt: b.CreatedAt,
+		Verified: u.IsVerifiedBot(), VerifiedSource: u.VerifiedSource,
 		MarketplaceID: b.MarketplaceID, MarketplaceVersion: b.MarketplaceVersion,
 		PackageID: b.PackageID, PackageVersion: b.PackageVersion,
 	}

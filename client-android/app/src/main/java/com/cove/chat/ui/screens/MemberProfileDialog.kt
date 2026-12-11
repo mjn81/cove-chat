@@ -212,12 +212,15 @@ fun MemberProfileDialog(
                     Text(username, color = c.textPrimary, fontSize = 22.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                     if (profile?.isBot == true) {
                         Spacer(Modifier.width(8.dp))
-                        com.cove.chat.ui.components.BotBadge(parent = profile?.parentUsername)
+                        com.cove.chat.ui.components.BotBadge(parent = profile?.parentUsername, verified = profile?.verified == true)
                     }
                     if (remoteDomain != null) {
                         Spacer(Modifier.width(8.dp))
                         com.cove.chat.ui.components.RemoteBadge(remoteDomain)
                     }
+                }
+                if (profile?.isBot == true && profile?.verified == true) {
+                    Text("Official bot, verified by this server", color = c.textMuted, fontSize = 12.sp, textAlign = TextAlign.Center)
                 }
                 profile?.let { p ->
                     val online = p.status == "online"

@@ -62,7 +62,7 @@ export const MentionPopup = ({ query, members, selectedIndex, onHover, onPick }:
 								<span className="flex min-w-0 flex-col">
 									<span className="flex min-w-0 items-center gap-2">
 										<span className="truncate font-medium">{m.username}</span>
-										{m.is_bot && <BotBadge parent={m.parent_username} hideVia />}
+										{m.is_bot && <BotBadge parent={m.parent_username} verified={m.verified} hideVia />}
 									</span>
 									{m.is_bot && m.parent_username && (
 										<BotVia parent={m.parent_username} className="max-w-full text-inherit opacity-80" />

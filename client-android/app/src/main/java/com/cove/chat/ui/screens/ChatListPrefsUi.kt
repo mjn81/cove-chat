@@ -162,7 +162,10 @@ fun ChatListItem(
             titleBadge = when {
                 ch.isFederated -> ({ com.cove.chat.ui.components.RemoteBadge(ch.federatedDomain) })
                 ch.isDirectMessage && ch.members.any { it != me && ch.memberBots[it] == true } ->
-                    ({ com.cove.chat.ui.components.BotBadge(parent = ch.members.firstOrNull { it != me && ch.memberBots[it] == true }?.let { ch.memberBotParents[it] }) })
+                    ({
+                        val peer = ch.members.firstOrNull { it != me && ch.memberBots[it] == true }
+                        com.cove.chat.ui.components.BotBadge(parent = peer?.let { ch.memberBotParents[it] }, verified = peer?.let { ch.memberVerified[it] } == true)
+                    })
                 else -> null
             },
             titleIcon = if (muted) CoveStyledIcons.BellOff else null,

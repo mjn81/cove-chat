@@ -477,6 +477,9 @@ func (h *Handler) MarketplaceInstall(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	if res.Official { // the official catalog (or the built-in copy of it) vouches for the bot
+		h.markBotVerified(b.ID, true, models.VerifiedSourceMarketplace)
+	}
 	h.audit(actor, "marketplace.install", e.ID+"@"+e.Version+" "+u.Username)
 	item, _ := h.installedView(in, &res)
 	writeJSON(w, http.StatusCreated, item)

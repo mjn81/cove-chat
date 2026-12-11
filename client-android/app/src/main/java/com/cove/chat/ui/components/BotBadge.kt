@@ -5,7 +5,13 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.remember
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
+import com.cove.chat.ui.icons.CoveVerifiedBadge
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material3.MaterialTheme
@@ -24,13 +30,17 @@ import com.cove.chat.ui.theme.CoveTheme
  * ([parent] = the parent bot's username) also gets a small "via @parent" label after it.
  */
 @Composable
-fun BotBadge(modifier: Modifier = Modifier, parent: String? = null, marketplace: Boolean = false) {
+fun BotBadge(modifier: Modifier = Modifier, parent: String? = null, marketplace: Boolean = false, verified: Boolean = false) {
     val via = SubBotLogic.viaLabel(parent)
-    if (via == null && !marketplace) {
+    if (via == null && !marketplace && !verified) {
         PlainBotBadge(modifier)
         return
     }
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        if (verified) {
+            VerifiedBadgeIcon()
+            Spacer(Modifier.width(4.dp))
+        }
         PlainBotBadge()
         if (via != null) {
             Spacer(Modifier.width(6.dp))
@@ -45,6 +55,20 @@ fun BotBadge(modifier: Modifier = Modifier, parent: String? = null, marketplace:
             )
         }
     }
+}
+
+/**
+ * The verified badge of an official bot, about 1em (15 dp) tall next to a name. The seal takes the theme's fixed
+ * `verified` colour and the check stays white. Its description is "Verified" for screen readers.
+ */
+@Composable
+fun VerifiedBadgeIcon(modifier: Modifier = Modifier, size: Dp = 15.dp) {
+    val seal = CoveTheme.extendedColors.verified
+    val vector = remember(seal) { CoveVerifiedBadge.imageVector(seal) }
+    androidx.compose.foundation.Image(
+        imageVector = vector, contentDescription = t("Verified"),
+        modifier = modifier.size(size).semantics { contentDescription = t("Official bot, verified by this server") }
+    )
 }
 
 @Composable

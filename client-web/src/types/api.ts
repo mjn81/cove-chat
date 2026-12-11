@@ -66,6 +66,8 @@ export interface Channel {
 	member_bots?: Record<string, boolean>;
 	/** Maps a sub-bot member's id to the username of the bot that created it ("via @parent"). */
 	member_bot_parents?: Record<string, string>;
+	/** Flags the verified (official) bots among the members: the verified badge goes before the BOT tag. */
+	member_verified?: Record<string, boolean>;
 	member_roles?: Record<string, number>;
 	/** Set on a direct message with someone on another server: that server's domain. */
 	federated_domain?: string;
@@ -214,6 +216,8 @@ export interface User {
   last_read_at?: string;
   /** True for bot accounts. */
   is_bot?: boolean;
+  /** True for an official bot the server vouches for (the verified badge). Only the server sets it. */
+  verified?: boolean;
   /** Set on a sub-bot (a bot created by another bot): the parent bot's id and username. */
   parent_bot_id?: string;
   parent_username?: string;

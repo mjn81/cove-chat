@@ -2716,6 +2716,9 @@
 	},
 	"bots": {
 		"badge": "Bot",
+		"verified": "Verified",
+		"verified_title": "Official bot, verified by this server",
+		"verified_line": "Official bot, verified by this server",
 		"via": "via @{{parent}}",
 		"via_title": "Sub-bot created by @{{parent}}",
 		"settings": {
@@ -2769,6 +2772,10 @@
 			"public": "Public (listed for channel admins)",
 			"enabled": "Enabled",
 			"webhook": "Webhook URL",
+			"verified": "Verified (official bot)",
+			"verified_desc": "Shows a verified badge next to this bot's name for everyone on this server.",
+			"verified_on": "Bot marked as verified",
+			"verified_off": "Verified badge removed",
 			"webhook_empty": "No webhook. The bot must connect to the gateway.",
 			"save": "Save",
 			"saved": "Bot updated",

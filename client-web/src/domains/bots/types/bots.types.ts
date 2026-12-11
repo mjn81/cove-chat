@@ -50,6 +50,9 @@ export interface Bot {
 	description?: string;
 	avatar_id?: string;
 	owner_id: string;
+	/** True for an official bot (the verified badge); `verified_source` says why: marketplace, signature or admin. */
+	verified?: boolean;
+	verified_source?: 'marketplace' | 'signature' | 'admin';
 	/** Set on a sub-bot: the bot that created it. */
 	parent_bot_id?: string;
 	parent_username?: string;
