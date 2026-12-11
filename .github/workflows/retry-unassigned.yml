@@ -1,0 +1,35 @@
+name: Retry unassigned runner
+
+# GitHub now and then never assigns a hosted macOS runner: the job sits queued, ends `cancelled` with no runner and
+# no log. That says nothing about the code, so this re-runs the run's failed jobs (and what depends on them, such as
+# publish and the deploys in release.yml) up to twice. Cancels caused by our own concurrency group (a newer push
+# replaced the run) are left alone. The decision lives in .github/scripts/retry-unassigned.mjs and is unit tested.
+#
+# workflow_run runs in the base repository with a write-capable token. The checkout below is the default branch
+# (never the PR's commit) and the script only calls the REST API; no PR code is checked out or run.
+on:
+  workflow_run:
+    workflows: [CI, Release]
+    types: [completed]
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  retry:
+    # Cheap filter: only cancelled runs can contain a runner-less cancelled job.
+    if: github.event.workflow_run.conclusion == 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          sparse-checkout: .github/scripts
+      - name: Re-run jobs that never got a runner
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RUN_JSON: ${{ toJSON(github.event.workflow_run) }}
+          RETRY_UNASSIGNED_MAIN: '1'
+        run: node .github/scripts/retry-unassigned.mjs
