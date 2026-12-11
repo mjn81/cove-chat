@@ -190,5 +190,21 @@ class CoveApp : Application() {
             webSocketManager.connect()
             BackgroundConnection.sync(this)
         }
+        registerReconnectOnNetwork()
+    }
+
+    /**
+     * A network that comes back (or a switch from Wi-Fi to mobile data) ends the socket's wait before its next attempt, and
+     * makes an apparently open socket prove it is alive. Only wakes a connection loop that is already running.
+     */
+    private fun registerReconnectOnNetwork() {
+        runCatching {
+            val cm = getSystemService(android.content.Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
+            cm.registerDefaultNetworkCallback(object : android.net.ConnectivityManager.NetworkCallback() {
+                override fun onAvailable(network: android.net.Network) {
+                    webSocketManager.reconnectNow()
+                }
+            })
+        }
     }
 }

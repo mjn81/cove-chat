@@ -1,3 +1,4 @@
+import './ws/early-start'; // first: opens the realtime socket while the rest of the app loads
 import './wdyr';
 import { StrictMode } from 'react';
 import { isPerfEnabled } from './utils/profiler';

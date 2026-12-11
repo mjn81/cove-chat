@@ -6,6 +6,7 @@ import { isWails } from '@/utils/wails';
 import { logger } from '@/utils/logger';
 import { getDesktopToken } from './lib/desktop-session';
 import { createSocketManager } from '@/ws/socketManager';
+import { createSharedWorker, takeEarlyConnection } from '@/ws/early';
 
 import { BASE_URL } from '@/api/client';
 
@@ -207,54 +208,61 @@ function registerPageListeners() {
 // Must match the backend's wsAuthSubprotocolPrefix in internal/auth/auth.go.
 const WS_TOKEN_SUBPROTOCOL_PREFIX = 'cove-token.';
 
+/** Sets the page up to talk to a SharedWorker: events in, commands out, and the fallback if its script never loads. */
+function attachSharedWorker(sw: SharedWorker, held: unknown[], token?: string) {
+	sw.port.onmessage = (event: MessageEvent) => {
+		handleWorkerMessage(event.data);
+	};
+	sw.port.start();
+
+	worker = {
+		port: {
+			postMessage: (msg) => sw.port.postMessage(msg),
+			start: () => sw.port.start(),
+		},
+		release: () => {
+			sw.port.postMessage({ cmd: 'LEAVE', payload: null });
+			sw.port.close();
+		},
+	};
+	console.info('[ws] using SharedWorker');
+
+	// A worker script that cannot be fetched or started fails asynchronously, after the
+	// constructor returned, so the try/catch never sees it. Without this the socket never
+	// opens: no channel keys arrive and every message stays "[encrypted]".
+	const fallBack = () => {
+		if (worker?.release == null) return;
+		console.warn('[ws] SharedWorker script failed to load, falling back to direct connection');
+		sw.port.close();
+		worker = null;
+		setupDirectConnection();
+		const { url, protocols } = getFullWsUrl(token);
+		sendToWorker('CONNECT', { url, protocols });
+	};
+	sw.onerror = fallBack;
+
+	// Without LEAVE the worker (which outlives any single tab) keeps a
+	// permanent reference to every tab ever opened, and keeps trying to
+	// message the dead ones.
+	registerPageListeners();
+
+	// What arrived while the connection was started early (ws/early.ts), in the order it came.
+	for (const data of held) handleWorkerMessage(data);
+}
+
 export function wsConnect(token?: string): void {
 	if (!worker) {
 		// SharedWorker is great for multiple tabs, but Wails/Safari often don't support it
 		// or it's overkill for a single-window desktop app.
 		if (typeof SharedWorker !== 'undefined' && !isWails()) {
 			try {
-				const sw = new SharedWorker(
-					new URL('./ws/shared.worker.ts', import.meta.url),
-					{
-						type: 'module',
-						name: 'cove-ws',
-					},
-				);
-
-				sw.port.onmessage = (event: MessageEvent) => {
-					handleWorkerMessage(event.data);
-				};
-				sw.port.start();
-
-				worker = {
-					port: {
-						postMessage: (msg) => sw.port.postMessage(msg),
-						start: () => sw.port.start(),
-					},
-					release: () => {
-						sw.port.postMessage({ cmd: 'LEAVE', payload: null });
-						sw.port.close();
-					},
-				};
-				console.info('[ws] using SharedWorker');
-
-				// A worker script that cannot be fetched or started fails asynchronously, after the
-				// constructor returned, so the try/catch never sees it. Without this the socket never
-				// opens: no channel keys arrive and every message stays "[encrypted]".
-				sw.onerror = () => {
-					if (worker?.release == null) return;
-					console.warn('[ws] SharedWorker script failed to load, falling back to direct connection');
-					sw.port.close();
-					worker = null;
-					setupDirectConnection();
-					const { url, protocols } = getFullWsUrl(token);
-					sendToWorker('CONNECT', { url, protocols });
-				};
-
-				// Without LEAVE the worker (which outlives any single tab) keeps a
-				// permanent reference to every tab ever opened, and keeps trying to
-				// message the dead ones.
-				registerPageListeners();
+				// The socket may already be opening: ws/early.ts started it before the app loaded.
+				const early = takeEarlyConnection();
+				if (early?.failed) {
+					early.sw.port.close();
+					throw new Error('early SharedWorker failed to load');
+				}
+				attachSharedWorker(early?.sw ?? createSharedWorker(), early?.held ?? [], token);
 			} catch (err) {
 				console.warn(
 					'[ws] SharedWorker failed, falling back to direct connection',
@@ -270,6 +278,15 @@ export function wsConnect(token?: string): void {
 	// Trigger initial connection or update existing one with new token
 	const { url, protocols } = getFullWsUrl(token);
 	sendToWorker('CONNECT', { url, protocols });
+}
+
+/**
+ * The user came back (tab shown, window focused, network back, page restored from the cache): get live now. A
+ * missing socket reconnects immediately instead of waiting out its backoff, and one that looks open is tested and
+ * replaced if it no longer answers. Does nothing before the first connect and after sign-out.
+ */
+export function wsWake(): void {
+	sendToWorker('WAKE', null);
 }
 
 function getFullWsUrl(explicitToken?: string): { url: string; protocols?: string[] } {
@@ -335,6 +352,7 @@ function setupDirectConnection() {
 				const { cmd, payload } = msg;
 				if (cmd === 'CONNECT') socketManager.connect(payload?.url ?? getFullWsUrl().url, payload?.protocols);
 				else if (cmd === 'DISCONNECT') socketManager.disconnect();
+				else if (cmd === 'WAKE') socketManager.wake();
 				else if (cmd === 'SEND') socketManager.send(payload);
 			},
 			start: () => {},
