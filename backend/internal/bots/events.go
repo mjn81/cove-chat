@@ -25,6 +25,19 @@ const (
 	EventBotStart = "bot_start"
 )
 
+// EventReactionUpdate is a reaction added or removed. It goes only to bots the server runs itself (uploaded packages
+// that asked for the reactions event), never to gateway or webhook bots.
+const EventReactionUpdate = "reaction_update"
+
+// ReactionEvent is the payload of EventReactionUpdate.
+type ReactionEvent struct {
+	ChannelID string `json:"channel_id"`
+	MessageID string `json:"message_id"`
+	User      Author `json:"user"`
+	Emoji     string `json:"emoji"`
+	Added     bool   `json:"added"`
+}
+
 // Author is the sender of a message as a bot sees them: no avatar ids, status or anything beyond identity.
 type Author struct {
 	ID       string `json:"id"`

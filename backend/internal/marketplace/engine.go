@@ -40,6 +40,9 @@ type Deps struct {
 	Rand func(n int) int
 	// Enabled is the marketplace switch (marketplace.enabled), read live. Nil means enabled.
 	Enabled func() bool
+	// PackagesEnabled is the switch for uploaded packages' rules (bots.uploads.enabled), read live. Their rules run in
+	// this engine too, but the marketplace switch does not apply to them. Nil means enabled.
+	PackagesEnabled func() bool
 }
 
 // Engine runs installed marketplace bots. Event-driven kinds (commands, welcome, poll) react to chat events handed to
@@ -105,6 +108,14 @@ func (e *Engine) rnd(n int) int {
 
 func (e *Engine) enabled() bool { return e.Enabled == nil || e.Enabled() }
 
+// enabledFor applies the switch that governs the bot: the marketplace's for a catalog bot, the uploads' for a package.
+func (e *Engine) enabledFor(marketplaceID string) bool {
+	if strings.HasPrefix(marketplaceID, PackagePrefix) {
+		return e.PackagesEnabled == nil || e.PackagesEnabled()
+	}
+	return e.enabled()
+}
+
 // ScopesFor returns the install scopes a marketplace bot of this kind gets in a channel. They are fixed by the kind,
 // not chosen by whoever adds the bot to a channel: the least the kind needs.
 func ScopesFor(kind string) []string {
@@ -128,7 +139,7 @@ func (e *Engine) Handle(botID, eventType string, payload any) bool {
 	if err != nil || b.MarketplaceID == "" {
 		return false
 	}
-	if !e.enabled() || b.Disabled {
+	if !e.enabledFor(b.MarketplaceID) || b.Disabled {
 		return true
 	}
 	switch eventType {
@@ -488,9 +499,6 @@ func (e *Engine) Run(ctx context.Context, interval time.Duration) {
 
 // RunOnce looks at every scheduled and rss bot once.
 func (e *Engine) RunOnce(ctx context.Context) {
-	if !e.enabled() {
-		return
-	}
 	list, err := e.Store.ListMarketplaceInstalls()
 	if err != nil {
 		logger.Warnf("marketplace: could not list installs: %v", err)
@@ -501,7 +509,7 @@ func (e *Engine) RunOnce(ctx context.Context) {
 		if ctx.Err() != nil {
 			return
 		}
-		if in.Kind != KindScheduled && in.Kind != KindRSS {
+		if (in.Kind != KindScheduled && in.Kind != KindRSS) || !e.enabledFor(in.MarketplaceID) {
 			continue
 		}
 		if b, err := e.Store.GetBot(in.BotID); err != nil || b.Disabled {

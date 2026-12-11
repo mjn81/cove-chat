@@ -102,14 +102,30 @@ type ConfigChanges struct {
 	PacksMaxStickers      *int      `json:"packs.max_stickers_per_pack,omitempty"`
 	PacksMaxUserStorageMB *int      `json:"packs.max_user_storage_mb,omitempty"`
 
-	WhisperEnabled          *bool   `json:"whisper.enabled,omitempty"`
+	WhisperEnabled *bool `json:"whisper.enabled,omitempty"`
 
-	BotsEnabled             *bool   `json:"bots.enabled,omitempty"`
-	BotsCreation            *string `json:"bots.creation,omitempty" enums:"admins,users,disabled"`
-	BotsMaxPerUser          *int    `json:"bots.max_per_user,omitempty"`
-	BotsMaxSubBotsPerBot    *int    `json:"bots.max_sub_bots_per_bot,omitempty"`
-	BotsWebhookAllowPrivate *bool   `json:"bots.webhook_allow_private,omitempty"`
-	BotsRateLimitRPS        *int    `json:"bots.rate_limit_rps,omitempty"`
+	BotsEnabled                       *bool   `json:"bots.enabled,omitempty"`
+	BotsCreation                      *string `json:"bots.creation,omitempty" enums:"admins,users,disabled"`
+	BotsMaxPerUser                    *int    `json:"bots.max_per_user,omitempty"`
+	BotsMaxSubBotsPerBot              *int    `json:"bots.max_sub_bots_per_bot,omitempty"`
+	BotsWebhookAllowPrivate           *bool   `json:"bots.webhook_allow_private,omitempty"`
+	BotsRateLimitRPS                  *int    `json:"bots.rate_limit_rps,omitempty"`
+	BotsUploadsEnabled                *bool   `json:"bots.uploads.enabled,omitempty"`
+	BotsUploadsCodeEnabled            *bool   `json:"bots.uploads.code_enabled,omitempty"`
+	BotsUploadsRequireSignature       *bool   `json:"bots.uploads.require_signature,omitempty"`
+	BotsUploadsPublicKey              *string `json:"bots.uploads.public_key,omitempty"`
+	BotsUploadsMaxPackageMB           *int    `json:"bots.uploads.max_package_mb,omitempty"`
+	BotsUploadsMaxInstalled           *int    `json:"bots.uploads.max_installed,omitempty"`
+	BotsUploadsDefaultCallMS          *int    `json:"bots.uploads.default_call_ms,omitempty"`
+	BotsUploadsMaxCallMS              *int    `json:"bots.uploads.max_call_ms,omitempty"`
+	BotsUploadsDefaultMemoryMB        *int    `json:"bots.uploads.default_memory_mb,omitempty"`
+	BotsUploadsMaxMemoryMB            *int    `json:"bots.uploads.max_memory_mb,omitempty"`
+	BotsUploadsDefaultCallsPerMinute  *int    `json:"bots.uploads.default_calls_per_minute,omitempty"`
+	BotsUploadsMaxCallsPerMinute      *int    `json:"bots.uploads.max_calls_per_minute,omitempty"`
+	BotsUploadsDefaultCPUSecPerMinute *int    `json:"bots.uploads.default_cpu_sec_per_minute,omitempty"`
+	BotsUploadsMaxCPUSecPerMinute     *int    `json:"bots.uploads.max_cpu_sec_per_minute,omitempty"`
+	BotsUploadsDefaultStorageKB       *int    `json:"bots.uploads.default_storage_kb,omitempty"`
+	BotsUploadsMaxStorageKB           *int    `json:"bots.uploads.max_storage_kb,omitempty"`
 
 	MarketplaceEnabled          *bool   `json:"marketplace.enabled,omitempty"`
 	MarketplaceURL              *string `json:"marketplace.url,omitempty"`
@@ -265,18 +281,18 @@ func (h *Handler) AdminOverview(w http.ResponseWriter, r *http.Request) {
 		uptime = int64(time.Since(h.StartedAt).Seconds())
 	}
 	writeJSON(w, http.StatusOK, AdminOverviewResponse{
-		Version:          appVersion,
+		Version:               appVersion,
 		RetentionMessagesDays: h.retentionDays(),
-		Domain:           h.ServerDomain,
-		Users:            active,
-		Channels:         len(channels),
-		Invites:          liveInvites,
-		RegistrationMode: h.registrationMode(),
-		UptimeSeconds:    uptime,
-		DataSizeBytes:    dirSize(h.DataDir),
-		DatabaseDriver:   h.Store.Driver(),
-		StorageBackend:   h.storageKind(),
-		Clustered:        h.cluster != nil,
+		Domain:                h.ServerDomain,
+		Users:                 active,
+		Channels:              len(channels),
+		Invites:               liveInvites,
+		RegistrationMode:      h.registrationMode(),
+		UptimeSeconds:         uptime,
+		DataSizeBytes:         dirSize(h.DataDir),
+		DatabaseDriver:        h.Store.Driver(),
+		StorageBackend:        h.storageKind(),
+		Clustered:             h.cluster != nil,
 	})
 }
 

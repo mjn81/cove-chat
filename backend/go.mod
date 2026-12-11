@@ -25,6 +25,7 @@ require (
 	github.com/segmentio/ksuid v1.0.4
 	github.com/swaggo/http-swagger v1.3.4
 	github.com/swaggo/swag v1.16.6
+	github.com/tetratelabs/wazero v1.12.0
 	golang.org/x/crypto v0.60.0
 	golang.org/x/text v0.44.0
 	golang.org/x/time v0.16.0

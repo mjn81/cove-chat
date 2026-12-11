@@ -274,6 +274,10 @@ func (s *Store) DeleteBot(id string) ([]string, error) {
 				}
 			}
 		}
+		// An uploaded bot's record, store, log and timers go with the account.
+		if err := deleteBotPackageData(tx, id); err != nil {
+			return err
+		}
 		keys := []string{db.BotKey(id), db.BotOwnerKey(b.OwnerID, id), db.UserRecordKey(id), db.MarketplaceKey(id)}
 		if b.ParentBotID != "" {
 			keys = append(keys, db.BotSubKey(b.ParentBotID, id))

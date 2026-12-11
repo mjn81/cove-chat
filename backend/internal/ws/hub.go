@@ -55,6 +55,7 @@ type BotSink interface {
 	EmitMessage(eventType string, msg *models.Message)
 	EmitMessageDelete(channelID, messageID, senderID string)
 	EmitMember(eventType, channelID, userID string)
+	EmitReaction(channelID, messageID, userID, emoji string, added bool)
 }
 
 // Federation carries what happens in direct messages with users of other servers; *federation.Service implements it

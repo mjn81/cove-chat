@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://covechat.dev/schemas/covebot-manifest-1.json",
+  "title": "Cove bot package manifest (manifest.json), schema 1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "id", "name", "version", "description", "author", "kind"],
+  "properties": {
+    "schema": { "const": 1 },
+    "id": {
+      "type": "string",
+      "maxLength": 80,
+      "pattern": "^[a-z0-9]+(\\.[a-z0-9][a-z0-9-]*)+$",
+      "description": "Stable reverse-DNS identifier, for example dev.example.echo."
+    },
+    "name": { "type": "string", "minLength": 1, "maxLength": 40 },
+    "version": { "type": "string", "pattern": "^\\d{1,6}\\.\\d{1,6}\\.\\d{1,6}$" },
+    "description": { "type": "string", "minLength": 1, "maxLength": 280 },
+    "author": { "type": "string", "minLength": 1, "maxLength": 60 },
+    "homepage": { "type": "string", "maxLength": 200, "pattern": "^https://" },
+    "cove": {
+      "type": "string",
+      "pattern": "^\\d{1,6}\\.\\d{1,6}\\.\\d{1,6}$",
+      "description": "Oldest server version the package works with."
+    },
+    "avatar": {
+      "type": "string",
+      "pattern": "^(assets/)?[a-z0-9][a-z0-9_.-]{0,60}\\.png$",
+      "description": "Square PNG, 32 to 512 pixels, at most 256 KB."
+    },
+    "username": { "type": "string", "pattern": "^[A-Za-z0-9_]{3,32}$", "description": "Suggested bot username." },
+    "kind": { "enum": ["rules", "wasm", "rules+wasm"] },
+    "permissions": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Only for kinds with code. A rules package must leave it empty.",
+      "properties": {
+        "events": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "enum": ["messages", "mentions", "commands", "member_join", "reactions", "schedule"] }
+        },
+        "actions": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": ["send_message", "react", "edit_own_messages", "delete_own_messages", "manage_pins", "create_sub_bots"]
+          }
+        },
+        "network": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "allow": {
+              "type": "array",
+              "maxItems": 10,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "maxLength": 253,
+                "pattern": "^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z][a-z0-9-]{0,61}[a-z0-9]$"
+              }
+            }
+          }
+        },
+        "storage": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": { "max_kb": { "type": "integer", "minimum": 0, "maximum": 102400 } }
+        }
+      }
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Resource limits the package asks for; the server grants at most its own maximum.",
+      "properties": {
+        "call_ms": { "type": "integer", "minimum": 0, "maximum": 60000 },
+        "memory_mb": { "type": "integer", "minimum": 0, "maximum": 1024 },
+        "calls_per_minute": { "type": "integer", "minimum": 0, "maximum": 6000 },
+        "cpu_sec_per_minute": { "type": "integer", "minimum": 0, "maximum": 60 },
+        "http_per_minute": { "type": "integer", "minimum": 0, "maximum": 600 }
+      }
+    },
+    "commands": {
+      "type": "array",
+      "maxItems": 25,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "description"],
+        "properties": {
+          "name": { "type": "string", "pattern": "^[a-z0-9_-]{1,32}$" },
+          "description": { "type": "string", "minLength": 1, "maxLength": 100 },
+          "options": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name", "description", "type"],
+              "properties": {
+                "name": { "type": "string", "pattern": "^[a-z0-9_]{1,32}$" },
+                "description": { "type": "string", "minLength": 1, "maxLength": 100 },
+                "type": { "enum": ["string", "integer", "boolean"] },
+                "required": { "type": "boolean" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "settings": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "type", "label"],
+        "properties": {
+          "key": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,31}$" },
+          "type": { "enum": ["string", "text", "number", "select", "channel", "bool"] },
+          "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "help": { "type": "string", "maxLength": 300 },
+          "default": {},
+          "required": { "type": "boolean" },
+          "options": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["value", "label"],
+              "properties": { "value": { "type": "string" }, "label": { "type": "string" } }
+            }
+          },
+          "min": { "type": "number" },
+          "max": { "type": "number" },
+          "max_length": { "type": "integer", "minimum": 0 },
+          "pattern": { "type": "string" },
+          "secret": { "type": "boolean", "description": "Stored sealed and never shown again. One line strings only; not for rules." }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "kind": { "const": "rules" } } },
+      "then": { "not": { "anyOf": [{ "required": ["permissions"] }, { "required": ["limits"] }, { "required": ["commands"] }] } }
+    }
+  ]
+}

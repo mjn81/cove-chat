@@ -111,6 +111,9 @@ func (c *Client) handleReaction(raw *models.WSMessage, add bool) error {
 		"added":      add,
 		"count":      res.Count,
 	})
+	if c.hub.bots != nil {
+		c.hub.bots.EmitReaction(body.ChannelID, body.MessageID, c.UserID, body.Emoji, add)
+	}
 	return nil
 }
 

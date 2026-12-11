@@ -48,6 +48,7 @@ import (
 	"cove/backend/internal/api"
 	"cove/backend/internal/auth"
 	"cove/backend/internal/backends"
+	"cove/backend/internal/botrt"
 	"cove/backend/internal/bots"
 	"cove/backend/internal/calls"
 	"cove/backend/internal/captcha"
@@ -359,11 +360,31 @@ func main() {
 	apiHandler.Marketplace = api.NewMarketplaceSource(apiHandler.Settings)
 	marketEngine := marketplace.NewEngine(marketplace.Deps{
 		Store: dataStore, KEK: kek, Hub: hub, Bots: botDispatcher,
-		Client:  bots.NewFeedClient(func() bool { return apiHandler.Settings.Bots().WebhookAllowPrivate }),
-		Enabled: func() bool { return apiHandler.Settings.Marketplace().Enabled },
+		Client:          bots.NewFeedClient(func() bool { return apiHandler.Settings.Bots().WebhookAllowPrivate }),
+		Enabled:         func() bool { return apiHandler.Settings.Marketplace().Enabled },
+		PackagesEnabled: func() bool { return apiHandler.Settings.Bots().Uploads.Enabled },
 	})
 	defer marketEngine.Close()
-	botDispatcher.SetInternal(marketEngine.Handle)
+
+	// Uploaded bot packages (docs/design/bot-packages.md): rules run in the marketplace engine above, code runs in the
+	// sandbox runtime below, on one node (the leader jobs start it; other nodes forward their events over the bus).
+	botRuntime := botrt.NewManager(botrt.Deps{
+		Store: dataStore, KEK: kek, Storage: blobStorage,
+		Services: &botrt.Actions{
+			Store: dataStore, KEK: kek, Hub: hub, Bots: botDispatcher,
+			Policy: func() config.BotsConfig { return apiHandler.Settings.Bots() },
+		},
+		Bus:     busOrNil(node),
+		Policy:  func() config.BotUploadsConfig { return apiHandler.Settings.Bots().Uploads },
+		Enabled: func() bool { return apiHandler.Settings.Bots().Enabled },
+		Notify:  apiHandler.NotifyAdmins,
+	})
+	defer botRuntime.Close()
+	apiHandler.BotRT = botRuntime
+	botDispatcher.SetInternal(func(botID, eventType string, payload any) bool {
+		handled := botRuntime.Handle(botID, eventType, payload)
+		return marketEngine.Handle(botID, eventType, payload) || handled
+	})
 	if _, err := apiHandler.NotifyAdminsOfDatabaseRepair(repaired); err != nil {
 		logger.Warnf("could not tell the admins about the database repair: %v", err)
 	}
@@ -561,6 +582,8 @@ func main() {
 		run(func() { hub.RunScheduledSender(ctx, 5*time.Second) })
 		// Marketplace bots that post on a schedule or from a feed.
 		run(func() { marketEngine.Run(ctx, 30*time.Second) })
+		// Code bots of uploaded packages run on this node only while it leads.
+		run(func() { botRuntime.Run(ctx) })
 		// Tell the owner and admins (once per version) when a new release is out.
 		run(func() { apiHandler.RunUpdateNotifier(ctx, 2*time.Minute, 12*time.Hour) })
 		wg.Wait()
@@ -684,6 +707,14 @@ func (c noCallsAcrossServers) GetUserChannel(userID, channelID string) (*models.
 
 // connectCluster checks the cluster configuration and connects to Redis, waiting up to a minute for it. The Redis URL
 // is never logged: it may carry a password.
+// busOrNil hands the cluster node to the bot runtime as its event bus; a single server has none.
+func busOrNil(n *cluster.Node) botrt.Bus {
+	if n == nil {
+		return nil
+	}
+	return n
+}
+
 func connectCluster(cfg *config.Config, kek []byte) *cluster.Node {
 	if err := backends.ValidateCluster(cfg); err != nil {
 		logger.Fatalf("%v", err)

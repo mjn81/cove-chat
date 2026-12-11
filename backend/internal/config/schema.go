@@ -106,6 +106,39 @@ var schema = []Setting{
 		get: func(c *Config) any { return c.Bots.WebhookAllowPrivate }},
 	{Key: "bots.rate_limit_rps", Group: "bots", Type: "int", Min: 1, Max: 500,
 		get: func(c *Config) any { return c.Bots.RateLimitRPS }},
+	{Key: "bots.uploads.enabled", Group: "bots", Type: "bool",
+		get: func(c *Config) any { return c.Bots.Uploads.Enabled }},
+	// Code runs inside the server (in a sandbox), so the owner alone decides on it, and on who is trusted.
+	{Key: "bots.uploads.code_enabled", Group: "bots", Type: "bool", OwnerOnly: true,
+		get: func(c *Config) any { return c.Bots.Uploads.CodeEnabled }},
+	{Key: "bots.uploads.require_signature", Group: "bots", Type: "bool", OwnerOnly: true,
+		get: func(c *Config) any { return c.Bots.Uploads.RequireSignature }},
+	{Key: "bots.uploads.public_key", Group: "bots", Type: "string", OwnerOnly: true,
+		get: func(c *Config) any { return c.Bots.Uploads.PublicKey }},
+	{Key: "bots.uploads.max_package_mb", Group: "bots", Type: "int", Min: 1, Max: 32,
+		get: func(c *Config) any { return c.Bots.Uploads.MaxPackageMB }},
+	{Key: "bots.uploads.max_installed", Group: "bots", Type: "int", Min: 1, Max: 100,
+		get: func(c *Config) any { return c.Bots.Uploads.MaxInstalled }},
+	{Key: "bots.uploads.default_call_ms", Group: "bots", Type: "int", Min: 50, Max: 60000,
+		get: func(c *Config) any { return c.Bots.Uploads.DefaultCallMS }},
+	{Key: "bots.uploads.max_call_ms", Group: "bots", Type: "int", Min: 50, Max: 60000, OwnerOnly: true,
+		get: func(c *Config) any { return c.Bots.Uploads.MaxCallMS }},
+	{Key: "bots.uploads.default_memory_mb", Group: "bots", Type: "int", Min: 8, Max: 1024,
+		get: func(c *Config) any { return c.Bots.Uploads.DefaultMemoryMB }},
+	{Key: "bots.uploads.max_memory_mb", Group: "bots", Type: "int", Min: 8, Max: 1024, OwnerOnly: true,
+		get: func(c *Config) any { return c.Bots.Uploads.MaxMemoryMB }},
+	{Key: "bots.uploads.default_calls_per_minute", Group: "bots", Type: "int", Min: 1, Max: 6000,
+		get: func(c *Config) any { return c.Bots.Uploads.DefaultCallsPerMinute }},
+	{Key: "bots.uploads.max_calls_per_minute", Group: "bots", Type: "int", Min: 1, Max: 6000, OwnerOnly: true,
+		get: func(c *Config) any { return c.Bots.Uploads.MaxCallsPerMinute }},
+	{Key: "bots.uploads.default_cpu_sec_per_minute", Group: "bots", Type: "int", Min: 1, Max: 60,
+		get: func(c *Config) any { return c.Bots.Uploads.DefaultCPUSecPerMinute }},
+	{Key: "bots.uploads.max_cpu_sec_per_minute", Group: "bots", Type: "int", Min: 1, Max: 60, OwnerOnly: true,
+		get: func(c *Config) any { return c.Bots.Uploads.MaxCPUSecPerMinute }},
+	{Key: "bots.uploads.default_storage_kb", Group: "bots", Type: "int", Min: 16, Max: 102400,
+		get: func(c *Config) any { return c.Bots.Uploads.DefaultStorageKB }},
+	{Key: "bots.uploads.max_storage_kb", Group: "bots", Type: "int", Min: 16, Max: 102400, OwnerOnly: true,
+		get: func(c *Config) any { return c.Bots.Uploads.MaxStorageKB }},
 	{Key: "marketplace.enabled", Group: "marketplace", Type: "bool",
 		get: func(c *Config) any { return c.Marketplace.Enabled }},
 	// What the server accepts as a catalog, so owner only.
@@ -135,7 +168,8 @@ var schema = []Setting{
 func init() {
 	for i := range schema {
 		s := &schema[i]
-		for j := 0; j < len(s.Key); j++ {
+		// The table is everything before the last dot ("bots.uploads" for bots.uploads.enabled).
+		for j := len(s.Key) - 1; j >= 0; j-- {
 			if s.Key[j] == '.' {
 				s.Section, s.Name = s.Key[:j], s.Key[j+1:]
 				break

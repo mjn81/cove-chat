@@ -40,6 +40,10 @@ func (h *Handler) botView(b *models.Bot, u *models.User, private bool) BotRespon
 		ID: b.ID, Username: u.Username, Description: b.Description, AvatarID: u.AvatarID, OwnerID: b.OwnerID,
 		Public: b.Public, Disabled: b.Disabled, CreatedAt: b.CreatedAt,
 		MarketplaceID: b.MarketplaceID, MarketplaceVersion: b.MarketplaceVersion,
+		PackageID: b.PackageID, PackageVersion: b.PackageVersion,
+	}
+	if b.PackageID != "" { // an uploaded package's rules run through the same engine, but it is not a marketplace bot
+		resp.MarketplaceID, resp.MarketplaceVersion = "", ""
 	}
 	resp.ParentBotID, resp.ParentUsername = h.parentOf(u)
 	if resp.ParentBotID == "" {
@@ -457,7 +461,7 @@ func (h *Handler) RotateBotToken(w http.ResponseWriter, r *http.Request) {
 	if b == nil {
 		return
 	}
-	if b.MarketplaceID != "" { // the server runs it itself, there is no token to hand out
+	if b.MarketplaceID != "" || b.PackageID != "" { // the server runs it itself, there is no token to hand out
 		writeErrorCode(w, http.StatusConflict, apistd.CodeConflict, "admin.errors.marketplace_bot_managed")
 		return
 	}
@@ -567,7 +571,11 @@ func (h *Handler) InstallBot(w http.ResponseWriter, r *http.Request) {
 		writeErrorCode(w, http.StatusBadRequest, apistd.CodeValidationFailed, "apiErrors.bot_scope_invalid")
 		return
 	}
-	if b.MarketplaceID != "" { // the kind decides what a marketplace bot may do, not the person adding it
+	if b.PackageID != "" { // the approved package decides what an uploaded bot may do, not the person adding it
+		if rec, err := h.Store.GetBotPackage(b.ID); err == nil {
+			scopes = packageScopes(rec)
+		}
+	} else if b.MarketplaceID != "" { // the kind decides what a marketplace bot may do, not the person adding it
 		if mi, err := h.Store.GetMarketplaceInstall(b.ID); err == nil {
 			scopes = marketplace.ScopesFor(mi.Kind)
 		}

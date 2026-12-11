@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "id": "dev.covechat.examples.github-releases",
+  "name": "GitHub releases",
+  "version": "1.0.0",
+  "description": "Posts a message when a repository you follow publishes a new release. Checks GitHub on a timer and remembers what it has seen.",
+  "author": "Cove",
+  "homepage": "https://covechat.dev/docs/bots/packages/",
+  "cove": "0.12.0",
+  "avatar": "avatar.png",
+  "username": "releases_bot",
+  "kind": "wasm",
+  "permissions": {
+    "events": ["commands", "schedule"],
+    "actions": ["send_message"],
+    "network": { "allow": ["api.github.com"] },
+    "storage": { "max_kb": 64 }
+  },
+  "limits": { "call_ms": 15000, "memory_mb": 32, "http_per_minute": 30 },
+  "commands": [{ "name": "releases", "description": "Show the latest release of each repository" }],
+  "settings": [
+    {
+      "key": "repos",
+      "type": "text",
+      "label": "Repositories",
+      "help": "One per line, as owner/name. Up to 5.",
+      "required": true,
+      "max_length": 400
+    },
+    { "key": "channel", "type": "channel", "label": "Channel for announcements", "help": "Where new releases are posted." },
+    {
+      "key": "interval_minutes",
+      "type": "number",
+      "label": "Check every (minutes)",
+      "default": 60,
+      "min": 5,
+      "max": 1440
+    },
+    {
+      "key": "token",
+      "type": "string",
+      "label": "GitHub token (optional)",
+      "help": "Only needed for private repositories or to avoid rate limits.",
+      "secret": true,
+      "max_length": 200
+    }
+  ]
+}
