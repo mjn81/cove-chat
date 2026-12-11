@@ -109,8 +109,25 @@ describe('createSocketManager', () => {
 		FakeWebSocket.instances[0].close(1006); // abnormal closure
 
 		expect(FakeWebSocket.instances).toHaveLength(1);
-		vi.advanceTimersByTime(1000); // initial backoff delay
+		vi.advanceTimersByTime(250); // the first retry is (almost) immediate
 		expect(FakeWebSocket.instances).toHaveLength(2);
+	});
+
+	it('backs off when the server keeps failing and starts over after an open', () => {
+		const mgr = createSocketManager({ onOpen: vi.fn(), onMessage: vi.fn(), onClose: vi.fn(), onError: vi.fn() });
+		mgr.connect('ws://test/ws');
+		FakeWebSocket.instances[0].close(1006);
+		vi.advanceTimersByTime(250);
+		expect(FakeWebSocket.instances).toHaveLength(2);
+		FakeWebSocket.instances[1].close(1006); // second failure: at least 0.4 s
+		vi.advanceTimersByTime(399);
+		expect(FakeWebSocket.instances).toHaveLength(2);
+		vi.advanceTimersByTime(200);
+		expect(FakeWebSocket.instances).toHaveLength(3);
+		FakeWebSocket.instances[2].open(); // healed: the next drop is quick again
+		FakeWebSocket.instances[2].close(1006);
+		vi.advanceTimersByTime(250);
+		expect(FakeWebSocket.instances).toHaveLength(4);
 	});
 
 	it('does NOT reconnect after a normal closure (1000) or going-away (1001)', () => {
@@ -141,7 +158,7 @@ describe('createSocketManager', () => {
 		const sock = FakeWebSocket.instances[0];
 		sock.open();
 
-		vi.advanceTimersByTime(25_000);
+		vi.advanceTimersByTime(15_000);
 		expect(sock.sent).toEqual([JSON.stringify({ type: 'ping', payload: null })]);
 	});
 
@@ -202,5 +219,94 @@ describe('createSocketManager', () => {
 		sock.open();
 		mgr.send({ type: 'ping', payload: null });
 		expect(sock.sent).toEqual([JSON.stringify({ type: 'ping', payload: null })]);
+	});
+
+	const make = () => {
+		const onClose = vi.fn();
+		const mgr = createSocketManager({ onOpen: vi.fn(), onMessage: vi.fn(), onClose, onError: vi.fn() });
+		return { mgr, onClose };
+	};
+
+	describe('wake()', () => {
+		it('reconnects at once when the socket is gone, skipping the backoff wait', () => {
+			const { mgr } = make();
+			mgr.connect('ws://test/ws');
+			FakeWebSocket.instances[0].open();
+			// Several failures in a row: the next retry would be seconds away.
+			for (let i = 1; i <= 4; i++) {
+				FakeWebSocket.instances[i - 1].close(1006);
+				vi.advanceTimersByTime(30_000);
+				FakeWebSocket.instances[i].close(1006);
+			}
+			const before = FakeWebSocket.instances.length;
+			vi.advanceTimersByTime(1500); // past the one-second throttle
+			mgr.wake();
+			expect(FakeWebSocket.instances).toHaveLength(before + 1);
+		});
+
+		it('replaces an open socket that does not answer a ping', () => {
+			const { mgr, onClose } = make();
+			mgr.connect('ws://test/ws');
+			const dead = FakeWebSocket.instances[0];
+			dead.open();
+			vi.advanceTimersByTime(10_000); // laptop was asleep; the server said nothing since
+			mgr.wake();
+			expect(dead.sent).toEqual([JSON.stringify({ type: 'ping', payload: null })]);
+			vi.advanceTimersByTime(2_500);
+			expect(onClose).toHaveBeenCalledWith(4000);
+			vi.advanceTimersByTime(250);
+			expect(FakeWebSocket.instances).toHaveLength(2);
+		});
+
+		it('keeps an open socket that answers the ping', () => {
+			const { mgr, onClose } = make();
+			mgr.connect('ws://test/ws');
+			const live = FakeWebSocket.instances[0];
+			live.open();
+			vi.advanceTimersByTime(10_000);
+			mgr.wake();
+			live.message('{"type":"pong"}');
+			vi.advanceTimersByTime(10_000);
+			expect(onClose).not.toHaveBeenCalled();
+			expect(FakeWebSocket.instances).toHaveLength(1);
+		});
+
+		it('does not ping a socket the server just spoke on', () => {
+			const { mgr } = make();
+			mgr.connect('ws://test/ws');
+			const live = FakeWebSocket.instances[0];
+			live.open();
+			live.message('{"type":"presence"}');
+			mgr.wake();
+			expect(live.sent).toHaveLength(0);
+		});
+
+		it('does nothing after disconnect()', () => {
+			const { mgr } = make();
+			mgr.connect('ws://test/ws');
+			mgr.disconnect();
+			mgr.wake();
+			vi.advanceTimersByTime(60_000);
+			expect(FakeWebSocket.instances).toHaveLength(1);
+		});
+	});
+
+	it('abandons a heartbeat ping nobody answers and reconnects', () => {
+		const { mgr, onClose } = make();
+		mgr.connect('ws://test/ws');
+		FakeWebSocket.instances[0].open();
+		vi.advanceTimersByTime(15_000); // ping goes out
+		vi.advanceTimersByTime(6_000); // no pong
+		expect(onClose).toHaveBeenCalledWith(4000);
+		vi.advanceTimersByTime(250);
+		expect(FakeWebSocket.instances).toHaveLength(2);
+	});
+
+	it('gives up on a connection attempt that never opens and tries again', () => {
+		const { mgr } = make();
+		mgr.connect('ws://test/ws'); // the handshake hangs
+		vi.advanceTimersByTime(8_000);
+		vi.advanceTimersByTime(250);
+		expect(FakeWebSocket.instances).toHaveLength(2);
 	});
 });

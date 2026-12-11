@@ -1,5 +1,5 @@
 // ws.manager.ts
-import { wsConnect, wsDisconnect, onWS, wsSendReadReceipt, decryptMessage } from '@/ws';
+import { wsConnect, wsDisconnect, wsWake, onWS, wsSendReadReceipt, decryptMessage } from '@/ws';
 import { useChannelStore, useAuthStore, getChannelDisplayName } from './store';
 import { planMessageNotification } from '@/domains/desktop/utils/notify-decision';
 import { shouldNotifyForChannel } from '@/domains/channels/utils/chat-prefs';
@@ -138,28 +138,28 @@ export function initWebSocket() {
 		useAppStore.getState().setWsState('disconnected');
 	});
 
-	// The socket already reconnects on its own with backoff, but that backoff
-	// timer can be heavily throttled in a backgrounded tab. Short-circuit it
-	// as soon as the network or tab becomes active again, so the user doesn't
-	// come back to a connection that's still slowly retrying (or refresh out
-	// of the mistaken belief it never reconnects at all).
+	// The socket reconnects on its own with backoff, but that timer can be throttled in a background tab, a laptop
+	// that slept comes back holding a connection that is already dead (nothing ever tells the page), and a network
+	// that returned should not wait out the last delay. Whenever the user comes back, get live at once: no socket
+	// reconnects immediately, and one that looks open is checked and replaced if it no longer answers.
 	if (typeof window !== 'undefined') {
-		const reconnectIfNeeded = () => {
-			if (useAppStore.getState().wsState !== 'connected') {
-				connectWS();
-			}
+		const comeBack = () => {
+			if (!useAuthStore.getState().user) return; // signed out: nothing to connect
+			if (useAppStore.getState().wsState !== 'connected') connectWS();
+			wsWake();
 		};
-		window.addEventListener('online', reconnectIfNeeded);
+		window.addEventListener('online', comeBack);
+		window.addEventListener('focus', comeBack);
+		window.addEventListener('pageshow', comeBack);
 		document.addEventListener('visibilitychange', () => {
-			if (document.visibilityState === 'visible') reconnectIfNeeded();
+			if (document.visibilityState === 'visible') comeBack();
 		});
 
-		// Telegram-style polling safety-net: the backoff timer and the
-		// online/visibilitychange listeners above cover the common cases,
-		// but some environments never fire a clean close/error event (or
-		// fire 'online' unreliably) — poll periodically as a last resort so
-		// a dropped connection can never go unnoticed indefinitely.
-		setInterval(reconnectIfNeeded, 15_000);
+		// Safety net: some environments never fire a clean close/error event (or fire 'online' unreliably), so look
+		// periodically as a last resort; a dropped connection can never go unnoticed indefinitely.
+		setInterval(() => {
+			if (useAppStore.getState().wsState !== 'connected') comeBack();
+		}, 15_000);
 	}
 
 	onWS('hello', (payload: unknown) => {

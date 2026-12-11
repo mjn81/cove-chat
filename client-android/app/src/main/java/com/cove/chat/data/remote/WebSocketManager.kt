@@ -31,11 +31,13 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.channels.Channel as SignalChannel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -187,16 +189,24 @@ class WebSocketManager(private val prefs: PreferencesManager) {
     private val _connectionState = MutableSharedFlow<Boolean>(replay = 1)
     val connectionState: SharedFlow<Boolean> = _connectionState.asSharedFlow()
 
+    private val backoff = ReconnectBackoff()
+
+    /** Wakes the loop out of its wait before the next attempt (see [reconnectNow]). */
+    private val wake = SignalChannel<Unit>(SignalChannel.CONFLATED)
+
+    /** When the server last sent anything (any frame); [reconnectNow] uses it to tell a live socket from a dead one. */
+    @Volatile private var lastInboundAt = 0L
+
     /** Starts the reconnect loop. Safe to call repeatedly; only one loop ever runs. */
     fun connect() {
         if (connectionJob?.isActive == true) return
+        backoff.reset()
         connectionJob = scope.launch {
-            val backoff = ReconnectBackoff()
             while (isActive) {
                 val token = prefs.authToken
                 val baseUrl = prefs.serverUrl
                 if (token.isNullOrBlank() || baseUrl.isBlank()) {
-                    delay(3000)
+                    withTimeoutOrNull(3000) { wake.receive() }
                     continue
                 }
 
@@ -207,6 +217,7 @@ class WebSocketManager(private val prefs: PreferencesManager) {
                         header("Authorization", "Bearer $token")
                     }) {
                         activeSession = this
+                        lastInboundAt = System.currentTimeMillis()
                         backoff.reset()
                         _connectionState.emit(true)
 
@@ -239,8 +250,38 @@ class WebSocketManager(private val prefs: PreferencesManager) {
                     _authFailedFlow.emit(Unit)
                     return@launch
                 }
-                // Backs off while the server stays unreachable instead of retrying every 3 s forever.
-                delay(backoff.next())
+                // Backs off while the server stays unreachable instead of retrying every few seconds forever, but a
+                // call to reconnectNow() (app in the foreground again, network back) ends the wait at once.
+                withTimeoutOrNull(backoff.next()) { wake.receive() }
+            }
+        }
+    }
+
+    /**
+     * The user came back (app in the foreground, network available again): be live now. Ends the wait before the
+     * next attempt and, when the socket looks open, checks that the server still answers and drops the socket if not
+     * (a phone that slept or changed network is often left holding a dead one that nothing reports). It never starts
+     * the loop: whether the app keeps a connection while it is away is [connect]'s and [disconnect]'s decision.
+     */
+    fun reconnectNow() {
+        if (prefs.authToken.isNullOrBlank() || connectionJob?.isActive != true) return
+        val session = activeSession
+        if (session == null) {
+            backoff.reset()
+            wake.trySend(Unit)
+            return
+        }
+        // Heard from the server a moment ago: it is alive.
+        if (System.currentTimeMillis() - lastInboundAt < LIVE_WINDOW_MS) return
+        val askedAt = System.currentTimeMillis()
+        scope.launch {
+            if (!sendRaw("""{"type":"ping","payload":{}}""")) return@launch
+            delay(PROBE_TIMEOUT_MS)
+            if (lastInboundAt < askedAt && activeSession === session) {
+                // No answer: give up on this socket; the loop below reconnects without a wait.
+                backoff.reset()
+                wake.trySend(Unit)
+                session.cancel()
             }
         }
     }
@@ -254,6 +295,7 @@ class WebSocketManager(private val prefs: PreferencesManager) {
     }
 
     private suspend fun handleIncomingFrame(rawJson: String) {
+        lastInboundAt = System.currentTimeMillis()
         try {
             val root = json.parseToJsonElement(rawJson).jsonObject
             val type = root["type"]?.jsonPrimitive?.content ?: return
@@ -411,6 +453,11 @@ class WebSocketManager(private val prefs: PreferencesManager) {
     suspend fun sendSignaling(type: String, payload: JsonElement): Boolean {
         val outMsg = OutboundWSMessage(type = type, payload = payload)
         return sendRaw(json.encodeToString(OutboundWSMessage.serializer(), outMsg))
+    }
+
+    private companion object {
+        const val LIVE_WINDOW_MS = 1_000L
+        const val PROBE_TIMEOUT_MS = 2_500L
     }
 
     private suspend fun sendRaw(text: String): Boolean {

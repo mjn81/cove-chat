@@ -525,6 +525,10 @@ func (h *Hub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	// Queued before the pumps start (the buffer is empty), so hello is always the first frame the client sees.
 	client.send <- &envelope{msg: h.helloMessage()}
 
+	// The write pump starts now, before the presence bookkeeping below (database writes and a broadcast): hello and the
+	// channel keys must not wait for it. Anything queued meanwhile is written in order, after hello.
+	go client.writePump(r.Context())
+
 	h.announceOnline(session.UserID)
 
 	// Replay any pending incoming whisper invitations for this user
@@ -547,9 +551,8 @@ func (h *Hub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}(session.UserID)
 	}
 
-	// Formalize the Read/Write pumps as dedicated goroutines.
-	// This ensures that slow network connections don't block the Hub.
-	go client.writePump(r.Context())
+	// The read pump runs here and the write pump (started above) as its own goroutine, so slow network connections
+	// don't block the Hub.
 	client.readPump(r.Context())
 
 	// Cleanup on disconnect

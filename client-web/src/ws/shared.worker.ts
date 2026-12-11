@@ -68,7 +68,12 @@ _self.onconnect = (e: MessageEvent) => {
 				socketManager.connect(payload.url, payload.protocols);
 				break;
 			}
-			case 'DISCONNECT': {
+			case 'WAKE': {
+					// A tab came back (visible, focused, online): reconnect now if there is no socket, else check it still answers.
+					socketManager.wake();
+					break;
+				}
+				case 'DISCONNECT': {
 				// Clear now: the socket's close event arrives later, and another tab may connect before it does.
 				replayCache.clear();
 				socketManager.disconnect();
