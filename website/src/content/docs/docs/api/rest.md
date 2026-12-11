@@ -91,6 +91,20 @@ When the server runs with `server.dev = true`, an interactive Swagger UI is serv
 | `POST` | `/api/bots/me/sub-bots/{id}/token` | Regenerate a sub-bot's token | Bot; only its own sub-bots (anything else answers 404). |
 | `POST` | `/api/interactions/{id}/{token}/callback` | Answer an interaction | Bot (the bot the interaction was addressed to) with the interaction token. |
 
+## bot-packages
+
+| Method | Path | Summary | Access |
+| --- | --- | --- | --- |
+| `GET` | `/api/admin/bot-packages` | List uploaded bots | Server Admin. |
+| `POST` | `/api/admin/bot-packages` | Install an uploaded bot | Server Admin (rules only) or Owner (code). |
+| `POST` | `/api/admin/bot-packages/inspect` | Check an uploaded package | Server Admin. |
+| `GET` | `/api/admin/bot-packages/manifest-schema` | The manifest JSON Schema | Server Admin. |
+| `GET` | `/api/admin/bot-packages/{id}` | One uploaded bot | Server Admin. |
+| `PATCH` | `/api/admin/bot-packages/{id}` | Switch an uploaded bot on or off, or change its settings | Server Admin; Owner for code bots. |
+| `DELETE` | `/api/admin/bot-packages/{id}` | Remove an uploaded bot | Server Admin. |
+| `GET` | `/api/admin/bot-packages/{id}/logs` | A bot's log | Server Admin. |
+| `POST` | `/api/admin/bot-packages/{id}/update` | Update an uploaded bot to a new version | Server Admin (rules only) or Owner (code). |
+
 ## bots
 
 | Method | Path | Summary | Access |
@@ -170,6 +184,17 @@ When the server runs with `server.dev = true`, an interactive Swagger UI is serv
 | Method | Path | Summary | Access |
 | --- | --- | --- | --- |
 | `POST` | `/api/link-preview` | Fetch a link preview for the browser client | Authenticated. |
+
+## marketplace
+
+| Method | Path | Summary | Access |
+| --- | --- | --- | --- |
+| `GET` | `/api/admin/marketplace` | Browse the Bot Marketplace | Server Admin. |
+| `POST` | `/api/admin/marketplace/install` | Install a bot from the marketplace | Server Admin. |
+| `GET` | `/api/admin/marketplace/installed` | List the marketplace bots of this server | Server Admin. |
+| `PATCH` | `/api/admin/marketplace/installed/{id}` | Change the settings of a marketplace bot | Server Admin. |
+| `DELETE` | `/api/admin/marketplace/installed/{id}` | Remove a marketplace bot | Server Admin. |
+| `POST` | `/api/admin/marketplace/installed/{id}/update` | Update a marketplace bot to the newest catalog version | Server Admin. |
 
 ## messages
 

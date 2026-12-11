@@ -1,0 +1,67 @@
+---
+title: Yüklenen botlar
+description: Kendi botunuzu .covebot dosyası olarak sunucunuza ekleyin, istediklerini inceleyip onaylayın, kimin kod kurabileceğini öğrenin, botu güncelleyin, kapatın ve kaldırın.
+---
+
+Yüklenen bot, [pazar yerinden](/docs/administration/bot-marketplace/) seçmek yerine kendi getirdiğiniz, `.covebot` dosyası olarak gelen bottur. Bir paket hazır kurallar, sunucunuzda yalıtılmış bir ortamda çalışan kod ya da ikisini birden içerebilir. Bot, BOT rozetli normal bir bot hesabı olarak görünür.
+
+Bot yazmak istiyorsanız [Bot paketleri](/tr/docs/api/bot-packages/) sayfasına bakın.
+
+## Kim ne yapabilir
+
+| | Sahip | Yönetici |
+| --- | --- | --- |
+| İncelemek için dosya yüklemek | evet | evet |
+| **Kurallardan** oluşan botu kurmak, güncellemek, ayarlamak | evet | evet |
+| **Kod** içeren botu kurmak, güncellemek, ayarlamak | evet | hayır |
+| Botu kapatmak, günlüğünü okumak, kaldırmak | evet | evet |
+| Kod içeren botu yeniden açmak | evet | hayır |
+
+Kod sunucunuzda çalıştığı için yalnızca sunucu sahibi ekleyebilir. Kod içeren bir botu kurarken veya güncellerken, açarken ya da ayarlarını değiştirirken sahibinden parolası yeniden istenir.
+
+## Açın
+
+**Settings > Server admin > Settings** bölümünü açın ve **Yüklenen botlar** seçeneklerini bulun. Siz açana kadar kapalıdırlar.
+
+| Ayar | Ne yapar |
+| --- | --- |
+| Yüklenen botlar açık | Ana anahtar. Kapatırsanız hiçbir şey silinmeden tüm yüklenen botlar durur. |
+| Kod içeren yüklenen botlara izin ver | Kapalıysa yalnızca kural paketleri kabul edilir. Yalnızca sahip. |
+| İmzalı paket iste | Aşağıdaki anahtarla imzalanmamış paketi reddeder. Yalnızca sahip. |
+| Paket imza anahtarı | Güvendiğiniz ed25519 genel anahtarı (base64). Yalnızca sahip. |
+| En büyük paket, en çok yüklenen bot | Boyut ve sayı sınırları. |
+| Olay başına süre, bellek, dakikada olay, dakikada çalışma süresi, saklanan veri | Varsayılan değer ve bir botun isteyebileceği en yüksek değer. Bot, istediğini sizin üst sınırınıza kadar alır. |
+
+## Bot kurma
+
+1. **Settings > Server admin > Uploaded bots** sayfasını açıp **Bot yükle** düğmesine basın.
+2. `.covebot` dosyasını pencereye bırakın ya da seçin. Sunucu, bir şey saklamadan önce dosyanın tamamını denetler. Dosya bozuk ya da güvensizse nedenini söyleyen sade bir mesaj görürsünüz.
+3. İncelemeyi okuyun. Botun neler yapabileceğini listeler: hangi mesajları okur, ne gönderebilir, hangi sitelere bağlanabilir ve ne kadar veri saklayabilir. Mesaj okuyan bir bot, eklediğiniz sohbetlerdeki her mesajın metnini okuyabilir ve inceleme bunu söyler. Paketin imzalı olup olmadığı da yazar.
+4. Ayarlarını doldurun, eklenecek grup sohbetlerini seçin ve **Kur** düğmesine basın. Kod içeren bir bot için parolanızla onaylarsınız.
+
+Siz onaylamadan hiçbir şey çalışmaz. Sunucu tam olarak incelediğiniz dosyayı, tam olarak gördüğünüz izinlerle kurar.
+
+## Botla ilgilenme
+
+Çalışıp çalışmadığını, sürümünü, kullanımını (işlenen olaylar, hatalar, çalışma süresi, bellek, saklanan veri) ve günlüğünü görmek için listeden botu açın. Buradan şunları yapabilirsiniz:
+
+- **Güncelle**: aynı botun daha yeni bir sürümünü yükleyin. Önceden onayladığınızdan fazlasını istiyorsa yeni öğeleri inceleyip yeniden onaylarsınız. Daha azını isteyen sürüm onay gerektirmez.
+- **Kapat** ve **Aç**.
+- **Ayarlarını** değiştirin. Jeton gibi gizli ayarlar bir daha gösterilmez; kayıtlı değeri korumak için boş bırakın.
+- **Kaldır**: botu, sakladığı verileri, ayarlarını ve günlüğünü siler. Gönderdiği mesajlar sohbetlerde kalır.
+
+## Bot kötü davrandığında
+
+Her bot, olay başına süre sınırı, bellek sınırı ve dakikalık bütçesi olan yalıtılmış bir ortamda çalışır. Çok yavaş kalan ya da belleği yetmeyen bot yalnızca o olay için durdurulur. On dakika içinde beş kez başarısız olursa sunucu onu kapatır, günlüğüne bir satır yazar ve yöneticilere bildirim gönderir. Günlüğe bakın, düzeltilince yeniden açın.
+
+## Yalıtılmış ortamın izin verdikleri
+
+Bot kendi başına dosyalara, ortam değişkenlerine veya ağa erişemez. Yalnızca Cove'un sunduklarını kullanabilir: eklendiği sohbetlere mesaj göndermek, kendi verilerinden az bir miktar saklamak, zamanlayıcı kurmak ve onayladığınız sitelere HTTPS ile bağlanmak. Özel ya da yerel adreslere yapılan istekler, onaylı bir site için bile her zaman reddedilir.
+
+Cove sohbetleri sunucuda şifrelenir ve anahtarları, diğer tüm botlarda olduğu gibi sunucu tutar. Yüklenen bot mesajları bir API botuyla aynı şekilde görür.
+
+## Denetim günlüğü
+
+Yüklenen botun kurulması, güncellenmesi, ayarlarının değişmesi, açılıp kapatılması ve kaldırılması [denetim günlüğüne](/tr/docs/administration/audit-and-retention/) yazılır.
+
+Android henüz yüklenen botları yönetmiyor; web uygulamasını kullanın.

@@ -728,6 +728,100 @@ Default: `25` (commented out in the example; optional)
 
 requests per second per bot token
 
+## `[bots.uploads]`
+
+Uploaded bots (docs/design/bot-packages.md): server admins upload .covebot packages in the admin panel. A package may
+carry declarative rules (admins can install those) and WebAssembly code, which runs in a sandbox and can only be
+installed by the owner. Every key can be changed live from the admin panel; the keys marked owner only need the owner.
+
+### `bots.uploads.enabled`
+
+Default: `true` (commented out in the example; optional)
+
+false: no package can be inspected, installed or updated (installed bots keep their data but stop)
+
+### `bots.uploads.code_enabled`
+
+Default: `true` (commented out in the example; optional)
+
+owner only. false: packages with code are refused
+
+### `bots.uploads.require_signature`
+
+Default: `false` (commented out in the example; optional)
+
+owner only. true refuses a package without a valid signature
+
+### `bots.uploads.public_key`
+
+Default: `""` (commented out in the example; optional)
+
+owner only. ed25519 public key (base64) packages are verified with; see `covebot keygen`
+
+### `bots.uploads.max_package_mb`
+
+Default: `8` (commented out in the example; optional)
+
+largest .covebot file
+
+### `bots.uploads.max_installed`
+
+Default: `20` (commented out in the example; optional)
+
+uploaded bots on this server
+
+### `bots.uploads.default_call_ms`
+
+Default: `1000` (commented out in the example; optional)
+
+wall-clock limit of one event handler when the package asks for none
+
+### `bots.uploads.max_call_ms`
+
+Default: `10000` (commented out in the example; optional)
+
+owner only. The most any package may ask for
+
+### `bots.uploads.default_memory_mb`
+
+Default: `32` (commented out in the example; optional)
+
+### `bots.uploads.max_memory_mb`
+
+Default: `128` (commented out in the example; optional)
+
+owner only
+
+### `bots.uploads.default_calls_per_minute`
+
+Default: `120` (commented out in the example; optional)
+
+### `bots.uploads.max_calls_per_minute`
+
+Default: `600` (commented out in the example; optional)
+
+owner only
+
+### `bots.uploads.default_cpu_sec_per_minute`
+
+Default: `10` (commented out in the example; optional)
+
+### `bots.uploads.max_cpu_sec_per_minute`
+
+Default: `30` (commented out in the example; optional)
+
+owner only
+
+### `bots.uploads.default_storage_kb`
+
+Default: `1024` (commented out in the example; optional)
+
+### `bots.uploads.max_storage_kb`
+
+Default: `10240` (commented out in the example; optional)
+
+owner only
+
 ## `[marketplace]`
 
 Bot Marketplace (docs/marketplace.md): ready-made bots server admins add from the admin panel. They run inside the
