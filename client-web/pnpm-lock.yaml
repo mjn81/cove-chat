@@ -15,14 +15,14 @@ importers:
         specifier: ^0.0.28
         version: 0.0.28
       '@cove-suite/icons':
-        specifier: 0.1.0
-        version: 0.1.0(react@19.3.1)
+        specifier: 0.4.0
+        version: 0.4.0(react@19.3.1)
       '@cove-suite/tokens':
         specifier: 0.1.0
         version: 0.1.0(tailwindcss@3.4.19(yaml@2.9.1))
       '@cove-suite/ui':
-        specifier: 0.1.0
-        version: 0.1.0(2031766ad7e1210f6ee8132c69316c47)
+        specifier: 0.1.3
+        version: 0.1.3(714f7c03460e409645091bf5780b4180)
       '@emoji-mart/data':
         specifier: ^1.2.1
         version: 1.2.1
@@ -343,8 +343,8 @@ packages:
   '@cacheable/utils@2.5.0':
     resolution: {integrity: sha512-buipgOVDkkPXNR5+xBpDw7Zk2n1EvU7qBJCNUcL7rhQ//kfpOXPAvQ511Os0vpLYJ1pZnvudNytkQt2hst3wqA==}
 
-  '@cove-suite/icons@0.1.0':
-    resolution: {integrity: sha512-7WTVYxXUNjFK7FKrgiLtfYachdpESikcF3IbZlngI34fTPTt5zZiSQJ8UWb7HoajDtRVWvbO5WPIMMcT+VAJ8w==}
+  '@cove-suite/icons@0.4.0':
+    resolution: {integrity: sha512-SVmQiQnGduwyUsBgyY4zgEpdxV9013vs4NImWFKYU+BMRcITCJb1hAhE4L0hs8EiaVHNVee/W/gpayn9zUoAUw==}
     peerDependencies:
       react: '>=18'
 
@@ -356,10 +356,10 @@ packages:
       tailwindcss:
         optional: true
 
-  '@cove-suite/ui@0.1.0':
-    resolution: {integrity: sha512-ANGy8IP57YReOmsoKurOTYmv8tmgduosGI00yHa78i9D24J1LR7TM2pW6eyE1hF3TbWv7xPDSfWuVXYcY2qsyg==}
+  '@cove-suite/ui@0.1.3':
+    resolution: {integrity: sha512-TXnn88T/Gtp8XLE4ZGWE7jX8i21mwq1ycIw1dVoI9dCqZzmbCNUN8zpXqfuNLqS18tZkgBxvHGrgcAO4cmct2A==}
     peerDependencies:
-      '@cove-suite/icons': ^0.1.0
+      '@cove-suite/icons': ^0.4.0
       '@radix-ui/react-avatar': ^1.3.2
       '@radix-ui/react-checkbox': ^1.4.2
       '@radix-ui/react-context-menu': ^2.4.2
@@ -3609,7 +3609,7 @@ snapshots:
       hashery: 1.5.1
       keyv: 5.6.0
 
-  '@cove-suite/icons@0.1.0(react@19.3.1)':
+  '@cove-suite/icons@0.4.0(react@19.3.1)':
     dependencies:
       react: 19.3.1
 
@@ -3617,9 +3617,9 @@ snapshots:
     optionalDependencies:
       tailwindcss: 3.4.19(yaml@2.9.1)
 
-  '@cove-suite/ui@0.1.0(2031766ad7e1210f6ee8132c69316c47)':
+  '@cove-suite/ui@0.1.3(714f7c03460e409645091bf5780b4180)':
     dependencies:
-      '@cove-suite/icons': 0.1.0(react@19.3.1)
+      '@cove-suite/icons': 0.4.0(react@19.3.1)
       '@radix-ui/react-avatar': 1.3.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@radix-ui/react-checkbox': 1.4.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@radix-ui/react-context-menu': 2.4.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
