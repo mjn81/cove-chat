@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconAlertCircle, IconClose, IconPlay } from '@cove/icons';
+import { IconAlertCircle, IconClose, IconPlay } from '@cove-suite/icons';
 
 import { cn } from '@/lib/utils';
 import { AudioAttachmentCard } from '@/domains/uploads/components/audio-attachment-card';

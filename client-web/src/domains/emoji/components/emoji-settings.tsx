@@ -1,8 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Switch } from '@/components/ui/switch';
+import { Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Switch } from '@cove-suite/ui';
 import { useActiveEmojiStyleId, useAnimatedEnabled, useEmojiStyles } from '../hooks/use-emoji';
 import { useEmojiSettings } from '../store/emoji.store';
 import { NATIVE_STYLE } from '../utils/emoji-settings';

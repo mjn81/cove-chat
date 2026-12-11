@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, memo } from 'react';
-import { IconLoader } from '@cove/icons';
+import { IconLoader } from '@cove-suite/icons';
 import { type Message } from '@/types/api';
 import { decryptMessage, getChannelKey, base64ToBytes, onWS } from '@/ws';
 import { decryptAndDecompressFile, ensureZstdReady } from '@/utils/file';

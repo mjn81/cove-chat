@@ -1,13 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { type CoveIcon, IconArchive, IconFile, IconFileAudio, IconFileImage, IconFileSpreadsheet, IconFileText, IconFileVideo, IconLoader, IconPlay, IconSearch } from '@cove/icons';
+import { type CoveIcon, IconArchive, IconFile, IconFileAudio, IconFileImage, IconFileSpreadsheet, IconFileText, IconFileVideo, IconLoader, IconPlay, IconSearch } from '@cove-suite/icons';
 
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { EmptyState } from '@/components/empty-state';
+import { Button, Input, EmptyState, GroupedSection } from '@cove-suite/ui';
 import { NoFilesDoodle } from '@/components/doodles';
-import { GroupedSection } from '@/components/grouped-list';
 import { ModalShell } from '@/components/modal-shell';
 import { SegmentedTabs } from '@/components/segmented-tabs';
 import { apiChannelFiles } from '@/api/client';

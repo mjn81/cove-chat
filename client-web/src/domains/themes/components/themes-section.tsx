@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react';
-import { IconDownload, IconMoon, IconPlus, IconRotateCcw, IconSun, IconUpload } from '@cove/icons';
+import { IconDownload, IconMoon, IconPlus, IconRotateCcw, IconSun, IconUpload } from '@cove-suite/icons';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
+import { Button } from '@cove-suite/ui';
 import { cn } from '@/lib/utils';
 import { useAppStore } from '@/store/app.slice';
 import { dexieThemeStore } from '../api/dexie-theme-store';

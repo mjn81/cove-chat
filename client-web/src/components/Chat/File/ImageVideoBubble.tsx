@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { IconArrowDown, IconDownload, IconFilm, IconImage, IconLoader, IconMaximize, IconPlay } from '@cove/icons';
+import { IconArrowDown, IconDownload, IconFilm, IconImage, IconLoader, IconMaximize, IconPlay } from '@cove-suite/icons';
 import { useTranslation } from 'react-i18next';
-import { IconButton } from '@/components/icon-button';
+import { IconButton } from '@cove-suite/ui';
 import { MediaViewer } from '@/components/media-viewer';
 import { CustomVideoPlayer } from './CustomVideoPlayer';
 import { GifImage } from '@/domains/gifs/components/gif-image';

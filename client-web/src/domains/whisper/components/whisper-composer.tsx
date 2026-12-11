@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { IconClose, IconFileText, IconSmile } from '@cove/icons';
+import { IconClose, IconFileText, IconSmile } from '@cove-suite/icons';
 
 import { AttachMenu } from '@/components/attach-menu';
 import { ComposerEmojiPanel } from '@/domains/messages/components/composer-emoji-panel';

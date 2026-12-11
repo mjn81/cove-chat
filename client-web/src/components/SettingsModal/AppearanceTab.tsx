@@ -1,10 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { ChatBackgroundPicker } from '@/domains/themes/components/chat-background-picker';
 import { ThemesSection } from '@/domains/themes/components/themes-section';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@cove-suite/ui';
 import { LAYOUT_DIRECTION_CHOICES, type LayoutDirectionChoice } from '@/i18n/direction';
 import { useAppStore } from '@/store/app.slice';
-import { IconBell, IconChat, IconCheckCheck, IconLock, IconMic, IconSearch, IconSend, IconSettings } from '@cove/icons';
+import { IconBell, IconChat, IconCheckCheck, IconLock, IconMic, IconSearch, IconSend, IconSettings } from '@cove-suite/icons';
 
 const LABEL = 'text-[11px] font-bold text-muted-foreground uppercase tracking-wider mb-3';
 

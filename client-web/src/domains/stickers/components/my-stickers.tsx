@@ -1,11 +1,10 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { IconLoader, IconPlus, IconSticker } from '@cove/icons';
+import { IconLoader, IconPlus, IconSticker } from '@cove-suite/icons';
 
 import { ModalShell } from '@/components/modal-shell';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { Button, Input } from '@cove-suite/ui';
 import { useAuthStore } from '@/store/store';
 import { useCreatePack, usePacks, useUninstallPack } from '../hooks/use-packs';
 import type { Pack } from '../types/stickers.types';

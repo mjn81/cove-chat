@@ -1,21 +1,11 @@
 import { memo } from 'react';
 import { EmojiText } from '@/domains/emoji/components/emoji';
 import { useTranslation } from 'react-i18next';
-import { IconArchive, IconArrowDown, IconArrowUp, IconBell, IconBellOff, IconMessageSquare, IconPin, IconPinOff, IconTrash, IconUnarchive, IconUser, IconVolume } from '@cove/icons';
+import { IconArchive, IconArrowDown, IconArrowUp, IconBell, IconBellOff, IconMessageSquare, IconPin, IconPinOff, IconTrash, IconUnarchive, IconUser, IconVolume } from '@cove-suite/icons';
 
 import { Avatar, ChannelInitialsAvatar, SavedAvatar } from '@/components/Avatar';
 import { isSavedChannel } from '@/utils/channel';
-import {
-	ContextMenu,
-	ContextMenuContent,
-	ContextMenuItem,
-	ContextMenuSeparator,
-	ContextMenuSub,
-	ContextMenuSubContent,
-	ContextMenuSubTrigger,
-	ContextMenuTrigger,
-} from '@/components/ui/context-menu';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuSub, ContextMenuSubContent, ContextMenuSubTrigger, ContextMenuTrigger, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, ROW_GAP_CLASS, ROW_TEXT_CLASS, CountBadge } from '@cove-suite/ui';
 import { StatusDot } from '@/domains/users/components/status-dot';
 import { RemoteBadge } from '@/domains/federation/components/remote-badge';
 import { normalizeStatus } from '@/domains/users/utils/status';
@@ -25,13 +15,11 @@ import { useTypingStore } from '@/store/typingStore';
 import { activeTypers } from '@/lib/typing';
 import { getChannelDisplayName } from '@/store/store';
 import { cn } from '@/lib/utils';
-import { ROW_GAP_CLASS, ROW_TEXT_CLASS } from '@/components/list-row';
 import { useChatPrefsActions } from '../hooks/use-chat-prefs-actions';
 import { useComposerDrafts } from '@/domains/messages/store/composer-drafts.store';
 import { rowDraftPreview } from '@/domains/drafts/utils/drafts';
 import { isMuted, MUTE_DURATIONS } from '../utils/chat-prefs';
 import type { AuthUser, Channel } from '@/types/api';
-import { CountBadge } from '@/components/ui/count-badge';
 
 interface ChannelRowProps {
 	ch: Channel;

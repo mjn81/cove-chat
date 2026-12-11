@@ -1,11 +1,10 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { IconArrowLeft, IconChevronLeft, IconChevronRight, IconEdit, IconLoader, IconShare, IconTrash } from '@cove/icons';
+import { IconArrowLeft, IconChevronLeft, IconChevronRight, IconEdit, IconLoader, IconShare, IconTrash } from '@cove-suite/icons';
 
 import { ConfirmModal } from '@/components/ConfirmModal';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { Button, Input } from '@cove-suite/ui';
 import { useDeletePack, useDeleteSticker, usePack, usePacks, useRenamePack, useReorderStickers } from '../hooks/use-packs';
 import { moveItem } from '../utils/pack-order';
 import { packErrorMessage } from '../utils/pack-errors';

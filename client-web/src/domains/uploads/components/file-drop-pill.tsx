@@ -1,6 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconCheck, IconCloudUpload } from '@cove/icons';
+import { IconCheck, IconCloudUpload } from '@cove-suite/icons';
 
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { cn } from '@/lib/utils';

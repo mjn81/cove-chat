@@ -2,10 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { DateTimePicker } from '@/components/date-time-picker';
-import { FormField } from '@/components/form-field';
+import { FormField, Button, Textarea } from '@cove-suite/ui';
 import { ModalShell } from '@/components/modal-shell';
-import { Button } from '@/components/ui/button';
-import { Textarea } from '@/components/ui/textarea';
 import { formatMediumDateTime } from '@/lib/calendar';
 import { cn } from '@/lib/utils';
 import { MAX_AHEAD_MS, MIN_LEAD_MS, quickChoices, validateSendAt } from '../utils/scheduled';

@@ -7,10 +7,12 @@ vi.mock('@/rtc/call-manager', () => ({
 	isUdpCall: () => state.udp,
 	udpCallStats: vi.fn(async () => state.stats),
 }));
-vi.mock('../ui/popover', async () => {
+vi.mock('@cove-suite/ui', async (importOriginal) => {
+	const actual = await importOriginal<typeof import('@cove-suite/ui')>();
 	const React = await import('react');
 	const Ctx = React.createContext<{ open: boolean; set: (o: boolean) => void }>({ open: false, set: () => {} });
 	return {
+		...actual,
 		Popover: ({ open, onOpenChange, children }: { open: boolean; onOpenChange: (o: boolean) => void; children: React.ReactNode }) => (
 			<Ctx.Provider value={{ open, set: onOpenChange }}>{children}</Ctx.Provider>
 		),

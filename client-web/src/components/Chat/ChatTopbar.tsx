@@ -1,12 +1,12 @@
 import { lazy, Suspense, useState, Profiler } from 'react';
 import { useServerFeature } from '@/domains/system/hooks/use-server-feature';
-import { CountBadge } from '@/components/ui/count-badge';
+import { CountBadge } from '@cove-suite/ui';
 import { EmojiText } from '@/domains/emoji/components/emoji';
 import { statusDotClass } from '@/domains/users/utils/status';
 import { logProfiler } from '@/utils/profiler';
 
 import { Avatar, ChannelInitialsAvatar, SavedAvatar } from '../Avatar';
-import { IconCheck, IconChevronLeft, IconClock, IconEndCall, IconLoader, IconPhone, IconPhoneCall, IconSearch, IconSliders, IconTheater, IconUserPlus, IconUsers } from '@cove/icons';
+import { IconCheck, IconChevronLeft, IconClock, IconEndCall, IconLoader, IconPhone, IconPhoneCall, IconSearch, IconSliders, IconTheater, IconUserPlus, IconUsers } from '@cove-suite/icons';
 import { type Channel } from '@/types/api';
 import {
 	getChannelDisplayName,

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { IconHash } from '@cove/icons';
+import { IconHash } from '@cove-suite/icons';
 
 import { cn } from '@/lib/utils';
 import type { ExploreChannel } from '@/types/api';

@@ -1,6 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconChevronDown, IconLoader } from '@cove/icons';
+import { IconChevronDown, IconLoader } from '@cove-suite/icons';
 
 import { ChatBackgroundPattern } from '@/components/Chat/ChatBackgroundPattern';
 import { useFeedScroll } from '@/hooks/use-feed-scroll';

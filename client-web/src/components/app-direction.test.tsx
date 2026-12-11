@@ -4,7 +4,7 @@ import { useDirection } from '@radix-ui/react-direction';
 
 import i18n from '@/i18n';
 import { useAppStore } from '@/store/app.slice';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@cove-suite/ui';
 import { AppDirection } from './app-direction';
 
 function Probe() {

@@ -1,30 +1,17 @@
 import { useState, Profiler, useMemo, memo } from 'react';
-import { IconButton } from '@/components/icon-button';
+import { IconButton, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger, ContextMenuSeparator } from '@cove-suite/ui';
 import { statusDotClass } from '@/domains/users/utils/status';
 import { logProfiler } from '@/utils/profiler';
 
 import { Avatar } from '@/components/Avatar';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { IconChevronLeft, IconChevronRight, IconLogout, IconShield, IconUser, IconUserMinus, IconUsers } from '@cove/icons';
-import {
-	Tooltip,
-	TooltipContent,
-	TooltipProvider,
-	TooltipTrigger,
-} from '@/components/ui/tooltip';
+import { IconChevronLeft, IconChevronRight, IconLogout, IconShield, IconUser, IconUserMinus, IconUsers } from '@cove-suite/icons';
 import { useChannelStore, useAuthStore, useAppStore } from '@/store/store';
 import { apiLeaveChannel, apiUpdateMemberRole } from '@/api/client';
 import { ConfirmModal } from '@/components/ConfirmModal';
 import { UserProfileModal } from '@/components/UserProfileModal';
 import { isDirectMessage, isSavedChannel } from '@/utils/channel';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
-import {
-	ContextMenu,
-	ContextMenuContent,
-	ContextMenuItem,
-	ContextMenuTrigger,
-	ContextMenuSeparator,
-} from '@/components/ui/context-menu';
 import { useRef } from 'react';
 import { ChannelRole, isAdmin, isOwner } from '@/utils/role';
 import { useTranslation } from 'react-i18next';

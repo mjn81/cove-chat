@@ -5,7 +5,7 @@ import { formatClockTime } from '@/utils/datetime';
 import { useRef, useMemo, memo, useEffect, useState, useCallback } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { reverseElementScroll } from '@/lib/reverse-scroll';
-import { IconArrowDown, IconArrowUp, IconChevronDown, IconPin } from '@cove/icons';
+import { IconArrowDown, IconArrowUp, IconChevronDown, IconPin } from '@cove-suite/icons';
 import type { PinEvent } from '@/domains/pins/utils/pins';
 import { type Message, type Channel } from '@/types/api';
 import { MessageItem } from './MessageItem';

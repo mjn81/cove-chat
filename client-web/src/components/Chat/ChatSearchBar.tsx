@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconChevronDown, IconChevronUp, IconClose, IconLoader } from '@cove/icons';
+import { IconChevronDown, IconChevronUp, IconClose, IconLoader } from '@cove-suite/icons';
 
-import { SearchField } from '@/components/ui/search-field';
+import { SearchField } from '@cove-suite/ui';
 import { cn } from '@/lib/utils';
 import type { SearchFilters } from '@/lib/history-filter';
 import type { Channel } from '@/types/api';

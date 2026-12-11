@@ -1,12 +1,12 @@
 import React, { useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { IconEndCall, IconPhone } from '@cove/icons';
+import { IconEndCall, IconPhone } from '@cove-suite/icons';
 import { useVoiceStore } from '@/store/voiceStore';
 import { useChannelStore } from '@/store/store';
 import { useVoiceChat } from '@/hooks/useVoiceChat';
 import { useTranslation } from 'react-i18next';
 import { Avatar } from '../Avatar';
-import { Button } from '../ui/button';
+import { Button } from '@cove-suite/ui';
 
 /**
  * Incoming call notification modal for Direct Messages.

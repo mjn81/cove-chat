@@ -1,11 +1,8 @@
 import { MarkdownText } from '@/components/markdown-text';
 import { useTranslation } from 'react-i18next';
-import { IconCircleArrowDown, IconExternalLink, IconLoader } from '@cove/icons';
+import { IconCircleArrowDown, IconExternalLink, IconLoader } from '@cove-suite/icons';
 
-import { Button } from '@/components/ui/button';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Progress } from '@/components/ui/progress';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Button, Popover, PopoverContent, PopoverTrigger, Progress, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@cove-suite/ui';
 import { cn } from '@/lib/utils';
 import { isWails } from '@/utils/wails';
 import { DownloadUpdate } from '@/wailsjs/go/main/App';

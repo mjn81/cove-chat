@@ -1,12 +1,9 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { IconUpload } from '@cove/icons';
+import { IconUpload } from '@cove-suite/icons';
 
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { FormField } from '@/components/form-field';
+import { Button, Input, Textarea, FormField } from '@cove-suite/ui';
 import { useUploadServerUpdate } from '../api/use-admin';
 import { classifyChecksumInput } from '../utils/server-update';
 import { StepUpDialog, type StepUpValues } from './step-up-dialog';

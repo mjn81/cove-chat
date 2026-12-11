@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconLoader, IconTrash, IconUser, IconUsers } from '@cove/icons';
+import { IconLoader, IconTrash, IconUser, IconUsers } from '@cove-suite/icons';
 
-import { Button } from '@/components/ui/button';
+import { Button, ListRow } from '@cove-suite/ui';
 import { Avatar } from '@/components/Avatar';
-import { ListRow } from '@/components/list-row';
 import { ModalShell } from '@/components/modal-shell';
 import { apiDeleteChannel } from '@/api/client';
 import { useChannelStore, useAuthStore, getChannelDisplayName } from '@/store/store';

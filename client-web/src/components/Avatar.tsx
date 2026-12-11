@@ -1,8 +1,8 @@
 // guardrail-allow hexOrRgbLiteral: avatar/banner colours are user data stored as hex, not theme colours.
 import { useMemo, memo } from 'react';
 import { minidenticon } from 'minidenticons';
-import { type CoveIcon, type CoveIconProps, IconBookmark } from '@cove/icons';
-import { Avatar as RadixAvatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { type CoveIcon, type CoveIconProps, IconBookmark } from '@cove-suite/icons';
+import { Avatar as RadixAvatar, AvatarFallback, AvatarImage } from '@cove-suite/ui';
 import { useCachedAvatar } from '@/lib/avatarCache';
 import { getFileUrl } from '@/api/client';
 

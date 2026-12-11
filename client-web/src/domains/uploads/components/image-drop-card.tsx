@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconCheck, IconClose, IconImage, IconUpload } from '@cove/icons';
+import { IconCheck, IconClose, IconImage, IconUpload } from '@cove-suite/icons';
 
 import { cn } from '@/lib/utils';
 import { useUploadStats } from '../hooks/use-upload-stats';

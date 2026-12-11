@@ -16,6 +16,9 @@
   },
   "dependencies": {
     "@bokuweb/zstd-wasm": "^0.0.28",
+    "@cove-suite/icons": "0.1.0",
+    "@cove-suite/tokens": "0.1.0",
+    "@cove-suite/ui": "0.1.0",
     "@emoji-mart/data": "^1.2.1",
     "@fontsource-variable/roboto": "^5.3.1",
     "@fontsource/noto-color-emoji": "^5.3.4",

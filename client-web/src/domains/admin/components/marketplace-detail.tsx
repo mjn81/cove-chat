@@ -1,12 +1,11 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { IconLoader } from '@cove/icons';
+import { IconLoader } from '@cove-suite/icons';
 
 import { ConfirmModal } from '@/components/ConfirmModal';
 import { ModalShell } from '@/components/modal-shell';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Badge, Button } from '@cove-suite/ui';
 import {
 	useMarketplaceConfigure,
 	useMarketplaceInstall,

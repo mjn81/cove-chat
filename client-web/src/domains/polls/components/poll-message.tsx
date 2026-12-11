@@ -2,12 +2,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { enUS, faIR, arSA, ru, tr } from 'date-fns/locale';
-import { IconCheck, IconCheckbox, IconCircle, IconMoreVertical, IconPoll, IconSquare } from '@cove/icons';
+import { IconCheck, IconCheckbox, IconCircle, IconMoreVertical, IconPoll, IconSquare } from '@cove-suite/icons';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
 import { ConfirmModal } from '@/components/ConfirmModal';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@cove-suite/ui';
 import { useAppIdle, useVisibleInterval } from '@/lib/page-activity';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/store/store';

@@ -3,7 +3,7 @@ import { useAppStore } from '@/store/app.slice';
 import { useAuthStore } from '@/store/auth.slice';
 import GooLoaderDark from './GooLoaderDark';
 import GooLoaderLight from './GooLoaderLight';
-import { IconLogin, IconRefresh, IconRotateCcw } from '@cove/icons';
+import { IconLogin, IconRefresh, IconRotateCcw } from '@cove-suite/icons';
 import { APP_NAME } from '@/lib/brand';
 import { useTranslation } from 'react-i18next';
 

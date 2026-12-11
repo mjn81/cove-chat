@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
-import { IconCheck, IconClose } from '@cove/icons';
+import { IconCheck, IconClose } from '@cove-suite/icons';
 
-import { IconButton } from '@/components/icon-button';
+import { IconButton } from '@cove-suite/ui';
 import { cn } from '@/lib/utils';
 import { BANNER_PRESETS } from '../utils/banner-presets';
 import { sanitizeHexInput } from '../utils/profile-validation';

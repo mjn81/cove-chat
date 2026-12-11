@@ -1,12 +1,10 @@
 import { useMemo, useState } from 'react';
-import { IconDownload, IconEye, IconLoader, IconSave, IconSend } from '@cove/icons';
+import { IconDownload, IconEye, IconLoader, IconSave, IconSend } from '@cove-suite/icons';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { ForwardModal } from '@/components/Chat/ForwardModal';
-import { FormField } from '@/components/form-field';
+import { FormField, Button, Input } from '@cove-suite/ui';
 import { ModalShell } from '@/components/modal-shell';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { useAppStore } from '@/store/app.slice';
 import { startThemePreview } from '../api/theme-actions';

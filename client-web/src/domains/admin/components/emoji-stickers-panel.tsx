@@ -1,4 +1,4 @@
-import { Separator } from '@/components/ui/separator';
+import { Separator } from '@cove-suite/ui';
 import { CustomEmojiSection } from './custom-emoji-section';
 import { EmojiSettingsSection } from './emoji-settings-section';
 import { ServerPacksSection } from './server-packs-section';

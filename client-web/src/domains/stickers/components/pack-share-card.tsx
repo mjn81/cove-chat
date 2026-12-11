@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { IconCheck, IconLoader, IconSticker } from '@cove/icons';
+import { IconCheck, IconLoader, IconSticker } from '@cove-suite/icons';
 
-import { Button } from '@/components/ui/button';
+import { Button } from '@cove-suite/ui';
 import { useAuthStore } from '@/store/store';
 import { useInstallPack, usePack } from '../hooks/use-packs';
 import { packErrorMessage } from '../utils/pack-errors';

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconClose, IconCopy, IconMinus, IconSquare } from '@cove/icons';
+import { IconClose, IconCopy, IconMinus, IconSquare } from '@cove-suite/icons';
 import { isMac } from '@/utils/wails';
 import { WindowIsMaximised, WindowMinimise, WindowToggleMaximise } from '@/wailsjs/runtime/runtime';
 import { CloseWindow } from '@/wailsjs/go/main/App';

@@ -1,6 +1,6 @@
-import { IconWand, IconWarning } from '@cove/icons';
+import { IconWand, IconWarning } from '@cove-suite/icons';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
+import { Button } from '@cove-suite/ui';
 import type { ThemeTokenName, TokenSet } from '../types/themes.types';
 import { autoFixTokens, contrastIssues } from '../utils/contrast-fix';
 import { TOKEN_GROUPS } from '../utils/token-groups';

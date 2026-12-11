@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconCalendarClock, IconEdit, IconSend, IconTrash } from '@cove/icons';
+import { IconCalendarClock, IconEdit, IconSend, IconTrash } from '@cove-suite/icons';
 
 import { ConfirmModal } from '@/components/ConfirmModal';
 import { ModalShell } from '@/components/modal-shell';
-import { Button } from '@/components/ui/button';
+import { Button } from '@cove-suite/ui';
 import { formatMediumDateTime } from '@/lib/calendar';
 import { decryptScheduled, useChannelScheduled, useScheduledActions } from '../hooks/use-scheduled';
 import type { ScheduledItem } from '../utils/scheduled';

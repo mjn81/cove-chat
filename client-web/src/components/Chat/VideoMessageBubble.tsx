@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useBubble, useClaimBubble } from '@/domains/messages/components/bubble-context';
-import { IconAlertCircle, IconLoader, IconMaximize2, IconPlay, IconVolume, IconVolumeOff } from '@cove/icons';
+import { IconAlertCircle, IconLoader, IconMaximize2, IconPlay, IconVolume, IconVolumeOff } from '@cove-suite/icons';
 import type { Message } from '@/types/api';
 import { decryptMessage, getChannelKey, base64ToBytes, onWS } from '@/ws';
 import { decryptAndDecompressFile } from '@/utils/file';

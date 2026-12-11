@@ -1,8 +1,8 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconLoader, IconPalette } from '@cove/icons';
+import { IconLoader, IconPalette } from '@cove-suite/icons';
 
-import { Button } from '@/components/ui/button';
+import { Button } from '@cove-suite/ui';
 import { StepUpDialog } from '@/domains/admin/components/step-up-dialog';
 import { SettingsRow, SettingsSection } from '@/components/settings-group';
 import { ImageUploadDialog } from '@/domains/uploads/components/image-upload-dialog';

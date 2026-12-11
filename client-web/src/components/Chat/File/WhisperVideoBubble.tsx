@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { IconMaximize2, IconPlay, IconVolume, IconVolumeOff } from '@cove/icons';
+import { IconMaximize2, IconPlay, IconVolume, IconVolumeOff } from '@cove-suite/icons';
 import type { WhisperMessageFile } from '@/store/whisperStore';
 import { CustomVideoPlayer } from './CustomVideoPlayer';
 import { useTranslation } from 'react-i18next';

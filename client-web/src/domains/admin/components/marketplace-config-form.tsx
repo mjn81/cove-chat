@@ -1,10 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import { FormField } from '@/components/form-field';
-import { Input } from '@/components/ui/input';
-import { NativeSelect } from '@/components/ui/native-select';
-import { Switch } from '@/components/ui/switch';
-import { Textarea } from '@/components/ui/textarea';
+import { FormField, Input, NativeSelect, Switch, Textarea } from '@cove-suite/ui';
 import { useAuthStore, useChannelStore, getChannelDisplayName } from '@/store/store';
 import { isDirectMessage, isSavedChannel } from '@/utils/channel';
 import type { MarketplaceField, MarketplaceTranslation } from '../types/marketplace.types';

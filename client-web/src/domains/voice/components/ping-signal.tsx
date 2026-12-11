@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { IconSignal, IconSignalHigh, IconSignalLow, IconSignalMedium } from '@cove/icons';
+import { IconSignal, IconSignalHigh, IconSignalLow, IconSignalMedium } from '@cove-suite/icons';
 
 import { cn } from '@/lib/utils';
 import { pingLevel } from '../utils/ping';

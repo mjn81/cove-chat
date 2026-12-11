@@ -1,10 +1,9 @@
 import * as React from 'react';
-import { IconCalendar, IconClose } from '@cove/icons';
+import { IconCalendar, IconClose } from '@cove-suite/icons';
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@/components/ui/button';
+import { Button, Popover, PopoverContent, PopoverTrigger } from '@cove-suite/ui';
 import { Calendar } from '@/components/ui/calendar';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { formatMediumDate, parseIsoDate, toIsoDate } from '@/lib/calendar';
 import { cn } from '@/lib/utils';
 

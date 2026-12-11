@@ -1,10 +1,7 @@
 import { useTranslation } from 'react-i18next';
-import { IconLink, IconPlus, IconSearch } from '@cove/icons';
+import { IconLink, IconPlus, IconSearch } from '@cove-suite/icons';
 
-import { IconButton } from '@/components/icon-button';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { searchFieldClass } from '@/components/ui/search-field';
+import { IconButton, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, searchFieldClass } from '@cove-suite/ui';
 import { cn } from '@/lib/utils';
 import { isMac } from '@/utils/wails';
 

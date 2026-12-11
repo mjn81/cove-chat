@@ -1,12 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { IconCopy, IconEye, IconEyeOff, IconLoader, IconTrash } from '@cove/icons';
+import { IconCopy, IconEye, IconEyeOff, IconLoader, IconTrash } from '@cove-suite/icons';
 import { useState } from 'react';
 
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Badge, Button, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@cove-suite/ui';
 import { SettingRow } from '@/components/setting-row';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
 	useAdminConfig,
 	useAdminInvites,

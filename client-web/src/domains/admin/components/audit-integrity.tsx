@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { IconDownload, IconLoader, IconShieldCheck } from '@cove/icons';
+import { IconDownload, IconLoader, IconShieldCheck } from '@cove-suite/icons';
 
-import { Button } from '@/components/ui/button';
+import { Button } from '@cove-suite/ui';
 import { adminAuditExport, adminAuditVerify } from '../api/admin.api';
 import type { AuditVerifyResult } from '../types/admin.types';
 import { sha256Hex, sha256sumLine } from '../utils/audit-export';

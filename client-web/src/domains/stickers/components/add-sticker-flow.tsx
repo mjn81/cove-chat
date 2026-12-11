@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { IconLoader, IconPlus, IconSmile } from '@cove/icons';
+import { IconLoader, IconPlus, IconSmile } from '@cove-suite/icons';
 
 import { ImageEditor } from '@/components/ImageEditor';
 import EmojiPicker from '@/components/EmojiPicker';
 import { ModalShell } from '@/components/modal-shell';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { Button, Input } from '@cove-suite/ui';
 import { firstEmoji } from '@/domains/emoji/utils/emoji-text';
 import { useUploadSticker } from '../hooks/use-packs';
 import type { PackQuota } from '../types/stickers.types';

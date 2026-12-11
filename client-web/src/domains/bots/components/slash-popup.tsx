@@ -1,4 +1,4 @@
-import { IconSquareSlash } from '@cove/icons';
+import { IconSquareSlash } from '@cove-suite/icons';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils';

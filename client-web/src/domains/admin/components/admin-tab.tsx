@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@cove-suite/ui';
 import { useAuthStore } from '@/store/store';
 import { AdminsPanel } from './admins-panel';
 import { ConfigPanel } from './config-panel';

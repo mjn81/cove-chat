@@ -2,13 +2,10 @@
 import { ltrIsolate } from '@/utils/locale';
 import { findDirectChannel } from '@/domains/channels/utils/direct-message';
 import { useTranslation } from 'react-i18next';
-import { IconCheck, IconLoader, IconSearch, IconSend } from '@cove/icons';
+import { IconCheck, IconLoader, IconSearch, IconSend } from '@cove-suite/icons';
 
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { ListRow } from '@/components/list-row';
+import { Button, Input, ListRow, EmptyState } from '@cove-suite/ui';
 import { ModalShell } from '@/components/modal-shell';
-import { EmptyState } from '@/components/empty-state';
 import { Avatar as MinidenticonAvatar } from '@/components/Avatar';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/store/store';

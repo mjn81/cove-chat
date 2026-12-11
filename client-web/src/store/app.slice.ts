@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { setCoveIconStyle } from '@cove/icons';
+import { setCoveIconStyle } from '@cove-suite/icons';
 import { apiGetVersion } from '@/api/client';
 import { DEFAULT_LAYOUT_DIRECTION, isLayoutDirectionChoice, type LayoutDirectionChoice } from '@/i18n/direction';
 import type { ThemeDefinition, ThemeMode } from '@/domains/themes/types/themes.types';

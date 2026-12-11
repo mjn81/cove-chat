@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { JoinPreview } from '@/components/Chat/JoinPreview';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
+import { Input } from '@cove-suite/ui';
 
 import { inviteCodeFromInput } from '../utils/invite-message';
 

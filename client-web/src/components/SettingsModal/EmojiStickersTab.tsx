@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconInfo } from '@cove/icons';
+import { IconInfo } from '@cove-suite/icons';
 
-import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
+import { Button, Separator } from '@cove-suite/ui';
 import { EmojiSettings } from '@/domains/emoji/components/emoji-settings';
 import { CreditsDialog } from '@/domains/stickers/components/credits-dialog';
 import { MyStickers } from '@/domains/stickers/components/my-stickers';

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
-import { IconHome } from '@cove/icons';
+import { Button } from '@cove-suite/ui';
+import { IconHome } from '@cove-suite/icons';
 import { useTranslation } from 'react-i18next';
 import { NotFoundDoodle } from '@/components/doodles';
 

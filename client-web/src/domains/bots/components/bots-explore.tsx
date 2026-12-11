@@ -1,10 +1,10 @@
-import { IconLoader } from '@cove/icons';
+import { IconLoader } from '@cove-suite/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
 import { Avatar } from '@/components/Avatar';
-import { Button } from '@/components/ui/button';
+import { Button } from '@cove-suite/ui';
 import { useChannelStore } from '@/store/store';
 import { useDebounce } from '@/hooks/use-debounce';
 import { errorText } from '../hooks/use-bot-interaction';

@@ -1,16 +1,9 @@
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconBookmark, IconLogout, IconSettings, IconUser } from '@cove/icons';
+import { IconBookmark, IconLogout, IconSettings, IconUser } from '@cove-suite/icons';
 
 import { Avatar } from '@/components/Avatar';
-import { IconButton } from '@/components/icon-button';
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { IconButton, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@cove-suite/ui';
 import { BOTTOM_BAR_HEIGHT_CLASS } from '@/lib/layout';
 import { cn } from '@/lib/utils';
 import type { AuthUser } from '@/types/api';

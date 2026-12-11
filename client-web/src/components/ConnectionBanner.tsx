@@ -1,4 +1,4 @@
-import { IconLoader, IconWifiOff } from '@cove/icons';
+import { IconLoader, IconWifiOff } from '@cove-suite/icons';
 import { useTranslation } from 'react-i18next';
 import { useAppStore } from '@/store/store';
 import { useEverConnected } from '@/hooks/use-ever-connected';

@@ -8,6 +8,9 @@ allowBuilds:
 
 minimumReleaseAgeExclude:
   - axios@1.21.1
+  - '@cove-suite/icons@0.1.0'
+  - '@cove-suite/tokens@0.1.0'
+  - '@cove-suite/ui@0.1.0'
 
 peerDependencyRules:
   # @emoji-mart/react@1.1.1 declares react ^16.8 || ^17 || ^18 but works on React 19.

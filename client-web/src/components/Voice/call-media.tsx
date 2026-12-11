@@ -1,15 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconMaximize2, IconMonitor, IconRatio, IconVolume, IconVolumeOff } from '@cove/icons';
-import {
-	ContextMenu,
-	ContextMenuContent,
-	ContextMenuItem,
-	ContextMenuLabel,
-	ContextMenuSeparator,
-	ContextMenuTrigger,
-} from '../ui/context-menu';
-import { Slider } from '../ui/slider';
+import { IconMaximize2, IconMonitor, IconRatio, IconVolume, IconVolumeOff } from '@cove-suite/icons';
+import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuLabel, ContextMenuSeparator, ContextMenuTrigger, Slider } from '@cove-suite/ui';
 import { useVoiceStore } from '@/store/voiceStore';
 import { callManager } from '@/rtc/call-manager';
 import { formatPercent } from '@/utils/locale';

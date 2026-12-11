@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { IconChevronDown, IconChevronLeft, IconChevronRight } from '@cove/icons';
+import { IconChevronDown, IconChevronLeft, IconChevronRight } from '@cove-suite/icons';
 import { useTranslation } from 'react-i18next';
 import { useLayoutDirection } from '@/lib/use-layout-direction';
 

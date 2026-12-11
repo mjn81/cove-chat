@@ -95,8 +95,8 @@ describe('every built-in survives the .covetheme round trip', () => {
 	});
 });
 
-describe('Cove matches index.css exactly (the stylesheet stays the source of the default look)', () => {
-	const css = readFileSync(join(__dirname, '../../../index.css'), 'utf8');
+describe('Cove matches @cove-suite/tokens exactly (the shared stylesheet stays the source of the default look)', () => {
+	const css = readFileSync(join(__dirname, '../../../../node_modules/@cove-suite/tokens/tokens.css'), 'utf8');
 
 	function block(selector: RegExp): Record<string, string> {
 		const m = selector.exec(css);

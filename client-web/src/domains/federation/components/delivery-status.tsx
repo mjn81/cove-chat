@@ -1,4 +1,4 @@
-import { IconAlertCircle, IconCheckCheck, IconClock } from '@cove/icons';
+import { IconAlertCircle, IconCheckCheck, IconClock } from '@cove-suite/icons';
 import { useTranslation } from 'react-i18next';
 
 import type { Message } from '@/types/api';

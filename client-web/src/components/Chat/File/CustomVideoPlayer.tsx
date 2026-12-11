@@ -1,7 +1,7 @@
 // guardrail-allow physicalClass: media timelines, scrubbers and waveforms run left-to-right in RTL UIs too.
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { IconMaximize, IconMinimize, IconPause, IconPlay, IconVolume, IconVolume1, IconVolumeOff } from '@cove/icons';
-import { Slider } from '@/components/ui/slider';
+import { IconMaximize, IconMinimize, IconPause, IconPlay, IconVolume, IconVolume1, IconVolumeOff } from '@cove-suite/icons';
+import { Slider } from '@cove-suite/ui';
 import { useTranslation } from 'react-i18next';
 import { formatPercent } from '@/utils/locale';
 

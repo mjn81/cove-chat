@@ -1,10 +1,10 @@
 import { useEffect, useState, useSyncExternalStore, type CSSProperties } from 'react';
 import { useVisibleInterval } from '@/lib/page-activity';
-import { IconEye } from '@cove/icons';
+import { IconEye } from '@cove-suite/icons';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
+import { Button } from '@cove-suite/ui';
 import { previewSession } from '../api/theme-actions';
 import type { ActivePreview } from '../utils/preview-session';
 import { PREVIEW_BAR_VARS } from '../utils/preview-bar-palette';

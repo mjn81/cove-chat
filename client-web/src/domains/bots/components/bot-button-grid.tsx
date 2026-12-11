@@ -1,4 +1,4 @@
-import { IconArrowUpRight, IconLoader } from '@cove/icons';
+import { IconArrowUpRight, IconLoader } from '@cove-suite/icons';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils';

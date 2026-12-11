@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { IconChevronLeft, IconChevronRight, IconLoader, IconTrash } from '@cove/icons';
+import { IconChevronLeft, IconChevronRight, IconLoader, IconTrash } from '@cove-suite/icons';
 
 import { ModalShell } from '@/components/modal-shell';
-import { Button } from '@/components/ui/button';
+import { Button } from '@cove-suite/ui';
 import { AddStickerFlow } from '@/domains/stickers/components/add-sticker-flow';
 import { StickerImage } from '@/domains/stickers/components/sticker-image';
 import { usePack } from '@/domains/stickers/hooks/use-packs';

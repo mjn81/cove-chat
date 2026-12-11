@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { IconClose, IconLock } from '@cove/icons';
+import { IconClose, IconLock } from '@cove-suite/icons';
 import { useWhisperStore } from '@/store/whisperStore';
 import { Avatar } from './Avatar';
 import { useTranslation } from 'react-i18next';

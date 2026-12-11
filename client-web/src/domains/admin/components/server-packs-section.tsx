@@ -1,13 +1,11 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { IconArrowDown, IconArrowUp, IconImage, IconLoader, IconPlus, IconStar, IconTrash } from '@cove/icons';
+import { IconArrowDown, IconArrowUp, IconImage, IconLoader, IconPlus, IconStar, IconTrash } from '@cove-suite/icons';
 
 import { ConfirmModal } from '@/components/ConfirmModal';
 import { ModalShell } from '@/components/modal-shell';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Switch } from '@/components/ui/switch';
+import { Button, Input, Switch } from '@cove-suite/ui';
 import { StickerImage } from '@/domains/stickers/components/sticker-image';
 import type { Pack } from '@/domains/stickers/types/stickers.types';
 import { packErrorMessage } from '@/domains/stickers/utils/pack-errors';

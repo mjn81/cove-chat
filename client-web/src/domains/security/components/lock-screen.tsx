@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconLoader, IconLock } from '@cove/icons';
+import { IconLoader, IconLock } from '@cove-suite/icons';
 
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { Button, Input } from '@cove-suite/ui';
 import { APP_NAME } from '@/lib/brand';
 import { unlockApp } from '../api/lock.api';
 

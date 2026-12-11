@@ -1,14 +1,8 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconMic, IconPlay, IconSquare } from '@cove/icons';
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from '@/components/ui/select';
+import { IconMic, IconPlay, IconSquare } from '@cove-suite/icons';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@cove-suite/ui';
 import { useAppStore } from '@/store/store';
 
 export const VoiceTab = () => {

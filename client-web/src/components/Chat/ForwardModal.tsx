@@ -1,15 +1,12 @@
 import React, { useState, useMemo } from 'react';
-import { IconCheckCircle, IconCircle, IconLoader, IconSearch, IconSend } from '@cove/icons';
+import { IconCheckCircle, IconCircle, IconLoader, IconSearch, IconSend } from '@cove-suite/icons';
 import { useChannelStore, useAuthStore } from '@/store/store';
 import { Avatar, SavedAvatar } from '../Avatar';
 import { type Message } from '@/types/api';
 import { wsSendMessage, getChannelKey } from '@/ws';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { EmptyState } from '@/components/empty-state';
-import { ListRow } from '@/components/list-row';
+import { Button, Input, EmptyState, ListRow } from '@cove-suite/ui';
 import { ModalShell } from '@/components/modal-shell';
 import { logger } from '@/utils/logger';
 import { getChannelDisplayName } from '@/store/store';

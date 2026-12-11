@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { IconDownload, IconPause, IconPlay } from '@cove/icons';
+import { IconDownload, IconPause, IconPlay } from '@cove-suite/icons';
 import type { WhisperMessageFile } from '@/store/whisperStore';
 import { useTranslation } from 'react-i18next';
 

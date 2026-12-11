@@ -1,5 +1,5 @@
 import React from 'react';
-import { IconDownload, IconLoader, IconPause, IconPlay } from '@cove/icons';
+import { IconDownload, IconLoader, IconPause, IconPlay } from '@cove-suite/icons';
 import { voicePlayer } from '@/lib/voicePlayer';
 import { useVoicePlayer } from '@/hooks/useVoicePlayer';
 import { useTranslation } from 'react-i18next';

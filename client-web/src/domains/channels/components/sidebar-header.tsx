@@ -1,8 +1,7 @@
 import { useTranslation } from 'react-i18next';
-import { IconChevronLeft, IconChevronRight } from '@cove/icons';
+import { IconChevronLeft, IconChevronRight } from '@cove-suite/icons';
 
-import { IconButton } from '@/components/icon-button';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { IconButton, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@cove-suite/ui';
 import { APP_NAME } from '@/lib/brand';
 import { cn } from '@/lib/utils';
 

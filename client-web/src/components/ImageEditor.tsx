@@ -2,11 +2,9 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import ReactCrop, { centerCrop, makeAspectCrop, type Crop, type PixelCrop } from 'react-image-crop';
 import 'react-image-crop/dist/ReactCrop.css';
-import { IconCheck, IconRotateCw, IconZoomIn, IconZoomOut } from '@cove/icons';
+import { IconCheck, IconRotateCw, IconZoomIn, IconZoomOut } from '@cove-suite/icons';
 
-import { Button } from '@/components/ui/button';
-import { Slider } from '@/components/ui/slider';
-import { IconButton } from '@/components/icon-button';
+import { Button, Slider, IconButton } from '@cove-suite/ui';
 import { ModalShell } from '@/components/modal-shell';
 
 interface ImageEditorProps {

@@ -1,6 +1,6 @@
 import { useState, type ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconCircle, IconEyeOff, IconMinusCircle, IconMoon, IconSparkles } from '@cove/icons';
+import { IconCircle, IconEyeOff, IconMinusCircle, IconMoon, IconSparkles } from '@cove-suite/icons';
 
 import { useAuthStore } from '@/store/store';
 import { cn } from '@/lib/utils';

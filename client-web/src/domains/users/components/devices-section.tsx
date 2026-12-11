@@ -1,14 +1,11 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { IconClose, IconDevices, IconGlobe, IconLaptop, IconLoader, IconLogout, IconSmartphone } from '@cove/icons';
+import { IconClose, IconDevices, IconGlobe, IconLaptop, IconLoader, IconLogout, IconSmartphone } from '@cove-suite/icons';
 
-import { Button } from '@/components/ui/button';
+import { Button, EmptyState, IconButton, ListRow } from '@cove-suite/ui';
 import { ConfirmModal } from '@/components/ConfirmModal';
-import { EmptyState } from '@/components/empty-state';
 import { EncryptedDevicesDoodle } from '@/components/doodles';
-import { IconButton } from '@/components/icon-button';
-import { ListRow } from '@/components/list-row';
 import { APIError } from '@/api/client';
 import { useGetSessions, useTerminateOtherSessions, useTerminateSession } from '../api/use-sessions';
 import type { SessionInfo } from '../types/sessions.types';

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconInfo } from '@cove/icons';
-import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
+import { IconInfo } from '@cove-suite/icons';
+import { Popover, PopoverContent, PopoverTrigger } from '@cove-suite/ui';
 import { isUdpCall, udpCallStats } from '@/rtc/call-manager';
 import type { UdpCallStats } from '@/rtc/udp-bridge';
 import { formatKBps, formatRtt, lossPercent } from './call-stats';

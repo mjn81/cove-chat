@@ -1,18 +1,9 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { IconCamera, IconCheck, IconClose, IconCopy, IconGlobe, IconLoader, IconLock, IconRefresh, IconSearch, IconTrash, IconUserPlus, IconUsers } from '@cove/icons';
+import { IconCamera, IconCheck, IconClose, IconCopy, IconGlobe, IconLoader, IconLock, IconRefresh, IconSearch, IconTrash, IconUserPlus, IconUsers } from '@cove-suite/icons';
 
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { NativeSelect } from '@/components/ui/native-select';
-import { Separator } from '@/components/ui/separator';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Textarea } from '@/components/ui/textarea';
-import { FormField } from '@/components/form-field';
-import { IconButton } from '@/components/icon-button';
-import { ListRow } from '@/components/list-row';
+import { Button, Input, Label, NativeSelect, Separator, Tabs, TabsList, TabsTrigger, Textarea, FormField, IconButton, ListRow, Switch } from '@cove-suite/ui';
 import { ModalShell } from '@/components/modal-shell';
 import { Avatar, ChannelInitialsAvatar } from '../Avatar';
 import { ConfirmModal } from '../ConfirmModal';
@@ -31,7 +22,6 @@ import { useChannelStore } from '@/store/store';
 import { useRegenerateInvite } from '@/domains/channels/hooks/use-invite';
 import { useUserSearch } from '@/hooks/useUsers';
 import { useDebounce } from '@/hooks/use-debounce';
-import { Switch } from '@/components/ui/switch';
 import { isAdmin as checkAdmin, isOwner as checkOwner } from '@/utils/role';
 import { logger } from '@/utils/logger';
 import { apiFederationLookup } from '@/domains/federation/api/federation.api';

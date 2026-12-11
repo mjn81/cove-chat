@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconPause, IconPlay } from '@cove/icons';
+import { IconPause, IconPlay } from '@cove-suite/icons';
 
 import { useAnimatedEnabled } from '@/domains/emoji/hooks/use-emoji';
 import { useStillFrame } from '../utils/gif-still';

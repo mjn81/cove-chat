@@ -3,11 +3,9 @@ import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { IconDownload, IconExternalLink, IconLoader, IconRefresh } from '@cove/icons';
+import { IconDownload, IconExternalLink, IconLoader, IconRefresh } from '@cove-suite/icons';
 
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Progress } from '@/components/ui/progress';
+import { Badge, Button, Progress } from '@cove-suite/ui';
 import { SettingRow } from '@/components/setting-row';
 import { useAuthStore } from '@/store/store';
 import { adminKeys } from '../api/admin.api';

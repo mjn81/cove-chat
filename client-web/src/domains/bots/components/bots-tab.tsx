@@ -1,11 +1,9 @@
 import { useState } from 'react';
-import { IconBot, IconLoader, IconPlus } from '@cove/icons';
+import { IconBot, IconLoader, IconPlus } from '@cove-suite/icons';
 import { useTranslation } from 'react-i18next';
 
 import { Avatar } from '@/components/Avatar';
-import { Button } from '@/components/ui/button';
-import { Switch } from '@/components/ui/switch';
-import { ListRow } from '@/components/list-row';
+import { Button, Switch, ListRow } from '@cove-suite/ui';
 import { SettingRow } from '@/components/setting-row';
 import { useAuthStore } from '@/store/store';
 import { useGetBots } from '../hooks/use-bots';

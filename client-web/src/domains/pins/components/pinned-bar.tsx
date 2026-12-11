@@ -1,9 +1,8 @@
 import { memo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconListOrdered, IconPinOff } from '@cove/icons';
+import { IconListOrdered, IconPinOff } from '@cove-suite/icons';
 
-import { Button } from '@/components/ui/button';
-import { EmptyState } from '@/components/empty-state';
+import { Button, EmptyState } from '@cove-suite/ui';
 import { EmptyPinsDoodle } from '@/components/doodles';
 import { ModalShell } from '@/components/modal-shell';
 import { EmojiText } from '@/domains/emoji/components/emoji';

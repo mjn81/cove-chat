@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { IconLoader } from '@cove/icons';
+import { IconLoader } from '@cove-suite/icons';
 
-import { Button } from '@/components/ui/button';
+import { Button } from '@cove-suite/ui';
 import { ModalShell } from '@/components/modal-shell';
 import { useAuthStore } from '@/store/store';
 import { useInstallPack, usePack, useUninstallPack } from '../hooks/use-packs';

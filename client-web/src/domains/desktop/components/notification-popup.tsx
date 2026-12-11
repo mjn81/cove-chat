@@ -1,9 +1,9 @@
-import { IconClose } from '@cove/icons';
+import { IconClose } from '@cove-suite/icons';
 import { AvatarInitial } from '@/components/AvatarInitial';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@/components/ui/button';
+import { Button } from '@cove-suite/ui';
 import { APP_NAME } from '@/lib/brand';
 import { PopupClick, PopupDismiss, PopupDismissAll, PopupItems } from '@/wailsjs/go/main/PopupApp';
 import { EventsOn } from '@/wailsjs/runtime/runtime';

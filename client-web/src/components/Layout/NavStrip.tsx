@@ -1,14 +1,9 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconChat, IconHash, IconList } from '@cove/icons';
+import { IconChat, IconHash, IconList } from '@cove-suite/icons';
 import { MacLightsSpacer } from '@/domains/desktop/components/mac-drag-region';
 import { isMacDesktop } from '@/domains/desktop/utils/is-mac-desktop';
-import {
-	Tooltip,
-	TooltipContent,
-	TooltipProvider,
-	TooltipTrigger,
-} from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@cove-suite/ui';
 
 /** Space above the first rail button on macOS: just clears the traffic lights (they end about 30px down). */
 const MAC_RAIL_TOP = 38;

@@ -1,10 +1,8 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { type CoveIcon, IconClock, IconClose, IconDumbbell, IconFlag, IconLeaf, IconLightbulb, IconLoader, IconPalette, IconPlane, IconSearch, IconShapes, IconSmile, IconSparkles, IconUtensils } from '@cove/icons';
+import { type CoveIcon, IconClock, IconClose, IconDumbbell, IconFlag, IconLeaf, IconLightbulb, IconLoader, IconPalette, IconPlane, IconSearch, IconShapes, IconSmile, IconSparkles, IconUtensils } from '@cove-suite/icons';
 
-import { Input } from '@/components/ui/input';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/ui/select';
+import { Input, Popover, PopoverContent, PopoverTrigger, Select, SelectContent, SelectItem, SelectTrigger } from '@cove-suite/ui';
 import { useDebounce } from '@/hooks/use-debounce';
 import { useElementSize } from '@/hooks/use-element-size';
 import { cn } from '@/lib/utils';

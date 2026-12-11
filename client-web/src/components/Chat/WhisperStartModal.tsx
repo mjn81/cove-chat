@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconAlertCircle, IconClock, IconLock, IconZap } from '@cove/icons';
+import { IconAlertCircle, IconClock, IconLock, IconZap } from '@cove-suite/icons';
 
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { Button, Badge } from '@cove-suite/ui';
 import { ModalShell } from '@/components/modal-shell';
 import { useWhisperStore } from '@/store/whisperStore';
 import type { WhisperExpiryMode } from '@/lib/whisperDb';

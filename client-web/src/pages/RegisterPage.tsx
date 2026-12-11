@@ -2,23 +2,12 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { postAuthTarget } from '@/lib/post-auth-target';
 import { useTranslation } from 'react-i18next';
-import { IconEye, IconEyeOff } from '@cove/icons';
+import { IconEye, IconEyeOff } from '@cove-suite/icons';
 import { BASE_URL } from '@/api/client';
 import { useGetServerInfo } from '@/domains/auth/api/use-get-server-info';
 import { CaptchaField } from '@/domains/auth/components/captcha-field';
 import { useAuthStore } from '@/store/store';
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardFooter,
-	CardHeader,
-	CardTitle,
-} from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
-import { Checkbox } from '@/components/ui/checkbox';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Input, Button, Label, Checkbox } from '@cove-suite/ui';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { MarkdownText } from '@/components/markdown-text';
 import { isWails } from '@/utils/wails';

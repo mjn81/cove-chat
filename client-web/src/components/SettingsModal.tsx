@@ -6,7 +6,7 @@ import {
 	DialogTitle,
 	DialogDescription,
 } from '@/components/ui/dialog';
-import { IconChevronLeft, IconClose } from '@cove/icons';
+import { IconChevronLeft, IconClose } from '@cove-suite/icons';
 import { useAuthStore } from '@/store/store';
 import { Sidebar } from './SettingsModal/Sidebar';
 import { AccountTab } from '@/domains/users/components/account-tab';

@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { IconCheck, IconCopy, IconWarning } from '@cove/icons';
+import { IconCheck, IconCopy, IconWarning } from '@cove-suite/icons';
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@/components/ui/button';
+import { Button } from '@cove-suite/ui';
 import { ModalShell } from '@/components/modal-shell';
 
 interface SecretRowProps {
