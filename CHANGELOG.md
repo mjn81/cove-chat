@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.12.2](https://github.com/cove-suite/cove-chat/compare/v0.12.1...v0.12.2) (2026-12-11)
+
+
+### Features
+
+* **android:** point to the web for uploaded bots in Server admin &gt; Bots ([7dbe591](https://github.com/cove-suite/cove-chat/commit/7dbe591c14abe9b0e940f332e40d39c103efc9f9))
+* **bots:** ask for the password on code bots, advertise uploads over the socket, SDK tests and docs ([d7e4847](https://github.com/cove-suite/cove-chat/commit/d7e4847ba6a16bcf9d3a67e2acbd5cb26ec24627))
+* **bots:** upload bot packages with a wazero sandbox runtime, API and Go SDK ([d038684](https://github.com/cove-suite/cove-chat/commit/d038684d51d1fc426bb3b2aa5c8ee81324b8ec85))
+* **ops:** official production instance at chat.covechat.dev ([620036b](https://github.com/cove-suite/cove-chat/commit/620036b2a09ae5aa86d4e959117b2fc60e18937b))
+* **ops:** official production instance at chat.covechat.dev ([284cb90](https://github.com/cove-suite/cove-chat/commit/284cb9074b824659dd098231aeafe1fa86854f63))
+* server admins can upload their own bots (.covebot, wazero sandbox) ([52b1bfb](https://github.com/cove-suite/cove-chat/commit/52b1bfbcefe2a9c556166a3fbc7a363cab664d33))
+* verified badge for official bots ([0356fa3](https://github.com/cove-suite/cove-chat/commit/0356fa342ee9d1d4ac0db481a3b014723fd9164a))
+* verified badge for official bots ([77dd9ae](https://github.com/cove-suite/cove-chat/commit/77dd9ae847841649a58f7e3b994b9bd61ca05ca4))
+* **web:** admin screens for uploaded bots (upload, review, install, detail, logs) ([dfcb78a](https://github.com/cove-suite/cove-chat/commit/dfcb78a7b09499fc46cd612a2c2ca5e4edd69e4b))
+
+
+### Bug Fixes
+
+* **botrt:** give module start a floor of 10s so slow CI machines do not time out ([3032d3e](https://github.com/cove-suite/cove-chat/commit/3032d3e641fe23c59676e0ed35704a15bf1cb7fb))
+
+
+### Performance Improvements
+
+* connect the realtime socket at once and recover from drops in under a second ([681140a](https://github.com/cove-suite/cove-chat/commit/681140a2bf7bc8c814603fb53fe089831ffedd87))
+* connect the realtime socket at once and recover from drops quickly ([5d91e9e](https://github.com/cove-suite/cove-chat/commit/5d91e9ea94698c8bc244fcf05e8ae5234574b192))
+
 ## [0.12.1](https://github.com/cove-suite/cove-chat/compare/v0.12.0...v0.12.1) (2026-12-11)
 
 
