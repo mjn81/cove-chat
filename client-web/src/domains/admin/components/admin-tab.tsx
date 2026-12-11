@@ -2,7 +2,9 @@ import { useTranslation } from 'react-i18next';
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@cove-suite/ui';
 import { useAuthStore } from '@/store/store';
+import { useServerCapabilities } from '@/domains/system/api/use-server-capabilities';
 import { AdminsPanel } from './admins-panel';
+import { BotPackagesPanel } from './bot-packages-panel';
 import { ConfigPanel } from './config-panel';
 import { DataPanel } from './data-panel';
 import { EmojiStickersPanel } from './emoji-stickers-panel';
@@ -21,6 +23,7 @@ import { AdminReportsPanel } from '@/domains/reports/components/admin-reports-pa
 export function AdminTab() {
 	const { t } = useTranslation();
 	const role = useAuthStore((s) => s.user?.server_role);
+	const { supports } = useServerCapabilities();
 	if (!role) return null;
 
 	return (
@@ -34,6 +37,7 @@ export function AdminTab() {
 					<TabsTrigger value="emoji">{t('admin.tabs.emoji')}</TabsTrigger>
 					<TabsTrigger value="federation">{t('admin.tabs.federation')}</TabsTrigger>
 					<TabsTrigger value="marketplace">{t('admin.tabs.marketplace')}</TabsTrigger>
+					{supports('bot_uploads') && <TabsTrigger value="bot-packages">{t('admin.tabs.bot_packages')}</TabsTrigger>}
 					<TabsTrigger value="reports">{t('admin.tabs.reports')}</TabsTrigger>
 					<TabsTrigger value="admins">{t('admin.tabs.admins')}</TabsTrigger>
 					{role === 'owner' && <TabsTrigger value="notices">{t('admin.tabs.notices')}</TabsTrigger>}
@@ -57,6 +61,11 @@ export function AdminTab() {
 				<TabsContent value="marketplace" className="mt-6">
 					<MarketplacePanel />
 				</TabsContent>
+				{supports('bot_uploads') && (
+					<TabsContent value="bot-packages" className="mt-6">
+						<BotPackagesPanel />
+					</TabsContent>
+				)}
 				<TabsContent value="reports" className="mt-6">
 					<AdminReportsPanel />
 				</TabsContent>

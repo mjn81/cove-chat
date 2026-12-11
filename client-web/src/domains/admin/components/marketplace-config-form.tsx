@@ -14,10 +14,12 @@ interface Props {
 	disabled?: boolean;
 	/** The setting the server refused, highlighted with its reason. */
 	error?: { key: string; message: string };
+	/** Settings whose value is never shown (uploaded bots): key to whether a value is already stored. */
+	secrets?: Record<string, boolean>;
 }
 
-/** The settings form of a marketplace bot, built from the bot's schema. */
-export function MarketplaceConfigForm({ fields, translation, draft, onChange, disabled, error }: Props) {
+/** The settings form of a marketplace bot or an uploaded bot, built from the bot's schema. */
+export function MarketplaceConfigForm({ fields, translation, draft, onChange, disabled, error, secrets }: Props) {
 	const { t } = useTranslation();
 	const userId = useAuthStore((s) => s.user?.id ?? '');
 	const channels = useChannelStore((s) => s.channels);
@@ -77,7 +79,9 @@ export function MarketplaceConfigForm({ fields, translation, draft, onChange, di
 							return (
 								<Input
 									{...c}
-									type={f.type === 'number' ? 'number' : 'text'}
+									type={f.type === 'number' ? 'number' : secrets && f.key in secrets ? 'password' : 'text'}
+										autoComplete={secrets && f.key in secrets ? 'new-password' : undefined}
+										placeholder={secrets && secrets[f.key] ? t('admin.bot_packages.secret_kept') : undefined}
 									inputMode={f.type === 'number' ? 'decimal' : undefined}
 									min={f.min}
 									max={f.max}
