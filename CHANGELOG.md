@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.13.2](https://github.com/cove-suite/cove-chat/compare/v0.13.1...v0.13.2) (2026-12-12)
+
+
+### Bug Fixes
+
+* bot Explore opens the profile, long command descriptions wrap, used commands show in the chat ([a6fbc38](https://github.com/cove-suite/cove-chat/commit/a6fbc3886ef97087bb3afb7efb478211bbcf5cc1))
+* bot Explore opens the profile, long command descriptions wrap, used commands show in the chat ([ae87bbf](https://github.com/cove-suite/cove-chat/commit/ae87bbf70a8bc92e853b2351c49fa1cd9d3c2927))
+
 ## [0.13.1](https://github.com/cove-suite/cove-chat/compare/v0.13.0...v0.13.1) (2026-12-12)
 
 
