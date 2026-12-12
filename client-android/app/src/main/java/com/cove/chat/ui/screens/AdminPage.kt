@@ -47,6 +47,7 @@ import com.cove.chat.CoveApp
 import com.cove.chat.data.model.AdminAccount
 import com.cove.chat.data.model.ConfigSetting
 import com.cove.chat.data.model.CreateInviteRequest
+import com.cove.chat.data.model.ServerRoles
 import com.cove.chat.data.model.Invite
 import com.cove.chat.ui.components.ButtonSize
 import com.cove.chat.ui.components.ButtonVariant
@@ -99,16 +100,13 @@ private enum class AdminTab(val labelKey: String) {
     Marketplace("admin.tabs.marketplace"),
     Federation("admin.tabs.federation"),
     Reports("admin.tabs.reports"),
-    Admins("admin.tabs.admins"),
+    Team("admin.tabs.admins"),
     Notices("admin.tabs.notices"),
     Data("admin.tabs.data")
 }
 
-/** Whether a stored `server_role` may open the panel. UI gating only; the server re-checks the role on every request. */
-fun isServerAdmin(role: String?): Boolean = role == "admin" || role == "owner"
-
 /**
- * Server administration (mirrors client-web `AdminTab`): overview, registration and invites, config, admins and,
+ * Server administration (mirrors client-web `AdminTab`): overview, registration and invites, config, the team and,
  * for the owner, backup / reset / delete. [onLogout] runs after the server was deleted.
  */
 @Composable
@@ -116,12 +114,13 @@ fun AdminPage(onLogout: () -> Unit) {
     val app = CoveApp.instance
     var role by remember { mutableStateOf(app.preferencesManager.serverRole) }
     var tab by remember { mutableStateOf(AdminTab.Overview) }
-    val isOwner = role == "owner"
+    val isOwner = role == ServerRoles.OWNER
+    val canInstallBots = ServerRoles.canInstallBots(role)
 
     LaunchedEffect(Unit) { app.apiClient.getMe().onSuccess { role = app.preferencesManager.serverRole } }
     // Losing the owner role (ownership transfer) removes the Data tab, so never stay on it.
     if ((tab == AdminTab.Data || tab == AdminTab.Notices) && !isOwner) tab = AdminTab.Overview
-    if (!isServerAdmin(role)) return
+    if (!ServerRoles.isStaff(role)) return
 
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         AdminTab.entries.filter { (it != AdminTab.Data && it != AdminTab.Notices) || isOwner }.forEach {
@@ -132,11 +131,11 @@ fun AdminPage(onLogout: () -> Unit) {
     when (tab) {
         AdminTab.Overview -> OverviewPanel(isOwner)
         AdminTab.Registration -> RegistrationPanel()
-        AdminTab.Config -> ConfigPanel(isOwner)
-        AdminTab.Marketplace -> MarketplacePanel()
+        AdminTab.Config -> ConfigPanel(isOwner, canInstallBots)
+        AdminTab.Marketplace -> MarketplacePanel(canInstallBots)
         AdminTab.Federation -> FederationPanel(isOwner)
         AdminTab.Reports -> ReportsQueue()
-        AdminTab.Admins -> AdminsPanel(isOwner, onRoleChanged = { role = app.preferencesManager.serverRole })
+        AdminTab.Team -> TeamPanel(role.orEmpty(), onRoleChanged = { role = app.preferencesManager.serverRole })
         AdminTab.Notices -> NoticePanel()
         AdminTab.Data -> DataPanel(onLogout)
     }
@@ -525,10 +524,10 @@ private fun InviteForm(onCreated: () -> Unit) {
 
 /**
  * Schema-driven editor for config.toml. The server decides which keys exist and which need the owner; this panel
- * never invents a setting. Owner-only keys are disabled for admins (the server rejects them anyway).
+ * never invents a setting. Owner-only keys are disabled for admins and the bots group for moderators (the server rejects them anyway).
  */
 @Composable
-private fun ConfigPanel(isOwner: Boolean) {
+private fun ConfigPanel(isOwner: Boolean, canInstallBots: Boolean) {
     val api = CoveApp.instance.apiClient
     val context = LocalContext.current
     val config = rememberLoader { api.adminConfig() }
@@ -562,7 +561,7 @@ private fun ConfigPanel(isOwner: Boolean) {
         settings.map { it.group }.distinct().forEach { group ->
             SectionHeader(admOr("admin.config.groups.$group", group))
             settings.filter { it.group == group }.forEach { s ->
-                SettingEditor(s, draft[s.key] ?: s.value.text(), enabled = !s.ownerOnly || isOwner) { draft[s.key] = it }
+                SettingEditor(s, draft[s.key] ?: s.value.text(), enabled = (!s.ownerOnly || isOwner) && (canInstallBots || group != "bots")) { draft[s.key] = it }
                 Spacer(Modifier.height(Spacing.md))
             }
             if (group == "calls" && isOwner) ServerRestartControl(card = false)
@@ -614,40 +613,63 @@ private fun SettingEditor(setting: ConfigSetting, value: String, enabled: Boolea
 
 private fun ConfigSetting.range(): String? = if (min != null && max != null) "$min – $max" else null
 
-// ── Admins ──────────────────────────────────────────────────────────────────
+// ── Team ────────────────────────────────────────────────────────────────────
 
-private data class PendingAdminAction(val kind: String, val username: String)
+/** A confirmed team change: [kind] is grant (admin), grant_moderator, revoke (admin), revoke_moderator or transfer. */
+private data class PendingTeamAction(val kind: String, val username: String)
 
 /**
- * Who can open this panel. Everyone sees the list; only the owner can change it, and every change re-checks the
- * owner's password on the server.
+ * Who runs this server: owner, admins and moderators. Everyone on the team sees the list; who may change what follows
+ * [ServerRoles.canChangeRole], and every change re-checks the actor's password on the server.
  */
 @Composable
-private fun AdminsPanel(isOwner: Boolean, onRoleChanged: () -> Unit) {
+private fun TeamPanel(myRole: String, onRoleChanged: () -> Unit) {
     val app = CoveApp.instance
     val api = app.apiClient
     val context = LocalContext.current
     val c = CoveTheme.extendedColors
     val accounts = rememberLoader { api.adminAdmins() }
     var username by remember { mutableStateOf("") }
-    var pending by remember { mutableStateOf<PendingAdminAction?>(null) }
+    var newRole by remember { mutableStateOf(ServerRoles.ADMIN) }
+    var pending by remember { mutableStateOf<PendingTeamAction?>(null) }
+    val isOwner = myRole == ServerRoles.OWNER
+    // An admin can only add moderators; the owner chooses.
+    val addRole = if (isOwner) newRole else ServerRoles.MODERATOR
+    val canAdd = ServerRoles.canChangeRole(myRole, ServerRoles.MEMBER, addRole)
 
     Text(adm("admin.admins.description"), color = c.textMuted, style = CoveType.label)
     Spacer(Modifier.height(Spacing.lg))
     accounts.Await { list ->
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             list.forEach { a: AdminAccount ->
+                val role = ServerRoles.normalize(a.role)
+                if (role == ServerRoles.MEMBER) return@forEach
                 AdminCard {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(CoveStyledIcons.Admin, null, tint = c.textMuted, modifier = Modifier.size(20.dp))
                         Spacer(Modifier.size(Spacing.md))
                         Column(Modifier.weight(1f)) {
                             Text(a.username, color = c.textPrimary, style = CoveType.body, fontWeight = FontWeight.Medium)
-                            Text(adm("admin.roles.${a.role}"), color = if (a.role == "owner") MaterialTheme.colorScheme.primary else c.textMuted, style = CoveType.caption)
+                            Text(adm("admin.roles.$role"), color = if (role == ServerRoles.OWNER) MaterialTheme.colorScheme.primary else c.textMuted, style = CoveType.caption)
                         }
-                        if (isOwner && a.role == "admin") {
-                            CoveButton(adm("admin.admins.make_owner"), { pending = PendingAdminAction("transfer", a.username) }, variant = ButtonVariant.Outline, size = ButtonSize.Sm)
-                            CoveIconButton(CoveStyledIcons.Trash, adm("admin.admins.remove"), { pending = PendingAdminAction("revoke", a.username) }, variant = IconButtonVariant.Destructive)
+                    }
+                    val canRemove = ServerRoles.canChangeRole(myRole, role, ServerRoles.MEMBER)
+                    val canMakeAdmin = ServerRoles.canChangeRole(myRole, role, ServerRoles.ADMIN)
+                    val canMakeModerator = ServerRoles.canChangeRole(myRole, role, ServerRoles.MODERATOR)
+                    if (canRemove || canMakeAdmin || canMakeModerator || (isOwner && role == ServerRoles.ADMIN)) {
+                        Spacer(Modifier.height(Spacing.sm))
+                        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Spacing.xs), verticalAlignment = Alignment.CenterVertically) {
+                            if (canMakeModerator) CoveButton(adm("admin.admins.make_moderator"), { pending = PendingTeamAction("grant_moderator", a.username) }, variant = ButtonVariant.Outline, size = ButtonSize.Sm)
+                            if (canMakeAdmin) CoveButton(adm("admin.admins.make_admin"), { pending = PendingTeamAction("grant", a.username) }, variant = ButtonVariant.Outline, size = ButtonSize.Sm)
+                            if (isOwner && role == ServerRoles.ADMIN) CoveButton(adm("admin.admins.make_owner"), { pending = PendingTeamAction("transfer", a.username) }, variant = ButtonVariant.Outline, size = ButtonSize.Sm)
+                            if (canRemove) {
+                                CoveIconButton(
+                                    CoveStyledIcons.Trash,
+                                    adm(if (role == ServerRoles.MODERATOR) "admin.admins.remove_moderator" else "admin.admins.remove"),
+                                    { pending = PendingTeamAction(if (role == ServerRoles.MODERATOR) "revoke_moderator" else "revoke", a.username) },
+                                    variant = IconButtonVariant.Destructive
+                                )
+                            }
                         }
                     }
                 }
@@ -655,30 +677,45 @@ private fun AdminsPanel(isOwner: Boolean, onRoleChanged: () -> Unit) {
         }
     }
 
-    if (isOwner) {
+    if (ServerRoles.canManageTeam(myRole)) {
         Spacer(Modifier.height(Spacing.xl))
         FormField(adm("admin.admins.add")) {
             CoveTextField(username, { username = it }, placeholder = adm("admin.admins.username_placeholder"), keyboardOptions = KeyboardOptions(autoCorrectEnabled = false))
         }
+        if (isOwner) {
+            Spacer(Modifier.height(Spacing.md))
+            FormField(adm("admin.admins.role")) {
+                CoveSegmented(
+                    listOf(Segment(adm("admin.roles.admin")), Segment(adm("admin.roles.moderator"))),
+                    selectedIndex = if (newRole == ServerRoles.ADMIN) 0 else 1,
+                    onSelect = { newRole = if (it == 0) ServerRoles.ADMIN else ServerRoles.MODERATOR }
+                )
+            }
+        }
         Spacer(Modifier.height(Spacing.md))
-        CoveButton(adm("admin.admins.grant"), { pending = PendingAdminAction("grant", username.trim()) }, enabled = username.isNotBlank())
+        CoveButton(
+            adm("admin.admins.grant"),
+            { pending = PendingTeamAction(if (addRole == ServerRoles.MODERATOR) "grant_moderator" else "grant", username.trim()) },
+            enabled = username.isNotBlank() && canAdd
+        )
     }
 
     pending?.let { p ->
         StepUpDialog(
             title = adm("admin.admins.confirm_${p.kind}_title", "username" to p.username),
             description = adm("admin.admins.confirm_${p.kind}_description", "username" to p.username),
-            confirmLabel = adm("common.confirm"), destructive = p.kind != "grant",
+            confirmLabel = adm("common.confirm"), destructive = p.kind.startsWith("revoke") || p.kind == "transfer",
             phrase = if (p.kind == "transfer") "TRANSFER" else null,
             onDismiss = { pending = null }
         ) { password, _ ->
             when (p.kind) {
-                "grant" -> api.adminGrant(p.username, password)
-                "revoke" -> api.adminRevoke(p.username, password)
+                "grant" -> api.adminGrant(p.username, password, ServerRoles.ADMIN)
+                "grant_moderator" -> api.adminGrant(p.username, password, ServerRoles.MODERATOR)
+                "revoke", "revoke_moderator" -> api.adminRevoke(p.username, password)
                 else -> api.adminTransferOwner(p.username, password)
             }.onSuccess {
                 toast(context, adm("admin.admins.done_${p.kind}", "username" to p.username))
-                if (p.kind == "grant") username = ""
+                if (p.username == username.trim()) username = ""
                 accounts.reload()
                 // The server moved the owner role; refresh ours so the Data tab and owner-only controls follow.
                 if (p.kind == "transfer") api.getMe().onSuccess { onRoleChanged() }

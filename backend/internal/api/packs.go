@@ -49,7 +49,7 @@ func (h *Handler) actor(w http.ResponseWriter, r *http.Request) (*packActor, boo
 		writeInternal(w, "packs: load caller "+session.UserID, err, "Could not load your account")
 		return nil, false
 	}
-	return &packActor{ID: u.ID, Name: u.Username, Admin: models.IsServerAdmin(u.ServerRole)}, true
+	return &packActor{ID: u.ID, Name: u.Username, Admin: models.IsServerStaff(u.ServerRole)}, true
 }
 
 func packNotFound(w http.ResponseWriter) {

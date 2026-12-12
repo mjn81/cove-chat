@@ -26,14 +26,14 @@ import (
 )
 
 // Uploaded bot packages (docs/design/bot-packages.md). A server admin uploads a .covebot, reviews what it asks for and
-// installs it. A package with code (WebAssembly) can only be installed and changed by the server owner; admins may
-// install packages that only carry declarative rules, and may switch any bot off or remove it.
+// installs it. Installing, updating, configuring and removing uploaded bots (rules or code) is for server admins and the
+// owner; a code bot also needs the caller's password. Moderators see the list read-only and may switch a bot off.
 
 // uploadPolicy is the live policy for uploaded bots.
 func (h *Handler) uploadPolicy() config.BotUploadsConfig { return h.botSettings().Uploads }
 
-// isOwner says whether the caller is the server owner.
-func isOwner(u *models.User) bool { return u != nil && u.ServerRole == models.ServerRoleOwner }
+// mayInstall says whether the caller is a server admin or the owner.
+func mayInstall(u *models.User) bool { return u != nil && models.CanInstallBots(u.ServerRole) }
 
 // pkgOn answers 403 and returns false while the Bot API or uploads are switched off.
 func (h *Handler) pkgOn(w http.ResponseWriter) bool {
@@ -111,6 +111,8 @@ type BotPackagePolicy struct {
 	Enabled          bool `json:"enabled"`
 	CodeEnabled      bool `json:"code_enabled"`
 	CanInstallCode   bool `json:"can_install_code"`
+	// CanInstall is true for admins and the owner; moderators see the list read-only.
+	CanInstall       bool `json:"can_install"`
 	MaxPackageMB     int  `json:"max_package_mb"`
 	MaxInstalled     int  `json:"max_installed"`
 	Installed        int  `json:"installed"`
@@ -126,7 +128,7 @@ type BotPackageListResponse struct {
 func (h *Handler) policyView(actor *models.User, installed int) BotPackagePolicy {
 	c := h.uploadPolicy()
 	return BotPackagePolicy{
-		Enabled: c.Enabled, CodeEnabled: c.CodeEnabled, CanInstallCode: c.CodeEnabled && isOwner(actor),
+		Enabled: c.Enabled, CodeEnabled: c.CodeEnabled, CanInstallCode: c.CodeEnabled && mayInstall(actor), CanInstall: mayInstall(actor),
 		MaxPackageMB: c.MaxPackageMB, MaxInstalled: c.MaxInstalled, Installed: installed, RequireSignature: c.RequireSignature,
 	}
 }
@@ -463,20 +465,18 @@ type BotPackageInspectResponse struct {
 	Signed           bool                `json:"signed"`
 	SignaturePresent bool                `json:"signature_present"`
 	Checksummed      bool                `json:"checksummed"`
-	// Blocked says why the caller cannot install it: owner_required, code_disabled, limit_reached.
+	// Blocked says why the caller cannot install it: admin_required, code_disabled, limit_reached.
 	Blocked  string              `json:"blocked,omitempty"`
 	Existing *BotPackageExisting `json:"existing,omitempty"`
 }
 
 func (h *Handler) installBlock(actor *models.User, m *botpkg.Manifest) string {
 	pol := h.uploadPolicy()
-	if m.HasCode() {
-		if !pol.CodeEnabled {
-			return "code_disabled"
-		}
-		if !isOwner(actor) {
-			return "owner_required"
-		}
+	if !mayInstall(actor) {
+		return "admin_required"
+	}
+	if m.HasCode() && !pol.CodeEnabled {
+		return "code_disabled"
 	}
 	return ""
 }
@@ -646,7 +646,7 @@ func splitSettings(m *botpkg.Manifest, all map[string]any) (public map[string]an
 //	@Description requested, `settings`, `channels`, `username`). Creates the bot account (owned by the caller), stores the
 //	@Description package, seals the settings and adds the bot to the chosen group chats. A package with code needs the
 //	@Description server owner and `bots.uploads.code_enabled`. 201 with the new bot.
-//	@Description **Access:** Server Admin (rules only) or Owner (code).
+//	@Description **Access:** Server Admin or Owner (code bots also need the caller's password).
 //	@Tags        bot-packages
 //	@Accept      mpfd
 //	@Produce     json
@@ -677,8 +677,8 @@ func (h *Handler) BotPackageInstall(w http.ResponseWriter, r *http.Request) {
 	case "code_disabled":
 		writeErrorCode(w, http.StatusForbidden, apistd.CodeForbidden, "admin.errors.bot_code_disabled")
 		return
-	case "owner_required":
-		writeErrorCode(w, http.StatusForbidden, apistd.CodeForbidden, "admin.errors.bot_code_owner_only")
+	case "admin_required":
+		writeErrorCode(w, http.StatusForbidden, apistd.CodeForbidden, "admin.errors.bot_install_admin_only")
 		return
 	}
 	if m.HasCode() && !h.confirmPassword(w, actor, appr.Password) {
@@ -962,9 +962,9 @@ type BotPackagePatchRequest struct {
 // BotPackagePatch godoc
 //
 //	@Summary     Switch an uploaded bot on or off, or change its settings
-//	@Description Switching a bot off, and removing it, is allowed to every server admin. Switching a code bot on and
-//	@Description changing its settings need the owner.
-//	@Description **Access:** Server Admin; Owner for code bots.
+//	@Description Switching a bot off is allowed to every server moderator. Switching it on and changing its settings
+//	@Description need an admin or the owner (and, for a code bot, their password).
+//	@Description **Access:** Server Moderator to switch off; Server Admin for everything else.
 //	@Tags        bot-packages
 //	@Accept      json
 //	@Produce     json
@@ -989,8 +989,9 @@ func (h *Handler) BotPackagePatch(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	disabling := body.Enabled != nil && !*body.Enabled
-	if rec.HasCode() && !isOwner(actor) && (!disabling || body.Settings != nil) {
-		writeErrorCode(w, http.StatusForbidden, apistd.CodeForbidden, "admin.errors.bot_code_owner_only")
+	// A moderator may only switch a bot off; everything else needs an admin or the owner.
+	if !mayInstall(actor) && (!disabling || body.Settings != nil) {
+		writeErrorCode(w, http.StatusForbidden, apistd.CodeForbidden, "admin.errors.bot_install_admin_only")
 		return
 	}
 	if body.Enabled != nil && *body.Enabled && !h.pkgOn(w) {
@@ -1099,7 +1100,7 @@ type BotPackageUpdateApproval struct {
 //	@Description `bot_package_permissions_changed` and the difference in `details`; send it again with `permissions` set to
 //	@Description exactly what the package asks for to approve it. Settings keep their values; new required settings need
 //	@Description a value in `settings`. The code, the avatar and the commands are replaced.
-//	@Description **Access:** Server Admin (rules only) or Owner (code).
+//	@Description **Access:** Server Admin or Owner (code bots also need the caller's password).
 //	@Tags        bot-packages
 //	@Accept      mpfd
 //	@Produce     json
@@ -1131,8 +1132,8 @@ func (h *Handler) BotPackageUpdate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	m := pkg.Manifest
-	if (rec.HasCode() || m.HasCode()) && !isOwner(actor) {
-		writeErrorCode(w, http.StatusForbidden, apistd.CodeForbidden, "admin.errors.bot_code_owner_only")
+	if !mayInstall(actor) {
+		writeErrorCode(w, http.StatusForbidden, apistd.CodeForbidden, "admin.errors.bot_install_admin_only")
 		return
 	}
 	if m.HasCode() && !h.uploadPolicy().CodeEnabled {

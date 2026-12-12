@@ -161,6 +161,20 @@ func (e *adminEnv) seedRoles(t *testing.T) (owner, admin, member string) {
 	return owner, e.login(t, "admin"), e.login(t, "member")
 }
 
+// seedModerator creates the moderator "moderator" (made by the owner through the API) and returns their token.
+func (e *adminEnv) seedModerator(t *testing.T, owner string) string {
+	t.Helper()
+	if _, err := e.store.CreateUser("moderator", testPassword, "chat.test"); err != nil {
+		t.Fatalf("seed moderator: %v", err)
+	}
+	resp := e.do(t, "PUT", "/api/admin/admins/moderator", owner, map[string]string{"password": testPassword, "role": "moderator"})
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("grant moderator = %d, want 200", resp.StatusCode)
+	}
+	resp.Body.Close()
+	return e.login(t, "moderator")
+}
+
 func readJSON(t *testing.T, resp *http.Response, v any) {
 	t.Helper()
 	defer resp.Body.Close()

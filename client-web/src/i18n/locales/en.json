@@ -1012,7 +1012,7 @@
 			"overview": "Overview",
 			"registration": "Registration",
 			"config": "Settings",
-			"admins": "Admins",
+			"team": "Team",
 			"data": "Data",
 			"notices": "Notices",
 			"emoji": "Emoji and stickers",
@@ -1023,7 +1023,8 @@
 		},
 		"roles": {
 			"owner": "Owner",
-			"admin": "Admin"
+			"admin": "Admin",
+			"moderator": "Moderator"
 		},
 		"overview": {
 			"users": "Users",
@@ -1272,21 +1273,27 @@
 					"require_signature": "Require a signed catalog",
 					"public_key": "Catalog public key (base64)"
 				}
-			}
+			},
+			"admins_only": "Admins and the owner only"
 		},
-		"admins": {
-			"description": "Admins can manage registration, invites and settings. Only the owner can add admins, back up or wipe the server.",
+		"team": {
+			"description": "The team can open this panel. Moderators handle reports, invites and day-to-day moderation. Admins can also install bots and change bot settings. Only the owner can add admins, back up or wipe the server.",
 			"make_owner": "Make owner",
-			"remove": "Remove admin",
-			"add": "Add an admin",
+			"remove": "Remove {{username}} from the team",
+			"role_of": "Role of {{username}}",
+			"role": "Role",
+			"add": "Add to the team",
 			"username_placeholder": "Username",
-			"grant": "Make admin",
-			"done_grant": "{{username}} is now an admin",
-			"done_revoke": "{{username}} is no longer an admin",
+			"grant": "Add",
+			"done_set_admin": "{{username}} is now an admin",
+			"done_set_moderator": "{{username}} is now a moderator",
+			"done_revoke": "{{username}} is no longer on the team",
 			"done_transfer": "{{username}} is now the owner",
-			"confirm_grant_title": "Make {{username}} an admin?",
-			"confirm_grant_description": "They will see this panel and can change registration, invites and settings.",
-			"confirm_revoke_title": "Remove {{username}} as admin?",
+			"confirm_set_admin_title": "Make {{username}} an admin?",
+			"confirm_set_admin_description": "They will see this panel, can change registration, invites and settings, and can install bots.",
+			"confirm_set_moderator_title": "Make {{username}} a moderator?",
+			"confirm_set_moderator_description": "They will see this panel and can moderate, but cannot install bots or change bot settings.",
+			"confirm_revoke_title": "Remove {{username}} from the team?",
 			"confirm_revoke_description": "They lose access to this panel immediately.",
 			"confirm_transfer_title": "Make {{username}} the owner?",
 			"confirm_transfer_description": "You become a regular admin. Only the new owner can undo this."
@@ -1383,7 +1390,6 @@
 			"marketplace_bot_managed": "This bot is run by the server, so it has no token.",
 			"bot_uploads_disabled": "Uploaded bots are turned off on this server.",
 			"bot_code_disabled": "Bots with code are turned off on this server.",
-			"bot_code_owner_only": "Only the server owner can install or change bots with code.",
 			"bot_code_unavailable": "This server cannot run bots with code right now.",
 			"bot_package_failed": "Something went wrong with the uploaded bot.",
 			"bot_package_bad_zip": "That file is not a valid bot package.",
@@ -1412,7 +1418,10 @@
 			"bot_package_channel_invalid": "One of the chosen chats cannot have a bot.",
 			"bot_package_other_bot": "That package is a different bot.",
 			"bot_package_not_newer": "That version is not newer than the installed one.",
-			"bot_package_kind_changed": "A new version cannot change what kind of bot this is."
+			"bot_package_kind_changed": "A new version cannot change what kind of bot this is.",
+			"bot_install_admin_only": "Only server admins can install or change bots. Ask an admin or the server owner.",
+			"admin_only_setting": "Only admins and the owner can change this setting.",
+			"role_forbidden": "You are not allowed to change this role."
 		},
 		"notices": {
 			"title": "Server notices",
@@ -1646,7 +1655,7 @@
 		},
 		"bot_packages": {
 			"unavailable": "Uploaded bots could not be loaded.",
-			"description": "Bots you bring yourself as a .covebot file. A package can hold ready-made rules, or code that runs in a sandbox on this server. Any admin can add rules; only the server owner can add code.",
+			"description": "Bots you bring yourself as a .covebot file. A package can hold ready-made rules, or code that runs in a sandbox on this server. Admins and the server owner can add bots; moderators can view them.",
 			"description_no_code": "Bots you bring yourself as a .covebot file. This server only accepts packages made of rules; code is turned off.",
 			"upload": "Upload bot",
 			"disabled_title": "Uploaded bots are turned off",
@@ -1668,7 +1677,7 @@
 				"rules+wasm": "Rules and code"
 			},
 			"blocked": {
-				"owner_required": "This bot runs code, so it needs someone who is allowed to install code bots. Ask the server owner to upload it.",
+				"admin_required": "Only server admins can install bots. Ask an admin or the server owner.",
 				"code_disabled": "Bots with code are turned off on this server.",
 				"limit_reached": "This server already has the most uploaded bots it allows."
 			},
@@ -1750,7 +1759,8 @@
 			"remove_title": "Remove {{name}}?",
 			"remove_message": "This deletes the bot, what it stored, its settings and its log. Messages it already sent stay in the chats.",
 			"add_to_chat_hint": "To put the bot in another chat, open that chat's settings and add it under Bots.",
-			"back": "Back"
+			"back": "Back",
+			"already_installed": "Already installed"
 		}
 	},
 	"devices": {

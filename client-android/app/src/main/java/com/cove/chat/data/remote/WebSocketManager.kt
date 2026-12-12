@@ -41,6 +41,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.jsonObject
@@ -344,6 +345,13 @@ class WebSocketManager(private val prefs: PreferencesManager) {
                 }
                 "draft_update" -> _draftUpdateFlow.emit(json.decodeFromJsonElement<com.cove.chat.data.model.DraftUpdate>(payload))
                 "channel_update", "channel_delete" -> _channelsChangedFlow.emit(Unit)
+                "server_role_changed" -> {
+                    // Staff role of this account changed (granted, changed or removed): keep the cached role in step.
+                    val obj = payload.jsonObject
+                    if (obj["user_id"]?.jsonPrimitive?.content == prefs.userId) {
+                        prefs.serverRole = com.cove.chat.data.model.ServerRoles.normalize(obj["server_role"]?.jsonPrimitive?.contentOrNull)
+                    }
+                }
                 "channel_prefs" -> _channelPrefsFlow.emit(json.decodeFromJsonElement<com.cove.chat.data.model.ChannelPrefs>(payload))
                 "invite_refused" -> {
                     parseInviteRefused(root)?.let { _inviteRefusedFlow.emit(it) }

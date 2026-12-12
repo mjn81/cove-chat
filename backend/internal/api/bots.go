@@ -31,7 +31,7 @@ func (h *Handler) caller(w http.ResponseWriter, r *http.Request) *models.User {
 }
 
 func canManageBot(caller *models.User, b *models.Bot) bool {
-	return b.OwnerID == caller.ID || models.IsServerAdmin(caller.ServerRole)
+	return b.OwnerID == caller.ID || models.CanInstallBots(caller.ServerRole)
 }
 
 // botView builds the response for a bot. private adds what only managers see (the webhook URL).
@@ -96,7 +96,7 @@ func (h *Handler) mayCreateBots(caller *models.User) bool {
 	case cfg.Creation == config.BotCreationUsers:
 		return true
 	default:
-		return models.IsServerAdmin(caller.ServerRole)
+		return models.CanInstallBots(caller.ServerRole)
 	}
 }
 
@@ -208,7 +208,7 @@ func (h *Handler) ListBots(w http.ResponseWriter, r *http.Request) {
 	}
 	var list []*models.Bot
 	var err error
-	if r.URL.Query().Get("all") == "1" && models.IsServerAdmin(caller.ServerRole) {
+	if r.URL.Query().Get("all") == "1" && models.IsServerStaff(caller.ServerRole) {
 		list, err = h.Store.ListAllBots()
 	} else {
 		list, err = h.Store.ListBotsByOwner(caller.ID)
@@ -955,7 +955,7 @@ func (h *Handler) checkBotMembers(w http.ResponseWriter, creatorID string, membe
 
 func (h *Handler) isAdminUser(id string) bool {
 	u, err := h.Store.GetUser(id)
-	return err == nil && models.IsServerAdmin(u.ServerRole)
+	return err == nil && models.CanInstallBots(u.ServerRole)
 }
 
 // deleteOwnedBots removes every bot an account owns (its owner is being deleted), closing their connections and

@@ -97,9 +97,9 @@ export async function adminAuditExport(): Promise<AuditExport> {
 export const adminListAdmins = () =>
 	request<{ admins: AdminAccount[] }>(apiClient.get('/api/admin/admins'));
 
-export const adminGrantAdmin = (username: string, password: string) =>
+export const adminGrantAdmin = (username: string, password: string, role: 'admin' | 'moderator' = 'admin') =>
 	request<{ status: string }>(
-		apiClient.put(`/api/admin/admins/${encodeURIComponent(username)}`, { password }),
+		apiClient.put(`/api/admin/admins/${encodeURIComponent(username)}`, { password, role }),
 	);
 
 export const adminRevokeAdmin = (username: string, password: string) =>

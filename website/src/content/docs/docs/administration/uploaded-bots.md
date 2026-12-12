@@ -9,15 +9,16 @@ If you want to write a bot, see [Bot packages](/docs/api/bot-packages/).
 
 ## Who can do what
 
-| | Owner | Admin |
-| --- | --- | --- |
-| Upload a file to look at it | yes | yes |
-| Install, update and change settings of a bot made of **rules** | yes | yes |
-| Install, update and change settings of a bot that has **code** | yes | no |
-| Switch a bot off, read its log, remove it | yes | yes |
-| Switch a bot with code back on | yes | no |
+| | Owner | Admin | Moderator |
+| --- | --- | --- | --- |
+| See the bot lists and logs | yes | yes | yes, read-only |
+| Upload a file to look at it | yes | yes | no |
+| Install, update and change settings of a bot made of **rules** | yes | yes | no |
+| Install, update and change settings of a bot that has **code** | yes | yes | no |
+| Switch a bot off | yes | yes | yes |
+| Switch a bot on, remove it | yes | yes | no |
 
-Code runs on your server, so only the server owner can add it. The owner is asked for their password again when installing or updating a bot with code, switching it on, or changing its settings.
+Code runs on your server, so it is limited to the owner and admins. They are asked for their password again when installing or updating a bot with code, switching it on, or changing its settings. A moderator who tries to install sees: "Only server admins can install bots. Ask an admin or the server owner."
 
 ## Turn it on
 

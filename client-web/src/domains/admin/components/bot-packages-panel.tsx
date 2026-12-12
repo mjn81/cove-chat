@@ -5,6 +5,7 @@ import { IconLoader, IconUpload } from '@cove-suite/icons';
 import { EmptyState, Button } from '@cove-suite/ui';
 import { Avatar } from '@/components/Avatar';
 import { useAuthStore } from '@/store/store';
+import { canInstallBots } from '../lib/roles';
 import { useBotPackages } from '../api/use-bot-packages';
 import type { BotPackageItem } from '../types/bot-packages.types';
 import { adminErrorMessage } from '../utils/admin-errors';
@@ -42,13 +43,14 @@ function Row({ item, onOpen }: { item: BotPackageItem; onOpen: () => void }) {
 }
 
 /**
- * Server admin > Uploaded bots: bots the admins brought themselves as .covebot packages. Rules-only packages can be
- * installed by any admin; packages with code only by the owner (docs/design/bot-packages.md).
+ * Server admin > Uploaded bots: bots the admins brought themselves as .covebot packages. Admins and the owner can add, change and
+ * remove them; moderators see the list and can switch a bot off (docs/design/bot-packages.md).
  */
 export function BotPackagesPanel() {
 	const { t } = useTranslation();
 	const list = useBotPackages();
 	const role = useAuthStore((s) => s.user?.server_role);
+	const canInstall = canInstallBots(role);
 	const [uploading, setUploading] = useState(false);
 	const [openId, setOpenId] = useState<string | null>(null);
 
@@ -65,7 +67,7 @@ export function BotPackagesPanel() {
 				<p className="max-w-prose text-sm text-muted-foreground">
 					{t(data.policy.code_enabled ? 'admin.bot_packages.description' : 'admin.bot_packages.description_no_code')}
 				</p>
-				{data.policy.enabled && (
+				{data.policy.enabled && canInstall && (
 					<Button onClick={() => setUploading(true)}>
 						<IconUpload />
 						{t('admin.bot_packages.upload')}
@@ -87,8 +89,8 @@ export function BotPackagesPanel() {
 				</ul>
 			)}
 
-			<BotPackageUpload open={uploading} onClose={() => setUploading(false)} policy={data.policy} />
-			<BotPackageDetail item={open} policy={data.policy} isOwner={role === 'owner'} onClose={() => setOpenId(null)} />
+			{canInstall && <BotPackageUpload open={uploading} onClose={() => setUploading(false)} policy={data.policy} />}
+			<BotPackageDetail item={open} policy={data.policy} canInstall={canInstall && data.policy.can_install !== false} onClose={() => setOpenId(null)} />
 		</div>
 	);
 }

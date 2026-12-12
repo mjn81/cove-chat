@@ -1,6 +1,8 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { useAuthStore } from '@/store/store';
+import type { AuthUser } from '@/types/api';
 import type { MarketplaceInstalled, MarketplaceItem, MarketplaceList } from '../types/marketplace.types';
 
 const state: { list: MarketplaceList | undefined; installed: MarketplaceInstalled[] } = { list: undefined, installed: [] };
@@ -61,6 +63,7 @@ describe('MarketplacePanel', () => {
 	beforeEach(() => {
 		state.list = list();
 		state.installed = [];
+		useAuthStore.setState({ user: { id: 'u1', username: 'owner', server_role: 'owner' } as AuthUser });
 		install.mockReset().mockResolvedValue({});
 		uninstall.mockReset().mockResolvedValue({});
 		configure.mockReset().mockResolvedValue({});
@@ -171,5 +174,55 @@ describe('MarketplacePanel', () => {
 		const confirm = screen.getAllByRole('button', { name: 'admin.marketplace.remove' }).at(-1)!;
 		fireEvent.click(confirm);
 		await waitFor(() => expect(uninstall).toHaveBeenCalledWith('b1'));
+	});
+
+	describe('by role', () => {
+		const as = (server_role: string) => useAuthStore.setState({ user: { id: 'u9', username: 'x', server_role } as AuthUser });
+		const installedDice = (): MarketplaceInstalled[] => [
+			{
+				bot_id: 'b1',
+				username: 'dice',
+				marketplace_id: 'dev.covechat.dice',
+				name: 'Dice',
+				version: '1.0.0',
+				kind: 'commands',
+				config: { message: 'Saved' },
+				config_schema: [{ key: 'message', type: 'text', label: 'Message' }],
+				channels: [],
+				update_available: false,
+				installed_at: '',
+			},
+		];
+
+		it('lets an admin install', () => {
+			as('admin');
+			render(<MarketplacePanel />);
+			fireEvent.click(screen.getByRole('button', { name: /Dice/ }));
+			expect(screen.getByRole('button', { name: 'admin.marketplace.install' })).toBeEnabled();
+			expect(screen.getByLabelText('admin.marketplace.refresh')).toBeInTheDocument();
+		});
+
+		it('shows a moderator the catalog but no install, refresh or editable settings', () => {
+			as('moderator');
+			render(<MarketplacePanel />);
+			expect(screen.getByText('Dice')).toBeInTheDocument();
+			expect(screen.queryByLabelText('admin.marketplace.refresh')).not.toBeInTheDocument();
+			fireEvent.click(screen.getByRole('button', { name: /Dice/ }));
+			expect(screen.queryByRole('button', { name: 'admin.marketplace.install' })).not.toBeInTheDocument();
+			expect(screen.getByText('admin.bot_packages.blocked.admin_required')).toBeInTheDocument();
+			expect(screen.getByLabelText('Message')).toBeDisabled();
+		});
+
+		it('shows a moderator an installed bot without save or remove', () => {
+			as('moderator');
+			state.installed = installedDice();
+			state.list = list({ items: [entry({ installs: [{ bot_id: 'b1', username: 'dice', version: '1.0.0', update_available: true }] as MarketplaceItem['installs'] })] });
+			render(<MarketplacePanel />);
+			fireEvent.click(screen.getByRole('button', { name: /Dice/ }));
+			for (const name of ['admin.marketplace.save', 'admin.marketplace.remove']) {
+				expect(screen.queryByRole('button', { name })).not.toBeInTheDocument();
+			}
+			expect(screen.queryByRole('button', { name: /admin.marketplace.update_to/ })).not.toBeInTheDocument();
+		});
 	});
 });

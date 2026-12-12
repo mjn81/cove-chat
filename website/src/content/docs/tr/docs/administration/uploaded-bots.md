@@ -9,15 +9,16 @@ Bot yazmak istiyorsanız [Bot paketleri](/tr/docs/api/bot-packages/) sayfasına 
 
 ## Kim ne yapabilir
 
-| | Sahip | Yönetici |
-| --- | --- | --- |
-| İncelemek için dosya yüklemek | evet | evet |
-| **Kurallardan** oluşan botu kurmak, güncellemek, ayarlamak | evet | evet |
-| **Kod** içeren botu kurmak, güncellemek, ayarlamak | evet | hayır |
-| Botu kapatmak, günlüğünü okumak, kaldırmak | evet | evet |
-| Kod içeren botu yeniden açmak | evet | hayır |
+| | Sahip | Yönetici | Moderatör |
+| --- | --- | --- | --- |
+| Bot listelerini ve günlükleri görmek | evet | evet | evet, salt okunur |
+| İncelemek için dosya yüklemek | evet | evet | hayır |
+| **Kurallardan** oluşan botu kurmak, güncellemek, ayarlamak | evet | evet | hayır |
+| **Kod** içeren botu kurmak, güncellemek, ayarlamak | evet | evet | hayır |
+| Botu kapatmak | evet | evet | evet |
+| Botu açmak, kaldırmak | evet | evet | hayır |
 
-Kod sunucunuzda çalıştığı için yalnızca sunucu sahibi ekleyebilir. Kod içeren bir botu kurarken veya güncellerken, açarken ya da ayarlarını değiştirirken sahibinden parolası yeniden istenir.
+Kod sunucunuzda çalıştığı için yalnızca sahip ve yöneticiler ekleyebilir. Kod içeren bir botu kurarken veya güncellerken, açarken ya da ayarlarını değiştirirken onlardan parola yeniden istenir. Bot kurmaya çalışan bir moderatör şunu görür: "Yalnızca sunucu yöneticileri bot kurabilir. Bir yöneticiye veya sunucu sahibine danışın."
 
 ## Açın
 

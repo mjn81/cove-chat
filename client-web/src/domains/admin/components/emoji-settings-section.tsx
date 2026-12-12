@@ -6,6 +6,7 @@ import { IconLoader } from '@cove-suite/icons';
 import { SettingRow } from '@/components/setting-row';
 import { Button, Checkbox, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Switch } from '@cove-suite/ui';
 import { useAuthStore } from '@/store/store';
+import { isOwnerRole } from '../lib/roles';
 import { useAdminConfig, useUpdateAdminConfig } from '../api/use-admin';
 import type { ConfigSetting, ConfigValue } from '../types/admin.types';
 import { adminErrorMessage } from '../utils/admin-errors';
@@ -67,7 +68,7 @@ export function EmojiSettingsSection() {
 									const next = toggleStyle(allStyles, enabled, id, defaultStyle);
 									setDraft((d) => ({ ...d, 'emoji.enabled_styles': next.enabled, 'emoji.default_style': next.defaultStyle }));
 								}}
-								disabled={defaultSetting.owner_only && role !== 'owner'}
+								disabled={defaultSetting.owner_only && !isOwnerRole(role)}
 							/>
 							<label htmlFor={`style-${id}`} className="flex-1 cursor-pointer text-sm text-foreground">
 								{styleName(id)}
@@ -126,7 +127,7 @@ export function EmojiSettingsSection() {
 			<div className="flex gap-2">
 				<Button
 					disabled={dirty.length === 0 || !!problem || limitInvalid || save.isPending}
-					onClick={() => (needsOwner && role !== 'owner' ? setAskPassword(true) : run().catch((err) => toast.error(adminErrorMessage(t, err))))}
+					onClick={() => (needsOwner && !isOwnerRole(role) ? setAskPassword(true) : run().catch((err) => toast.error(adminErrorMessage(t, err))))}
 				>
 					{t('common.save')}
 				</Button>

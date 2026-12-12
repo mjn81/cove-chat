@@ -123,7 +123,7 @@ export interface AuditVerifyResult {
 export interface AdminAccount {
 	id: string;
 	username: string;
-	role: 'admin' | 'owner';
+	role: 'owner' | 'admin' | 'moderator';
 }
 
 /** Result of sending a server-wide notice. */

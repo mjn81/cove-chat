@@ -207,7 +207,7 @@ class PreferencesManager(context: Context) {
         get() = prefs.getBoolean("send_read_receipts", true)
         set(value) = prefs.edit().putBoolean("send_read_receipts", value).apply()
 
-    /** Cached `server_role` ("owner", "admin" or empty) that decides whether Settings shows the admin entry. */
+    /** Cached `server_role` ("owner", "admin", "moderator" or empty) that decides whether Settings shows the admin entry. */
     var serverRole: String
         get() = prefs.getString("server_role", "") ?: ""
         set(value) = prefs.edit().putString("server_role", value).apply()

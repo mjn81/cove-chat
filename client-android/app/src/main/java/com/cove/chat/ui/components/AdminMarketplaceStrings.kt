@@ -88,6 +88,7 @@ internal val MarketEn: Map<String, String> = mapOf(
     "bots.marketplace_title" to "Installed from the Bot Marketplace (version {version})",
     "admin.bot_packages.android_note" to "Uploaded bots are managed on the web.",
     "admin.bot_packages.android_open" to "Open",
+    "admin.marketplace.admin_only" to "Only server admins can install and change bots. You can look at them here."
 )
 
 internal val MarketFa: Map<String, String> = mapOf(
@@ -163,6 +164,7 @@ internal val MarketFa: Map<String, String> = mapOf(
     "Installed from the Bot Marketplace (version {version})" to "از بازارچه ربات‌ها نصب شده (نسخه {version})",
     "Uploaded bots are managed on the web." to "ربات‌های بارگذاری‌شده در وب مدیریت می‌شوند.",
     "Open" to "باز کردن",
+    "Only server admins can install and change bots. You can look at them here." to "فقط مدیران سرور می‌توانند ربات‌ها را نصب و تغییر دهند. اینجا می‌توانید آن‌ها را ببینید."
 )
 
 internal val MarketAr: Map<String, String> = mapOf(
@@ -238,6 +240,7 @@ internal val MarketAr: Map<String, String> = mapOf(
     "Installed from the Bot Marketplace (version {version})" to "مثبّت من متجر الروبوتات (الإصدار {version})",
     "Uploaded bots are managed on the web." to "تُدار الروبوتات المرفوعة على الويب.",
     "Open" to "فتح",
+    "Only server admins can install and change bots. You can look at them here." to "يمكن لمشرفي الخادم فقط تثبيت الروبوتات وتغييرها. يمكنك الاطلاع عليها هنا."
 )
 
 internal val MarketRu: Map<String, String> = mapOf(
@@ -313,6 +316,7 @@ internal val MarketRu: Map<String, String> = mapOf(
     "Installed from the Bot Marketplace (version {version})" to "Установлен из маркетплейса ботов (версия {version})",
     "Uploaded bots are managed on the web." to "Загруженными ботами управляют в веб-версии.",
     "Open" to "Открыть",
+    "Only server admins can install and change bots. You can look at them here." to "Устанавливать и менять ботов могут только администраторы сервера. Здесь вы можете их просмотреть."
 )
 
 internal val MarketTr: Map<String, String> = mapOf(
@@ -389,4 +393,5 @@ internal val MarketTr: Map<String, String> = mapOf(
     "Installed from the Bot Marketplace (version {version})" to "Bot pazar yerinden kuruldu (sürüm {version})",
     "Uploaded bots are managed on the web." to "Yüklenen botlar web üzerinden yönetilir.",
     "Open" to "Aç",
+    "Only server admins can install and change bots. You can look at them here." to "Botları yalnızca sunucu yöneticileri yükleyebilir ve değiştirebilir. Burada onlara göz atabilirsiniz."
 )

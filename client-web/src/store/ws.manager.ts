@@ -24,6 +24,7 @@ import { useTypingStore } from './typingStore';
 import { useSeenStore } from './seenStore';
 import { isDirectMessage } from '@/utils/channel';
 import { isAdmin } from '@/utils/role';
+import { applyServerRoleChanged } from '@/domains/admin/lib/role-event';
 import { botKeys } from '@/domains/bots/api/bots.api';
 import type { BotKeyboard } from '@/domains/bots/types/bots.types';
 import { fetchMessagePage } from '@/hooks/useMessages';
@@ -304,6 +305,14 @@ export function initWebSocket() {
 		if (!user_id || typeof verified !== 'boolean') return;
 		useChannelStore.getState().setMemberVerified(user_id, verified);
 		void (window as any).queryClient?.invalidateQueries({ queryKey: botKeys.all });
+	});
+
+	// The server owner or an admin changed this account's staff role: gate the admin panel and bot tools at once.
+	onWS('server_role_changed', (payload: unknown) => {
+		if (!applyServerRoleChanged(payload)) return;
+		const qc = (window as any).queryClient;
+		void qc?.invalidateQueries({ queryKey: ['admin'] });
+		void qc?.invalidateQueries({ queryKey: botKeys.all });
 	});
 
 	// A bot set or removed its action menu: the composer of that channel swaps its input for the menu (or back).

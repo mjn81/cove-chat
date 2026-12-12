@@ -145,6 +145,10 @@ data class AdminAccount(val id: String, val username: String, val role: String =
 @Serializable
 data class AdminsResponse(val admins: List<AdminAccount> = emptyList())
 
+/** Body of `PUT /api/admin/admins/{username}`: the owner's or admin's password plus the role to give (`admin` or `moderator`). */
+@Serializable
+data class GrantRoleRequest(val password: String, val role: String)
+
 /** Body for the step-up calls: the password is re-verified by the server on each one. */
 @Serializable
 data class PasswordRequest(val password: String)

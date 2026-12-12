@@ -9,7 +9,8 @@ import (
 type accessLevel int
 
 const (
-	levelAdmin accessLevel = iota // admin and owner
+	levelStaff accessLevel = iota // moderator, admin and owner
+	levelAdmin                    // admin and owner (bots, role changes)
 	levelOwner                    // owner only
 )
 
@@ -21,25 +22,39 @@ type adminRoute struct {
 }
 
 // adminRoutes lists every /api/admin route with the role it requires. The
-// RBAC matrix below runs each one as anonymous, member, admin and owner.
+// RBAC matrix below runs each one as anonymous, member, moderator, admin and owner.
 func adminRoutes() []adminRoute {
 	pw := map[string]any{"password": testPassword}
 	return []adminRoute{
-		{"GET", "/api/admin/overview", nil, levelAdmin},
-		{"GET", "/api/admin/config", nil, levelAdmin},
-		{"PATCH", "/api/admin/config", map[string]any{"changes": map[string]any{}}, levelAdmin},
-		{"GET", "/api/admin/invites", nil, levelAdmin},
-		{"POST", "/api/admin/invites", map[string]any{"max_uses": 1}, levelAdmin},
-		{"DELETE", "/api/admin/invites/NOSUCHCODE", nil, levelAdmin},
-		{"GET", "/api/admin/audit", nil, levelAdmin},
-		{"GET", "/api/admin/audit/verify", nil, levelAdmin},
-		{"GET", "/api/admin/audit/export", nil, levelAdmin},
-		{"GET", "/api/admin/update", nil, levelAdmin},
+		{"GET", "/api/admin/overview", nil, levelStaff},
+		{"GET", "/api/admin/marketplace", nil, levelStaff},
+		{"GET", "/api/admin/marketplace/installed", nil, levelStaff},
+		{"POST", "/api/admin/marketplace/install", map[string]any{"id": "nothing"}, levelAdmin},
+		{"PATCH", "/api/admin/marketplace/installed/nobody", map[string]any{"config": map[string]any{}}, levelAdmin},
+		{"POST", "/api/admin/marketplace/installed/nobody/update", nil, levelAdmin},
+		{"DELETE", "/api/admin/marketplace/installed/nobody", nil, levelAdmin},
+		{"PUT", "/api/admin/bots/nobody/verified", map[string]any{"verified": true}, levelAdmin},
+		{"GET", "/api/admin/bot-packages", nil, levelStaff},
+		{"GET", "/api/admin/bot-packages/manifest-schema", nil, levelStaff},
+		{"GET", "/api/admin/bot-packages/nobody", nil, levelStaff},
+		{"POST", "/api/admin/bot-packages", nil, levelAdmin},
+		{"POST", "/api/admin/bot-packages/nobody/update", nil, levelAdmin},
+		{"GET", "/api/admin/bot-packages/nobody/logs", nil, levelAdmin},
+		{"DELETE", "/api/admin/bot-packages/nobody", nil, levelAdmin},
+		{"GET", "/api/admin/config", nil, levelStaff},
+		{"PATCH", "/api/admin/config", map[string]any{"changes": map[string]any{}}, levelStaff},
+		{"GET", "/api/admin/invites", nil, levelStaff},
+		{"POST", "/api/admin/invites", map[string]any{"max_uses": 1}, levelStaff},
+		{"DELETE", "/api/admin/invites/NOSUCHCODE", nil, levelStaff},
+		{"GET", "/api/admin/audit", nil, levelStaff},
+		{"GET", "/api/admin/audit/verify", nil, levelStaff},
+		{"GET", "/api/admin/audit/export", nil, levelStaff},
+		{"GET", "/api/admin/update", nil, levelStaff},
 		{"POST", "/api/admin/update", nil, levelOwner},
 		{"POST", "/api/admin/update/upload", nil, levelOwner},
-		{"GET", "/api/admin/admins", nil, levelAdmin},
-		{"PUT", "/api/admin/admins/nobody-here", pw, levelOwner},
-		{"DELETE", "/api/admin/admins/nobody-here", pw, levelOwner},
+		{"GET", "/api/admin/admins", nil, levelStaff},
+		{"PUT", "/api/admin/admins/nobody-here", pw, levelAdmin},
+		{"DELETE", "/api/admin/admins/nobody-here", pw, levelAdmin},
 		{"POST", "/api/admin/owner/transfer", map[string]any{"username": "nobody-here", "password": testPassword, "confirm": "TRANSFER"}, levelOwner},
 		{"POST", "/api/admin/backup", map[string]any{"password": "wrong", "passphrase": "a-long-passphrase"}, levelOwner},
 		{"POST", "/api/admin/restore", nil, levelOwner},
@@ -61,6 +76,7 @@ func TestAdminRoutesRBACMatrix(t *testing.T) {
 	t.Parallel()
 	e := newAdminEnv(t, "open")
 	owner, admin, member := e.seedRoles(t)
+	moderator := e.seedModerator(t, owner)
 
 	for _, rt := range adminRoutes() {
 		rt := rt
@@ -75,16 +91,22 @@ func TestAdminRoutesRBACMatrix(t *testing.T) {
 				t.Errorf("member = %d, want 403 admin.errors.forbidden", resp.StatusCode)
 			}
 
-			// Admin: allowed on admin routes, refused on owner routes.
-			resp = e.do(t, rt.method, rt.path, admin, rt.body)
-			if rt.level == levelOwner {
-				if resp.StatusCode != http.StatusForbidden || errorCode(t, resp) != "admin.errors.forbidden" {
-					t.Errorf("admin on owner route = %d, want 403 admin.errors.forbidden", resp.StatusCode)
+			// Moderator, admin: refused with the same role error above their level, past the guard otherwise.
+			for _, who := range []struct {
+				name  string
+				token string
+				min   accessLevel
+			}{{"moderator", moderator, levelStaff}, {"admin", admin, levelAdmin}} {
+				resp = e.do(t, rt.method, rt.path, who.token, rt.body)
+				if rt.level > who.min {
+					if resp.StatusCode != http.StatusForbidden || errorCode(t, resp) != "admin.errors.forbidden" {
+						t.Errorf("%s on a higher route = %d, want 403 admin.errors.forbidden", who.name, resp.StatusCode)
+					}
+				} else if resp.StatusCode == http.StatusUnauthorized || (resp.StatusCode == http.StatusForbidden && errorCodeOf(resp) == "admin.errors.forbidden") {
+					t.Errorf("%s on a route they may use = %d, want it to reach the handler", who.name, resp.StatusCode)
+				} else {
+					resp.Body.Close()
 				}
-			} else if resp.StatusCode == http.StatusForbidden || resp.StatusCode == http.StatusUnauthorized {
-				t.Errorf("admin on admin route = %d, want it to reach the handler", resp.StatusCode)
-			} else {
-				resp.Body.Close()
 			}
 
 			// Owner always reaches the handler (it may still reject the payload).

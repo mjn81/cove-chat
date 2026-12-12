@@ -26,12 +26,32 @@ func adminActor(r *http.Request) *models.User {
 	return u
 }
 
+// adminLevel is the least server role a route needs.
+type adminLevel int
+
+const (
+	levelStaff adminLevel = iota // moderator, admin or owner
+	levelAdmin                   // admin or owner (installing and managing bots, role changes)
+	levelOwner                   // owner only
+)
+
+func (l adminLevel) allows(role string) bool {
+	switch l {
+	case levelOwner:
+		return role == models.ServerRoleOwner
+	case levelAdmin:
+		return models.IsServerAdmin(role)
+	default:
+		return models.IsServerStaff(role)
+	}
+}
+
 // requireAdmin runs after Sessions.Require. It loads the caller from the
 // database on EVERY request (the role is never cached in the session), so
-// revoking an admin is effective immediately. ownerOnly additionally demands
-// the owner role. Both failures answer the same 403 so the response does not
-// reveal which role would have been enough.
-func (h *Handler) requireAdmin(ownerOnly bool, next http.HandlerFunc) http.HandlerFunc {
+// revoking a role is effective immediately. level says which role is enough.
+// Every failure answers the same 403 so the response does not reveal which
+// role would have been enough.
+func (h *Handler) requireAdmin(level adminLevel, next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		session := auth.SessionFromContext(r.Context())
 		if session == nil {
@@ -44,7 +64,7 @@ func (h *Handler) requireAdmin(ownerOnly bool, next http.HandlerFunc) http.Handl
 			writeInternal(w, "admin guard: load user", err, "admin.errors.internal")
 			return
 		}
-		if err != nil || !models.IsServerAdmin(u.ServerRole) || (ownerOnly && u.ServerRole != models.ServerRoleOwner) {
+		if err != nil || !level.allows(u.ServerRole) {
 			writeError(w, http.StatusForbidden, "admin.errors.forbidden")
 			return
 		}

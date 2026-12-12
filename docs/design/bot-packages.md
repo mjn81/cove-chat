@@ -7,17 +7,25 @@ specification; the code is in `backend/internal/botpkg` (the format), `backend/i
 
 ## Who may do what
 
-| | Owner | Admin |
-| --- | --- | --- |
-| Upload and look at a package (inspect) | yes | yes |
-| Install, update, change settings of a package with **rules only** | yes | yes |
-| Install, update, change settings of a package with **code** | yes | no |
-| Switch a bot off, read its log, uninstall it | yes | yes |
-| Switch a code bot back on | yes | no |
-| Change the policy (`bots.uploads.*`) | yes | the plain switches only (`enabled`, `max_package_mb`, `max_installed`, the defaults) |
+Server staff roles, high to low: owner, admin, moderator. A moderator can do what an admin could before roles were split, minus
+every bot install, update, configure and remove. Moderators see the bot lists read-only and may switch off a misbehaving uploaded bot.
 
-Installing or updating a package with code, switching a code bot on, and changing a code bot's settings also ask the owner for
-their password again (`password` in the request body; a wrong one is `403`). A stolen session therefore cannot put code on the server.
+| | Owner | Admin | Moderator |
+| --- | --- | --- | --- |
+| See the bot lists and a bot's log | yes | yes | yes (read-only) |
+| Upload and look at a package (inspect) | yes | yes | no |
+| Install, update, change settings of a package with **rules only** | yes | yes | no |
+| Install, update, change settings of a package with **code** | yes | yes | no |
+| Switch a bot off | yes | yes | yes |
+| Switch a bot on, uninstall it | yes | yes | no |
+| Change the policy (`bots.uploads.*`) | yes | the plain switches only (`enabled`, `max_package_mb`, `max_installed`, the defaults) | no |
+
+Installing or updating a package with code, switching a code bot on, and changing a code bot's settings also ask the caller (admin or
+owner) for their password again (`password` in the request body; a wrong one is `403`). A stolen session therefore cannot put code
+on the server.
+
+A moderator who tries to install is refused with `403`, and `inspect` reports `blocked: admin_required`. The client shows:
+"Only server admins can install bots. Ask an admin or the server owner."
 
 The policy keys that widen what code may do (`code_enabled`, `require_signature`, `public_key`, every `max_*`) are owner only,
 like the other keys that weaken a protection.
@@ -98,7 +106,7 @@ Failures are reported with a stable code (`bad_zip`, `too_large`, `too_many_file
 
 1. `POST /api/admin/bot-packages/inspect` (multipart `file`): validates everything, stores nothing, returns what the package
    asks for (permissions, granted limits, settings, commands, signature state), whether this caller may install it
-   (`blocked`: `owner_required`, `code_disabled`, `limit_reached`) and, when the same package is installed, what changed.
+   (`blocked`: `admin_required`, `code_disabled`, `limit_reached`) and, when the same package is installed, what changed.
 2. `POST /api/admin/bot-packages` (multipart `file` and `approval`): `approval` is the admin's explicit approval:
    `package_sha256` (the file reviewed is the file installed), `permissions` (must equal what the package asks for),
    `settings`, `channels` (group chats to add the bot to), optional `username`. Creates the bot account, stores the package,
@@ -137,7 +145,7 @@ Turning `enabled` off stops every uploaded bot (rules and code) without deleting
   review screen what reading messages means.
 - Secrets (settings marked `secret`) are sealed with AES-256-GCM under a key derived from the server's master key, and are
   handed to the bot at start. They are never returned by the API.
-- Code can only be installed by the owner, only while `code_enabled`, and (optionally) only when signed by a key the owner trusts.
+- Code can only be installed by an admin or the owner, only while `code_enabled`, and (optionally) only when signed by a key the owner trusts.
 
 ## Sandbox runtime (`botrt`)
 

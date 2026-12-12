@@ -737,11 +737,11 @@ class ApiClient(private val prefs: PreferencesManager) {
         client.get(url("/api/admin/admins")) { bearer() }.ok().body<AdminsResponse>().admins
     }
 
-    suspend fun adminGrant(username: String, password: String): Result<Unit> = runCatching {
+    suspend fun adminGrant(username: String, password: String, role: String): Result<Unit> = runCatching {
         client.put(url("/api/admin/admins/${username.encodeURLPath()}")) {
             contentType(ContentType.Application.Json)
             bearer()
-            setBody(PasswordRequest(password))
+            setBody(com.cove.chat.data.model.GrantRoleRequest(password, role))
         }.ok()
         Unit
     }
