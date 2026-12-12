@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.13.0](https://github.com/cove-suite/cove-chat/compare/v0.12.2...v0.13.0) (2026-12-12)
+
+
+### Features
+
+* **bots:** make every uploaded-bot sandbox limit tunable and let network waits not count against the event budget ([476c321](https://github.com/cove-suite/cove-chat/commit/476c321a82382cc812aed0a9b8621d7db0e2f037))
+* **bots:** tunable sandbox limits, network waits don't eat the event budget ([6a772f7](https://github.com/cove-suite/cove-chat/commit/6a772f71f1191c3819d0f86cf4ca51a2a988b293))
+* moderator role; admins install bots, owner manages the team ([d7ba82e](https://github.com/cove-suite/cove-chat/commit/d7ba82ef7d486d56d2262b588b0279933b4a746e))
+* moderator role; admins install bots, owner manages the team ([bd0ab8e](https://github.com/cove-suite/cove-chat/commit/bd0ab8e19be98ed5fca5cffff4ad9c00d21566f3))
+
+
+### Bug Fixes
+
+* **web:** explain why a bot package cannot be installed ([b17d992](https://github.com/cove-suite/cove-chat/commit/b17d99222dcf8cd3d39db2c340420229f05c8b5b))
+* **web:** say why a bot package cannot be installed, next to the Install button ([b29a88e](https://github.com/cove-suite/cove-chat/commit/b29a88e1b9b593cfc534d26fda52d4d9ceb745d3))
+
+
+### Miscellaneous Chores
+
+* release 0.13.0 ([4084949](https://github.com/cove-suite/cove-chat/commit/408494982851476f35cbd7cd5d51cf9715603cf6))
+
 ## [0.12.2](https://github.com/cove-suite/cove-chat/compare/v0.12.1...v0.12.2) (2026-12-11)
 
 
