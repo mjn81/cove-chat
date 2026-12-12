@@ -141,6 +141,8 @@ type CommandOption struct {
 	Description string `json:"description"`
 	Type        string `json:"type"`
 	Required    bool   `json:"required,omitempty"`
+	// Sensitive hides the value in the chat line that shows the command ("•••"); the bot still receives it.
+	Sensitive bool `json:"sensitive,omitempty"`
 }
 
 // Setting is one setting the admin fills in at install: the marketplace field schema plus Secret. A secret setting
@@ -555,7 +557,7 @@ func (m *Manifest) CommandsFor(botID string) []*models.BotCommand {
 	for _, c := range m.Commands {
 		bc := &models.BotCommand{BotID: botID, Name: c.Name, Description: c.Description}
 		for _, o := range c.Options {
-			bc.Options = append(bc.Options, models.CommandOption{Name: o.Name, Description: o.Description, Type: o.Type, Required: o.Required})
+			bc.Options = append(bc.Options, models.CommandOption{Name: o.Name, Description: o.Description, Type: o.Type, Required: o.Required, Sensitive: o.Sensitive})
 		}
 		out = append(out, bc)
 	}

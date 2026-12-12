@@ -284,9 +284,9 @@ fun ConversationSearchDialog(
                 items(bots, key = { "bot-" + it.id }) { b ->
                     CoveListRow(
                         title = b.username,
-                        subtitle = (b.description.ifBlank { "No description" }) + "\n" + (if (b.commandCount == 1) "1 command" else "${b.commandCount} commands"),
+                        subtitle = com.cove.chat.bots.BotDiscoveryLogic.exploreSubtitle(b.description, b.commandCount),
                         titleBadge = { com.cove.chat.ui.components.BotBadge() },
-                        compact = true, onClick = { startBot(b) },
+                        compact = true, onClick = { botProfileId = b.id },
                         contentPadding = PaddingValues(horizontal = Spacing.md, vertical = Spacing.sm),
                         leading = { UserAvatar(b.id, size = 36.dp, avatarId = b.avatarId) },
                         trailing = { CoveButton("Message", { startBot(b) }, size = ButtonSize.Sm, loading = startingBot == b.id) }

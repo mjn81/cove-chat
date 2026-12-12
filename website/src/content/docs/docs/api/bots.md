@@ -106,7 +106,7 @@ Verify the signature over the **raw body** with a constant-time compare and reje
 |---|---|---|
 | `message_create` / `message_update` | `{id, channel_id, author{id,username,is_bot}, type, content, buttons?, reply_to_id?, sent_at, edited_at?, mentioned?}` | bots with `messages.read`, or when mentioned / replied to / in a DM |
 | `message_delete` | `{channel_id, message_id}` | bots with `messages.read` |
-| `interaction_create` | `{id, token, type, channel_id, message_id?, user{id,username}, data, expires_at}` | the addressed bot only |
+| `interaction_create` | `{id, token, type, channel_id, message_id?, invocation_id?, user{id,username}, data, expires_at}` | the addressed bot only |
 | `member_join` / `member_leave` | `{channel_id, user{id,username,is_bot}}` | bots with `members.read` |
 | `bot_install` / `bot_uninstall` | `{channel_id, scopes?}` | the bot that was added or removed |
 | `bot_start` | `{channel_id, user{id,username}}` | the bot a person just started from Explore; `channel_id` is the DM, where the bot may write at once |
@@ -160,7 +160,7 @@ PUT /api/bots/me/commands
 
 Option types: `string`, `integer`, `number`, `boolean`, `user` (a user id; the web client resolves `@name`). Required options come first. Choices are fixed lists (dynamic autocomplete is not part of v1).
 
-In the composer, typing `/` lists the commands of the bots installed in the channel; `/roll 20 note:"hello"` (positional or `name:value`) is parsed by the client and sent as an interaction, **not** as a chat message. The server validates it against your definition (types, required options, choices, unknown options), so the bot only sees well-typed input:
+In the composer, typing `/` lists the commands of the bots installed in the channel; `/roll 20 note:"hello"` (positional or `name:value`) is parsed by the client and sent as an interaction. The server also posts a normal text message from the person (`/roll 20 note:hello`) so everyone in the chat sees what was used; bots do not receive that message as a `message_create` event (they get the interaction, so a command never runs twice), and your answer to the interaction automatically replies to it. A command option with `"sensitive": true` is shown as `•••` in that message; the bot still receives the real value. The server validates it against your definition (types, required options, choices, unknown options), so the bot only sees well-typed input:
 
 ```json
 { "type": "interaction_create", "payload": {

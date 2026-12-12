@@ -145,12 +145,7 @@ fun BotProfileDialog(botId: String, onDismiss: () -> Unit, onOpenChat: (channelI
                     if (b.homepage.isNotBlank()) Fact("Website", b.homepage)
                     if (b.commands.isNotEmpty()) {
                         Text("Commands", color = c.textPrimary, style = CoveType.body, fontWeight = FontWeight.SemiBold)
-                        b.commands.forEach { cmd ->
-                            Text(
-                                "/${cmd.name}" + if (cmd.description.isNotBlank()) " - ${cmd.description}" else "",
-                                color = c.textMuted, style = CoveType.label, fontWeight = FontWeight.Normal
-                            )
-                        }
+                        BotCommandRows(b.commands.map { it.name to it.description })
                     }
                     error?.let { ErrorBanner(it) }
                     CoveButton("Message", { message(b) }, loading = busy, enabled = b.canMessage && !busy, modifier = Modifier.fillMaxWidth())

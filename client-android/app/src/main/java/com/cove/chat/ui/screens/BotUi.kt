@@ -289,8 +289,37 @@ fun SlashSuggestions(items: List<ChannelCommand>, onPick: (ChannelCommand) -> Un
                             Spacer(Modifier.width(6.dp))
                             BotBadge()
                         }
-                        Text("${cmd.botUsername} · ${cmd.description}", color = c.textMuted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        // Two lines at most; the usage line above keeps its own line, so a long description never squeezes it.
+                        Text(
+                            "${cmd.botUsername} · ${cmd.description}", color = c.textMuted, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                            style = androidx.compose.ui.text.TextStyle(textDirection = androidx.compose.ui.text.style.TextDirection.Content)
+                        )
                     }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * A bot's commands as a list: the name on its own line (always left to right) with the description under it, wrapped
+ * to the width. Used by the bot profile and the marketplace detail.
+ */
+@Composable
+fun BotCommandRows(commands: List<Pair<String, String>>, modifier: Modifier = Modifier) {
+    val c = CoveTheme.extendedColors
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        commands.forEach { (name, description) ->
+            Column(Modifier.fillMaxWidth()) {
+                Text(
+                    "/$name", color = c.textPrimary, style = CoveType.label, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                if (description.isNotBlank()) {
+                    Text(
+                        description, color = c.textMuted, style = CoveType.label.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Content),
+                        fontWeight = FontWeight.Normal, modifier = Modifier.fillMaxWidth()
+                    )
                 }
             }
         }

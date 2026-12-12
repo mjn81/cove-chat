@@ -67,6 +67,10 @@ object BotDiscoveryLogic {
         return ProfileRef.Remote(name, domain)
     }
 
+    /** One line under a bot in Explore: how many commands it has, then its description (or that it has none). */
+    fun exploreSubtitle(description: String, commandCount: Int): String =
+        (if (commandCount == 1) "1 command" else "$commandCount commands") + " · " + description.trim().ifBlank { "No description" }
+
     /** "Add to a chat" is offered only when the server allows it for this caller and they administer a group chat. */
     fun showAddToChat(card: BotCard, administeredGroups: Int): Boolean = card.canAddToChat && administeredGroups > 0
 }

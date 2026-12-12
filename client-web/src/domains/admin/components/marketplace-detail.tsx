@@ -28,6 +28,7 @@ import {
 } from '../utils/marketplace';
 import { BotListedRow, BotListedToggle } from './bot-listed-switch';
 import { MarketplaceConfigForm } from './marketplace-config-form';
+import { CommandList } from '@/domains/bots/components/command-list';
 
 interface Props {
 	item: MarketplaceItem | null;
@@ -187,14 +188,7 @@ function DetailBody({ item, mine, updateAvailable, onClose }: BodyProps) {
 					{item.commands.length > 0 && (
 						<section className="space-y-1">
 							<h3 className="text-sm font-semibold text-foreground">{t('admin.marketplace.commands')}</h3>
-							<ul className="space-y-0.5 text-sm text-muted-foreground">
-								{item.commands.map((c) => (
-									<li key={c.name}>
-										<span dir="ltr" className="font-mono text-foreground">/{c.name}</span>
-										{c.description ? ` - ${c.description}` : ''}
-									</li>
-								))}
-							</ul>
+							<CommandList commands={item.commands} />
 						</section>
 					)}
 

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net/http"
 	"strings"
+	"time"
 
 	"cove/backend/internal/apistd"
 	"cove/backend/internal/auth"
@@ -240,7 +241,7 @@ func (h *Handler) ListBots(w http.ResponseWriter, r *http.Request) {
 // DiscoverBots godoc
 //
 //	@Summary     Find public bots
-//	@Description Paged list of public, enabled bots that channel admins can install, optionally filtered by `q`
+//	@Description Paged list of the enabled bots every member can find (public ones and ones an admin listed), plus the caller's own, optionally filtered by `q`
 //	@Description (substring of the name or description).
 //	@Description **Access:** Authenticated.
 //	@Tags        bots
@@ -273,7 +274,7 @@ func (h *Handler) DiscoverBots(w http.ResponseWriter, r *http.Request) {
 	cfg := h.botSettings()
 	items := make([]BotResponse, 0)
 	for _, b := range all {
-		if b.Disabled || (!b.Public && b.OwnerID != caller.ID) {
+		if b.Disabled || (!botDiscoverable(b) && b.OwnerID != caller.ID) {
 			continue
 		}
 		u, err := h.Store.GetUser(b.ID)
@@ -850,7 +851,7 @@ func (h *Handler) CreateInteraction(w http.ResponseWriter, r *http.Request) {
 	bad := func(msg string) { writeErrorCode(w, http.StatusBadRequest, apistd.CodeCommandInvalid, msg) }
 
 	var data any
-	messageID := ""
+	messageID, invocationID := "", ""
 	switch body.Type {
 	case models.InteractionCommand:
 		cmd, err := h.Store.FindBotCommand(b.ID, ch.ID, body.Command)
@@ -864,6 +865,12 @@ func (h *Handler) CreateInteraction(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		data = map[string]any{"name": cmd.Name, "options": opts}
+		// What was asked becomes a chat message first, so it is above the bot's answer for everyone.
+		var wait time.Duration
+		if invocationID, wait = h.postInvocation(ch, session.UserID, cmd, opts); wait > 0 {
+			writeSlowMode(w, wait)
+			return
+		}
 	case models.InteractionButton:
 		if body.CustomID == "" || body.MessageID == "" || !h.findBotButton(ch, b.ID, body.MessageID, body.CustomID) {
 			bad("apiErrors.button_unknown")
@@ -893,7 +900,7 @@ func (h *Handler) CreateInteraction(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	raw, _ := json.Marshal(data)
-	in := &models.Interaction{Type: body.Type, BotID: b.ID, ChannelID: ch.ID, UserID: session.UserID, MessageID: messageID, Data: raw}
+	in := &models.Interaction{Type: body.Type, BotID: b.ID, ChannelID: ch.ID, UserID: session.UserID, MessageID: messageID, InvocationID: invocationID, Data: raw}
 	token, err := h.Store.CreateInteraction(in)
 	if err != nil {
 		writeInternal(w, "create interaction", err, "apiErrors.interaction_failed")
@@ -906,7 +913,7 @@ func (h *Handler) CreateInteraction(w http.ResponseWriter, r *http.Request) {
 	delivered := false
 	if h.Bots != nil && user != nil {
 		delivered = h.Bots.Deliver(b.ID, bots.EventInteractionCreate, bots.InteractionEvent{
-			ID: in.ID, Token: token, Type: in.Type, ChannelID: ch.ID, MessageID: messageID,
+			ID: in.ID, Token: token, Type: in.Type, ChannelID: ch.ID, MessageID: messageID, InvocationID: invocationID,
 			User: bots.Author{ID: user.ID, Username: user.Username}, Data: raw, ExpiresAt: in.ExpiresAt,
 		})
 	}

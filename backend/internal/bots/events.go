@@ -76,14 +76,16 @@ type DeleteEvent struct {
 // InteractionEvent is the payload of interaction_create. Token answers it through the callback endpoint and is only
 // ever sent to the bot the interaction is for.
 type InteractionEvent struct {
-	ID        string          `json:"id"`
-	Token     string          `json:"token"`
-	Type      string          `json:"type"`
-	ChannelID string          `json:"channel_id"`
-	MessageID string          `json:"message_id,omitempty"`
-	User      Author          `json:"user"`
-	Data      json.RawMessage `json:"data,omitempty"`
-	ExpiresAt time.Time       `json:"expires_at"`
+	ID        string `json:"id"`
+	Token     string `json:"token"`
+	Type      string `json:"type"`
+	ChannelID string `json:"channel_id"`
+	MessageID string `json:"message_id,omitempty"`
+	// InvocationID is the chat message that shows a command ("/ask hello"); reply to it to answer in context.
+	InvocationID string          `json:"invocation_id,omitempty"`
+	User         Author          `json:"user"`
+	Data         json.RawMessage `json:"data,omitempty"`
+	ExpiresAt    time.Time       `json:"expires_at"`
 }
 
 // StartEvent is the payload of bot_start: the DM that was opened and who opened it.

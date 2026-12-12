@@ -58,6 +58,21 @@ func TestBotExplore_ListsOnlyPublicEnabledBotsWithCommandCounts(t *testing.T) {
 	}
 }
 
+// A bot an admin installed from a package or the marketplace is listed, not public: members still find it in Explore.
+func TestBotExplore_ListsListedBotsAndHidesUnlistedOnes(t *testing.T) {
+	t.Parallel()
+	m := newMPEnv(t)
+	bot := m.installBot(t, "dev.covechat.dice", nil)
+	d := m.discover(t, m.member, "")
+	if len(d.Items) != 1 || d.Items[0].Username != bot.Username {
+		t.Fatalf("a listed bot must show up in Explore for a member: %+v", d.Items)
+	}
+	m.setListed(t, m.admin, bot.BotID, false, http.StatusOK)
+	if d := m.discover(t, m.member, ""); len(d.Items) != 0 {
+		t.Fatalf("unlisting must hide it again: %+v", d.Items)
+	}
+}
+
 func TestBotStart_OpensTheDMOnceRecordsContactAndTellsTheBot(t *testing.T) {
 	t.Parallel()
 	e := newBotEnv(t)

@@ -15,6 +15,13 @@ class BotDiscoveryTest {
 
     private fun card(add: Boolean) = BotCard(id = "1", username = "a", canAddToChat = add, listed = true)
 
+    @Test fun exploreSubtitleLeadsWithTheCommandCountSoALongDescriptionCannotHideIt() {
+        val long = "Multilingual Professor Digital-Twin assistant with custom course prompts, hybrid lecture-note retrieval"
+        assertEquals("13 commands · $long", BotDiscoveryLogic.exploreSubtitle(long, 13))
+        assertEquals("1 command · rolls dice", BotDiscoveryLogic.exploreSubtitle("  rolls dice ", 1))
+        assertEquals("0 commands · No description", BotDiscoveryLogic.exploreSubtitle("", 0))
+    }
+
     @Test fun parsesABotProfile() {
         val b = json.decodeFromString<BotCard>(
             """{"id":"b1","username":"welcome","name":"Welcome","description":"Greets people","verified":true,

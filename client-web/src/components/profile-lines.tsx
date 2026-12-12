@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils';
 export const InfoLine: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
 	<div className="flex flex-col gap-0.5 py-2.5">
 		<span className="text-xs text-muted-foreground">{label}</span>
-		<span className="text-sm text-foreground">{children}</span>
+		<span className="min-w-0 break-words text-sm text-foreground [overflow-wrap:anywhere]">{children}</span>
 	</div>
 );
 

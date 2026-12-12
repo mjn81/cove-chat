@@ -145,7 +145,14 @@ const SearchPanel = ({
 						<JoinPreview key={pastedInvite} inviteCode={pastedInvite} onDone={onClose} />
 					</div>
 				) : s.filter === 'bots' ? (
-					<BotsExplore query={s.search.trim()} onOpened={s.onBotOpened} />
+					<BotsExplore
+						bots={s.botItems}
+						isFetching={s.isFetchingBots}
+						selectedIndex={s.selectedIndex}
+						onHover={s.setSelectedIndex}
+						onOpenProfile={onOpenProfile ? s.openBotProfile : undefined}
+						onOpened={s.onBotOpened}
+					/>
 				) : items.length === 0 ? (
 					<EmptyState
 						illustration={NoSearchResultsDoodle}

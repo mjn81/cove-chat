@@ -107,11 +107,13 @@ type CommandChoice struct {
 
 // CommandOption is one typed argument of a slash command.
 type CommandOption struct {
-	Name        string          `json:"name"`
-	Description string          `json:"description"`
-	Type        string          `json:"type"`
-	Required    bool            `json:"required,omitempty"`
-	Choices     []CommandChoice `json:"choices,omitempty"`
+	Name        string `json:"name"`
+	Description string `json:"description"`
+	Type        string `json:"type"`
+	Required    bool   `json:"required,omitempty"`
+	// Sensitive hides the value from the chat line that shows the command ("•••"); the bot still receives it.
+	Sensitive bool            `json:"sensitive,omitempty"`
+	Choices   []CommandChoice `json:"choices,omitempty"`
 }
 
 // BotCommand is a registered slash command: bcmd:{bot}:{scope}:{name}, where scope is "global" or a channel id.
@@ -170,16 +172,18 @@ const (
 // Interaction is a user action addressed to a bot: bint:{id}. The bot answers it with the one-time token it was
 // given; only the token's hash is stored.
 type Interaction struct {
-	ID        string          `json:"id"`
-	TokenHash string          `json:"token_hash"`
-	Type      string          `json:"type"`
-	BotID     string          `json:"bot_id"`
-	ChannelID string          `json:"channel_id"`
-	UserID    string          `json:"user_id"`
-	MessageID string          `json:"message_id,omitempty"`
-	Data      json.RawMessage `json:"data,omitempty"`
-	CreatedAt time.Time       `json:"created_at"`
-	ExpiresAt time.Time       `json:"expires_at"`
+	ID        string `json:"id"`
+	TokenHash string `json:"token_hash"`
+	Type      string `json:"type"`
+	BotID     string `json:"bot_id"`
+	ChannelID string `json:"channel_id"`
+	UserID    string `json:"user_id"`
+	MessageID string `json:"message_id,omitempty"`
+	// InvocationID is the chat message that shows a slash command (type "command"); the bot's answer replies to it.
+	InvocationID string          `json:"invocation_id,omitempty"`
+	Data         json.RawMessage `json:"data,omitempty"`
+	CreatedAt    time.Time       `json:"created_at"`
+	ExpiresAt    time.Time       `json:"expires_at"`
 	// Responses counts the answers already given (an ack plus one follow-up message at most).
 	Responses int `json:"responses"`
 }
@@ -191,18 +195,18 @@ type MarketplaceInstall struct {
 	BotID         string `json:"bot_id"`
 	MarketplaceID string `json:"marketplace_id"`
 	// Name and Avatar are the catalog name and avatar file the bot was installed with, for display.
-	Name        string           `json:"name"`
-	Avatar      string           `json:"avatar,omitempty"`
+	Name   string `json:"name"`
+	Avatar string `json:"avatar,omitempty"`
 	// AvatarFileID is the file the server set as the bot account's avatar; an update only replaces the avatar while the
 	// bot still wears it (an admin who changed or removed it keeps their choice).
-	AvatarFileID string `json:"avatar_file_id,omitempty"`
-	Version     string           `json:"version"`
-	Kind        string           `json:"kind"`
-	Definition  json.RawMessage  `json:"definition"`
-	Config      map[string]any   `json:"config"`
-	State       MarketplaceState `json:"state"`
-	InstalledAt time.Time        `json:"installed_at"`
-	UpdatedAt   time.Time        `json:"updated_at"`
+	AvatarFileID string           `json:"avatar_file_id,omitempty"`
+	Version      string           `json:"version"`
+	Kind         string           `json:"kind"`
+	Definition   json.RawMessage  `json:"definition"`
+	Config       map[string]any   `json:"config"`
+	State        MarketplaceState `json:"state"`
+	InstalledAt  time.Time        `json:"installed_at"`
+	UpdatedAt    time.Time        `json:"updated_at"`
 }
 
 // MarketplaceState is what the engine remembers between runs.

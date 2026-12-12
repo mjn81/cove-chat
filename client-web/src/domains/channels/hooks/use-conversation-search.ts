@@ -13,6 +13,7 @@ import { isDirectMessage } from '@/utils/channel';
 import { wrapIndex } from '@/utils/collection';
 import { logger } from '@/utils/logger';
 import type { Channel, ExploreChannel, User } from '@/types/api';
+import { useDiscoverBots } from '@/domains/bots/hooks/use-bots';
 import { buildSearchItems, type SearchFilter } from '../utils/conversation-search';
 
 /**
@@ -41,6 +42,9 @@ export function useConversationSearch(onDone: () => void, onOpenProfile?: (userI
 	const debounced = useDebounce(search.trim(), 300);
 	const { data: exploreChannels = [], isFetching: isExploring } = useExploreChannels(debounced);
 	const { data: users = [], isFetching: isSearchingUsers } = useUserSearch(debounced, username);
+	// The Bots tab lists public bots; the list lives here so arrow keys and Enter work on its rows like on the others.
+	const { data: botData, isFetching: isFetchingBots } = useDiscoverBots(debounced, filter === 'bots');
+	const botItems = useMemo(() => botData?.items ?? [], [botData]);
 
 	const sections = useMemo(
 		() =>
@@ -141,6 +145,16 @@ export function useConversationSearch(onDone: () => void, onOpenProfile?: (userI
 		[joiningId, onDone],
 	);
 
+	/** A bot row of the Bots tab was chosen: show its profile (with Message and its commands) and close the dialog. */
+	const openBotProfile = useCallback(
+		(botId: string) => {
+			if (!onOpenProfile) return;
+			onOpenProfile(botId);
+			onDone();
+		},
+		[onOpenProfile, onDone],
+	);
+
 	/** A DM with a bot was started from Explore: show it and close the dialog. */
 	const onBotOpened = useCallback(
 		(channelId: string) => {
@@ -154,7 +168,8 @@ export function useConversationSearch(onDone: () => void, onOpenProfile?: (userI
 	/** Arrow keys move the selection, Enter opens/joins the highlighted row. */
 	const handleKeyDown = useCallback(
 		(e: React.KeyboardEvent) => {
-			const count = sections.items.length;
+			const inBots = filter === 'bots';
+			const count = inBots ? botItems.length : sections.items.length;
 			if (e.key === 'ArrowDown') {
 				e.preventDefault();
 				setSelectedIndex((i) => wrapIndex(i, 1, count));
@@ -163,6 +178,11 @@ export function useConversationSearch(onDone: () => void, onOpenProfile?: (userI
 				setSelectedIndex((i) => wrapIndex(i, -1, count));
 			} else if (e.key === 'Enter') {
 				e.preventDefault();
+				if (inBots) {
+					const bot = botItems[selectedIndex];
+					if (bot) openBotProfile(bot.id);
+					return;
+				}
 				const current = sections.items[selectedIndex];
 				if (!current) return;
 				if (current.type === 'channel') openChannel(current.channel);
@@ -171,7 +191,7 @@ export function useConversationSearch(onDone: () => void, onOpenProfile?: (userI
 				else joinChannel(current.channel);
 			}
 		},
-		[sections.items, selectedIndex, openChannel, joinChannel, startDm, messageAddress],
+		[filter, botItems, sections.items, selectedIndex, openChannel, joinChannel, startDm, messageAddress, openBotProfile],
 	);
 
 	return {
@@ -194,5 +214,8 @@ export function useConversationSearch(onDone: () => void, onOpenProfile?: (userI
 		lookingUp,
 		handleKeyDown,
 		onBotOpened,
+		botItems,
+		isFetchingBots,
+		openBotProfile,
 	};
 }

@@ -2130,6 +2130,7 @@
 		"invalid_slow_mode": "Choose off, 10 seconds, 30 seconds, 1 minute, 5 minutes, 15 minutes or 1 hour.",
 		"slow_mode_federated": "Slow mode isn't available in a chat shared with another server.",
 		"slow_mode_group_only": "Slow mode is only for group channels.",
+		"slow_mode": "The chat is in slow mode. Wait a moment before sending again.",
 		"draft_invalid": "The draft isn't valid.",
 		"draft_limit_reached": "You already have drafts in 200 chats. Send or delete some.",
 		"drafts_failed": "Couldn't save the draft.",
