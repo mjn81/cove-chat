@@ -96,7 +96,7 @@ func TestBotListing_UnlistedBotIsHiddenAndCannotBeMessaged(t *testing.T) {
 	bot := m.installBot(t, "dev.covechat.dice", nil)
 	m.setListed(t, m.admin, bot.BotID, false, http.StatusOK)
 
-	if m.searchHas(t, m.member, bot.Username) || m.searchHas(t, m.member, bot.Username) {
+	if m.searchHas(t, m.member, bot.Username) {
 		t.Fatal("an unlisted bot shows up for a member")
 	}
 	wantStatus(t, m.do(t, "GET", "/api/bots/"+bot.BotID+"/profile", m.member, nil), http.StatusNotFound)
@@ -106,7 +106,7 @@ func TestBotListing_UnlistedBotIsHiddenAndCannotBeMessaged(t *testing.T) {
 	}
 	// Admins and the owner still find it.
 	for _, tok := range []string{m.admin, m.owner} {
-		if !m.searchHas(t, tok, bot.Username) || !m.searchHas(t, tok, bot.Username) {
+		if !m.searchHas(t, tok, bot.Username) {
 			t.Fatal("admins no longer find the unlisted bot")
 		}
 	}
@@ -184,7 +184,7 @@ func TestBotListing_DisabledBotsAreHidden(t *testing.T) {
 	bot := m.installBot(t, "dev.covechat.dice", nil)
 	wantStatus(t, m.do(t, "PATCH", "/api/bots/"+bot.BotID, m.admin, map[string]any{"disabled": true}), http.StatusOK)
 
-	if m.searchHas(t, m.member, bot.Username) || m.searchHas(t, m.member, bot.Username) {
+	if m.searchHas(t, m.member, bot.Username) {
 		t.Fatal("a disabled bot is findable")
 	}
 	wantStatus(t, m.do(t, "GET", "/api/bots/"+bot.BotID+"/profile", m.member, nil), http.StatusNotFound)
