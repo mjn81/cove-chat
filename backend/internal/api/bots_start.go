@@ -45,7 +45,7 @@ func (h *Handler) StartBot(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	b, err := h.Store.GetBot(r.PathValue("id"))
-	if err != nil || b.Disabled || (!b.Public && !canManageBot(caller, b)) {
+	if err != nil || b.Disabled || (!b.Public && !b.Listed && !canManageBot(caller, b)) {
 		writeError(w, http.StatusNotFound, "apiErrors.bot_not_found")
 		return
 	}

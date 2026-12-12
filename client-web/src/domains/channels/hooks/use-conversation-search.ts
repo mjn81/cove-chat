@@ -21,8 +21,9 @@ import { buildSearchItems, type SearchFilter } from '../utils/conversation-searc
  * everything resets each time the dialog opens.
  *
  * @param onDone - Closes the dialog after a conversation was opened or joined.
+ * @param onOpenProfile - Opens an account's profile; a bot found by name opens its profile (with Message) instead of a chat.
  */
-export function useConversationSearch(onDone: () => void) {
+export function useConversationSearch(onDone: () => void, onOpenProfile?: (userId: string) => void) {
 	const userId = useAuthStore((s) => s.user?.id ?? '');
 	const username = useAuthStore((s) => s.user?.username);
 	const channels = useChannelStore((s) => s.channels);
@@ -84,6 +85,11 @@ export function useConversationSearch(onDone: () => void) {
 	const startDm = useCallback(
 		async (target: User) => {
 			if (startingDmId) return;
+			if (target.is_bot && onOpenProfile) {
+				onOpenProfile(target.id);
+				onDone();
+				return;
+			}
 			try {
 				setStartingDmId(target.id);
 				const ch = await useChannelStore.getState().createChannel('', [userId, target.id], true);
@@ -96,7 +102,7 @@ export function useConversationSearch(onDone: () => void) {
 				setStartingDmId(null);
 			}
 		},
-		[startingDmId, userId, setActiveChannel, onDone],
+		[startingDmId, userId, setActiveChannel, onDone, onOpenProfile],
 	);
 
 	/** Looks the typed address up on its server and opens the direct message with that person. */

@@ -93,14 +93,16 @@ data class MarketInstalled(
     @SerialName("config_schema") val configSchema: List<MarketField> = emptyList(),
     val channels: List<String> = emptyList(),
     @SerialName("latest_version") val latestVersion: String = "",
-    @SerialName("update_available") val updateAvailable: Boolean = false
+    @SerialName("update_available") val updateAvailable: Boolean = false,
+    /** True when every member of the server can find and message the bot. */
+    val listed: Boolean = true
 )
 
 @Serializable
 data class MarketInstalledList(val items: List<MarketInstalled> = emptyList())
 
 @Serializable
-data class MarketInstallRequest(val id: String, val config: Map<String, JsonElement> = emptyMap())
+data class MarketInstallRequest(val id: String, val config: Map<String, JsonElement> = emptyMap(), val listed: Boolean = true)
 
 @Serializable
 data class MarketConfigRequest(val config: Map<String, JsonElement> = emptyMap())

@@ -1,4 +1,4 @@
-import { useState, useRef, useMemo, memo, useEffect, useCallback, type Key } from 'react';
+import { useState, useRef, useMemo, memo, useEffect, useCallback, type Key, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 
 import { useAuthStore } from '@/store/store';
 import { Avatar } from '../Avatar';
@@ -39,6 +39,7 @@ import { StickerMessage } from '@/domains/stickers/components/sticker-message';
 import { PollMessage } from '@/domains/polls/components/poll-message';
 import { PackShareCard } from '@/domains/stickers/components/pack-share-card';
 import { BotBadge } from '@/domains/bots/components/bot-badge';
+import { useOpenProfileByUsername } from '@/domains/users/hooks/use-open-profile-by-username';
 import { DeliveryStatus } from '@/domains/federation/components/delivery-status';
 import { firstLink } from '@/lib/link-preview';
 import { OwnStatus } from '@/domains/messages/components/seen-status';
@@ -217,7 +218,8 @@ export const MessageItem = memo(
 			[channel.id, msg.id, msg.reactions, t],
 		);
 		const [copied, setCopied] = useState(false);
-		const [profileUserId, setProfileUserId] = useState<string | null>(null);
+		// Every name, tag and mention of this message opens the profile; names of people outside the chat are looked up.
+		const profile = useOpenProfileByUsername(user?.domain);
 
 		useEffect(() => {
 			if (!copied) return;
@@ -249,6 +251,11 @@ export const MessageItem = memo(
 		const memberIdForMention = (username: string) =>
 			Object.entries(channel.member_names ?? {}).find(([, name]) => name.toLowerCase() === username.toLowerCase())?.[0] ?? null;
 
+		const openSender = () => profile.openId(msg.sender_id);
+		const parentName = channel.member_bot_parents?.[msg.sender_id];
+		const openParent = parentName ? () => void profile.open(parentName, memberIdForMention(parentName)) : undefined;
+		const openReplyTarget = replyTarget ? () => profile.openId(replyTarget.sender_id) : undefined;
+
 		/** Mentions open the member's profile; everything else (links, code, emphasis) comes from the Markdown renderer. */
 		const renderMention = (value: string, key: Key) => {
 			const word = value.substring(1).toLowerCase();
@@ -256,10 +263,7 @@ export const MessageItem = memo(
 				user?.username === value.substring(1) ||
 				(word === 'everyone' && !!msg.mention_everyone) ||
 				(word === 'here' && !!msg.mention_here);
-			const open = () => {
-				const id = memberIdForMention(value.substring(1));
-				if (id) setProfileUserId(id);
-			};
+			const open = () => void profile.open(value, memberIdForMention(value.substring(1)));
 			return (
 				<span
 					key={key}
@@ -613,7 +617,11 @@ export const MessageItem = memo(
 							{/* Others sit on the leading side; in groups the avatar stands beside the last bubble of a block. */}
 							{!isOwn && !isDM && (
 								<div className={`flex shrink-0 self-end ${isMobile ? 'w-8' : 'w-10'}`}>
-									{last && <Avatar userId={msg.sender_id} avatarId={channel.member_avatars?.[msg.sender_id]} size={isMobile ? 32 : 40} />}
+									{last && (
+										<button type="button" onClick={openSender} aria-label={senderName} className="cursor-pointer rounded-full">
+											<Avatar userId={msg.sender_id} avatarId={channel.member_avatars?.[msg.sender_id]} size={isMobile ? 32 : 40} />
+										</button>
+									)}
 								</div>
 							)}
 							<div className={`flex min-w-0 flex-col ${isOwn ? 'items-end' : 'items-start'} ${isMobile ? 'max-w-[85%]' : 'max-w-[68%]'}`}>
@@ -631,12 +639,16 @@ export const MessageItem = memo(
 											{showName && (
 												<div className={`mb-0.5 flex flex-nowrap items-center gap-1.5 ${claim === 'bleed' ? 'px-3.5 pt-2.5' : ''}`}>
 													<span
-														className="truncate text-[13px] font-semibold leading-[18px] text-[hsl(var(--name-h)_58%_33%)] dark:text-[hsl(var(--name-h)_70%_74%)]"
+														role="button"
+														tabIndex={0}
+														onClick={openSender}
+														onKeyDown={(e) => e.key === 'Enter' && openSender()}
+														className="cursor-pointer truncate text-[13px] font-semibold leading-[18px] text-[hsl(var(--name-h)_58%_33%)] hover:underline dark:text-[hsl(var(--name-h)_70%_74%)]"
 														style={{ ['--name-h' as string]: senderHue(msg.sender_id) }}
 													>
 														{senderName}
 													</span>
-													{channel.member_bots?.[msg.sender_id] && <BotBadge parent={channel.member_bot_parents?.[msg.sender_id]} verified={channel.member_verified?.[msg.sender_id]} className="self-center" />}
+													{channel.member_bots?.[msg.sender_id] && <BotBadge parent={channel.member_bot_parents?.[msg.sender_id]} onParentClick={openParent} onClick={openSender} verified={channel.member_verified?.[msg.sender_id]} className="self-center" />}
 													{channel.member_remote?.[msg.sender_id] && (
 														<RemoteBadge domain={channel.member_domains?.[msg.sender_id] || channel.federated_domain || ''} className="self-center" />
 													)}
@@ -647,7 +659,12 @@ export const MessageItem = memo(
 													<div
 														className={`mb-1 flex min-w-0 select-none flex-col rounded-e-md border-s-[3px] bg-[color-mix(in_srgb,currentColor_8%,transparent)] px-2 py-0.5 text-[13px] leading-[18px] ${isOwn ? 'border-current' : 'border-link'}`}
 													>
-														<span className={`truncate font-semibold ${isOwn ? '' : 'text-link'}`}>{replyName}</span>
+														<span
+															{...(openReplyTarget ? { role: 'button', tabIndex: 0, onClick: openReplyTarget, onKeyDown: (e: ReactKeyboardEvent) => e.key === 'Enter' && openReplyTarget() } : {})}
+															className={`truncate font-semibold ${isOwn ? '' : 'text-link'} ${openReplyTarget ? 'cursor-pointer hover:underline' : ''}`}
+														>
+															{replyName}
+														</span>
 														<span dir={textDirection(replyTarget?.type === 'text' ? replyTarget.text : undefined)} className="align-ui-start truncate opacity-80">
 															{replySnippet}
 														</span>
@@ -667,11 +684,13 @@ export const MessageItem = memo(
 					className={`flex shrink-0 ${isMobile ? 'w-[40px]' : 'w-[55px]'} pt-1`}
 				>
 					{!grouped ? (
-						<Avatar
-							userId={msg.sender_id}
-							avatarId={channel.member_avatars?.[msg.sender_id]}
-							size={isMobile ? 32 : 40}
-						/>
+						<button type="button" onClick={openSender} aria-label={senderName} className="h-fit cursor-pointer rounded-full">
+							<Avatar
+								userId={msg.sender_id}
+								avatarId={channel.member_avatars?.[msg.sender_id]}
+								size={isMobile ? 32 : 40}
+							/>
+						</button>
 					) : (
 						<div
 							className={`w-full text-center text-transparent group-hover:text-muted-foreground select-none shrink-0 ${isMobile ? 'text-[9px] whitespace-nowrap' : 'pt-1 text-[10px]'}`}
@@ -700,7 +719,10 @@ export const MessageItem = memo(
 									}
 									size={14}
 								/>
-								<span className="font-bold text-[13px] text-muted-foreground hover:text-foreground cursor-pointer truncate max-w-[120px]">
+								<span
+									{...(openReplyTarget ? { role: 'button', tabIndex: 0, onClick: openReplyTarget, onKeyDown: (e: ReactKeyboardEvent) => e.key === 'Enter' && openReplyTarget() } : {})}
+									className="font-bold text-[13px] text-muted-foreground hover:text-foreground cursor-pointer truncate max-w-[120px]"
+								>
 									{replyTarget
 										? channel.member_names?.[replyTarget.sender_id] ||
 											replyTarget.sender_id
@@ -721,11 +743,15 @@ export const MessageItem = memo(
 							className={`flex gap-2 flex-nowrap ${isMobile ? 'items-center mb-1' : 'items-baseline mb-0.5'}`}
 						>
 							<span
+								role="button"
+								tabIndex={0}
+								onClick={openSender}
+								onKeyDown={(e) => e.key === 'Enter' && openSender()}
 								className={`font-semibold text-foreground tracking-wide hover:underline cursor-pointer truncate ${isMobile ? 'text-sm font-medium' : 'text-[15px]'}`}
 							>
 								{channel.member_names?.[msg.sender_id] || msg.sender_id}
 							</span>
-							{channel.member_bots?.[msg.sender_id] && <BotBadge parent={channel.member_bot_parents?.[msg.sender_id]} verified={channel.member_verified?.[msg.sender_id]} className="self-center" />}
+							{channel.member_bots?.[msg.sender_id] && <BotBadge parent={channel.member_bot_parents?.[msg.sender_id]} onParentClick={openParent} onClick={openSender} verified={channel.member_verified?.[msg.sender_id]} className="self-center" />}
 							{channel.member_remote?.[msg.sender_id] && (
 								<RemoteBadge
 									domain={channel.member_domains?.[msg.sender_id] || channel.federated_domain || ''}
@@ -756,12 +782,13 @@ export const MessageItem = memo(
 				/>
 			)}
 			{showReport && <ReportDialog target={{ kind: 'message', channel, message: msg, messages: getReportContext?.() ?? [msg] }} onOpenChange={setShowReport} />}
-			{profileUserId && (
+			{profile.target && (
 				<UserProfileModal
-					userId={profileUserId}
+					userId={profile.target.userId}
+					notFound={profile.target.notFound}
 					channelId={channel.id}
 					open
-					onOpenChange={(open) => !open && setProfileUserId(null)}
+					onOpenChange={(open) => !open && profile.close()}
 				/>
 			)}
 		</div>

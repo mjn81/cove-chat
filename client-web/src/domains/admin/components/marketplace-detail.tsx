@@ -26,6 +26,7 @@ import {
 	translationOf,
 	type MarketplaceDraft,
 } from '../utils/marketplace';
+import { BotListedRow, BotListedToggle } from './bot-listed-switch';
 import { MarketplaceConfigForm } from './marketplace-config-form';
 
 interface Props {
@@ -65,6 +66,8 @@ function DetailBody({ item, mine, updateAvailable, onClose }: BodyProps) {
 	const fields = mine ? mine.config_schema : item.config;
 	const [draft, setDraft] = useState<MarketplaceDraft>(() => initialDraft(fields, mine?.config));
 	const [error, setError] = useState<{ key: string; message: string } | undefined>();
+	// Anyone on the server can find a new bot unless the admin switches that off here.
+	const [listed, setListed] = useState(true);
 	const translation = translationOf(item.translations, i18n.language);
 	const text = localizedText(item, i18n.language);
 	const busy = install.isPending || configure.isPending || update.isPending || uninstall.isPending;
@@ -93,7 +96,7 @@ function DetailBody({ item, mine, updateAvailable, onClose }: BodyProps) {
 		if (!check()) return;
 		setError(undefined);
 		try {
-			await install.mutateAsync({ id: item.id, config: buildConfig(fields, draft, 'install') });
+			await install.mutateAsync({ id: item.id, config: buildConfig(fields, draft, 'install'), listed });
 			toast.success(t('admin.marketplace.installed_toast', { name: text.name }));
 		} catch (err) {
 			fail(err);
@@ -209,6 +212,11 @@ function DetailBody({ item, mine, updateAvailable, onClose }: BodyProps) {
 							}}
 						/>
 					</section>
+					{mine ? (
+						<BotListedToggle botId={mine.bot_id} listed={mine.listed} canChange={canInstall} />
+					) : (
+						canInstall && <BotListedRow checked={listed} onCheckedChange={setListed} disabled={busy} />
+					)}
 					{canInstall && <p className="text-xs text-muted-foreground">{mine ? t('admin.marketplace.add_to_chat_hint') : t('admin.marketplace.after_install_hint')}</p>}
 				</div>
 			</ModalShell>

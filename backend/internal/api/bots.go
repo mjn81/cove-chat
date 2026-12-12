@@ -38,7 +38,7 @@ func canManageBot(caller *models.User, b *models.Bot) bool {
 func (h *Handler) botView(b *models.Bot, u *models.User, private bool) BotResponse {
 	resp := BotResponse{
 		ID: b.ID, Username: u.Username, Description: b.Description, AvatarID: u.AvatarID, OwnerID: b.OwnerID,
-		Public: b.Public, Disabled: b.Disabled, CreatedAt: b.CreatedAt,
+		Public: b.Public, Listed: b.Listed, Disabled: b.Disabled, CreatedAt: b.CreatedAt,
 		Verified: u.IsVerifiedBot(), VerifiedSource: u.VerifiedSource,
 		MarketplaceID: b.MarketplaceID, MarketplaceVersion: b.MarketplaceVersion,
 		PackageID: b.PackageID, PackageVersion: b.PackageVersion,
@@ -919,14 +919,18 @@ func (h *Handler) isBotUser(id string) bool {
 	return err == nil && u.IsBot()
 }
 
-// botSearchable reports whether a bot may appear in user search for viewer: public and enabled bots, and the
-// viewer's own.
+// botSearchable reports whether a bot may appear in user search for viewer: public or listed enabled bots, the
+// viewer's own and, for server admins, every enabled bot.
 func (h *Handler) botSearchable(u *models.User, viewerID string) bool {
 	b, err := h.Store.GetBot(u.ID)
 	if err != nil {
 		return false
 	}
-	return b.OwnerID == viewerID || (b.Public && !b.Disabled)
+	if b.OwnerID == viewerID || botDiscoverable(b) {
+		return true
+	}
+	viewer, err := h.Store.GetUser(viewerID)
+	return err == nil && !b.Disabled && models.CanInstallBots(viewer.ServerRole) // admins find unlisted server bots to manage them
 }
 
 // checkBotMembers applies the bot rules to the member list of a new channel: a bot may only be one side of a DM the
@@ -942,7 +946,7 @@ func (h *Handler) checkBotMembers(w http.ResponseWriter, creatorID string, membe
 			continue
 		}
 		b, berr := h.Store.GetBot(id)
-		if !isDM || berr != nil || b.Disabled || !h.botSettings().Enabled || (!b.Public && b.OwnerID != creatorID && !h.isAdminUser(creatorID)) {
+		if !isDM || berr != nil || b.Disabled || !h.botSettings().Enabled || (!b.Public && !b.Listed && b.OwnerID != creatorID && !h.isAdminUser(creatorID)) {
 			writeErrorCode(w, http.StatusForbidden, apistd.CodeBotInstallRequired, "apiErrors.bot_install_required")
 			return false
 		}

@@ -148,7 +148,9 @@ type MarketplaceInstalledItem struct {
 	// Translations come from the catalog entry when it is still listed.
 	Translations map[string]marketplace.Translation `json:"translations,omitempty"`
 	// Channels are the chats the bot has been added to.
-	Channels        []string  `json:"channels"`
+	Channels []string `json:"channels"`
+	// Listed is true when every member can find and message the bot (PUT /api/admin/bots/{id}/listed changes it).
+	Listed          bool      `json:"listed"`
 	LatestVersion   string    `json:"latest_version,omitempty"`
 	UpdateAvailable bool      `json:"update_available"`
 	InstalledAt     time.Time `json:"installed_at"`
@@ -166,6 +168,8 @@ type MarketplaceInstallRequest struct {
 	Config map[string]any `json:"config"`
 	// Username overrides the suggested bot username.
 	Username string `json:"username,omitempty"`
+	// Listed says whether every member can find and message the bot. Left out means yes.
+	Listed *bool `json:"listed,omitempty"`
 }
 
 // MarketplaceConfigRequest changes settings of an install (and, on update, supplies settings new in the new version).
@@ -315,6 +319,9 @@ func (h *Handler) installedView(in *models.MarketplaceInstall, res *marketplace.
 			item.Channels = append(item.Channels, i.ChannelID)
 		}
 	}
+	if b, err := h.Store.GetBot(in.BotID); err == nil {
+		item.Listed = b.Listed
+	}
 	if res != nil {
 		if e, ok := res.Find(in.MarketplaceID); ok {
 			item.Translations = e.Translations
@@ -458,6 +465,7 @@ func (h *Handler) MarketplaceInstall(w http.ResponseWriter, r *http.Request) {
 		Definition: def, Config: cfg, InstalledAt: now,
 	}
 	b.MarketplaceID, b.MarketplaceVersion = e.ID, e.Version
+	b.Listed = body.Listed == nil || *body.Listed
 	h.setMarketplaceAvatar(r.Context(), res, actor, u, in, e.Avatar, true)
 	fail := func(op string, err error) {
 		_ = h.removeBot(nil, b)
@@ -480,7 +488,7 @@ func (h *Handler) MarketplaceInstall(w http.ResponseWriter, r *http.Request) {
 	if res.Official { // the official catalog (or the built-in copy of it) vouches for the bot
 		h.markBotVerified(b.ID, true, models.VerifiedSourceMarketplace)
 	}
-	h.audit(actor, "marketplace.install", e.ID+"@"+e.Version+" "+u.Username)
+	h.audit(actor, "marketplace.install", e.ID+"@"+e.Version+" "+u.Username+listedNote(b.Listed))
 	item, _ := h.installedView(in, &res)
 	writeJSON(w, http.StatusCreated, item)
 }

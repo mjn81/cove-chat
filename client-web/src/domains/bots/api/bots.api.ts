@@ -1,6 +1,7 @@
 import { apiClient, request } from '@/api/client';
 import type {
 	Bot,
+	BotCard,
 	BotKeyboard,
 	BotPage,
 	ChannelBot,
@@ -19,6 +20,7 @@ export const botKeys = {
 	all: ['bots'] as const,
 	mine: (all: boolean) => ['bots', 'mine', all] as const,
 	discover: (q: string) => ['bots', 'discover', q] as const,
+	profile: (id: string) => ['bots', 'profile', id] as const,
 	channel: (channelId: string) => ['bots', 'channel', channelId] as const,
 	commands: (channelId: string) => ['bots', 'commands', channelId] as const,
 	keyboards: (channelId: string) => ['bots', 'keyboards', channelId] as const,
@@ -33,6 +35,13 @@ export const apiListBots = (all = false) =>
 /** Public bots a channel admin can install, optionally filtered. */
 export const apiDiscoverBots = (q: string) =>
 	request<BotPage>(apiClient.get('/api/bots/discover', { params: { limit: 100, ...(q ? { q } : {}) } }));
+
+/** A bot's profile; rejects with a 404 when the caller may not see the bot (unlisted, disabled, blocked). */
+export const apiBotProfile = (id: string) => request<BotCard>(apiClient.get(`/api/bots/${enc(id)}/profile`));
+
+/** Server admins only: lists or unlists a server bot (audit-logged; clients get a `bot_listed` event). */
+export const apiSetBotListed = (id: string, listed: boolean) =>
+	request<Bot>(apiClient.put(`/api/admin/bots/${enc(id)}/listed`, { listed }));
 
 /** Starts a chat with a public bot (opens or creates the DM and sends the bot a start event). */
 export const apiStartBot = (id: string) => request<StartBotResult>(apiClient.post(`/api/bots/${enc(id)}/start`));

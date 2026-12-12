@@ -18,6 +18,7 @@ vi.mock('react-i18next', async (importOriginal) => ({
 		i18n: { language: 'en' },
 	}),
 }));
+vi.mock('@/domains/bots/hooks/use-bots', () => ({ useSetBotListed: () => ({ isPending: false, mutateAsync: vi.fn() }) }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('../api/use-marketplace', () => ({
 	useMarketplaceList: () => ({ isLoading: false, data: state.list }),
@@ -132,7 +133,7 @@ describe('MarketplacePanel', () => {
 		expect(screen.getByText('/roll')).toBeTruthy();
 		fireEvent.change(screen.getByLabelText('Message'), { target: { value: 'Hi there' } });
 		fireEvent.click(screen.getByRole('button', { name: 'admin.marketplace.install' }));
-		await waitFor(() => expect(install).toHaveBeenCalledWith({ id: 'dev.covechat.dice', config: { message: 'Hi there' } }));
+		await waitFor(() => expect(install).toHaveBeenCalledWith({ id: 'dev.covechat.dice', config: { message: 'Hi there' }, listed: true }));
 	});
 
 	it('blocks the install while the server is too old', () => {
@@ -150,6 +151,7 @@ describe('MarketplacePanel', () => {
 			{
 				bot_id: 'b1',
 				username: 'dice',
+				listed: true,
 				marketplace_id: 'dev.covechat.dice',
 				name: 'Dice',
 				version: '1.0.0',
@@ -182,6 +184,7 @@ describe('MarketplacePanel', () => {
 			{
 				bot_id: 'b1',
 				username: 'dice',
+				listed: true,
 				marketplace_id: 'dev.covechat.dice',
 				name: 'Dice',
 				version: '1.0.0',

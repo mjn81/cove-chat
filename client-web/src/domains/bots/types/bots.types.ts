@@ -62,6 +62,8 @@ export interface Bot {
 	/** How many sub-bots this bot created; deleting the bot deletes them too. */
 	sub_bot_count?: number;
 	public: boolean;
+	/** Server bots only: every member can find and message the bot (search, profile). */
+	listed?: boolean;
 	disabled: boolean;
 	webhook_url?: string;
 	online: boolean;
@@ -152,4 +154,38 @@ export interface InteractionResult {
 	id: string;
 	/** False when the bot is offline and has no webhook, so nothing will answer. */
 	delivered: boolean;
+}
+
+export type BotKind = 'marketplace' | 'package' | 'user';
+
+/** A slash command a bot answers to, as shown in the profile. */
+export interface BotCardCommand {
+	name: string;
+	description: string;
+}
+
+/** What members see of a bot: the body of the bot profile (`GET /api/bots/{id}/profile`). */
+export interface BotCard {
+	id: string;
+	username: string;
+	/** The display name (package or catalog name); the username when it has none. */
+	name: string;
+	description?: string;
+	avatar_id?: string;
+	verified: boolean;
+	verified_source?: 'marketplace' | 'signature' | 'admin';
+	parent_bot_id?: string;
+	parent_username?: string;
+	kind: BotKind;
+	listed: boolean;
+	online: boolean;
+	commands: BotCardCommand[];
+	/** The caller may add the bot to a chat they administer. */
+	can_add_to_chat: boolean;
+	/** False when the caller blocked the bot or its DM rules refuse them. */
+	can_message: boolean;
+	author?: string;
+	added_by?: string;
+	version?: string;
+	homepage?: string;
 }

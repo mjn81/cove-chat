@@ -19,6 +19,7 @@ import type { Channel } from '@/types/api';
 import { useConversationSearch } from '../hooks/use-conversation-search';
 import type { SearchFilter } from '../utils/conversation-search';
 import { HashMark, KeyCap, SearchRow, SearchSectionTitle, UnreadBadge } from './search-rows';
+import { BotBadge } from '@/domains/bots/components/bot-badge';
 import { BotsExplore } from '@/domains/bots/components/bots-explore';
 import { useBotsSupported } from '@/domains/bots/hooks/use-bots';
 import { JoinPreview } from '@/components/Chat/JoinPreview';
@@ -29,6 +30,8 @@ interface ConversationSearchDialogProps {
 	onOpenChange: (open: boolean) => void;
 	/** Offers a "New channel" button when nothing matches (DMs are started from the results). */
 	onCreateNew?: () => void;
+	/** Opens an account's profile (a bot found by name opens its profile instead of a chat). */
+	onOpenProfile?: (userId: string) => void;
 }
 
 /**
@@ -39,6 +42,7 @@ export const ConversationSearchDialog: React.FC<ConversationSearchDialogProps> =
 	open,
 	onOpenChange,
 	onCreateNew,
+	onOpenProfile,
 }) => {
 	const { t } = useTranslation();
 
@@ -54,7 +58,7 @@ export const ConversationSearchDialog: React.FC<ConversationSearchDialogProps> =
 			bodyClassName="max-h-none overflow-visible"
 		>
 			{/* Mounted only while open, so query and selection reset on every open. */}
-			<SearchPanel onClose={() => onOpenChange(false)} onCreateNew={onCreateNew} />
+			<SearchPanel onClose={() => onOpenChange(false)} onCreateNew={onCreateNew} onOpenProfile={onOpenProfile} />
 		</ModalShell>
 	);
 };
@@ -70,14 +74,16 @@ const FILTERS: { id: SearchFilter; labelKey: string; icon?: React.ElementType }[
 const SearchPanel = ({
 	onClose,
 	onCreateNew,
+	onOpenProfile,
 }: {
 	onClose: () => void;
 	onCreateNew?: () => void;
+	onOpenProfile?: (userId: string) => void;
 }) => {
 	const { t } = useTranslation();
 	const user = useAuthStore((s) => s.user);
 	const relationships = useAuthStore((s) => s.relationships);
-	const s = useConversationSearch(onClose);
+	const s = useConversationSearch(onClose, onOpenProfile);
 	const { dms, groupChannels, publicChannels, people, address, items } = s.sections;
 
 	// Position of each row in the flattened list, so keyboard selection matches what is on screen.
@@ -214,13 +220,18 @@ const SearchPanel = ({
 											onClick={() => s.startDm(u)}
 											onHover={() => s.setSelectedIndex(index)}
 											leading={<Avatar userId={u.id} avatarId={u.avatar_id} size={36} />}
-											title={u.username}
+											title={
+												<>
+													{u.username}
+													{u.is_bot && <BotBadge verified={u.verified} parent={u.parent_username} className="ms-1.5 self-center" />}
+												</>
+											}
 											subtitle={t(`status.${normalizeStatus(u.status)}`)}
 											trailing={
 												s.startingDmId === u.id ? (
 													<IconLoader className="h-4 w-4 animate-spin text-link" />
 												) : (
-													<span className="text-xs text-muted-foreground">{t('search.message_user')}</span>
+													<span className="text-xs text-muted-foreground">{u.is_bot ? t('profile.title') : t('search.message_user')}</span>
 												)
 											}
 										/>

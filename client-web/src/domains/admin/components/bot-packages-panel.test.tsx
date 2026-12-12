@@ -27,6 +27,7 @@ vi.mock('../api/use-bot-packages', () => ({
 	useBotPackagePatch: () => ({ isPending: false, mutateAsync: patch }),
 	useBotPackageUninstall: () => ({ isPending: false, mutateAsync: vi.fn() }),
 }));
+vi.mock('@/domains/bots/hooks/use-bots', () => ({ useSetBotListed: () => ({ isPending: false, mutateAsync: vi.fn() }) }));
 vi.mock('@/components/Avatar', () => ({ Avatar: () => null }));
 
 import { BotPackagesPanel } from './bot-packages-panel';
@@ -36,6 +37,7 @@ const policy = { enabled: true, code_enabled: true, can_install: true, can_insta
 const item = (over: Partial<BotPackageItem> = {}): BotPackageItem => ({
 	bot_id: 'b1',
 	username: 'echo_bot',
+	listed: true,
 	package_id: 'dev.covechat.examples.echo',
 	name: 'Echo',
 	description: 'Repeats what you type',

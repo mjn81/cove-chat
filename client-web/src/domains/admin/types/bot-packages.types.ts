@@ -57,6 +57,8 @@ export interface BotPackageItem {
 	has_code: boolean;
 	signed: boolean;
 	enabled: boolean;
+	/** Every member can find and message the bot. */
+	listed: boolean;
 	/** `crashes` or `timeouts` when the server switched the bot off itself. */
 	disabled_reason?: string;
 	permissions: BotPermissions;
@@ -138,6 +140,8 @@ export interface BotPackageApproval {
 	permissions: BotPermissions;
 	settings: MarketplaceConfig;
 	channels: string[];
+	/** Default true: every member can find and message the bot. */
+	listed?: boolean;
 	username?: string;
 	password?: string;
 }

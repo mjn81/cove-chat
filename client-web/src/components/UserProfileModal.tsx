@@ -28,9 +28,15 @@ import { ReportDialog } from '@/domains/reports/components/report-dialog';
 import { canReportUser } from '@/domains/reports/utils/reports';
 import { useChannelStore } from '@/store/store';
 import { BotBadge } from '@/domains/bots/components/bot-badge';
+import { BotProfileSection } from '@/domains/bots/components/bot-profile-section';
+import type { BotCard } from '@/domains/bots/types/bots.types';
+import { startBotChat } from '@/domains/bots/utils/start-bot-chat';
+import { ActionLine, InfoLine } from '@/components/profile-lines';
 
 interface UserProfileModalProps {
 	userId: string | null;
+	/** The name could not be resolved to an account (unknown, blocked, deleted or unlisted): shows a plain message instead of a profile. */
+	notFound?: boolean;
 	/** The chat the profile was opened from: the report is then also shown to that channel's admins. */
 	channelId?: string;
 	open: boolean;
@@ -41,6 +47,8 @@ interface UserProfileModalProps {
 	onSearchInChat?: () => void;
 	/** Scrolls the chat to a message (from the shared Links tab). */
 	onJumpToMessage?: (messageId: string) => void;
+	/** A chat with a bot was opened from this profile (its Message button); lets a host close itself. */
+	onStartedChat?: (channelId: string) => void;
 }
 
 /**
@@ -53,46 +61,16 @@ export const TileLabel: React.FC<{ children: string }> = ({ children }) => (
 	</span>
 );
 
-/** One label over value line of the info group. */
-const InfoLine: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
-	<div className="flex flex-col gap-0.5 py-2.5">
-		<span className="text-xs text-muted-foreground">{label}</span>
-		<span className="text-sm text-foreground">{children}</span>
-	</div>
-);
-
-/** One tappable line of the actions group: icon, label, no box of its own. */
-const ActionLine: React.FC<{
-	icon: React.ReactNode;
-	onClick: () => void;
-	children: React.ReactNode;
-	destructive?: boolean;
-	disabled?: boolean;
-	testId?: string;
-}> = ({ icon, onClick, children, destructive, disabled, testId }) => (
-	<button
-		type="button"
-		onClick={onClick}
-		disabled={disabled}
-		data-testid={testId}
-		className={cn(
-			'flex w-full items-center gap-3 py-3 text-start text-sm transition-colors hover:bg-accent/50 disabled:opacity-50',
-			destructive ? 'text-destructive' : 'text-foreground',
-		)}
-	>
-		<span className="shrink-0">{icon}</span>
-		<span className="min-w-0 flex-1 truncate">{children}</span>
-	</button>
-);
-
 export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 	userId: openedUserId,
+	notFound,
 	channelId,
 	open,
 	onOpenChange,
 	dmChannel,
 	onSearchInChat,
 	onJumpToMessage,
+	onStartedChat,
 }) => {
 	const { t } = useTranslation();
 	const currentUser = useAuthStore((state) => state.user);
@@ -115,6 +93,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 	const [showReport, setShowReport] = useState(false);
 	const [showExport, setShowExport] = useState(false);
 	const [showDelete, setShowDelete] = useState(false);
+	const [botCard, setBotCard] = useState<BotCard | null>(null);
 
 	const isMe = currentUser?.id === userId;
 
@@ -202,7 +181,14 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 	const handleStartDM = async () => {
 		if (!userId) return;
 		try {
-			if (!liveDm) await openDirectMessage(userId);
+			if (targetUser?.is_bot && !liveDm) {
+				// Bots open their chat through the start endpoint: the server finds or creates the DM and tells the bot.
+				const channelId = await startBotChat({ id: userId, username: targetUser.username });
+				if (!channelId) return;
+				const ch = useChannelStore.getState().channels.find((c) => c.id === channelId);
+				if (ch) useChannelStore.getState().setActiveChannel(ch);
+				onStartedChat?.(channelId);
+			} else if (!liveDm) await openDirectMessage(userId);
 			onOpenChange(false);
 		} catch (err) {
 			logger.error('Failed to start DM', { error: String(err) });
@@ -210,11 +196,20 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 		}
 	};
 
+	if (open && notFound && !userId) {
+		return (
+			<ModalShell open onOpenChange={onOpenChange} title={t('profile.not_found_title')} size="sm">
+				<p className="px-6 py-8 text-center text-sm text-muted-foreground" data-testid="profile-not-found">
+					{t('profile.not_found')}
+				</p>
+			</ModalShell>
+		);
+	}
 	if (!open || !userId) return null;
 
 	const currentPhotoId = photos[activePhotoIndex];
 	const canFriend = !isMe && !targetUser?.is_remote;
-	const username = targetUser?.username || t('profile.user_fallback');
+	const username = (targetUser?.is_bot && botCard?.name) || targetUser?.username || t('profile.user_fallback');
 	const statusKey = normalizeStatus(targetUser?.status);
 	const muted = liveDm ? isMuted(liveDm) : false;
 	const canCall = Boolean(liveDm) && !isMe && !targetUser?.is_remote && !isSystemChannel(liveDm as Channel);
@@ -352,7 +347,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 					{/* Action row: message, call, mute, search in chat, more */}
 					{!isMe && (
 						<div className="grid grid-flow-col auto-cols-fr gap-2" data-testid="profile-actions">
-							<button type="button" onClick={handleStartDM} className={tile}>
+							<button type="button" onClick={handleStartDM} disabled={targetUser?.is_bot && botCard?.can_message === false} className={tile}>
 								<IconMessageSquare size={20} />
 								<TileLabel>{t('profile.message')}</TileLabel>
 							</button>
@@ -463,6 +458,8 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 						</InfoLine>
 						<InfoLine label={t('profile.status')}>{t(`status.${statusKey}`)}</InfoLine>
 					</GroupedSection>
+
+					{targetUser?.is_bot && !isMe && <BotProfileSection botId={userId} onCard={setBotCard} />}
 
 					{/* Shared content of the direct chat, inline */}
 					{liveDm && (

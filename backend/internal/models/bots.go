@@ -48,7 +48,12 @@ type Bot struct {
 	TokenCreatedAt time.Time `json:"token_created_at"`
 	// Public bots are listed in discovery and can be installed by any channel admin; private ones only by the owner
 	// (and server admins).
-	Public   bool `json:"public"`
+	Public bool `json:"public"`
+	// Listed is the server-wide listing of a bot an admin installed (marketplace or uploaded package): every member
+	// can find it in search and the Bots directory, open its profile and message it. It does not let channel admins
+	// add the bot to a chat (that stays with Public, the owner and server admins). Bots installed before the flag
+	// existed are unlisted until an admin lists them.
+	Listed   bool `json:"listed"`
 	Disabled bool `json:"disabled"`
 	// WebhookURL is where events go when no gateway connection is open. Empty means gateway only.
 	WebhookURL string `json:"webhook_url,omitempty"`

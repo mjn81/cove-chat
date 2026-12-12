@@ -2,6 +2,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useServerCapabilities } from '@/domains/system/api/use-server-capabilities';
 import {
+	apiBotProfile,
+	apiSetBotListed,
 	apiCreateBot,
 	apiDeleteBot,
 	apiDiscoverBots,
@@ -39,6 +41,27 @@ export function useGetBots(all = false) {
 export function useDiscoverBots(q: string, enabled = true) {
 	const supported = useBotsSupported();
 	return useQuery({ queryKey: botKeys.discover(q), queryFn: () => apiDiscoverBots(q), enabled: supported && enabled });
+}
+
+/** A bot's profile card. A 404 (an unlisted bot in a chat the caller is in) is not retried: the caller falls back to the user record. */
+export function useBotProfile(id: string | null | undefined, enabled = true) {
+	const supported = useBotsSupported();
+	return useQuery({
+		queryKey: botKeys.profile(id ?? ''),
+		queryFn: () => apiBotProfile(id!),
+		enabled: supported && enabled && !!id,
+		retry: false,
+		staleTime: 30_000,
+	});
+}
+
+/** Lists or unlists a server bot (admins and the owner). Refreshes profiles and the admin lists. */
+export function useSetBotListed() {
+	const qc = useQueryClient();
+	return useMutation({
+		mutationFn: ({ id, listed }: { id: string; listed: boolean }) => apiSetBotListed(id, listed),
+		onSuccess: () => Promise.all([qc.invalidateQueries({ queryKey: botKeys.all }), qc.invalidateQueries({ queryKey: ['admin'] })]),
+	});
 }
 
 /** Starts a chat with a bot from Explore; resolves to the DM's channel id. */

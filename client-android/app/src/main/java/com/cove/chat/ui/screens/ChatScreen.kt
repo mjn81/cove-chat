@@ -277,6 +277,9 @@ fun ChatScreen(
     var forwardMsgs by remember { mutableStateOf<List<Message>>(emptyList()) }
     var showSettings by remember { mutableStateOf(false) }
     var profileMention by remember { mutableStateOf<MentionMember?>(null) }
+    // A tapped name that is not (only) a member of this chat: looked up on the server, or a bot's own profile.
+    var profileLookup by remember { mutableStateOf<com.cove.chat.bots.ProfileRef?>(null) }
+    var botProfileId by remember { mutableStateOf<String?>(null) }
     val mentionMembers = remember(channel) {
         channel?.let { ch -> ch.memberNames.map { (id, name) -> MentionMember(id, name, ch.memberAvatars[id], ch.memberBots[id] == true, ch.memberBotParents[id], ch.memberVerified[id] == true) } }.orEmpty()
     }
@@ -1198,7 +1201,15 @@ fun ChatScreen(
                         highlightTerm = if (searchHitId == m.id) filters.query.trim() else "",
                         onOpenChat = onOpenChat,
                         onInvite = { inviteDialog = it },
-                        onMention = { u -> mentionMembers.firstOrNull { it.username.equals(u, ignoreCase = true) }?.let { profileMention = it } },
+                        onMention = { u ->
+                            val member = mentionMembers.firstOrNull { it.username.equals(u, ignoreCase = true) }
+                            if (member != null && !member.isBot) profileMention = member
+                            else com.cove.chat.bots.BotDiscoveryLogic.refOf(u)?.let { profileLookup = it }
+                        },
+                        onOpenSender = {
+                            if (channel?.memberBots?.get(m.senderId) == true) botProfileId = m.senderId
+                            else profileMention = MentionMember(m.senderId, nameOf(m.senderId), channel?.memberAvatars?.get(m.senderId))
+                        },
                         // A tap only matters once selecting; starting a selection is a long press, like Telegram.
                         onTap = { if (selecting) selectedIds = toggleSelected(selectedIds, m.id) },
                         onLongPress = { if (selecting) selectedIds = toggleSelected(selectedIds, m.id) else reactTarget = m },
@@ -1559,6 +1570,19 @@ fun ChatScreen(
         )
     }
 
+    profileLookup?.let { ref ->
+        ProfileLookupDialog(
+            ref = ref, onDismiss = { profileLookup = null },
+            onOpenChat = { id, name -> profileLookup = null; if (id != channelId) onOpenChat(id, name) },
+            onCall = { id, name, video -> profileLookup = null; onCallIn(id, name, video) },
+            onStartWhisper = { id, name -> profileLookup = null; onStartWhisper(id, name) },
+            reportChannel = channel
+        )
+    }
+    botProfileId?.let { id ->
+        BotProfileDialog(id, onDismiss = { botProfileId = null }, onOpenChat = { cid, name -> botProfileId = null; if (cid != channelId) onOpenChat(cid, name) })
+    }
+
     inviteDialog?.let { code ->
         com.cove.chat.ui.components.CoveDialog(onDismiss = { inviteDialog = null }, title = "Invitation") {
             Box(Modifier.padding(16.dp)) {
@@ -1696,6 +1720,8 @@ private fun MessageRow(
     onOpenChat: (channelId: String, name: String) -> Unit,
     onInvite: (code: String) -> Unit,
     onMention: (username: String) -> Unit,
+    /** Tapping the sender's name or BOT tag opens their profile. */
+    onOpenSender: () -> Unit = {},
     onTap: () -> Unit,
     onLongPress: () -> Unit,
     onToggleReaction: (String) -> Unit,
@@ -1914,7 +1940,7 @@ private fun MessageRow(
                                     placement = placement, lastLine = lastLine,
                                     header = if (!hasHeader) null else ({
                                         Column(inset) {
-                                            if (showName) Row(verticalAlignment = Alignment.CenterVertically) {
+                                            if (showName) Row(Modifier.clickable(onClick = onOpenSender), verticalAlignment = Alignment.CenterVertically) {
                                                 Text(
                                                     author, color = com.cove.chat.ui.components.senderNameColor(m.senderId, c.dark), fontSize = 13.sp,
                                                     fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -2019,7 +2045,7 @@ private fun MessageRow(
             }
             Column(Modifier.weight(1f)) {
                 if (showHeader) {
-                    Row(verticalAlignment = Alignment.Bottom) {
+                    Row(Modifier.clickable(onClick = onOpenSender), verticalAlignment = Alignment.Bottom) {
                         Text(author, color = c.textPrimary, fontSize = CoveType.body.fontSize, fontWeight = FontWeight.Bold)
                         if (isBot) { Spacer(Modifier.width(6.dp)); com.cove.chat.ui.components.BotBadge(Modifier.align(Alignment.CenterVertically), parent = botParent, verified = botVerified) }
                         if (remoteDomain != null) { Spacer(Modifier.width(6.dp)); com.cove.chat.ui.components.RemoteBadge(remoteDomain, Modifier.align(Alignment.CenterVertically)) }

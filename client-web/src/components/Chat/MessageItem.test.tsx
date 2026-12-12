@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render as rtlRender, screen, waitFor } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import type { ReactElement } from 'react';
 
 const wsSetReaction = vi.hoisted(() => vi.fn());
 vi.mock('@/ws', () => ({ wsEditMessage: vi.fn(), wsDeleteMessage: vi.fn(), wsSetReaction }));
@@ -12,8 +14,17 @@ vi.mock('./JoinPreview', () => ({ JoinPreview: () => null }));
 vi.mock('@/domains/bots/components/bot-message', () => ({ BotMessage: () => null }));
 vi.mock('../ConfirmModal', () => ({ ConfirmModal: () => null }));
 vi.mock('@/domains/reports/components/report-dialog', () => ({ ReportDialog: () => null }));
+const lookup = vi.hoisted(() => vi.fn());
+const federationLookup = vi.hoisted(() => vi.fn());
+vi.mock('@/domains/users/api/lookup.api', () => ({
+	apiLookupUser: lookup,
+	lookupKeys: { username: (n: string) => ['users', 'lookup', n.toLowerCase()] },
+}));
+vi.mock('@/domains/federation/api/federation.api', () => ({ apiFederationLookup: federationLookup }));
 vi.mock('../UserProfileModal', () => ({
-	UserProfileModal: ({ userId }: { userId: string }) => <div data-testid="profile-modal">{userId}</div>,
+	UserProfileModal: ({ userId, notFound }: { userId: string | null; notFound?: boolean }) => (
+		<div data-testid="profile-modal">{notFound ? 'not-found' : userId}</div>
+	),
 }));
 // The emoji renderer needs React Query and the API client; these tests only cover message behaviour.
 vi.mock('@/domains/emoji/components/emoji', () => ({
@@ -35,6 +46,10 @@ vi.mock('@/store/store', () => ({
 }));
 
 import { MessageItem } from './MessageItem';
+
+// Mentions and names resolve through React Query, so every render sits in a provider.
+const render = (ui: ReactElement) =>
+	rtlRender(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>{ui}</QueryClientProvider>);
 import type { Channel, Message } from '@/types/api';
 
 const channel = {
@@ -62,6 +77,45 @@ describe('MessageItem', () => {
 		expect(screen.queryByTestId('profile-modal')).toBeNull();
 		fireEvent.click(screen.getByText('@alice'));
 		expect(screen.getByTestId('profile-modal')).toHaveTextContent('u2');
+	});
+
+	describe('clickable names', () => {
+		beforeEach(() => {
+			vi.useRealTimers();
+			lookup.mockReset();
+			federationLookup.mockReset();
+		});
+
+		it('looks up a mentioned user who is not in the chat and opens the profile', async () => {
+			lookup.mockResolvedValue({ id: 'u9', username: 'weatherbot' });
+			renderItem('ask @weatherbot please');
+			fireEvent.click(screen.getByText('@weatherbot'));
+			await waitFor(() => expect(screen.getByTestId('profile-modal')).toHaveTextContent('u9'));
+			expect(lookup).toHaveBeenCalledWith('weatherbot');
+		});
+
+		it('shows the not-found state when the name cannot be resolved', async () => {
+			lookup.mockRejectedValue(new Error('not found'));
+			renderItem('hi @ghost');
+			fireEvent.click(screen.getByText('@ghost'));
+			await waitFor(() => expect(screen.getByTestId('profile-modal')).toHaveTextContent('not-found'));
+		});
+
+		it('does not look up a chat member, @everyone or @here', () => {
+			renderItem('hi @alice @everyone @here');
+			fireEvent.click(screen.getByText('@alice'));
+			expect(screen.getByTestId('profile-modal')).toHaveTextContent('u2');
+			fireEvent.click(screen.getByText('@everyone'));
+			fireEvent.click(screen.getByText('@here'));
+			expect(lookup).not.toHaveBeenCalled();
+			expect(federationLookup).not.toHaveBeenCalled();
+		});
+
+		it('opens the sender profile from the name, including people who left the chat', () => {
+			render(<MessageItem msg={{ ...msg('hello'), sender_id: 'gone' }} channel={channel} grouped={false} formatTime={() => '12:00'} />);
+			fireEvent.click(screen.getByText('gone'));
+			expect(screen.getByTestId('profile-modal')).toHaveTextContent('gone');
+		});
 	});
 
 	describe('message menu', () => {

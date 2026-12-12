@@ -304,6 +304,7 @@ export default function LeftSidebar({ isCollapsed = false, onToggleCollapse }: L
 				open={showSearchDialog}
 				onOpenChange={setShowSearchDialog}
 				onCreateNew={openNewChannel}
+				onOpenProfile={setSelectedProfileUserId}
 			/>
 		</div>
 	);

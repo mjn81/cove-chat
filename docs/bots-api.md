@@ -66,6 +66,18 @@ A bot is always a plain member: it cannot kick, promote, ban or call any admin r
 
 **DMs and Explore.** Public bots are listed in **Explore > Bots** (`GET /api/bots/discover`, paged, searchable by name or description; private and disabled bots are never listed) with their description and `command_count`. Pressing **Message** calls `POST /api/bots/{id}/start`: the server opens (or finds) the DM, records the person as a **contact** and sends the bot a **`bot_start`** event, like Telegram's Start button. A person can also open a DM with a public bot (or one they own) like with any user. Starting, using one of its commands or buttons all make them a **contact**. A bot can write only to its contacts: `POST /api/bots/me/dm { "user_id" }` returns the DM channel, or `403 bot_contact_required` for someone who never used the bot. Blocking a bot (the normal block action) stops it from writing to that person. In a DM with a bot the person can **clear history** (`POST /api/channels/{id}/clear`: hides the messages for them only, the chat stays listed, DMs only, own side only, a bot token is refused) or **remove the conversation** (`DELETE /api/channels/{id}`, delete for me; Start in Explore brings the same DM back with the old messages still hidden). Bots cannot be befriended.
 
+## 4a. Server bots: listing
+
+Bots installed on a server (from the Marketplace or as an uploaded `.covebot`) are **listed** by default: every member can find them in search (the BOT tag and the verified badge show in results), open the profile and message them in a DM. A listed bot is still subject to the install rules in section 4 (listing never lets a channel admin add it). Disabled bots are never listed, and an unlisted bot answers `404` to members.
+
+| Route | Who | Purpose |
+|---|---|---|
+| `GET /api/bots/{id}/profile` | any signed-in person | one bot: description, author, who added it, commands (with descriptions), `verified`, `can_add_to_chat`, `can_message` (`404` if not visible to the caller) |
+| `GET /api/users/lookup?username=` | any signed-in person | resolve an `@username` to an account, even outside a shared chat. Blocked or hidden people and unlisted bots return `404` |
+| `PUT /api/admin/bots/{id}/listed` `{ "listed": true\|false }` | server owner or admin | list or unlist a server bot (server bots only) |
+
+The marketplace install body and the uploaded-bot approval accept an optional `listed` (default `true`). Admin bot list items carry `listed`. Bots installed before this feature stay unlisted until an admin lists them. Changes are audited as `bot.list` / `bot.unlist` and connected clients get a `bot_listed` WebSocket event (`{user_id, listed}`).
+
 ## 5. Events: gateway and webhook
 
 ### 5.1 Gateway
@@ -193,7 +205,7 @@ Cove's encryption is **server-trusted**: channel keys are generated, wrapped by 
 - **A bot never receives a channel key.** It sends and receives **plaintext over TLS** and the server encrypts and decrypts with the channel key on its behalf, only for channels the bot is installed in (or a DM opened with it) and only what its scopes allow. Bot SDKs therefore need no cryptography.
 - **What the owner of a bot can read.** Whoever runs the bot sees the plaintext of every message the install lets it see, and so does the server that hosts the bot if it uses webhooks. Install only bots you trust; the install dialog says so. Without `messages.read` a bot sees only what is addressed to it.
 - **Whispers never include bots.** Whisper chats are end-to-end encrypted between two friends; the relay is not reachable from bot endpoints and bots cannot be befriended. The bot gateway never carries presence, keys or ciphertext.
-- **Logs** hold bot ids, channel ids and event types only, never message text, tokens or webhook secrets. Audit entries (`bot.create`, `bot.delete`, `bot.sub_create`, `bot.sub_delete`, `bot.rotate_token`, `bot.disable`, `bot.enable`, `bot.install`, `bot.uninstall`, `bot.webhook_set`) never contain a secret.
+- **Logs** hold bot ids, channel ids and event types only, never message text, tokens or webhook secrets. Audit entries (`bot.create`, `bot.delete`, `bot.sub_create`, `bot.sub_delete`, `bot.rotate_token`, `bot.disable`, `bot.enable`, `bot.install`, `bot.uninstall`, `bot.webhook_set`, `bot.list`, `bot.unlist`) never contain a secret.
 - Deleting a bot removes its account, installs, commands and keyboard; its past messages stay in the history.
 
 ## 11. Compatibility

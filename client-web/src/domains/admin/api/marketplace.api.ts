@@ -14,8 +14,8 @@ export const marketplaceList = (refresh = false) =>
 export const marketplaceInstalled = () =>
 	request<{ items: MarketplaceInstalled[] }>(apiClient.get('/api/admin/marketplace/installed'));
 
-export const marketplaceInstall = (id: string, config: MarketplaceConfig) =>
-	request<MarketplaceInstalled>(apiClient.post('/api/admin/marketplace/install', { id, config }));
+export const marketplaceInstall = (id: string, config: MarketplaceConfig, listed = true) =>
+	request<MarketplaceInstalled>(apiClient.post('/api/admin/marketplace/install', { id, config, listed }));
 
 export const marketplaceConfigure = (botId: string, config: MarketplaceConfig) =>
 	request<MarketplaceInstalled>(apiClient.patch(`/api/admin/marketplace/installed/${encodeURIComponent(botId)}`, { config }));

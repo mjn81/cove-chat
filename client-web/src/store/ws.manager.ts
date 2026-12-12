@@ -307,6 +307,15 @@ export function initWebSocket() {
 		void (window as any).queryClient?.invalidateQueries({ queryKey: botKeys.all });
 	});
 
+	// An admin listed or unlisted a server bot: profiles and search results change for everyone.
+	onWS('bot_listed', (payload: any) => {
+		const { user_id, listed } = (payload ?? {}) as { user_id?: string; listed?: boolean };
+		if (!user_id || typeof listed !== 'boolean') return;
+		const qc = (window as any).queryClient;
+		void qc?.invalidateQueries({ queryKey: botKeys.all });
+		void qc?.invalidateQueries({ queryKey: ['admin'] });
+	});
+
 	// The server owner or an admin changed this account's staff role: gate the admin panel and bot tools at once.
 	onWS('server_role_changed', (payload: unknown) => {
 		if (!applyServerRoleChanged(payload)) return;

@@ -26,7 +26,9 @@ type BotResponse struct {
 	// SubBotCount is how many sub-bots this bot has created (deleting the bot deletes them too).
 	SubBotCount int  `json:"sub_bot_count"`
 	Public      bool `json:"public"`
-	Disabled    bool `json:"disabled"`
+	// Listed is true when every member can find the bot (server bots an admin listed); see models.Bot.Listed.
+	Listed   bool `json:"listed"`
+	Disabled bool `json:"disabled"`
 	// WebhookURL is only filled in for the owner and admins.
 	WebhookURL string `json:"webhook_url,omitempty"`
 	// Online is true while the bot has an open gateway connection.

@@ -43,6 +43,8 @@ to the audit log as `bot.verify` / `bot.unverify`, and connected clients get a `
 - `UserResponse.verified` (user objects, member lists, search, profile), `ChannelResponse.member_verified` (map of member
   id to true, like `member_bots`), and `BotResponse.verified` / `verified_source` (bot list and profile).
 
+Verified bots show the same `verified` flag in search results and bot profiles (`GET /api/bots/{id}/profile`); whether a server bot is listed is a separate switch (`PUT /api/admin/bots/{id}/listed`, see [bots-api.md](bots-api.md)).
+
 ## The official publisher key
 
 The list of official keys is `OfficialPublicKeys` in `backend/internal/marketplace/official.go`. It is empty until the
