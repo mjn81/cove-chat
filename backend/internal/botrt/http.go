@@ -13,16 +13,37 @@ import (
 	"syscall"
 	"time"
 	"unicode/utf8"
+
+	"cove/backend/internal/botpkg"
+	"cove/backend/internal/config"
 )
 
-// Limits of http_fetch.
+// Fixed limits of http_fetch. The ones a server owner may tune (timeout, body sizes) are in bots.uploads and arrive as
+// fetchLimits.
 const (
-	maxFetchRequestBody  = 256 << 10
-	maxFetchResponseBody = 1 << 20
-	maxFetchTimeout      = 10 * time.Second
-	maxFetchRedirects    = 3
-	maxFetchHeaders      = 30
+	maxFetchRedirects = 3
+	maxFetchHeaders   = 30
+	// dialTimeout and tlsTimeout bound connecting; they are short on purpose, the overall timeout is the tunable one.
+	dialTimeout = 10 * time.Second
+	tlsTimeout  = 10 * time.Second
 )
+
+// fetchLimits are the owner-tunable limits of one http_fetch (bots.uploads.fetch_timeout_sec,
+// max_fetch_response_mb, max_fetch_request_mb).
+type fetchLimits struct {
+	Timeout     time.Duration
+	MaxResponse int
+	MaxRequest  int
+}
+
+// fetchLimitsOf reads the limits from the uploads policy.
+func fetchLimitsOf(pol config.BotUploadsConfig) fetchLimits {
+	return fetchLimits{
+		Timeout:     time.Duration(pol.FetchTimeoutSec) * time.Second,
+		MaxResponse: pol.MaxFetchResponseMB << 20,
+		MaxRequest:  pol.MaxFetchRequestMB << 20,
+	}
+}
 
 // Errors of the fetch guard. A refused request never reaches the network.
 var (
@@ -80,14 +101,15 @@ func guardControl(_, address string, _ syscall.RawConn) error {
 // newGuardedTransport is the transport of every bot request: no proxy, no keep-alive, every connection vetted by
 // guardControl.
 func newGuardedTransport() *http.Transport {
-	d := &net.Dialer{Timeout: 5 * time.Second, Control: guardControl}
+	d := &net.Dialer{Timeout: dialTimeout, Control: guardControl}
 	return &http.Transport{
-		Proxy:                 nil,
-		DialContext:           d.DialContext,
-		TLSHandshakeTimeout:   5 * time.Second,
-		ResponseHeaderTimeout: maxFetchTimeout,
-		DisableKeepAlives:     true,
-		ForceAttemptHTTP2:     true,
+		Proxy:               nil,
+		DialContext:         d.DialContext,
+		TLSHandshakeTimeout: tlsTimeout,
+		// No separate header timeout: the request context carries the whole fetch timeout, which an AI service
+		// that thinks for a minute before it answers needs.
+		DisableKeepAlives: true,
+		ForceAttemptHTTP2: true,
 	}
 }
 
@@ -97,8 +119,11 @@ type fetchRequest struct {
 	Method  string            `json:"method"`
 	Headers map[string]string `json:"headers"`
 	Body    string            `json:"body"`
-	// TimeoutMS is optional and capped at 10 seconds and at what is left of the call.
+	// TimeoutMS is optional and capped at bots.uploads.fetch_timeout_sec and at what is left of the event.
 	TimeoutMS int `json:"timeout_ms"`
+	// MaxBytes is optional: it caps the answer below the server limit, so a bot with little memory can read a big
+	// file in parts (together with a Range header). A bigger answer comes back cut, with truncated set.
+	MaxBytes int `json:"max_bytes"`
 }
 
 // fetchResponse is what http_fetch returns.
@@ -134,14 +159,7 @@ func checkURL(raw string, allow []string) (*url.URL, error) {
 	if _, err := netip.ParseAddr(host); err == nil {
 		return nil, errHostNotAllowed // IP addresses are never on a list
 	}
-	ok := false
-	for _, a := range allow {
-		if a == host {
-			ok = true
-			break
-		}
-	}
-	if !ok {
+	if !botpkg.HostAllowed(allow, host) {
 		return nil, errHostNotAllowed
 	}
 	if p := u.Port(); p != "" && p != "443" {
@@ -151,7 +169,7 @@ func checkURL(raw string, allow []string) (*url.URL, error) {
 }
 
 // doFetch runs one policy-checked request and reads a size-capped response.
-func doFetch(ctx context.Context, client *http.Client, allow []string, botName string, req fetchRequest) (*fetchResponse, error) {
+func doFetch(ctx context.Context, client *http.Client, allow []string, botName string, lim fetchLimits, req fetchRequest) (*fetchResponse, error) {
 	u, err := checkURL(req.URL, allow)
 	if err != nil {
 		return nil, err
@@ -165,15 +183,19 @@ func doFetch(ctx context.Context, client *http.Client, allow []string, botName s
 	default:
 		return nil, fmt.Errorf("method %s is not allowed", method)
 	}
-	if len(req.Body) > maxFetchRequestBody {
+	if len(req.Body) > lim.MaxRequest {
 		return nil, errors.New("the request body is too large")
 	}
 	if len(req.Headers) > maxFetchHeaders {
 		return nil, errors.New("too many headers")
 	}
-	timeout := maxFetchTimeout
+	timeout := lim.Timeout
 	if req.TimeoutMS > 0 {
 		timeout = min(timeout, time.Duration(req.TimeoutMS)*time.Millisecond)
+	}
+	maxBody := lim.MaxResponse
+	if req.MaxBytes > 0 {
+		maxBody = min(maxBody, req.MaxBytes)
 	}
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
@@ -211,13 +233,13 @@ func doFetch(ctx context.Context, client *http.Client, allow []string, botName s
 		return nil, simplifyNetErr(err)
 	}
 	defer func() { _ = resp.Body.Close() }()
-	raw, err := io.ReadAll(io.LimitReader(resp.Body, maxFetchResponseBody+1))
+	raw, err := io.ReadAll(io.LimitReader(resp.Body, int64(maxBody)+1))
 	if err != nil && ctx.Err() == nil && len(raw) == 0 {
 		return nil, simplifyNetErr(err)
 	}
 	out := &fetchResponse{Status: resp.StatusCode, Headers: map[string]string{}, FinalURL: resp.Request.URL.String(), ContentLength: resp.ContentLength}
-	if len(raw) > maxFetchResponseBody {
-		raw, out.Truncated = raw[:maxFetchResponseBody], true
+	if len(raw) > maxBody {
+		raw, out.Truncated = raw[:maxBody], true
 	}
 	for k, v := range resp.Header {
 		if len(v) > 0 {

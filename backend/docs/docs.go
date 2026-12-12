@@ -11350,24 +11350,24 @@ const docTemplate = `{
         "cove_backend_internal_models.MessageType": {
             "type": "string",
             "enum": [
-                "bot",
                 "text",
                 "file",
                 "voice",
                 "video",
                 "invite",
                 "sticker",
-                "poll"
+                "poll",
+                "bot"
             ],
             "x-enum-varnames": [
-                "MessageTypeBot",
                 "MessageTypeText",
                 "MessageTypeFile",
                 "MessageTypeVoice",
                 "MessageTypeVideo",
                 "MessageTypeInvite",
                 "MessageTypeSticker",
-                "MessageTypePoll"
+                "MessageTypePoll",
+                "MessageTypeBot"
             ]
         },
         "cove_backend_internal_models.PollSettings": {
@@ -12773,6 +12773,12 @@ const docTemplate = `{
                 "bots.uploads.code_enabled": {
                     "type": "boolean"
                 },
+                "bots.uploads.crash_limit": {
+                    "type": "integer"
+                },
+                "bots.uploads.crash_window_min": {
+                    "type": "integer"
+                },
                 "bots.uploads.default_call_ms": {
                     "type": "integer"
                 },
@@ -12780,6 +12786,9 @@ const docTemplate = `{
                     "type": "integer"
                 },
                 "bots.uploads.default_cpu_sec_per_minute": {
+                    "type": "integer"
+                },
+                "bots.uploads.default_http_per_minute": {
                     "type": "integer"
                 },
                 "bots.uploads.default_memory_mb": {
@@ -12791,6 +12800,9 @@ const docTemplate = `{
                 "bots.uploads.enabled": {
                     "type": "boolean"
                 },
+                "bots.uploads.fetch_timeout_sec": {
+                    "type": "integer"
+                },
                 "bots.uploads.max_call_ms": {
                     "type": "integer"
                 },
@@ -12798,6 +12810,18 @@ const docTemplate = `{
                     "type": "integer"
                 },
                 "bots.uploads.max_cpu_sec_per_minute": {
+                    "type": "integer"
+                },
+                "bots.uploads.max_event_wall_sec": {
+                    "type": "integer"
+                },
+                "bots.uploads.max_fetch_request_mb": {
+                    "type": "integer"
+                },
+                "bots.uploads.max_fetch_response_mb": {
+                    "type": "integer"
+                },
+                "bots.uploads.max_http_per_minute": {
                     "type": "integer"
                 },
                 "bots.uploads.max_installed": {

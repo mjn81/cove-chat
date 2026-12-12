@@ -107,7 +107,8 @@ type Permissions struct {
 	Storage *Storage `json:"storage,omitempty"`
 }
 
-// Network lists the hosts http_fetch may call (https, port 443, hostnames only).
+// Network lists the hosts http_fetch may call (https, port 443, hostnames only). An entry may start with "*." to
+// cover every subdomain of a registered domain ("*.googleusercontent.com"); it never covers the domain itself.
 type Network struct {
 	Allow []string `json:"allow,omitempty"`
 }
@@ -277,8 +278,8 @@ func (m *Manifest) validatePermissions() error {
 		}
 		seen := map[string]bool{}
 		for _, h := range p.Network.Allow {
-			if len(h) > 253 || !hostRe.MatchString(h) {
-				return bad("permissions.network.allow", "%q is not a host name (lower case, no port, no wildcard, no IP address)", h)
+			if why := ValidAllowHost(h); why != "" {
+				return bad("permissions.network.allow", "%q %s", h, why)
 			}
 			if seen[h] {
 				return bad("permissions.network.allow", "%q is listed twice", h)

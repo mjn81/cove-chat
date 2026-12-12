@@ -367,7 +367,6 @@ definitions:
     type: object
   cove_backend_internal_models.MessageType:
     enum:
-    - bot
     - text
     - file
     - voice
@@ -375,9 +374,9 @@ definitions:
     - invite
     - sticker
     - poll
+    - bot
     type: string
     x-enum-varnames:
-    - MessageTypeBot
     - MessageTypeText
     - MessageTypeFile
     - MessageTypeVoice
@@ -385,6 +384,7 @@ definitions:
     - MessageTypeInvite
     - MessageTypeSticker
     - MessageTypePoll
+    - MessageTypeBot
   cove_backend_internal_models.PollSettings:
     properties:
       anonymous:
@@ -1385,11 +1385,17 @@ definitions:
         type: integer
       bots.uploads.code_enabled:
         type: boolean
+      bots.uploads.crash_limit:
+        type: integer
+      bots.uploads.crash_window_min:
+        type: integer
       bots.uploads.default_call_ms:
         type: integer
       bots.uploads.default_calls_per_minute:
         type: integer
       bots.uploads.default_cpu_sec_per_minute:
+        type: integer
+      bots.uploads.default_http_per_minute:
         type: integer
       bots.uploads.default_memory_mb:
         type: integer
@@ -1397,11 +1403,21 @@ definitions:
         type: integer
       bots.uploads.enabled:
         type: boolean
+      bots.uploads.fetch_timeout_sec:
+        type: integer
       bots.uploads.max_call_ms:
         type: integer
       bots.uploads.max_calls_per_minute:
         type: integer
       bots.uploads.max_cpu_sec_per_minute:
+        type: integer
+      bots.uploads.max_event_wall_sec:
+        type: integer
+      bots.uploads.max_fetch_request_mb:
+        type: integer
+      bots.uploads.max_fetch_response_mb:
+        type: integer
+      bots.uploads.max_http_per_minute:
         type: integer
       bots.uploads.max_installed:
         type: integer

@@ -16,6 +16,7 @@ import (
 	"github.com/tetratelabs/wazero/api"
 
 	"cove/backend/internal/botpkg"
+	"cove/backend/internal/config"
 	"cove/backend/internal/models"
 	"cove/backend/internal/store"
 )
@@ -49,6 +50,7 @@ const (
 	ErrNotInChat  = "not_in_channel"
 	ErrInternal   = "internal"
 	ErrNoSettings = "no_such_setting"
+	ErrTooLarge   = "reply_too_large"
 )
 
 func herr(code, format string, args ...any) *HostError {
@@ -90,7 +92,14 @@ type hostState struct {
 	// httpAllowed spends one of the bot's http_fetch calls of this minute.
 	httpAllowed func() bool
 
+	// policy is the live uploads policy (fetch limits); nil means the defaults.
+	policy func() config.BotUploadsConfig
+	// yield lets the manager give up the bot's concurrency slot while the guest waits on the network (true) and take
+	// one again afterwards (false). Nil does nothing.
+	yield func(release bool)
+
 	// per call
+	budget   *execBudget
 	ctx      context.Context
 	hostTime time.Duration
 	last     []byte
@@ -128,7 +137,21 @@ func HostFunctionNames() []string {
 	return append(out, "result")
 }
 
-const maxRequestBytes = 1 << 20
+// minRequestBytes is the largest request any host function reads; http_fetch may send more (max_fetch_request_mb).
+const minRequestBytes = 1 << 20
+
+func (st *hostState) uploads() config.BotUploadsConfig {
+	if st.policy != nil {
+		return st.policy()
+	}
+	return config.DefaultBotUploads()
+}
+
+// maxRequestBytes is the largest request the guest may hand to the host: a fetch body of the most max_fetch_request_mb
+// allows, plus what the rest of the JSON needs.
+func (st *hostState) maxRequestBytes() uint32 {
+	return uint32(max(minRequestBytes, (st.uploads().MaxFetchRequestMB<<20)+minRequestBytes))
+}
 
 // register builds the cove_v1 module for one bot runtime. Every function has the same shape:
 //
@@ -143,7 +166,7 @@ func register(ctx context.Context, rt wazero.Runtime, st *hostState) error {
 	for name, h := range handlers {
 		h := h
 		b.NewFunctionBuilder().WithGoModuleFunction(api.GoModuleFunc(func(ctx context.Context, m api.Module, stack []uint64) {
-			stack[0] = uint64(uint32(st.call(ctx, m, h, uint32(stack[0]), uint32(stack[1]), uint32(stack[2]), uint32(stack[3]))))
+			stack[0] = uint64(uint32(st.call(ctx, m, name, h, uint32(stack[0]), uint32(stack[1]), uint32(stack[2]), uint32(stack[3]))))
 		}), []api.ValueType{i32, i32, i32, i32}, []api.ValueType{i32}).Export(name)
 	}
 	b.NewFunctionBuilder().WithGoModuleFunction(api.GoModuleFunc(func(_ context.Context, m api.Module, stack []uint64) {
@@ -159,13 +182,24 @@ func register(ctx context.Context, rt wazero.Runtime, st *hostState) error {
 	return err
 }
 
-func (st *hostState) call(ctx context.Context, m api.Module, h handler, reqPtr, reqLen, outPtr, outCap uint32) int32 {
+func (st *hostState) call(ctx context.Context, m api.Module, name string, h handler, reqPtr, reqLen, outPtr, outCap uint32) int32 {
 	start := time.Now()
 	defer func() { st.hostTime += time.Since(start) }()
+	if name == "http_fetch" {
+		// The guest is only waiting: stop its stopwatch (call_ms) and let another bot use its CPU slot. The total time
+		// of the event is still bounded by its wall-clock deadline, which cancels st.ctx and with it the request.
+		resume := st.budget.pause()
+		if st.yield != nil {
+			st.yield(true)
+			defer func() { st.yield(false); resume() }()
+		} else {
+			defer resume()
+		}
+	}
 	mem := m.Memory()
 	var req []byte
 	if reqLen > 0 {
-		if reqLen > maxRequestBytes {
+		if reqLen > st.maxRequestBytes() {
 			return -1
 		}
 		raw, ok := mem.Read(reqPtr, reqLen)
@@ -184,6 +218,11 @@ func (st *hostState) call(ctx context.Context, m api.Module, h handler, reqPtr, 
 		out, _ = json.Marshal(map[string]any{"ok": false, "error": map[string]string{"code": he.Code, "message": he.Message}})
 	} else {
 		out, _ = json.Marshal(map[string]any{"ok": true, "result": res})
+	}
+	if uint64(len(out)) > st.memoryBytes()/2 && uint32(len(out)) > outCap {
+		// The guest would have to allocate a buffer this size next to what it already holds and then parse it:
+		// it cannot. Say so instead of letting it run out of memory, which counts as a crash.
+		out, _ = json.Marshal(map[string]any{"ok": false, "error": map[string]string{"code": ErrTooLarge, "message": fmt.Sprintf("the reply is %d bytes, too large for the bot's memory; ask for less (max_bytes, a Range header)", len(out))}})
 	}
 	st.last = out
 	if uint32(len(out)) <= outCap && outCap > 0 {
@@ -417,6 +456,12 @@ func hKVList(_ context.Context, st *hostState, req []byte) (any, *HostError) {
 
 // ---- Network ------------------------------------------------------------------------------------------------------- //
 
+// replyMemoryFactor is how many times the size of a fetched answer a guest needs: the reply buffer, the parsed copy
+// and, for a file that is not text, the decoded bytes.
+const replyMemoryFactor = 3
+
+func (st *hostState) memoryBytes() uint64 { return uint64(max(st.limits.MemoryMB, 1)) << 20 }
+
 func hFetch(ctx context.Context, st *hostState, req []byte) (any, *HostError) {
 	var r fetchRequest
 	if he := decode(req, &r); he != nil {
@@ -428,7 +473,11 @@ func hFetch(ctx context.Context, st *hostState, req []byte) (any, *HostError) {
 	if st.httpAllowed != nil && !st.httpAllowed() {
 		return nil, herr(ErrRateLimit, "too many http_fetch calls this minute")
 	}
-	resp, err := doFetch(ctx, st.client, st.perm.NetworkAllow, st.botName, r)
+	lim := fetchLimitsOf(st.uploads())
+	// A reply is copied into the guest and parsed there, which takes a few times its size. Keep it to what the bot's
+	// memory can hold; the rest can be read in parts (max_bytes and a Range header). truncated says so.
+	lim.MaxResponse = min(lim.MaxResponse, int(st.memoryBytes()/replyMemoryFactor))
+	resp, err := doFetch(ctx, st.client, st.perm.NetworkAllow, st.botName, lim, r)
 	if err != nil {
 		code := ErrNetwork
 		if errors.Is(err, errHostNotAllowed) || errors.Is(err, errNotHTTPS) || errors.Is(err, errBadPort) || errors.Is(err, errBlockedAddress) {

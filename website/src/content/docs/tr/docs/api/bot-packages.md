@@ -49,7 +49,7 @@ Manifestteki bilinmeyen alanlar hatadır; böylece bir yazım yanlışı sessizc
 - `cove`, botun çalıştığı en eski sunucu sürümüdür.
 - `permissions.events`: `messages`, `mentions`, `commands`, `member_join`, `reactions`, `schedule`.
 - `permissions.actions`: `send_message`, `react`, `edit_own_messages`, `delete_own_messages`, `manage_pins`, `create_sub_bots`.
-- `permissions.network.allow`: tam ana makine adları; joker karakter ya da IP adresi yok.
+- `permissions.network.allow`: ana makine adları, IP adresi yok. Bir giriş `*.` ile başlayarak bir alan adının tüm alt alan adlarını kapsayabilir (`*.googleusercontent.com`; alan adının kendisini değil). Tek başına `*` ya da `*.com` veya `*.github.io` gibi herkese açık bir sonek üzerinde joker reddedilir. Yönetici onaylarken jokeri görür.
 - `limits`: sizin istedikleriniz. Sunucu, bununla kendi üst sınırının küçüğünü verir.
 - `settings`: yöneticinin doldurduğu form. Türler `string`, `text`, `number`, `select`, `channel` ve `bool`. `secret: true` değeri kalıcı olarak gizler.
 
@@ -63,9 +63,9 @@ Bir şey saklamadan önce sunucu; boyutu, dosya sayısını, açılmış boyutu 
 
 Kod, dosya sistemi, ortam ve soket olmadan WASI preview 1 ile [wazero](https://wazero.io) içinde çalışır. Dışarı tek yol `cove_v1` ana makine modülüdür.
 
-- Bot başına bir örnek. Her olayın bir süre sınırı vardır (`limits.call_ms`) ve sonsuz döngü öldürülür. `limits.memory_mb` değerini aşmak hataya yol açar.
+- Bot başına bir örnek. `limits.call_ms`, bir olayın kodunuzu çalıştırarak harcayabileceği süredir. Bir `http_fetch` yanıtını beklemek sayılmaz; yavaş bir yapay zekâ hizmeti bu süreyi tüketmez, sonsuz döngü ise yine öldürülür. Beklemeler dahil tüm olay için ayrı bir üst sınırı sunucu sahibi belirler (varsayılan 120 saniye). `limits.memory_mb` değerini aşmak hataya yol açar.
 - Olaylar, çalışma süresi ve HTTP çağrıları için dakikalık bütçeler. Bütçeyi aşan olay düşürülür.
-- On dakika içinde beş hata botu kapatır ve yöneticilere haber verir.
+- Varsayılan olarak on dakika içinde beş hata botu kapatır ve yöneticilere haber verir. Sunucu sahibi iki sayıyı da değiştirebilir.
 - Botlar, botların yazdığı mesajları almaz; böylece iki bot birbirini döngüye sokamaz.
 - Bir kümede her bot yalnızca bir düğümde, lider düğümde çalışır.
 
@@ -104,7 +104,7 @@ Her içe aktarma `(req_ptr, req_len, out_ptr, out_cap)` alır ve bir uzunluk dö
 | `pin_message` | `channel_id`, `message_id`, `unpin?` | `manage_pins` |
 | `create_sub_bot` | `username`, `description?` | `create_sub_bots` |
 | `kv_get`, `kv_set`, `kv_delete`, `kv_list` | `key`, `value`, `prefix`... | `storage.max_kb` 0'dan büyük |
-| `http_fetch` | `url`, `method?`, `headers?`, `body?`, `timeout_ms?` | `network.allow` |
+| `http_fetch` | `url`, `method?`, `headers?`, `body?`, `timeout_ms?`, `max_bytes?` | `network.allow` |
 | `set_timer`, `cancel_timer` | `name`, `delay_ms`, `every_ms?`, `payload?` | `schedule` |
 | `get_settings`, `get_info`, `log` | | |
 
@@ -112,7 +112,7 @@ Hata kodları: `invalid_request`, `permission_denied`, `not_found`, `rate_limite
 
 Sınırlar: anahtar en çok 128 bayt, değer 64 KiB, en çok 2000 kayıt, en çok 20 zamanlayıcı. Mesajlar sohbet başına hız sınırlıdır.
 
-`http_fetch` yalnızca 443 numaralı bağlantı noktasında HTTPS konuşur ve yalnızca listelediğiniz ana makinelerle. Adres, bağlantı kurulurken yeniden denetlenir; bu yüzden özel, geri döngü, bağlantı-yerel veya meta veri adreslerine işaret eden adlar reddedilir ve her yönlendirme (en çok üç) aynı şekilde denetlenir. İstek en çok 256 KiB, yanıt en çok 1 MiB ve on saniyedir.
+`http_fetch` yalnızca 443 numaralı bağlantı noktasında HTTPS konuşur ve yalnızca listelediğiniz ana makinelerle. Adres, bağlantı kurulurken yeniden denetlenir; bu yüzden özel, geri döngü, bağlantı-yerel veya meta veri adreslerine işaret eden adlar reddedilir ve her yönlendirme (en çok üç) aynı şekilde denetlenir: **bir yönlendirmenin varabileceği tüm ana makineleri listeleyin.** Örneğin Google Drive ve Docs indirmeleri `*.googleusercontent.com` adresine yönlendirir; onu da listeleyin, yoksa yönlendirme reddedilir. Varsayılan olarak istek gövdesi en çok 10 MB, yanıt en çok 25 MB ve bir çağrı en çok 60 saniyedir; sunucu sahibi bunları değiştirebilir. `max_bytes`, sunucunun yanıtı o boyutta kesmesini sağlar (`truncated` o zaman true olur). Yanıt belleğinize kopyalanıp orada ayrıştırılır; bu yüzden sunucu onu `limits.memory_mb` değerinin yaklaşık üçte birine de keser: 64 MB belleği olan bir bot tek yanıtta yaklaşık 21 MB okur. Daha büyük dosyaları `max_bytes` ve `Range` başlığıyla parça parça okuyun ya da daha fazla bellek isteyin.
 
 ## Go ile bot yazın
 

@@ -81,10 +81,20 @@ func (f rtFunc) RoundTrip(r *http.Request) (*http.Response, error) { return f(r)
 
 func newTestInstance(t *testing.T, svc Services, client *http.Client, perm models.BotPermissions, limits models.BotLimits) *Instance {
 	t.Helper()
+	return newTestInstancePol(t, svc, client, perm, limits, nil)
+}
+
+// newTestInstancePol is newTestInstance under a given uploads policy (nil: the defaults).
+func newTestInstancePol(t *testing.T, svc Services, client *http.Client, perm models.BotPermissions, limits models.BotLimits, pol *config.BotUploadsConfig) *Instance {
+	t.Helper()
 	if client == nil {
 		client = &http.Client{Transport: newGuardedTransport()}
 	}
 	st := &hostState{botID: "b1", botName: "testbot", perm: perm, limits: limits, svc: svc, client: client, settings: map[string]any{}}
+	if pol != nil {
+		p := *pol
+		st.policy = func() config.BotUploadsConfig { return p }
+	}
 	wasm := guest(t) // the first call compiles the guest with the Go toolchain, which must not eat the deadline below
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()
@@ -272,7 +282,7 @@ func TestGrantAndClamp(t *testing.T) {
 		t.Fatalf("Grant = %+v", got)
 	}
 	pol.MaxCallMS = 100
-	if c := Clamp(got, pol); c.CallMS != 100 {
+	if c := Clamp(got, &botpkg.Limits{CallMS: 999999, MemoryMB: 4}, models.BotPermissions{StorageKB: 999999}, pol); c.CallMS != 100 {
 		t.Fatalf("Clamp = %+v", c)
 	}
 }

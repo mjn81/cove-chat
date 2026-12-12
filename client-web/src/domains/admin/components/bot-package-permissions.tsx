@@ -20,7 +20,7 @@ export function BotPackagePermissions({ permissions, added }: Props) {
 		rows.push({ key: `a:${a}`, text: t(`admin.bot_packages.perm.action.${a}`, { defaultValue: a }), isNew: added?.actions.includes(a) ?? false });
 	}
 	for (const h of permissions.network_allow) {
-		rows.push({ key: `n:${h}`, text: t('admin.bot_packages.perm.network', { host: h }), isNew: added?.network_allow.includes(h) ?? false });
+		rows.push({ key: `n:${h}`, text: h.startsWith('*.') ? t('admin.bot_packages.perm.network_wildcard', { host: h.slice(2) }) : t('admin.bot_packages.perm.network', { host: h }), isNew: added?.network_allow.includes(h) ?? false });
 	}
 	if (permissions.storage_kb > 0) {
 		rows.push({

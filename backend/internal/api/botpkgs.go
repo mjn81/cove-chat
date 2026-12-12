@@ -204,7 +204,7 @@ func (h *Handler) packageView(rec *models.BotPackage) (BotPackageItem, bool) {
 		BotID: rec.BotID, Username: u.Username, AvatarID: u.AvatarID, PackageID: rec.PackageID, Name: rec.Name,
 		Description: rec.Description, Author: rec.Author, Homepage: rec.Homepage, Version: rec.Version, Kind: rec.Kind,
 		HasCode: rec.HasCode(), Signed: rec.Signed, Enabled: !b.Disabled, DisabledReason: rec.DisabledReason,
-		Permissions: rec.Approved, Limits: botrt.Clamp(rec.Limits, h.uploadPolicy()),
+		Permissions: rec.Approved, Limits: botrt.Clamp(rec.Limits, m.Limits, rec.Approved, h.uploadPolicy()),
 		Settings: packageSettings(m, rules, values), Commands: manifestCommands(m, rules), Channels: []string{},
 		InstalledAt: rec.InstalledAt, UpdatedAt: rec.UpdatedAt,
 	}

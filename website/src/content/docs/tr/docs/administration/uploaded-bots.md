@@ -30,7 +30,10 @@ Kod sunucunuzda çalıştığı için yalnızca sunucu sahibi ekleyebilir. Kod i
 | İmzalı paket iste | Aşağıdaki anahtarla imzalanmamış paketi reddeder. Yalnızca sahip. |
 | Paket imza anahtarı | Güvendiğiniz ed25519 genel anahtarı (base64). Yalnızca sahip. |
 | En büyük paket, en çok yüklenen bot | Boyut ve sayı sınırları. |
-| Olay başına süre, bellek, dakikada olay, dakikada çalışma süresi, saklanan veri | Varsayılan değer ve bir botun isteyebileceği en yüksek değer. Bot, istediğini sizin üst sınırınıza kadar alır. |
+| Olay başına süre (botun kendi kodunun çalıştığı süre), bellek, dakikada olay, dakikada çalışma süresi, saklanan veri | Varsayılan değer ve bir botun isteyebileceği en yüksek değer. Bot, istediğini sizin üst sınırınıza kadar alır. |
+| Dakikada web isteği, en uzun web isteği, en büyük web yanıtı, en büyük istek gövdesi | Botun web'den neler alabileceği. Belleği az olan bot üst sınırdan küçük bir yanıt alır, kalanını parça parça okur. |
+| Olay başına en uzun toplam süre | Bir olayın web'i beklemek dahil en çok ne kadar sürebileceği. Yukarıdaki süre sınırı bu beklemeyi saymaz. |
+| Bot kapatılmadan önceki çökme sayısı, sayma aralığı | Sürekli hata veren botu kapatan kural (varsayılan 10 dakikada 5 hata). |
 
 ## Bot kurma
 
@@ -52,7 +55,7 @@ Siz onaylamadan hiçbir şey çalışmaz. Sunucu tam olarak incelediğiniz dosya
 
 ## Bot kötü davrandığında
 
-Her bot, olay başına süre sınırı, bellek sınırı ve dakikalık bütçesi olan yalıtılmış bir ortamda çalışır. Çok yavaş kalan ya da belleği yetmeyen bot yalnızca o olay için durdurulur. On dakika içinde beş kez başarısız olursa sunucu onu kapatır, günlüğüne bir satır yazar ve yöneticilere bildirim gönderir. Günlüğe bakın, düzeltilince yeniden açın.
+Her bot, olay başına süre sınırı, bellek sınırı ve dakikalık bütçesi olan yalıtılmış bir ortamda çalışır. Çok yavaş kalan ya da belleği yetmeyen bot yalnızca o olay için durdurulur. Süre sınırı yalnızca botun kendi kodunun çalıştığı süreyi sayar; bir web yanıtını (örneğin bir yapay zekâ hizmetini) beklemek sayılmaz, ancak olayın tamamı en uzun toplam sürenin (varsayılan 120 saniye) ardından kesilir. On dakika içinde beş kez başarısız olursa (iki sayı da değiştirilebilir) sunucu onu kapatır, günlüğüne bir satır yazar ve yöneticilere bildirim gönderir. Günlüğe bakın, düzeltilince yeniden açın.
 
 ## Yalıtılmış ortamın izin verdikleri
 
