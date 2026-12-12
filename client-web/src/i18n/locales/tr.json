@@ -1660,13 +1660,13 @@
 				"rules+wasm": "Kurallar ve kod"
 			},
 			"blocked": {
-				"owner_required": "Bu botta kod var, bu yüzden onu yalnızca sunucu sahibi kurabilir veya değiştirebilir.",
+				"owner_required": "Bu bot kod çalıştırır, bu yüzden onu yalnızca kod botu kurmaya izni olan biri kurabilir. Sunucu sahibinden yüklemesini isteyin.",
 				"code_disabled": "Kod içeren botlar bu sunucuda kapalı.",
 				"limit_reached": "Bu sunucu izin verilen en çok yüklenen bota ulaştı."
 			},
 			"is_update": "@{{username}} {{installed}} sürümüyle kurulu. Bu işlem onu {{version}} sürümüne günceller.",
-			"same_version": "Bu botun {{version}} sürümü zaten @{{username}} olarak kurulu.",
-			"older_version": "@{{username}} zaten daha yeni {{installed}} sürümüne sahip.",
+			"same_version": "Bu sürüm zaten @{{username}} olarak kurulu. Değiştirmek için o botu listeden açın.",
+			"older_version": "Bu botun daha yeni {{installed}} sürümü zaten @{{username}} olarak kurulu. Değiştirmek için o botu listeden açın.",
 			"signed": "Bu sunucunun güvendiği bir anahtarla imzalanmış.",
 			"signature_unchecked": "İmzası var ama bu sunucuda onu denetleyecek bir anahtar yok.",
 			"unsigned": "İmzalı değil, bu yüzden sunucu kimin yaptığını bilemez.",
