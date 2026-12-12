@@ -31,7 +31,7 @@ vi.mock('@/components/Avatar', () => ({ Avatar: () => null }));
 
 import { BotPackagesPanel } from './bot-packages-panel';
 
-const policy = { enabled: true, code_enabled: true, can_install_code: true, max_package_mb: 8, max_installed: 20, installed: 1, require_signature: false };
+const policy = { enabled: true, code_enabled: true, can_install: true, can_install_code: true, max_package_mb: 8, max_installed: 20, installed: 1, require_signature: false };
 
 const item = (over: Partial<BotPackageItem> = {}): BotPackageItem => ({
 	bot_id: 'b1',
@@ -123,14 +123,14 @@ describe('BotPackagesPanel', () => {
 		expect(inspect).not.toHaveBeenCalled();
 	});
 
-	it('reviews the permissions of an uploaded package and blocks code for an admin', async () => {
+	it('reviews the permissions of an uploaded package and blocks it when the server says an admin is required (also the old owner_required)', async () => {
 		useAuthStore.setState({ user: { id: 'u2', username: 'admin', server_role: 'admin' } as AuthUser });
 		inspect.mockResolvedValue(inspected({ blocked: 'owner_required' }));
 		render(<BotPackagesPanel />);
 		fireEvent.click(screen.getByText('admin.bot_packages.upload'));
 		fireEvent.change(screen.getByTestId('bot-package-input'), { target: { files: [new File(['x'], 'echo.covebot')] } });
 		expect(await screen.findByText('admin.bot_packages.perm.event.commands')).toBeInTheDocument();
-		expect(screen.getAllByText('admin.bot_packages.blocked.owner_required').length).toBeGreaterThan(0);
+		expect(screen.getAllByText('admin.bot_packages.blocked.admin_required').length).toBeGreaterThan(0);
 		await waitFor(() => expect(screen.getByRole('button', { name: 'admin.bot_packages.install' })).toBeDisabled());
 	});
 
@@ -162,13 +162,13 @@ describe('BotPackagesPanel', () => {
 	};
 	const installButton = () => screen.getByRole('button', { name: 'admin.bot_packages.install' });
 
-	it('says why next to the Install button when only the owner can install the code, and shows no settings form', async () => {
+	it('says why next to the Install button when the account may not install bots, and shows no settings form', async () => {
 		useAuthStore.setState({ user: { id: 'u2', username: 'admin', server_role: 'admin' } as AuthUser });
-		await openReview(inspected({ blocked: 'owner_required', settings: [secretField], commands: [{ name: 'ask', description: 'Ask' }] }));
-		expect(screen.getByTestId('bot-install-reason')).toHaveTextContent('admin.bot_packages.blocked.owner_required');
-		expect(screen.getAllByText('admin.bot_packages.blocked.owner_required')).toHaveLength(2); // the notice at the top and the footer
+		await openReview(inspected({ blocked: 'admin_required', settings: [secretField], commands: [{ name: 'ask', description: 'Ask' }] }));
+		expect(screen.getByTestId('bot-install-reason')).toHaveTextContent('admin.bot_packages.blocked.admin_required');
+		expect(screen.getAllByText('admin.bot_packages.blocked.admin_required')).toHaveLength(2); // the notice at the top and the footer
 		expect(installButton()).toBeDisabled();
-		expect(installButton()).toHaveAccessibleDescription('admin.bot_packages.blocked.owner_required');
+		expect(installButton()).toHaveAccessibleDescription('admin.bot_packages.blocked.admin_required');
 		// The review stays visible, the editable parts do not.
 		expect(screen.getByText('admin.bot_packages.perm.event.commands')).toBeInTheDocument();
 		expect(screen.getByText('/ask')).toBeInTheDocument();
@@ -180,7 +180,8 @@ describe('BotPackagesPanel', () => {
 	it('says the version is already installed next to a disabled button, with no settings form', async () => {
 		await openReview(inspected({ settings: [secretField], existing: existing() }));
 		expect(screen.getByTestId('bot-install-reason')).toHaveTextContent('admin.bot_packages.same_version:1.0.0');
-		expect(screen.getByRole('button', { name: /admin.bot_packages.update_to/ })).toBeDisabled();
+		expect(screen.getByRole('button', { name: 'admin.bot_packages.already_installed' })).toBeDisabled();
+		expect(screen.queryByRole('button', { name: /admin.bot_packages.update_to/ })).not.toBeInTheDocument();
 		expect(screen.queryByText('Gemini key')).not.toBeInTheDocument();
 	});
 
@@ -199,5 +200,57 @@ describe('BotPackagesPanel', () => {
 		expect(await screen.findByText('admin.marketplace.reasons.required')).toBeInTheDocument();
 		await waitFor(() => expect(screen.getByLabelText(/Gemini key/)).toHaveFocus());
 		expect(install).not.toHaveBeenCalled();
+	});
+
+	describe('by role', () => {
+		const as = (server_role?: string) => useAuthStore.setState({ user: { id: 'u9', username: 'x', server_role } as AuthUser });
+		const openEcho = () => {
+			render(<BotPackagesPanel />);
+			fireEvent.click(screen.getByText('Echo'));
+		};
+
+		for (const role of ['owner', 'admin']) {
+			it(`gives the ${role} every action`, () => {
+				as(role);
+				openEcho();
+				expect(screen.getByText('admin.bot_packages.upload')).toBeInTheDocument();
+				expect(screen.getByRole('button', { name: 'admin.bot_packages.remove' })).toBeEnabled();
+				expect(screen.getByRole('button', { name: 'admin.bot_packages.update' })).toBeEnabled();
+				expect(screen.getByRole('button', { name: 'admin.bot_packages.switch_off' })).toBeEnabled();
+			});
+		}
+
+		it('lets an admin switch code on and off with their password', async () => {
+			as('admin');
+			state.list = { policy, items: [item({ enabled: false })] };
+			openEcho();
+			fireEvent.click(screen.getByRole('button', { name: 'admin.bot_packages.switch_on' }));
+			expect(await screen.findByText('admin.bot_packages.confirm_code_title')).toBeInTheDocument();
+		});
+
+		it('shows a moderator the list and details read-only, with no upload', () => {
+			as('moderator');
+			state.list = { policy: { ...policy, can_install: false, can_install_code: false }, items: [item()] };
+			openEcho();
+			expect(screen.queryByText('admin.bot_packages.upload')).not.toBeInTheDocument();
+			expect(screen.queryByRole('button', { name: 'admin.bot_packages.remove' })).not.toBeInTheDocument();
+			expect(screen.queryByRole('button', { name: 'admin.bot_packages.update' })).not.toBeInTheDocument();
+			expect(screen.getByText('admin.bot_packages.blocked.admin_required')).toBeInTheDocument();
+			expect(screen.getByText('admin.bot_packages.perm.action.send_message')).toBeInTheDocument();
+		});
+
+		it('lets a moderator switch a running bot off, without a password', async () => {
+			as('moderator');
+			openEcho();
+			fireEvent.click(screen.getByRole('button', { name: 'admin.bot_packages.switch_off' }));
+			await waitFor(() => expect(patch).toHaveBeenCalledWith({ botId: 'b1', enabled: false, settings: undefined, password: undefined }));
+		});
+
+		it('gives a moderator no switch-on for a bot that is off', () => {
+			as('moderator');
+			state.list = { policy, items: [item({ enabled: false })] };
+			openEcho();
+			expect(screen.queryByRole('button', { name: 'admin.bot_packages.switch_on' })).not.toBeInTheDocument();
+		});
 	});
 });

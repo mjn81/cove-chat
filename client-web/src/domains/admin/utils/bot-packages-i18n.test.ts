@@ -38,7 +38,7 @@ function usedKeys(): string[] {
 		for (const m of src.matchAll(/['"](admin\.(?:bot_packages|errors|tabs)\.[a-z0-9_.+]+|common\.[a-z_]+)['"]/g)) keys.add(m[1]);
 	}
 	for (const kind of ['rules', 'wasm', 'rules+wasm']) keys.add(`admin.bot_packages.kind.${kind}`);
-	for (const b of ['owner_required', 'code_disabled', 'limit_reached']) keys.add(`admin.bot_packages.blocked.${b}`);
+	for (const b of ['admin_required', 'code_disabled', 'limit_reached']) keys.add(`admin.bot_packages.blocked.${b}`);
 	for (const r of ['crashes', 'timeouts']) {
 		keys.add(`admin.bot_packages.status_off_${r}`);
 		keys.add(`admin.bot_packages.status_row_${r}`);

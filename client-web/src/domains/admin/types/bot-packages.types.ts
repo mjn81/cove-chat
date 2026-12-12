@@ -73,6 +73,8 @@ export interface BotPackageItem {
 export interface BotPackagePolicy {
 	enabled: boolean;
 	code_enabled: boolean;
+	/** The caller may install, update and remove bots (admin or owner). Moderators only view them. */
+	can_install: boolean;
 	can_install_code: boolean;
 	max_package_mb: number;
 	max_installed: number;
@@ -126,8 +128,8 @@ export interface BotPackageInspect {
 	signed: boolean;
 	signature_present: boolean;
 	checksummed: boolean;
-	/** Why this admin cannot install it: owner_required, code_disabled or limit_reached. */
-	blocked?: 'owner_required' | 'code_disabled' | 'limit_reached';
+	/** Why this account cannot install it: admin_required (owner_required on older servers), code_disabled or limit_reached. */
+	blocked?: 'admin_required' | 'owner_required' | 'code_disabled' | 'limit_reached';
 	existing?: BotPackageExisting;
 }
 

@@ -31,7 +31,7 @@ type User struct {
 	ReadReceiptsOff bool   `json:"read_receipts_off,omitempty"`
 	PublicKey       []byte `json:"pub_key"` // Reserved for future E2EE key exchange
 	// ServerRole is the account's role on the server itself (not in a channel):
-	// "" (member), "admin" or "owner". It is only ever set by the server and is
+	// "" (member), "moderator", "admin" or "owner". It is only ever set by the server and is
 	// never read from a client payload.
 	ServerRole string `json:"server_role,omitempty"`
 	// IsSystem marks the built-in Cove account that posts login notices and owner announcements. It has no
@@ -566,17 +566,35 @@ type Session struct {
 
 // ---- Server administration ------------------------------------------------- //
 
-// Server-level roles (User.ServerRole).
+// Server-level roles (User.ServerRole), highest first: owner, admin, moderator, none.
+//
+//   - owner: everything.
+//   - admin: everything a moderator can do, plus installing and managing every kind of bot, and making or removing
+//     moderators.
+//   - moderator: the admin panel (moderation, reports, invites, packs, audit ...) but no bot install, update,
+//     configuration or removal.
+//
+// An unknown value (a role written by a newer server) carries no rights at all.
 const (
-	ServerRoleNone  = ""
-	ServerRoleAdmin = "admin"
-	ServerRoleOwner = "owner"
+	ServerRoleNone      = ""
+	ServerRoleModerator = "moderator"
+	ServerRoleAdmin     = "admin"
+	ServerRoleOwner     = "owner"
 )
 
-// IsServerAdmin reports whether the role may use the admin panel.
+// IsServerStaff reports whether the role may use the admin panel (moderator, admin or owner).
+func IsServerStaff(role string) bool {
+	return role == ServerRoleModerator || role == ServerRoleAdmin || role == ServerRoleOwner
+}
+
+// IsServerAdmin reports whether the role is admin or owner. It is the bar for everything that installs, changes or
+// removes bots; use IsServerStaff for moderation and the admin panel.
 func IsServerAdmin(role string) bool {
 	return role == ServerRoleAdmin || role == ServerRoleOwner
 }
+
+// CanInstallBots reports whether the role may install, update, configure and remove bots (marketplace and uploaded).
+func CanInstallBots(role string) bool { return IsServerAdmin(role) }
 
 // Where an invitation came from.
 const (

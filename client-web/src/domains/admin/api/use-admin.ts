@@ -105,8 +105,8 @@ export const useAdminAccounts = () =>
 export function useGrantAdmin() {
 	const qc = useQueryClient();
 	return useMutation({
-		mutationFn: (v: { username: string; password: string }) =>
-			adminGrantAdmin(v.username, v.password),
+		mutationFn: (v: { username: string; password: string; role?: 'admin' | 'moderator' }) =>
+			adminGrantAdmin(v.username, v.password, v.role),
 		onSuccess: () => qc.invalidateQueries({ queryKey: adminKeys.all }),
 	});
 }

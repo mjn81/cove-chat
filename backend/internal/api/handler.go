@@ -176,10 +176,14 @@ func NewRouter(h *Handler, globalRPS, authRPS float64) http.Handler {
 	// Admin panel. The role is checked against the database on every request;
 	// the catch-all keeps unregistered /api/admin/ paths behind the same guard.
 	protectAdmin := func(handler http.HandlerFunc) http.Handler {
-		return globalLimiter.Limit(h.Sessions.Require(h.requireAdmin(false, handler)))
+		return globalLimiter.Limit(h.Sessions.Require(h.requireAdmin(levelStaff, handler)))
+	}
+	// protectInstaller: admin or owner. Moderators are refused (installing, changing and removing bots, role changes).
+	protectInstaller := func(handler http.HandlerFunc) http.Handler {
+		return globalLimiter.Limit(h.Sessions.Require(h.requireAdmin(levelAdmin, handler)))
 	}
 	protectOwner := func(handler http.HandlerFunc) http.Handler {
-		return globalLimiter.Limit(h.Sessions.Require(h.requireAdmin(true, handler)))
+		return globalLimiter.Limit(h.Sessions.Require(h.requireAdmin(levelOwner, handler)))
 	}
 	mux.Handle("GET /api/admin/overview", protectAdmin(h.AdminOverview))
 	mux.Handle("GET /api/admin/config", protectAdmin(h.AdminGetConfig))
@@ -193,8 +197,8 @@ func NewRouter(h *Handler, globalRPS, authRPS float64) http.Handler {
 	mux.Handle("GET /api/admin/audit/export", protectAdmin(h.AdminAuditExport))
 	mux.Handle("POST /api/admin/notices", protectOwner(h.AdminSendNotice))
 	mux.Handle("GET /api/admin/admins", protectAdmin(h.AdminListAdmins))
-	mux.Handle("PUT /api/admin/admins/{username}", protectOwner(h.AdminGrantAdmin))
-	mux.Handle("DELETE /api/admin/admins/{username}", protectOwner(h.AdminRevokeAdmin))
+	mux.Handle("PUT /api/admin/admins/{username}", protectInstaller(h.AdminGrantAdmin))
+	mux.Handle("DELETE /api/admin/admins/{username}", protectInstaller(h.AdminRevokeAdmin))
 	mux.Handle("POST /api/admin/owner/transfer", protectOwner(h.AdminTransferOwner))
 	mux.Handle("POST /api/admin/backup", protectOwner(h.AdminBackup))
 	mux.Handle("POST /api/admin/restore", protectOwner(h.singleNodeOnly(h.AdminRestore)))
@@ -206,25 +210,25 @@ func NewRouter(h *Handler, globalRPS, authRPS float64) http.Handler {
 	mux.Handle("POST /api/admin/restart", protectOwner(h.singleNodeOnly(h.AdminRestart)))
 	// Bot Marketplace (docs/marketplace.md).
 	mux.Handle("GET /api/admin/marketplace", protectAdmin(h.MarketplaceList))
-	mux.Handle("POST /api/admin/marketplace/install", protectAdmin(h.MarketplaceInstall))
+	mux.Handle("POST /api/admin/marketplace/install", protectInstaller(h.MarketplaceInstall))
 	mux.Handle("GET /api/admin/marketplace/installed", protectAdmin(h.MarketplaceInstalled))
-	mux.Handle("PATCH /api/admin/marketplace/installed/{id}", protectAdmin(h.MarketplaceConfigure))
-	mux.Handle("POST /api/admin/marketplace/installed/{id}/update", protectAdmin(h.MarketplaceUpdate))
-	mux.Handle("DELETE /api/admin/marketplace/installed/{id}", protectAdmin(h.MarketplaceUninstall))
+	mux.Handle("PATCH /api/admin/marketplace/installed/{id}", protectInstaller(h.MarketplaceConfigure))
+	mux.Handle("POST /api/admin/marketplace/installed/{id}/update", protectInstaller(h.MarketplaceUpdate))
+	mux.Handle("DELETE /api/admin/marketplace/installed/{id}", protectInstaller(h.MarketplaceUninstall))
 	// The verified badge of a bot is the admin's call (docs/verified-bots.md).
-	mux.Handle("PUT /api/admin/bots/{id}/verified", protectAdmin(h.AdminSetBotVerified))
+	mux.Handle("PUT /api/admin/bots/{id}/verified", protectInstaller(h.AdminSetBotVerified))
 
 	// Uploaded bot packages (docs/design/bot-packages.md). Everything needs a server admin; packages with code are
 	// further restricted to the owner inside the handlers.
 	mux.Handle("GET /api/admin/bot-packages", protectAdmin(h.BotPackageList))
 	mux.Handle("GET /api/admin/bot-packages/manifest-schema", protectAdmin(h.BotPackageSchema))
 	mux.Handle("POST /api/admin/bot-packages/inspect", protectAdmin(h.BotPackageInspect))
-	mux.Handle("POST /api/admin/bot-packages", protectAdmin(h.BotPackageInstall))
+	mux.Handle("POST /api/admin/bot-packages", protectInstaller(h.BotPackageInstall))
 	mux.Handle("GET /api/admin/bot-packages/{id}", protectAdmin(h.BotPackageGet))
 	mux.Handle("PATCH /api/admin/bot-packages/{id}", protectAdmin(h.BotPackagePatch))
-	mux.Handle("POST /api/admin/bot-packages/{id}/update", protectAdmin(h.BotPackageUpdate))
-	mux.Handle("GET /api/admin/bot-packages/{id}/logs", protectAdmin(h.BotPackageLogs))
-	mux.Handle("DELETE /api/admin/bot-packages/{id}", protectAdmin(h.BotPackageUninstall))
+	mux.Handle("POST /api/admin/bot-packages/{id}/update", protectInstaller(h.BotPackageUpdate))
+	mux.Handle("GET /api/admin/bot-packages/{id}/logs", protectInstaller(h.BotPackageLogs))
+	mux.Handle("DELETE /api/admin/bot-packages/{id}", protectInstaller(h.BotPackageUninstall))
 	// Emoji packs and stickers (docs/packs-api.md). Admin management first; the catch-all below stays last.
 	mux.Handle("GET /api/admin/packs", protectAdmin(h.AdminListPacks))
 	mux.Handle("POST /api/admin/packs", protectAdmin(h.AdminCreatePack))

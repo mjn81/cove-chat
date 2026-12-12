@@ -83,7 +83,7 @@ func (s *Store) channelModeratorIDs(channelID string) ([]string, error) {
 // owners and admins of its channel, except the reported person (nobody judges a complaint about themselves, unless
 // they are a server admin: the server's admins see every report).
 func (s *Store) ReportModerators(r *models.Report) ([]string, error) {
-	admins, err := s.ListAdmins()
+	admins, err := s.ListStaff()
 	if err != nil {
 		return nil, err
 	}
@@ -117,7 +117,7 @@ func (s *Store) CanModerateReport(userID string, r *models.Report) (bool, error)
 		}
 		return false, err
 	}
-	if models.IsServerAdmin(u.ServerRole) {
+	if models.IsServerStaff(u.ServerRole) {
 		return true, nil
 	}
 	if userID == r.TargetUserID {

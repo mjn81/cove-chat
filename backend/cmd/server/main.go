@@ -172,6 +172,12 @@ func main() {
 		} else if n > 0 {
 			logger.Infof("reactions: dropped %d extra reaction(s) so each user has one per message", n)
 		}
+		// The old "admin" role (panel without bot installs) became "moderator"; admins are promoted again by the owner.
+		if n, err := dataStore.MigrateAdminsToModerators(); err != nil {
+			logger.Warnf("roles: admin to moderator migration failed: %v", err)
+		} else if n > 0 {
+			logger.Infof("roles: %d existing admin(s) are now moderators; the owner can make admins again in Server admin > Team", n)
+		}
 		// Files and messages written before File.MessageID existed are linked once.
 		if n, err := dataStore.BackfillFileMessages(kek); err != nil {
 			logger.Warnf("files: could not link existing files to their messages: %v", err)

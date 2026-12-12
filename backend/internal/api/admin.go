@@ -232,6 +232,12 @@ type PasswordRequest struct {
 	Password string `json:"password"`
 }
 
+// GrantRoleRequest gives an account a server role. Role is "admin" or "moderator" ("admin" when left out).
+type GrantRoleRequest struct {
+	Password string `json:"password"`
+	Role     string `json:"role,omitempty"`
+}
+
 // TransferOwnerRequest hands the owner role to another account.
 type TransferOwnerRequest struct {
 	Username string `json:"username" example:"alice"`
@@ -389,6 +395,12 @@ func (h *Handler) AdminUpdateConfig(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	for _, c := range changes {
+		if strings.HasPrefix(c.Setting.Key, "bots.") && !models.CanInstallBots(actor.ServerRole) {
+			writeError(w, http.StatusForbidden, "admin.errors.admin_only_setting")
+			return
+		}
+	}
 	needsOwner := false
 	for _, c := range changes {
 		if c.Setting.OwnerOnly {
@@ -692,8 +704,8 @@ func (h *Handler) AdminAudit(w http.ResponseWriter, r *http.Request) {
 
 // AdminListAdmins godoc
 //
-//	@Summary     List admins
-//	@Description **Access:** Server Admin.
+//	@Summary     List the server team (moderators, admins and the owner)
+//	@Description **Access:** Server Moderator, Admin or Owner.
 //	@Tags        admin
 //	@Produce     json
 //	@Security    BearerAuth
@@ -702,7 +714,7 @@ func (h *Handler) AdminAudit(w http.ResponseWriter, r *http.Request) {
 //	@Failure     403 {object} ErrorResponse
 //	@Router      /api/admin/admins [get]
 func (h *Handler) AdminListAdmins(w http.ResponseWriter, r *http.Request) {
-	admins, err := h.Store.ListAdmins()
+	admins, err := h.Store.ListStaff()
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "admin.errors.internal")
 		return
@@ -744,14 +756,16 @@ func (h *Handler) findAccount(w http.ResponseWriter, r *http.Request) *models.Us
 
 // AdminGrantAdmin godoc
 //
-//	@Summary     Give an account admin access
-//	@Description **Access:** Server Owner, with their password.
+//	@Summary     Give an account a server role (admin or moderator)
+//	@Description The owner can make admins and moderators. An admin can only make moderators, and cannot change an admin
+//	@Description or the owner. Needs the caller's password. The affected user's apps get a `server_role_changed` event.
+//	@Description **Access:** Server Admin or Owner, with their password.
 //	@Tags        admin
 //	@Accept      json
 //	@Produce     json
 //	@Security    BearerAuth
 //	@Param       username path string true "Username"
-//	@Param       body body PasswordRequest true "Owner password"
+//	@Param       body body GrantRoleRequest true "Role and the caller's password"
 //	@Success     200 {object} StatusResponse
 //	@Failure     400 {object} ErrorResponse
 //	@Failure     401 {object} ErrorResponse
@@ -759,19 +773,20 @@ func (h *Handler) findAccount(w http.ResponseWriter, r *http.Request) *models.Us
 //	@Failure     404 {object} ErrorResponse
 //	@Router      /api/admin/admins/{username} [put]
 func (h *Handler) AdminGrantAdmin(w http.ResponseWriter, r *http.Request) {
-	h.setAdminRole(w, r, models.ServerRoleAdmin, "admin.grant")
+	h.setServerRole(w, r, "admin.grant")
 }
 
 // AdminRevokeAdmin godoc
 //
-//	@Summary     Remove an account's admin access
-//	@Description **Access:** Server Owner, with their password.
+//	@Summary     Remove an account's admin or moderator role
+//	@Description The owner can remove admins and moderators; an admin can only remove moderators.
+//	@Description **Access:** Server Admin or Owner, with their password.
 //	@Tags        admin
 //	@Accept      json
 //	@Produce     json
 //	@Security    BearerAuth
 //	@Param       username path string true "Username"
-//	@Param       body body PasswordRequest true "Owner password"
+//	@Param       body body PasswordRequest true "The caller's password"
 //	@Success     200 {object} StatusResponse
 //	@Failure     400 {object} ErrorResponse
 //	@Failure     401 {object} ErrorResponse
@@ -779,14 +794,46 @@ func (h *Handler) AdminGrantAdmin(w http.ResponseWriter, r *http.Request) {
 //	@Failure     404 {object} ErrorResponse
 //	@Router      /api/admin/admins/{username} [delete]
 func (h *Handler) AdminRevokeAdmin(w http.ResponseWriter, r *http.Request) {
-	h.setAdminRole(w, r, models.ServerRoleNone, "admin.revoke")
+	h.setServerRole(w, r, "admin.revoke")
 }
 
-func (h *Handler) setAdminRole(w http.ResponseWriter, r *http.Request, role, action string) {
+// mayChangeRole says whether actor may turn target's role from its current value into next. The owner can set and
+// remove admins and moderators; an admin only moderators, and never touches an admin or the owner; nobody else changes
+// roles. The owner's role never changes here (it moves with a transfer).
+func mayChangeRole(actor, target *models.User, next string) bool {
+	if target.ServerRole == models.ServerRoleOwner || target.ID == actor.ID {
+		return false
+	}
+	touched := func(role string) bool {
+		switch actor.ServerRole {
+		case models.ServerRoleOwner:
+			return role == models.ServerRoleNone || role == models.ServerRoleModerator || role == models.ServerRoleAdmin
+		case models.ServerRoleAdmin:
+			return role == models.ServerRoleNone || role == models.ServerRoleModerator
+		}
+		return false
+	}
+	return touched(target.ServerRole) && touched(next)
+}
+
+// setServerRole serves PUT (grant) and DELETE (remove) on /api/admin/admins/{username}. The permission rules are
+// checked on the server from the stored roles; the web and Android screens only mirror them.
+func (h *Handler) setServerRole(w http.ResponseWriter, r *http.Request, action string) {
 	actor := adminActor(r)
-	var body PasswordRequest
+	var body GrantRoleRequest
 	if !decodeJSONLimit(w, r, &body, 1<<12, "admin.errors.invalid_json") {
 		return
+	}
+	role := models.ServerRoleNone
+	if action == "admin.grant" {
+		role = body.Role
+		if role == "" {
+			role = models.ServerRoleAdmin
+		}
+		if role != models.ServerRoleAdmin && role != models.ServerRoleModerator {
+			writeError(w, http.StatusBadRequest, "admin.errors.invalid_role")
+			return
+		}
 	}
 	if !h.confirmPassword(w, actor, body.Password) {
 		return
@@ -799,11 +846,23 @@ func (h *Handler) setAdminRole(w http.ResponseWriter, r *http.Request, role, act
 		writeError(w, http.StatusBadRequest, "admin.errors.owner_role_fixed")
 		return
 	}
+	if !mayChangeRole(actor, target, role) {
+		writeError(w, http.StatusForbidden, "admin.errors.role_forbidden")
+		return
+	}
+	old := target.ServerRole
 	if err := h.Store.SetServerRole(target.ID, role); err != nil {
 		writeError(w, http.StatusInternalServerError, "admin.errors.internal")
 		return
 	}
-	h.audit(actor, action, target.Username)
+	if role == models.ServerRoleNone {
+		h.audit(actor, action, target.Username+" ("+old+")")
+	} else {
+		h.audit(actor, action, target.Username+" "+role)
+	}
+	if b, ok := h.Hub.(interface{ NotifyServerRole(userID, role string) }); ok {
+		b.NotifyServerRole(target.ID, role)
+	}
 	writeJSON(w, http.StatusOK, StatusResponse{Status: "success"})
 }
 

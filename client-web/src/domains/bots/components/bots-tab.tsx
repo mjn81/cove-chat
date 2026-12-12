@@ -6,6 +6,7 @@ import { Avatar } from '@/components/Avatar';
 import { Button, Switch, ListRow } from '@cove-suite/ui';
 import { SettingRow } from '@/components/setting-row';
 import { useAuthStore } from '@/store/store';
+import { isStaff } from '@/domains/admin/lib/roles';
 import { useGetBots } from '../hooks/use-bots';
 import type { Bot, CreateBotResponse } from '../types/bots.types';
 import { BotBadge } from './bot-badge';
@@ -58,7 +59,7 @@ function BotRow({ bot, onManage }: { bot: Bot; onManage: (bot: Bot) => void }) {
 /** Settings > Bots: create and manage the bots you own (server admins can list every bot on the server). */
 export function BotsTab() {
 	const { t } = useTranslation();
-	const isAdmin = Boolean(useAuthStore((s) => s.user?.server_role));
+	const isAdmin = isStaff(useAuthStore((s) => s.user?.server_role));
 	const [all, setAll] = useState(false);
 	const { data, isLoading } = useGetBots(all && isAdmin);
 	const [creating, setCreating] = useState(false);

@@ -9,6 +9,7 @@ import { ModalShell } from '@/components/modal-shell';
 import { SettingRow } from '@/components/setting-row';
 import { errorText } from '../hooks/use-bot-interaction';
 import { useAuthStore } from '@/store/store';
+import { canInstallBots } from '@/domains/admin/lib/roles';
 import { useDeleteBot, useRotateBotToken, useSetBotVerified, useUpdateBot } from '../hooks/use-bots';
 import type { Bot } from '../types/bots.types';
 import { deleteBotMessage } from '../utils/sub-bots';
@@ -27,7 +28,7 @@ export function ManageBotDialog({ bot, onClose, onSecret }: ManageBotDialogProps
 	const rotate = useRotateBotToken();
 	const remove = useDeleteBot();
 	const setVerified = useSetBotVerified();
-	const isServerAdmin = Boolean(useAuthStore((s) => s.user?.server_role));
+	const isServerAdmin = canInstallBots(useAuthStore((s) => s.user?.server_role));
 	const [verified, setVerifiedState] = useState(bot?.verified ?? false);
 	const [description, setDescription] = useState(bot?.description ?? '');
 	const [webhook, setWebhook] = useState(bot?.webhook_url ?? '');

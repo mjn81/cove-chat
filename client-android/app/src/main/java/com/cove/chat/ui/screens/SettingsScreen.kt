@@ -172,7 +172,7 @@ fun SettingsScreen(onClose: () -> Unit, onLogout: () -> Unit, onOpenChat: (Strin
                         leading = { Icon(item.icon, null, tint = if (item == SettingsPage.Account) c.textPrimary else c.textMuted, modifier = Modifier.size(22.dp)) }
                     )
                 }
-                if (isServerAdmin(serverRole)) {
+                if (com.cove.chat.data.model.ServerRoles.isStaff(serverRole)) {
                     Text(AppLanguage.uppercase(adm("admin.section")), color = c.textMuted, fontSize = CoveType.caption.fontSize, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 12.dp, top = 24.dp, bottom = 8.dp))
                     CoveListRow(
                         title = SettingsPage.Admin.title,

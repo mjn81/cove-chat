@@ -201,16 +201,70 @@ func TestBotPackage_EchoBotRepliesToACommand(t *testing.T) {
 	}
 }
 
-func TestBotPackage_AdminCannotInstallCodeButOwnerCan(t *testing.T) {
+func TestBotPackage_OnlyAdminsAndOwnerInstallCode(t *testing.T) {
 	e := newPkgEnv(t)
 	file := echoPackage(t)
-	in := e.inspect(t, e.admin, file)
-	if in.Blocked != "owner_required" {
-		t.Fatalf("an admin is told %q, want owner_required", in.Blocked)
+	mod := e.seedModerator(t, e.owner)
+
+	in := e.inspect(t, mod, file)
+	if in.Blocked != "admin_required" {
+		t.Fatalf("a moderator is told %q, want admin_required", in.Blocked)
 	}
-	wantStatus(t, e.installPkg(t, e.admin, file, in), http.StatusForbidden)
+	wantStatus(t, e.installPkg(t, mod, file, in), http.StatusForbidden)
 	wantStatus(t, e.installPkg(t, e.member, file, in), http.StatusForbidden)
+	// An admin and the owner can; code still asks for the password (testPassword is sent by installPkg).
+	in = e.inspect(t, e.admin, file)
+	if in.Blocked != "" {
+		t.Fatalf("an admin is blocked: %q", in.Blocked)
+	}
+	wantStatus(t, e.installPkg(t, e.admin, file, in), http.StatusCreated)
+}
+
+func TestBotPackage_OwnerInstallsCode(t *testing.T) {
+	e := newPkgEnv(t)
+	file := echoPackage(t)
+	in := e.inspect(t, e.owner, file)
 	wantStatus(t, e.installPkg(t, e.owner, file, in), http.StatusCreated)
+}
+
+func TestBotPackage_ModeratorIsBlockedForRulesToo(t *testing.T) {
+	e := newPkgEnv(t)
+	mod := e.seedModerator(t, e.owner)
+	file := rulesPackage(t)
+	if in := e.inspect(t, mod, file); in.Blocked != "admin_required" {
+		t.Fatalf("a moderator is told %q for a rules package, want admin_required", in.Blocked)
+	}
+}
+
+// A moderator reads the uploaded bots and may switch one off; nothing else about it.
+func TestBotPackage_ModeratorReadsAndSwitchesOffOnly(t *testing.T) {
+	e := newPkgEnv(t)
+	mod := e.seedModerator(t, e.owner)
+	ch := e.channel(t, "modtest")
+	file := rulesPackage(t)
+	in := e.inspect(t, e.admin, file)
+	resp := e.installPkg(t, e.admin, file, in, ch)
+	wantStatus(t, resp, http.StatusCreated)
+	var item struct {
+		BotID string `json:"bot_id"`
+	}
+	readJSON(t, resp, &item)
+
+	list := e.do(t, "GET", "/api/admin/bot-packages", mod, nil)
+	wantStatus(t, list, http.StatusOK)
+	var lr struct {
+		Policy struct {
+			CanInstall bool `json:"can_install"`
+		} `json:"policy"`
+	}
+	readJSON(t, list, &lr)
+	if lr.Policy.CanInstall {
+		t.Fatal("the policy tells a moderator they can install")
+	}
+	wantStatus(t, e.do(t, "PATCH", "/api/admin/bot-packages/"+item.BotID, mod, map[string]any{"enabled": true}), http.StatusForbidden)
+	wantStatus(t, e.do(t, "PATCH", "/api/admin/bot-packages/"+item.BotID, mod, map[string]any{"enabled": false, "settings": map[string]any{"x": 1}}), http.StatusForbidden)
+	wantStatus(t, e.do(t, "DELETE", "/api/admin/bot-packages/"+item.BotID, mod, nil), http.StatusForbidden)
+	wantStatus(t, e.do(t, "PATCH", "/api/admin/bot-packages/"+item.BotID, mod, map[string]any{"enabled": false}), http.StatusOK)
 }
 
 func TestBotPackage_CodeNeedsThePasswordAgain(t *testing.T) {
@@ -224,7 +278,7 @@ func TestBotPackage_CodeNeedsThePasswordAgain(t *testing.T) {
 	_ = resp.Body.Close()
 }
 
-func TestBotPackage_AdminCanInstallRulesOnly(t *testing.T) {
+func TestBotPackage_AdminInstallsRules(t *testing.T) {
 	e := newPkgEnv(t)
 	ch := e.channel(t, "rulestest")
 	file := rulesPackage(t)

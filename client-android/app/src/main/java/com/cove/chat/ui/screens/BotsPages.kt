@@ -104,7 +104,7 @@ fun BotsSettings() {
     val app = CoveApp.instance
     val api = app.apiClient
     val context = LocalContext.current
-    val isAdmin = !app.preferencesManager.serverRole.isNullOrBlank()
+    val isAdmin = com.cove.chat.data.model.ServerRoles.isStaff(app.preferencesManager.serverRole)
     var all by remember { mutableStateOf(false) }
     var page by remember { mutableStateOf<com.cove.chat.bots.BotPage?>(null) }
     var loading by remember { mutableStateOf(true) }

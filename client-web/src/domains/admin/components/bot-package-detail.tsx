@@ -27,17 +27,17 @@ import { StepUpDialog } from './step-up-dialog';
 interface Props {
 	item: BotPackageItem | null;
 	policy: BotPackagePolicy;
-	/** The caller is the server owner (code bots can only be changed by the owner). */
-	isOwner: boolean;
+	/** The caller is an admin or the owner. A moderator only views the bot and can switch it off. */
+	canInstall: boolean;
 	onClose: () => void;
 }
 
 /** One uploaded bot: status, what it may do, how much it uses, its settings and log, and the actions on it. */
-export function BotPackageDetail({ item, policy, isOwner, onClose }: Props) {
+export function BotPackageDetail({ item, policy, canInstall, onClose }: Props) {
 	if (!item) return null;
 	// A fresh form after the saved settings or the version changed.
 	const key = [item.bot_id, item.version, item.updated_at].join('|');
-	return <Body key={key} item={item} policy={policy} isOwner={isOwner} onClose={onClose} />;
+	return <Body key={key} item={item} policy={policy} canInstall={canInstall} onClose={onClose} />;
 }
 
 function Stat({ label, value }: { label: string; value: string }) {
@@ -49,7 +49,7 @@ function Stat({ label, value }: { label: string; value: string }) {
 	);
 }
 
-function Body({ item, policy, isOwner, onClose }: Required<Omit<Props, 'item'>> & { item: BotPackageItem }) {
+function Body({ item, policy, canInstall, onClose }: Required<Omit<Props, 'item'>> & { item: BotPackageItem }) {
 	const { t, i18n } = useTranslation();
 	const patch = useBotPackagePatch();
 	const uninstall = useBotPackageUninstall();
@@ -58,7 +58,9 @@ function Body({ item, policy, isOwner, onClose }: Required<Omit<Props, 'item'>> 
 	const [confirmRemove, setConfirmRemove] = useState(false);
 	const [updating, setUpdating] = useState(false);
 	const [password, setPassword] = useState<null | { enabled?: boolean; save?: boolean }>(null);
-	const canChange = !item.has_code || isOwner;
+	const canChange = canInstall;
+	// A moderator may only switch a running bot off.
+	const canSwitchOff = canInstall || item.enabled;
 	const busy = patch.isPending || uninstall.isPending;
 	const when = (iso?: string) => (iso ? new Date(iso).toLocaleString(i18n.language) : t('admin.bot_packages.never'));
 
@@ -67,7 +69,7 @@ function Body({ item, policy, isOwner, onClose }: Required<Omit<Props, 'item'>> 
 		await patch.mutateAsync({ botId: item.bot_id, enabled: body.enabled, settings, password: pw || undefined });
 		toast.success(t(body.save ? 'admin.bot_packages.saved_toast' : body.enabled ? 'admin.bot_packages.enabled_toast' : 'admin.bot_packages.disabled_toast'));
 	};
-	// Code is owner-only and asks for the password again; rules do not.
+	// Changing code asks for the password again; rules do not. Switching off never does.
 	const act = async (body: { enabled?: boolean; save?: boolean }) => {
 		if (body.save) {
 			const miss = firstMissing(item.settings, draft);
@@ -100,19 +102,25 @@ function Body({ item, policy, isOwner, onClose }: Required<Omit<Props, 'item'>> 
 
 	const footer = (
 		<>
-			<Button variant="ghost" className="me-auto text-destructive" disabled={busy} onClick={() => setConfirmRemove(true)}>
-				{t('admin.bot_packages.remove')}
-			</Button>
+			{canChange && (
+				<Button variant="ghost" className="me-auto text-destructive" disabled={busy} onClick={() => setConfirmRemove(true)}>
+					{t('admin.bot_packages.remove')}
+				</Button>
+			)}
 			<Button variant="outline" onClick={onClose}>
 				{t('common.close')}
 			</Button>
-			<Button variant="outline" disabled={busy || !canChange || !policy.enabled} onClick={() => setUpdating(true)}>
-				{t('admin.bot_packages.update')}
-			</Button>
-			<Button variant="outline" disabled={busy || !canChange} onClick={() => act({ enabled: !item.enabled })}>
-				{patch.isPending && <IconLoader className="animate-spin" />}
-				{t(item.enabled ? 'admin.bot_packages.switch_off' : 'admin.bot_packages.switch_on')}
-			</Button>
+			{canChange && (
+				<Button variant="outline" disabled={busy || !policy.enabled} onClick={() => setUpdating(true)}>
+					{t('admin.bot_packages.update')}
+				</Button>
+			)}
+			{canSwitchOff && (
+				<Button variant="outline" disabled={busy} onClick={() => act({ enabled: !item.enabled })}>
+					{patch.isPending && <IconLoader className="animate-spin" />}
+					{t(item.enabled ? 'admin.bot_packages.switch_off' : 'admin.bot_packages.switch_on')}
+				</Button>
+			)}
 		</>
 	);
 
@@ -138,7 +146,7 @@ function Body({ item, policy, isOwner, onClose }: Required<Omit<Props, 'item'>> 
 								? t(`admin.bot_packages.status_off_${item.disabled_reason}`, { defaultValue: t('admin.bot_packages.status_off') })
 								: t('admin.bot_packages.status_off')}
 					</p>
-					{item.has_code && !isOwner && <p className="text-xs text-muted-foreground">{t('admin.bot_packages.blocked.owner_required')}</p>}
+					{!canInstall && <p className="text-xs text-muted-foreground">{t('admin.bot_packages.blocked.admin_required')}</p>}
 
 					{item.has_code && (
 						<section className="space-y-2">
@@ -198,9 +206,11 @@ function Body({ item, policy, isOwner, onClose }: Required<Omit<Props, 'item'>> 
 									if (formError?.key === k) setFormError(undefined);
 								}}
 							/>
-							<Button size="sm" disabled={busy || !canChange} onClick={() => act({ save: true })}>
-								{t('admin.marketplace.save')}
-							</Button>
+							{canChange && (
+								<Button size="sm" disabled={busy} onClick={() => act({ save: true })}>
+									{t('admin.marketplace.save')}
+								</Button>
+							)}
 						</section>
 					)}
 
@@ -209,13 +219,13 @@ function Body({ item, policy, isOwner, onClose }: Required<Omit<Props, 'item'>> 
 				</div>
 			</ModalShell>
 
-			<BotPackageUpload
+			{canChange && <BotPackageUpload
 				open={updating}
 				onClose={() => setUpdating(false)}
 				policy={policy}
 				updateBotId={item.bot_id}
 				updatePackageId={item.package_id}
-			/>
+			/>}
 			<ConfirmModal
 				isOpen={confirmRemove}
 				onClose={() => setConfirmRemove(false)}

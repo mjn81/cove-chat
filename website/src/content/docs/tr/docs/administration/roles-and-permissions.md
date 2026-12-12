@@ -7,7 +7,13 @@ Birbirinden bağımsız iki rol sistemi vardır.
 
 ## Sunucu rolleri
 
-`owner`, `admin` ya da hiçbiri. Bunlar yönetici panelini ve `/api/admin/*` rotalarını denetler. Bkz. [Yönetici paneli](../admin-panel/).
+`owner`, `admin`, `moderator` ya da hiçbiri; en yetkiliden en az yetkiliye doğru. Bunlar yönetici panelini ve `/api/admin/*` rotalarını denetler. Her rolün neler yapabildiği için [Yönetici paneli](../admin-panel/), bot kurulumu için [Yüklenen botlar](../uploaded-bots/) sayfasına bakın.
+
+- **Sahip:** her şey.
+- **Yönetici:** moderatörün yapabildiği her şey, ayrıca botları kurma ve yönetme. Moderatör atayabilir ve alabilir.
+- **Moderatör:** botları kurmadan ve değiştirmeden günlük sunucu yönetimi.
+
+Sahip, yönetici ve moderatör atayabilir ya da alabilir. Sunucu rolü her istekte kontrol eder. Moderatör rolünü bilmeyen bir uygulama bunu personel yetkisi yok sayar veya paneli salt okunur gösterir; izin verilmeyen her şeyi sunucu reddeder.
 
 ## Kanal rolleri
 

@@ -226,10 +226,17 @@ function Review({ file, info, updateBotId, onBack, onDone }: ReviewProps) {
 
 	const toggle = (id: string, on: boolean) => setPicked((p) => (on ? [...p, id] : p.filter((x) => x !== id)));
 
-	const actionLabel = isUpdate ? t('admin.bot_packages.update_to', { version: info.version }) : t('admin.bot_packages.install');
+	const sameVersion = isUpdate && existing?.same_version === true;
+	const actionLabel = sameVersion
+		? t('admin.bot_packages.already_installed')
+		: isUpdate
+			? t('admin.bot_packages.update_to', { version: info.version })
+			: t('admin.bot_packages.install');
 	// Why this package cannot be installed, if it cannot. Keyed by the server's `blocked` reason, so a new reason only needs a new
 	// admin.bot_packages.blocked.<reason> string. Shown at the top and again next to the button.
-	const blockedReason = blocked && (!isUpdate || blocked !== 'limit_reached') ? t(`admin.bot_packages.blocked.${blocked}`) : undefined;
+	// `owner_required` is the name older servers use for admin_required.
+	const blockedKey = blocked === 'owner_required' ? 'admin_required' : blocked;
+	const blockedReason = blockedKey && (!isUpdate || blockedKey !== 'limit_reached') ? t(`admin.bot_packages.blocked.${blockedKey}`) : undefined;
 	const updateReason =
 		cannotUpdate && existing
 			? t(existing.same_version ? 'admin.bot_packages.same_version' : 'admin.bot_packages.older_version', {

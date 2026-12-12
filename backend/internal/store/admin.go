@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"cove/backend/internal/db"
+	"cove/backend/internal/logger"
 	"cove/backend/internal/models"
 	"github.com/google/uuid"
 )
@@ -59,10 +60,10 @@ func (s *Store) ClaimOwner(u *models.User) (bool, error) {
 	return true, s.db.SetUser(u)
 }
 
-// SetServerRole sets a non-owner role ("" or "admin"). The owner role can only
+// SetServerRole sets a non-owner role ("", "moderator" or "admin"). The owner role can only
 // change hands through TransferOwnership.
 func (s *Store) SetServerRole(userID, role string) error {
-	if role != models.ServerRoleNone && role != models.ServerRoleAdmin {
+	if role != models.ServerRoleNone && role != models.ServerRoleModerator && role != models.ServerRoleAdmin {
 		return fmt.Errorf("store: role %q cannot be assigned directly", role)
 	}
 	u, err := s.db.GetUser(userID)
@@ -108,19 +109,47 @@ func (s *Store) TransferOwnership(fromID, toID string) error {
 	return s.db.SetOwnerID(toID)
 }
 
-// ListAdmins returns accounts holding the admin or owner role.
-func (s *Store) ListAdmins() ([]*models.User, error) {
+// ListStaff returns accounts holding any server role: moderator, admin or owner.
+func (s *Store) ListStaff() ([]*models.User, error) {
 	users, err := s.db.ListUsers()
 	if err != nil {
 		return nil, err
 	}
 	var out []*models.User
 	for _, u := range users {
+		if models.IsServerStaff(u.ServerRole) {
+			out = append(out, u)
+		}
+	}
+	return out, nil
+}
+
+// ListAdmins returns accounts holding the admin or owner role (the ones who may install bots and get server notices).
+func (s *Store) ListAdmins() ([]*models.User, error) {
+	staff, err := s.ListStaff()
+	if err != nil {
+		return nil, err
+	}
+	var out []*models.User
+	for _, u := range staff {
 		if models.IsServerAdmin(u.ServerRole) {
 			out = append(out, u)
 		}
 	}
 	return out, nil
+}
+
+// MigrateAdminsToModerators turns every existing admin into a moderator, once per server (see
+// db.MigrateAdminsToModerators), and records one system audit entry when it changed anyone. It returns how many
+// accounts changed.
+func (s *Store) MigrateAdminsToModerators() (int, error) {
+	names, err := s.db.MigrateAdminsToModerators()
+	if len(names) > 0 {
+		if aerr := s.Audit(nil, "roles.migrated", fmt.Sprintf("%d admin(s) became moderators: %s", len(names), strings.Join(names, ", "))); aerr != nil {
+			logger.Warnf("admin: could not write audit entry for roles.migrated: %v", aerr)
+		}
+	}
+	return len(names), err
 }
 
 // LastNotifiedUpdate returns the newest server release version the admins were already messaged about ("" if none).

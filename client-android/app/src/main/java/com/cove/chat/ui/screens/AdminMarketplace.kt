@@ -84,7 +84,7 @@ private fun ApiException.configProblem(): Pair<String, String>? {
 
 /** Server admin > Marketplace (mirrors client-web `MarketplacePanel`): ready-made bots from covechat.dev. */
 @Composable
-internal fun MarketplacePanel() {
+internal fun MarketplacePanel(canInstall: Boolean) {
     val api = CoveApp.instance.apiClient
     val c = CoveTheme.extendedColors
     val scope = rememberCoroutineScope()
@@ -100,7 +100,7 @@ internal fun MarketplacePanel() {
     Text(adm("admin.marketplace.description"), color = c.textMuted, style = CoveType.label)
     Spacer(Modifier.height(Spacing.lg))
     val uploadsOn by CoveApp.instance.serverFeatures.botUploads.collectAsState()
-    if (uploadsOn) {
+    if (uploadsOn && canInstall) {
         // Bots the admin uploads themselves are managed in the web app only; this just points there.
         AdminCard {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
@@ -116,6 +116,10 @@ internal fun MarketplacePanel() {
                 )
             }
         }
+        Spacer(Modifier.height(Spacing.md))
+    }
+    if (!canInstall) {
+        AdminCard { Text(adm("admin.marketplace.admin_only"), color = c.textMuted, style = CoveType.label) }
         Spacer(Modifier.height(Spacing.md))
     }
     list.Await { data ->
@@ -178,7 +182,7 @@ internal fun MarketplacePanel() {
             // A fresh form for another bot and after the saved config or version changed (saving, updating).
             androidx.compose.runtime.key(item.id, mine?.botId, mine?.version, mine?.config) {
                 MarketDetail(
-                    item = item, mine = mine, updateAvailable = ref?.updateAvailable == true, language = language,
+                    item = item, mine = mine, canInstall = canInstall, updateAvailable = ref?.updateAvailable == true, language = language,
                     onDone = { list.reload(); installed.reload() },
                     onClose = { openId = null }
                 )
@@ -254,6 +258,7 @@ private fun MarketCard(item: MarketItem, language: String, onOpen: () -> Unit) {
 private fun MarketDetail(
     item: MarketItem,
     mine: MarketInstalled?,
+    canInstall: Boolean,
     updateAvailable: Boolean,
     language: String,
     onDone: () -> Unit,
@@ -304,11 +309,13 @@ private fun MarketDetail(
     CoveDialog(
         onDismiss = onClose, title = text.name, size = DialogSize.Lg,
         footer = {
-            if (mine != null) {
+            if (canInstall && mine != null) {
                 CoveButton(adm("admin.marketplace.remove"), { confirmRemove = true }, variant = ButtonVariant.Ghost, size = ButtonSize.Sm, enabled = !busy)
             }
             CoveButton("Close", onClose, variant = ButtonVariant.Outline, size = ButtonSize.Sm)
-            if (mine != null) {
+            if (!canInstall) {
+                // Read-only for moderators: no install, update, save or remove.
+            } else if (mine != null) {
                 if (updateAvailable) {
                     CoveButton(
                         adm("admin.marketplace.update_to", "version" to mine.latestVersion.ifEmpty { item.version }),
@@ -358,12 +365,12 @@ private fun MarketDetail(
             Text(adm("admin.marketplace.settings"), color = c.textPrimary, style = CoveType.body, fontWeight = FontWeight.SemiBold)
             if (fields.isEmpty()) Text(adm("admin.marketplace.no_settings"), color = c.textMuted, style = CoveType.label)
             fields.forEach { f ->
-                MarketFieldEditor(f, tr, draft[f.key].orEmpty(), channels, !busy, problem?.takeIf { it.first == f.key }?.second) {
+                MarketFieldEditor(f, tr, draft[f.key].orEmpty(), channels, !busy && canInstall, problem?.takeIf { it.first == f.key }?.second) {
                     draft[f.key] = it
                     if (problem?.first == f.key) problem = null
                 }
             }
-            Text(
+            if (canInstall) Text(
                 adm(if (mine != null) "admin.marketplace.add_to_chat_hint" else "admin.marketplace.after_install_hint"),
                 color = c.textMuted, style = CoveType.caption, fontWeight = FontWeight.Normal
             )

@@ -30,14 +30,14 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "**Access:** Server Admin.",
+                "description": "**Access:** Server Moderator, Admin or Owner.",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "admin"
                 ],
-                "summary": "List admins",
+                "summary": "List the server team (moderators, admins and the owner)",
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -67,7 +67,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "**Access:** Server Owner, with their password.",
+                "description": "The owner can make admins and moderators. An admin can only make moderators, and cannot change an admin\nor the owner. Needs the caller's password. The affected user's apps get a ` + "`" + `server_role_changed` + "`" + ` event.\n**Access:** Server Admin or Owner, with their password.",
                 "consumes": [
                     "application/json"
                 ],
@@ -77,7 +77,7 @@ const docTemplate = `{
                 "tags": [
                     "admin"
                 ],
-                "summary": "Give an account admin access",
+                "summary": "Give an account a server role (admin or moderator)",
                 "parameters": [
                     {
                         "type": "string",
@@ -87,12 +87,12 @@ const docTemplate = `{
                         "required": true
                     },
                     {
-                        "description": "Owner password",
+                        "description": "Role and the caller's password",
                         "name": "body",
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/internal_api.PasswordRequest"
+                            "$ref": "#/definitions/internal_api.GrantRoleRequest"
                         }
                     }
                 ],
@@ -135,7 +135,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "**Access:** Server Owner, with their password.",
+                "description": "The owner can remove admins and moderators; an admin can only remove moderators.\n**Access:** Server Admin or Owner, with their password.",
                 "consumes": [
                     "application/json"
                 ],
@@ -145,7 +145,7 @@ const docTemplate = `{
                 "tags": [
                     "admin"
                 ],
-                "summary": "Remove an account's admin access",
+                "summary": "Remove an account's admin or moderator role",
                 "parameters": [
                     {
                         "type": "string",
@@ -155,7 +155,7 @@ const docTemplate = `{
                         "required": true
                     },
                     {
-                        "description": "Owner password",
+                        "description": "The caller's password",
                         "name": "body",
                         "in": "body",
                         "required": true,
@@ -428,7 +428,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "Multipart upload: ` + "`" + `file` + "`" + ` (the .covebot) and ` + "`" + `approval` + "`" + ` (JSON: ` + "`" + `package_sha256` + "`" + `, ` + "`" + `permissions` + "`" + ` exactly as\nrequested, ` + "`" + `settings` + "`" + `, ` + "`" + `channels` + "`" + `, ` + "`" + `username` + "`" + `). Creates the bot account (owned by the caller), stores the\npackage, seals the settings and adds the bot to the chosen group chats. A package with code needs the\nserver owner and ` + "`" + `bots.uploads.code_enabled` + "`" + `. 201 with the new bot.\n**Access:** Server Admin (rules only) or Owner (code).",
+                "description": "Multipart upload: ` + "`" + `file` + "`" + ` (the .covebot) and ` + "`" + `approval` + "`" + ` (JSON: ` + "`" + `package_sha256` + "`" + `, ` + "`" + `permissions` + "`" + ` exactly as\nrequested, ` + "`" + `settings` + "`" + `, ` + "`" + `channels` + "`" + `, ` + "`" + `username` + "`" + `). Creates the bot account (owned by the caller), stores the\npackage, seals the settings and adds the bot to the chosen group chats. A package with code needs the\nserver owner and ` + "`" + `bots.uploads.code_enabled` + "`" + `. 201 with the new bot.\n**Access:** Server Admin or Owner (code bots also need the caller's password).",
                 "consumes": [
                     "multipart/form-data"
                 ],
@@ -641,7 +641,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "Switching a bot off, and removing it, is allowed to every server admin. Switching a code bot on and\nchanging its settings need the owner.\n**Access:** Server Admin; Owner for code bots.",
+                "description": "Switching a bot off is allowed to every server moderator. Switching it on and changing its settings\nneed an admin or the owner (and, for a code bot, their password).\n**Access:** Server Moderator to switch off; Server Admin for everything else.",
                 "consumes": [
                     "application/json"
                 ],
@@ -739,7 +739,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "Multipart upload: ` + "`" + `file` + "`" + ` (a package with the same id and a higher version) and ` + "`" + `approval` + "`" + ` (JSON). When\nthe new version asks for permissions the approved set does not cover, the request is refused with 409\n` + "`" + `bot_package_permissions_changed` + "`" + ` and the difference in ` + "`" + `details` + "`" + `; send it again with ` + "`" + `permissions` + "`" + ` set to\nexactly what the package asks for to approve it. Settings keep their values; new required settings need\na value in ` + "`" + `settings` + "`" + `. The code, the avatar and the commands are replaced.\n**Access:** Server Admin (rules only) or Owner (code).",
+                "description": "Multipart upload: ` + "`" + `file` + "`" + ` (a package with the same id and a higher version) and ` + "`" + `approval` + "`" + ` (JSON). When\nthe new version asks for permissions the approved set does not cover, the request is refused with 409\n` + "`" + `bot_package_permissions_changed` + "`" + ` and the difference in ` + "`" + `details` + "`" + `; send it again with ` + "`" + `permissions` + "`" + ` set to\nexactly what the package asks for to approve it. Settings keep their values; new required settings need\na value in ` + "`" + `settings` + "`" + `. The code, the avatar and the commands are replaced.\n**Access:** Server Admin or Owner (code bots also need the caller's password).",
                 "consumes": [
                     "multipart/form-data"
                 ],
@@ -11928,7 +11928,7 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "blocked": {
-                    "description": "Blocked says why the caller cannot install it: owner_required, code_disabled, limit_reached.",
+                    "description": "Blocked says why the caller cannot install it: admin_required, code_disabled, limit_reached.",
                     "type": "string"
                 },
                 "checksummed": {
@@ -12122,6 +12122,10 @@ const docTemplate = `{
         "internal_api.BotPackagePolicy": {
             "type": "object",
             "properties": {
+                "can_install": {
+                    "description": "CanInstall is true for admins and the owner; moderators see the list read-only.",
+                    "type": "boolean"
+                },
                 "can_install_code": {
                     "type": "boolean"
                 },
@@ -13558,6 +13562,17 @@ const docTemplate = `{
                 "width": {
                     "description": "Width and Height are the full rendition's size in pixels (0 = unknown).",
                     "type": "integer"
+                }
+            }
+        },
+        "internal_api.GrantRoleRequest": {
+            "type": "object",
+            "properties": {
+                "password": {
+                    "type": "string"
+                },
+                "role": {
+                    "type": "string"
                 }
             }
         },

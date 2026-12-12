@@ -4,6 +4,8 @@ import { toast } from 'sonner';
 import { IconLoader, IconRefresh } from '@cove-suite/icons';
 
 import { EmptyState, SearchField, Badge, Button, NativeSelect } from '@cove-suite/ui';
+import { useAuthStore } from '@/store/store';
+import { canInstallBots } from '../lib/roles';
 import { useMarketplaceInstalled, useMarketplaceList, useRefreshMarketplace } from '../api/use-marketplace';
 import type { MarketplaceItem } from '../types/marketplace.types';
 import { adminErrorMessage } from '../utils/admin-errors';
@@ -68,6 +70,7 @@ export function MarketplacePanel() {
 	const list = useMarketplaceList();
 	const installed = useMarketplaceInstalled();
 	const refresh = useRefreshMarketplace();
+	const canInstall = canInstallBots(useAuthStore((s) => s.user?.server_role));
 	const [query, setQuery] = useState('');
 	const [category, setCategory] = useState('all');
 	const [openId, setOpenId] = useState<string | null>(null);
@@ -122,7 +125,7 @@ export function MarketplacePanel() {
 						</option>
 					))}
 				</NativeSelect>
-				<Button
+				{canInstall && <Button
 					variant="outline"
 					size="icon"
 					aria-label={t('admin.marketplace.refresh')}
@@ -131,7 +134,7 @@ export function MarketplacePanel() {
 					onClick={() => refresh.mutateAsync().catch((err) => toast.error(adminErrorMessage(t, err)))}
 				>
 					{refresh.isPending ? <IconLoader className="animate-spin" /> : <IconRefresh />}
-				</Button>
+				</Button>}
 			</div>
 
 			{items.length === 0 ? (

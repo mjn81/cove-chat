@@ -6,6 +6,7 @@ import { IconLoader } from '@cove-suite/icons';
 import { Button, Input, Switch, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@cove-suite/ui';
 import { SettingRow } from '@/components/setting-row';
 import { useAuthStore } from '@/store/store';
+import { BOT_SETTINGS_PREFIX, canInstallBots, isOwnerRole } from '../lib/roles';
 import { useAdminConfig, useUpdateAdminConfig } from '../api/use-admin';
 import { adminErrorMessage } from '../utils/admin-errors';
 import type { ConfigSetting, ConfigValue } from '../types/admin.types';
@@ -114,6 +115,8 @@ function DomainsInput({
 	);
 }
 
+const isBotSetting = (key: string) => key.startsWith(BOT_SETTINGS_PREFIX);
+
 /**
  * Schema-driven editor for config.toml. The server decides which keys exist
  * and which need the owner; this panel never invents a setting.
@@ -166,6 +169,7 @@ export function ConfigPanel() {
 									description={[
 										t(`admin.config.hint_${s.key.replace('.', '_')}`, { defaultValue: '' }),
 										s.owner_only ? t('admin.config.owner_only') : '',
+										isBotSetting(s.key) && !canInstallBots(role) ? t('admin.config.admins_only') : '',
 										s.restart_required ? t('admin.config.needs_restart') : '',
 									]
 										.filter(Boolean)
@@ -174,7 +178,7 @@ export function ConfigPanel() {
 									<SettingControl
 										setting={s}
 										value={s.key in draft ? draft[s.key] : s.value}
-										disabled={s.owner_only && role !== 'owner'}
+										disabled={(s.owner_only && !isOwnerRole(role)) || (isBotSetting(s.key) && !canInstallBots(role))}
 										onChange={(v) => setDraft((d) => ({ ...d, [s.key]: v }))}
 									/>
 								</SettingRow>

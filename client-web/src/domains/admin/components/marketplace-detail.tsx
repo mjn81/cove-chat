@@ -6,6 +6,8 @@ import { IconLoader } from '@cove-suite/icons';
 import { ConfirmModal } from '@/components/ConfirmModal';
 import { ModalShell } from '@/components/modal-shell';
 import { Badge, Button } from '@cove-suite/ui';
+import { useAuthStore } from '@/store/store';
+import { canInstallBots } from '../lib/roles';
 import {
 	useMarketplaceConfigure,
 	useMarketplaceInstall,
@@ -53,6 +55,8 @@ interface BodyProps {
 
 function DetailBody({ item, mine, updateAvailable, onClose }: BodyProps) {
 	const { t, i18n } = useTranslation();
+	// Moderators see the catalog and what is installed, but only admins and the owner change it.
+	const canInstall = canInstallBots(useAuthStore((s) => s.user?.server_role));
 	const install = useMarketplaceInstall();
 	const configure = useMarketplaceConfigure();
 	const update = useMarketplaceUpdate();
@@ -128,7 +132,7 @@ function DetailBody({ item, mine, updateAvailable, onClose }: BodyProps) {
 
 	const footer = (
 		<>
-			{mine && (
+			{canInstall && mine && (
 				<Button variant="ghost" className="me-auto text-destructive" disabled={busy} onClick={() => setConfirmRemove(true)}>
 					{t('admin.marketplace.remove')}
 				</Button>
@@ -136,7 +140,7 @@ function DetailBody({ item, mine, updateAvailable, onClose }: BodyProps) {
 			<Button variant="outline" onClick={onClose}>
 				{t('common.close')}
 			</Button>
-			{mine ? (
+			{!canInstall ? null : mine ? (
 				<>
 					{updateAvailable && (
 						<Button disabled={busy || needsServer} onClick={doUpdate}>
@@ -169,6 +173,7 @@ function DetailBody({ item, mine, updateAvailable, onClose }: BodyProps) {
 						{mine && <Badge>{t('admin.marketplace.installed_as', { username: mine.username })}</Badge>}
 						{updateAvailable && <Badge variant="outline">{t('admin.marketplace.update_available')}</Badge>}
 					</div>
+					{!canInstall && <p className="text-xs text-muted-foreground">{t('admin.bot_packages.blocked.admin_required')}</p>}
 					{needsServer && (
 						<p role="alert" className="rounded-lg bg-secondary px-3 py-2 text-sm text-foreground">
 							{t('admin.marketplace.needs_newer_server', { version: item.min_server_version })}
@@ -196,7 +201,7 @@ function DetailBody({ item, mine, updateAvailable, onClose }: BodyProps) {
 							fields={fields}
 							translation={translation}
 							draft={draft}
-							disabled={busy}
+							disabled={busy || !canInstall}
 							error={error}
 							onChange={(k, v) => {
 								setDraft((d) => ({ ...d, [k]: v }));
@@ -204,7 +209,7 @@ function DetailBody({ item, mine, updateAvailable, onClose }: BodyProps) {
 							}}
 						/>
 					</section>
-					<p className="text-xs text-muted-foreground">{mine ? t('admin.marketplace.add_to_chat_hint') : t('admin.marketplace.after_install_hint')}</p>
+					{canInstall && <p className="text-xs text-muted-foreground">{mine ? t('admin.marketplace.add_to_chat_hint') : t('admin.marketplace.after_install_hint')}</p>}
 				</div>
 			</ModalShell>
 			<ConfirmModal

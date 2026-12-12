@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { IconBell, IconBot, IconHardDrive, IconLogout, IconMic, IconPalette, IconServerCog, IconShield, IconSmile, IconUser, IconUsers } from '@cove-suite/icons';
 import { useAuthStore } from '@/store/store';
+import { isStaff } from '@/domains/admin/lib/roles';
 import { TabButton } from './TabButton';
 import type { SettingsTab } from './types';
 
@@ -107,8 +108,8 @@ export const Sidebar = ({ activeTab, setActiveTab, isMobile }: SidebarProps) => 
 					</div>
 				</div>
 
-				{/* Hidden for everyone without a server role; the API enforces it independently. */}
-				{serverRole && (
+				{/* Hidden for everyone without a staff role; the API enforces it independently. */}
+				{isStaff(serverRole) && (
 					<div>
 						<div className="text-[11px] font-bold text-muted-foreground uppercase px-3 mb-1.5 tracking-wider">
 							{t('admin.section')}

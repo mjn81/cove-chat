@@ -1012,7 +1012,7 @@
 			"overview": "Genel bakış",
 			"registration": "Kayıt",
 			"config": "Ayarlar",
-			"admins": "Yöneticiler",
+			"team": "Ekip",
 			"data": "Veri",
 			"notices": "Duyurular",
 			"emoji": "Emoji ve çıkartmalar",
@@ -1023,7 +1023,8 @@
 		},
 		"roles": {
 			"owner": "Sahip",
-			"admin": "Yönetici"
+			"admin": "Yönetici",
+			"moderator": "Moderatör"
 		},
 		"overview": {
 			"users": "Kullanıcılar",
@@ -1272,21 +1273,27 @@
 					"require_signature": "İmzalı katalog zorunlu olsun",
 					"public_key": "Katalog genel anahtarı (base64)"
 				}
-			}
+			},
+			"admins_only": "Yalnızca yöneticiler ve sahip"
 		},
-		"admins": {
-			"description": "Yöneticiler kayıt, davet ve ayarları yönetebilir. Yalnızca sahip yönetici ekleyebilir, yedek alabilir veya sunucuyu silebilir.",
+		"team": {
+			"description": "Ekip bu paneli açabilir. Moderatörler şikayetler, davetler ve günlük moderasyonla ilgilenir. Yöneticiler ayrıca bot kurabilir ve bot ayarlarını değiştirebilir. Yalnızca sahip yönetici ekleyebilir, yedek alabilir veya sunucuyu silebilir.",
 			"make_owner": "Sahip yap",
-			"remove": "Yöneticiyi kaldır",
-			"add": "Yönetici ekle",
+			"remove": "{{username}} ekipten çıkarılsın",
+			"role_of": "{{username}} rolü",
+			"role": "Rol",
+			"add": "Ekibe ekle",
 			"username_placeholder": "Kullanıcı adı",
-			"grant": "Yönetici yap",
-			"done_grant": "{{username}} artık bir yönetici",
-			"done_revoke": "{{username}} artık yönetici değil",
+			"grant": "Ekle",
+			"done_set_admin": "{{username}} artık bir yönetici",
+			"done_set_moderator": "{{username}} artık bir moderatör",
+			"done_revoke": "{{username}} artık ekipte değil",
 			"done_transfer": "{{username}} artık sahip",
-			"confirm_grant_title": "{{username}} yönetici yapılsın mı?",
-			"confirm_grant_description": "Bu paneli görebilecek ve kayıt, davet ve ayarları değiştirebilecekler.",
-			"confirm_revoke_title": "{{username}} yöneticilikten çıkarılsın mı?",
+			"confirm_set_admin_title": "{{username}} yönetici yapılsın mı?",
+			"confirm_set_admin_description": "Bu paneli görebilecek, kayıt, davet ve ayarları değiştirebilecek ve bot kurabilecekler.",
+			"confirm_set_moderator_title": "{{username}} moderatör yapılsın mı?",
+			"confirm_set_moderator_description": "Bu paneli görebilecek ve moderasyon yapabilecekler, ancak bot kuramaz veya bot ayarlarını değiştiremezler.",
+			"confirm_revoke_title": "{{username}} ekipten çıkarılsın mı?",
 			"confirm_revoke_description": "Bu panele erişimlerini hemen kaybederler.",
 			"confirm_transfer_title": "{{username}} sahip yapılsın mı?",
 			"confirm_transfer_description": "Siz normal bir yönetici olursunuz. Bunu yalnızca yeni sahip geri alabilir."
@@ -1383,7 +1390,6 @@
 			"marketplace_bot_managed": "Bu botu sunucunun kendisi çalıştırır, bu yüzden jetonu yoktur.",
 			"bot_uploads_disabled": "Yüklenen botlar bu sunucuda kapalı.",
 			"bot_code_disabled": "Kod içeren botlar bu sunucuda kapalı.",
-			"bot_code_owner_only": "Kod içeren botları yalnızca sunucu sahibi kurabilir veya değiştirebilir.",
 			"bot_code_unavailable": "Bu sunucu şu anda kod içeren botları çalıştıramıyor.",
 			"bot_package_failed": "Yüklenen botta bir şeyler ters gitti.",
 			"bot_package_bad_zip": "Bu dosya geçerli bir bot paketi değil.",
@@ -1412,7 +1418,10 @@
 			"bot_package_channel_invalid": "Seçilen sohbetlerden birine bot eklenemez.",
 			"bot_package_other_bot": "Bu paket başka bir bota ait.",
 			"bot_package_not_newer": "Bu sürüm kurulu olandan daha yeni değil.",
-			"bot_package_kind_changed": "Yeni sürüm botun türünü değiştiremez."
+			"bot_package_kind_changed": "Yeni sürüm botun türünü değiştiremez.",
+			"bot_install_admin_only": "Botları yalnızca sunucu yöneticileri kurabilir veya değiştirebilir. Bir yöneticiden ya da sunucu sahibinden isteyin.",
+			"admin_only_setting": "Bu ayarı yalnızca yöneticiler ve sahip değiştirebilir.",
+			"role_forbidden": "Bu rolü değiştirme izniniz yok."
 		},
 		"notices": {
 			"title": "Sunucu duyuruları",
@@ -1646,7 +1655,7 @@
 		},
 		"bot_packages": {
 			"unavailable": "Yüklenen botlar alınamadı.",
-			"description": "Kendi getirdiğiniz botlar, bir .covebot dosyası olarak. Bir paket hazır kurallar ya da bu sunucuda yalıtılmış bir ortamda çalışan kod içerebilir. Kuralları her yönetici ekleyebilir; kodu yalnızca sunucu sahibi ekleyebilir.",
+			"description": "Kendi getirdiğiniz botlar, bir .covebot dosyası olarak. Bir paket hazır kurallar ya da bu sunucuda yalıtılmış bir ortamda çalışan kod içerebilir. Yöneticiler ve sunucu sahibi bot ekleyebilir; moderatörler yalnızca görüntüleyebilir.",
 			"description_no_code": "Kendi getirdiğiniz botlar, bir .covebot dosyası olarak. Bu sunucu yalnızca kurallardan oluşan paketleri kabul eder; kod kapalı.",
 			"upload": "Bot yükle",
 			"disabled_title": "Yüklenen botlar kapalı",
@@ -1668,7 +1677,7 @@
 				"rules+wasm": "Kurallar ve kod"
 			},
 			"blocked": {
-				"owner_required": "Bu bot kod çalıştırır, bu yüzden onu yalnızca kod botu kurmaya izni olan biri kurabilir. Sunucu sahibinden yüklemesini isteyin.",
+				"admin_required": "Botları yalnızca sunucu yöneticileri kurabilir. Bir yöneticiden ya da sunucu sahibinden isteyin.",
 				"code_disabled": "Kod içeren botlar bu sunucuda kapalı.",
 				"limit_reached": "Bu sunucu izin verilen en çok yüklenen bota ulaştı."
 			},
@@ -1750,7 +1759,8 @@
 			"remove_title": "{{name}} kaldırılsın mı?",
 			"remove_message": "Bu, botu, sakladığı verileri, ayarlarını ve günlüğünü siler. Gönderdiği mesajlar sohbetlerde kalır.",
 			"add_to_chat_hint": "Botu başka bir sohbete eklemek için o sohbetin ayarlarını açın ve Botlar bölümünden ekleyin.",
-			"back": "Geri"
+			"back": "Geri",
+			"already_installed": "Zaten kurulu"
 		}
 	},
 	"devices": {
