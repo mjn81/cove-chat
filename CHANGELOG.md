@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.13.1](https://github.com/cove-suite/cove-chat/compare/v0.13.0...v0.13.1) (2026-12-12)
+
+
+### Features
+
+* find listed server bots in search, bot profiles, clickable names ([07cc0c0](https://github.com/cove-suite/cove-chat/commit/07cc0c09afd38de7f7452e6037f7dd56f8a948a9))
+* let members find listed server bots in search, open bot profiles and names for non-members ([1967c9e](https://github.com/cove-suite/cove-chat/commit/1967c9eb4fe42ea25957d67f79d819028b83b7be))
+
 ## [0.13.0](https://github.com/cove-suite/cove-chat/compare/v0.12.2...v0.13.0) (2026-12-12)
 
 
