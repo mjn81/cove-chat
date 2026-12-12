@@ -775,7 +775,14 @@ func (h *Handler) InteractionCallback(w http.ResponseWriter, r *http.Request) {
 		}
 		msg, fail = h.editBotMessage(ch, u, in.MessageID, body.Text, body.Buttons)
 	} else {
-		msg, fail = h.sendBotMessage(ch, u, body.Text, body.Buttons, "")
+		// The answer to a slash command replies to the chat line that shows it (unless that line was deleted).
+		replyTo := ""
+		if in.InvocationID != "" {
+			if m, gerr := h.Store.GetMessage(ch.ID, in.InvocationID); gerr == nil && m.ChannelID == ch.ID {
+				replyTo = in.InvocationID
+			}
+		}
+		msg, fail = h.sendBotMessage(ch, u, body.Text, body.Buttons, replyTo)
 	}
 	if fail != nil {
 		fail.write(w)

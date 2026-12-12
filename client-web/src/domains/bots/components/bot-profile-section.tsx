@@ -7,6 +7,7 @@ import { ActionLine, InfoLine } from '@/components/profile-lines';
 import { useBotProfile } from '../hooks/use-bots';
 import type { BotCard } from '../types/bots.types';
 import { useAdministeredGroups } from '../hooks/use-administered-groups';
+import { CommandList } from './command-list';
 import { AddBotToChatDialog } from './add-bot-to-chat-dialog';
 
 interface Props {
@@ -50,16 +51,7 @@ export function BotProfileSection({ botId, onCard }: Props) {
 						{card.version && <InfoLine label={t('bots.profile.version')}>{card.version}</InfoLine>}
 						{card.commands.length > 0 && (
 							<InfoLine label={t('bots.profile.commands')}>
-								<ul className="space-y-1" data-testid="bot-profile-commands">
-									{card.commands.map((c) => (
-										<li key={c.name}>
-											<span dir="ltr" className="font-mono">
-												/{c.name}
-											</span>
-											{c.description && <span className="text-muted-foreground"> - {c.description}</span>}
-										</li>
-									))}
-								</ul>
+								<CommandList commands={card.commands} testId="bot-profile-commands" />
 							</InfoLine>
 						)}
 					</div>

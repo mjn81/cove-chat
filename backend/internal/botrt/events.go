@@ -121,6 +121,10 @@ func (t *translator) translate(eventType string, payload json.RawMessage) ([]byt
 		args, _ := d.Options["args"].(string)
 		ev.Type, ev.ChannelID, ev.User = "command", in.ChannelID, &in.User
 		ev.Command = &guestCommand{Name: d.Name, Args: strings.TrimSpace(args), Options: d.Options}
+		if in.InvocationID != "" {
+			// Like a typed command: the message that shows it, so the bot can reply to it.
+			ev.Message = &guestMessage{ID: in.InvocationID, Text: "/" + d.Name + " " + strings.TrimSpace(args)}
+		}
 	case bots.EventMemberJoin:
 		var m bots.MemberEvent
 		if json.Unmarshal(payload, &m) != nil || m.User.IsBot || !t.events[botpkg.EventMemberJoin] {

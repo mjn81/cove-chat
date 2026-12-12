@@ -11415,6 +11415,10 @@ const docTemplate = `{
                 "required": {
                     "type": "boolean"
                 },
+                "sensitive": {
+                    "description": "Sensitive hides the value from the chat line that shows the command (\"•••\"); the bot still receives it.",
+                    "type": "boolean"
+                },
                 "type": {
                     "type": "string"
                 }

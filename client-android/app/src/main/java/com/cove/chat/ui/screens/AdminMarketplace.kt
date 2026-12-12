@@ -360,9 +360,7 @@ private fun MarketDetail(
             Text(text.long, color = c.textPrimary, style = CoveType.body, fontWeight = FontWeight.Normal)
             if (item.commands.isNotEmpty()) {
                 Text(adm("admin.marketplace.commands"), color = c.textPrimary, style = CoveType.body, fontWeight = FontWeight.SemiBold)
-                item.commands.forEach {
-                    Text("/${it.name}" + if (it.description.isNotEmpty()) " - ${it.description}" else "", color = c.textMuted, style = CoveType.label, fontWeight = FontWeight.Normal)
-                }
+                BotCommandRows(item.commands.map { it.name to it.description })
             }
             CoveSwitchRow(
                 "Anyone on this server can find and message this bot", listed,

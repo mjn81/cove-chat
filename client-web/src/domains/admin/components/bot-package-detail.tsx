@@ -24,6 +24,7 @@ import { BotPackagePermissions } from './bot-package-permissions';
 import { BotPackageUpload } from './bot-package-upload';
 import { MarketplaceConfigForm } from './marketplace-config-form';
 import { StepUpDialog } from './step-up-dialog';
+import { CommandList } from '@/domains/bots/components/command-list';
 
 interface Props {
 	item: BotPackageItem | null;
@@ -184,14 +185,7 @@ function Body({ item, policy, canInstall, onClose }: Required<Omit<Props, 'item'
 					{item.commands.length > 0 && (
 						<section className="space-y-1">
 							<h3 className="text-sm font-semibold text-foreground">{t('admin.marketplace.commands')}</h3>
-							<ul className="space-y-0.5 text-sm text-muted-foreground">
-								{item.commands.map((c) => (
-									<li key={c.name}>
-										<span dir="ltr" className="font-mono text-foreground">/{c.name}</span>
-										{c.description ? ` - ${c.description}` : ''}
-									</li>
-								))}
-							</ul>
+							<CommandList commands={item.commands} />
 						</section>
 					)}
 

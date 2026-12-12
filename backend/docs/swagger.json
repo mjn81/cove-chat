@@ -3323,7 +3323,7 @@
                         "BearerAuth": []
                     }
                 ],
-                "description": "Paged list of public, enabled bots that channel admins can install, optionally filtered by `q`\n(substring of the name or description).\n**Access:** Authenticated.",
+                "description": "Paged list of the enabled bots every member can find (public ones and ones an admin listed), plus the caller's own, optionally filtered by `q`\n(substring of the name or description).\n**Access:** Authenticated.",
                 "produces": [
                     "application/json"
                 ],
@@ -11407,6 +11407,10 @@
                     "type": "string"
                 },
                 "required": {
+                    "type": "boolean"
+                },
+                "sensitive": {
+                    "description": "Sensitive hides the value from the chat line that shows the command (\"•••\"); the bot still receives it.",
                     "type": "boolean"
                 },
                 "type": {

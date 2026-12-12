@@ -249,7 +249,7 @@ func (e *Engine) onInteraction(in *models.MarketplaceInstall, def *Definition, e
 	args, _ := data.Options["args"].(string)
 	for i := range def.Commands {
 		if def.Commands[i].Name == data.Name {
-			e.runCommand(in, def, &def.Commands[i], ev.ChannelID, ev.User.Username, strings.TrimSpace(args), "")
+			e.runCommand(in, def, &def.Commands[i], ev.ChannelID, ev.User.Username, strings.TrimSpace(args), ev.InvocationID)
 			return
 		}
 	}
