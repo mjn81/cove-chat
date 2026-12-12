@@ -17,7 +17,7 @@ media3 = "1.5.1"
 camerax = "1.7.0"
 concentus = "1.0.2"
 unifiedpush = "3.3.6"
-kitIcons = "icons-v0.4.0"
+kitIcons = "icons-v0.6.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
