@@ -766,7 +766,7 @@ definitions:
       avatar_url:
         type: string
       blocked:
-        description: 'Blocked says why the caller cannot install it: owner_required,
+        description: 'Blocked says why the caller cannot install it: admin_required,
           code_disabled, limit_reached.'
         type: string
       checksummed:
@@ -898,6 +898,10 @@ definitions:
     type: object
   internal_api.BotPackagePolicy:
     properties:
+      can_install:
+        description: CanInstall is true for admins and the owner; moderators see the
+          list read-only.
+        type: boolean
       can_install_code:
         type: boolean
       code_enabled:
@@ -1942,6 +1946,13 @@ definitions:
         description: Width and Height are the full rendition's size in pixels (0 =
           unknown).
         type: integer
+    type: object
+  internal_api.GrantRoleRequest:
+    properties:
+      password:
+        type: string
+      role:
+        type: string
     type: object
   internal_api.InstallBotRequest:
     properties:
@@ -3509,7 +3520,7 @@ info:
 paths:
   /api/admin/admins:
     get:
-      description: '**Access:** Server Admin.'
+      description: '**Access:** Server Moderator, Admin or Owner.'
       produces:
       - application/json
       responses:
@@ -3527,21 +3538,23 @@ paths:
             $ref: '#/definitions/internal_api.ErrorResponse'
       security:
       - BearerAuth: []
-      summary: List admins
+      summary: List the server team (moderators, admins and the owner)
       tags:
       - admin
   /api/admin/admins/{username}:
     delete:
       consumes:
       - application/json
-      description: '**Access:** Server Owner, with their password.'
+      description: |-
+        The owner can remove admins and moderators; an admin can only remove moderators.
+        **Access:** Server Admin or Owner, with their password.
       parameters:
       - description: Username
         in: path
         name: username
         required: true
         type: string
-      - description: Owner password
+      - description: The caller's password
         in: body
         name: body
         required: true
@@ -3572,25 +3585,28 @@ paths:
             $ref: '#/definitions/internal_api.ErrorResponse'
       security:
       - BearerAuth: []
-      summary: Remove an account's admin access
+      summary: Remove an account's admin or moderator role
       tags:
       - admin
     put:
       consumes:
       - application/json
-      description: '**Access:** Server Owner, with their password.'
+      description: |-
+        The owner can make admins and moderators. An admin can only make moderators, and cannot change an admin
+        or the owner. Needs the caller's password. The affected user's apps get a `server_role_changed` event.
+        **Access:** Server Admin or Owner, with their password.
       parameters:
       - description: Username
         in: path
         name: username
         required: true
         type: string
-      - description: Owner password
+      - description: Role and the caller's password
         in: body
         name: body
         required: true
         schema:
-          $ref: '#/definitions/internal_api.PasswordRequest'
+          $ref: '#/definitions/internal_api.GrantRoleRequest'
       produces:
       - application/json
       responses:
@@ -3616,7 +3632,7 @@ paths:
             $ref: '#/definitions/internal_api.ErrorResponse'
       security:
       - BearerAuth: []
-      summary: Give an account admin access
+      summary: Give an account a server role (admin or moderator)
       tags:
       - admin
   /api/admin/audit:
@@ -3779,7 +3795,7 @@ paths:
         requested, `settings`, `channels`, `username`). Creates the bot account (owned by the caller), stores the
         package, seals the settings and adds the bot to the chosen group chats. A package with code needs the
         server owner and `bots.uploads.code_enabled`. 201 with the new bot.
-        **Access:** Server Admin (rules only) or Owner (code).
+        **Access:** Server Admin or Owner (code bots also need the caller's password).
       parameters:
       - description: The .covebot file
         in: formData
@@ -3871,9 +3887,9 @@ paths:
       consumes:
       - application/json
       description: |-
-        Switching a bot off, and removing it, is allowed to every server admin. Switching a code bot on and
-        changing its settings need the owner.
-        **Access:** Server Admin; Owner for code bots.
+        Switching a bot off is allowed to every server moderator. Switching it on and changing its settings
+        need an admin or the owner (and, for a code bot, their password).
+        **Access:** Server Moderator to switch off; Server Admin for everything else.
       parameters:
       - description: Bot ID
         in: path
@@ -3944,7 +3960,7 @@ paths:
         `bot_package_permissions_changed` and the difference in `details`; send it again with `permissions` set to
         exactly what the package asks for to approve it. Settings keep their values; new required settings need
         a value in `settings`. The code, the avatar and the commands are replaced.
-        **Access:** Server Admin (rules only) or Owner (code).
+        **Access:** Server Admin or Owner (code bots also need the caller's password).
       parameters:
       - description: Bot ID
         in: path
