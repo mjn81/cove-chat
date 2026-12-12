@@ -109,4 +109,5 @@ capability, and older servers are unaffected. Pure logic is unit tested (`BotLog
 
 The glass style uses theme tokens only (translucent background, accent or primary or error tint, hairline border); Compose has no cheap
 backdrop blur, so it is translucency without blur, which is also the web fallback. Not verified on a device or emulator.
+Bot discovery: listed bots show up in the search dialog's people results with the BOT tag and verified badge (`BotDiscovery.kt`, `BotProfile.kt`); a result opens the bot profile (Message, and Add to a chat for chat admins when `can_add_to_chat`), tapping a sender name or @mention opens the profile even outside the chat (`/api/users/lookup`, federation lookup for `name@domain`), `bot_listed` reloads an open profile, and the marketplace install and detail have the "Anyone on this server can find and message this bot" switch. Uploaded `.covebot` management stays web only.
 Not done: per-option pickers for command options (typed text only), ephemeral replies, and the gateway `subscribe` event (not in v1).

@@ -64,8 +64,18 @@ A bot cannot touch files, environment variables or the network on its own. It ca
 
 Cove chats are encrypted on the server and the server holds the keys, as it does for every other bot. An uploaded bot sees messages the same way an API bot does.
 
+## Who can find the bot
+
+Every installed bot is **listed** by default. A listed bot can be found by every member of the server (in search), and any member can open its profile and message it in a direct chat. The review window has a switch for this, **Anyone on this server can find and message this bot**, which is on by default. Switch it off if the bot should stay private.
+
+- The owner and admins can change it later in the bot's detail page. Moderators can only see it.
+- Bots installed before this setting existed stay unlisted until an admin switches them on, which takes one click. Nothing else changes for them.
+- Listing does not let channel admins add the bot to a chat. That still follows the usual rules: the bot's owner or a server admin, or a public bot.
+- A disabled bot is never listed or messageable. Members see an unlisted bot as "not found".
+- Listing and unlisting are written to the audit log (`bot.list` and `bot.unlist`), and connected apps update at once.
+
 ## The audit log
 
-Installing, updating, changing settings of, switching and removing an uploaded bot are written to the [audit log](/docs/administration/audit-and-retention/).
+Installing, updating, changing settings of, switching, listing and removing an uploaded bot are written to the [audit log](/docs/administration/audit-and-retention/).
 
 Android does not manage uploaded bots yet; use the web app.

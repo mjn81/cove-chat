@@ -48,6 +48,8 @@ interface BotBadgeProps {
 	onParentClick?: () => void;
 	/** An official bot: the verified badge goes right before the BOT tag. */
 	verified?: boolean;
+	/** Makes the BOT tag itself a link (to this account's profile). */
+	onClick?: () => void;
 	/** Leaves the "via @parent" label out; the caller shows it with {@link BotVia} somewhere else (narrow lists). */
 	hideVia?: boolean;
 }
@@ -56,18 +58,27 @@ interface BotBadgeProps {
  * The BOT badge shown next to every bot name (messages, members, profile). Flat on purpose: only bot message
  * buttons and the action menu use the glass style. A sub-bot also gets "via @parent".
  */
-export function BotBadge({ className, parent, onParentClick, verified, hideVia }: BotBadgeProps) {
+export function BotBadge({ className, parent, onParentClick, verified, hideVia, onClick }: BotBadgeProps) {
 	const { t } = useTranslation();
 	const showVia = Boolean(parent) && !hideVia;
-	const tag = (
-		<span
-			className={cn(
-				'inline-flex shrink-0 select-none items-center rounded-sm bg-primary px-1.5 text-[10px] font-bold uppercase leading-4 tracking-wide text-primary-foreground',
-				!verified && !showVia && className,
-			)}
+	const tagClass = cn(
+		'inline-flex shrink-0 select-none items-center rounded-sm bg-primary px-1.5 text-[10px] font-bold uppercase leading-4 tracking-wide text-primary-foreground',
+		onClick && 'cursor-pointer hover:opacity-90',
+		!verified && !showVia && className,
+	);
+	const tag = onClick ? (
+		<button
+			type="button"
+			onClick={(e) => {
+				e.stopPropagation();
+				onClick();
+			}}
+			className={tagClass}
 		>
 			{t('bots.badge')}
-		</span>
+		</button>
+	) : (
+		<span className={tagClass}>{t('bots.badge')}</span>
 	);
 	const badge = verified ? (
 		<span className={cn('inline-flex shrink-0 items-center gap-1', !showVia && className)}>

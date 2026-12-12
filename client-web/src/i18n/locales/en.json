@@ -708,7 +708,9 @@
 		"search_short": "Search",
 		"call_short": "Call",
 		"mute_short": "Mute",
-		"unmute_short": "Unmute"
+		"unmute_short": "Unmute",
+		"not_found_title": "Profile not found",
+		"not_found": "We couldn't find anyone with this name."
 	},
 	"window": {
 		"minimize": "Minimize",
@@ -1761,6 +1763,14 @@
 			"add_to_chat_hint": "To put the bot in another chat, open that chat's settings and add it under Bots.",
 			"back": "Back",
 			"already_installed": "Already installed"
+		},
+		"bot_listing": {
+			"switch": "Anyone on this server can find and message this bot",
+			"on_hint": "Members find it in search.",
+			"off_hint": "Members cannot find this bot. Turn this on to make it searchable.",
+			"listed_toast": "The bot is listed.",
+			"unlisted_toast": "The bot is no longer listed.",
+			"failed": "Couldn't change the listing."
 		}
 	},
 	"devices": {
@@ -2122,7 +2132,8 @@
 		"slow_mode_group_only": "Slow mode is only for group channels.",
 		"draft_invalid": "The draft isn't valid.",
 		"draft_limit_reached": "You already have drafts in 200 chats. Send or delete some.",
-		"drafts_failed": "Couldn't save the draft."
+		"drafts_failed": "Couldn't save the draft.",
+		"bot_listing_server_only": "Only bots installed by a server admin can be listed or unlisted."
 	},
 	"drafts": {
 		"prefix": "Draft:"
@@ -2858,8 +2869,8 @@
 			"open_link": "Opens a link"
 		},
 		"explore": {
-			"title": "Public bots",
-			"empty": "No public bots found.",
+			"title": "Bots",
+			"empty": "No bots found.",
 			"no_description": "No description",
 			"commands": "{{count}} commands",
 			"commands_one": "{{count}} command",
@@ -2879,7 +2890,20 @@
 			"blocked": "{{bot}} blocked"
 		},
 		"marketplace_tag": "Marketplace",
-		"marketplace_title": "Installed from the Bot Marketplace (version {{version}})"
+		"marketplace_title": "Installed from the Bot Marketplace (version {{version}})",
+		"profile": {
+			"about": "About this bot",
+			"description": "Description",
+			"author": "Author",
+			"added_by": "Added by",
+			"version": "Version",
+			"commands": "Commands",
+			"use": "Use this bot",
+			"add_to_chat": "Add to a chat",
+			"add_to_chat_title": "Add {{bot}} to a chat",
+			"added_toast": "{{bot}} was added to {{chat}}.",
+			"no_groups": "You are not an admin of any group chat."
+		}
 	},
 	"federation": {
 		"shared_badge": "Shared with {{count}} servers",

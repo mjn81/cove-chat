@@ -64,8 +64,18 @@ Bot kendi başına dosyalara, ortam değişkenlerine veya ağa erişemez. Yalnı
 
 Cove sohbetleri sunucuda şifrelenir ve anahtarları, diğer tüm botlarda olduğu gibi sunucu tutar. Yüklenen bot mesajları bir API botuyla aynı şekilde görür.
 
+## Botu kimler bulabilir
+
+Kurulan her bot varsayılan olarak **listelenir**. Listelenen botu sunucunun her üyesi (aramada) bulabilir, profilini açabilir ve doğrudan sohbette ona mesaj yazabilir. İnceleme penceresinde bunun için "Anyone on this server can find and message this bot" (Bu sunucudaki herkes bu botu bulabilir ve ona mesaj yazabilir) anahtarı vardır ve varsayılan olarak açıktır. Bot gizli kalacaksa kapatın.
+
+- Sahip ve yöneticiler bunu sonradan botun ayrıntı sayfasından değiştirebilir. Moderatörler yalnızca görebilir.
+- Bu ayar gelmeden önce kurulan botlar, bir yönetici tek tıkla açana kadar listelenmez. Bunun dışında onlar için hiçbir şey değişmez.
+- Listelenmek, kanal yöneticilerinin botu bir sohbete eklemesine izin vermez. Bu hâlâ olağan kurallara bağlıdır: botun sahibi veya bir sunucu yöneticisi, ya da herkese açık bir bot.
+- Kapalı bot hiçbir zaman listelenmez ve ona mesaj yazılamaz. Üyeler listelenmemiş botu "bulunamadı" olarak görür.
+- Listeleme ve listeden çıkarma denetim günlüğüne yazılır (`bot.list` ve `bot.unlist`) ve bağlı uygulamalar hemen güncellenir.
+
 ## Denetim günlüğü
 
-Yüklenen botun kurulması, güncellenmesi, ayarlarının değişmesi, açılıp kapatılması ve kaldırılması [denetim günlüğüne](/tr/docs/administration/audit-and-retention/) yazılır.
+Yüklenen botun kurulması, güncellenmesi, ayarlarının değişmesi, açılıp kapatılması, listelenmesi ve kaldırılması [denetim günlüğüne](/tr/docs/administration/audit-and-retention/) yazılır.
 
 Android henüz yüklenen botları yönetmiyor; web uygulamasını kullanın.

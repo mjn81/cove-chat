@@ -93,6 +93,10 @@ class WebSocketManager(private val prefs: PreferencesManager) {
     private val _pinsFlow = MutableSharedFlow<com.cove.chat.data.model.PinsUpdate>(extraBufferCapacity = 16)
     val pinsFlow: SharedFlow<com.cove.chat.data.model.PinsUpdate> = _pinsFlow.asSharedFlow()
 
+    /** `bot_listed`: an admin listed or unlisted a server bot; bot lists and profiles reload. */
+    private val _botListedFlow = MutableSharedFlow<com.cove.chat.bots.BotListedEvent>(extraBufferCapacity = 16)
+    val botListedFlow: SharedFlow<com.cove.chat.bots.BotListedEvent> = _botListedFlow.asSharedFlow()
+
     /** `poll_update`: the tally of a poll changed (someone voted or retracted, or it closed). */
     private val _pollUpdateFlow = MutableSharedFlow<com.cove.chat.polls.PollUpdate>(extraBufferCapacity = 64)
     val pollUpdateFlow: SharedFlow<com.cove.chat.polls.PollUpdate> = _pollUpdateFlow.asSharedFlow()
@@ -337,6 +341,7 @@ class WebSocketManager(private val prefs: PreferencesManager) {
                 "poll_me" -> _pollMeFlow.emit(json.decodeFromJsonElement<com.cove.chat.polls.PollMe>(payload))
                 "poll_error" -> _pollErrorFlow.emit(json.decodeFromJsonElement<com.cove.chat.polls.PollError>(payload))
                 "message_error" -> _messageErrorFlow.emit(json.decodeFromJsonElement<com.cove.chat.polls.MessageError>(payload))
+                "bot_listed" -> _botListedFlow.emit(json.decodeFromJsonElement<com.cove.chat.bots.BotListedEvent>(payload))
                 "pins_update" -> _pinsFlow.emit(json.decodeFromJsonElement<com.cove.chat.data.model.PinsUpdate>(payload))
                 "scheduled_update" -> {
                     val u = json.decodeFromJsonElement<com.cove.chat.data.model.ScheduledUpdate>(payload)

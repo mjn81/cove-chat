@@ -708,7 +708,9 @@
 		"search_short": "Bul",
 		"call_short": "Ara",
 		"mute_short": "Sessize",
-		"unmute_short": "Sesi aç"
+		"unmute_short": "Sesi aç",
+		"not_found_title": "Profil bulunamadı",
+		"not_found": "Bu isimde kimse bulunamadı."
 	},
 	"window": {
 		"minimize": "Simge durumuna küçült",
@@ -1761,6 +1763,14 @@
 			"add_to_chat_hint": "Botu başka bir sohbete eklemek için o sohbetin ayarlarını açın ve Botlar bölümünden ekleyin.",
 			"back": "Geri",
 			"already_installed": "Zaten kurulu"
+		},
+		"bot_listing": {
+			"switch": "Bu sunucudaki herkes bu botu bulabilir ve ona mesaj gönderebilir",
+			"on_hint": "Üyeler onu aramada bulur.",
+			"off_hint": "Üyeler bu botu bulamaz. Aramada görünmesi için bunu açın.",
+			"listed_toast": "Bot listelendi.",
+			"unlisted_toast": "Bot listeden kaldırıldı.",
+			"failed": "Listeleme değiştirilemedi."
 		}
 	},
 	"devices": {
@@ -2122,7 +2132,8 @@
 		"slow_mode_group_only": "Yavaş mod yalnızca grup kanalları içindir.",
 		"draft_invalid": "Taslak geçerli değil.",
 		"draft_limit_reached": "Zaten 200 sohbette taslağınız var. Birkaçını gönderin veya silin.",
-		"drafts_failed": "Taslak kaydedilemedi."
+		"drafts_failed": "Taslak kaydedilemedi.",
+		"bot_listing_server_only": "Yalnızca sunucu yöneticisinin kurduğu botlar listelenebilir veya listeden çıkarılabilir."
 	},
 	"drafts": {
 		"prefix": "Taslak:"
@@ -2858,8 +2869,8 @@
 			"open_link": "Bir bağlantı açar"
 		},
 		"explore": {
-			"title": "Herkese açık botlar",
-			"empty": "Herkese açık bot bulunamadı.",
+			"title": "Botlar",
+			"empty": "Bot bulunamadı.",
 			"no_description": "Açıklama yok",
 			"commands": "{{count}} komut",
 			"commands_one": "{{count}} komut",
@@ -2879,7 +2890,20 @@
 			"blocked": "{{bot}} engellendi"
 		},
 		"marketplace_tag": "Pazar yeri",
-		"marketplace_title": "Bot pazar yerinden kuruldu (sürüm {{version}})"
+		"marketplace_title": "Bot pazar yerinden kuruldu (sürüm {{version}})",
+		"profile": {
+			"about": "Bu bot hakkında",
+			"description": "Açıklama",
+			"author": "Yazar",
+			"added_by": "Ekleyen",
+			"version": "Sürüm",
+			"commands": "Komutlar",
+			"use": "Botu kullan",
+			"add_to_chat": "Bir sohbete ekle",
+			"add_to_chat_title": "{{bot}} botunu bir sohbete ekle",
+			"added_toast": "{{bot}}, {{chat}} sohbetine eklendi.",
+			"no_groups": "Hiçbir grup sohbetinin yöneticisi değilsiniz."
+		}
 	},
 	"federation": {
 		"shared_badge": "{{count}} sunucuyla paylaşılıyor",

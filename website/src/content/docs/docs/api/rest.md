@@ -21,9 +21,9 @@ When the server runs with `server.dev = true`, an interactive Swagger UI is serv
 
 | Method | Path | Summary | Access |
 | --- | --- | --- | --- |
-| `GET` | `/api/admin/admins` | List admins | Server Admin. |
-| `PUT` | `/api/admin/admins/{username}` | Give an account admin access | Server Owner, with their password. |
-| `DELETE` | `/api/admin/admins/{username}` | Remove an account's admin access | Server Owner, with their password. |
+| `GET` | `/api/admin/admins` | List the server team (moderators, admins and the owner) | Server Moderator, Admin or Owner. |
+| `PUT` | `/api/admin/admins/{username}` | Give an account a server role (admin or moderator) | Server Admin or Owner, with their password. |
+| `DELETE` | `/api/admin/admins/{username}` | Remove an account's admin or moderator role | Server Admin or Owner, with their password. |
 | `GET` | `/api/admin/audit` | Admin audit trail | Server Admin. |
 | `GET` | `/api/admin/audit/export` | Export the audit log | Server Admin. |
 | `GET` | `/api/admin/audit/verify` | Verify the audit-log hash chain | Server Admin. |
@@ -96,25 +96,28 @@ When the server runs with `server.dev = true`, an interactive Swagger UI is serv
 | Method | Path | Summary | Access |
 | --- | --- | --- | --- |
 | `GET` | `/api/admin/bot-packages` | List uploaded bots | Server Admin. |
-| `POST` | `/api/admin/bot-packages` | Install an uploaded bot | Server Admin (rules only) or Owner (code). |
+| `POST` | `/api/admin/bot-packages` | Install an uploaded bot | Server Admin or Owner (code bots also need the caller's password). |
 | `POST` | `/api/admin/bot-packages/inspect` | Check an uploaded package | Server Admin. |
 | `GET` | `/api/admin/bot-packages/manifest-schema` | The manifest JSON Schema | Server Admin. |
 | `GET` | `/api/admin/bot-packages/{id}` | One uploaded bot | Server Admin. |
-| `PATCH` | `/api/admin/bot-packages/{id}` | Switch an uploaded bot on or off, or change its settings | Server Admin; Owner for code bots. |
+| `PATCH` | `/api/admin/bot-packages/{id}` | Switch an uploaded bot on or off, or change its settings | Server Moderator to switch off; Server Admin for everything else. |
 | `DELETE` | `/api/admin/bot-packages/{id}` | Remove an uploaded bot | Server Admin. |
 | `GET` | `/api/admin/bot-packages/{id}/logs` | A bot's log | Server Admin. |
-| `POST` | `/api/admin/bot-packages/{id}/update` | Update an uploaded bot to a new version | Server Admin (rules only) or Owner (code). |
+| `POST` | `/api/admin/bot-packages/{id}/update` | Update an uploaded bot to a new version | Server Admin or Owner (code bots also need the caller's password). |
 
 ## bots
 
 | Method | Path | Summary | Access |
 | --- | --- | --- | --- |
+| `PUT` | `/api/admin/bots/{id}/listed` | List or unlist a server bot | Server Admin or owner (moderators can only view). |
+| `PUT` | `/api/admin/bots/{id}/verified` | Mark or unmark a bot as verified | Server Admin. |
 | `GET` | `/api/bots` | List my bots | Authenticated. |
 | `POST` | `/api/bots` | Create a bot | Authenticated (policy: Server Admin, or every user when the admin allows it). |
 | `GET` | `/api/bots/discover` | Find public bots | Authenticated. |
 | `GET` | `/api/bots/{id}` | Get a bot | Authenticated; the bot's owner or a server admin (other people's bots answer 404). |
 | `PATCH` | `/api/bots/{id}` | Update a bot | Authenticated; the bot's owner or a server admin. |
 | `DELETE` | `/api/bots/{id}` | Delete a bot | Authenticated; the bot's owner or a server admin. |
+| `GET` | `/api/bots/{id}/profile` | A bot's profile | Authenticated. |
 | `POST` | `/api/bots/{id}/start` | Start a chat with a bot | Authenticated. |
 | `POST` | `/api/bots/{id}/token` | Rotate a bot's token | Authenticated; the bot's owner or a server admin. |
 | `GET` | `/api/channels/{id}/bots` | List the bots installed in a channel | Channel Member. |
@@ -282,6 +285,7 @@ When the server runs with `server.dev = true`, an interactive Swagger UI is serv
 | --- | --- | --- | --- |
 | `GET` | `/api/me` | Get current authenticated user | Authenticated. |
 | `GET` | `/api/users` | Search globally for users by username | Authenticated. |
+| `GET` | `/api/users/lookup` | Find an account by its exact username | Authenticated. |
 | `PATCH` | `/api/users/me` | Update current user profile | Authenticated (self only). |
 | `DELETE` | `/api/users/me` | Delete current user account | Authenticated (self only). |
 | `GET` | `/api/users/{id}` | Get a user by ID | Authenticated. |

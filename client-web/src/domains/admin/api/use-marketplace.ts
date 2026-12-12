@@ -41,7 +41,7 @@ export function useRefreshMarketplace() {
 }
 
 export const useMarketplaceInstall = () =>
-	useMarketplaceMutation((v: { id: string; config: MarketplaceConfig }) => marketplaceInstall(v.id, v.config));
+	useMarketplaceMutation((v: { id: string; config: MarketplaceConfig; listed?: boolean }) => marketplaceInstall(v.id, v.config, v.listed));
 export const useMarketplaceConfigure = () =>
 	useMarketplaceMutation((v: { botId: string; config: MarketplaceConfig }) => marketplaceConfigure(v.botId, v.config));
 export const useMarketplaceUpdate = () =>

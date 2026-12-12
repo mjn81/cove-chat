@@ -88,5 +88,7 @@ export interface MarketplaceInstalled {
 	channels: string[];
 	latest_version?: string;
 	update_available: boolean;
+	/** Every member can find and message the bot. */
+	listed: boolean;
 	installed_at: string;
 }

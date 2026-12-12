@@ -92,6 +92,8 @@ type BotPackageItem struct {
 	HasCode     bool   `json:"has_code"`
 	Signed      bool   `json:"signed"`
 	Enabled     bool   `json:"enabled"`
+	// Listed is true when every member can find and message the bot (PUT /api/admin/bots/{id}/listed changes it).
+	Listed bool `json:"listed"`
 	// DisabledReason is "crashes" or "timeouts" when the server switched the bot off itself.
 	DisabledReason string                `json:"disabled_reason,omitempty"`
 	Permissions    models.BotPermissions `json:"permissions"`
@@ -205,7 +207,7 @@ func (h *Handler) packageView(rec *models.BotPackage) (BotPackageItem, bool) {
 	item := BotPackageItem{
 		BotID: rec.BotID, Username: u.Username, AvatarID: u.AvatarID, PackageID: rec.PackageID, Name: rec.Name,
 		Description: rec.Description, Author: rec.Author, Homepage: rec.Homepage, Version: rec.Version, Kind: rec.Kind,
-		HasCode: rec.HasCode(), Signed: rec.Signed, Enabled: !b.Disabled, DisabledReason: rec.DisabledReason,
+		HasCode: rec.HasCode(), Signed: rec.Signed, Enabled: !b.Disabled, Listed: b.Listed, DisabledReason: rec.DisabledReason,
 		Permissions: rec.Approved, Limits: botrt.Clamp(rec.Limits, m.Limits, rec.Approved, h.uploadPolicy()),
 		Settings: packageSettings(m, rules, values), Commands: manifestCommands(m, rules), Channels: []string{},
 		InstalledAt: rec.InstalledAt, UpdatedAt: rec.UpdatedAt,
@@ -603,6 +605,8 @@ type BotPackageApproval struct {
 	Settings    map[string]any        `json:"settings"`
 	Channels    []string              `json:"channels"`
 	Username    string                `json:"username"`
+	// Listed says whether every member can find and message the bot. Left out means yes.
+	Listed *bool `json:"listed,omitempty"`
 	// Password is the owner's current password. Code runs inside the server, so installing it is as sensitive as
 	// installing a server update and asks for it again. Not needed for packages with rules only.
 	Password string `json:"password,omitempty"`
@@ -771,6 +775,7 @@ func (h *Handler) BotPackageInstall(w http.ResponseWriter, r *http.Request) {
 	}
 	rec.AvatarFileID = h.setPackageAvatar(actor, u, pkg.Avatar, "")
 	b.PackageID, b.PackageVersion, b.Description = m.ID, m.Version, shortDescription(m.Description)
+	b.Listed = appr.Listed == nil || *appr.Listed
 	if pkg.Rules != nil {
 		in := h.rulesInstall(b.ID, m, pkg.Rules, splitSettings(m, all))
 		b.MarketplaceID, b.MarketplaceVersion = in.MarketplaceID, m.Version
@@ -796,7 +801,7 @@ func (h *Handler) BotPackageInstall(w http.ResponseWriter, r *http.Request) {
 		h.installPackageBotInChannel(actor, b, ch, scopes)
 	}
 	h.syncPackageVerified(b.ID, pkg.Official)
-	h.audit(actor, "botpkg.install", m.ID+"@"+m.Version+" "+u.Username+" "+m.Kind)
+	h.audit(actor, "botpkg.install", m.ID+"@"+m.Version+" "+u.Username+" "+m.Kind+listedNote(b.Listed))
 	if rec.HasCode() && h.BotRT != nil {
 		h.BotRT.Wake(b.ID)
 	}

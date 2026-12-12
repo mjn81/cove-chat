@@ -19,6 +19,7 @@ import {
 	storagePercent,
 } from '../utils/bot-packages';
 import { initialDraft, type MarketplaceDraft } from '../utils/marketplace';
+import { BotListedToggle } from './bot-listed-switch';
 import { BotPackagePermissions } from './bot-package-permissions';
 import { BotPackageUpload } from './bot-package-upload';
 import { MarketplaceConfigForm } from './marketplace-config-form';
@@ -147,6 +148,8 @@ function Body({ item, policy, canInstall, onClose }: Required<Omit<Props, 'item'
 								: t('admin.bot_packages.status_off')}
 					</p>
 					{!canInstall && <p className="text-xs text-muted-foreground">{t('admin.bot_packages.blocked.admin_required')}</p>}
+
+					<BotListedToggle botId={item.bot_id} listed={item.listed} canChange={canInstall} />
 
 					{item.has_code && (
 						<section className="space-y-2">

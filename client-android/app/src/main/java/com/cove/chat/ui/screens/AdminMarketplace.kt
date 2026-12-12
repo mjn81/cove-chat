@@ -275,6 +275,8 @@ private fun MarketDetail(
     var problem by remember { mutableStateOf<Pair<String, String>?>(null) }
     var busy by remember { mutableStateOf(false) }
     var confirmRemove by remember { mutableStateOf(false) }
+    // Whether every member can find and message the bot (on by default for a new install).
+    var listed by remember { mutableStateOf(mine?.listed ?: true) }
     var channels by remember { mutableStateOf<List<Channel>>(emptyList()) }
     LaunchedEffect(Unit) {
         if (fields.any { it.type == "channel" }) api.getChannels().onSuccess { all -> channels = all.filter { !it.isDirectMessage && !it.isSaved } }
@@ -334,7 +336,7 @@ private fun MarketDetail(
                 CoveButton(
                     adm("admin.marketplace.install"),
                     {
-                        if (checked()) run(adm("admin.marketplace.installed_toast", "name" to text.name)) { api.marketplaceInstall(item.id, MarketplaceLogic.buildConfig(fields, draft, configuring = false)) }
+                        if (checked()) run(adm("admin.marketplace.installed_toast", "name" to text.name)) { api.marketplaceInstall(item.id, MarketplaceLogic.buildConfig(fields, draft, configuring = false), listed) }
                     },
                     size = ButtonSize.Sm, loading = busy, enabled = item.compatible
                 )
@@ -360,6 +362,17 @@ private fun MarketDetail(
                 Text(adm("admin.marketplace.commands"), color = c.textPrimary, style = CoveType.body, fontWeight = FontWeight.SemiBold)
                 item.commands.forEach {
                     Text("/${it.name}" + if (it.description.isNotEmpty()) " - ${it.description}" else "", color = c.textMuted, style = CoveType.label, fontWeight = FontWeight.Normal)
+                }
+            }
+            CoveSwitchRow(
+                "Anyone on this server can find and message this bot", listed,
+                caption = "Members see it in search and the Bots list and can open its profile. Turn this off to keep it hidden.",
+                enabled = !busy && canInstall
+            ) { on ->
+                listed = on
+                // An installed bot changes at once; a new install sends the choice with the install.
+                if (mine != null) scope.launch {
+                    api.setBotListed(mine.botId, on).fold({ onDone() }, { listed = !on; toast(context, adminError(it.message)) })
                 }
             }
             Text(adm("admin.marketplace.settings"), color = c.textPrimary, style = CoveType.body, fontWeight = FontWeight.SemiBold)

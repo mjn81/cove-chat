@@ -576,6 +576,23 @@ class ApiClient(private val prefs: PreferencesManager) {
         client.post(url("/api/bots/${id.encodeURLPath()}/start")) { bearer() }.ok().body()
     }
 
+    /** One bot's profile; 404 when it is not visible to the caller (unlisted, disabled or blocked). */
+    suspend fun botProfile(id: String): Result<com.cove.chat.bots.BotCard> = runCatching {
+        client.get(url("/api/bots/${id.encodeURLPath()}/profile")) { bearer() }.ok().body()
+    }
+
+    /** Finds an account on this server by exact username; 404 for anything the caller may not see. */
+    suspend fun userLookup(username: String): Result<UserSummary> = runCatching {
+        client.get(url("/api/users/lookup")) { bearer(); parameter("username", username) }.ok().body()
+    }
+
+    /** Server admin or owner: lists or unlists a server bot. */
+    suspend fun setBotListed(id: String, listed: Boolean): Result<Unit> = runCatching {
+        client.put(url("/api/admin/bots/${id.encodeURLPath()}/listed")) {
+            contentType(ContentType.Application.Json); bearer(); setBody(com.cove.chat.bots.SetBotListedRequest(listed))
+        }.ok(); Unit
+    }
+
     suspend fun createBot(req: CreateBotRequest): Result<CreateBotResponse> = runCatching {
         client.post(url("/api/bots")) { contentType(ContentType.Application.Json); bearer(); setBody(req) }.ok().body()
     }
@@ -775,11 +792,11 @@ class ApiClient(private val prefs: PreferencesManager) {
         client.get(url("/api/admin/marketplace/installed")) { bearer() }.ok().body<com.cove.chat.data.model.MarketInstalledList>().items
     }
 
-    suspend fun marketplaceInstall(id: String, config: Map<String, JsonElement>): Result<com.cove.chat.data.model.MarketInstalled> = runCatching {
+    suspend fun marketplaceInstall(id: String, config: Map<String, JsonElement>, listed: Boolean = true): Result<com.cove.chat.data.model.MarketInstalled> = runCatching {
         client.post(url("/api/admin/marketplace/install")) {
             contentType(ContentType.Application.Json)
             bearer()
-            setBody(com.cove.chat.data.model.MarketInstallRequest(id, config))
+            setBody(com.cove.chat.data.model.MarketInstallRequest(id, config, listed))
         }.ok().body()
     }
 

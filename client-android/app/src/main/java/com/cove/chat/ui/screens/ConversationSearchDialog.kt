@@ -113,6 +113,7 @@ fun ConversationSearchDialog(
     var joining by remember { mutableStateOf<String?>(null) }
     var found by remember { mutableStateOf<List<UserSummary>>(emptyList()) }
     var startingDm by remember { mutableStateOf<String?>(null) }
+    var botProfileId by remember { mutableStateOf<String?>(null) }
     var dmError by remember { mutableStateOf<String?>(null) }
     // Public bots for the Bots tab (only on servers with the Bot API).
     var botsSupported by remember { mutableStateOf(false) }
@@ -329,7 +330,8 @@ fun ConversationSearchDialog(
                     items(people, key = { "user-" + it.id }) { u ->
                         CoveListRow(
                             title = u.username, subtitle = u.status.replaceFirstChar { it.uppercase() },
-                            compact = true, onClick = { startDm(u) },
+                            titleBadge = if (u.isBot) ({ com.cove.chat.ui.components.BotBadge(parent = u.parentUsername, verified = u.verified) }) else null,
+                            compact = true, onClick = { if (u.isBot) botProfileId = u.id else startDm(u) },
                             contentPadding = PaddingValues(horizontal = Spacing.md, vertical = Spacing.sm),
                             leading = { UserAvatar(u.id, size = 36.dp, avatarId = u.avatarId) },
                             trailing = {
@@ -391,6 +393,16 @@ fun ConversationSearchDialog(
                 }
             }
         }
+    }
+
+    botProfileId?.let { id ->
+        BotProfileDialog(
+            botId = id, onDismiss = { botProfileId = null },
+            onOpenChat = { channelId, _ ->
+                botProfileId = null
+                scope.launch { api.getChannels().onSuccess { list -> list.firstOrNull { it.id == channelId }?.let(onOpenChannel) } }
+            }
+        )
     }
 }
 

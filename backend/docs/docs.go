@@ -800,6 +800,70 @@ const docTemplate = `{
                 }
             }
         },
+        "/api/admin/bots/{id}/listed": {
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Decides whether every member of this server can find the bot (search), open its profile\nand message it. Only bots an admin installed (marketplace or uploaded package) can be switched; other bots\nhave their own ` + "`" + `public` + "`" + ` setting. Written to the audit log (` + "`" + `bot.list` + "`" + ` / ` + "`" + `bot.unlist` + "`" + `); connected clients\nget a ` + "`" + `bot_listed` + "`" + ` event.\n**Access:** Server Admin or owner (moderators can only view).",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "bots"
+                ],
+                "summary": "List or unlist a server bot",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Bot ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Listed",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.SetBotListedRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.BotResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/api/admin/bots/{id}/verified": {
             "put": {
                 "security": [
@@ -4855,6 +4919,58 @@ const docTemplate = `{
                     },
                     "500": {
                         "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/bots/{id}/profile": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "What members see of a bot: description, author, who added it, commands, verified status and whether\nthey may message it or add it to a chat. Unlisted bots, disabled bots and bots that blocked the caller\nanswer 404 for everyone except the bot's owner and server admins.\n**Access:** Authenticated.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "bots"
+                ],
+                "summary": "A bot's profile",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Bot ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.BotCardResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
                         "schema": {
                             "$ref": "#/definitions/internal_api.ErrorResponse"
                         }
@@ -10322,6 +10438,64 @@ const docTemplate = `{
                 }
             }
         },
+        "/api/users/lookup": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Resolves a typed ` + "`" + `@username` + "`" + ` (case-insensitive) to the public profile, so a name opens a profile even\nwhen the account is not in the current chat. People who blocked the caller (or whom the caller blocked),\ndeleted accounts and bots the caller may not find answer 404, the same as a name that does not exist.\nNames of other servers use ` + "`" + `/api/federation/lookup` + "`" + `.\n**Access:** Authenticated.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "users"
+                ],
+                "summary": "Find an account by its exact username",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Username, with or without a leading @",
+                        "name": "username",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.UserResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/api/users/me": {
             "delete": {
                 "security": [
@@ -11730,6 +11904,89 @@ const docTemplate = `{
                 }
             }
         },
+        "internal_api.BotCardCommand": {
+            "type": "object",
+            "properties": {
+                "description": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "internal_api.BotCardResponse": {
+            "type": "object",
+            "properties": {
+                "added_by": {
+                    "type": "string"
+                },
+                "author": {
+                    "description": "Profile only: who wrote the bot, who added it to this server (server bots), its version and home page.",
+                    "type": "string"
+                },
+                "avatar_id": {
+                    "type": "string"
+                },
+                "can_add_to_chat": {
+                    "description": "CanAddToChat is true when the caller may add the bot to a chat they administer (public bots, the caller's own bots\nand any bot for a server admin). Adding still needs the caller to be an admin of the chat.",
+                    "type": "boolean"
+                },
+                "can_message": {
+                    "description": "CanMessage is false when the caller blocked the bot or the bot's DM rules refuse them.",
+                    "type": "boolean"
+                },
+                "commands": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_api.BotCardCommand"
+                    }
+                },
+                "description": {
+                    "type": "string"
+                },
+                "homepage": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "kind": {
+                    "description": "Kind is \"marketplace\", \"package\" or \"user\" (a bot someone created through the API).",
+                    "type": "string"
+                },
+                "listed": {
+                    "description": "Listed is true when every member can find the bot.",
+                    "type": "boolean"
+                },
+                "name": {
+                    "description": "Name is the bot's display name (the package or catalog name); the username when it has none.",
+                    "type": "string"
+                },
+                "online": {
+                    "type": "boolean"
+                },
+                "parent_bot_id": {
+                    "type": "string"
+                },
+                "parent_username": {
+                    "type": "string"
+                },
+                "username": {
+                    "type": "string"
+                },
+                "verified": {
+                    "description": "Verified is the official-bot badge; VerifiedSource says why.",
+                    "type": "boolean"
+                },
+                "verified_source": {
+                    "type": "string"
+                },
+                "version": {
+                    "type": "string"
+                }
+            }
+        },
         "internal_api.BotChannelPageResponse": {
             "type": "object",
             "properties": {
@@ -12042,6 +12299,10 @@ const docTemplate = `{
                 "limits": {
                     "$ref": "#/definitions/cove_backend_internal_models.BotLimits"
                 },
+                "listed": {
+                    "description": "Listed is true when every member can find and message the bot (PUT /api/admin/bots/{id}/listed changes it).",
+                    "type": "boolean"
+                },
                 "name": {
                     "type": "string"
                 },
@@ -12248,6 +12509,10 @@ const docTemplate = `{
                 },
                 "install_count": {
                     "type": "integer"
+                },
+                "listed": {
+                    "description": "Listed is true when every member can find the bot (server bots an admin listed); see models.Bot.Listed.",
+                    "type": "boolean"
                 },
                 "marketplace_id": {
                     "description": "MarketplaceID and MarketplaceVersion are set on a bot installed from the Bot Marketplace (clients show a \"Marketplace\" tag).",
@@ -13967,6 +14232,10 @@ const docTemplate = `{
                 "id": {
                     "type": "string"
                 },
+                "listed": {
+                    "description": "Listed says whether every member can find and message the bot. Left out means yes.",
+                    "type": "boolean"
+                },
                 "username": {
                     "description": "Username overrides the suggested bot username.",
                     "type": "string"
@@ -14008,6 +14277,10 @@ const docTemplate = `{
                 },
                 "latest_version": {
                     "type": "string"
+                },
+                "listed": {
+                    "description": "Listed is true when every member can find and message the bot (PUT /api/admin/bots/{id}/listed changes it).",
+                    "type": "boolean"
                 },
                 "marketplace_id": {
                     "type": "string"
@@ -15076,6 +15349,14 @@ const docTemplate = `{
                 "platform": {
                     "type": "string",
                     "example": "Windows"
+                }
+            }
+        },
+        "internal_api.SetBotListedRequest": {
+            "type": "object",
+            "properties": {
+                "listed": {
+                    "type": "boolean"
                 }
             }
         },

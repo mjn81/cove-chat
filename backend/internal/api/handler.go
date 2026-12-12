@@ -217,6 +217,7 @@ func NewRouter(h *Handler, globalRPS, authRPS float64) http.Handler {
 	mux.Handle("DELETE /api/admin/marketplace/installed/{id}", protectInstaller(h.MarketplaceUninstall))
 	// The verified badge of a bot is the admin's call (docs/verified-bots.md).
 	mux.Handle("PUT /api/admin/bots/{id}/verified", protectInstaller(h.AdminSetBotVerified))
+	mux.Handle("PUT /api/admin/bots/{id}/listed", protectInstaller(h.AdminSetBotListed))
 
 	// Uploaded bot packages (docs/design/bot-packages.md). Everything needs a server admin; packages with code are
 	// further restricted to the owner inside the handlers.
@@ -267,6 +268,7 @@ func NewRouter(h *Handler, globalRPS, authRPS float64) http.Handler {
 	mux.Handle("DELETE /api/users/me", protect(h.DeleteAccount))
 	mux.Handle("PATCH /api/users/me", protect(h.UpdateProfile))
 	mux.Handle("GET /api/users", protect(h.SearchUsers))
+	mux.Handle("GET /api/users/lookup", protect(h.LookupUser))
 	mux.Handle("GET /api/users/{id}", protect(h.GetUser))
 	mux.Handle("GET /api/users/{id}/presence", protect(h.GetPresence))
 	mux.Handle("GET /api/federation/lookup", protect(h.FederationLookup))
@@ -336,6 +338,7 @@ func NewRouter(h *Handler, globalRPS, authRPS float64) http.Handler {
 	mux.Handle("POST /api/bots", protect(h.CreateBot))
 	mux.Handle("GET /api/bots", protect(h.ListBots))
 	mux.Handle("GET /api/bots/discover", protect(h.DiscoverBots))
+	mux.Handle("GET /api/bots/{id}/profile", protect(h.GetBotProfile))
 	mux.Handle("GET /api/bots/{id}", protect(h.GetBot))
 	mux.Handle("PATCH /api/bots/{id}", protect(h.UpdateBot))
 	mux.Handle("DELETE /api/bots/{id}", protect(h.DeleteBot))

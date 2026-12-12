@@ -16,6 +16,16 @@ The same screen shows **Installed** and **Update available** badges. Open an ins
 
 Installing and removing bots, changing their settings and updating them are written to the [audit log](/docs/administration/audit-and-retention/).
 
+## Who can find the bot
+
+An installed bot is **listed** by default, so every member of the server can find it, open its profile and message it in a direct chat. The install dialog has a switch for this, **Anyone on this server can find and message this bot**, which is on by default.
+
+- The owner and admins can change it later in the installed list. Moderators can only see it.
+- Bots installed before this setting existed stay unlisted until an admin switches them on, which takes one click.
+- Listing does not let channel admins add the bot to a chat. That still follows the usual rules: the bot's owner or a server admin, or a public bot.
+- A disabled bot is never listed or messageable. Members see an unlisted bot as "not found".
+- Listing and unlisting are written to the audit log (`bot.list` and `bot.unlist`).
+
 ## The five kinds of bot
 
 | Kind | What it does |

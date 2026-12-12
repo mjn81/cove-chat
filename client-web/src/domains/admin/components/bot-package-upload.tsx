@@ -19,6 +19,7 @@ import {
 } from '../utils/bot-packages';
 import { configErrorDetails, initialDraft, type MarketplaceDraft } from '../utils/marketplace';
 import { BotPackagePermissions } from './bot-package-permissions';
+import { BotListedRow } from './bot-listed-switch';
 import { MarketplaceConfigForm } from './marketplace-config-form';
 import { StepUpDialog } from './step-up-dialog';
 
@@ -171,6 +172,8 @@ function Review({ file, info, updateBotId, onBack, onDone }: ReviewProps) {
 	const fields = isUpdate ? info.settings.filter((s) => existing?.new_settings.includes(s.key)) : info.settings;
 	const [draft, setDraft] = useState<MarketplaceDraft>(() => initialDraft(fields));
 	const [picked, setPicked] = useState<string[]>([]);
+	// Anyone on the server can find a new bot unless the admin switches that off here.
+	const [listed, setListed] = useState(true);
 	const [username, setUsername] = useState(info.username);
 	const [formError, setFormError] = useState<{ key: string; message: string } | undefined>();
 	const [error, setError] = useState('');
@@ -188,7 +191,7 @@ function Review({ file, info, updateBotId, onBack, onDone }: ReviewProps) {
 			await update.mutateAsync({ botId: target, file, approval: { ...base, settings } });
 			toast.success(t('admin.bot_packages.updated_toast', { version: info.version }));
 		} else {
-			await install.mutateAsync({ file, approval: { ...base, settings, channels: picked, username: username.trim() || undefined } });
+			await install.mutateAsync({ file, approval: { ...base, settings, channels: picked, listed, username: username.trim() || undefined } });
 			toast.success(t('admin.bot_packages.installed_toast', { name: info.name }));
 		}
 		onDone();
@@ -345,6 +348,7 @@ function Review({ file, info, updateBotId, onBack, onDone }: ReviewProps) {
 								<Input {...c} dir="ltr" value={username} disabled={busy} maxLength={32} autoComplete="off" spellCheck={false} onChange={(e) => setUsername(e.target.value)} />
 							)}
 						</FormField>
+						<BotListedRow checked={listed} onCheckedChange={setListed} disabled={busy} />
 						<section className="space-y-2">
 							<h3 className="text-sm font-semibold text-foreground">{t('admin.bot_packages.add_to_chats')}</h3>
 							{groups.length === 0 ? (
