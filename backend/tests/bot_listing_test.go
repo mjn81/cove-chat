@@ -199,7 +199,7 @@ func TestBotListing_OtherBotsKeepTheirOwnRules(t *testing.T) {
 
 	// Only server bots have the listing switch.
 	e.setListed(t, e.admin, priv.ID, true, http.StatusBadRequest)
-	if e.searchHas(t, e.member, "privbot") || e.searchHas(t, e.member, "privbot") {
+	if e.searchHas(t, e.member, "privbot") {
 		t.Fatal("a private bot is findable")
 	}
 	if !e.searchHas(t, e.member, "pubbot") {
