@@ -69,7 +69,7 @@ A `.covebot` is a zip file. Flat: no directories.
 - `kind`: `rules`, `wasm` or `rules+wasm`.
 - `permissions.events`: `messages`, `mentions`, `commands`, `member_join`, `reactions`, `schedule`.
 - `permissions.actions`: `send_message`, `react`, `edit_own_messages`, `delete_own_messages`, `manage_pins`, `create_sub_bots`.
-- `permissions.network.allow`: exact host names (no IP addresses, no wildcards, no schemes). Only these can be fetched.
+- `permissions.network.allow`: host names (no IP addresses, no schemes). Only these can be fetched. An entry may be `*.domain` for every subdomain of a registered domain (never the domain itself, never a bare `*`, never a public suffix such as `*.com` or `*.github.io`); the review UI shows it as "any subdomain of". Redirects are checked against the same list, so a package lists every host a redirect can lead to (Google Drive and Docs downloads end on `*.googleusercontent.com`).
 - `permissions.storage.max_kb`: the key-value quota the bot asks for.
 - `limits`: what the bot asks for. The server grants `min(asked, server maximum)`, and its own default for what is left out.
 - `commands`: slash commands. They are registered in every chat the bot is in. A typed `/name args` or `!name args` is delivered as a `command` event.
@@ -146,13 +146,16 @@ sockets, and no clock beyond what the host offers. The only way out is the `cove
 
 - One runtime and one instance per bot, a shared compiled-module cache, no shared memory between bots. An instance is
   closed after 10 minutes without events and recreated on the next one: bots keep state in the key-value store.
-- Each event handler call has a wall-clock timeout (`limits.call_ms`) enforced with `WithCloseOnContextDone`, so an infinite
-  loop is killed. The memory limit (`limits.memory_mb`, in 64 KiB pages) makes a growing allocation trap. After a timeout or trap
+- Each event handler call has a time budget (`limits.call_ms`) enforced with `WithCloseOnContextDone`, so an infinite
+  loop is killed. The budget is a stopwatch of the guest's own running time: it is paused while the guest is blocked in `http_fetch`
+  (`execBudget` in `botrt/budget.go`), so waiting 20 s for an AI answer costs nothing. A second, wall-clock deadline for the whole event,
+  waits included, is `bots.uploads.max_event_wall_sec` (120 s by default, never below `call_ms`); it is what stops a bot that hangs.
+  A guest blocked in `http_fetch` also gives up its slot of the concurrency semaphore until the answer arrives. The memory limit (`limits.memory_mb`, in 64 KiB pages) makes a growing allocation trap. After a timeout or trap
   the instance is dropped and recreated.
 - Budgets per minute per bot: handler calls, guest CPU time (wall time minus time inside host calls) and `http_fetch`
   calls. An event over budget is dropped and a line is written to the bot's log once a minute.
-- Crash counter: 5 failures (traps, timeouts, bad exports; a handler that returns non-zero is not a crash) within 10
-  minutes switch the bot off (`disabled_reason` is `crashes` or `timeouts`), write a log line and message the server's admins.
+- Crash counter: `bots.uploads.crash_limit` failures (5 by default; traps, timeouts, bad exports; a handler that returns non-zero is not a crash) within `crash_window_min` minutes (10)
+  switch the bot off (`disabled_reason` is `crashes` or `timeouts`), write a log line and message the server's admins.
 - A semaphore limits how many guests run at the same time on the node.
 - `log` is rate limited (burst 40, 20 a second, 500 characters a line); the last 300 lines are kept and shown to admins.
 - Bot-authored messages are never delivered to bots, so two bots cannot loop each other.
@@ -203,7 +206,7 @@ return value means a pointer was out of range.
 | `log` | `level`, `message` | | |
 | `result` | (buffer only) | | |
 
-Error codes: `invalid_request`, `permission_denied`, `not_found`, `rate_limited`, `quota_exceeded`, `forbidden_host`,
+Error codes: `invalid_request`, `permission_denied`, `not_found`, `rate_limited`, `quota_exceeded`, `forbidden_host`, `reply_too_large`,
 `network_error`, `not_in_channel`, `internal`.
 
 Key-value limits: key 128 bytes, value 64 KiB, 2000 entries, total size within the approved `storage_kb`. At most 20 timers per bot.
@@ -229,7 +232,9 @@ Messages go through a per bot and chat rate limit (burst 5, 2 a second).
   changes between lookup and connect (DNS rebinding), is refused. Blocked: loopback, private (RFC 1918, ULA), link-local (including
   the 169.254.169.254 metadata address), CGNAT, multicast, unspecified, documentation, benchmark, reserved, NAT64 and 6to4 ranges, and IPv4-mapped forms of all of them.
 - Redirects are followed at most 3 times and every hop is checked the same way. No proxy, no keep-alive, no cookies.
-- Request body up to 256 KiB, response up to 1 MiB (`truncated` says so), 10 s at most, a per-minute call budget.
+- Tunable in `[bots.uploads]`: `fetch_timeout_sec` (60 s), `max_fetch_request_mb` (10), `max_fetch_response_mb` (25; `truncated` says it was cut), a per-minute call budget (`default_http_per_minute`, `max_http_per_minute`). A request may pass `max_bytes` to cap its own answer, together with a `Range` header to read a big file in parts.
+- A reply is copied into the guest and parsed there, which needs about three times its size, so the answer is also cut to a third of the bot's memory (a 64 MB bot gets up to about 21 MB per call, flagged `truncated`), and a reply that cannot fit at all comes back as the error `reply_too_large` instead of making the guest run out of memory.
+- Raising a maximum lifts an installed bot only up to what its manifest asked for (`botrt.Clamp`); a limit it did not ask for keeps its value.
 
 ## Storage
 

@@ -126,6 +126,14 @@ type ConfigChanges struct {
 	BotsUploadsMaxCPUSecPerMinute     *int    `json:"bots.uploads.max_cpu_sec_per_minute,omitempty"`
 	BotsUploadsDefaultStorageKB       *int    `json:"bots.uploads.default_storage_kb,omitempty"`
 	BotsUploadsMaxStorageKB           *int    `json:"bots.uploads.max_storage_kb,omitempty"`
+	BotsUploadsDefaultHTTPPerMinute   *int    `json:"bots.uploads.default_http_per_minute,omitempty"`
+	BotsUploadsMaxHTTPPerMinute       *int    `json:"bots.uploads.max_http_per_minute,omitempty"`
+	BotsUploadsFetchTimeoutSec        *int    `json:"bots.uploads.fetch_timeout_sec,omitempty"`
+	BotsUploadsMaxFetchResponseMB     *int    `json:"bots.uploads.max_fetch_response_mb,omitempty"`
+	BotsUploadsMaxFetchRequestMB      *int    `json:"bots.uploads.max_fetch_request_mb,omitempty"`
+	BotsUploadsMaxEventWallSec        *int    `json:"bots.uploads.max_event_wall_sec,omitempty"`
+	BotsUploadsCrashLimit             *int    `json:"bots.uploads.crash_limit,omitempty"`
+	BotsUploadsCrashWindowMin         *int    `json:"bots.uploads.crash_window_min,omitempty"`
 
 	MarketplaceEnabled          *bool   `json:"marketplace.enabled,omitempty"`
 	MarketplaceURL              *string `json:"marketplace.url,omitempty"`

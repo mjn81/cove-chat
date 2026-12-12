@@ -340,18 +340,26 @@ mode = "open"
 # code_enabled = true           # owner only. false: packages with code are refused
 # require_signature = false     # owner only. true refuses a package without a valid signature
 # public_key = ""               # owner only. ed25519 public key (base64) packages are verified with; see `covebot keygen`
-# max_package_mb = 8            # largest .covebot file
+# max_package_mb = 32          # largest .covebot file (an AI bot can be tens of MB)
 # max_installed = 20            # uploaded bots on this server
-# default_call_ms = 1000        # wall-clock limit of one event handler when the package asks for none
-# max_call_ms = 10000           # owner only. The most any package may ask for
+# default_call_ms = 1000        # time one event may run the bot's own code when the package asks for none. Time spent waiting for a network answer does not count
+# max_call_ms = 60000           # owner only. The most any package may ask for (see max_event_wall_sec for the whole event)
 # default_memory_mb = 32
-# max_memory_mb = 128           # owner only
+# max_memory_mb = 256           # owner only
 # default_calls_per_minute = 120
 # max_calls_per_minute = 600    # owner only
 # default_cpu_sec_per_minute = 10
-# max_cpu_sec_per_minute = 30   # owner only
+# max_cpu_sec_per_minute = 60   # owner only. Seconds of bot code a minute, network waits not counted
 # default_storage_kb = 1024
-# max_storage_kb = 10240        # owner only
+# max_storage_kb = 51200        # owner only
+# default_http_per_minute = 60  # http_fetch calls a minute when the package asks for none
+# max_http_per_minute = 600     # owner only
+# fetch_timeout_sec = 60        # owner only. The longest one http_fetch may take, answer included
+# max_fetch_response_mb = 25    # owner only. The most one http_fetch returns; a bot with little memory gets less (about a third of its memory) and reads the rest in parts
+# max_fetch_request_mb = 10     # owner only. The largest request body an http_fetch may send
+# max_event_wall_sec = 120      # owner only. The most one event may take from start to end, waiting for the network included
+# crash_limit = 5               # owner only. A bot that crashes or times out this many times within crash_window_min is switched off
+# crash_window_min = 10         # owner only
 
 # Bot Marketplace (docs/marketplace.md): ready-made bots server admins add from the admin panel. They run inside the
 # server from a declarative definition; no code is downloaded or executed. Every key can be changed live from the admin

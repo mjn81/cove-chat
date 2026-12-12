@@ -30,7 +30,10 @@ Open **Settings > Server admin > Settings** and find the **Uploaded bots** optio
 | Require signed packages | Refuses a package that is not signed by the key below. Owner only. |
 | Package signing key | The ed25519 public key (base64) you trust. Owner only. |
 | Largest package, Most uploaded bots | Size and count limits. |
-| Time per event, memory, events per minute, run time per minute, stored data | The default and the most a bot may ask for. A bot gets what it asks for, up to your maximum. |
+| Time per event (the time the bot's own code runs), memory, events per minute, run time per minute, stored data | The default and the most a bot may ask for. A bot gets what it asks for, up to your maximum. |
+| Web requests per minute, longest web request, largest web response, largest request body | What a bot may fetch from the web. A bot with little memory gets a smaller response than the maximum and reads the rest in parts. |
+| Longest total time per event | The most one event may take, waiting for the web included. The time limit above does not count that waiting. |
+| Crashes before a bot is switched off, counting window | The rule that switches off a bot that keeps failing (5 failures in 10 minutes by default). |
 
 ## Install a bot
 
@@ -52,7 +55,7 @@ Open a bot in the list to see whether it is running, its version, how much it us
 
 ## When a bot misbehaves
 
-Every bot runs in a sandbox with a time limit for each event, a memory limit and a budget per minute. A bot that is too slow or runs out of memory is stopped for that event only. If it fails five times within ten minutes, the server switches it off, writes a line in its log and sends a notice to the server admins. Check the log, then switch it on again when it is fixed.
+Every bot runs in a sandbox with a time limit for each event, a memory limit and a budget per minute. The time limit counts only the time the bot's own code runs; waiting for a web answer (an AI service, for example) does not count, but the whole event is cut off after the longest total time (120 seconds by default). A bot that is too slow or runs out of memory is stopped for that event only. If it fails five times within ten minutes (you can change both numbers), the server switches it off, writes a line in its log and sends a notice to the server admins. Check the log, then switch it on again when it is fixed.
 
 ## What the sandbox allows
 

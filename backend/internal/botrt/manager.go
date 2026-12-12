@@ -60,8 +60,8 @@ type Deps struct {
 	Cache wazero.CompilationCache
 
 	// Tuning, all optional.
-	FailureLimit  int           // crashes within FailureWindow that switch a bot off (default 5)
-	FailureWindow time.Duration // default 10 minutes
+	FailureLimit  int           // crashes within FailureWindow that switch a bot off; 0 uses bots.uploads.crash_limit
+	FailureWindow time.Duration // 0 uses bots.uploads.crash_window_min
 	IdleAfter     time.Duration // an instance with no events for this long is closed (default 10 minutes)
 	TimerTick     time.Duration // how often timers are looked at (default 2 s)
 	UsageFlush    time.Duration // how often usage is saved (default 30 s)
@@ -87,12 +87,6 @@ type Manager struct {
 // NewManager builds a manager. Call Run to make this node the one that runs the bots, and Close when done.
 func NewManager(d Deps) *Manager {
 	m := &Manager{Deps: d, runners: map[string]*runner{}}
-	if d.FailureLimit <= 0 {
-		m.FailureLimit = 5
-	}
-	if d.FailureWindow <= 0 {
-		m.FailureWindow = 10 * time.Minute
-	}
 	if d.IdleAfter <= 0 {
 		m.IdleAfter = 10 * time.Minute
 	}
@@ -120,6 +114,20 @@ func NewManager(d Deps) *Manager {
 		d.Bus.Subscribe(topicInvalidate, func(msg cluster.Message) { m.invalidateLocal(string(msg.Data)) })
 	}
 	return m
+}
+
+// failureRule is the auto-disable rule: this many crashes within this long switch a bot off. Read live from the
+// policy unless the Deps override it (tests).
+func (m *Manager) failureRule() (int, time.Duration) {
+	pol := m.policy()
+	limit, window := pol.CrashLimit, time.Duration(pol.CrashWindowMin)*time.Minute
+	if m.FailureLimit > 0 {
+		limit = m.FailureLimit
+	}
+	if m.FailureWindow > 0 {
+		window = m.FailureWindow
+	}
+	return max(limit, 1), max(window, time.Minute)
 }
 
 func (m *Manager) now() time.Time {
@@ -480,7 +488,7 @@ func (m *Manager) load(botID string) (*loaded, error) {
 	if u, err := m.Store.GetUser(botID); err == nil {
 		username = u.Username
 	}
-	return &loaded{pkg: p, manifest: mf, wasm: wasm, settings: settings, username: username, limits: Clamp(p.Limits, m.policy())}, nil
+	return &loaded{pkg: p, manifest: mf, wasm: wasm, settings: settings, username: username, limits: Clamp(p.Limits, mf.Limits, p.Approved, m.policy())}, nil
 }
 
 // ---- Runner ------------------------------------------------------------------------------------------------------- //
@@ -654,7 +662,7 @@ func (r *runner) ensureInstance() error {
 	st := &hostState{
 		botID: r.botID, botName: r.ld.username, perm: r.ld.pkg.Approved, limits: r.ld.limits, settings: r.ld.settings,
 		svc: r.m.Services, store: r.m.Store, client: r.m.client,
-		logf: r.guestLog, httpAllowed: r.httpAllowed,
+		logf: r.guestLog, httpAllowed: r.httpAllowed, policy: r.m.policy,
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
@@ -704,9 +712,27 @@ func (r *runner) handle(q queued) {
 		r.fail(err, false)
 		return
 	}
+	// The semaphore keeps the number of events that run code at once to the number of CPUs. An event waiting for the
+	// network does not hold a slot: it gives it up for the wait and takes one again after.
 	r.m.sem <- struct{}{}
-	guest, err := r.inst.Call(context.Background(), ev, time.Duration(r.ld.limits.CallMS)*time.Millisecond)
-	<-r.m.sem
+	holding := true
+	r.inst.st.yield = func(release bool) {
+		if release != holding {
+			return // not a change
+		}
+		if release {
+			<-r.m.sem
+			holding = false
+		} else {
+			r.m.sem <- struct{}{}
+			holding = true
+		}
+	}
+	wall := time.Duration(r.m.policy().MaxEventWallSec) * time.Second
+	guest, err := r.inst.CallWall(context.Background(), ev, time.Duration(r.ld.limits.CallMS)*time.Millisecond, wall)
+	if holding {
+		<-r.m.sem
+	}
 
 	now := r.m.now()
 	r.mu.Lock()
@@ -735,7 +761,8 @@ func (r *runner) fail(err error, timeout bool) {
 	if !handlerErr { // the bot reporting an error itself is not a crash
 		r.failures = append(r.failures, now)
 	}
-	cutoff := now.Add(-r.m.FailureWindow)
+	failureLimit, failureWindow := r.m.failureRule()
+	cutoff := now.Add(-failureWindow)
 	keep := r.failures[:0]
 	for _, f := range r.failures {
 		if f.After(cutoff) {
@@ -743,7 +770,7 @@ func (r *runner) fail(err error, timeout bool) {
 		}
 	}
 	r.failures = keep
-	tooMany := len(r.failures) >= r.m.FailureLimit
+	tooMany := len(r.failures) >= failureLimit
 	r.mu.Unlock()
 	r.m.logLine(r.botID, "error", msg)
 	if tooMany {
@@ -764,7 +791,7 @@ func (m *Manager) Compile(ctx context.Context, wasm []byte) (*ModuleInfo, error)
 // Check is used by the install flow to make sure a package's code starts: it instantiates the module with the host API
 // and no settings or storage, then closes it. It does not deliver an event.
 func (m *Manager) Check(ctx context.Context, wasm []byte, limits models.BotLimits) error {
-	st := &hostState{botID: "check", botName: "check", limits: limits, svc: m.Services, store: m.Store, client: m.client}
+	st := &hostState{botID: "check", botName: "check", limits: limits, svc: m.Services, store: m.Store, client: m.client, policy: m.policy}
 	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
 	inst, err := NewInstance(ctx, InstanceConfig{Wasm: wasm, Cache: m.cache, State: st, InitTimeout: 5 * time.Second})

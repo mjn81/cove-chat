@@ -49,7 +49,7 @@ Unknown fields in the manifest are errors, so a typo cannot silently drop a perm
 - `cove` is the oldest server version the bot works with.
 - `permissions.events`: `messages`, `mentions`, `commands`, `member_join`, `reactions`, `schedule`.
 - `permissions.actions`: `send_message`, `react`, `edit_own_messages`, `delete_own_messages`, `manage_pins`, `create_sub_bots`.
-- `permissions.network.allow`: exact host names, no wildcards or IP addresses.
+- `permissions.network.allow`: host names, no IP addresses. An entry may start with `*.` to cover every subdomain of a domain (`*.googleusercontent.com`, not the domain itself). A bare `*` or a wildcard over a public suffix such as `*.com` or `*.github.io` is refused. The admin sees the wildcard when approving.
 - `limits`: what you ask for. The server gives you the smaller of that and its own maximum.
 - `settings`: a form the admin fills in. Types are `string`, `text`, `number`, `select`, `channel` and `bool`. `secret: true` hides the value for good.
 
@@ -63,9 +63,9 @@ Before anything is stored, the server checks the size, the number of files, the 
 
 Code runs in [wazero](https://wazero.io) with WASI preview 1 and no file system, environment or sockets. The only way out is the `cove_v1` host module.
 
-- One instance per bot. Each event has a time limit (`limits.call_ms`), and an infinite loop is killed. Growing past `limits.memory_mb` traps.
+- One instance per bot. `limits.call_ms` is the time one event may spend running your code. Time spent waiting for an `http_fetch` answer does not count, so a slow AI service does not use it up; an infinite loop is still killed. A separate cap on the whole event, waiting included, is set by the server owner (120 seconds by default). Growing past `limits.memory_mb` traps.
 - Per-minute budgets for events, run time and HTTP calls. An event over budget is dropped.
-- Five failures within ten minutes switch the bot off and notify the admins.
+- By default five failures within ten minutes switch the bot off and notify the admins. The server owner can change both numbers.
 - Bots never receive messages written by bots, so two bots cannot loop each other.
 - In a cluster each bot runs on one node only, the leader.
 
@@ -104,7 +104,7 @@ Every import takes `(req_ptr, req_len, out_ptr, out_cap)` and returns a length. 
 | `pin_message` | `channel_id`, `message_id`, `unpin?` | `manage_pins` |
 | `create_sub_bot` | `username`, `description?` | `create_sub_bots` |
 | `kv_get`, `kv_set`, `kv_delete`, `kv_list` | `key`, `value`, `prefix`... | `storage.max_kb` above 0 |
-| `http_fetch` | `url`, `method?`, `headers?`, `body?`, `timeout_ms?` | `network.allow` |
+| `http_fetch` | `url`, `method?`, `headers?`, `body?`, `timeout_ms?`, `max_bytes?` | `network.allow` |
 | `set_timer`, `cancel_timer` | `name`, `delay_ms`, `every_ms?`, `payload?` | `schedule` |
 | `get_settings`, `get_info`, `log` | | |
 
@@ -112,7 +112,7 @@ Error codes: `invalid_request`, `permission_denied`, `not_found`, `rate_limited`
 
 Limits: a key is at most 128 bytes, a value 64 KiB, at most 2000 entries, at most 20 timers. Messages are rate limited per chat.
 
-`http_fetch` only speaks HTTPS to port 443 and only to hosts you listed. The address is checked again when the connection is made, so names that point to private, loopback, link-local or metadata addresses are refused, and each redirect (at most three) is checked the same way. Requests are at most 256 KiB, responses at most 1 MiB and ten seconds.
+`http_fetch` only speaks HTTPS to port 443 and only to hosts you listed. The address is checked again when the connection is made, so names that point to private, loopback, link-local or metadata addresses are refused, and each redirect (at most three) is checked the same way: **list every host a redirect can lead to.** Google Drive and Docs downloads, for example, redirect to `*.googleusercontent.com`, so list that too or the redirect is refused. By default a request body is at most 10 MB, a response at most 25 MB and one call at most 60 seconds; the server owner can change these. `max_bytes` makes the server cut the answer at that size (`truncated` is then true). A reply is copied into your memory and parsed there, so the server also cuts it to about a third of `limits.memory_mb`: a bot with 64 MB reads up to about 21 MB in one answer. For bigger files read in parts with `max_bytes` and a `Range` header, or ask for more memory.
 
 ## Build one with Go
 

@@ -1234,8 +1234,8 @@
 						"public_key": "Paket imza anahtarı (ed25519, base64)",
 						"max_package_mb": "En büyük paket (MB)",
 						"max_installed": "En çok yüklenen bot",
-						"default_call_ms": "Olay başına varsayılan süre (ms)",
-						"max_call_ms": "Olay başına en uzun süre (ms)",
+						"default_call_ms": "Olay başına varsayılan kod çalışma süresi (ms)",
+						"max_call_ms": "Olay başına en uzun kod çalışma süresi (ms)",
 						"default_memory_mb": "Bot başına varsayılan bellek (MB)",
 						"max_memory_mb": "Bot başına en çok bellek (MB)",
 						"default_calls_per_minute": "Dakikada varsayılan olay sayısı",
@@ -1243,7 +1243,15 @@
 						"default_cpu_sec_per_minute": "Dakikada varsayılan çalışma süresi (sn)",
 						"max_cpu_sec_per_minute": "Dakikada en uzun çalışma süresi (sn)",
 						"default_storage_kb": "Varsayılan saklanan veri (KB)",
-						"max_storage_kb": "En çok saklanan veri (KB)"
+						"max_storage_kb": "En çok saklanan veri (KB)",
+						"default_http_per_minute": "Dakikada varsayılan web isteği sayısı",
+						"max_http_per_minute": "Dakikada en çok web isteği",
+						"fetch_timeout_sec": "En uzun web isteği süresi (sn)",
+						"max_fetch_response_mb": "En büyük web yanıtı (MB)",
+						"max_fetch_request_mb": "En büyük web isteği gövdesi (MB)",
+						"max_event_wall_sec": "Olay başına en uzun toplam süre, bekleme dahil (sn)",
+						"crash_limit": "Bot kapatılmadan önceki çökme sayısı",
+						"crash_window_min": "Çökme sayma aralığı (dk)"
 					}
 				},
 				"retention": {
@@ -1678,6 +1686,7 @@
 				"new": "Yeni",
 				"reads_warning": "Eklendiği sohbetlerdeki mesajların metnini okuyabilir.",
 				"network": "{{host}} adresine bağlanmak",
+				"network_wildcard": "{{host}} altındaki her alt alan adına bağlanmak (.{{host}} ile biten her adres)",
 				"storage": "Kendi verisinden {{size}} kadarını saklamak",
 				"event": {
 					"messages": "Sohbetlerindeki her mesajı okumak",

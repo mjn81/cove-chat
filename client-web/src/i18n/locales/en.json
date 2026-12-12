@@ -1234,8 +1234,8 @@
 						"public_key": "Package signing key (ed25519, base64)",
 						"max_package_mb": "Largest package (MB)",
 						"max_installed": "Most uploaded bots",
-						"default_call_ms": "Default time per event (ms)",
-						"max_call_ms": "Longest time per event (ms)",
+						"default_call_ms": "Default code run time per event (ms)",
+						"max_call_ms": "Longest code run time per event (ms)",
 						"default_memory_mb": "Default memory per bot (MB)",
 						"max_memory_mb": "Most memory per bot (MB)",
 						"default_calls_per_minute": "Default events per minute",
@@ -1243,7 +1243,15 @@
 						"default_cpu_sec_per_minute": "Default run time per minute (s)",
 						"max_cpu_sec_per_minute": "Most run time per minute (s)",
 						"default_storage_kb": "Default stored data (KB)",
-						"max_storage_kb": "Most stored data (KB)"
+						"max_storage_kb": "Most stored data (KB)",
+						"default_http_per_minute": "Default web requests per minute",
+						"max_http_per_minute": "Most web requests per minute",
+						"fetch_timeout_sec": "Longest web request (s)",
+						"max_fetch_response_mb": "Largest web response (MB)",
+						"max_fetch_request_mb": "Largest web request body (MB)",
+						"max_event_wall_sec": "Longest total time per event, waiting included (s)",
+						"crash_limit": "Crashes before a bot is switched off",
+						"crash_window_min": "Crash counting window (minutes)"
 					}
 				},
 				"retention": {
@@ -1678,6 +1686,7 @@
 				"new": "New",
 				"reads_warning": "It can read the text of messages in the chats it is added to.",
 				"network": "Contact {{host}}",
+				"network_wildcard": "Contact any subdomain of {{host}} (every address ending in .{{host}})",
 				"storage": "Keep up to {{size}} of its own data",
 				"event": {
 					"messages": "Read every message in its chats",

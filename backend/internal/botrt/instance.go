@@ -21,7 +21,8 @@ const wasmPage = 65536
 
 // Failures of a call, told apart because the Manager counts them differently.
 var (
-	// ErrTimeout means the call ran past its wall-clock limit and the instance was killed.
+	// ErrTimeout means the call ran past its time limit (the bot's own running time, or the total time of the event)
+	// and the instance was killed.
 	ErrTimeout = errors.New("botrt: the call timed out")
 	// ErrTrap means the guest crashed: a trap, an exit, or running out of its memory.
 	ErrTrap = errors.New("botrt: the bot crashed")
@@ -187,7 +188,7 @@ func NewInstance(ctx context.Context, cfg InstanceConfig) (*Instance, error) {
 // classifyCallErr maps what wazero returned to ErrTimeout or ErrTrap.
 func classifyCallErr(ctx context.Context, err error) error {
 	if ctx.Err() != nil {
-		return fmt.Errorf("%w (%v)", ErrTimeout, ctx.Err())
+		return fmt.Errorf("%w (%v)", ErrTimeout, context.Cause(ctx))
 	}
 	var ee *sys.ExitError
 	if errors.As(err, &ee) {
@@ -200,17 +201,34 @@ func classifyCallErr(ctx context.Context, err error) error {
 	return fmt.Errorf("%w: %s", ErrTrap, msg)
 }
 
-// Call delivers one event and returns how long the guest itself ran (the call's wall time minus the time spent in
-// host functions: waiting on the network is not CPU).
-func (in *Instance) Call(ctx context.Context, event []byte, timeout time.Duration) (guest time.Duration, err error) {
+// defaultEventWall bounds an event that is called without an explicit total limit.
+const defaultEventWall = 2 * time.Minute
+
+// Call delivers one event with budget as the time its own code may run, and returns how long the guest itself ran.
+// See CallWall.
+func (in *Instance) Call(ctx context.Context, event []byte, budget time.Duration) (guest time.Duration, err error) {
+	return in.CallWall(ctx, event, budget, defaultEventWall)
+}
+
+// CallWall delivers one event and returns how long the guest itself ran (the call's wall time minus the time spent
+// in host functions: waiting on the network is not CPU).
+//
+// Two limits apply. budget (call_ms) is the time the guest executes: it does not run while the guest waits for an
+// http_fetch answer. wall is the most the whole event may take, waits included; it is never less than budget. Either
+// one makes the call fail with ErrTimeout and closes the instance.
+func (in *Instance) CallWall(ctx context.Context, event []byte, budget, wall time.Duration) (guest time.Duration, err error) {
 	in.mu.Lock()
 	defer in.mu.Unlock()
 	if in.closed {
 		return 0, ErrClosed
 	}
-	cctx, cancel := context.WithTimeout(ctx, timeout)
-	defer cancel()
-	in.st.ctx, in.st.hostTime = cctx, 0
+	wctx, wcancel := context.WithTimeoutCause(ctx, max(wall, budget), errWallCap)
+	defer wcancel()
+	cctx, ccancel := context.WithCancelCause(wctx)
+	defer ccancel(nil)
+	bud := newExecBudget(budget, ccancel)
+	defer bud.stop()
+	in.st.ctx, in.st.hostTime, in.st.budget = cctx, 0, bud
 	start := time.Now()
 	defer func() {
 		guest = max(time.Since(start)-in.st.hostTime, 0)

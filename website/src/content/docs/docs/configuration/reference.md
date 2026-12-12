@@ -760,9 +760,9 @@ owner only. ed25519 public key (base64) packages are verified with; see `covebot
 
 ### `bots.uploads.max_package_mb`
 
-Default: `8` (commented out in the example; optional)
+Default: `32` (commented out in the example; optional)
 
-largest .covebot file
+largest .covebot file (an AI bot can be tens of MB)
 
 ### `bots.uploads.max_installed`
 
@@ -774,13 +774,13 @@ uploaded bots on this server
 
 Default: `1000` (commented out in the example; optional)
 
-wall-clock limit of one event handler when the package asks for none
+time one event may run the bot's own code when the package asks for none. Time spent waiting for a network answer does not count
 
 ### `bots.uploads.max_call_ms`
 
-Default: `10000` (commented out in the example; optional)
+Default: `60000` (commented out in the example; optional)
 
-owner only. The most any package may ask for
+owner only. The most any package may ask for (see max_event_wall_sec for the whole event)
 
 ### `bots.uploads.default_memory_mb`
 
@@ -788,7 +788,7 @@ Default: `32` (commented out in the example; optional)
 
 ### `bots.uploads.max_memory_mb`
 
-Default: `128` (commented out in the example; optional)
+Default: `256` (commented out in the example; optional)
 
 owner only
 
@@ -808,9 +808,9 @@ Default: `10` (commented out in the example; optional)
 
 ### `bots.uploads.max_cpu_sec_per_minute`
 
-Default: `30` (commented out in the example; optional)
+Default: `60` (commented out in the example; optional)
 
-owner only
+owner only. Seconds of bot code a minute, network waits not counted
 
 ### `bots.uploads.default_storage_kb`
 
@@ -818,7 +818,55 @@ Default: `1024` (commented out in the example; optional)
 
 ### `bots.uploads.max_storage_kb`
 
-Default: `10240` (commented out in the example; optional)
+Default: `51200` (commented out in the example; optional)
+
+owner only
+
+### `bots.uploads.default_http_per_minute`
+
+Default: `60` (commented out in the example; optional)
+
+http_fetch calls a minute when the package asks for none
+
+### `bots.uploads.max_http_per_minute`
+
+Default: `600` (commented out in the example; optional)
+
+owner only
+
+### `bots.uploads.fetch_timeout_sec`
+
+Default: `60` (commented out in the example; optional)
+
+owner only. The longest one http_fetch may take, answer included
+
+### `bots.uploads.max_fetch_response_mb`
+
+Default: `25` (commented out in the example; optional)
+
+owner only. The most one http_fetch returns; a bot with little memory gets less (about a third of its memory) and reads the rest in parts
+
+### `bots.uploads.max_fetch_request_mb`
+
+Default: `10` (commented out in the example; optional)
+
+owner only. The largest request body an http_fetch may send
+
+### `bots.uploads.max_event_wall_sec`
+
+Default: `120` (commented out in the example; optional)
+
+owner only. The most one event may take from start to end, waiting for the network included
+
+### `bots.uploads.crash_limit`
+
+Default: `5` (commented out in the example; optional)
+
+owner only. A bot that crashes or times out this many times within crash_window_min is switched off
+
+### `bots.uploads.crash_window_min`
+
+Default: `10` (commented out in the example; optional)
 
 owner only
 

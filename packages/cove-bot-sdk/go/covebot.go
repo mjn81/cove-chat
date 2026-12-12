@@ -274,10 +274,12 @@ type FetchRequest struct {
 	Headers   map[string]string `json:"headers,omitempty"`
 	Body      string            `json:"body,omitempty"`
 	TimeoutMS int               `json:"timeout_ms,omitempty"`
+	// MaxBytes caps the answer below the server limit. Use it with a Range header to read a big file in parts.
+	MaxBytes int `json:"max_bytes,omitempty"`
 }
 
-// FetchResponse is the answer. Body is the text of the response (up to 1 MB); BodyBase64 is set instead when it is
-// not text.
+// FetchResponse is the answer. Body is the text of the response (up to the server limit, 25 MB by default, and what the
+// bot's memory can hold); BodyBase64 is set instead when it is not text. Truncated is true when there was more.
 type FetchResponse struct {
 	Status     int               `json:"status"`
 	Headers    map[string]string `json:"headers"`
