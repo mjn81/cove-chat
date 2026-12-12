@@ -130,7 +130,74 @@ describe('BotPackagesPanel', () => {
 		fireEvent.click(screen.getByText('admin.bot_packages.upload'));
 		fireEvent.change(screen.getByTestId('bot-package-input'), { target: { files: [new File(['x'], 'echo.covebot')] } });
 		expect(await screen.findByText('admin.bot_packages.perm.event.commands')).toBeInTheDocument();
-		expect(screen.getByText('admin.bot_packages.blocked.owner_required')).toBeInTheDocument();
+		expect(screen.getAllByText('admin.bot_packages.blocked.owner_required').length).toBeGreaterThan(0);
 		await waitFor(() => expect(screen.getByRole('button', { name: 'admin.bot_packages.install' })).toBeDisabled());
+	});
+
+	const secretField = {
+		key: 'gemini_key',
+		type: 'string' as const,
+		label: 'Gemini key',
+		required: true,
+		secret: true,
+		has_value: false,
+	};
+	const existing = (over: Record<string, unknown> = {}) => ({
+		bot_id: 'b1',
+		username: 'echo_bot',
+		version: '1.0.0',
+		is_update: false,
+		same_version: true,
+		kind_changed: false,
+		new_settings: [],
+		permission_diff: { events: [], actions: [], network_allow: [], storage_kb: 0 },
+		...over,
+	});
+	const openReview = async (info: BotPackageInspect) => {
+		inspect.mockResolvedValue(info);
+		render(<BotPackagesPanel />);
+		fireEvent.click(screen.getByText('admin.bot_packages.upload'));
+		fireEvent.change(screen.getByTestId('bot-package-input'), { target: { files: [new File(['x'], 'echo.covebot')] } });
+		await screen.findByText('admin.bot_packages.permissions');
+	};
+	const installButton = () => screen.getByRole('button', { name: 'admin.bot_packages.install' });
+
+	it('says why next to the Install button when only the owner can install the code, and shows no settings form', async () => {
+		useAuthStore.setState({ user: { id: 'u2', username: 'admin', server_role: 'admin' } as AuthUser });
+		await openReview(inspected({ blocked: 'owner_required', settings: [secretField], commands: [{ name: 'ask', description: 'Ask' }] }));
+		expect(screen.getByTestId('bot-install-reason')).toHaveTextContent('admin.bot_packages.blocked.owner_required');
+		expect(screen.getAllByText('admin.bot_packages.blocked.owner_required')).toHaveLength(2); // the notice at the top and the footer
+		expect(installButton()).toBeDisabled();
+		expect(installButton()).toHaveAccessibleDescription('admin.bot_packages.blocked.owner_required');
+		// The review stays visible, the editable parts do not.
+		expect(screen.getByText('admin.bot_packages.perm.event.commands')).toBeInTheDocument();
+		expect(screen.getByText('/ask')).toBeInTheDocument();
+		expect(screen.queryByText('Gemini key')).not.toBeInTheDocument();
+		expect(screen.queryByText('admin.marketplace.settings')).not.toBeInTheDocument();
+		expect(screen.queryByText('admin.bot_packages.username')).not.toBeInTheDocument();
+	});
+
+	it('says the version is already installed next to a disabled button, with no settings form', async () => {
+		await openReview(inspected({ settings: [secretField], existing: existing() }));
+		expect(screen.getByTestId('bot-install-reason')).toHaveTextContent('admin.bot_packages.same_version:1.0.0');
+		expect(screen.getByRole('button', { name: /admin.bot_packages.update_to/ })).toBeDisabled();
+		expect(screen.queryByText('Gemini key')).not.toBeInTheDocument();
+	});
+
+	it('says the server is full when the limit is reached, with no settings form', async () => {
+		await openReview(inspected({ blocked: 'limit_reached', settings: [secretField] }));
+		expect(screen.getByTestId('bot-install-reason')).toHaveTextContent('admin.bot_packages.blocked.limit_reached');
+		expect(installButton()).toBeDisabled();
+		expect(screen.queryByText('Gemini key')).not.toBeInTheDocument();
+	});
+
+	it('shows the form and an enabled button when nothing blocks the install, and focuses the empty required field on click', async () => {
+		await openReview(inspected({ settings: [secretField] }));
+		expect(screen.queryByTestId('bot-install-reason')).not.toBeInTheDocument();
+		expect(installButton()).toBeEnabled();
+		fireEvent.click(installButton());
+		expect(await screen.findByText('admin.marketplace.reasons.required')).toBeInTheDocument();
+		await waitFor(() => expect(screen.getByLabelText(/Gemini key/)).toHaveFocus());
+		expect(install).not.toHaveBeenCalled();
 	});
 });

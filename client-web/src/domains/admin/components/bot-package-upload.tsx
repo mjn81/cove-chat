@@ -1,4 +1,4 @@
-import { useRef, useState, type DragEvent } from 'react';
+import { useEffect, useRef, useState, type DragEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { IconLoader, IconUpload } from '@cove-suite/icons';
@@ -88,7 +88,7 @@ export function BotPackageUpload({ open, onClose, policy, updateBotId, updatePac
 			}
 		>
 			{info && file ? (
-				<Review key={info.package_sha256} file={file} info={info} policy={policy} updateBotId={updateBotId} onBack={reset} onDone={close} />
+				<Review key={info.package_sha256} file={file} info={info} updateBotId={updateBotId} onBack={reset} onDone={close} />
 			) : (
 				<div className="space-y-3 p-6">
 					<DropZone busy={inspect.isPending} onFile={pick} />
@@ -151,13 +151,12 @@ function DropZone({ busy, onFile }: { busy: boolean; onFile: (f: File) => void }
 interface ReviewProps {
 	file: File;
 	info: BotPackageInspect;
-	policy: BotPackagePolicy;
 	updateBotId?: string;
 	onBack: () => void;
 	onDone: () => void;
 }
 
-function Review({ file, info, policy, updateBotId, onBack, onDone }: ReviewProps) {
+function Review({ file, info, updateBotId, onBack, onDone }: ReviewProps) {
 	const { t } = useTranslation();
 	const install = useBotPackageInstall();
 	const update = useBotPackageUpdate();
@@ -228,7 +227,28 @@ function Review({ file, info, policy, updateBotId, onBack, onDone }: ReviewProps
 	const toggle = (id: string, on: boolean) => setPicked((p) => (on ? [...p, id] : p.filter((x) => x !== id)));
 
 	const actionLabel = isUpdate ? t('admin.bot_packages.update_to', { version: info.version }) : t('admin.bot_packages.install');
-	const disabled = busy || Boolean(blocked && !isUpdate) || cannotUpdate || (isUpdate && Boolean(blocked) && blocked !== 'limit_reached');
+	// Why this package cannot be installed, if it cannot. Keyed by the server's `blocked` reason, so a new reason only needs a new
+	// admin.bot_packages.blocked.<reason> string. Shown at the top and again next to the button.
+	const blockedReason = blocked && (!isUpdate || blocked !== 'limit_reached') ? t(`admin.bot_packages.blocked.${blocked}`) : undefined;
+	const updateReason =
+		cannotUpdate && existing
+			? t(existing.same_version ? 'admin.bot_packages.same_version' : 'admin.bot_packages.older_version', {
+					installed: existing.version,
+					version: info.version,
+					username: existing.username,
+				})
+			: undefined;
+	const cannotInstall = blockedReason ?? updateReason;
+	const disabled = busy || cannotInstall !== undefined;
+
+	// A required field is empty: bring it into view, because with many settings it is usually off screen.
+	const settingsRef = useRef<HTMLElement>(null);
+	useEffect(() => {
+		if (!formError) return;
+		const el = settingsRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
+		el?.scrollIntoView?.({ block: 'center' });
+		el?.focus({ preventScroll: true });
+	}, [formError]);
 
 	return (
 		<>
@@ -251,14 +271,9 @@ function Review({ file, info, policy, updateBotId, onBack, onDone }: ReviewProps
 					</div>
 				</div>
 
-				{blocked && !isUpdate && (
+				{blockedReason && (
 					<p role="alert" className="rounded-lg bg-secondary px-3 py-2 text-sm text-foreground">
-						{t(`admin.bot_packages.blocked.${blocked}`)}
-					</p>
-				)}
-				{isUpdate && blocked === 'owner_required' && (
-					<p role="alert" className="rounded-lg bg-secondary px-3 py-2 text-sm text-foreground">
-						{t('admin.bot_packages.blocked.owner_required')}
+						{blockedReason}
 					</p>
 				)}
 				{isUpdate && existing && (
@@ -299,8 +314,8 @@ function Review({ file, info, policy, updateBotId, onBack, onDone }: ReviewProps
 					</section>
 				)}
 
-				{fields.length > 0 && (
-					<section className="space-y-3">
+				{fields.length > 0 && !cannotInstall && (
+					<section ref={settingsRef} className="space-y-3">
 						<h3 className="text-sm font-semibold text-foreground">{t('admin.marketplace.settings')}</h3>
 						<MarketplaceConfigForm
 							fields={fields}
@@ -316,7 +331,7 @@ function Review({ file, info, policy, updateBotId, onBack, onDone }: ReviewProps
 					</section>
 				)}
 
-				{!isUpdate && (
+				{!isUpdate && !cannotInstall && (
 					<>
 						<FormField label={t('admin.bot_packages.username')} hint={t('admin.bot_packages.username_hint')}>
 							{(c) => (
@@ -352,15 +367,17 @@ function Review({ file, info, policy, updateBotId, onBack, onDone }: ReviewProps
 						{error}
 					</p>
 				)}
-				{policy.installed >= policy.max_installed && !isUpdate && (
-					<p className="text-xs text-muted-foreground">{t('admin.bot_packages.blocked.limit_reached')}</p>
-				)}
 			</div>
-			<div className="flex flex-wrap justify-end gap-2 border-t border-border px-6 py-4">
+			<div className="flex flex-wrap items-center justify-end gap-2 border-t border-border px-6 py-4">
+				{cannotInstall && (
+					<p id="bot-install-reason" data-testid="bot-install-reason" className="min-w-0 flex-1 basis-60 text-sm text-muted-foreground">
+						{cannotInstall}
+					</p>
+				)}
 				<Button variant="outline" disabled={busy} onClick={onBack}>
 					{t('admin.bot_packages.back')}
 				</Button>
-				<Button disabled={disabled} onClick={submit}>
+				<Button disabled={disabled} aria-describedby={cannotInstall ? 'bot-install-reason' : undefined} onClick={submit}>
 					{busy && <IconLoader className="animate-spin" />}
 					{actionLabel}
 				</Button>

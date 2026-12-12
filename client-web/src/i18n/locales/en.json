@@ -1660,13 +1660,13 @@
 				"rules+wasm": "Rules and code"
 			},
 			"blocked": {
-				"owner_required": "This bot contains code, so only the server owner can install or change it.",
+				"owner_required": "This bot runs code, so it needs someone who is allowed to install code bots. Ask the server owner to upload it.",
 				"code_disabled": "Bots with code are turned off on this server.",
 				"limit_reached": "This server already has the most uploaded bots it allows."
 			},
 			"is_update": "@{{username}} is installed at version {{installed}}. This will update it to {{version}}.",
-			"same_version": "Version {{version}} of this bot is already installed as @{{username}}.",
-			"older_version": "@{{username}} already has the newer version {{installed}}.",
+			"same_version": "This version is already installed as @{{username}}. Open that bot in the list to change it.",
+			"older_version": "The newer version {{installed}} of this bot is already installed as @{{username}}. Open that bot in the list to change it.",
 			"signed": "Signed by a key this server trusts.",
 			"signature_unchecked": "It has a signature, but this server has no key to check it with.",
 			"unsigned": "It is not signed, so the server cannot tell who made it.",
